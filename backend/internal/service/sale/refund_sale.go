@@ -86,13 +86,18 @@ func (s *SaleService) RefundSale(
 			}
 		}
 
-		return tx.Model(&sale).Updates(map[string]any{
+		if err := tx.Model(&sale).Updates(map[string]any{
 			"status":           saleStatusRefunded,
 			"refunded_at":      now,
 			"refund_amount":    sale.Total,
 			"refund_reason":    req.Msg.Reason,
 			"refund_restocked": req.Msg.Restock,
-		}).Error
+		}).Error; err != nil {
+			return err
+		}
+		// Keuangan: the refund leaves the account this warehouse sends the
+		// sale's payment source to (outbox, same transaction).
+		return enqueueSaleRefunded(tx, &sale, now)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

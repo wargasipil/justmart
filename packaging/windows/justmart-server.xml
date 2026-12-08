@@ -19,6 +19,8 @@
   <!-- Point the binary at the generated config in ProgramData. -->
   <env name="JUSTMART_CONFIG" value="@@CONFIG@@"/>
   <env name="TZ" value="@@TZ@@"/>
+  <!-- Keuangan event bus working files: with the rest of the data, not in Program Files. -->
+  <env name="JUSTMART_EVENTS_DIR" value="@@EVENTSDIR@@"/>
 
   <startmode>Automatic</startmode>
   <depend>justmart-postgres</depend>

@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/events"
+	"github.com/justmart/backend/internal/model"
 )
 
 func TestPayPurchase_HappyPath(t *testing.T) {
@@ -67,4 +69,43 @@ func TestPayPurchase_VoidedRejected(t *testing.T) {
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+}
+
+// Owner decision 2026-12-08: a payment may not exceed what is still owed.
+// Paying exactly the rest is fine (even before anything arrived); one rupiah
+// more is refused and changes nothing; a settled order takes no more.
+func TestPayPurchase_RefusesMoreThanOwed(t *testing.T) {
+	t.Parallel()
+	e := newPOEnv(t)
+	supID := e.seedSupplier(t, "SUP-PP4", "Pay supplier 4")
+	prodID := e.seedProduct(t, "pp4-sku", "PP4 product", 1000)
+	po := e.createPO(t, supID, prodID, 5, 1000) // ordered_total 5000, nothing received
+
+	pay := func(amount int64) error {
+		_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
+			PurchaseOrderId: po.Id, Amount: amount,
+		}))
+		return err
+	}
+	requireOverpay := func(err error) {
+		t.Helper()
+		require.Error(t, err)
+		var ce *connect.Error
+		require.ErrorAs(t, err, &ce)
+		require.Equal(t, connect.CodeFailedPrecondition, ce.Code())
+		require.Equal(t, "purchasing.overpay", ce.Message())
+	}
+
+	require.NoError(t, pay(3000))
+	requireOverpay(pay(2001))
+	require.Equal(t, int64(3000), e.getPO(t, po.Id).PaidAmount, "a refused payment changes nothing")
+	var rows, outbox int64
+	require.NoError(t, e.db.Model(&model.SupplierPayment{}).Where("purchase_order_id = ?", po.Id).Count(&rows).Error)
+	require.NoError(t, e.db.Model(&events.Outbox{}).Count(&outbox).Error)
+	require.Equal(t, int64(1), rows)
+	require.Equal(t, int64(1), outbox)
+
+	require.NoError(t, pay(2000), "exactly what is left is fine")
+	requireOverpay(pay(1))
+	require.Equal(t, int64(5000), e.getPO(t, po.Id).PaidAmount)
 }

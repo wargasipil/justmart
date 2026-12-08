@@ -101,6 +101,15 @@ type Backup struct {
 	PgToolsDir string `yaml:"pg_tools_dir"`
 }
 
+// Events configures the in-process event bus (internal/events): the embedded
+// san_message broker keeps its topic logs under Dir. Empty defaults to
+// ./event_data (CWD-relative, like backups). Override with JUSTMART_EVENTS_DIR.
+// The event_outbox table in the database is the source of truth: losing this
+// folder loses nothing, the relay republishes every event not yet applied.
+type Events struct {
+	Dir string `yaml:"dir"`
+}
+
 // Connector controls how SaleService.PrintReceipt dispatches the rendered
 // receipt. Three modes:
 //   - "tcp" (default): legacy raw-TCP-to-IP:9100 path (printer.Address).
@@ -183,6 +192,7 @@ type Config struct {
 	Printer   Printer   `yaml:"printer"`
 	Connector Connector `yaml:"connector"`
 	Backup    Backup    `yaml:"backup"`
+	Events    Events    `yaml:"events"`
 	Update    Update    `yaml:"update"`
 	License   License   `yaml:"license"`
 }
@@ -259,6 +269,9 @@ func applyEnvOverrides(c *Config) {
 	if v := os.Getenv("JUSTMART_PG_TOOLS_DIR"); v != "" {
 		c.Backup.PgToolsDir = v
 	}
+	if v := os.Getenv("JUSTMART_EVENTS_DIR"); v != "" {
+		c.Events.Dir = v
+	}
 	if v := os.Getenv("JUSTMART_UPDATE_REPO"); v != "" {
 		c.Update.Repo = v
 	}
@@ -320,6 +333,9 @@ func applyDefaults(c *Config) {
 	}
 	if c.Backup.Directory == "" {
 		c.Backup.Directory = "./backups"
+	}
+	if c.Events.Dir == "" {
+		c.Events.Dir = "./event_data"
 	}
 	if c.Backup.PgToolsDir == "" {
 		// os.UserCacheDir picks the right per-user cache root on each OS

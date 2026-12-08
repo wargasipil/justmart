@@ -1,0 +1,280 @@
+package finance
+
+import (
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"connectrpc.com/connect"
+	"gorm.io/gorm"
+
+	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/common"
+)
+
+func errAccountNotFound() error {
+	return common.TokenError(connect.CodeNotFound, "finance.account_not_found")
+}
+
+func errArchived() error {
+	return common.TokenError(connect.CodeFailedPrecondition, "finance.account_archived")
+}
+
+// loadAccount reads an account without locking it.
+func loadAccount(tx *gorm.DB, id string) (*model.FinancialAccount, error) {
+	if strings.TrimSpace(id) == "" {
+		return nil, errAccountNotFound()
+	}
+	var a model.FinancialAccount
+	if err := tx.Where("id = ?", id).First(&a).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errAccountNotFound()
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	return &a, nil
+}
+
+// lockAccount reads an account FOR UPDATE (Postgres; SQLite is single-writer).
+// Every balance change goes through a locked read, so two posts to one account
+// can't both read the same balance.
+func lockAccount(tx *gorm.DB, id string) (*model.FinancialAccount, error) {
+	if strings.TrimSpace(id) == "" {
+		return nil, errAccountNotFound()
+	}
+	var a model.FinancialAccount
+	if err := common.RowLock(tx).Where("id = ?", id).First(&a).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errAccountNotFound()
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	return &a, nil
+}
+
+// lockAccounts locks several accounts in id order, so two transfers between
+// the same pair in opposite directions can't deadlock on Postgres.
+func lockAccounts(tx *gorm.DB, ids ...string) (map[string]*model.FinancialAccount, error) {
+	sorted := append([]string(nil), ids...)
+	sort.Strings(sorted)
+	out := make(map[string]*model.FinancialAccount, len(ids))
+	for _, id := range sorted {
+		if _, ok := out[id]; ok {
+			continue
+		}
+		a, err := lockAccount(tx, id)
+		if err != nil {
+			return nil, err
+		}
+		out[id] = a
+	}
+	return out, nil
+}
+
+// entryArgs describes one statement line; "" means NULL for the id fields.
+type entryArgs struct {
+	Kind              string
+	Amount            int64
+	OccurredAt        time.Time
+	Note              string
+	ActorID           string
+	GroupID           string
+	CounterAccountID  string
+	SaleID            string
+	SupplierPaymentID string
+	WarehouseID       string
+}
+
+func nullable(s string) *string {
+	if s == "" {
+		return nil
+	}
+	return &s
+}
+
+// post is THE write path: it appends one entry to acc (which the caller has
+// locked in this transaction) and moves acc's balance by a.Amount. seq and
+// balance_after follow entry order. Balances may go below zero (shown as a
+// warning, never refused).
+func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.FinancialAccountEntry, error) {
+	if a.Amount == 0 && a.Kind != kindOpening {
+		return nil, fmt.Errorf("finance: a %s entry of 0", a.Kind)
+	}
+	acc.EntrySeq++
+	acc.Balance += a.Amount
+	now := time.Now()
+	acc.UpdatedAt = now
+	e := model.FinancialAccountEntry{
+		AccountID:         acc.ID,
+		Seq:               acc.EntrySeq,
+		Kind:              a.Kind,
+		Amount:            a.Amount,
+		BalanceAfter:      acc.Balance,
+		OccurredAt:        a.OccurredAt,
+		Note:              a.Note,
+		ActorID:           nullable(a.ActorID),
+		GroupID:           nullable(a.GroupID),
+		CounterAccountID:  nullable(a.CounterAccountID),
+		SaleID:            nullable(a.SaleID),
+		SupplierPaymentID: nullable(a.SupplierPaymentID),
+		WarehouseID:       nullable(a.WarehouseID),
+		CreatedAt:         now,
+	}
+	if err := tx.Create(&e).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	if err := tx.Model(&model.FinancialAccount{}).Where("id = ?", acc.ID).Updates(map[string]any{
+		"balance":    acc.Balance,
+		"entry_seq":  acc.EntrySeq,
+		"updated_at": now,
+	}).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	return &e, nil
+}
+
+// occurredAt turns a request's "when" (unix seconds, 0 = now) into a time,
+// refusing the future: money that has not moved yet is not on the books.
+func (s *FinanceService) occurredAt(unixSec int64) (time.Time, error) {
+	now := s.now()
+	if unixSec == 0 {
+		return now, nil
+	}
+	t := time.Unix(unixSec, 0)
+	if t.After(now.Add(time.Minute)) {
+		return time.Time{}, common.TokenError(connect.CodeInvalidArgument, "finance.date_in_future")
+	}
+	return t, nil
+}
+
+// accountFilters is the predicate ListAccounts and GetAccountsSummary share,
+// so the summary tiles always describe exactly the listed set.
+func accountFilters(db *gorm.DB, query string, typ financeifacev1.AccountType, includeArchived bool) func(*gorm.DB) *gorm.DB {
+	op := common.LikeOp(db)
+	query = strings.TrimSpace(query)
+	return func(q *gorm.DB) *gorm.DB {
+		if !includeArchived {
+			q = q.Where("status = ?", statusActive)
+		}
+		if t := typeToString(typ); t != "" {
+			q = q.Where("type = ?", t)
+		}
+		if query != "" {
+			like := "%" + query + "%"
+			q = q.Where(fmt.Sprintf("(name %[1]s ? OR provider %[1]s ? OR account_number %[1]s ?)", op), like, like, like)
+		}
+		return q
+	}
+}
+
+// warehouseUse counts, per account id, the warehouses whose cash or non-cash
+// takings land in it.
+func warehouseUse(tx *gorm.DB, ids []string) (map[string]int32, error) {
+	out := make(map[string]int32, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	var rows []model.Warehouse
+	if err := tx.Select("id, cash_account_id, non_cash_account_id").
+		Where("cash_account_id IN ? OR non_cash_account_id IN ?", ids, ids).Find(&rows).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	for _, w := range rows {
+		cash, nonCash := common.Deref(w.CashAccountID), common.Deref(w.NonCashAccountID)
+		if cash != "" {
+			out[cash]++
+		}
+		if nonCash != "" && nonCash != cash {
+			out[nonCash]++
+		}
+	}
+	return out, nil
+}
+
+// accountFields are the editable fields of an account, cleaned.
+type accountFields struct {
+	name, provider, number, holder, description string
+}
+
+func cleanFields(name, provider, number, holder, description string) accountFields {
+	return accountFields{
+		name:        strings.TrimSpace(name),
+		provider:    strings.TrimSpace(provider),
+		number:      strings.TrimSpace(number),
+		holder:      strings.TrimSpace(holder),
+		description: strings.TrimSpace(description),
+	}
+}
+
+// validate checks the fields for an account of type typ (a cash box has no
+// account number, a bank account or e-wallet must have one) and that the name
+// is free (case-insensitive, archived accounts included). exceptID is the
+// account being edited.
+func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
+	if f.name == "" {
+		return common.TokenError(connect.CodeInvalidArgument, "finance.name_required")
+	}
+	if typ == typeCash {
+		f.number = ""
+	} else if f.number == "" {
+		return common.TokenError(connect.CodeInvalidArgument, "finance.account_number_required")
+	}
+	q := tx.Model(&model.FinancialAccount{}).Where("LOWER(name) = LOWER(?)", f.name)
+	if exceptID != "" {
+		q = q.Where("id <> ?", exceptID)
+	}
+	var n int64
+	if err := q.Count(&n).Error; err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if n > 0 {
+		return common.TokenError(connect.CodeAlreadyExists, "finance.name_taken")
+	}
+	return nil
+}
+
+// entryDocsFor loads the sale and purchase-order numbers a page of entries
+// shows, in three batched queries (no N+1).
+func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDocs, error) {
+	docs := &entryDocs{saleNo: map[string]string{}, payPO: map[string]string{}, poNo: map[string]string{}}
+	var saleIDs, payIDs []string
+	for _, e := range entries {
+		if e.SaleID != nil {
+			saleIDs = append(saleIDs, *e.SaleID)
+		}
+		if e.SupplierPaymentID != nil {
+			payIDs = append(payIDs, *e.SupplierPaymentID)
+		}
+	}
+	if len(saleIDs) > 0 {
+		var sales []model.Sale
+		if err := tx.Select("id, sale_no").Where("id IN ?", saleIDs).Find(&sales).Error; err != nil {
+			return nil, err
+		}
+		for _, s := range sales {
+			docs.saleNo[s.ID] = common.Deref(s.SaleNo)
+		}
+	}
+	if len(payIDs) > 0 {
+		var pays []model.SupplierPayment
+		if err := tx.Select("id, purchase_order_id").Where("id IN ?", payIDs).Find(&pays).Error; err != nil {
+			return nil, err
+		}
+		var poIDs []string
+		for _, p := range pays {
+			docs.payPO[p.ID] = p.PurchaseOrderID
+			poIDs = append(poIDs, p.PurchaseOrderID)
+		}
+		var pos []model.PurchaseOrder
+		if err := tx.Select("id, po_no").Where("id IN ?", poIDs).Find(&pos).Error; err != nil {
+			return nil, err
+		}
+		for _, po := range pos {
+			docs.poNo[po.ID] = common.Deref(po.PoNo)
+		}
+	}
+	return docs, nil
+}

@@ -9,6 +9,10 @@ import { UserService } from "../../gen/user_iface/v1/users_connect";
 import { POStatus, PurchaseOrder, PurchaseOrderItem } from "../../gen/purchasing_iface/v1/order_pb";
 import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_connect";
 import { PurchasePaymentService } from "../../gen/purchasing_iface/v1/payment_connect";
+import { SupplierPayment } from "../../gen/purchasing_iface/v1/payment_pb";
+import { FinanceService } from "../../gen/finance_iface/v1/finance_connect";
+import { AccountStatus } from "../../gen/finance_iface/v1/finance_pb";
+import { FIN_ACCOUNTS, SUPPLIER_PAYMENTS, filterAccounts } from "../../routes/dev/financeFixtures";
 import {
   type CreateReceiptRequest,
   PurchaseReceipt,
@@ -67,6 +71,7 @@ type Shop = {
   orders: PurchaseOrder[];
   receipts: PurchaseReceipt[];
   returns: PurchaseReturn[];
+  payments: SupplierPayment[];
   nextReceiptNo: number;
   nextReturnNo: number;
   nextOrderNo: number;
@@ -78,6 +83,7 @@ export function newShop(): Shop {
     orders: PURCHASE_ORDERS.map((po) => po.clone()),
     receipts: PURCHASE_RECEIPTS.map((r) => r.clone()),
     returns: PURCHASE_RETURNS.map((r) => r.clone()),
+    payments: SUPPLIER_PAYMENTS.map((p) => p.clone()),
     nextReceiptNo: 89,
     nextReturnNo: 4,
     nextOrderNo: 149,
@@ -141,13 +147,60 @@ function orderHandlers(shop: Shop): HttpHandler[] {
       po.status = POStatus.PO_STATUS_VOIDED;
       return { order: serve(shop, po) };
     }),
+    // PayPurchase keeps a history row now (date, paying account, note, who),
+    // and mirrors the server's refusals: a paid date in the future, an account
+    // that is archived, and more than is still owed.
     mockRpc(PurchasePaymentService, "payPurchase", (req) => {
+      const now = Math.floor(Date.now() / 1000);
+      if (req.paidOn > 0n && Number(req.paidOn) > now + 60) {
+        return rpcError(Code.InvalidArgument, "purchasing.paid_on_future");
+      }
+      if (req.accountId) {
+        const acc = FIN_ACCOUNTS.find((a) => a.id === req.accountId);
+        if (!acc) return rpcError(Code.NotFound, "finance.account_not_found");
+        if (acc.status !== AccountStatus.ACTIVE) return rpcError(Code.FailedPrecondition, "finance.account_archived");
+      }
       const po = find(shop, req.purchaseOrderId)!;
+      if (req.amount > po.orderedTotal - po.paidAmount - po.returnedAmount) {
+        return rpcError(Code.FailedPrecondition, "purchasing.overpay");
+      }
       po.paidAmount += req.amount;
       settle(po);
       maybeClose(po);
+      shop.payments.push(
+        new SupplierPayment({
+          id: `pay-new-${shop.payments.length + 1}`,
+          purchaseOrderId: po.id,
+          amount: req.amount,
+          accountId: req.accountId,
+          paidAt: req.paidOn > 0n ? req.paidOn : BigInt(now),
+          note: req.note,
+          userId: STORY_USERS.owner.id,
+          createdAt: BigInt(now),
+        }),
+      );
       return { purchaseOrderId: po.id, paidAmount: po.paidAmount, outstanding: po.outstanding };
     }),
+    mockRpc(PurchasePaymentService, "listSupplierPayments", (req) => {
+      const rows = shop.payments
+        .filter((p) => p.purchaseOrderId === req.purchaseOrderId)
+        .sort((a, b) => Number(b.paidAt - a.paidAt) || Number(b.createdAt - a.createdAt));
+      const limit = req.limit > 0 ? req.limit : DEFAULT_LIMIT;
+      return { payments: rows.slice(req.offset, req.offset + limit), total: rows.length };
+    }),
+    // The Pay dialog's account picker and the history's account names, over
+    // the same Keuangan fixtures the finance stories use.
+    mockRpc(FinanceService, "searchAccounts", (req) => ({
+      accounts: filterAccounts(FIN_ACCOUNTS, { query: req.query }).slice(0, req.limit || 20),
+    })),
+    mockRpc(FinanceService, "resolveAccounts", (req) => ({
+      accounts: FIN_ACCOUNTS.filter((a) => req.ids.includes(a.id)).map((a) => ({
+        id: a.id,
+        name: a.name,
+        type: a.type,
+        status: a.status,
+      })),
+    })),
   ];
 }
 

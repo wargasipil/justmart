@@ -49,6 +49,7 @@ import StockUnitPopover from "../../components/StockUnitPopover";
 import SummaryTile from "../../components/SummaryTile";
 import ManufacturerSelect from "../../components/ManufacturerSelect";
 import SupplierSelect from "../../components/SupplierSelect";
+import AccountSelect from "../../components/AccountSelect";
 import TableScroll from "../../components/TableScroll";
 import TrendChart from "../../components/TrendChart";
 import UserAvatar from "../../components/UserAvatar";
@@ -468,6 +469,19 @@ export function ManufacturerSelectDemo() {
   return (
     <Stack gap={2} maxW="280px">
       <ManufacturerSelect value={value} onChange={setValue} />
+      <Emitted>{value}</Emitted>
+    </Stack>
+  );
+}
+
+// Like ManufacturerSelectDemo, a server search (SearchAccounts) — the gallery
+// runs against the dev backend, so the rows are the shop's real accounts.
+// Idle until the popover opens.
+export function AccountSelectDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <Stack gap={2} maxW="320px">
+      <AccountSelect value={value} onChange={setValue} />
       <Emitted>{value}</Emitted>
     </Stack>
   );

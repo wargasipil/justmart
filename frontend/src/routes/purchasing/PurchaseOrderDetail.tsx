@@ -31,6 +31,7 @@ import {
 } from "../../queries/purchasing";
 import { PayDialog } from "./PayDialog";
 import PurchaseOrderLines from "./PurchaseOrderLines";
+import PurchaseOrderPayments from "./PurchaseOrderPayments";
 import PurchaseOrderReceipts from "./PurchaseOrderReceipts";
 import PurchaseOrderReturns from "./PurchaseOrderReturns";
 import { ReceiveDialog } from "./ReceiveDialog";
@@ -270,6 +271,9 @@ export default function PurchaseOrderDetail() {
         onPageSizeChange={returnsPage.setPageSize}
         productRefs={productRefs}
       />
+
+      {/* Renders nothing for an order that was never paid (guards itself). */}
+      <PurchaseOrderPayments po={po} />
 
       <ReceiveDialog
         open={receiveOpen}

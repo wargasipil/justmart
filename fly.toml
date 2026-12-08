@@ -40,6 +40,7 @@ primary_region = 'sin'
   JUSTMART_DB_DRIVER = 'sqlite'
   JUSTMART_DB_PATH = '/data/justmart.db'
   JUSTMART_BACKUP_DIR = '/data/backups'
+  JUSTMART_EVENTS_DIR = '/data/events'
 
   # Self-update targets the Windows portable build; in a container the apply path
   # is already OS-gated, but this also stops Settings > Updates from calling the

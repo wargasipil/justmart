@@ -66,6 +66,9 @@ import SuppliersLedger from "./routes/purchasing/SuppliersLedger";
 import NewPurchaseOrder from "./routes/purchasing/NewPurchaseOrder";
 import EditPurchaseOrder from "./routes/purchasing/EditPurchaseOrder";
 import PurchaseOrderDetail from "./routes/purchasing/PurchaseOrderDetail";
+import Accounts from "./routes/finance/Accounts";
+import AccountDetail from "./routes/finance/AccountDetail";
+import FinanceReport from "./routes/finance/FinanceReport";
 import { Role } from "./gen/auth_iface/v1/policy_pb";
 
 // Dev-only component gallery (/components). Lazy-loaded and registered only
@@ -221,6 +224,17 @@ const router = createBrowserRouter([
               { path: "new", element: <NewPurchaseOrder /> },
               { path: ":id", element: <PurchaseOrderDetail /> },
               { path: ":id/edit", element: <EditPurchaseOrder /> },
+            ],
+          },
+          {
+            // Keuangan — OWNER + PHARMACIST read it; the write controls inside
+            // hang off canManageFinance (OWNER), mirroring the proto.
+            path: "finance",
+            children: [
+              { index: true, element: <Navigate to="accounts" replace /> },
+              { path: "accounts", element: <Accounts /> },
+              { path: "accounts/:id", element: <AccountDetail /> },
+              { path: "report", element: <FinanceReport /> },
             ],
           },
           {

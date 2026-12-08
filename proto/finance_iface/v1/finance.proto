@@ -1,0 +1,329 @@
+syntax = "proto3";
+
+package finance_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/finance_iface/v1;financeifacev1";
+
+// Keuangan: the money the shop holds (cash boxes, bank accounts, e-wallets)
+// and every movement of it. Reads are OWNER + PHARMACIST ("Admin"); anything
+// that creates an account or moves money by hand is OWNER only. Sales, refunds
+// and supplier payments post on their own through the event bus.
+
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_CASH = 1;      // a cash box / laci kas
+  ACCOUNT_TYPE_BANK = 2;
+  ACCOUNT_TYPE_EWALLET = 3;   // QRIS merchant / e-wallet balance
+}
+
+enum AccountStatus {
+  ACCOUNT_STATUS_UNSPECIFIED = 0;
+  ACCOUNT_STATUS_ACTIVE = 1;
+  ACCOUNT_STATUS_ARCHIVED = 2;
+}
+
+enum EntryKind {
+  ENTRY_KIND_UNSPECIFIED = 0;
+  ENTRY_KIND_OPENING_BALANCE = 1;
+  ENTRY_KIND_TRANSFER = 2;
+  ENTRY_KIND_CAPITAL = 3;          // the owner's own money in (+) or out (-)
+  ENTRY_KIND_ADJUSTMENT = 4;       // from reconcile only
+  ENTRY_KIND_SALE = 5;             // a completed POS sale (+)
+  ENTRY_KIND_SALE_REFUND = 6;      // a refunded POS sale (-)
+  ENTRY_KIND_SUPPLIER_PAYMENT = 7; // a purchase-order payment (-)
+}
+
+enum CapitalDirection {
+  CAPITAL_DIRECTION_UNSPECIFIED = 0;
+  CAPITAL_DIRECTION_IN = 1;
+  CAPITAL_DIRECTION_OUT = 2;
+}
+
+enum ReportGranularity {
+  REPORT_GRANULARITY_UNSPECIFIED = 0; // = DAY
+  REPORT_GRANULARITY_DAY = 1;
+  REPORT_GRANULARITY_MONTH = 2;
+}
+
+message FinancialAccount {
+  string id = 1;
+  AccountType type = 2;
+  string name = 3;
+  string provider = 4;          // bank / wallet name, e.g. "BCA"
+  string account_number = 5;
+  string holder_name = 6;
+  string description = 7;
+  AccountStatus status = 8;
+  int64 balance = 9;            // whole rupiah, may be below zero
+  int64 reconciled_at = 10;     // unix seconds; 0 = never reconciled
+  int64 created_at = 11;
+  int64 updated_at = 12;
+  // Warehouses whose cash or non-cash takings land here (how many). An
+  // account in use cannot be archived.
+  int32 warehouse_use_count = 13;
+}
+
+message FinancialAccountRef {
+  string id = 1;
+  string name = 2;
+  AccountType type = 3;
+  AccountStatus status = 4;
+}
+
+message AccountEntry {
+  string id = 1;
+  string account_id = 2;
+  int64 seq = 3;
+  EntryKind kind = 4;
+  int64 amount = 5;             // signed: + money in, - money out
+  int64 balance_after = 6;
+  int64 occurred_at = 7;        // unix seconds: when the money moved
+  string note = 8;
+  string actor_id = 9;          // "" = posted from an event
+  string group_id = 10;         // the two legs of a transfer share it
+  string counter_account_id = 11;
+  string sale_id = 12;
+  string supplier_payment_id = 13;
+  string warehouse_id = 14;
+  int64 created_at = 15;        // unix seconds: when it was recorded
+  // Document numbers, denormalized for the statement (a code, not a name):
+  string sale_no = 16;          // INV-… for SALE / SALE_REFUND
+  string purchase_order_id = 17;
+  string po_no = 18;            // PO-… for SUPPLIER_PAYMENT
+}
+
+service FinanceService {
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetAccountsSummary(GetAccountsSummaryRequest) returns (GetAccountsSummaryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc SearchAccounts(SearchAccountsRequest) returns (SearchAccountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc ResolveAccounts(ResolveAccountsRequest) returns (ResolveAccountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ArchiveAccount(ArchiveAccountRequest) returns (ArchiveAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc RestoreAccount(RestoreAccountRequest) returns (RestoreAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc TransferFunds(TransferFundsRequest) returns (TransferFundsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc RecordCapital(RecordCapitalRequest) returns (RecordCapitalResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ReconcileAccount(ReconcileAccountRequest) returns (ReconcileAccountResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ListAccountEntries(ListAccountEntriesRequest) returns (ListAccountEntriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetFinanceReport(GetFinanceReportRequest) returns (GetFinanceReportResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc ListWarehouseAccounts(ListWarehouseAccountsRequest) returns (ListWarehouseAccountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc SetWarehouseAccounts(SetWarehouseAccountsRequest) returns (SetWarehouseAccountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+}
+
+message ListAccountsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  string query = 3;                 // name / provider / account number
+  AccountType type = 4;             // UNSPECIFIED = every type
+  bool include_archived = 5;        // false = ACTIVE only
+}
+message ListAccountsResponse {
+  repeated FinancialAccount accounts = 1;
+  int32 total = 2;
+}
+
+// Same filters as ListAccounts (no paging). Totals are over the matching set.
+message GetAccountsSummaryRequest {
+  string query = 1;
+  AccountType type = 2;
+  bool include_archived = 3;
+}
+message GetAccountsSummaryResponse {
+  int64 total_balance = 1;
+  int32 account_count = 2;
+  int32 below_zero_count = 3;
+  int64 cash_balance = 4;
+  int64 bank_balance = 5;
+  int64 ewallet_balance = 6;
+}
+
+message GetAccountRequest { string id = 1; }
+message GetAccountResponse { FinancialAccount account = 1; }
+
+message SearchAccountsRequest {
+  string query = 1;
+  int32 limit = 2;
+  bool include_archived = 3;
+}
+message SearchAccountsResponse { repeated FinancialAccount accounts = 1; }
+
+message ResolveAccountsRequest { repeated string ids = 1; }
+message ResolveAccountsResponse { repeated FinancialAccountRef accounts = 1; }
+
+message CreateAccountRequest {
+  AccountType type = 1;
+  string name = 2;
+  string provider = 3;
+  string account_number = 4;     // required for BANK / EWALLET, ignored for CASH
+  string holder_name = 5;
+  string description = 6;
+  int64 opening_balance = 7;     // >= 0
+  int64 opening_on = 8;          // unix seconds of the day it starts; 0 = now; never in the future
+}
+message CreateAccountResponse { FinancialAccount account = 1; }
+
+// The type is fixed once created (a cash box does not become a bank account).
+message UpdateAccountRequest {
+  string id = 1;
+  string name = 2;
+  string provider = 3;
+  string account_number = 4;
+  string holder_name = 5;
+  string description = 6;
+}
+message UpdateAccountResponse { FinancialAccount account = 1; }
+
+// Only at a zero balance, and not while a warehouse uses it.
+message ArchiveAccountRequest { string id = 1; }
+message ArchiveAccountResponse { FinancialAccount account = 1; }
+
+message RestoreAccountRequest { string id = 1; }
+message RestoreAccountResponse { FinancialAccount account = 1; }
+
+message TransferFundsRequest {
+  string from_account_id = 1;
+  string to_account_id = 2;
+  int64 amount = 3;              // > 0
+  int64 occurred_on = 4;         // unix seconds; 0 = now; never in the future
+  string note = 5;
+}
+message TransferFundsResponse {
+  AccountEntry from_entry = 1;
+  AccountEntry to_entry = 2;
+}
+
+message RecordCapitalRequest {
+  string account_id = 1;
+  CapitalDirection direction = 2;
+  int64 amount = 3;              // > 0; the direction gives the sign
+  int64 occurred_on = 4;
+  string note = 5;
+}
+message RecordCapitalResponse { AccountEntry entry = 1; }
+
+// The owner types what is really in the account; the difference posts as an
+// ADJUSTMENT (a note is required when it is not zero). reconciled_at is
+// stamped either way.
+message ReconcileAccountRequest {
+  string account_id = 1;
+  int64 actual_balance = 2;
+  string note = 3;
+}
+message ReconcileAccountResponse {
+  int64 difference = 1;          // actual - book; 0 = books matched
+  AccountEntry entry = 2;        // unset when difference = 0
+  FinancialAccount account = 3;
+}
+
+message ListAccountEntriesRequest {
+  string account_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  repeated EntryKind kinds = 4;  // empty = every kind
+  int64 from_unix = 5;           // on occurred_at, [from, to)
+  int64 to_unix = 6;
+}
+message ListAccountEntriesResponse {
+  repeated AccountEntry entries = 1;  // newest first (seq DESC)
+  int32 total = 2;
+}
+
+message GetFinanceReportRequest {
+  int64 from_unix = 1;           // required, [from, to), at most 366 days
+  int64 to_unix = 2;
+  repeated string account_ids = 3;  // empty = every account (archived included)
+  ReportGranularity granularity = 4;
+}
+// One period (a local day or month). Every money figure is signed: + in, - out.
+// opening + change = closing.
+message FinanceReportRow {
+  string period = 1;             // "2026-12-08" or "2026-12"
+  int64 opening_balance = 2;
+  int64 opening_entries = 3;     // OPENING_BALANCE rows posted in the period
+  int64 sales = 4;
+  int64 sale_refunds = 5;
+  int64 supplier_payments = 6;
+  int64 transfers = 7;           // net of both legs (0 when both accounts are in the report)
+  int64 capital = 8;
+  int64 adjustments = 9;
+  int64 change = 10;
+  int64 closing_balance = 11;
+}
+message FinanceReportAccountRow {
+  string account_id = 1;
+  int64 opening_balance = 2;
+  int64 change = 3;
+  int64 closing_balance = 4;
+}
+message GetFinanceReportResponse {
+  repeated FinanceReportRow rows = 1;            // every period in the range, movement or not
+  FinanceReportRow total = 2;                    // the whole range in one row (period = "")
+  repeated FinanceReportAccountRow accounts = 3; // per account over the whole range
+}
+
+message WarehouseAccounts {
+  string warehouse_id = 1;
+  string warehouse_code = 2;
+  string warehouse_name = 3;
+  string cash_account_id = 4;       // "" = not set: cash sales post nothing
+  string non_cash_account_id = 5;   // "" = not set: non-cash sales post nothing
+}
+message ListWarehouseAccountsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListWarehouseAccountsResponse {
+  repeated WarehouseAccounts warehouses = 1;
+  int32 total = 2;
+}
+
+// Both fields are written as given; "" clears one.
+message SetWarehouseAccountsRequest {
+  string warehouse_id = 1;
+  string cash_account_id = 2;
+  string non_cash_account_id = 3;
+}
+message SetWarehouseAccountsResponse { WarehouseAccounts warehouse = 1; }

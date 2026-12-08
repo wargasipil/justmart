@@ -55,4 +55,10 @@ connector:
 # exe. SQLite backups use VACUUM INTO (a consistent snapshot, no external tools).
 backup:
   directory: ./backups
+
+# Keuangan's event bus keeps its working files here, next to the exe. Safe to
+# delete while the app is stopped: the database keeps every event until it is
+# applied, and the app sends the open ones again.
+events:
+  dir: ./event_data
 __LICENSE_BLOCK__

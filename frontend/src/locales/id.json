@@ -62,6 +62,9 @@
     "section": "Bagian"
   },
   "nav": {
+    "finance": "Keuangan",
+    "financeAccounts": "Akun",
+    "financeReport": "Laporan",
     "dashboard": "Dasbor",
     "order": "Order",
     "pos": "Kasir",
@@ -275,6 +278,20 @@
     "updateAvailable": "Pembaruan tersedia · v{{version}}"
   },
   "purchasing": {
+    "pay": {
+      "account": "Dibayar dari akun",
+      "outside": "Dibayar di luar akun",
+      "accountHint": "Kosongkan bila uangnya tidak berasal dari akun Keuangan — pembayaran tetap dicatat, tetapi tidak dibukukan.",
+      "paidOn": "Tanggal bayar"
+    },
+    "paymentHistory": {
+      "section": "Pembayaran",
+      "date": "Tanggal",
+      "account": "Akun",
+      "by": "Dicatat oleh",
+      "outside": "Di luar akun",
+      "legacy": "{{amount}} dibayar sebelum riwayat pembayaran dicatat, jadi tidak ada rinciannya di sini."
+    },
     "title": "Restok",
     "description": "Pesanan pembelian dari draf hingga diterima dan dibayar.",
     "tabs": {
@@ -1218,6 +1235,9 @@
     "tryAgain": "Coba lagi"
   },
   "validation": {
+    "dateInFuture": "Tanggal tidak boleh di masa depan",
+    "overpay": "Melebihi sisa tagihan",
+    "noteRequired": "Catatan wajib diisi",
     "required": "Wajib diisi",
     "minLength": "Minimal {{count}} karakter",
     "maxLength": "Maksimal {{count}} karakter",
@@ -1286,6 +1306,20 @@
     "deleteBody": "Hapus harga grosir ini? Tidak dapat dibatalkan."
   },
   "serverErrors": {
+    "finance": {
+      "nameTaken": "Sudah ada akun lain dengan nama ini",
+      "accountNotFound": "Akun tersebut sudah tidak ada",
+      "accountArchived": "Akun tersebut sudah diarsipkan dan tidak bisa menerima mutasi baru",
+      "balanceNotZero": "Hanya akun bersaldo nol yang bisa diarsipkan. Transfer keluar atau rekonsiliasi ke nol terlebih dulu.",
+      "accountInUse": "Masih ada gudang yang menyetor penjualannya ke akun ini. Ganti akun setoran gudang itu terlebih dulu.",
+      "sameAccount": "Pilih akun tujuan yang berbeda",
+      "amountInvalid": "Jumlah harus lebih dari nol",
+      "directionRequired": "Pilih modal masuk atau modal keluar",
+      "noteRequired": "Catatan wajib diisi bila saldo sebenarnya berbeda dari pembukuan",
+      "rangeInvalid": "Pilih rentang tanggal yang valid",
+      "rangeTooLong": "Laporan mencakup paling lama 366 hari. Pilih rentang yang lebih pendek.",
+      "warehouseNotFound": "Gudang tersebut sudah tidak ada"
+    },
     "common": {
       "itemsRequired": "Tambahkan minimal satu item",
       "qtyInvalid": "Jumlah harus lebih dari nol",
@@ -1513,6 +1547,169 @@
         "rangeOneDate": "Satu tanggal yang bisa difilter — tanpa prop fields",
         "rangeManyDates": "Beberapa tanggal — fields + field + onFieldChange"
       }
+    }
+  },
+  "finance": {
+    "accounts": {
+      "title": "Akun",
+      "description": "Semua tempat uang toko disimpan — laci kas, rekening bank dan dompet digital — beserta saldonya.",
+      "add": "Akun baru",
+      "editTitle": "Ubah akun",
+      "created": "Akun dibuat",
+      "saved": "Akun disimpan",
+      "searchPlaceholder": "Cari nama, bank atau nomor…",
+      "allTypes": "Semua jenis",
+      "empty": "Belum ada akun. Tambahkan yang pertama.",
+      "summary": {
+        "total": "Total saldo",
+        "cash": "Kas",
+        "bank": "Bank",
+        "ewallet": "Dompet digital",
+        "count": "Jumlah akun",
+        "belowZero": "Saldo minus"
+      }
+    },
+    "types": {
+      "cash": "Kas",
+      "bank": "Bank",
+      "ewallet": "Dompet digital",
+      "unknown": "—"
+    },
+    "kinds": {
+      "openingBalance": "Saldo awal",
+      "transfer": "Transfer",
+      "capital": "Modal",
+      "adjustment": "Penyesuaian",
+      "sale": "Penjualan",
+      "saleRefund": "Refund",
+      "supplierPayment": "Bayar pemasok",
+      "unknown": "—"
+    },
+    "fields": {
+      "type": "Jenis",
+      "name": "Nama",
+      "provider": "Bank / penyedia",
+      "accountNumber": "Nomor rekening",
+      "holderName": "Atas nama",
+      "description": "Keterangan",
+      "openingBalance": "Saldo awal",
+      "openingOn": "Tanggal saldo awal",
+      "balance": "Saldo",
+      "reconciledAt": "Terakhir direkonsiliasi",
+      "warehouseUse": "Dipakai gudang",
+      "createdAt": "Dibuat",
+      "amount": "Jumlah",
+      "date": "Tanggal",
+      "note": "Catatan"
+    },
+    "hints": {
+      "providerPlaceholder": "mis. BCA, Mandiri, GoPay",
+      "typeFixed": "Jenis akun tidak bisa diubah setelah akun dibuat.",
+      "openingBalance": "Isi akun saat mulai dicatat. Setelah itu saldo hanya berubah lewat mutasi.",
+      "openingOn": "Kosongkan untuk mulai hari ini. Tidak boleh tanggal yang akan datang."
+    },
+    "neverReconciled": "Belum pernah",
+    "detail": {
+      "description": "Saldo, rincian dan seluruh mutasi akun ini.",
+      "infoSection": "Rincian akun"
+    },
+    "actions": {
+      "transfer": "Transfer",
+      "capitalIn": "Modal masuk",
+      "capitalOut": "Modal keluar",
+      "reconcile": "Rekonsiliasi",
+      "archive": "Arsipkan",
+      "restore": "Pulihkan"
+    },
+    "transfer": {
+      "title": "Transfer dana",
+      "from": "Dari",
+      "to": "Ke",
+      "balance": "Saldo",
+      "done": "Transfer dicatat"
+    },
+    "capital": {
+      "hintIn": "Uang pribadi pemilik yang dimasukkan ke akun ini.",
+      "hintOut": "Uang yang diambil pemilik dari akun ini untuk keperluan pribadi (prive).",
+      "doneIn": "Modal masuk dicatat",
+      "doneOut": "Modal keluar dicatat"
+    },
+    "reconcile": {
+      "title": "Rekonsiliasi",
+      "hint": "Hitung isi akun yang sebenarnya lalu masukkan di sini. Selisih dengan pembukuan dicatat sebagai penyesuaian.",
+      "actual": "Saldo sebenarnya",
+      "book": "Saldo di pembukuan",
+      "difference": "Selisih",
+      "matched": "Pembukuan cocok — menyimpan hanya menandai akun sudah direkonsiliasi.",
+      "willAdjust": "Selisihnya akan dicatat sebagai penyesuaian.",
+      "noteHint": "Wajib diisi bila saldo sebenarnya berbeda dari pembukuan.",
+      "doneMatched": "Rekonsiliasi selesai — pembukuan cocok",
+      "doneAdjusted": "Rekonsiliasi selesai — penyesuaian {{amount}} dicatat"
+    },
+    "archive": {
+      "confirm": "Arsipkan {{name}}? Akun yang diarsipkan tidak menerima uang baru. Hanya akun bersaldo nol yang tidak dipakai gudang mana pun untuk setoran penjualan yang bisa diarsipkan.",
+      "confirmRestore": "Pulihkan {{name}}? Akun ini bisa menerima uang lagi.",
+      "blockedBalance": "Akun ini masih berisi {{amount}}. Transfer keluar atau rekonsiliasi ke nol terlebih dulu.",
+      "blockedInUse_one": "{{count}} gudang masih menyetor penjualannya ke sini. Ganti akun setoran gudang itu terlebih dulu.",
+      "blockedInUse_other": "{{count}} gudang masih menyetor penjualannya ke sini. Ganti akun setoran gudang-gudang itu terlebih dulu.",
+      "archived": "Akun diarsipkan",
+      "restored": "Akun dipulihkan"
+    },
+    "statement": {
+      "title": "Mutasi",
+      "date": "Tanggal",
+      "kind": "Jenis",
+      "allKinds": "Semua jenis",
+      "description": "Keterangan",
+      "balanceAfter": "Saldo akhir",
+      "empty": "Tidak ada mutasi pada rentang ini.",
+      "saleRef": "Penjualan",
+      "refundRef": "Refund penjualan",
+      "poRef": "Pembayaran",
+      "transferTo": "Transfer ke",
+      "transferFrom": "Transfer dari"
+    },
+    "report": {
+      "title": "Laporan keuangan",
+      "description": "Uang masuk dan keluar per hari atau per bulan, dengan saldo awal dan saldo akhir setiap periode.",
+      "granularity": "Kelompokkan",
+      "byDay": "Per hari",
+      "byMonth": "Per bulan",
+      "accountFilter": "Akun",
+      "allAccounts": "Semua akun",
+      "total": "Total",
+      "perAccount": "Per akun sepanjang rentang",
+      "empty": "Tidak ada periode pada rentang ini.",
+      "noAccounts": "Tidak ada akun bersaldo pada rentang ini.",
+      "columns": {
+        "period": "Periode",
+        "account": "Akun",
+        "opening": "Saldo awal",
+        "openingEntries": "Akun baru",
+        "sales": "Penjualan",
+        "saleRefunds": "Refund",
+        "supplierPayments": "Bayar pemasok",
+        "transfers": "Transfer",
+        "capital": "Modal",
+        "adjustments": "Penyesuaian",
+        "change": "Perubahan",
+        "closing": "Saldo akhir"
+      }
+    },
+    "warehouse": {
+      "title": "Akun setoran penjualan",
+      "description": "Ke akun Keuangan mana penjualan gudang ini disetor.",
+      "cash": "Penjualan tunai",
+      "nonCash": "Penjualan non-tunai",
+      "unset": "Belum diatur — penjualan ini tidak dicatat ke akun mana pun.",
+      "change": "Ubah",
+      "none": "Belum diatur",
+      "clearHint": "Kosongkan untuk berhenti mencatat penjualan ini.",
+      "effectHint": "Berlaku untuk penjualan yang selesai mulai sekarang; penjualan sebelumnya tetap di akun lamanya.",
+      "saved": "Akun setoran disimpan"
+    },
+    "select": {
+      "placeholder": "Pilih akun"
     }
   }
 }

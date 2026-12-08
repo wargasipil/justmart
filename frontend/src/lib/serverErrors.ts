@@ -143,6 +143,32 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "purchasing.receipt_lot_in_stocktake": { i18nKey: "serverErrors.purchasing.receiptLotInStocktake" },
   "purchasing.receipt_cancel_po_closed": { i18nKey: "serverErrors.purchasing.receiptCancelPoClosed" },
   "purchasing.receipt_already_voided": { i18nKey: "serverErrors.purchasing.receiptAlreadyVoided" },
+  // Paying a restock order (PayDialog): the day it was paid is never the future.
+  "purchasing.paid_on_future": { field: "paidOn", i18nKey: "validation.dateInFuture" },
+  // ...and never more than is still owed (owner decision 2026-12-08).
+  "purchasing.overpay": { field: "amount", i18nKey: "validation.overpay" },
+  // finance (Keuangan). The finance forms share field names on purpose so one
+  // token lands on the right field in each of them: every "when" field is
+  // `date`, every money field `amount`, a transfer's target `toAccountId`.
+  // Tokens with no field (archive refusals, an account that vanished or was
+  // archived under a picker, the report's range) are translated toasts.
+  "finance.type_required": { field: "type", i18nKey: "validation.required" },
+  "finance.name_required": { field: "name", i18nKey: "validation.required" },
+  "finance.name_taken": { field: "name", i18nKey: "serverErrors.finance.nameTaken" },
+  "finance.account_number_required": { field: "accountNumber", i18nKey: "validation.required" },
+  "finance.opening_negative": { field: "openingBalance", i18nKey: "serverErrors.common.amountNegative" },
+  "finance.date_in_future": { field: "date", i18nKey: "validation.dateInFuture" },
+  "finance.amount_invalid": { field: "amount", i18nKey: "serverErrors.finance.amountInvalid" },
+  "finance.same_account": { field: "toAccountId", i18nKey: "serverErrors.finance.sameAccount" },
+  "finance.note_required": { field: "note", i18nKey: "serverErrors.finance.noteRequired" },
+  "finance.direction_required": { i18nKey: "serverErrors.finance.directionRequired" },
+  "finance.account_not_found": { i18nKey: "serverErrors.finance.accountNotFound" },
+  "finance.account_archived": { i18nKey: "serverErrors.finance.accountArchived" },
+  "finance.balance_not_zero": { i18nKey: "serverErrors.finance.balanceNotZero" },
+  "finance.account_in_use": { i18nKey: "serverErrors.finance.accountInUse" },
+  "finance.range_invalid": { i18nKey: "serverErrors.finance.rangeInvalid" },
+  "finance.range_too_long": { i18nKey: "serverErrors.finance.rangeTooLong" },
+  "finance.warehouse_not_found": { i18nKey: "serverErrors.finance.warehouseNotFound" },
   // transfer
   "transfer.warehouse_required": { i18nKey: "validation.required" },
   "transfer.same_warehouse": { i18nKey: "serverErrors.transfer.sameWarehouse" },

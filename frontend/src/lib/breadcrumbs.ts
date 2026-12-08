@@ -76,6 +76,12 @@ const ROUTES: RouteDef[] = [
   { path: "/inventory/stocktake/:id", dynamic: true, parent: "/inventory/stocktake" },
   { path: "/inventory/transfers", labelKey: "inventory.tabs.transfers", parent: "@inventory" },
 
+  // Keuangan: a sidebar group with no page of its own (/finance redirects).
+  { path: "@finance", labelKey: "nav.finance" },
+  { path: "/finance/accounts", labelKey: "nav.financeAccounts", parent: "@finance" },
+  { path: "/finance/accounts/:id", dynamic: true, parent: "/finance/accounts" },
+  { path: "/finance/report", labelKey: "nav.financeReport", parent: "@finance" },
+
   { path: "/prescriptions", labelKey: "nav.prescriptions" },
   { path: "/prescriptions/new", labelKey: "prescriptions.addTitle", parent: "/prescriptions" },
 

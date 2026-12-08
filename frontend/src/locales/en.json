@@ -62,6 +62,9 @@
     "section": "Section"
   },
   "nav": {
+    "finance": "Finance",
+    "financeAccounts": "Accounts",
+    "financeReport": "Report",
     "dashboard": "Dashboard",
     "order": "Order",
     "pos": "POS",
@@ -275,6 +278,20 @@
     "updateAvailable": "Update available · v{{version}}"
   },
   "purchasing": {
+    "pay": {
+      "account": "Paid from account",
+      "outside": "Paid outside the accounts",
+      "accountHint": "Leave empty when the money did not come from one of the shop's finance accounts — the payment is recorded but nothing is booked.",
+      "paidOn": "Payment date"
+    },
+    "paymentHistory": {
+      "section": "Payments",
+      "date": "Date",
+      "account": "Account",
+      "by": "Recorded by",
+      "outside": "Outside the accounts",
+      "legacy": "{{amount}} was paid before payment history was kept, so it has no details here."
+    },
     "title": "Restock",
     "description": "Purchase orders from draft through receiving and payment.",
     "tabs": {
@@ -1218,6 +1235,9 @@
     "tryAgain": "Try again"
   },
   "validation": {
+    "dateInFuture": "The date cannot be in the future",
+    "overpay": "More than what is still owed",
+    "noteRequired": "A note is required",
     "required": "This field is required",
     "minLength": "Must be at least {{count}} characters",
     "maxLength": "Must be at most {{count}} characters",
@@ -1286,6 +1306,20 @@
     "deleteBody": "Remove this wholesale price? This cannot be undone."
   },
   "serverErrors": {
+    "finance": {
+      "nameTaken": "Another account already has this name",
+      "accountNotFound": "That account no longer exists",
+      "accountArchived": "That account is archived and cannot take new entries",
+      "balanceNotZero": "Only an account with a zero balance can be archived. Transfer the money out or reconcile it to zero first.",
+      "accountInUse": "A warehouse still posts its takings to this account. Change that warehouse's takings accounts first.",
+      "sameAccount": "Choose a different account to transfer to",
+      "amountInvalid": "The amount must be greater than zero",
+      "directionRequired": "Choose capital in or capital out",
+      "noteRequired": "A note is required when the actual balance differs from the books",
+      "rangeInvalid": "Choose a valid date range",
+      "rangeTooLong": "The report covers at most 366 days. Choose a shorter range.",
+      "warehouseNotFound": "That warehouse no longer exists"
+    },
     "common": {
       "itemsRequired": "Add at least one item",
       "qtyInvalid": "Quantity must be greater than zero",
@@ -1513,6 +1547,169 @@
         "rangeOneDate": "One filterable date — no fields prop",
         "rangeManyDates": "Several filterable dates — fields + field + onFieldChange"
       }
+    }
+  },
+  "finance": {
+    "accounts": {
+      "title": "Accounts",
+      "description": "Every place the shop keeps money — cash boxes, bank accounts and e-wallets — and what each one holds.",
+      "add": "New account",
+      "editTitle": "Edit account",
+      "created": "Account created",
+      "saved": "Account saved",
+      "searchPlaceholder": "Search name, bank or number…",
+      "allTypes": "All types",
+      "empty": "No accounts yet. Add the first one.",
+      "summary": {
+        "total": "Total balance",
+        "cash": "Cash",
+        "bank": "Bank",
+        "ewallet": "E-wallet",
+        "count": "Accounts",
+        "belowZero": "Below zero"
+      }
+    },
+    "types": {
+      "cash": "Cash",
+      "bank": "Bank",
+      "ewallet": "E-wallet",
+      "unknown": "—"
+    },
+    "kinds": {
+      "openingBalance": "Opening balance",
+      "transfer": "Transfer",
+      "capital": "Capital",
+      "adjustment": "Adjustment",
+      "sale": "Sale",
+      "saleRefund": "Refund",
+      "supplierPayment": "Supplier payment",
+      "unknown": "—"
+    },
+    "fields": {
+      "type": "Type",
+      "name": "Name",
+      "provider": "Bank / provider",
+      "accountNumber": "Account number",
+      "holderName": "Account holder",
+      "description": "Description",
+      "openingBalance": "Opening balance",
+      "openingOn": "Opening date",
+      "balance": "Balance",
+      "reconciledAt": "Last reconciled",
+      "warehouseUse": "Used by warehouses",
+      "createdAt": "Created",
+      "amount": "Amount",
+      "date": "Date",
+      "note": "Note"
+    },
+    "hints": {
+      "providerPlaceholder": "e.g. BCA, Mandiri, GoPay",
+      "typeFixed": "The type cannot be changed once the account exists.",
+      "openingBalance": "What the account holds when you start tracking it. Afterwards the balance only moves through entries.",
+      "openingOn": "Leave empty to start today. Cannot be in the future."
+    },
+    "neverReconciled": "Never",
+    "detail": {
+      "description": "Balance, details and every movement of this account.",
+      "infoSection": "Account details"
+    },
+    "actions": {
+      "transfer": "Transfer",
+      "capitalIn": "Capital in",
+      "capitalOut": "Capital out",
+      "reconcile": "Reconcile",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "transfer": {
+      "title": "Transfer funds",
+      "from": "From",
+      "to": "To",
+      "balance": "Balance",
+      "done": "Transfer recorded"
+    },
+    "capital": {
+      "hintIn": "The owner's own money put into this account.",
+      "hintOut": "Money the owner takes out of this account for personal use.",
+      "doneIn": "Capital in recorded",
+      "doneOut": "Capital out recorded"
+    },
+    "reconcile": {
+      "title": "Reconcile",
+      "hint": "Count what is really in the account and enter it. Any difference from the books is recorded as an adjustment.",
+      "actual": "Actual balance",
+      "book": "Balance in the books",
+      "difference": "Difference",
+      "matched": "The books match — saving only marks the account as reconciled.",
+      "willAdjust": "The difference will be recorded as an adjustment.",
+      "noteHint": "Required when the actual balance differs from the books.",
+      "doneMatched": "Reconciled — the books matched",
+      "doneAdjusted": "Reconciled — adjustment of {{amount}} recorded"
+    },
+    "archive": {
+      "confirm": "Archive {{name}}? An archived account takes no new money. Only an account with a zero balance that no warehouse uses for its takings can be archived.",
+      "confirmRestore": "Restore {{name}}? It can receive money again.",
+      "blockedBalance": "This account still holds {{amount}}. Transfer it out or reconcile to zero first.",
+      "blockedInUse_one": "{{count}} warehouse still posts its takings here. Change that warehouse's takings accounts first.",
+      "blockedInUse_other": "{{count}} warehouses still post their takings here. Change those warehouses' takings accounts first.",
+      "archived": "Account archived",
+      "restored": "Account restored"
+    },
+    "statement": {
+      "title": "Statement",
+      "date": "Date",
+      "kind": "Kind",
+      "allKinds": "All kinds",
+      "description": "Description",
+      "balanceAfter": "Balance after",
+      "empty": "No entries in this range.",
+      "saleRef": "Sale",
+      "refundRef": "Refund of sale",
+      "poRef": "Payment for",
+      "transferTo": "Transfer to",
+      "transferFrom": "Transfer from"
+    },
+    "report": {
+      "title": "Finance report",
+      "description": "Money in and out per day or month, with the opening and closing balance of every period.",
+      "granularity": "Group by",
+      "byDay": "Per day",
+      "byMonth": "Per month",
+      "accountFilter": "Account",
+      "allAccounts": "All accounts",
+      "total": "Total",
+      "perAccount": "Per account over the range",
+      "empty": "No periods in this range.",
+      "noAccounts": "No account had a balance in this range.",
+      "columns": {
+        "period": "Period",
+        "account": "Account",
+        "opening": "Opening",
+        "openingEntries": "New accounts",
+        "sales": "Sales",
+        "saleRefunds": "Refunds",
+        "supplierPayments": "Supplier payments",
+        "transfers": "Transfers",
+        "capital": "Capital",
+        "adjustments": "Adjustments",
+        "change": "Change",
+        "closing": "Closing"
+      }
+    },
+    "warehouse": {
+      "title": "Takings accounts",
+      "description": "Which finance account this warehouse's sales are deposited into.",
+      "cash": "Cash sales",
+      "nonCash": "Non-cash sales",
+      "unset": "Not set — these sales are not posted to any account.",
+      "change": "Change",
+      "none": "Not set",
+      "clearHint": "Clear the field to stop posting these sales.",
+      "effectHint": "Applies to sales completed from now on; earlier sales stay where they were posted.",
+      "saved": "Takings accounts saved"
+    },
+    "select": {
+      "placeholder": "Choose an account"
     }
   }
 }

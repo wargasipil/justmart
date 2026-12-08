@@ -41,3 +41,10 @@ printer:
 # (Dockerfile installs it), so the auto-download branch never triggers.
 backup:
   directory: /var/lib/justmart/backups
+
+# Keuangan's event bus (embedded san_message broker) keeps its working files
+# here. Not a volume on purpose: the event_outbox table holds every event
+# until it is applied, so a fresh container just republishes the open ones.
+# Override with JUSTMART_EVENTS_DIR.
+events:
+  dir: /var/lib/justmart/events

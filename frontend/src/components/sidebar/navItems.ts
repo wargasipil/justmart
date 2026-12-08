@@ -8,17 +8,20 @@ import {
   Factory,
   FileText,
   Handshake,
+  Landmark,
   LayoutDashboard,
   Package,
   Pill,
   Receipt,
   Repeat,
+  ScrollText,
   Settings as SettingsIcon,
   ShoppingBag,
   ShoppingCart,
   Truck,
   UserRound,
   Users as UsersIcon,
+  Wallet,
   Warehouse as WarehouseIcon,
 } from "lucide-react";
 
@@ -97,6 +100,19 @@ export function buildItems(t: (k: string) => string, isPharmacy: boolean): NavEn
         { to: "/inventory/movements", label: t("inventory.tabs.movements"), icon: ArrowLeftRight },
         { to: "/inventory/stocktake", label: t("inventory.tabs.stocktake"), icon: ClipboardList },
         { to: "/inventory/transfers", label: t("inventory.tabs.transfers"), icon: Repeat },
+      ],
+    },
+    {
+      // Keuangan: the shop's money — cash boxes, bank accounts, e-wallets and
+      // the report over them. OWNER + PHARMACIST (Admin reads; only the owner
+      // writes, gated in-page by canManageFinance). The till sees none of it.
+      kind: "group",
+      label: t("nav.finance"),
+      icon: Wallet,
+      roles: [Role.OWNER, Role.PHARMACIST],
+      children: [
+        { to: "/finance/accounts", label: t("nav.financeAccounts"), icon: Landmark },
+        { to: "/finance/report", label: t("nav.financeReport"), icon: ScrollText },
       ],
     },
     {

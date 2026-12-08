@@ -33,6 +33,19 @@ export const SummaryRow: Story = {
   ),
 };
 
+/**
+ * `tone="danger"` — a Keuangan balance below zero. Only the number turns red;
+ * the card stays the same so the row still reads as one strip.
+ */
+export const Danger: Story = {
+  render: () => (
+    <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>
+      <SummaryTile label="Total balance" value="Rp 48.750.000" />
+      <SummaryTile label="E-wallet" value="-Rp 1.250.000" tone="danger" />
+    </SimpleGrid>
+  ),
+};
+
 /** Empty date range / fresh install. Renders "0", never a blank. */
 export const ZeroState: Story = {
   render: () => (

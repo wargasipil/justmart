@@ -161,6 +161,7 @@ const orientation = useTabsOrientation();
         props: [
           { name: "label", type: "string", required: true, desc: "Metric name." },
           { name: "value", type: "string", required: true, desc: "Pre-formatted value (money via formatMoney)." },
+          { name: "tone", type: "\"default\" | \"danger\"", desc: "\"danger\" paints the value (not the card) red \u2014 a Keuangan balance below zero." },
         ],
         usage: `<SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>
   <SummaryTile
@@ -391,6 +392,29 @@ const form = useForm<z.infer<typeof Schema>>({ resolver: zodResolver(Schema) });
 {manufacturerLabel(manufacturerRefs.get(product.manufacturerId)) ?? "\u2014"}`,
         notes: "The twin of <SupplierSelect>, and the distinction is the whole point: a PABRIK made the goods, a PEMASOK sold them to this shop \u2014 one product legitimately has both, so the two fields sit together on the product form and are told apart by their glyph (Factory vs Building2). Same two-label rule: the picker leads with the NAME, while the exported manufacturerLabel() keeps CODE \u00b7 Name for TABLE CELLS. It resolves its own trigger label via useManufacturerRefs on the single selected id, so an edit form never flashes a raw UUID; an unset field issues no request at all. NOTE: unlike SupplierSelect its Storybook stories are MSW-MOCKED rather than needs-backend — the fake mirrors the server's own predicate (active-only, name/code match), so the picker is populated whether or not a dev server is running.",
         Demo: demo.ManufacturerSelectDemo,
+      },
+      {
+        id: "account-select",
+        name: "AccountSelect",
+        file: "src/components/AccountSelect.tsx",
+        summary: "Keuangan account picker: SearchableSelect pre-wired to SearchAccounts (active accounts only), rows with the type glyph and the current balance.",
+        props: [
+          { name: "value", type: "string", required: true, desc: "Account id (\"\" = none; the built-in × clears to \"\")." },
+          { name: "onChange", type: "(id: string) => void", desc: "Omit for a read-only display (pair with disabled)." },
+          { name: "onSelectItem", type: "(a: FinancialAccount | undefined) => void", desc: "Hands back the full picked account (balance included)." },
+          { name: "excludeId", type: "string", desc: "An account never to offer \u2014 the source of a transfer." },
+          { name: "selectedLabel", type: "string", desc: "Escape hatch \u2014 skips the internal resolve when the caller already has the account." },
+          { name: "ariaLabel", type: "string", desc: "Accessible name when the picker stands alone (not inside a Field.Root)." },
+          { name: "placeholder / disabled / size / width", type: "\u2014", desc: "Passed through. Placeholder defaults to finance.select.placeholder." },
+        ],
+        usage: `// Inside a form (RHF Controller + Field.Root names it):
+<AccountSelect value={field.value} onChange={field.onChange} excludeId={account.id} />
+
+// Standalone filter — give it a name:
+<AccountSelect size="sm" value={accountId} onChange={setAccountId}
+  placeholder={t("finance.report.allAccounts")} ariaLabel={t("finance.report.accountFilter")} />`,
+        notes: "Async mode only (HARD RULE: accounts grow with the shop) \u2014 SearchAccounts returns ACTIVE accounts, so an archived account is never offered as a target, while a pre-set archived value still resolves its name (ResolveAccounts includes archived rows). It resolves its own trigger label via useAccountRefs on the single selected id, so a saved value never flashes a raw UUID and an unset field costs no request. The clear (\u00d7) emitting \"\" is load-bearing: it is how a warehouse's takings account is unset and how the restock payment dialog goes back to \"paid outside the accounts\". Also exports AccountTypeIcon (Banknote / Landmark / Smartphone), the one type glyph every Keuangan surface uses. Storybook stories are MSW-mocked over the finance fixtures, like ManufacturerSelect.",
+        Demo: demo.AccountSelectDemo,
       },
       {
         id: "warehouse-select",

@@ -111,8 +111,13 @@ type PayPurchaseRequest struct {
 	PurchaseOrderId string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
 	Amount          int64                  `protobuf:"varint,2,opt,name=amount,proto3" json:"amount,omitempty"`
 	Note            string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The account the money left from (finance_iface). "" = paid outside the
+	// accounts: the payment is still recorded, nothing posts to Keuangan.
+	AccountId string `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// When it was paid, unix seconds; 0 = now. Never in the future.
+	PaidOn        int64 `protobuf:"varint,5,opt,name=paid_on,json=paidOn,proto3" json:"paid_on,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PayPurchaseRequest) Reset() {
@@ -164,6 +169,20 @@ func (x *PayPurchaseRequest) GetNote() string {
 		return x.Note
 	}
 	return ""
+}
+
+func (x *PayPurchaseRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *PayPurchaseRequest) GetPaidOn() int64 {
+	if x != nil {
+		return x.PaidOn
+	}
+	return 0
 }
 
 type PayPurchaseResponse struct {
@@ -317,6 +336,220 @@ func (x *GetSupplierBalancesResponse) GetBalances() []*SupplierBalance {
 	return nil
 }
 
+// One recorded PayPurchase. Payments made before payment history existed are
+// only in purchase_orders.paid_amount and have no row here.
+type SupplierPayment struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	PurchaseOrderId string                 `protobuf:"bytes,2,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	Amount          int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	AccountId       string                 `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"` // "" = paid outside the accounts
+	PaidAt          int64                  `protobuf:"varint,5,opt,name=paid_at,json=paidAt,proto3" json:"paid_at,omitempty"`         // unix seconds
+	Note            string                 `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
+	UserId          string                 `protobuf:"bytes,7,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CreatedAt       int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SupplierPayment) Reset() {
+	*x = SupplierPayment{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierPayment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierPayment) ProtoMessage() {}
+
+func (x *SupplierPayment) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierPayment.ProtoReflect.Descriptor instead.
+func (*SupplierPayment) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SupplierPayment) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SupplierPayment) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *SupplierPayment) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *SupplierPayment) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *SupplierPayment) GetPaidAt() int64 {
+	if x != nil {
+		return x.PaidAt
+	}
+	return 0
+}
+
+func (x *SupplierPayment) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *SupplierPayment) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SupplierPayment) GetCreatedAt() int64 {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return 0
+}
+
+type ListSupplierPaymentsRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderId string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	Limit           int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset          int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListSupplierPaymentsRequest) Reset() {
+	*x = ListSupplierPaymentsRequest{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSupplierPaymentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSupplierPaymentsRequest) ProtoMessage() {}
+
+func (x *ListSupplierPaymentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSupplierPaymentsRequest.ProtoReflect.Descriptor instead.
+func (*ListSupplierPaymentsRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListSupplierPaymentsRequest) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *ListSupplierPaymentsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListSupplierPaymentsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListSupplierPaymentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payments      []*SupplierPayment     `protobuf:"bytes,1,rep,name=payments,proto3" json:"payments,omitempty"` // newest first
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSupplierPaymentsResponse) Reset() {
+	*x = ListSupplierPaymentsResponse{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSupplierPaymentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSupplierPaymentsResponse) ProtoMessage() {}
+
+func (x *ListSupplierPaymentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSupplierPaymentsResponse.ProtoReflect.Descriptor instead.
+func (*ListSupplierPaymentsResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListSupplierPaymentsResponse) GetPayments() []*SupplierPayment {
+	if x != nil {
+		return x.Payments
+	}
+	return nil
+}
+
+func (x *ListSupplierPaymentsResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
 var File_purchasing_iface_v1_payment_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
@@ -330,11 +563,14 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\n" +
 	"paid_total\x18\x04 \x01(\x03R\tpaidTotal\x12 \n" +
 	"\voutstanding\x18\x05 \x01(\x03R\voutstanding\x12\"\n" +
-	"\ropen_po_count\x18\x06 \x01(\x05R\vopenPoCount\"l\n" +
+	"\ropen_po_count\x18\x06 \x01(\x05R\vopenPoCount\"\xa4\x01\n" +
 	"\x12PayPurchaseRequest\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x12\n" +
-	"\x04note\x18\x03 \x01(\tR\x04note\"\x84\x01\n" +
+	"\x04note\x18\x03 \x01(\tR\x04note\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x04 \x01(\tR\taccountId\x12\x17\n" +
+	"\apaid_on\x18\x05 \x01(\x03R\x06paidOn\"\x84\x01\n" +
 	"\x13PayPurchaseResponse\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x1f\n" +
 	"\vpaid_amount\x18\x02 \x01(\x03R\n" +
@@ -343,10 +579,29 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\x1aGetSupplierBalancesRequest\x12)\n" +
 	"\x10only_outstanding\x18\x01 \x01(\bR\x0fonlyOutstanding\"_\n" +
 	"\x1bGetSupplierBalancesResponse\x12@\n" +
-	"\bbalances\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierBalanceR\bbalances2\x85\x02\n" +
+	"\bbalances\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierBalanceR\bbalances\"\xe9\x01\n" +
+	"\x0fSupplierPayment\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
+	"\x11purchase_order_id\x18\x02 \x01(\tR\x0fpurchaseOrderId\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x04 \x01(\tR\taccountId\x12\x17\n" +
+	"\apaid_at\x18\x05 \x01(\x03R\x06paidAt\x12\x12\n" +
+	"\x04note\x18\x06 \x01(\tR\x04note\x12\x17\n" +
+	"\auser_id\x18\a \x01(\tR\x06userId\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\b \x01(\x03R\tcreatedAt\"w\n" +
+	"\x1bListSupplierPaymentsRequest\x12*\n" +
+	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"v\n" +
+	"\x1cListSupplierPaymentsResponse\x12@\n" +
+	"\bpayments\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierPaymentR\bpayments\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\x8b\x03\n" +
 	"\x16PurchasePaymentService\x12h\n" +
 	"\vPayPurchase\x12'.purchasing_iface.v1.PayPurchaseRequest\x1a(.purchasing_iface.v1.PayPurchaseResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
-	"\x13GetSupplierBalances\x12/.purchasing_iface.v1.GetSupplierBalancesRequest\x1a0.purchasing_iface.v1.GetSupplierBalancesResponse\"\x06\x8a\xb5\x18\x02\x01\x02BGZEgithub.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1b\x06proto3"
+	"\x13GetSupplierBalances\x12/.purchasing_iface.v1.GetSupplierBalancesRequest\x1a0.purchasing_iface.v1.GetSupplierBalancesResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x83\x01\n" +
+	"\x14ListSupplierPayments\x120.purchasing_iface.v1.ListSupplierPaymentsRequest\x1a1.purchasing_iface.v1.ListSupplierPaymentsResponse\"\x06\x8a\xb5\x18\x02\x01\x02BGZEgithub.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1b\x06proto3"
 
 var (
 	file_purchasing_iface_v1_payment_proto_rawDescOnce sync.Once
@@ -360,25 +615,31 @@ func file_purchasing_iface_v1_payment_proto_rawDescGZIP() []byte {
 	return file_purchasing_iface_v1_payment_proto_rawDescData
 }
 
-var file_purchasing_iface_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_purchasing_iface_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_purchasing_iface_v1_payment_proto_goTypes = []any{
-	(*SupplierBalance)(nil),             // 0: purchasing_iface.v1.SupplierBalance
-	(*PayPurchaseRequest)(nil),          // 1: purchasing_iface.v1.PayPurchaseRequest
-	(*PayPurchaseResponse)(nil),         // 2: purchasing_iface.v1.PayPurchaseResponse
-	(*GetSupplierBalancesRequest)(nil),  // 3: purchasing_iface.v1.GetSupplierBalancesRequest
-	(*GetSupplierBalancesResponse)(nil), // 4: purchasing_iface.v1.GetSupplierBalancesResponse
+	(*SupplierBalance)(nil),              // 0: purchasing_iface.v1.SupplierBalance
+	(*PayPurchaseRequest)(nil),           // 1: purchasing_iface.v1.PayPurchaseRequest
+	(*PayPurchaseResponse)(nil),          // 2: purchasing_iface.v1.PayPurchaseResponse
+	(*GetSupplierBalancesRequest)(nil),   // 3: purchasing_iface.v1.GetSupplierBalancesRequest
+	(*GetSupplierBalancesResponse)(nil),  // 4: purchasing_iface.v1.GetSupplierBalancesResponse
+	(*SupplierPayment)(nil),              // 5: purchasing_iface.v1.SupplierPayment
+	(*ListSupplierPaymentsRequest)(nil),  // 6: purchasing_iface.v1.ListSupplierPaymentsRequest
+	(*ListSupplierPaymentsResponse)(nil), // 7: purchasing_iface.v1.ListSupplierPaymentsResponse
 }
 var file_purchasing_iface_v1_payment_proto_depIdxs = []int32{
 	0, // 0: purchasing_iface.v1.GetSupplierBalancesResponse.balances:type_name -> purchasing_iface.v1.SupplierBalance
-	1, // 1: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
-	3, // 2: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
-	2, // 3: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
-	4, // 4: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	5, // 1: purchasing_iface.v1.ListSupplierPaymentsResponse.payments:type_name -> purchasing_iface.v1.SupplierPayment
+	1, // 2: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
+	3, // 3: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
+	6, // 4: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
+	2, // 5: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
+	4, // 6: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
+	7, // 7: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
+	5, // [5:8] is the sub-list for method output_type
+	2, // [2:5] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_payment_proto_init() }
@@ -392,7 +653,7 @@ func file_purchasing_iface_v1_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_payment_proto_rawDesc), len(file_purchasing_iface_v1_payment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

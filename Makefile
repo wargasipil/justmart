@@ -264,7 +264,7 @@ portable-windows-licensed:
 # guard is genuinely inert in every free flavor; `make test-license` runs the
 # same package with -tags license for the enforcing half.
 test-unit: test-migrations
-	$(GO_BACKEND) test ./internal/service/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... -count=1
+	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... -count=1
 
 # The licensed flavor's own tests. A separate target because -tags license
 # selects a DIFFERENT set of files (gate_enabled*.go instead of gate_disabled*.go),
@@ -293,7 +293,7 @@ test-migrations:
 # via JUSTMART_DB_{HOST,PORT,USER,PASSWORD,NAME,SSLMODE}.
 test-unit-postgres: export JUSTMART_TEST_DB_DRIVER := postgres
 test-unit-postgres:
-	$(GO_BACKEND) test ./internal/service/... -count=1 -p 1 -parallel 4
+	$(GO_BACKEND) test ./internal/service/... ./internal/events/... -count=1 -p 1 -parallel 4
 
 # Run the co-located unit suite against BOTH engines back-to-back (SQLite first
 # — fastest, no dependency — so it fails fast on the cheapest engine). This is

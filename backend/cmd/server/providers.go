@@ -16,6 +16,7 @@ import (
 	"github.com/justmart/backend/gen/branch_iface/v1/branchifacev1connect"
 	"github.com/justmart/backend/gen/connector_iface/v1/connectorifacev1connect"
 	"github.com/justmart/backend/gen/customer_iface/v1/customerifacev1connect"
+	"github.com/justmart/backend/gen/finance_iface/v1/financeifacev1connect"
 	"github.com/justmart/backend/gen/health_iface/v1/healthifacev1connect"
 	"github.com/justmart/backend/gen/inventory_iface/v1/inventoryifacev1connect"
 	"github.com/justmart/backend/gen/pos_iface/v1/posifacev1connect"
@@ -30,6 +31,7 @@ import (
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
 	"github.com/justmart/backend/internal/dbmigrate"
+	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/service/analytics"
 	authsvc "github.com/justmart/backend/internal/service/auth"
 	"github.com/justmart/backend/internal/service/backup"
@@ -38,6 +40,7 @@ import (
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/connector"
 	"github.com/justmart/backend/internal/service/customer"
+	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/health"
 	"github.com/justmart/backend/internal/service/manufacturer"
 	"github.com/justmart/backend/internal/service/prescription"
@@ -78,6 +81,7 @@ type Handlers struct {
 	Branches          *branch.BranchService
 	Connectors        *connector.ConnectorService
 	Customers         *customer.CustomerService
+	Finance           *finance.FinanceService
 	Health            *health.HealthService
 	PriceAgreements   *priceagreement.PriceAgreementService
 	Prescriptions     *prescription.PrescriptionService
@@ -106,6 +110,7 @@ var appSet = wire.NewSet(
 	infraSet,
 	authSet,
 	serviceSet,
+	eventSet,
 	httpSet,
 	wire.Struct(new(App), "*"),
 )
@@ -140,6 +145,7 @@ var serviceSet = wire.NewSet(
 	batch.NewBatchService,
 	branch.NewBranchService,
 	customer.NewCustomerService,
+	finance.NewFinanceService,
 	health.NewHealthService,
 	prescription.NewPrescriptionService,
 	priceagreement.NewPriceAgreementService,
@@ -162,6 +168,14 @@ var serviceSet = wire.NewSet(
 	provideSaleService,
 	provideSettingsService,
 	wire.Struct(new(Handlers), "*"),
+)
+
+// eventSet: the in-process event bus (internal/events). The registry collects
+// every subscriber's handlers (today Keuangan's); the bus opens the embedded
+// san_message broker under events.dir. App.Run starts its relay + consumers.
+var eventSet = wire.NewSet(
+	provideEventRegistry,
+	provideEventBus,
 )
 
 // httpSet: the root mux (Connect API under /api + /healthz + embedded SPA) and
@@ -330,6 +344,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	apiMux.Handle(inventoryifacev1connect.NewBatchServiceHandler(h.Batches, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewStockMovementServiceHandler(h.Stock, interceptors))
 	apiMux.Handle(customerifacev1connect.NewCustomerServiceHandler(h.Customers, interceptors))
+	apiMux.Handle(financeifacev1connect.NewFinanceServiceHandler(h.Finance, interceptors))
 	apiMux.Handle(posifacev1connect.NewSaleServiceHandler(h.Sales, interceptors))
 	apiMux.Handle(connectorifacev1connect.NewConnectorServiceHandler(h.Connectors, interceptors))
 	apiMux.Handle(analyticsifacev1connect.NewAnalyticsServiceHandler(h.Analytics, interceptors))
@@ -354,6 +369,31 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	})
 	root.Handle("/", web.Handler())
 	return root
+}
+
+// provideEventRegistry lists who handles which event. A subscriber registers
+// here; the bus creates its topic + pull subscriber and runs it.
+func provideEventRegistry(fin *finance.FinanceService) *events.Registry {
+	reg := events.NewRegistry()
+	fin.RegisterEventHandlers(reg)
+	return reg
+}
+
+// provideEventBus opens the embedded broker (a resource, like provideDB) and
+// returns the cleanup that closes it. Starting the relay and consumers is
+// lifecycle, in App.Run. The broker's folder holds nothing the database
+// doesn't: event_outbox is the source of truth.
+func provideEventBus(cfg *config.Config, gormDB *gorm.DB, reg *events.Registry) (*events.Bus, func(), error) {
+	bus, err := events.Open(gormDB, reg, events.Options{Dir: cfg.Events.Dir})
+	if err != nil {
+		return nil, nil, fmt.Errorf("event bus: %w", err)
+	}
+	cleanup := func() {
+		if err := bus.Close(); err != nil {
+			slog.Warn("event bus close", "err", err)
+		}
+	}
+	return bus, cleanup, nil
 }
 
 func provideHTTPServer(cfg *config.Config, handler http.Handler) *http.Server {

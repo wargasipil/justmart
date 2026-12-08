@@ -26,6 +26,12 @@ import { newShop, shopHandlers } from "./restockShop";
 // settled one, Cancel strikes a delivery through and takes the stock back, and
 // Edit (Ubah) does that and lands the corrected delivery under a new number.
 //
+// Every paid order also shows its payment history (ListSupplierPayments over
+// SUPPLIER_PAYMENTS in routes/dev/financeFixtures.ts): Received was paid from
+// OVO Toko, Closed from BCA, Supplier credit outside the accounts. Pay offers
+// the Keuangan account picker and a paid date, and the new row lands in the
+// history.
+//
 // There is no cashier story: /purchasing is OWNER + PHARMACIST in the proto, so
 // a till is never routed here.
 

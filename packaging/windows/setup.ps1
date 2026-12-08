@@ -152,7 +152,8 @@ default_printer: ""
 $xml = (Get-Content $winswXml -Raw).
   Replace('@@CONFIG@@', $config).
   Replace('@@LOGDIR@@', $logdir).
-  Replace('@@TZ@@', $Tz)
+  Replace('@@TZ@@', $Tz).
+  Replace('@@EVENTSDIR@@', (Join-Path $DataDir "events"))
 Set-Content $winswXml -Value $xml -Encoding utf8
 
 & $winsw stop      2>$null

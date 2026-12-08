@@ -46,6 +46,23 @@ export function canManageProducts(role: Role | undefined): boolean {
   return role === Role.OWNER || role === Role.PHARMACIST;
 }
 
+// canSeeFinance gates the Keuangan READ surfaces — the account list, an
+// account's statement, the report and a warehouse's takings accounts. It
+// mirrors the finance_iface read RPCs (OWNER + PHARMACIST, shown as "Admin");
+// the till roles see nothing of Keuangan.
+export function canSeeFinance(role: Role | undefined): boolean {
+  return role === Role.OWNER || role === Role.PHARMACIST;
+}
+
+// canManageFinance gates every Keuangan WRITE control: create / edit / archive /
+// restore an account, transfer, capital in/out, reconcile and changing a
+// warehouse's takings accounts. Those RPCs are OWNER-only in the proto, so an
+// Admin gets a read-only Keuangan (and still picks the paying account on a
+// supplier payment — that is a purchasing write, not a finance one).
+export function canManageFinance(role: Role | undefined): boolean {
+  return role === Role.OWNER;
+}
+
 // displayName prefers the user's name and falls back to the email's local part
 // ("pdcai64@gmail.com" -> "pdcai64") so the avatar never derives initials from
 // the mail domain.

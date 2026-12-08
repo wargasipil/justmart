@@ -22,6 +22,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import PageHeader from "../components/PageHeader";
 import SearchableSelect from "../components/SearchableSelect";
 import WarehouseDrawer from "../components/WarehouseDrawer";
+import WarehouseAccountsCard from "./finance/WarehouseAccountsCard";
 import TableScroll, { TABLE_MAX_H_NESTED } from "../components/TableScroll";
 import type { UserRef } from "../gen/user_iface/v1/users_pb";
 import type { WarehouseUser } from "../gen/warehouse_iface/v1/warehouse_pb";
@@ -224,6 +225,10 @@ export default function WarehouseDetail() {
             />
           </SimpleGrid>
         </Box>
+
+        {/* Keuangan: where this warehouse's cash / non-cash takings land. Its
+            own RPC pair, never part of the edit drawer above (see the card). */}
+        <WarehouseAccountsCard warehouseId={w.id} />
 
         {/* Users with access section */}
         <Box bg="bg.subtle" borderWidth="1px" borderRadius="lg" p={4}>

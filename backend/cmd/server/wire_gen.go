@@ -13,6 +13,7 @@ import (
 	"github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/branch"
 	"github.com/justmart/backend/internal/service/customer"
+	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/health"
 	"github.com/justmart/backend/internal/service/manufacturer"
 	"github.com/justmart/backend/internal/service/prescription"
@@ -60,6 +61,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	branchService := branch.NewBranchService(db)
 	connectorService := provideConnectorService(config)
 	customerService := customer.NewCustomerService(db)
+	financeService := finance.NewFinanceService(db)
 	healthService := health.NewHealthService(db)
 	priceAgreementService := priceagreement.NewPriceAgreementService(db)
 	prescriptionService := prescription.NewPrescriptionService(db)
@@ -88,6 +90,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		Branches:          branchService,
 		Connectors:        connectorService,
 		Customers:         customerService,
+		Finance:           financeService,
 		Health:            healthService,
 		PriceAgreements:   priceAgreementService,
 		Prescriptions:     prescriptionService,
@@ -114,14 +117,22 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	handler := provideRootHandler(handlers, handlerOption)
 	server := provideHTTPServer(config, handler)
 	tunnelRunner := provideTunnelRunner(mainTunnelToken)
+	registry := provideEventRegistry(financeService)
+	bus, cleanup2, err := provideEventBus(config, db, registry)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	app := &App{
 		Cfg:    config,
 		DB:     db,
 		Users:  userService,
 		Server: server,
 		Tunnel: tunnelRunner,
+		Events: bus,
 	}
 	return app, func() {
+		cleanup2()
 		cleanup()
 	}, nil
 }

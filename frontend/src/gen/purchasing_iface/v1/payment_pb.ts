@@ -94,6 +94,21 @@ export class PayPurchaseRequest extends Message<PayPurchaseRequest> {
    */
   note = "";
 
+  /**
+   * The account the money left from (finance_iface). "" = paid outside the
+   * accounts: the payment is still recorded, nothing posts to Keuangan.
+   *
+   * @generated from field: string account_id = 4;
+   */
+  accountId = "";
+
+  /**
+   * When it was paid, unix seconds; 0 = now. Never in the future.
+   *
+   * @generated from field: int64 paid_on = 5;
+   */
+  paidOn = protoInt64.zero;
+
   constructor(data?: PartialMessage<PayPurchaseRequest>) {
     super();
     proto3.util.initPartial(data, this);
@@ -105,6 +120,8 @@ export class PayPurchaseRequest extends Message<PayPurchaseRequest> {
     { no: 1, name: "purchase_order_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
     { no: 2, name: "amount", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
     { no: 3, name: "note", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 4, name: "account_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "paid_on", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
   ]);
 
   static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): PayPurchaseRequest {
@@ -248,6 +265,186 @@ export class GetSupplierBalancesResponse extends Message<GetSupplierBalancesResp
 
   static equals(a: GetSupplierBalancesResponse | PlainMessage<GetSupplierBalancesResponse> | undefined, b: GetSupplierBalancesResponse | PlainMessage<GetSupplierBalancesResponse> | undefined): boolean {
     return proto3.util.equals(GetSupplierBalancesResponse, a, b);
+  }
+}
+
+/**
+ * One recorded PayPurchase. Payments made before payment history existed are
+ * only in purchase_orders.paid_amount and have no row here.
+ *
+ * @generated from message purchasing_iface.v1.SupplierPayment
+ */
+export class SupplierPayment extends Message<SupplierPayment> {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id = "";
+
+  /**
+   * @generated from field: string purchase_order_id = 2;
+   */
+  purchaseOrderId = "";
+
+  /**
+   * @generated from field: int64 amount = 3;
+   */
+  amount = protoInt64.zero;
+
+  /**
+   * "" = paid outside the accounts
+   *
+   * @generated from field: string account_id = 4;
+   */
+  accountId = "";
+
+  /**
+   * unix seconds
+   *
+   * @generated from field: int64 paid_at = 5;
+   */
+  paidAt = protoInt64.zero;
+
+  /**
+   * @generated from field: string note = 6;
+   */
+  note = "";
+
+  /**
+   * @generated from field: string user_id = 7;
+   */
+  userId = "";
+
+  /**
+   * @generated from field: int64 created_at = 8;
+   */
+  createdAt = protoInt64.zero;
+
+  constructor(data?: PartialMessage<SupplierPayment>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "purchasing_iface.v1.SupplierPayment";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "purchase_order_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 3, name: "amount", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 4, name: "account_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 5, name: "paid_at", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+    { no: 6, name: "note", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 7, name: "user_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 8, name: "created_at", kind: "scalar", T: 3 /* ScalarType.INT64 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): SupplierPayment {
+    return new SupplierPayment().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): SupplierPayment {
+    return new SupplierPayment().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): SupplierPayment {
+    return new SupplierPayment().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: SupplierPayment | PlainMessage<SupplierPayment> | undefined, b: SupplierPayment | PlainMessage<SupplierPayment> | undefined): boolean {
+    return proto3.util.equals(SupplierPayment, a, b);
+  }
+}
+
+/**
+ * @generated from message purchasing_iface.v1.ListSupplierPaymentsRequest
+ */
+export class ListSupplierPaymentsRequest extends Message<ListSupplierPaymentsRequest> {
+  /**
+   * @generated from field: string purchase_order_id = 1;
+   */
+  purchaseOrderId = "";
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit = 0;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset = 0;
+
+  constructor(data?: PartialMessage<ListSupplierPaymentsRequest>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "purchasing_iface.v1.ListSupplierPaymentsRequest";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "purchase_order_id", kind: "scalar", T: 9 /* ScalarType.STRING */ },
+    { no: 2, name: "limit", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+    { no: 3, name: "offset", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ListSupplierPaymentsRequest {
+    return new ListSupplierPaymentsRequest().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ListSupplierPaymentsRequest {
+    return new ListSupplierPaymentsRequest().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ListSupplierPaymentsRequest {
+    return new ListSupplierPaymentsRequest().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ListSupplierPaymentsRequest | PlainMessage<ListSupplierPaymentsRequest> | undefined, b: ListSupplierPaymentsRequest | PlainMessage<ListSupplierPaymentsRequest> | undefined): boolean {
+    return proto3.util.equals(ListSupplierPaymentsRequest, a, b);
+  }
+}
+
+/**
+ * @generated from message purchasing_iface.v1.ListSupplierPaymentsResponse
+ */
+export class ListSupplierPaymentsResponse extends Message<ListSupplierPaymentsResponse> {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated purchasing_iface.v1.SupplierPayment payments = 1;
+   */
+  payments: SupplierPayment[] = [];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total = 0;
+
+  constructor(data?: PartialMessage<ListSupplierPaymentsResponse>) {
+    super();
+    proto3.util.initPartial(data, this);
+  }
+
+  static readonly runtime: typeof proto3 = proto3;
+  static readonly typeName = "purchasing_iface.v1.ListSupplierPaymentsResponse";
+  static readonly fields: FieldList = proto3.util.newFieldList(() => [
+    { no: 1, name: "payments", kind: "message", T: SupplierPayment, repeated: true },
+    { no: 2, name: "total", kind: "scalar", T: 5 /* ScalarType.INT32 */ },
+  ]);
+
+  static fromBinary(bytes: Uint8Array, options?: Partial<BinaryReadOptions>): ListSupplierPaymentsResponse {
+    return new ListSupplierPaymentsResponse().fromBinary(bytes, options);
+  }
+
+  static fromJson(jsonValue: JsonValue, options?: Partial<JsonReadOptions>): ListSupplierPaymentsResponse {
+    return new ListSupplierPaymentsResponse().fromJson(jsonValue, options);
+  }
+
+  static fromJsonString(jsonString: string, options?: Partial<JsonReadOptions>): ListSupplierPaymentsResponse {
+    return new ListSupplierPaymentsResponse().fromJsonString(jsonString, options);
+  }
+
+  static equals(a: ListSupplierPaymentsResponse | PlainMessage<ListSupplierPaymentsResponse> | undefined, b: ListSupplierPaymentsResponse | PlainMessage<ListSupplierPaymentsResponse> | undefined): boolean {
+    return proto3.util.equals(ListSupplierPaymentsResponse, a, b);
   }
 }
 

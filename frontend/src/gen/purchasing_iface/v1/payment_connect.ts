@@ -3,7 +3,7 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { GetSupplierBalancesRequest, GetSupplierBalancesResponse, PayPurchaseRequest, PayPurchaseResponse } from "./payment_pb.js";
+import { GetSupplierBalancesRequest, GetSupplierBalancesResponse, ListSupplierPaymentsRequest, ListSupplierPaymentsResponse, PayPurchaseRequest, PayPurchaseResponse } from "./payment_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -28,6 +28,15 @@ export const PurchasePaymentService = {
       name: "GetSupplierBalances",
       I: GetSupplierBalancesRequest,
       O: GetSupplierBalancesResponse,
+      kind: MethodKind.Unary,
+    },
+    /**
+     * @generated from rpc purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments
+     */
+    listSupplierPayments: {
+      name: "ListSupplierPayments",
+      I: ListSupplierPaymentsRequest,
+      O: ListSupplierPaymentsResponse,
       kind: MethodKind.Unary,
     },
   }

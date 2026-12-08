@@ -39,6 +39,9 @@ const (
 	// PurchasePaymentServiceGetSupplierBalancesProcedure is the fully-qualified name of the
 	// PurchasePaymentService's GetSupplierBalances RPC.
 	PurchasePaymentServiceGetSupplierBalancesProcedure = "/purchasing_iface.v1.PurchasePaymentService/GetSupplierBalances"
+	// PurchasePaymentServiceListSupplierPaymentsProcedure is the fully-qualified name of the
+	// PurchasePaymentService's ListSupplierPayments RPC.
+	PurchasePaymentServiceListSupplierPaymentsProcedure = "/purchasing_iface.v1.PurchasePaymentService/ListSupplierPayments"
 )
 
 // PurchasePaymentServiceClient is a client for the purchasing_iface.v1.PurchasePaymentService
@@ -46,6 +49,7 @@ const (
 type PurchasePaymentServiceClient interface {
 	PayPurchase(context.Context, *connect.Request[v1.PayPurchaseRequest]) (*connect.Response[v1.PayPurchaseResponse], error)
 	GetSupplierBalances(context.Context, *connect.Request[v1.GetSupplierBalancesRequest]) (*connect.Response[v1.GetSupplierBalancesResponse], error)
+	ListSupplierPayments(context.Context, *connect.Request[v1.ListSupplierPaymentsRequest]) (*connect.Response[v1.ListSupplierPaymentsResponse], error)
 }
 
 // NewPurchasePaymentServiceClient constructs a client for the
@@ -71,13 +75,20 @@ func NewPurchasePaymentServiceClient(httpClient connect.HTTPClient, baseURL stri
 			connect.WithSchema(purchasePaymentServiceMethods.ByName("GetSupplierBalances")),
 			connect.WithClientOptions(opts...),
 		),
+		listSupplierPayments: connect.NewClient[v1.ListSupplierPaymentsRequest, v1.ListSupplierPaymentsResponse](
+			httpClient,
+			baseURL+PurchasePaymentServiceListSupplierPaymentsProcedure,
+			connect.WithSchema(purchasePaymentServiceMethods.ByName("ListSupplierPayments")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // purchasePaymentServiceClient implements PurchasePaymentServiceClient.
 type purchasePaymentServiceClient struct {
-	payPurchase         *connect.Client[v1.PayPurchaseRequest, v1.PayPurchaseResponse]
-	getSupplierBalances *connect.Client[v1.GetSupplierBalancesRequest, v1.GetSupplierBalancesResponse]
+	payPurchase          *connect.Client[v1.PayPurchaseRequest, v1.PayPurchaseResponse]
+	getSupplierBalances  *connect.Client[v1.GetSupplierBalancesRequest, v1.GetSupplierBalancesResponse]
+	listSupplierPayments *connect.Client[v1.ListSupplierPaymentsRequest, v1.ListSupplierPaymentsResponse]
 }
 
 // PayPurchase calls purchasing_iface.v1.PurchasePaymentService.PayPurchase.
@@ -90,11 +101,17 @@ func (c *purchasePaymentServiceClient) GetSupplierBalances(ctx context.Context, 
 	return c.getSupplierBalances.CallUnary(ctx, req)
 }
 
+// ListSupplierPayments calls purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments.
+func (c *purchasePaymentServiceClient) ListSupplierPayments(ctx context.Context, req *connect.Request[v1.ListSupplierPaymentsRequest]) (*connect.Response[v1.ListSupplierPaymentsResponse], error) {
+	return c.listSupplierPayments.CallUnary(ctx, req)
+}
+
 // PurchasePaymentServiceHandler is an implementation of the
 // purchasing_iface.v1.PurchasePaymentService service.
 type PurchasePaymentServiceHandler interface {
 	PayPurchase(context.Context, *connect.Request[v1.PayPurchaseRequest]) (*connect.Response[v1.PayPurchaseResponse], error)
 	GetSupplierBalances(context.Context, *connect.Request[v1.GetSupplierBalancesRequest]) (*connect.Response[v1.GetSupplierBalancesResponse], error)
+	ListSupplierPayments(context.Context, *connect.Request[v1.ListSupplierPaymentsRequest]) (*connect.Response[v1.ListSupplierPaymentsResponse], error)
 }
 
 // NewPurchasePaymentServiceHandler builds an HTTP handler from the service implementation. It
@@ -116,12 +133,20 @@ func NewPurchasePaymentServiceHandler(svc PurchasePaymentServiceHandler, opts ..
 		connect.WithSchema(purchasePaymentServiceMethods.ByName("GetSupplierBalances")),
 		connect.WithHandlerOptions(opts...),
 	)
+	purchasePaymentServiceListSupplierPaymentsHandler := connect.NewUnaryHandler(
+		PurchasePaymentServiceListSupplierPaymentsProcedure,
+		svc.ListSupplierPayments,
+		connect.WithSchema(purchasePaymentServiceMethods.ByName("ListSupplierPayments")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/purchasing_iface.v1.PurchasePaymentService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PurchasePaymentServicePayPurchaseProcedure:
 			purchasePaymentServicePayPurchaseHandler.ServeHTTP(w, r)
 		case PurchasePaymentServiceGetSupplierBalancesProcedure:
 			purchasePaymentServiceGetSupplierBalancesHandler.ServeHTTP(w, r)
+		case PurchasePaymentServiceListSupplierPaymentsProcedure:
+			purchasePaymentServiceListSupplierPaymentsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -137,4 +162,8 @@ func (UnimplementedPurchasePaymentServiceHandler) PayPurchase(context.Context, *
 
 func (UnimplementedPurchasePaymentServiceHandler) GetSupplierBalances(context.Context, *connect.Request[v1.GetSupplierBalancesRequest]) (*connect.Response[v1.GetSupplierBalancesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances is not implemented"))
+}
+
+func (UnimplementedPurchasePaymentServiceHandler) ListSupplierPayments(context.Context, *connect.Request[v1.ListSupplierPaymentsRequest]) (*connect.Response[v1.ListSupplierPaymentsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments is not implemented"))
 }

@@ -16,19 +16,24 @@ import { Box, Stat } from "@chakra-ui/react";
 // One figure per tile. A count and its valuation are two cells side by side, not
 // one cell with a subtitle — as peers they stay comparable, and the caller owns
 // the grid that pairs them (see the 4-up row on /products).
+//
+// `tone="danger"` paints the VALUE red — for a figure whose sign is the news (a
+// Keuangan balance below zero). It colours the number only, never the card, so
+// a row of tiles stays one visual unit.
 type Props = {
   label: string;
   value: string;
+  tone?: "default" | "danger";
 };
 
-export default function SummaryTile({ label, value }: Props) {
+export default function SummaryTile({ label, value, tone = "default" }: Props) {
   return (
     <Box flex="1" minW="160px" bg="bg.subtle" borderWidth="1px" borderRadius="lg" px={4} py={3}>
       <Stat.Root size="sm">
         <Stat.Label fontSize="xs" color="fg.muted">
           {label}
         </Stat.Label>
-        <Stat.ValueText fontSize="xl" fontWeight="semibold">
+        <Stat.ValueText fontSize="xl" fontWeight="semibold" color={tone === "danger" ? "fg.error" : undefined}>
           {value}
         </Stat.ValueText>
       </Stat.Root>

@@ -23,6 +23,7 @@ import type {
   GetSupplierBalancesRequest,
   PayPurchaseRequest,
 } from "../gen/purchasing_iface/v1/payment_pb";
+import { invalidateFinance } from "./finance";
 import type { CreatePurchaseReturnRequest } from "../gen/purchasing_iface/v1/return_pb";
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 
@@ -34,6 +35,8 @@ export const purchasingKeys = {
     [...purchasingKeys.all, "receipts", poId, page, pageSize] as const,
   returns: (poId: string, page: number, pageSize: number) =>
     [...purchasingKeys.all, "returns", poId, page, pageSize] as const,
+  payments: (poId: string, page: number, pageSize: number) =>
+    [...purchasingKeys.all, "payments", poId, page, pageSize] as const,
   balances: (filters: object) => [...purchasingKeys.all, "balances", filters] as const,
   // Paging is deliberately absent: the summary covers every matching order, so
   // paging through the table must not refetch it.
@@ -244,13 +247,52 @@ export function useCreatePurchaseReturnMutation() {
 }
 
 // ---------- Payments ----------
+// A payment from an account posts out of it (server-side, via the event bus),
+// so the finance reads move too: balances, the statement, the report. The
+// payment history list lives under purchasingKeys.all. The dialog routes field
+// tokens (purchasing.paid_on_future, …) through useServerFormErrors.
 export function usePayPurchaseMutation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (req: PartialMessage<PayPurchaseRequest>) =>
       purchasePaymentClient.payPurchase(req),
-    onSuccess: () => qc.invalidateQueries({ queryKey: purchasingKeys.all }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: purchasingKeys.all });
+      invalidateFinance(qc);
+    },
+    // A refused payment (e.g. purchasing.overpay because someone else paid
+    // while the dialog was open) means the order moved on: reload it so the
+    // open PayDialog shows, and caps the amount at, what is really owed.
+    onError: () => {
+      void qc.invalidateQueries({ queryKey: purchasingKeys.all });
+    },
+    meta: { silentError: true },
   });
+}
+
+// One order's payment history, newest first. Server-paginated; returns
+// { rows, total }. Payments made before the history existed are only in the
+// order's paid_amount and have no row here.
+export function useSupplierPaymentsQuery(
+  purchaseOrderId: string,
+  opts: { page?: number; pageSize?: number } = {},
+) {
+  const { page = 0, pageSize = DEFAULT_PAGE_SIZE } = opts;
+  const key = purchasingKeys.payments(purchaseOrderId, page, pageSize);
+  const q = useQuery({
+    queryKey: key,
+    placeholderData: keepPageData(key),
+    queryFn: async () => {
+      const res = await purchasePaymentClient.listSupplierPayments({
+        purchaseOrderId,
+        limit: pageSize,
+        offset: page * pageSize,
+      });
+      return { rows: res.payments, total: res.total };
+    },
+    enabled: !!purchaseOrderId,
+  });
+  return { ...q, rows: q.data?.rows ?? [], total: q.data?.total ?? 0 };
 }
 
 export function useSupplierBalancesQuery(req: PartialMessage<GetSupplierBalancesRequest> = {}) {

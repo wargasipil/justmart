@@ -14,6 +14,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/justmart/backend/internal/config"
+	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/licensegate"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
@@ -34,6 +35,9 @@ type App struct {
 	Users  *user.UserService
 	Server *http.Server
 	Tunnel TunnelRunner // nil = no cloudflare_tunnel_token configured
+	// Events is the in-process event bus (outbox relay + Keuangan's
+	// consumers). nil in tests that don't need it.
+	Events *events.Bus
 }
 
 // Boot runs the side effects a fresh process needs before it serves traffic:
@@ -93,6 +97,13 @@ func (a *App) Run(ctx context.Context) error {
 	// blocks forever, so the select case below is simply never taken.
 	licenseCh := a.startLicenseWatch(shutdownCtx)
 
+	// Event bus: the outbox relay and the Keuangan consumers run for as long as
+	// the server does and stop with shutdownCtx. Anything they have not handled
+	// yet is still in event_outbox and is picked up on the next start.
+	if a.Events != nil {
+		a.Events.Start(shutdownCtx)
+	}
+
 	errCh := make(chan error, 1)
 	go func() {
 		slog.Info("justmart listening", "addr", a.Server.Addr)
@@ -103,6 +114,8 @@ func (a *App) Run(ctx context.Context) error {
 
 	select {
 	case err := <-errCh:
+		stop()
+		a.waitEvents()
 		return err
 	case reason := <-licenseCh:
 		// Drain rather than exit: an in-flight sale still gets committed and
@@ -126,9 +139,11 @@ func (a *App) drain(tunnelDone <-chan struct{}) error {
 	if err := a.Server.Shutdown(drainCtx); err != nil {
 		slog.Warn("graceful shutdown timed out", "err", err)
 		waitTunnel(tunnelDone)
+		a.waitEvents()
 		return a.Server.Close()
 	}
 	waitTunnel(tunnelDone)
+	a.waitEvents()
 	slog.Info("shutdown complete")
 	return nil
 }
@@ -185,6 +200,17 @@ func (a *App) startTunnel(ctx context.Context) <-chan struct{} {
 		slog.Info("cloudflare tunnel stopped")
 	}()
 	return done
+}
+
+// waitEvents waits, bounded, for the event relay and consumers to return
+// (their context is already cancelled), so the broker is not closed under them.
+func (a *App) waitEvents() {
+	if a.Events == nil {
+		return
+	}
+	if !a.Events.Wait(5 * time.Second) {
+		slog.Warn("event bus did not stop in time")
+	}
 }
 
 // waitTunnel blocks until cloudflared has exited, bounded so a wedged child

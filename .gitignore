@@ -29,6 +29,8 @@ data/
 /backend/bin/
 /backend/tmp/
 /backend/backups/
+/backend/event_data/
+/event_data/
 *.test
 *.out
 

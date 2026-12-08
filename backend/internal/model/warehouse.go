@@ -12,8 +12,12 @@ type Warehouse struct {
 	Phone     string `gorm:"not null;default:''"`
 	IsDefault bool   `gorm:"not null;default:false;column:is_default"`
 	Active    bool   `gorm:"not null;default:true"`
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	// Keuangan: the accounts this warehouse's CASH / NON_CASH sales land in.
+	// nil = not set up, those sales post nothing (finance.SetWarehouseAccounts).
+	CashAccountID    *string `gorm:"type:uuid;column:cash_account_id"`
+	NonCashAccountID *string `gorm:"type:uuid;column:non_cash_account_id"`
+	CreatedAt        time.Time
+	UpdatedAt        time.Time
 }
 
 func (Warehouse) TableName() string { return "warehouses" }

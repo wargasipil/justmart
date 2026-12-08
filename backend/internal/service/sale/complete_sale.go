@@ -196,7 +196,11 @@ func (s *SaleService) CompleteSale(
 		sale.PaymentSource = &paymentStr
 		sale.PaidAmount = req.Msg.PaidAmount
 
-		return nil
+		// Keuangan: announce the takings in THIS transaction (outbox), so the
+		// sale and its event commit together. The total is re-read because
+		// recomputeSaleTotals wrote it; the account is the one the warehouse
+		// sends this payment source to right now ("" = not set up).
+		return enqueueSaleCompleted(tx, sale, paymentStr, now)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)
