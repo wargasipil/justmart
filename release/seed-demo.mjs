@@ -358,7 +358,9 @@ async function seedOverApi() {
         // the fast movers are deliberately stocked thin so the low-stock tile
         // has something to say by the time we record. Drop the cart and move on
         // rather than failing the whole month of history over one line.
-        if (!String(err.message).includes("insufficient stock")) throw err;
+        // CompleteSale answers the token `sale.insufficient_stock` (since
+        // 7547aea); the prose "insufficient stock" is the older wording.
+        if (!/insufficient[ _]stock/.test(String(err.message))) throw err;
         await rpc("pos_iface.v1.SaleService/DiscardSale", { saleId }).catch(() => {});
       }
     }
