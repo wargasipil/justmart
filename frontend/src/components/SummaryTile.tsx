@@ -20,13 +20,18 @@ import { Box, Stat } from "@chakra-ui/react";
 // `tone="danger"` paints the VALUE red — for a figure whose sign is the news (a
 // Keuangan balance below zero). It colours the number only, never the card, so
 // a row of tiles stays one visual unit.
+//
+// `caption` is a muted line under the value saying WHAT the figure is of, never
+// a second figure: the analytics headline names the metric a tile belongs to
+// (two metrics both have a COGS) and the day a position stands on.
 type Props = {
   label: string;
   value: string;
   tone?: "default" | "danger";
+  caption?: string;
 };
 
-export default function SummaryTile({ label, value, tone = "default" }: Props) {
+export default function SummaryTile({ label, value, tone = "default", caption }: Props) {
   return (
     <Box flex="1" minW="160px" bg="bg.subtle" borderWidth="1px" borderRadius="lg" px={4} py={3}>
       <Stat.Root size="sm">
@@ -36,6 +41,11 @@ export default function SummaryTile({ label, value, tone = "default" }: Props) {
         <Stat.ValueText fontSize="xl" fontWeight="semibold" color={tone === "danger" ? "fg.error" : undefined}>
           {value}
         </Stat.ValueText>
+        {caption && (
+          <Stat.HelpText fontSize="xs" color="fg.muted">
+            {caption}
+          </Stat.HelpText>
+        )}
       </Stat.Root>
     </Box>
   );

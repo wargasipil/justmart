@@ -1,12 +1,15 @@
-import { Batch } from "../../gen/inventory_iface/v1/batch_pb";
-import { ProductDiscount } from "../../gen/inventory_iface/v1/product_discount_pb";
+import { create } from "@bufbuild/protobuf";
+import { Batch, BatchSchema } from "../../gen/inventory_iface/v1/batch_pb";
+import { ProductDiscount, ProductDiscountSchema } from "../../gen/inventory_iface/v1/product_discount_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
-import { ProductUnitPrice } from "../../gen/inventory_iface/v1/product_pb";
+import { ProductUnitPrice, ProductUnitPriceSchema } from "../../gen/inventory_iface/v1/product_pb";
 import {
   ProductPriceTier,
   ProductTierPrice,
+  ProductPriceTierSchema,
+  ProductTierPriceSchema,
 } from "../../gen/inventory_iface/v1/product_price_tier_pb";
-import { MovementType, StockMovement } from "../../gen/inventory_iface/v1/stock_pb";
+import { MovementType, StockMovement, StockMovementSchema } from "../../gen/inventory_iface/v1/stock_pb";
 import { SUPPLIERS, dateIn, daysAgo, restockLogsFor } from "./fixtures";
 
 // What ONE product's detail page holds behind its five tabs — lots, sell-price
@@ -39,9 +42,9 @@ import { SUPPLIERS, dateIn, daysAgo, restockLogsFor } from "./fixtures";
 export function tiersFor(p: Product): ProductPriceTier[] {
   const [, mid, top] = p.units;
   return [
-    new ProductPriceTier({ id: `${p.id}-tier1`, productId: p.id, productUnitId: mid.id, unitName: mid.name, unitFactor: mid.factor, minQty: 5, price: pct(mid.sellPrice, 95), createdAt: daysAgo(40) }),
-    new ProductPriceTier({ id: `${p.id}-tier2`, productId: p.id, productUnitId: mid.id, unitName: mid.name, unitFactor: mid.factor, minQty: 20, price: pct(mid.sellPrice, 90), createdAt: daysAgo(40) }),
-    new ProductPriceTier({ id: `${p.id}-tier3`, productId: p.id, productUnitId: top.id, unitName: top.name, unitFactor: top.factor, minQty: 3, price: pct(top.sellPrice, 94), createdAt: daysAgo(20) }),
+    create(ProductPriceTierSchema, { id: `${p.id}-tier1`, productId: p.id, productUnitId: mid.id, unitName: mid.name, unitFactor: mid.factor, minQty: 5, price: pct(mid.sellPrice, 95), createdAt: daysAgo(40) }),
+    create(ProductPriceTierSchema, { id: `${p.id}-tier2`, productId: p.id, productUnitId: mid.id, unitName: mid.name, unitFactor: mid.factor, minQty: 20, price: pct(mid.sellPrice, 90), createdAt: daysAgo(40) }),
+    create(ProductPriceTierSchema, { id: `${p.id}-tier3`, productId: p.id, productUnitId: top.id, unitName: top.name, unitFactor: top.factor, minQty: 3, price: pct(top.sellPrice, 94), createdAt: daysAgo(20) }),
   ];
 }
 
@@ -54,9 +57,9 @@ export function tiersFor(p: Product): ProductPriceTier[] {
 export function batchesFor(p: Product): Batch[] {
   const pre = p.sku.slice(0, 3).toUpperCase();
   return [
-    new Batch({ id: `${p.id}-b1`, productId: p.id, supplierId: SUPPLIERS[1].id, batchNumber: `${pre}2409A`, expiryDate: dateIn(21), costPrice: p.referenceCost - 20n, receivedAt: dateIn(-150), currentQuantity: 140n, productName: p.name }),
-    new Batch({ id: `${p.id}-b2`, productId: p.id, supplierId: SUPPLIERS[0].id, batchNumber: `${pre}2503C`, expiryDate: dateIn(240), costPrice: p.referenceCost - 10n, receivedAt: dateIn(-60), currentQuantity: 600n, productName: p.name }),
-    new Batch({ id: `${p.id}-b3`, productId: p.id, supplierId: SUPPLIERS[0].id, batchNumber: `${pre}2508B`, expiryDate: dateIn(640), costPrice: p.referenceCost, receivedAt: dateIn(-12), currentQuantity: 500n, productName: p.name }),
+    create(BatchSchema, { id: `${p.id}-b1`, productId: p.id, supplierId: SUPPLIERS[1].id, batchNumber: `${pre}2409A`, expiryDate: dateIn(21), costPrice: p.referenceCost - 20n, receivedAt: dateIn(-150), currentQuantity: 140n, productName: p.name }),
+    create(BatchSchema, { id: `${p.id}-b2`, productId: p.id, supplierId: SUPPLIERS[0].id, batchNumber: `${pre}2503C`, expiryDate: dateIn(240), costPrice: p.referenceCost - 10n, receivedAt: dateIn(-60), currentQuantity: 600n, productName: p.name }),
+    create(BatchSchema, { id: `${p.id}-b3`, productId: p.id, supplierId: SUPPLIERS[0].id, batchNumber: `${pre}2508B`, expiryDate: dateIn(640), costPrice: p.referenceCost, receivedAt: dateIn(-12), currentQuantity: 500n, productName: p.name }),
   ];
 }
 
@@ -69,10 +72,10 @@ export function batchesFor(p: Product): Batch[] {
 export function unitPricesFor(p: Product): ProductUnitPrice[] {
   const [base, mid, top] = p.units;
   return [
-    new ProductUnitPrice({ id: `${p.id}-up1`, productUnitId: top.id, unitName: top.name, unitSellPrice: top.sellPrice, effectiveFrom: daysAgo(35) }),
-    new ProductUnitPrice({ id: `${p.id}-up2`, productUnitId: top.id, unitName: top.name, unitSellPrice: pct(top.sellPrice, 95), effectiveFrom: daysAgo(200), effectiveTo: daysAgo(35) }),
-    new ProductUnitPrice({ id: `${p.id}-up3`, productUnitId: mid.id, unitName: mid.name, unitSellPrice: mid.sellPrice, effectiveFrom: daysAgo(200) }),
-    new ProductUnitPrice({ id: `${p.id}-up4`, productUnitId: base.id, unitName: base.name, unitSellPrice: base.sellPrice, effectiveFrom: daysAgo(200) }),
+    create(ProductUnitPriceSchema, { id: `${p.id}-up1`, productUnitId: top.id, unitName: top.name, unitSellPrice: top.sellPrice, effectiveFrom: daysAgo(35) }),
+    create(ProductUnitPriceSchema, { id: `${p.id}-up2`, productUnitId: top.id, unitName: top.name, unitSellPrice: pct(top.sellPrice, 95), effectiveFrom: daysAgo(200), effectiveTo: daysAgo(35) }),
+    create(ProductUnitPriceSchema, { id: `${p.id}-up3`, productUnitId: mid.id, unitName: mid.name, unitSellPrice: mid.sellPrice, effectiveFrom: daysAgo(200) }),
+    create(ProductUnitPriceSchema, { id: `${p.id}-up4`, productUnitId: base.id, unitName: base.name, unitSellPrice: base.sellPrice, effectiveFrom: daysAgo(200) }),
   ];
 }
 
@@ -86,7 +89,7 @@ export function unitPricesFor(p: Product): ProductUnitPrice[] {
 export function tierPricesFor(p: Product): ProductTierPrice[] {
   const [t1, t2, t3] = tiersFor(p);
   const row = (n: number, t: ProductPriceTier, price: bigint, from: bigint, to?: bigint) =>
-    new ProductTierPrice({ id: `${p.id}-tp${n}`, productId: p.id, productUnitId: t.productUnitId, unitName: t.unitName, minQty: t.minQty, price, effectiveFrom: from, effectiveTo: to });
+    create(ProductTierPriceSchema, { id: `${p.id}-tp${n}`, productId: p.id, productUnitId: t.productUnitId, unitName: t.unitName, minQty: t.minQty, price, effectiveFrom: from, effectiveTo: to });
   return [
     row(1, t3, t3.price, daysAgo(20)),
     row(2, t2, t2.price, daysAgo(40)),
@@ -104,10 +107,10 @@ export function tierPricesFor(p: Product): ProductTierPrice[] {
 export function movementsFor(p: Product): StockMovement[] {
   const b = batchesFor(p);
   return [
-    new StockMovement({ id: `${p.id}-m1`, batchId: b[1].id, qty: -20, type: MovementType.SALE, reason: "INV-2026-0412", createdAt: daysAgo(0) }),
-    new StockMovement({ id: `${p.id}-m2`, batchId: b[2].id, qty: 500, type: MovementType.PURCHASE, reason: "RCV-2026-0088", createdAt: daysAgo(12) }),
-    new StockMovement({ id: `${p.id}-m3`, batchId: b[0].id, qty: -4, type: MovementType.ADJUSTMENT, reason: "Stocktake: Opname Agustus — selisih", createdAt: daysAgo(30) }),
-    new StockMovement({ id: `${p.id}-m4`, batchId: b[0].id, qty: -6, type: MovementType.WRITE_OFF, reason: "Kemasan rusak", createdAt: daysAgo(44) }),
+    create(StockMovementSchema, { id: `${p.id}-m1`, batchId: b[1].id, qty: -20, type: MovementType.SALE, reason: "INV-2026-0412", createdAt: daysAgo(0) }),
+    create(StockMovementSchema, { id: `${p.id}-m2`, batchId: b[2].id, qty: 500, type: MovementType.PURCHASE, reason: "RCV-2026-0088", createdAt: daysAgo(12) }),
+    create(StockMovementSchema, { id: `${p.id}-m3`, batchId: b[0].id, qty: -4, type: MovementType.ADJUSTMENT, reason: "Stocktake: Opname Agustus — selisih", createdAt: daysAgo(30) }),
+    create(StockMovementSchema, { id: `${p.id}-m4`, batchId: b[0].id, qty: -6, type: MovementType.WRITE_OFF, reason: "Kemasan rusak", createdAt: daysAgo(44) }),
   ];
 }
 
@@ -119,8 +122,8 @@ export function movementsFor(p: Product): StockMovement[] {
  */
 export function discountsFor(p: Product): ProductDiscount[] {
   return [
-    new ProductDiscount({ id: `${p.id}-d1`, productId: p.id, discountType: "PERCENT", perItem: true, value: 1_000n, minQty: 0, expiresAt: dateIn(10), createdAt: daysAgo(5) }),
-    new ProductDiscount({ id: `${p.id}-d2`, productId: p.id, discountType: "FIXED", perItem: false, value: 2_000n, minQty: 100, minQtyUnitName: p.unit, minQtyUnitFactor: 1n, expiresAt: dateIn(-3), createdAt: daysAgo(60) }),
+    create(ProductDiscountSchema, { id: `${p.id}-d1`, productId: p.id, discountType: "PERCENT", perItem: true, value: 1_000n, minQty: 0, expiresAt: dateIn(10), createdAt: daysAgo(5) }),
+    create(ProductDiscountSchema, { id: `${p.id}-d2`, productId: p.id, discountType: "FIXED", perItem: false, value: 2_000n, minQty: 100, minQtyUnitName: p.unit, minQtyUnitFactor: 1n, expiresAt: dateIn(-3), createdAt: daysAgo(60) }),
   ];
 }
 

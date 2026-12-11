@@ -1,18 +1,23 @@
+import { create, clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 import { userEvent, within } from "storybook/test";
 
-import { BatchService } from "../../gen/inventory_iface/v1/batch_connect";
-import { type Batch, BatchExpiryChange, ExpirySource } from "../../gen/inventory_iface/v1/batch_pb";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { ExpiryDefault, type Product } from "../../gen/inventory_iface/v1/product_pb";
-import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_connect";
-import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_connect";
-import { StockMovementService } from "../../gen/inventory_iface/v1/stock_connect";
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
-import { UserService } from "../../gen/user_iface/v1/users_connect";
+import {
+  BatchService,
+  type Batch,
+  BatchExpiryChange,
+  ExpirySource,
+  BatchExpiryChangeSchema,
+} from "../../gen/inventory_iface/v1/batch_pb";
+import { ProductService, ExpiryDefault, type Product, ProductSchema } from "../../gen/inventory_iface/v1/product_pb";
+import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_pb";
+import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_pb";
+import { StockMovementService } from "../../gen/inventory_iface/v1/stock_pb";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
+import { UserService } from "../../gen/user_iface/v1/users_pb";
 import {
   MANUFACTURERS,
   PHARMACY_CATALOG,
@@ -29,7 +34,7 @@ import {
   unitPricesFor,
 } from "../../routes/dev/productDetailFixtures";
 import { STORY_USERS, withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError, rpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, rpcError, plain } from "../../routes/dev/storyMocks";
 import ProductDetail from "../../routes/inventory/ProductDetail";
 
 // One product's detail page. Unlike a component story, a page is the real
@@ -58,7 +63,7 @@ function readHandlers(p: Product, lots: Batch[]) {
   const ladder = tiersFor(p);
   return [
     mockRpc(ProductService, "getProduct", () => {
-      const withLadder = p.clone();
+      const withLadder = clone(ProductSchema, p);
       withLadder.priceTiers = ladder;
       return { product: withLadder };
     }),
@@ -67,7 +72,7 @@ function readHandlers(p: Product, lots: Batch[]) {
     // The Pabrik field resolves one id. ResolveManufacturers is open to all
     // four roles (a maker's name is not cost).
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     mockRpc(ProductPriceTierService, "listProductPriceTiers", { tiers: ladder, total: ladder.length }),
     mockRpc(ProductService, "listProductUnitPrices", () => {
@@ -109,7 +114,7 @@ function managerHandlers(seed: Product) {
   // The handlers below WRITE (approved sources, the edit form, lot expiry), so
   // they work on a copy: writing into the shared catalog fixture would change
   // the same product in every other scenario that renders it.
-  const p = seed.clone();
+  const p = clone(ProductSchema, seed);
   // This story's own lots and their expiry corrections: the pencil on the
   // Batches tab WRITES here, so a corrected date survives the refetch instead
   // of snapping back to the fixture.
@@ -124,7 +129,7 @@ function managerHandlers(seed: Product) {
       const none = req.expirySource === ExpirySource.NONE;
       const date = none ? "2099-12-31" : req.expiryDate;
       changes.unshift(
-        new BatchExpiryChange({
+        create(BatchExpiryChangeSchema, {
           id: "chg-" + (changes.length + 1),
           batchId: b.id,
           oldExpiryDate: b.expiryDate,

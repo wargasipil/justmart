@@ -1,19 +1,19 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { financeClient } from "../lib/clients";
 import {
   AccountType,
-  type ArchiveAccountRequest,
-  type CreateAccountRequest,
   type EntryKind,
-  type RecordCapitalRequest,
-  type ReconcileAccountRequest,
   type ReportGranularity,
-  type RestoreAccountRequest,
-  type SetWarehouseAccountsRequest,
-  type TransferFundsRequest,
-  type UpdateAccountRequest,
+  ArchiveAccountRequestSchema,
+  CreateAccountRequestSchema,
+  ReconcileAccountRequestSchema,
+  RecordCapitalRequestSchema,
+  RestoreAccountRequestSchema,
+  SetWarehouseAccountsRequestSchema,
+  TransferFundsRequestSchema,
+  UpdateAccountRequestSchema,
 } from "../gen/finance_iface/v1/finance_pb";
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 
@@ -197,7 +197,7 @@ export function useWarehouseAccountsQuery(warehouseId: string, enabled = true) {
 export function useCreateAccountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateAccountRequest>) => financeClient.createAccount(req),
+    mutationFn: (req: MessageInitShape<typeof CreateAccountRequestSchema>) => financeClient.createAccount(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },
   });
@@ -206,7 +206,7 @@ export function useCreateAccountMutation() {
 export function useUpdateAccountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateAccountRequest>) => financeClient.updateAccount(req),
+    mutationFn: (req: MessageInitShape<typeof UpdateAccountRequestSchema>) => financeClient.updateAccount(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },
   });
@@ -217,7 +217,7 @@ export function useUpdateAccountMutation() {
 export function useArchiveAccountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveAccountRequest>) => financeClient.archiveAccount(req),
+    mutationFn: (req: MessageInitShape<typeof ArchiveAccountRequestSchema>) => financeClient.archiveAccount(req),
     onSuccess: () => invalidateFinance(qc),
   });
 }
@@ -225,7 +225,7 @@ export function useArchiveAccountMutation() {
 export function useRestoreAccountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RestoreAccountRequest>) => financeClient.restoreAccount(req),
+    mutationFn: (req: MessageInitShape<typeof RestoreAccountRequestSchema>) => financeClient.restoreAccount(req),
     onSuccess: () => invalidateFinance(qc),
   });
 }
@@ -233,7 +233,7 @@ export function useRestoreAccountMutation() {
 export function useTransferFundsMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<TransferFundsRequest>) => financeClient.transferFunds(req),
+    mutationFn: (req: MessageInitShape<typeof TransferFundsRequestSchema>) => financeClient.transferFunds(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },
   });
@@ -242,7 +242,7 @@ export function useTransferFundsMutation() {
 export function useRecordCapitalMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RecordCapitalRequest>) => financeClient.recordCapital(req),
+    mutationFn: (req: MessageInitShape<typeof RecordCapitalRequestSchema>) => financeClient.recordCapital(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },
   });
@@ -251,7 +251,7 @@ export function useRecordCapitalMutation() {
 export function useReconcileAccountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ReconcileAccountRequest>) => financeClient.reconcileAccount(req),
+    mutationFn: (req: MessageInitShape<typeof ReconcileAccountRequestSchema>) => financeClient.reconcileAccount(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },
   });
@@ -260,7 +260,7 @@ export function useReconcileAccountMutation() {
 export function useSetWarehouseAccountsMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetWarehouseAccountsRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetWarehouseAccountsRequestSchema>) =>
       financeClient.setWarehouseAccounts(req),
     onSuccess: () => invalidateFinance(qc),
     meta: { silentError: true },

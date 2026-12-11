@@ -1,15 +1,18 @@
+import { create, clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { HttpHandler } from "msw";
 
-import { FinanceService } from "../../gen/finance_iface/v1/finance_connect";
 import {
+  FinanceService,
   AccountEntry,
   AccountStatus,
   AccountType,
   CapitalDirection,
   EntryKind,
   FinancialAccount,
-  WarehouseAccounts,
+  AccountEntrySchema,
+  FinancialAccountSchema,
+  WarehouseAccountsSchema,
 } from "../../gen/finance_iface/v1/finance_pb";
 import {
   FIN_ACCOUNTS,
@@ -58,8 +61,8 @@ type Shop = {
 /** A fresh, independently mutable copy of the ledger (or an empty install). */
 export function newFinanceShop(opts: { empty?: boolean } = {}): Shop {
   return {
-    accounts: opts.empty ? [] : FIN_ACCOUNTS.map((a) => a.clone()),
-    entries: opts.empty ? [] : FIN_ENTRIES.map((e) => e.clone()),
+    accounts: opts.empty ? [] : FIN_ACCOUNTS.map((a) => clone(FinancialAccountSchema, a)),
+    entries: opts.empty ? [] : FIN_ENTRIES.map((e) => clone(AccountEntrySchema, e)),
     links: opts.empty
       ? {}
       : Object.fromEntries(Object.entries(WAREHOUSE_ACCOUNTS).map(([k, v]) => [k, { ...v }])),
@@ -71,7 +74,7 @@ const nowSec = () => Math.floor(Date.now() / 1000);
 
 function serve(shop: Shop, a: FinancialAccount | undefined): FinancialAccount | undefined {
   if (!a) return undefined;
-  const out = a.clone();
+  const out = clone(FinancialAccountSchema, a);
   out.warehouseUseCount = warehouseUse(shop.links, a.id);
   return out;
 }
@@ -92,7 +95,7 @@ function post(shop: Shop, acc: FinancialAccount, a: PostArgs): AccountEntry {
   const seq = shop.entries.filter((e) => e.accountId === acc.id).reduce((m, e) => (e.seq > m ? e.seq : m), 0n) + 1n;
   acc.balance += a.amount;
   acc.updatedAt = BigInt(nowSec());
-  const e = new AccountEntry({
+  const e = create(AccountEntrySchema, {
     id: `ent-new-${shop.nextId++}`,
     accountId: acc.id,
     seq,
@@ -155,7 +158,7 @@ function accountReads(shop: Shop): HttpHandler[] {
     mockRpc(FinanceService, "listWarehouseAccounts", () => ({
       warehouses: WAREHOUSES.map(
         (w) =>
-          new WarehouseAccounts({
+          create(WarehouseAccountsSchema, {
             warehouseId: w.id,
             warehouseCode: w.code,
             warehouseName: w.name,
@@ -183,7 +186,7 @@ function accountWrites(shop: Shop): HttpHandler[] {
       if (req.openingBalance < 0n) return rpcError(Code.InvalidArgument, "finance.opening_negative");
       const at = when(req.openingOn);
       if (at == null) return rpcError(Code.InvalidArgument, "finance.date_in_future");
-      const acc = new FinancialAccount({
+      const acc = create(FinancialAccountSchema, {
         id: `acc-new-${shop.nextId++}`,
         type: req.type,
         name,

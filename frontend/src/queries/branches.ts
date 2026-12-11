@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { branchClient } from "../lib/clients";
-import type {
-  CreateBranchRequest,
-  GrantBranchAccessRequest,
-  ListBranchesRequest,
-  SetDefaultBranchRequest,
-  UpdateBranchRequest,
+import {
+  CreateBranchRequestSchema,
+  GrantBranchAccessRequestSchema,
+  ListBranchesRequestSchema,
+  SetDefaultBranchRequestSchema,
+  UpdateBranchRequestSchema,
 } from "../gen/branch_iface/v1/branch_pb";
 
 export const branchKeys = {
@@ -16,7 +16,7 @@ export const branchKeys = {
   user: (userId: string) => [...branchKeys.all, "user", userId] as const,
 };
 
-export function useBranchesQuery(req: PartialMessage<ListBranchesRequest> = {}) {
+export function useBranchesQuery(req: MessageInitShape<typeof ListBranchesRequestSchema> = {}) {
   return useQuery({
     queryKey: branchKeys.list(req),
     queryFn: async () => {
@@ -36,7 +36,7 @@ export function useMyBranchesQuery() {
 export function useCreateBranchMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateBranchRequest>) => branchClient.createBranch(req),
+    mutationFn: (req: MessageInitShape<typeof CreateBranchRequestSchema>) => branchClient.createBranch(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: branchKeys.all }),
   });
 }
@@ -44,7 +44,7 @@ export function useCreateBranchMutation() {
 export function useUpdateBranchMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateBranchRequest>) => branchClient.updateBranch(req),
+    mutationFn: (req: MessageInitShape<typeof UpdateBranchRequestSchema>) => branchClient.updateBranch(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: branchKeys.all }),
   });
 }
@@ -52,7 +52,7 @@ export function useUpdateBranchMutation() {
 export function useGrantBranchAccessMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<GrantBranchAccessRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof GrantBranchAccessRequestSchema>) =>
       branchClient.grantBranchAccess(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: branchKeys.all }),
   });
@@ -61,7 +61,7 @@ export function useGrantBranchAccessMutation() {
 export function useSetDefaultBranchMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetDefaultBranchRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetDefaultBranchRequestSchema>) =>
       branchClient.setDefaultBranch(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: branchKeys.all }),
   });

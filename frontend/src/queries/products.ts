@@ -1,19 +1,19 @@
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { productClient } from "../lib/clients";
-import { ProductImageVariant } from "../gen/inventory_iface/v1/product_pb";
-import type {
-  Product,
-  ArchiveProductRequest,
-  CreateProductRequest,
-  AddProductManufacturerRequest,
-  ImportProductsRequest,
-  SetProductManufacturersRequest,
-  UnarchiveProductRequest,
-  UpdateProductRequest,
+import {
+  ProductImageVariant,
+  AddProductManufacturerRequestSchema,
+  ArchiveProductRequestSchema,
+  CreateProductRequestSchema,
+  ImportProductsRequestSchema,
+  SetProductManufacturersRequestSchema,
+  UnarchiveProductRequestSchema,
+  UpdateProductRequestSchema,
 } from "../gen/inventory_iface/v1/product_pb";
+import type { Product } from "../gen/inventory_iface/v1/product_pb";
 
 import { dataUrlFromBytes, makeImageRenditions } from "../lib/imageRenditions";
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -315,7 +315,7 @@ export function useProductRestockLogsQuery(
 export function useCreateProductMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateProductRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateProductRequestSchema>) =>
       productClient.createProduct(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
     // The form handles errors via useServerFormErrors (field-level + fallback).
@@ -328,7 +328,7 @@ export function useCreateProductMutation() {
 export function useImportProductsMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ImportProductsRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ImportProductsRequestSchema>) =>
       productClient.importProducts(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
@@ -337,7 +337,7 @@ export function useImportProductsMutation() {
 export function useUpdateProductMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateProductRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateProductRequestSchema>) =>
       productClient.updateProduct(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
     meta: { silentError: true },
@@ -347,7 +347,7 @@ export function useUpdateProductMutation() {
 export function useArchiveProductMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveProductRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveProductRequestSchema>) =>
       productClient.archiveProduct(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
@@ -368,7 +368,7 @@ export function useArchiveProductMutation() {
 export function useAddProductManufacturerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<AddProductManufacturerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof AddProductManufacturerRequestSchema>) =>
       productClient.addProductManufacturer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
@@ -384,7 +384,7 @@ export function useAddProductManufacturerMutation() {
 export function useSetProductManufacturersMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetProductManufacturersRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetProductManufacturersRequestSchema>) =>
       productClient.setProductManufacturers(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });
@@ -393,7 +393,7 @@ export function useSetProductManufacturersMutation() {
 export function useUnarchiveProductMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UnarchiveProductRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UnarchiveProductRequestSchema>) =>
       productClient.unarchiveProduct(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productKeys.all }),
   });

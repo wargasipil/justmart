@@ -1,9 +1,9 @@
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
 import {
   MANUFACTURERS,
   PHARMACY_CATALOG,
@@ -11,7 +11,7 @@ import {
   restockLogsFor,
 } from "../dev/fixtures";
 import { restocksFor } from "../dev/productDetailFixtures";
-import { mockApi, mockRpc, mockRpcError } from "../dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, plain } from "../dev/storyMocks";
 import ProductRestockTab from "./ProductRestockTab";
 
 // The "Riwayat Harga Restok" tab: what the shop PAID for this product and to
@@ -50,7 +50,7 @@ const resolveSuppliers = mockRpc(SupplierService, "resolveSuppliers", (req) => (
 const resolveManufacturers = mockRpc(
   ManufacturerService,
   "resolveManufacturers",
-  (req) => ({ manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)) }),
+  (req) => ({ manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain) }),
 );
 
 /** Everything but `title` and the device — the story file adds those. */

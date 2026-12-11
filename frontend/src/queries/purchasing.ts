@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import {
   purchaseOrderClient,
@@ -7,24 +7,21 @@ import {
   purchaseReceiptClient,
   purchaseReturnClient,
 } from "../lib/clients";
-import type {
-  CreatePurchaseOrderRequest,
-  GetPurchaseOrdersSummaryRequest,
-  ListPurchaseOrdersRequest,
-  UpdatePurchaseOrderRequest,
+import {
+  CreatePurchaseOrderRequestSchema,
+  GetPurchaseOrdersSummaryRequestSchema,
+  ListPurchaseOrdersRequestSchema,
+  UpdatePurchaseOrderRequestSchema,
 } from "../gen/purchasing_iface/v1/order_pb";
-import type {
-  CancelReceiptRequest,
-  CreateReceiptRequest,
-  ListReceiptsRequest,
-  ReplaceReceiptRequest,
+import {
+  CancelReceiptRequestSchema,
+  CreateReceiptRequestSchema,
+  ListReceiptsRequestSchema,
+  ReplaceReceiptRequestSchema,
 } from "../gen/purchasing_iface/v1/receipt_pb";
-import type {
-  GetSupplierBalancesRequest,
-  PayPurchaseRequest,
-} from "../gen/purchasing_iface/v1/payment_pb";
+import { GetSupplierBalancesRequestSchema, PayPurchaseRequestSchema } from "../gen/purchasing_iface/v1/payment_pb";
 import { invalidateFinance } from "./finance";
-import type { CreatePurchaseReturnRequest } from "../gen/purchasing_iface/v1/return_pb";
+import { CreatePurchaseReturnRequestSchema } from "../gen/purchasing_iface/v1/return_pb";
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 
 export const purchasingKeys = {
@@ -45,7 +42,7 @@ export const purchasingKeys = {
 
 // ---------- Orders ----------
 // Server-paginated. Returns { rows, total }. Caller sets limit/offset on req.
-export function usePurchaseOrdersQuery(req: PartialMessage<ListPurchaseOrdersRequest> = {}) {
+export function usePurchaseOrdersQuery(req: MessageInitShape<typeof ListPurchaseOrdersRequestSchema> = {}) {
   const q = useQuery({
     queryKey: purchasingKeys.orders(req),
     placeholderData: keepPageData(purchasingKeys.orders(req)),
@@ -60,7 +57,7 @@ export function usePurchaseOrdersQuery(req: PartialMessage<ListPurchaseOrdersReq
 // Imperative one-shot fetch of ALL POs matching the filters (cap ALL_LIMIT), for
 // CSV export. Not a hook — call from an export handler.
 export async function fetchPurchaseOrdersForExport(
-  req: PartialMessage<ListPurchaseOrdersRequest> = {},
+  req: MessageInitShape<typeof ListPurchaseOrdersRequestSchema> = {},
 ) {
   const res = await purchaseOrderClient.listPurchaseOrders({ ...req, limit: ALL_LIMIT, offset: 0 });
   return res.orders;
@@ -76,7 +73,7 @@ export async function fetchPurchaseOrdersForExport(
  * useSalesSummaryQuery on /orders and useProductsSummaryQuery on /products.
  */
 export function usePurchaseOrdersSummaryQuery(
-  req: PartialMessage<GetPurchaseOrdersSummaryRequest> = {},
+  req: MessageInitShape<typeof GetPurchaseOrdersSummaryRequestSchema> = {},
   enabled = true,
 ) {
   return useQuery({
@@ -100,7 +97,7 @@ export function usePurchaseOrderQuery(id: string, enabled = true) {
 export function useCreatePurchaseOrderMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreatePurchaseOrderRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreatePurchaseOrderRequestSchema>) =>
       purchaseOrderClient.createPurchaseOrder(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -111,7 +108,7 @@ export function useCreatePurchaseOrderMutation() {
 export function useUpdatePurchaseOrderMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdatePurchaseOrderRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdatePurchaseOrderRequestSchema>) =>
       purchaseOrderClient.updatePurchaseOrder(req),
     onSuccess: (res) => {
       if (res.order?.id) {
@@ -141,7 +138,7 @@ export function useVoidPurchaseOrderMutation() {
 // ---------- Receipts ----------
 // Server-paginated; returns { rows, total }.
 export function useReceiptsQuery(
-  req: PartialMessage<ListReceiptsRequest>,
+  req: MessageInitShape<typeof ListReceiptsRequestSchema>,
   opts: { page?: number; pageSize?: number } = {},
 ) {
   const { page = 0, pageSize = DEFAULT_PAGE_SIZE } = opts;
@@ -164,7 +161,7 @@ export function useReceiptsQuery(
 export function useCreateReceiptMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateReceiptRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateReceiptRequestSchema>) =>
       purchaseReceiptClient.createReceipt(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -180,7 +177,7 @@ export function useCreateReceiptMutation() {
 export function useCancelReceiptMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CancelReceiptRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CancelReceiptRequestSchema>) =>
       purchaseReceiptClient.cancelReceipt(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -198,7 +195,7 @@ export function useCancelReceiptMutation() {
 export function useReplaceReceiptMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ReplaceReceiptRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ReplaceReceiptRequestSchema>) =>
       purchaseReceiptClient.replaceReceipt(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -236,7 +233,7 @@ export function usePurchaseReturnsQuery(
 export function useCreatePurchaseReturnMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreatePurchaseReturnRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreatePurchaseReturnRequestSchema>) =>
       purchaseReturnClient.createPurchaseReturn(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -254,7 +251,7 @@ export function useCreatePurchaseReturnMutation() {
 export function usePayPurchaseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<PayPurchaseRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof PayPurchaseRequestSchema>) =>
       purchasePaymentClient.payPurchase(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: purchasingKeys.all });
@@ -295,7 +292,7 @@ export function useSupplierPaymentsQuery(
   return { ...q, rows: q.data?.rows ?? [], total: q.data?.total ?? 0 };
 }
 
-export function useSupplierBalancesQuery(req: PartialMessage<GetSupplierBalancesRequest> = {}) {
+export function useSupplierBalancesQuery(req: MessageInitShape<typeof GetSupplierBalancesRequestSchema> = {}) {
   return useQuery({
     queryKey: purchasingKeys.balances(req),
     queryFn: async () => {

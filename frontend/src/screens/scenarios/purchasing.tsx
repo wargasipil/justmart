@@ -2,12 +2,12 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Navigate, Route } from "react-router-dom";
 
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
 import type { PurchaseOrder } from "../../gen/purchasing_iface/v1/order_pb";
-import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_connect";
-import { PurchasePaymentService } from "../../gen/purchasing_iface/v1/payment_connect";
+import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_pb";
+import { PurchasePaymentService } from "../../gen/purchasing_iface/v1/payment_pb";
 import {
   MANUFACTURERS,
   SUPPLIERS,
@@ -21,7 +21,7 @@ import {
   supplierBalances,
 } from "../../routes/dev/restockFixtures";
 import { withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, plain } from "../../routes/dev/storyMocks";
 import PurchaseOrderDetail from "../../routes/purchasing/PurchaseOrderDetail";
 import PurchaseOrdersList from "../../routes/purchasing/PurchaseOrdersList";
 import Purchasing from "../../routes/purchasing/Purchasing";
@@ -71,7 +71,7 @@ export function listHandlers(rows: PurchaseOrder[]) {
     // factory the shop retired), resolve includes archived rows so an order
     // that already names one still renders its name.
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     mockRpc(ManufacturerService, "searchManufacturers", (req) => ({
       manufacturers: filterManufacturers(MANUFACTURERS, {

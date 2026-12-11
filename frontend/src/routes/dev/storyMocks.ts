@@ -1,4 +1,6 @@
-import type { AnyMessage, JsonValue, Message, MethodInfo, PartialMessage, ServiceType } from "@bufbuild/protobuf";
+import { create, fromJson, toJson } from "@bufbuild/protobuf";
+import type { DescMessage, DescService, JsonValue, MessageInitShape, MessageShape } from "@bufbuild/protobuf";
+import type { GenService, GenServiceMethods } from "@bufbuild/protobuf/codegenv2";
 import { Code } from "@connectrpc/connect";
 import { delay, http, HttpResponse, type HttpHandler } from "msw";
 
@@ -7,9 +9,10 @@ import { delay, http, HttpResponse, type HttpHandler } from "msw";
 // The app's transport speaks the Connect protocol with JSON bodies: every unary
 // RPC is `POST /api/<package>.<Service>/<Method>`. So a handler here is keyed by
 // the SAME generated service descriptor the app's client uses, and a response is
-// built through the generated message class. That is the point of routing
-// fixtures through `new O(partial).toJson()` rather than hand-writing JSON: a
-// renamed proto field is a type error in the story, not a silently blank cell.
+// built through the generated message schema. That is the point of routing
+// fixtures through `toJson(Schema, create(Schema, partial))` rather than
+// hand-writing JSON: a renamed proto field is a type error in the story, not a
+// silently blank cell.
 //
 //   parameters: {
 //     msw: mockApi(
@@ -18,12 +21,10 @@ import { delay, http, HttpResponse, type HttpHandler } from "msw";
 //     ),
 //   }
 
-type InOf<M> = M extends MethodInfo<infer I, AnyMessage> ? I : never;
-// The nested `O extends Message<O>` re-states MethodInfo's own constraint: TS
-// doesn't carry a type parameter's constraint onto an `infer`red type, and
-// PartialMessage requires it.
-type PartialOut<M> =
-  M extends MethodInfo<AnyMessage, infer O> ? (O extends Message<O> ? PartialMessage<O> : never) : never;
+type AnyService = GenService<GenServiceMethods>;
+type MethodsOf<S> = S extends GenService<infer M> ? M : never;
+type InOf<M> = M extends { input: infer I extends DescMessage } ? MessageShape<I> : never;
+type PartialOut<M> = M extends { output: infer O extends DescMessage } ? MessageInitShape<O> : never;
 
 type Answer<M> = PartialOut<M> | StoryRpcError;
 type Responder<M> = Answer<M> | ((req: InOf<M>) => Answer<M> | Promise<Answer<M>>);
@@ -33,29 +34,47 @@ type MockOpts = {
   delay?: number | "infinite";
 };
 
-function rpcPath(service: ServiceType, method: string): string {
-  const info = service.methods[method] as MethodInfo<AnyMessage, AnyMessage>;
-  return `/api/${service.typeName}/${info.name}`;
+function methodOf(service: DescService, method: string) {
+  const m = service.methods.find((x) => x.localName === method);
+  if (!m) throw new Error(`storyMocks: ${service.typeName} has no method ${method}`);
+  return m;
+}
+
+function rpcPath(service: DescService, method: string): string {
+  return `/api/${service.typeName}/${methodOf(service, method).name}`;
+}
+
+/**
+ * A message as the init of ANOTHER message: a full row answering a list of refs, or a request echoed back as the saved
+ * row. protobuf-es v2 messages carry their `$typeName`, which the init of a different message refuses; this drops it
+ * (`create` only reads the target's own fields, so the extra ones are ignored).
+ */
+export function plain<T extends { $typeName: string }>(m: T | undefined): Omit<T, "$typeName" | "$unknown"> | undefined;
+export function plain<T extends { $typeName: string }>(m: T): Omit<T, "$typeName" | "$unknown">;
+export function plain<T extends { $typeName: string }>(m: T | undefined) {
+  if (!m) return undefined;
+  const { $typeName: _typeName, $unknown: _unknown, ...rest } = m as T & { $unknown?: unknown };
+  return rest;
 }
 
 /** Answer one RPC with a fixture (or a function of the decoded request). */
-export function mockRpc<S extends ServiceType, K extends keyof S["methods"] & string>(
+export function mockRpc<S extends AnyService, K extends keyof MethodsOf<S> & string>(
   service: S,
   method: K,
-  respond: Responder<S["methods"][K]>,
+  respond: Responder<MethodsOf<S>[K]>,
   opts: MockOpts = {},
 ): HttpHandler {
-  const info = service.methods[method] as MethodInfo<AnyMessage, AnyMessage>;
-  return http.post(rpcPath(service, method), async ({ request }) => {
+  const info = methodOf(service as unknown as DescService, method);
+  return http.post(rpcPath(service as unknown as DescService, method), async ({ request }) => {
     if (opts.delay !== undefined) await delay(opts.delay);
-    const req = info.I.fromJson((await request.json()) as JsonValue, { ignoreUnknownFields: true });
+    const req = fromJson(info.input, (await request.json()) as JsonValue, { ignoreUnknownFields: true });
     const partial =
       typeof respond === "function"
-        ? await (respond as (r: AnyMessage) => unknown)(req)
+        ? await (respond as (r: unknown) => unknown)(req)
         : respond;
     if (partial instanceof StoryRpcError) return errorResponse(partial.code, partial.message);
-    const out = new info.O(partial as PartialMessage<AnyMessage>) as Message;
-    return HttpResponse.json(out.toJson() as object);
+    const out = create(info.output, partial as MessageInitShape<DescMessage>);
+    return HttpResponse.json(toJson(info.output, out) as object);
   });
 }
 
@@ -112,13 +131,13 @@ export function rpcError(code: Code, message = ""): StoryRpcError {
 }
 
 /** Fail one RPC with a Connect error (e.g. a NotFound for a missing record). */
-export function mockRpcError<S extends ServiceType>(
+export function mockRpcError<S extends AnyService>(
   service: S,
-  method: keyof S["methods"] & string,
+  method: keyof MethodsOf<S> & string,
   code: Code,
   message = "",
 ): HttpHandler {
-  return http.post(rpcPath(service, method), () => errorResponse(code, message));
+  return http.post(rpcPath(service as unknown as DescService, method), () => errorResponse(code, message));
 }
 
 /**

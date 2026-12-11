@@ -46,6 +46,20 @@ export const Danger: Story = {
   ),
 };
 
+/**
+ * `caption` — a muted line saying what the figure is OF, never a second figure. The analytics headline names the
+ * metric (two metrics both have a COGS) and the day a position stands on.
+ */
+export const WithCaption: Story = {
+  render: () => (
+    <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>
+      <SummaryTile label="HPP" value="Rp 12.400.000" caption="Penjualan" />
+      <SummaryTile label="HPP" value="Rp 11.900.000" caption="Penjualan produk" />
+      <SummaryTile label="Unit di stok" value="12.480" caption="Stok siap · per 9 Des 2026" />
+    </SimpleGrid>
+  ),
+};
+
 /** Empty date range / fresh install. Renders "0", never a blank. */
 export const ZeroState: Story = {
   render: () => (

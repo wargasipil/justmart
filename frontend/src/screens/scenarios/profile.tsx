@@ -1,9 +1,10 @@
+import { clone } from "@bufbuild/protobuf";
 import type { Decorator, StoryObj } from "@storybook/react";
 import { useContext, useMemo } from "react";
 import { Route } from "react-router-dom";
 
-import { UserService } from "../../gen/user_iface/v1/users_connect";
-import { WarehouseService } from "../../gen/warehouse_iface/v1/warehouse_connect";
+import { UserService, UserSchema } from "../../gen/user_iface/v1/users_pb";
+import { WarehouseService } from "../../gen/warehouse_iface/v1/warehouse_pb";
 import { AuthContext } from "../../lib/auth";
 import { WAREHOUSES, avatarJpeg, daysAgo } from "../../routes/dev/fixtures";
 import { withPageContext } from "../../routes/dev/storyDecorators";
@@ -35,7 +36,7 @@ const withPicture: Decorator = (Story) => {
   const auth = useContext(AuthContext);
   const value = useMemo(() => {
     if (!auth?.user) return auth;
-    const user = auth.user.clone();
+    const user = clone(UserSchema, auth.user);
     user.avatarUpdatedAt = daysAgo(3);
     return { ...auth, user };
   }, [auth]);

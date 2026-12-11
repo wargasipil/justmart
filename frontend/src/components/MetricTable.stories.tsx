@@ -1,34 +1,58 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
-import MetricTable from "./MetricTable";
+import MetricTable, { type MetricTableGroup, type MetricTableSort, ROW_HEADER_SORT } from "./MetricTable";
 import { storyDocs } from "../routes/dev/storyDocs";
-import {
-  MetricOrder,
-  MetricStock,
-  MetricType,
-  Sort,
-} from "../gen/analytics_iface/v1/analytics_pb";
+import { MOBILE, MOBILE_PAGE } from "../screens/viewports";
 
-const DAYS = ["2026-07-28", "2026-07-29", "2026-07-30"];
+const DAYS = ["2026-07-30", "2026-07-29", "2026-07-28"].map((key) => ({ key, label: key }));
 
-const ORDER = new MetricOrder({
-  data: {
-    "2026-07-28": { terjual: 1_250_000n, hpp: 800_000n, profit: 450_000n, avgSold: 12n },
-    "2026-07-29": { terjual: 2_100_000n, hpp: 1_340_000n, profit: 760_000n, avgSold: 19n },
-    "2026-07-30": { terjual: 880_000n, hpp: 610_000n, profit: 270_000n, avgSold: 8n },
+const SALES: MetricTableGroup = {
+  id: "metrics/sales",
+  label: "Penjualan",
+  columns: [
+    { id: "revenue", label: "Pendapatan", kind: "money", sortable: true },
+    { id: "cogs", label: "HPP", kind: "money", sortable: true },
+    { id: "profit", label: "Laba", kind: "money", sortable: true },
+    { id: "sales_count", label: "Transaksi", kind: "count", sortable: true },
+  ],
+};
+
+const STOCK: MetricTableGroup = {
+  id: "metrics/stock/ready",
+  label: "Stok siap",
+  columns: [
+    { id: "units", label: "Unit di stok", kind: "unitsPosition", sortable: true },
+    { id: "value", label: "Nilai stok", kind: "position", sortable: true },
+  ],
+};
+
+const CELLS: Record<string, Record<string, Record<string, number>>> = {
+  "metrics/sales": {
+    "2026-07-30": { revenue: 880_000, cogs: 610_000, profit: 270_000, sales_count: 8 },
+    "2026-07-29": { revenue: 2_100_000, cogs: 1_340_000, profit: 760_000, sales_count: 19 },
+    "2026-07-28": { revenue: 1_250_000, cogs: 800_000, profit: 450_000, sales_count: 12 },
   },
-});
-
-const STOCK = new MetricStock({
-  data: {
-    "2026-07-28": { ready: 640n, ongoing: 120n, expiring: 0n },
-    "2026-07-29": { ready: 590n, ongoing: 120n, expiring: 24n },
-    "2026-07-30": { ready: 540n, ongoing: 60n, expiring: 24n },
+  "metrics/stock/ready": {
+    "2026-07-30": { units: 540, value: 8_640_000 },
+    "2026-07-29": { units: 590, value: 9_440_000 },
+    "2026-07-28": { units: 640, value: 10_240_000 },
   },
-});
+};
 
-const LABELS = new Map(DAYS.map((d) => [d, d]));
+const value = (row: string, group: string, column: string): number | undefined => CELLS[group]?.[row]?.[column];
+
+const PRODUCTS = [
+  { key: "p1", label: "Paracetamol 500 mg" },
+  { key: "p2", label: "Amoxicillin 500 mg kapsul — strip isi 10, produksi pabrik lokal" },
+  { key: "p3", label: "—" },
+];
+
+const PRODUCT_CELLS: Record<string, Record<string, number>> = {
+  p1: { revenue: 4_200_000, cogs: 2_900_000, profit: 1_300_000, sales_count: 84 },
+  p2: { revenue: 1_800_000, cogs: 1_100_000, profit: 700_000, sales_count: 30 },
+  p3: { revenue: 950_000, cogs: 700_000, profit: 250_000, sales_count: 11 },
+};
 
 const meta = {
   title: "components/data/MetricTable",
@@ -36,27 +60,24 @@ const meta = {
   parameters: storyDocs("metric-table"),
   tags: ["autodocs"],
   argTypes: {
-    ids: { control: false },
-    order: { control: false },
-    stock: { control: false },
-    labelById: { control: false },
-    metricTypes: { control: false },
-    visibleFields: { control: false },
-    onSortChange: { control: false },
+    rows: { control: false },
+    groups: { control: false },
+    value: { control: false },
     sort: { control: false },
+    onSortChange: { control: false },
   },
   args: {
-    ids: DAYS,
-    order: ORDER,
-    stock: STOCK,
-    metricTypes: [MetricType.ORDER, MetricType.STOCK],
-    labelById: LABELS,
-    dimensionHeader: "Harian",
+    rows: DAYS,
+    groups: [SALES, STOCK],
+    value,
+    rowHeader: "Hari",
+    rowHeaderSortable: true,
+    sort: { column: ROW_HEADER_SORT, dir: "desc" },
   },
   // Sorting is a real interaction, so hold it in state rather than freezing it.
   render: (args) => {
     function Demo() {
-      const [sort, setSort] = useState<Sort | undefined>(args.sort);
+      const [sort, setSort] = useState<MetricTableSort | null | undefined>(args.sort);
       return <MetricTable {...args} sort={sort} onSortChange={setSort} />;
     }
     return <Demo />;
@@ -67,32 +88,49 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Grouped headers, click-to-sort columns, ids resolved to labels through a
- * map. The handler returns IDs and numbers only — display names come from the
- * `Resolve<Domain>(ids)` hooks, which is what keeps analytics N+1-free.
- *
- * Clicking a column header cycles unsorted → DESC → ASC.
+ * Rows are periods: two metrics, each a group of columns. The row header itself sorts (by the period); every figure
+ * column sorts too — a new column largest first, a second click flips it. The caller sends the sort to the server.
  */
-export const OrderAndStock: Story = {};
-
-/** Only the ORDER group requested — the stock columns aren't rendered at all. */
-export const OrderOnly: Story = {
-  args: { metricTypes: [MetricType.ORDER], stock: undefined },
-};
+export const Periods: Story = {};
 
 /**
- * `visibleFields` hides individual columns client-side (driven by
- * `<ColumnsPopover>`); the backend still ships the whole group's block.
+ * Rows are entities, ranked by a figure. Names arrive already resolved; one still loading reads "—" (never a raw id),
+ * and a long name is cut with the whole name in the cell's title.
  */
-export const SomeColumnsHidden: Story = {
-  args: { visibleFields: new Set(["order.terjual", "order.profit", "stock.ready"]) },
+export const Entities: Story = {
+  args: {
+    rows: PRODUCTS,
+    groups: [SALES],
+    value: (row, _group, column) => PRODUCT_CELLS[row]?.[column],
+    rowHeader: "Produk",
+    rowHeaderSortable: false,
+    sort: { column: "metrics/sales|revenue", dir: "desc" },
+  },
+};
+
+/** A figure the server did not carry reads "—", never 0; a real zero reads 0 (or Rp 0). */
+export const MissingFigures: Story = {
+  args: {
+    value: (row, group, column) => (row === "2026-07-29" ? undefined : row === "2026-07-28" ? 0 : value(row, group, column)),
+  },
+};
+
+/** A read-only table: no `onSortChange`, so no header is clickable. */
+export const ReadOnly: Story = {
+  render: (args) => <MetricTable {...args} onSortChange={undefined} />,
 };
 
 export const Loading: Story = {
-  args: { isLoading: true, ids: [] },
+  args: { isLoading: true, rows: [] },
 };
 
-/** No rows in range — the table still renders its headers. */
+/** Nothing in the range: the headers stay, the body says so. */
 export const Empty: Story = {
-  args: { ids: [], order: undefined, stock: undefined },
+  args: { rows: [], emptyText: "Tidak ada data dalam rentang ini." },
+};
+
+/** Phone (below md): no columns, one block per row — its name, then a line per figure under each metric's heading. */
+export const Phone: Story = {
+  globals: MOBILE,
+  parameters: MOBILE_PAGE,
 };

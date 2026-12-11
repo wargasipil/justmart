@@ -24,7 +24,10 @@ func (p *PurchaseOrders) VoidPurchaseOrder(
 			return connect.NewError(connect.CodeFailedPrecondition,
 				fmt.Errorf("only DRAFT or SENT POs can be voided; this one is %s", po.Status))
 		}
-		return tx.Model(po).Update("status", poStatusVoided).Error
+		if err := tx.Model(po).Update("status", poStatusVoided).Error; err != nil {
+			return err
+		}
+		return enqueuePOChanged(tx, po.ID)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

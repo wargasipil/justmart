@@ -1,8 +1,8 @@
+import { create, clone } from "@bufbuild/protobuf";
 import type { StoryObj } from "@storybook/react";
 
 import { Role } from "../../gen/auth_iface/v1/policy_pb";
-import { UserService } from "../../gen/user_iface/v1/users_connect";
-import { User } from "../../gen/user_iface/v1/users_pb";
+import { UserService, User, UserSchema } from "../../gen/user_iface/v1/users_pb";
 import { avatarJpeg, daysAgo } from "../dev/fixtures";
 import { STORY_USERS, withPageContext } from "../dev/storyDecorators";
 import { mockApi, mockRpc } from "../dev/storyMocks";
@@ -19,7 +19,7 @@ import AccountSection from "./AccountSection";
 // and AccountSection.mobile.stories.tsx ("components/users/AccountMobile").
 
 const withAvatar = (u: User) => {
-  const c = u.clone();
+  const c = clone(UserSchema, u);
   c.avatarUpdatedAt = daysAgo(3);
   return c;
 };
@@ -70,7 +70,7 @@ export const stories = {
       "and truncate with an ellipsis.",
     {
       args: {
-        user: new User({
+        user: create(UserSchema, {
           id: "user-long",
           name: "Maria Magdalena Kusumawardhani Sutanto",
           email: "maria.magdalena.kusumawardhani@tokosejahtera.test",

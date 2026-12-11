@@ -1,16 +1,20 @@
+import { create } from "@bufbuild/protobuf";
 import {
   AccountEntry,
   AccountStatus,
   AccountType,
   EntryKind,
   FinancialAccount,
-  FinanceReportAccountRow,
-  FinanceReportRow,
   GetAccountsSummaryResponse,
   ReportGranularity,
+  AccountEntrySchema,
+  FinanceReportAccountRowSchema,
+  FinanceReportRowSchema,
+  FinancialAccountSchema,
+  GetAccountsSummaryResponseSchema,
 } from "../../gen/finance_iface/v1/finance_pb";
 import { POStatus } from "../../gen/purchasing_iface/v1/order_pb";
-import { SupplierPayment } from "../../gen/purchasing_iface/v1/payment_pb";
+import { SupplierPayment, SupplierPaymentSchema } from "../../gen/purchasing_iface/v1/payment_pb";
 import { PURCHASE_ORDERS } from "./restockFixtures";
 import { STORY_USERS } from "./storyDecorators";
 
@@ -160,7 +164,7 @@ export const SUPPLIER_PAYMENTS: SupplierPayment[] = PURCHASE_ORDERS.filter(
   (po) => po.paidAmount > 0n && po.status !== POStatus.PO_STATUS_VOIDED,
 ).map((po, i) => {
   const when = Number(po.receivedAt || po.createdAt) || at(20, 10);
-  return new SupplierPayment({
+  return create(SupplierPaymentSchema, {
     id: `pay-${po.id}`,
     purchaseOrderId: po.id,
     amount: po.paidAmount,
@@ -271,7 +275,7 @@ function buildLedger(): { accounts: FinancialAccount[]; entries: AccountEntry[] 
     balance.set(m.account, next);
     seq.set(m.account, s);
     entries.push(
-      new AccountEntry({
+      create(AccountEntrySchema, {
         id: `ent-${i + 1}`,
         accountId: m.account,
         seq: s,
@@ -295,7 +299,7 @@ function buildLedger(): { accounts: FinancialAccount[]; entries: AccountEntry[] 
   });
   const accounts = SEEDS.map(
     (s) =>
-      new FinancialAccount({
+      create(FinancialAccountSchema, {
         id: s.id,
         type: s.type,
         name: s.name,
@@ -347,7 +351,7 @@ export function filterAccounts(
 export function summarizeAccounts(rows: FinancialAccount[]): GetAccountsSummaryResponse {
   const sum = (type?: AccountType) =>
     rows.filter((a) => type == null || a.type === type).reduce((n, a) => n + a.balance, 0n);
-  return new GetAccountsSummaryResponse({
+  return create(GetAccountsSummaryResponseSchema, {
     totalBalance: sum(),
     cashBalance: sum(AccountType.CASH),
     bankBalance: sum(AccountType.BANK),
@@ -426,9 +430,9 @@ export function financeReport(
 
   let running = before.reduce((n, e) => n + e.amount, 0n);
   const opening = running;
-  const total = new FinanceReportRow({ period: "", openingBalance: opening });
+  const total = create(FinanceReportRowSchema, { period: "", openingBalance: opening });
   const rows = keys.map((k) => {
-    const row = new FinanceReportRow({ period: k, openingBalance: running });
+    const row = create(FinanceReportRowSchema, { period: k, openingBalance: running });
     for (const e of inside) {
       if (periodKey(Number(e.occurredAt), monthly) !== k) continue;
       const field = KIND_FIELD[e.kind];
@@ -450,7 +454,7 @@ export function financeReport(
     .map((id) => {
       const open = before.filter((e) => e.accountId === id).reduce((n, e) => n + e.amount, 0n);
       const change = inside.filter((e) => e.accountId === id).reduce((n, e) => n + e.amount, 0n);
-      return new FinanceReportAccountRow({ accountId: id, openingBalance: open, change, closingBalance: open + change });
+      return create(FinanceReportAccountRowSchema, { accountId: id, openingBalance: open, change, closingBalance: open + change });
     })
     .sort((a, b) => a.accountId.localeCompare(b.accountId));
 

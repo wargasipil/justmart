@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { stockClient } from "../lib/clients";
 import {
-  type GetStockLevelsRequest,
   MovementType,
-  type RecordMovementRequest,
+  GetStockLevelsRequestSchema,
+  RecordMovementRequestSchema,
 } from "../gen/inventory_iface/v1/stock_pb";
 import { batchKeys } from "./batches";
 
@@ -93,7 +93,7 @@ export async function fetchMovementsForExport(opts: MovementsQueryOpts = {}) {
   return res.movements;
 }
 
-export function useStockLevelsQuery(req: PartialMessage<GetStockLevelsRequest> = {}) {
+export function useStockLevelsQuery(req: MessageInitShape<typeof GetStockLevelsRequestSchema> = {}) {
   return useQuery({
     queryKey: stockKeys.levels(req.productId),
     queryFn: async () => {
@@ -106,7 +106,7 @@ export function useStockLevelsQuery(req: PartialMessage<GetStockLevelsRequest> =
 export function useRecordMovementMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RecordMovementRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof RecordMovementRequestSchema>) =>
       stockClient.recordMovement(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: stockKeys.all });

@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { priceAgreementClient } from "../lib/clients";
-import type {
-  ArchivePriceAgreementRequest,
-  CreatePriceAgreementsRequest,
-  UnarchivePriceAgreementRequest,
-  UpdatePriceAgreementRequest,
+import {
+  PriceAgreementValidity,
+  ArchivePriceAgreementRequestSchema,
+  CreatePriceAgreementsRequestSchema,
+  UnarchivePriceAgreementRequestSchema,
+  UpdatePriceAgreementRequestSchema,
 } from "../gen/inventory_iface/v1/price_agreement_pb";
-import { PriceAgreementValidity } from "../gen/inventory_iface/v1/price_agreement_pb";
 import { DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 
 export type PriceAgreementsQueryOpts = {
@@ -68,7 +68,7 @@ export function usePriceAgreementsQuery(opts: PriceAgreementsQueryOpts = {}) {
 export function useCreatePriceAgreementsMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreatePriceAgreementsRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreatePriceAgreementsRequestSchema>) =>
       priceAgreementClient.createPriceAgreements(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: priceAgreementKeys.all }),
   });
@@ -77,7 +77,7 @@ export function useCreatePriceAgreementsMutation() {
 export function useUpdatePriceAgreementMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdatePriceAgreementRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdatePriceAgreementRequestSchema>) =>
       priceAgreementClient.updatePriceAgreement(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: priceAgreementKeys.all }),
     meta: { silentError: true },
@@ -87,7 +87,7 @@ export function useUpdatePriceAgreementMutation() {
 export function useArchivePriceAgreementMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchivePriceAgreementRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchivePriceAgreementRequestSchema>) =>
       priceAgreementClient.archivePriceAgreement(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: priceAgreementKeys.all }),
   });
@@ -96,7 +96,7 @@ export function useArchivePriceAgreementMutation() {
 export function useUnarchivePriceAgreementMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UnarchivePriceAgreementRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UnarchivePriceAgreementRequestSchema>) =>
       priceAgreementClient.unarchivePriceAgreement(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: priceAgreementKeys.all }),
   });

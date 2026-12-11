@@ -3,11 +3,11 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import ManufacturerSelect from "./ManufacturerSelect";
-import { ManufacturerService } from "../gen/inventory_iface/v1/manufacturer_connect";
+import { ManufacturerService } from "../gen/inventory_iface/v1/manufacturer_pb";
 import { MANUFACTURERS, filterManufacturers } from "../routes/dev/fixtures";
 import { storyDocs } from "../routes/dev/storyDocs";
 import { Emitted } from "../routes/dev/storyDecorators";
-import { mockApi, mockRpc } from "../routes/dev/storyMocks";
+import { mockApi, mockRpc, plain } from "../routes/dev/storyMocks";
 
 // MOCKED, unlike its twin SupplierSelect — a deliberate divergence, not an
 // oversight. `needs-backend` means the story reaches the dev server, which is
@@ -29,7 +29,7 @@ const searchHandler = mockRpc(ManufacturerService, "searchManufacturers", (req) 
 
 /** What a pre-set value resolves its trigger label through. */
 const resolveHandler = mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-  manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+  manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
 }));
 
 const meta = {

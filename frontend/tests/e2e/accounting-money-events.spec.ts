@@ -74,7 +74,9 @@ async function sellOneAtPos(page: Page, p: Product, price: number): Promise<stri
   await page.getByPlaceholder(/search (medicine|product)|cari/i).fill(p.sku);
   await page.waitForTimeout(400);
   await page.getByText(p.name).first().click();
-  await expect(page.getByText(p.name)).toHaveCount(2); // search row + cart row
+  // The cart holds the line (an add clears the search box, so "search row +
+  // cart row" only held while the catalog was small enough to list it).
+  await expect(page.getByText(/^1 items?$/)).toBeVisible();
   await page.getByText(/^Paid$|^Bayar$/).locator("..").getByRole("textbox").fill(String(price));
   await page.keyboard.press("F8");
   const receipt = page.getByRole("dialog");

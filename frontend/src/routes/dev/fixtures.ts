@@ -1,10 +1,23 @@
-import type { PartialMessage } from "@bufbuild/protobuf";
+import { create, type MessageInitShape } from "@bufbuild/protobuf";
 
 import type { ListProductsRequest } from "../../gen/inventory_iface/v1/product_pb";
-import { ExpiryDefault, Product, ProductRestockLog, ProductUnit } from "../../gen/inventory_iface/v1/product_pb";
-import { Manufacturer, ManufacturerProduct } from "../../gen/inventory_iface/v1/manufacturer_pb";
-import { UnitBase } from "../../gen/unit_iface/v1/unit_pb";
-import { Warehouse } from "../../gen/warehouse_iface/v1/warehouse_pb";
+import {
+  ExpiryDefault,
+  Product,
+  ProductRestockLog,
+  ProductUnit,
+  ProductRestockLogSchema,
+  ProductSchema,
+  ProductUnitSchema,
+} from "../../gen/inventory_iface/v1/product_pb";
+import {
+  Manufacturer,
+  ManufacturerProduct,
+  ManufacturerProductSchema,
+  ManufacturerSchema,
+} from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { UnitBase, UnitBaseSchema } from "../../gen/unit_iface/v1/unit_pb";
+import { WarehouseSchema } from "../../gen/warehouse_iface/v1/warehouse_pb";
 
 // Shared fixture data for PAGE and SCREEN stories (the screens/* tree). Component stories
 // keep their own tiny inline fixtures; this module exists because several
@@ -78,7 +91,7 @@ export const MANUFACTURERS: Manufacturer[] = [
   { code: "MFR-0030", name: "UD Sumber Rejeki Abadi", phone: "", contactEmail: "", address: "Kudus", note: "Tutup 2025", active: false },
 ].map(
   (m, i) =>
-    new Manufacturer({
+    create(ManufacturerSchema, {
       id: `mfr-${i + 1}`,
       active: true,
       createdAt: daysAgo(400 - i * 12),
@@ -173,7 +186,7 @@ export function manufacturerProductsFor(
     .filter(({ owners }) => owners.includes(manufacturerId))
     .map(
       ({ p }) =>
-        new ManufacturerProduct({
+        create(ManufacturerProductSchema, {
           productId: p.id,
           name: p.name,
           sku: p.sku,
@@ -209,10 +222,10 @@ type Pack = [name: string, factor: bigint, price: bigint];
  */
 export function unitsFor(productId: string, base: string, basePrice: bigint, packs: Pack[]): ProductUnit[] {
   return [
-    new ProductUnit({ id: `${productId}-u1`, productId, name: base, factor: 1n, isBase: true, sellPrice: basePrice, sellable: true, sortOrder: 0, active: true }),
+    create(ProductUnitSchema, { id: `${productId}-u1`, productId, name: base, factor: 1n, isBase: true, sellPrice: basePrice, sellable: true, sortOrder: 0, active: true }),
     ...packs.map(
       ([name, factor, price], i) =>
-        new ProductUnit({
+        create(ProductUnitSchema, {
           id: `${productId}-u${i + 2}`,
           productId,
           name,
@@ -258,13 +271,13 @@ export function makeProduct(
      */
     expiry?: number | "none";
   },
-  overrides: PartialMessage<Product> = {},
+  overrides: MessageInitShape<typeof ProductSchema> = {},
 ): Product {
   const ready = seed.ready ?? 0n;
   const onOrder = seed.onOrder ?? 0n;
   const restocked = seed.restockedDaysAgo !== undefined;
   const sup = seed.supplier ?? SUPPLIERS[0];
-  return new Product({
+  return create(ProductSchema, {
     id: seed.id,
     sku: seed.sku,
     name: seed.name,
@@ -417,7 +430,7 @@ export function unitBasesFor(catalog: Product[]): UnitBase[] {
     byBase.set(p.unit, packs);
   }
   return Array.from(byBase, ([name, packs], i) =>
-    new UnitBase({
+    create(UnitBaseSchema, {
       id: `ub-${i + 1}`,
       name,
       active: true,
@@ -472,7 +485,7 @@ export function restockLogsFor(p: Product, count: number, suppliers = SUPPLIERS.
     const arrived = i * 12 + 2;
     const makers = p.manufacturerIds.length ? p.manufacturerIds : [p.manufacturerId];
     const recorded = i < Math.max(count - 2, 0);
-    return new ProductRestockLog({
+    return create(ProductRestockLogSchema, {
       id: `${p.id}-rl${i + 1}`,
       supplierId: sup.id,
       manufacturerId: recorded ? (makers[i % makers.length] ?? "") : "",
@@ -489,8 +502,8 @@ export function restockLogsFor(p: Product, count: number, suppliers = SUPPLIERS.
 // Two, so the TopBar renders the real picker (a single-warehouse user gets a
 // read-only chip instead). MAIN is the migration-seeded default.
 export const WAREHOUSES = [
-  new Warehouse({ id: "wh-main", code: "MAIN", name: "Gudang Utama", isDefault: true, active: true }),
-  new Warehouse({ id: "wh-toko2", code: "TK2", name: "Toko Cabang Sudirman", active: true }),
+  create(WarehouseSchema, { id: "wh-main", code: "MAIN", name: "Gudang Utama", isDefault: true, active: true }),
+  create(WarehouseSchema, { id: "wh-toko2", code: "TK2", name: "Toko Cabang Sudirman", active: true }),
 ];
 
 // --- avatars ---------------------------------------------------------------

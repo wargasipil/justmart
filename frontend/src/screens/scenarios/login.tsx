@@ -5,9 +5,8 @@ import { useMemo, useState } from "react";
 import { Route } from "react-router-dom";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
-import { BussinessType } from "../../gen/settings_iface/v1/settings_pb";
-import { SettingsService } from "../../gen/settings_iface/v1/settings_connect";
-import { AuthService } from "../../gen/user_iface/v1/auth_connect";
+import { BussinessType, SettingsService } from "../../gen/settings_iface/v1/settings_pb";
+import { AuthService } from "../../gen/user_iface/v1/auth_pb";
 import type { User } from "../../gen/user_iface/v1/users_pb";
 import { AuthContext, type AuthState } from "../../lib/auth";
 import { authClient } from "../../lib/clients";

@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { batchClient } from "../lib/clients";
 import {
   ExpirySource,
-  type CreateBatchRequest,
-  type ImportStockRequest,
-  type SetBatchExpiryRequest,
-  type UpdateBatchRequest,
+  CreateBatchRequestSchema,
+  ImportStockRequestSchema,
+  SetBatchExpiryRequestSchema,
+  UpdateBatchRequestSchema,
 } from "../gen/inventory_iface/v1/batch_pb";
 
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -133,7 +133,7 @@ export async function searchBatches(query: string, opts: SearchBatchesOpts = {})
 export function useCreateBatchMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateBatchRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateBatchRequestSchema>) =>
       batchClient.createBatch(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: batchKeys.all }),
   });
@@ -142,7 +142,7 @@ export function useCreateBatchMutation() {
 export function useUpdateBatchMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateBatchRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateBatchRequestSchema>) =>
       batchClient.updateBatch(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: batchKeys.all }),
   });
@@ -153,7 +153,7 @@ export function useUpdateBatchMutation() {
 export function useImportStockMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ImportStockRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ImportStockRequestSchema>) =>
       batchClient.importStock(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: batchKeys.all });
@@ -168,7 +168,7 @@ export function useImportStockMutation() {
 export function useSetBatchExpiryMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetBatchExpiryRequest>) => batchClient.setBatchExpiry(req),
+    mutationFn: (req: MessageInitShape<typeof SetBatchExpiryRequestSchema>) => batchClient.setBatchExpiry(req),
     meta: { silentError: true }, // the dialog routes tokens onto its fields
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: batchKeys.all });

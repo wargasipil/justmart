@@ -1,6 +1,6 @@
-import type { JsonValue } from "@bufbuild/protobuf";
+import { ProductUnitSchema } from "../gen/inventory_iface/v1/product_pb";
+import { fromJson, toJson, type JsonValue } from "@bufbuild/protobuf";
 
-import { ProductUnit } from "../gen/inventory_iface/v1/product_pb";
 import type { Line, PurchaseOrderSeed } from "./purchaseLine";
 
 // The unfinished NEW restock order, kept in this browser so that leaving the
@@ -55,7 +55,7 @@ export function saveRestockDraft(userId: string, seed: PurchaseOrderSeed, now = 
   const stored: Stored = {
     v: VERSION,
     savedAt: now,
-    seed: { ...seed, lines: seed.lines.map((l) => ({ ...l, units: l.units.map((u) => u.toJson()) })) },
+    seed: { ...seed, lines: seed.lines.map((l) => ({ ...l, units: l.units.map((u) => toJson(ProductUnitSchema, u)) })) },
   };
   try {
     localStorage.setItem(keyFor(userId), JSON.stringify(stored));
@@ -77,7 +77,7 @@ export function loadRestockDraft(userId: string): RestockDraft | null {
     if (s.v !== VERSION || !s.seed || !Array.isArray(s.seed.lines)) throw new Error("stale draft");
     const seed: PurchaseOrderSeed = {
       ...s.seed,
-      lines: s.seed.lines.map((l) => ({ ...l, units: l.units.map((u) => ProductUnit.fromJson(u)) })),
+      lines: s.seed.lines.map((l) => ({ ...l, units: l.units.map((u) => fromJson(ProductUnitSchema, u)) })),
     };
     return hasRestockInput(seed) ? { savedAt: s.savedAt, seed } : null;
   } catch {

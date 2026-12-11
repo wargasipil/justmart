@@ -31,6 +31,11 @@ const (
 	TopicSaleCompleted           = "sale_completed"
 	TopicSaleRefunded            = "sale_refunded"
 	TopicSupplierPaymentRecorded = "supplier_payment_recorded"
+
+	// Analytics (CLAUDE.md "Analytics revamp"): changes the report tables fold.
+	TopicStockMoved           = "stock_moved"
+	TopicPurchaseOrderChanged = "purchase_order_changed"
+	TopicBatchCostChanged     = "batch_cost_changed"
 )
 
 // Outbox is one event_outbox row.
@@ -109,4 +114,25 @@ type SupplierPaymentRecorded struct {
 	AccountID       string `json:"account_id"` // "" = paid outside the accounts
 	Amount          int64  `json:"amount"`
 	OccurredAt      int64  `json:"occurred_at"` // paid_at
+}
+
+// StockMoved is published for every stock_movements row written or deleted (model.StockMovement's AfterCreate hook;
+// purchasing.CancelReceipt for the one delete). The stock report recomputes the cell of that warehouse, lot and local
+// day from the ledger, so the payload only names the cell.
+type StockMoved struct {
+	WarehouseID string `json:"warehouse_id"`
+	BatchID     string `json:"batch_id"`
+	OccurredAt  int64  `json:"occurred_at"` // the movement's created_at, unix seconds
+}
+
+// PurchaseOrderChanged is published by every write that can change what a purchase order still has on its way:
+// create, edit, send, void, receive, cancel a receipt, return, close.
+type PurchaseOrderChanged struct {
+	PurchaseOrderID string `json:"purchase_order_id"`
+}
+
+// BatchCostChanged is published by UpdateBatch when a lot's cost price is corrected: the cost of every sale of it
+// changes with it.
+type BatchCostChanged struct {
+	BatchID string `json:"batch_id"`
 }

@@ -7,7 +7,6 @@
 package main
 
 import (
-	"github.com/justmart/backend/internal/service/analytics"
 	"github.com/justmart/backend/internal/service/auth"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
@@ -21,6 +20,7 @@ import (
 	"github.com/justmart/backend/internal/service/productdiscount"
 	"github.com/justmart/backend/internal/service/productpricetier"
 	"github.com/justmart/backend/internal/service/purchasing"
+	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/supplier"
@@ -51,7 +51,6 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		return nil, nil, err
 	}
 	userService := user.NewUserService(db)
-	analyticsService := analytics.NewAnalyticsService(db)
 	issuer := provideIssuer(config)
 	refreshIssuer := provideRefreshIssuer(config, db)
 	loginLimiter := provideLoginLimiter()
@@ -62,6 +61,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	connectorService := provideConnectorService(config)
 	customerService := customer.NewCustomerService(db)
 	financeService := finance.NewFinanceService(db)
+	financeAnalytic := finance.NewFinanceAnalytic(db)
 	healthService := health.NewHealthService(db)
 	priceAgreementService := priceagreement.NewPriceAgreementService(db)
 	prescriptionService := prescription.NewPrescriptionService(db)
@@ -73,9 +73,11 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	purchaseReceipts := purchasing.NewPurchaseReceiptService(db)
 	purchaseReturns := purchasing.NewPurchaseReturnService(db)
 	saleService := provideSaleService(db, config, connectorService)
+	saleAnalytic := sale.NewSaleAnalytic(db)
 	mainTunnelToken := provideTunnelToken(config, db)
 	settingsService := provideSettingsService(db, config, version2, mainTunnelToken)
 	stockService := stock.NewStockService(db)
+	stockAnalytic := stock.NewStockAnalytic(db)
 	stocktakeService := stocktake.NewStocktakeService(db)
 	supplierService := supplier.NewSupplierService(db)
 	manufacturerService := manufacturer.NewManufacturerService(db)
@@ -83,7 +85,6 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	unitService := unit.NewUnitService(db)
 	warehouseService := warehouse.NewWarehouseService(db)
 	handlers := Handlers{
-		Analytics:         analyticsService,
 		Auth:              authService,
 		Backups:           backups,
 		Batches:           batchService,
@@ -91,6 +92,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		Connectors:        connectorService,
 		Customers:         customerService,
 		Finance:           financeService,
+		FinanceAnalytics:  financeAnalytic,
 		Health:            healthService,
 		PriceAgreements:   priceAgreementService,
 		Prescriptions:     prescriptionService,
@@ -102,8 +104,10 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		PurchaseReceipts:  purchaseReceipts,
 		PurchaseReturns:   purchaseReturns,
 		Sales:             saleService,
+		SaleAnalytics:     saleAnalytic,
 		Settings:          settingsService,
 		Stock:             stockService,
+		StockAnalytics:    stockAnalytic,
 		Stocktakes:        stocktakeService,
 		Suppliers:         supplierService,
 		Manufacturers:     manufacturerService,
@@ -117,7 +121,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	handler := provideRootHandler(handlers, handlerOption)
 	server := provideHTTPServer(config, handler)
 	tunnelRunner := provideTunnelRunner(mainTunnelToken)
-	registry := provideEventRegistry(financeService)
+	registry := provideEventRegistry(financeService, saleAnalytic, stockAnalytic)
 	bus, cleanup2, err := provideEventBus(config, db, registry)
 	if err != nil {
 		cleanup()

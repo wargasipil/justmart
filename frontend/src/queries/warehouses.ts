@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { warehouseClient } from "../lib/clients";
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
-import type {
-  CreateWarehouseRequest,
-  GrantWarehouseAccessRequest,
-  SetDefaultWarehouseRequest,
-  UpdateWarehouseRequest,
+import {
+  CreateWarehouseRequestSchema,
+  GrantWarehouseAccessRequestSchema,
+  SetDefaultWarehouseRequestSchema,
+  UpdateWarehouseRequestSchema,
 } from "../gen/warehouse_iface/v1/warehouse_pb";
 
 export const warehouseKeys = {
@@ -113,7 +113,7 @@ export async function searchMyWarehouses(query: string) {
 export function useCreateWarehouseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateWarehouseRequest>) => warehouseClient.createWarehouse(req),
+    mutationFn: (req: MessageInitShape<typeof CreateWarehouseRequestSchema>) => warehouseClient.createWarehouse(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: warehouseKeys.all }),
     // The form handles errors via useServerFormErrors (field-level + toast fallback).
     meta: { silentError: true },
@@ -123,7 +123,7 @@ export function useCreateWarehouseMutation() {
 export function useUpdateWarehouseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateWarehouseRequest>) => warehouseClient.updateWarehouse(req),
+    mutationFn: (req: MessageInitShape<typeof UpdateWarehouseRequestSchema>) => warehouseClient.updateWarehouse(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: warehouseKeys.all }),
     meta: { silentError: true },
   });
@@ -140,7 +140,7 @@ export function useArchiveWarehouseMutation() {
 export function useGrantWarehouseAccessMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<GrantWarehouseAccessRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof GrantWarehouseAccessRequestSchema>) =>
       warehouseClient.grantWarehouseAccess(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: warehouseKeys.all }),
   });
@@ -158,7 +158,7 @@ export function useRevokeWarehouseAccessMutation() {
 export function useSetDefaultWarehouseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetDefaultWarehouseRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetDefaultWarehouseRequestSchema>) =>
       warehouseClient.setDefaultWarehouse(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: warehouseKeys.all }),
   });

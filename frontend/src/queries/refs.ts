@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 
 import {
   batchClient,
@@ -49,11 +49,26 @@ function useRefs<T extends { id: string }>(
   }, [q.data]);
 }
 
+// The fetchers the hooks below AND prefetchRefs share, so a prefetch lands in the
+// very cache entry the hook reads (same key, same answer).
+async function fetchProductRefs(ids: string[]): Promise<ProductRef[]> {
+  return (await productClient.resolveProducts({ ids })).products;
+}
+
+async function fetchCustomerRefs(ids: string[]): Promise<CustomerRef[]> {
+  return (await customerClient.resolveCustomers({ ids })).customers;
+}
+
+async function fetchUserRefs(ids: string[]): Promise<UserRef[]> {
+  return (await userClient.resolveUsers({ ids })).users;
+}
+
+async function fetchAccountRefs(ids: string[]): Promise<FinancialAccountRef[]> {
+  return (await financeClient.resolveAccounts({ ids })).accounts;
+}
+
 export function useProductRefs(ids: string[]): Map<string, ProductRef> {
-  return useRefs("productRefs", ids, async (i) => {
-    const res = await productClient.resolveProducts({ ids: i });
-    return res.products;
-  });
+  return useRefs("productRefs", ids, fetchProductRefs);
 }
 
 export function useSupplierRefs(ids: string[]): Map<string, SupplierRef> {
@@ -71,10 +86,7 @@ export function useManufacturerRefs(ids: string[]): Map<string, ManufacturerRef>
 }
 
 export function useCustomerRefs(ids: string[]): Map<string, CustomerRef> {
-  return useRefs("customerRefs", ids, async (i) => {
-    const res = await customerClient.resolveCustomers({ ids: i });
-    return res.customers;
-  });
+  return useRefs("customerRefs", ids, fetchCustomerRefs);
 }
 
 export function useBatchRefs(ids: string[]): Map<string, BatchRef> {
@@ -85,20 +97,36 @@ export function useBatchRefs(ids: string[]): Map<string, BatchRef> {
 }
 
 export function useUserRefs(ids: string[]): Map<string, UserRef> {
-  return useRefs("userRefs", ids, async (i) => {
-    const res = await userClient.resolveUsers({ ids: i });
-    return res.users;
-  });
+  return useRefs("userRefs", ids, fetchUserRefs);
 }
 
 // Keuangan account names (statement counter-accounts, report rows, a PO's
 // payment history, a warehouse's takings accounts). ResolveAccounts includes
 // archived accounts, so history keeps its names after an account is retired.
 export function useAccountRefs(ids: string[]): Map<string, FinancialAccountRef> {
-  return useRefs("accountRefs", ids, async (i) => {
-    const res = await financeClient.resolveAccounts({ ids: i });
-    return res.accounts;
-  });
+  return useRefs("accountRefs", ids, fetchAccountRefs);
+}
+
+// The domains whose names an analytics report's rows are (one per id group).
+export type RefDomain = "product" | "user" | "customer" | "account";
+
+const PREFETCH: Record<RefDomain, [string, (ids: string[]) => Promise<{ id: string }[]>]> = {
+  product: ["productRefs", fetchProductRefs],
+  user: ["userRefs", fetchUserRefs],
+  customer: ["customerRefs", fetchCustomerRefs],
+  account: ["accountRefs", fetchAccountRefs],
+};
+
+// Start resolving names before anything renders them: the analytics report
+// calls this the moment its search returns a page's keys, so the names load
+// beside the figures instead of after them. The matching use*Refs hook then
+// reads the same cache entry. Blank ids (the walk-in customer row "") are
+// dropped, as the hooks drop them.
+export function prefetchRefs(qc: QueryClient, domain: RefDomain, ids: string[]): void {
+  const cleaned = cleanIds(ids);
+  if (cleaned.length === 0) return;
+  const [key, fetcher] = PREFETCH[domain];
+  void qc.prefetchQuery({ queryKey: [key, cleaned], queryFn: () => fetcher(cleaned), staleTime: 60_000 });
 }
 
 // Imperative resolve-by-IDs for one-shot needs (e.g. CSV export): dedupe, chunk

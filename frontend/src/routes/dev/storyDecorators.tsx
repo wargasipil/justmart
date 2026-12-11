@@ -1,3 +1,4 @@
+import { create } from "@bufbuild/protobuf";
 import { Code, HStack, Text } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Decorator } from "@storybook/react";
@@ -5,8 +6,8 @@ import { useEffect, useMemo, type ReactNode } from "react";
 
 import GlossaryBridge from "../../components/GlossaryBridge";
 import { Role } from "../../gen/auth_iface/v1/policy_pb";
-import { GetBussinessSettingsResponse, BussinessType } from "../../gen/settings_iface/v1/settings_pb";
-import { User } from "../../gen/user_iface/v1/users_pb";
+import { BussinessType, GetBussinessSettingsResponseSchema } from "../../gen/settings_iface/v1/settings_pb";
+import { User, UserSchema } from "../../gen/user_iface/v1/users_pb";
 import { AuthContext, type AuthState } from "../../lib/auth";
 import i18n from "../../lib/i18n";
 import en from "../../locales/en.json";
@@ -45,7 +46,7 @@ function SeedBusinessMode({ mode, children }: { mode: BussinessType; children: R
   // in an effect would let one render slip through in the wrong mode.
   qc.setQueryData(
     settingsKeys.businessMode,
-    new GetBussinessSettingsResponse({ type: mode, appTitle: "" }),
+    create(GetBussinessSettingsResponseSchema, { type: mode, appTitle: "" }),
   );
   return <>{children}</>;
 }
@@ -76,10 +77,10 @@ export function withBusinessMode(mode: "retail" | "pharmacy"): Decorator {
 
 /** The fixed user a page story is signed in as. Ids are fixture values. */
 export const STORY_USERS: Record<"owner" | "admin" | "cashier" | "apoteker", User> = {
-  owner: new User({ id: "user-owner", name: "Budi Santoso", email: "owner@toko.test", role: Role.OWNER, active: true }),
-  admin: new User({ id: "user-admin", name: "Sari Wulandari", email: "admin@toko.test", role: Role.PHARMACIST, active: true }),
-  cashier: new User({ id: "user-cashier", name: "Dewi Lestari", email: "kasir@toko.test", role: Role.CASHIER, active: true }),
-  apoteker: new User({ id: "user-apoteker", name: "apt. Rina Kusuma", email: "apoteker@toko.test", role: Role.APOTEKER, active: true }),
+  owner: create(UserSchema, { id: "user-owner", name: "Budi Santoso", email: "owner@toko.test", role: Role.OWNER, active: true }),
+  admin: create(UserSchema, { id: "user-admin", name: "Sari Wulandari", email: "admin@toko.test", role: Role.PHARMACIST, active: true }),
+  cashier: create(UserSchema, { id: "user-cashier", name: "Dewi Lestari", email: "kasir@toko.test", role: Role.CASHIER, active: true }),
+  apoteker: create(UserSchema, { id: "user-apoteker", name: "apt. Rina Kusuma", email: "apoteker@toko.test", role: Role.APOTEKER, active: true }),
 };
 
 function StoryAuth({ user, children }: { user: User; children: ReactNode }) {

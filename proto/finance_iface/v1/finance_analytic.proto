@@ -1,0 +1,182 @@
+syntax = "proto3";
+
+package finance_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "metric_iface/v1/metric.proto";
+
+option go_package = "github.com/justmart/backend/gen/finance_iface/v1;financeifacev1";
+
+// THE FINANCE METRICS (CLAUDE.md "Analytics"), served through the shared metric contract (metric_iface.v1):
+// `MetricSearch` ranks the keys, `MetricData` fills them, or reads the headline when grouped by SUMMARY.
+//
+// Every number is read from the Keuangan ledger (financial_account_entries), booked on the local day the money moved
+// (`occurred_at`), as the Finance report books it. Sales, refunds and supplier payments reach the ledger through the
+// event bus, so they lag by its delivery time; `as_of_unix` says up to when. Money moved by hand (an opening balance,
+// a transfer, capital, a reconcile) is in the ledger the moment it is saved.
+//
+// SCOPE: every account, whichever warehouse is active. An account belongs to the shop, not to a warehouse, and its
+// balance is one number (as on the Keuangan pages); the account filter narrows it.
+service FinanceAnalyticService {
+  // The keys of a page of the table, ranked by one field of one finance metric.
+  rpc MetricSearch(MetricSearchRequest) returns (MetricSearchResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // The figures of the keys a search returned, or, grouped by SUMMARY, the headline.
+  rpc MetricData(MetricDataRequest) returns (MetricDataResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+// ACCOUNTS: the money the accounts hold and every movement of it. A period's row (or the headline's range) reads:
+//
+//   closing_balance = opening_balance + money_in − money_out
+//
+// The two balances are positions: the opening is the balance at the START of the period's first day (in the range),
+// the closing the balance at the close of its last day, never later than today; a period that starts after today is
+// all zero. The movements are summed over the period's days in the range. Every amount is whole rupiah and a movement
+// is never negative: money_out is how much LEFT. A transfer between two accounts is money out of one and money in to
+// the other, so over several accounts it shows on both sides.
+message FinanceAccountsMetric {
+  option (metric_iface.v1.metric) = {
+    metric_id: "metrics/finance/accounts"
+    supported_filters: [
+      FILTER_TYPE_DATE_RANGE,
+      FILTER_TYPE_ACCOUNT
+    ]
+    required_filters: [FILTER_TYPE_DATE_RANGE]
+    supported_group_by: [
+      GROUP_TYPE_SUMMARY,
+      GROUP_TYPE_DAILY,
+      GROUP_TYPE_WEEKLY,
+      GROUP_TYPE_MONTHLY,
+      GROUP_TYPE_YEARLY,
+      GROUP_TYPE_ACCOUNT
+    ]
+  };
+
+  // The balance at the start of the period (the close of the day before its first day).
+  int64 opening_balance = 1 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_POSITION,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Σ every movement into the accounts, of any kind.
+  int64 money_in = 2 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Σ every movement out of the accounts, of any kind, as a positive amount.
+  int64 money_out = 3 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // The balance at the close of the period's last day.
+  int64 closing_balance = 4 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_POSITION,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+
+  // Money in and out per kind. Each is part of money_in or money_out.
+
+  // Completed sales posted to the accounts (their warehouse's takings account).
+  int64 sales_in = 5 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Refunded sales paid back out of the accounts.
+  int64 refunds_out = 6 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Purchase orders paid to suppliers from the accounts.
+  int64 supplier_payments_out = 7 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Transfers received from another account.
+  int64 transfers_in = 8 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Transfers sent to another account.
+  int64 transfers_out = 9 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // The owner's own money put in.
+  int64 capital_in = 10 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // The owner's own money taken out.
+  int64 capital_out = 11 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // A reconcile that found more money than the balance said.
+  int64 adjustments_in = 12 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // A reconcile that found less.
+  int64 adjustments_out = 13 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // The opening balance of an account created in the period (on the day it was opened).
+  int64 opening_entries_in = 14 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+}
+
+// A page of keys' figures: keyed by account id or a period's first day. An asked key with nothing is all zero, never
+// missing.
+message FinanceAccountsMetricByKey {
+  map<string, FinanceAccountsMetric> items = 1;
+}
+
+message MetricSearchRequest {
+  // Never SUMMARY: a headline is not searched.
+  metric_iface.v1.GroupType group_by = 1;
+  // At most one of each FilterType; each must be supported by the sorted metric.
+  repeated metric_iface.v1.FilterItem filters = 2;
+  // Names ONE of this service's metrics and one of its can_sort fields.
+  metric_iface.v1.MetricSort sort = 3;
+  metric_iface.v1.PaginationFilter page = 4;
+}
+
+message MetricSearchResponse {
+  // Ranked; the key DESC breaks a tie. Only keys with a balance or a movement in the range.
+  metric_iface.v1.MetricKeys keys = 1;
+  // Read as limit + 1: no total.
+  bool has_next = 2;
+}
+
+message MetricDataRequest {
+  metric_iface.v1.GroupType group_by = 1;
+  // The same as the search's: they scope the numbers, never the keys.
+  repeated metric_iface.v1.FilterItem filters = 2;
+  // Ids for an id group, days for a time group, none for SUMMARY. At most a page.
+  metric_iface.v1.MetricKeys keys = 3;
+  // Any of this service's metrics, each once, in any order; the answer keeps the order.
+  repeated string metric_ids = 4;
+}
+
+// One per asked metric, in the asked order: the case says which metric and how it is keyed.
+message MetricData {
+  oneof m {
+    FinanceAccountsMetricByKey finance_accounts_by_key = 1;
+    FinanceAccountsMetric finance_accounts_summary = 2;
+  }
+}
+
+message MetricDataResponse {
+  repeated MetricData metric_datas = 1;
+  // AS OF WHEN, unix seconds: every change made before this moment is in the figures. It is the creation time of the
+  // oldest money event (sale, refund, supplier payment) Keuangan has not posted yet, or now when none is waiting, so a
+  // stuck posting shows as an old time.
+  int64 as_of_unix = 2;
+}

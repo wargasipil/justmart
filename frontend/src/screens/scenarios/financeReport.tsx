@@ -2,7 +2,7 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 
-import { FinanceService } from "../../gen/finance_iface/v1/finance_connect";
+import { FinanceService } from "../../gen/finance_iface/v1/finance_pb";
 import { withPageContext } from "../../routes/dev/storyDecorators";
 import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
 import FinanceReport from "../../routes/finance/FinanceReport";

@@ -13,6 +13,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -339,9 +340,21 @@ func (p *PurchaseReturns) loadFull(ctx context.Context, id string) (*model.Purch
 	return &ret, nil
 }
 
+// enqueuePOChanged tells the analytic stock report that what po still has on its way may have changed
+// (events.PurchaseOrderChanged), inside the caller's transaction. Every write to a PO's items, status or received
+// quantities calls it; a repeat is harmless (the report books the difference from what it last booked).
+func enqueuePOChanged(tx *gorm.DB, poID string) error {
+	_, err := events.Enqueue(tx, events.TopicPurchaseOrderChanged, events.PurchaseOrderChanged{PurchaseOrderID: poID})
+	return err
+}
+
 // recomputePOStatus inspects items and bumps po.status accordingly. Caller is
-// inside a tx and the po row is locked.
+// inside a tx and the po row is locked. Every caller has just changed received
+// quantities, so it also announces the PO to the stock report.
 func recomputePOStatus(tx *gorm.DB, po *model.PurchaseOrder) error {
+	if err := enqueuePOChanged(tx, po.ID); err != nil {
+		return err
+	}
 	var items []model.PurchaseOrderItem
 	if err := tx.Where("purchase_order_id = ?", po.ID).Find(&items).Error; err != nil {
 		return err
@@ -378,6 +391,9 @@ func recomputePOStatus(tx *gorm.DB, po *model.PurchaseOrder) error {
 // maybeCloseIfPaid: when paid >= ordered_total AND status == RECEIVED, mark CLOSED.
 func maybeCloseIfPaid(tx *gorm.DB, po *model.PurchaseOrder) error {
 	if po.Status == poStatusReceived && po.PaidAmount >= po.OrderedTotal && po.OrderedTotal > 0 {
+		if err := enqueuePOChanged(tx, po.ID); err != nil {
+			return err
+		}
 		now := time.Now()
 		po.Status = poStatusClosed
 		po.ClosedAt = &now

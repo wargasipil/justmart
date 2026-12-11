@@ -1,3 +1,4 @@
+import { create } from "@bufbuild/protobuf";
 import { HStack, Stack, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
@@ -5,13 +6,13 @@ import type { Meta, StoryObj } from "@storybook/react";
 import WarehouseSelect from "./WarehouseSelect";
 import { storyDocs } from "../routes/dev/storyDocs";
 import { Emitted } from "../routes/dev/storyDecorators";
-import { Warehouse } from "../gen/warehouse_iface/v1/warehouse_pb";
+import { WarehouseSchema } from "../gen/warehouse_iface/v1/warehouse_pb";
 
 const WAREHOUSES = [
-  new Warehouse({ id: "w1", code: "MAIN", name: "Gudang Utama" }),
-  new Warehouse({ id: "w2", code: "CAB-01", name: "Cabang Kemang" }),
-  new Warehouse({ id: "w3", code: "CAB-02", name: "Cabang Bintaro" }),
-  new Warehouse({ id: "w4", code: "CAB-03", name: "Cabang Serpong" }),
+  create(WarehouseSchema, { id: "w1", code: "MAIN", name: "Gudang Utama" }),
+  create(WarehouseSchema, { id: "w2", code: "CAB-01", name: "Cabang Kemang" }),
+  create(WarehouseSchema, { id: "w3", code: "CAB-02", name: "Cabang Bintaro" }),
+  create(WarehouseSchema, { id: "w4", code: "CAB-03", name: "Cabang Serpong" }),
 ];
 
 const meta = {

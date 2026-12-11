@@ -10,7 +10,6 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
-	"github.com/justmart/backend/gen/analytics_iface/v1/analyticsifacev1connect"
 	"github.com/justmart/backend/gen/backup_iface/v1/backupifacev1connect"
 	"github.com/justmart/backend/gen/customer_iface/v1/customerifacev1connect"
 	"github.com/justmart/backend/gen/inventory_iface/v1/inventoryifacev1connect"
@@ -26,7 +25,6 @@ import (
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
 	"github.com/justmart/backend/internal/dbmigrate"
-	"github.com/justmart/backend/internal/service/analytics"
 	authsvc "github.com/justmart/backend/internal/service/auth"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
@@ -72,7 +70,6 @@ type Env struct {
 	Settings   settingsifacev1connect.SettingsServiceClient
 	Units      unitifacev1connect.UnitServiceClient
 	Backups    backupifacev1connect.BackupServiceClient
-	Analytics  analyticsifacev1connect.AnalyticsServiceClient
 	// BackupDir is t.TempDir() — Setup wires Backups against this directory via
 	// NewBackupsWithDir so tests can't write to the real ./backups.
 	BackupDir string
@@ -174,7 +171,6 @@ func SetupEnv(t *testing.T) *Env {
 	// pollutes the real ./backups; the test can read files under backupDir.
 	backupDir := t.TempDir()
 	backupSvc := backup.NewBackupServiceWithDir(gormDB, cfg, backupDir)
-	analyticsSvc := analytics.NewAnalyticsService(gormDB)
 
 	if cfg.Bootstrap.OwnerEmail == "" {
 		t.Fatalf("config.bootstrap.owner_email is empty; set it in config.yaml so tests have a known user")
@@ -200,7 +196,6 @@ func SetupEnv(t *testing.T) *Env {
 	mux.Handle(settingsifacev1connect.NewSettingsServiceHandler(settingsSvc, interceptors))
 	mux.Handle(unitifacev1connect.NewUnitServiceHandler(unitsSvc, interceptors))
 	mux.Handle(backupifacev1connect.NewBackupServiceHandler(backupSvc, interceptors))
-	mux.Handle(analyticsifacev1connect.NewAnalyticsServiceHandler(analyticsSvc, interceptors))
 
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -224,7 +219,6 @@ func SetupEnv(t *testing.T) *Env {
 		Settings:   settingsifacev1connect.NewSettingsServiceClient(srv.Client(), srv.URL),
 		Units:      unitifacev1connect.NewUnitServiceClient(srv.Client(), srv.URL),
 		Backups:    backupifacev1connect.NewBackupServiceClient(srv.Client(), srv.URL),
-		Analytics:  analyticsifacev1connect.NewAnalyticsServiceClient(srv.Client(), srv.URL),
 		BackupDir:  backupDir,
 		Cfg:        cfg,
 		Owner: TestUser{

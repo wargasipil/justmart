@@ -1,6 +1,12 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"gorm.io/gorm"
+
+	"github.com/justmart/backend/internal/events"
+)
 
 type StockMovement struct {
 	ID              string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
@@ -19,3 +25,14 @@ type StockMovement struct {
 }
 
 func (StockMovement) TableName() string { return "stock_movements" }
+
+// AfterCreate announces the movement to the analytic stock report (events.StockMoved) in the same transaction, so no
+// writer of the ledger, present or future, can move stock without the report hearing of it.
+func (m *StockMovement) AfterCreate(tx *gorm.DB) error {
+	_, err := events.Enqueue(tx, events.TopicStockMoved, events.StockMoved{
+		WarehouseID: m.WarehouseID,
+		BatchID:     m.BatchID,
+		OccurredAt:  m.CreatedAt.Unix(),
+	})
+	return err
+}

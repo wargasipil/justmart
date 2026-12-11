@@ -1,23 +1,23 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { saleClient } from "../lib/clients";
-import type {
-  AddItemRequest,
-  AttachPrescriptionRequest,
-  CompleteSaleRequest,
-  DetachPrescriptionRequest,
-  SetServiceFeeRequest,
-  SetLineDiscountRequest,
-  ClearLineDiscountRequest,
-  SetCartDiscountRequest,
-  GetSalesSummaryRequest,
-  ListSalesRequest,
-  RefundSaleRequest,
-  RemoveItemRequest,
-  SetItemQuantityRequest,
-  SetSaleCustomerRequest,
-  VoidSaleRequest,
+import {
+  AddItemRequestSchema,
+  AttachPrescriptionRequestSchema,
+  ClearLineDiscountRequestSchema,
+  CompleteSaleRequestSchema,
+  DetachPrescriptionRequestSchema,
+  GetSalesSummaryRequestSchema,
+  ListSalesRequestSchema,
+  RefundSaleRequestSchema,
+  RemoveItemRequestSchema,
+  SetCartDiscountRequestSchema,
+  SetItemQuantityRequestSchema,
+  SetLineDiscountRequestSchema,
+  SetSaleCustomerRequestSchema,
+  SetServiceFeeRequestSchema,
+  VoidSaleRequestSchema,
 } from "../gen/pos_iface/v1/sale_pb";
 import { ALL_LIMIT, keepPageData } from "../lib/pagination";
 
@@ -42,7 +42,7 @@ export function useAddItemMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<AddItemRequest>) => saleClient.addItem(req),
+    mutationFn: (req: MessageInitShape<typeof AddItemRequestSchema>) => saleClient.addItem(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
     },
@@ -53,7 +53,7 @@ export function useSetItemQuantityMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<SetItemQuantityRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetItemQuantityRequestSchema>) =>
       saleClient.setItemQuantity(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -65,7 +65,7 @@ export function useRemoveItemMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<RemoveItemRequest>) => saleClient.removeItem(req),
+    mutationFn: (req: MessageInitShape<typeof RemoveItemRequestSchema>) => saleClient.removeItem(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
     },
@@ -76,7 +76,7 @@ export function useSetSaleCustomerMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<SetSaleCustomerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetSaleCustomerRequestSchema>) =>
       saleClient.setSaleCustomer(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -88,7 +88,7 @@ export function useAttachPrescriptionMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<AttachPrescriptionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof AttachPrescriptionRequestSchema>) =>
       saleClient.attachPrescription(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -100,7 +100,7 @@ export function useDetachPrescriptionMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<DetachPrescriptionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof DetachPrescriptionRequestSchema>) =>
       saleClient.detachPrescription(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -112,7 +112,7 @@ export function useSetServiceFeeMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<SetServiceFeeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetServiceFeeRequestSchema>) =>
       saleClient.setServiceFee(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -124,7 +124,7 @@ export function useSetLineDiscountMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<SetLineDiscountRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetLineDiscountRequestSchema>) =>
       saleClient.setLineDiscount(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -136,7 +136,7 @@ export function useClearLineDiscountMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<ClearLineDiscountRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ClearLineDiscountRequestSchema>) =>
       saleClient.clearLineDiscount(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -148,7 +148,7 @@ export function useSetCartDiscountMutation() {
   const qc = useQueryClient();
   return useMutation({
     meta: { silentError: true },
-    mutationFn: (req: PartialMessage<SetCartDiscountRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetCartDiscountRequestSchema>) =>
       saleClient.setCartDiscount(req),
     onSuccess: (res) => {
       if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
@@ -168,7 +168,7 @@ export function invalidateAfterCompletedSale(qc: QueryClient) {
 export function useCompleteSaleMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CompleteSaleRequest>) => saleClient.completeSale(req),
+    mutationFn: (req: MessageInitShape<typeof CompleteSaleRequestSchema>) => saleClient.completeSale(req),
     meta: { silentError: true },
     onSuccess: () => invalidateAfterCompletedSale(qc),
   });
@@ -177,7 +177,7 @@ export function useCompleteSaleMutation() {
 export function useVoidSaleMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<VoidSaleRequest>) => saleClient.voidSale(req),
+    mutationFn: (req: MessageInitShape<typeof VoidSaleRequestSchema>) => saleClient.voidSale(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: saleKeys.all }),
   });
 }
@@ -188,7 +188,7 @@ export function useVoidSaleMutation() {
 export function useRefundSaleMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RefundSaleRequest>) => saleClient.refundSale(req),
+    mutationFn: (req: MessageInitShape<typeof RefundSaleRequestSchema>) => saleClient.refundSale(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: saleKeys.all });
       void qc.invalidateQueries({ queryKey: ["stock"] });
@@ -207,7 +207,7 @@ export function usePrintReceiptMutation() {
 }
 
 // Server-paginated. Returns { rows, total }. Caller sets limit/offset on filters.
-export function useListSalesQuery(filters: PartialMessage<ListSalesRequest> = {}) {
+export function useListSalesQuery(filters: MessageInitShape<typeof ListSalesRequestSchema> = {}) {
   const q = useQuery({
     queryKey: saleKeys.list(filters),
     placeholderData: keepPageData(saleKeys.list(filters)),
@@ -222,7 +222,7 @@ export function useListSalesQuery(filters: PartialMessage<ListSalesRequest> = {}
 // Server-side aggregate over ALL rows matching the same filters as
 // useListSalesQuery (NOT a client-side sum of a page). Backs the order-history
 // summary bar.
-export function useSalesSummaryQuery(filters: PartialMessage<GetSalesSummaryRequest> = {}) {
+export function useSalesSummaryQuery(filters: MessageInitShape<typeof GetSalesSummaryRequestSchema> = {}) {
   return useQuery({
     queryKey: saleKeys.summary(filters),
     queryFn: () => saleClient.getSalesSummary(filters),
@@ -232,7 +232,7 @@ export function useSalesSummaryQuery(filters: PartialMessage<GetSalesSummaryRequ
 
 // Imperative one-shot fetch of ALL rows matching the filters (cap ALL_LIMIT),
 // for CSV export. Not a hook — call from an export handler.
-export async function fetchSalesForExport(filters: PartialMessage<ListSalesRequest> = {}) {
+export async function fetchSalesForExport(filters: MessageInitShape<typeof ListSalesRequestSchema> = {}) {
   const res = await saleClient.listSales({ ...filters, limit: ALL_LIMIT, offset: 0 });
   return res.sales;
 }

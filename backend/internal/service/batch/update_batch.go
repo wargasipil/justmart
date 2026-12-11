@@ -7,8 +7,10 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -52,7 +54,19 @@ func (s *BatchService) UpdateBatch(
 		updates["received_at"] = received
 	}
 
-	if err := s.db.WithContext(ctx).Model(batch).Updates(updates).Error; err != nil {
+	costChanged := req.Msg.CostPrice != batch.CostPrice
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(batch).Updates(updates).Error; err != nil {
+			return err
+		}
+		if !costChanged {
+			return nil
+		}
+		// Every sale of this lot cost something else: the sale report recomputes them.
+		_, err := events.Enqueue(tx, events.TopicBatchCostChanged, events.BatchCostChanged{BatchID: batch.ID})
+		return err
+	})
+	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 

@@ -1,10 +1,10 @@
+import { create } from "@bufbuild/protobuf";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { StockMovementService } from "../../gen/inventory_iface/v1/stock_connect";
-import { StockLevel } from "../../gen/inventory_iface/v1/stock_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { StockMovementService, StockLevel, StockLevelSchema } from "../../gen/inventory_iface/v1/stock_pb";
 import { saveShowOutOfStock } from "../../lib/posStorage";
 import { useBusinessMode } from "../../queries/settings";
 import { DESKTOP, DESKTOP_PAGE } from "../../screens/viewports";
@@ -34,7 +34,7 @@ const TODAY = makeProduct({ id: "pos-today", sku: "CTM-4", name: "CTM 4 mg", ...
 const CATALOG: Product[] = [PARTLY, ALL_EXPIRED, TODAY];
 
 const lot = (product: Product, n: number, expiryDate: string, qty: bigint) =>
-  new StockLevel({ batchId: `${product.id}-lot${n}`, productId: product.id, expiryDate, currentQuantity: qty });
+  create(StockLevelSchema, { batchId: `${product.id}-lot${n}`, productId: product.id, expiryDate, currentQuantity: qty });
 
 const LEVELS: StockLevel[] = [
   // 4 expired three days ago + 6 good for another quarter.

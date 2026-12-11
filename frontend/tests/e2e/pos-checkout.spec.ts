@@ -79,8 +79,13 @@ test.describe("POS checkout", () => {
       await page.waitForTimeout(400); // POS uses client-side filter; brief tick is plenty
       await page.getByText(s.name).first().click();
 
-      // Cart row appears with qty 1 (the on-add default).
-      await expect(page.getByText(s.name)).toHaveCount(2); // search row + cart row
+      // Cart row appears with qty 1 (the on-add default). Not "search row +
+      // cart row": a successful add clears the search box, and the unfiltered
+      // list only shows this product while the catalog is small (a fresh DB),
+      // so that count failed on both the v1 and the v2 build once the shop
+      // held a few hundred products.
+      await expect(page.getByText(/^1 items?$/)).toBeVisible();
+      await expect(page.getByText(s.name).last()).toBeVisible();
 
       // CASH payment requires `paidAmount >= total`; default is 0. Set it
       // to the total so F8 actually fires CompleteSale.

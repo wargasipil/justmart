@@ -10,7 +10,7 @@ import i18n from "./i18n";
 // JS colour-mode branch, no custom system, and no hardcoded hex — the same
 // "Chakra defaultSystem only" rule the rest of the UI follows.
 //
-// Import these from the shared chart components (ChartCard / TrendChart)
+// Import these from the shared chart components (ChartCard / TrendChart / BarChart)
 // instead of restyling a Recharts element per page.
 
 export const chartTokens = {
@@ -20,10 +20,24 @@ export const chartTokens = {
   tick: "var(--chakra-colors-fg-muted)",
   /** Hover crosshair. */
   cursor: "var(--chakra-colors-border-emphasized)",
+  /** Hover band behind a bar chart's row — a surface, not a mark. */
+  band: "var(--chakra-colors-bg-muted)",
   /** The chart surface — also the ring that lifts a hovered dot off the line. */
   surface: "var(--chakra-colors-bg-subtle)",
-  /** Chakra's `xs` font size, for tick + legend text. */
-  fontSize: "var(--chakra-font-sizes-xs)",
+  /**
+   * Chakra's `xs` font size (0.75rem), in px, for tick + legend text. Apply it to a tick through `tickText` below, never
+   * as a bare `fontSize`: Recharts writes that as the SVG `font-size` ATTRIBUTE, and a presentation attribute loses to
+   * ANY CSS rule — Chakra's preflight sets `* { font-size: inherit }`, so every tick silently rendered at the page's
+   * 16px, wide enough to clip a Y axis's labels and push a bar chart's names off the left edge.
+   */
+  fontSize: 12,
+} as const;
+
+/** An axis tick's text props: the colour token, and the size as an inline style (see `chartTokens.fontSize`). */
+export const tickText = {
+  fill: chartTokens.tick,
+  fontSize: chartTokens.fontSize,
+  style: { fontSize: chartTokens.fontSize },
 } as const;
 
 // Categorical series colours, in FIXED order: series 1 is always blue (the

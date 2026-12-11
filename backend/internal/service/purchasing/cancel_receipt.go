@@ -11,6 +11,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -170,6 +171,13 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 			if e := tx.Model(&model.PurchaseReceiptItem{}).
 				Where("id = ?", item.ID).
 				Update("batch_id", nil).Error; e != nil {
+				return nil, connect.NewError(connect.CodeInternal, e)
+			}
+			// The one delete of the stock ledger: tell the stock report its cell changed (a create announces
+			// itself through model.StockMovement's hook).
+			if _, e := events.Enqueue(tx, events.TopicStockMoved, events.StockMoved{
+				WarehouseID: mvs[0].WarehouseID, BatchID: mvs[0].BatchID, OccurredAt: mvs[0].CreatedAt.Unix(),
+			}); e != nil {
 				return nil, connect.NewError(connect.CodeInternal, e)
 			}
 			if e := tx.Where("id = ?", mvs[0].ID).

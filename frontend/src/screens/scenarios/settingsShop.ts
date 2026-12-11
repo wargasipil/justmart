@@ -1,12 +1,11 @@
+import { create } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { HttpHandler } from "msw";
 
-import { BackupService } from "../../gen/backup_iface/v1/backup_connect";
-import { ConnectorService } from "../../gen/connector_iface/v1/connector_connect";
-import { SettingsService } from "../../gen/settings_iface/v1/settings_connect";
-import { BussinessType } from "../../gen/settings_iface/v1/settings_pb";
-import { UnitService } from "../../gen/unit_iface/v1/unit_connect";
-import { UnitBase, UnitDerivative } from "../../gen/unit_iface/v1/unit_pb";
+import { BackupService } from "../../gen/backup_iface/v1/backup_pb";
+import { ConnectorService } from "../../gen/connector_iface/v1/connector_pb";
+import { SettingsService, BussinessType } from "../../gen/settings_iface/v1/settings_pb";
+import { UnitService, UnitBase, UnitBaseSchema, UnitDerivativeSchema } from "../../gen/unit_iface/v1/unit_pb";
 import { RETAIL_CATALOG, daysAgo, unitBasesFor } from "../../routes/dev/fixtures";
 import { mockRpc, rpcError } from "../../routes/dev/storyMocks";
 
@@ -182,14 +181,14 @@ function generalHandlers(shop: Shop): HttpHandler[] {
 
 function unitHandlers(shop: Shop): HttpHandler[] {
   const withBases = (b: UnitBase) =>
-    new UnitBase({ id: b.id, name: b.name, active: b.active, createdAt: b.createdAt, derivatives: b.derivatives });
+    create(UnitBaseSchema, { id: b.id, name: b.name, active: b.active, createdAt: b.createdAt, derivatives: b.derivatives });
   return [
     mockRpc(UnitService, "listUnitBases", (req) => {
       const limit = req.limit > 0 ? req.limit : DEFAULT_LIMIT;
       return { bases: shop.bases.slice(req.offset, req.offset + limit), total: shop.bases.length };
     }),
     mockRpc(UnitService, "createUnitBase", (req) => {
-      const base = new UnitBase({
+      const base = create(UnitBaseSchema, {
         id: `ub-new-${shop.bases.length + 1}`,
         name: req.name,
         active: true,
@@ -203,7 +202,7 @@ function unitHandlers(shop: Shop): HttpHandler[] {
       return {};
     }),
     mockRpc(UnitService, "createUnitDerivative", (req) => {
-      const derivative = new UnitDerivative({
+      const derivative = create(UnitDerivativeSchema, {
         id: `ud-new-${shop.bases.length}-${req.name}`,
         baseUnitId: req.baseUnitId,
         name: req.name,

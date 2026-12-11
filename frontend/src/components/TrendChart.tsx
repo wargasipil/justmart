@@ -11,7 +11,8 @@ import {
   YAxis,
 } from "recharts";
 
-import { chartTokens, formatAxisTick, formatChartValue, seriesColor } from "../lib/chartTheme";
+import { chartTokens, formatAxisTick, formatChartValue, seriesColor, tickText } from "../lib/chartTheme";
+import { valueTickCount } from "../lib/chartTicks";
 
 // The one line/area chart in the app — Chakra-tokened axes, grid, crosshair and
 // tooltip (see lib/chartTheme.ts for why the colours are CSS variables). Render
@@ -42,9 +43,18 @@ type Props = {
   series: TrendSeries[];
   /** Currency values: compact on the axis, exact in the tooltip. */
   money?: boolean;
+  /** Overrides the tooltip's exact value (e.g. a percentage); default by `money`. */
+  formatValue?: (value: number) => string;
+  /** Overrides the axis tick; default compact (formatAxisTick). */
+  formatTick?: (value: number) => string;
+  /**
+   * False for figures that are whole numbers (a count, units, Rupiah): the Y axis then never ticks at 0.5, and a small
+   * maximum gets one tick per whole step (0, 1, 2) instead of an axis stretched to 0–4.
+   */
+  allowDecimals?: boolean;
 };
 
-export default function TrendChart({ data, xKey, series, money }: Props) {
+export default function TrendChart({ data, xKey, series, money, formatValue, formatTick, allowDecimals = true }: Props) {
   const gradientId = useId();
   // One series -> fill the area. More -> lines only (overlapping fills muddy).
   const filled = series.length === 1;
@@ -78,7 +88,7 @@ export default function TrendChart({ data, xKey, series, money }: Props) {
           dataKey={xKey}
           tickLine={false}
           axisLine={{ stroke: chartTokens.grid }}
-          tick={{ fill: chartTokens.tick, fontSize: chartTokens.fontSize }}
+          tick={tickText}
           tickMargin={8}
           minTickGap={16}
         />
@@ -86,13 +96,15 @@ export default function TrendChart({ data, xKey, series, money }: Props) {
           width={money ? 52 : 40}
           tickLine={false}
           axisLine={false}
-          tick={{ fill: chartTokens.tick, fontSize: chartTokens.fontSize }}
+          tick={tickText}
           tickMargin={4}
-          tickFormatter={formatAxisTick}
+          tickFormatter={formatTick ?? formatAxisTick}
+          allowDecimals={allowDecimals}
+          tickCount={valueTickCount(data, series.map((s) => s.dataKey), allowDecimals)}
         />
         <Tooltip
           cursor={{ stroke: chartTokens.cursor, strokeWidth: 1, strokeDasharray: "3 3" }}
-          content={<ChartTooltip money={money} />}
+          content={<ChartTooltip money={money} format={formatValue} />}
         />
         {series.length > 1 && (
           <Legend
@@ -131,17 +143,21 @@ export default function TrendChart({ data, xKey, series, money }: Props) {
 type TooltipRow = { dataKey?: string | number; name?: string; value?: number | string; color?: string };
 
 // Chakra-rendered tooltip: bg.panel card instead of Recharts' hardcoded white
-// box (which stayed white in dark mode).
-function ChartTooltip({
+// box (which stayed white in dark mode). Shared with <BarChart>, so every chart's
+// hover card reads the same.
+export function ChartTooltip({
   active,
   payload,
   label,
   money,
+  format,
 }: {
   active?: boolean;
   payload?: TooltipRow[];
   label?: string | number;
   money?: boolean;
+  /** Overrides the exact value; default formatChartValue(value, money). */
+  format?: (value: number) => string;
 }) {
   if (!active || !payload?.length) return null;
   return (
@@ -174,7 +190,7 @@ function ChartTooltip({
               </Text>
             </HStack>
             <Text fontSize="xs" fontWeight="medium" fontFamily="mono" color="fg">
-              {formatChartValue(Number(row.value ?? 0), money)}
+              {format ? format(Number(row.value ?? 0)) : formatChartValue(Number(row.value ?? 0), money)}
             </Text>
           </HStack>
         ))}

@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { productPriceTierClient } from "../lib/clients";
 import { DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 import { productKeys } from "./products";
-import type {
-  CreateProductPriceTierRequest,
-  ProductPriceTier,
-  UpdateProductPriceTierRequest,
+import type { ProductPriceTier } from "../gen/inventory_iface/v1/product_price_tier_pb";
+import {
+  CreateProductPriceTierRequestSchema,
+  UpdateProductPriceTierRequestSchema,
 } from "../gen/inventory_iface/v1/product_price_tier_pb";
 import type { ProductUnit } from "../gen/inventory_iface/v1/product_pb";
 
@@ -83,7 +83,7 @@ function invalidate(qc: QueryClient) {
 export function useCreateProductPriceTierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateProductPriceTierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateProductPriceTierRequestSchema>) =>
       productPriceTierClient.createProductPriceTier(req),
     onSuccess: () => invalidate(qc),
     meta: { silentError: true },
@@ -93,7 +93,7 @@ export function useCreateProductPriceTierMutation() {
 export function useUpdateProductPriceTierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateProductPriceTierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateProductPriceTierRequestSchema>) =>
       productPriceTierClient.updateProductPriceTier(req),
     onSuccess: () => invalidate(qc),
     meta: { silentError: true },

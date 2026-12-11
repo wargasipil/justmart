@@ -1,8 +1,8 @@
 package common
 
 // Sale status / payment-source / movement-type string constants (the values
-// stored in the DB). Shared by SaleService, AnalyticsService, and the draft
-// sweeper.
+// stored in the DB). Shared by SaleService, the sale analytic metrics and the
+// draft sweeper.
 const (
 	SaleStatusDraft     = "DRAFT"
 	SaleStatusCompleted = "COMPLETED"

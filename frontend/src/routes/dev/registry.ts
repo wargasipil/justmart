@@ -107,8 +107,8 @@ useCrumbLabel(productQ.data?.name)`,
           { name: "orientation", type: '"horizontal" | "vertical"', desc: 'Default "horizontal" (strip). "vertical" renders a left rail — lay the <Outlet/> out beside it; resolve with useTabsOrientation().' },
         ],
         usage: `<RouteTabs items={[
-  { value: "daily", to: "/analytics/daily", label: t("analytics.menu.daily") },
-  { value: "product", to: "/analytics/product", label: t("analytics.menu.product") },
+  { value: "all", to: "/purchasing/all", label: t("purchasing.statusTabs.all") },
+  { value: "draft", to: "/purchasing/draft", label: t("purchasing.states.draft") },
 ]} />
 <Outlet />
 
@@ -162,6 +162,7 @@ const orientation = useTabsOrientation();
           { name: "label", type: "string", required: true, desc: "Metric name." },
           { name: "value", type: "string", required: true, desc: "Pre-formatted value (money via formatMoney)." },
           { name: "tone", type: "\"default\" | \"danger\"", desc: "\"danger\" paints the value (not the card) red \u2014 a Keuangan balance below zero." },
+          { name: "caption", type: "string", desc: "Muted line under the value saying what the figure is OF (the analytics headline: the metric, the day a position stands on). Never a second figure." },
         ],
         usage: `<SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3}>
   <SummaryTile
@@ -582,7 +583,10 @@ const form = useForm<z.infer<typeof Schema>>({ resolver: zodResolver(Schema) });
         summary: "\"Showing X–Y of N\" + Prev/Next + page size on md+; \"Load more\" on a phone. Render under every server-paginated table.",
         props: [
           { name: "page", type: "number", required: true, desc: "0-based." },
-          { name: "pageSize / total", type: "number", required: true, desc: "total = unfiltered-by-page count from the List RPC." },
+          { name: "pageSize", type: "number", required: true, desc: "Rows per page." },
+          { name: "total", type: "number", desc: "Unfiltered-by-page count from the List RPC. Omit it for a list with no total (hasNext mode)." },
+          { name: "hasNext / rowCount", type: "boolean / number", desc: "No-total mode (the analytics report): whether another page follows, and how many rows this page holds. Renders \"Showing 26–50\" with no \"of N\"." },
+          { name: "maxPageSize", type: "number", desc: "The server's page ceiling, where Load more stops growing the page. Default ALL_LIMIT; the analytics report passes 200. In no-total mode Load more then steps a page instead." },
           { name: "onPageChange", type: "(page: number) => void", required: true, desc: "From usePageState." },
           { name: "onPageSizeChange", type: "(size: number) => void", desc: "Omit to hide the size picker. Also what phone Load more calls (it grows the size)." },
           { name: "loading", type: "boolean", desc: "Pass the list query's isPlaceholderData — spins Load more while the bigger page arrives." },
@@ -592,34 +596,34 @@ const q = useProductsQuery({ page, pageSize });
 …
 <Pagination page={page} pageSize={pageSize} total={q.total} loading={q.isPlaceholderData}
   onPageChange={setPage} onPageSizeChange={setPageSize} />`,
-        notes: "Pair with usePageState(resetKey) so changing a filter snaps back to page 0. Below md it renders \"Load more\" instead of Prev/Next: offset stays 0 and pageSize grows by LOAD_MORE_STEP (25, capped at ALL_LIMIT), so loaded rows stay and more append. That only works smoothly because the List hook's query sets placeholderData: keepPageData(queryKey) — without it the key change blanks the list behind the page spinner on every tap. keepPageData keeps rows ONLY when the key changed in paging alone; a new filter or parent id still starts empty. The \"Showing\" line is rendered once for both forms (a second copy would double every getByText match); only the controls switch.",
+        notes: "Every list passes `total` EXCEPT the analytics report, whose search reads limit + 1 and never counts (CLAUDE.md \"Analytics revamp\"): it passes hasNext + rowCount instead, and Next / Load more stay live while hasNext. Pair with usePageState(resetKey) so changing a filter snaps back to page 0. Below md it renders \"Load more\" instead of Prev/Next: offset stays 0 and pageSize grows by LOAD_MORE_STEP (25, capped at ALL_LIMIT), so loaded rows stay and more append. That only works smoothly because the List hook's query sets placeholderData: keepPageData(queryKey) — without it the key change blanks the list behind the page spinner on every tap. keepPageData keeps rows ONLY when the key changed in paging alone; a new filter or parent id still starts empty. The \"Showing\" line is rendered once for both forms (a second copy would double every getByText match); only the controls switch.",
         Demo: demo.PaginationDemo,
       },
       {
         id: "metric-table",
         name: "MetricTable",
         file: "src/components/MetricTable.tsx",
-        summary: "Analytics grid: grouped headers, click-to-sort columns, ids → labels via a resolve map.",
+        summary: "Rows × figure columns grouped under their metric: stat-type formatting, click-to-sort headers, one block per row on a phone. The analytics report's table.",
         props: [
-          { name: "ids", type: "string[]", required: true, desc: "Server order (already sorted)." },
-          { name: "order / stock", type: "MetricOrder / MetricStock", desc: "Metric blocks keyed by id." },
-          { name: "metricTypes", type: "MetricType[]", required: true, desc: "Which column groups the backend was asked for." },
-          { name: "visibleFields", type: "Set<string>", desc: 'Per-column visibility ("order.terjual", …) from ColumnsPopover.' },
-          { name: "labelById", type: "Map<string, string>", required: true, desc: "Display names; missing → \"—\"." },
-          { name: "sort / onSortChange", type: "Sort | undefined", desc: "Header click cycles unsorted → DESC → ASC." },
-          { name: "dimensionHeader", type: "string", required: true, desc: "First column header." },
-          { name: "isLoading", type: "boolean", desc: "Renders an in-table spinner row." },
+          { name: "rows", type: "{ key, label }[]", required: true, desc: "In display order (the server's ranking). Labels already resolved — \"—\" while loading, never a raw id." },
+          { name: "groups", type: "MetricTableGroup[]", required: true, desc: "{ id, label, columns: { id, label, kind, sortable? }[] } — one group per metric, kind = the field's stat type." },
+          { name: "value", type: "(rowKey, groupId, columnId) => number | undefined", required: true, desc: "A cell's figure. undefined reads \"—\", never 0." },
+          { name: "rowHeader", type: "string", required: true, desc: "First column header: what a row is (Day, Product…)." },
+          { name: "rowHeaderSortable", type: "boolean", desc: "The rows sort by the row header itself (a period table)." },
+          { name: "sort / onSortChange", type: "MetricTableSort | null", desc: "{ column: \"<group>|<column>\" or ROW_HEADER_SORT, dir }. A new column sorts largest first, a second click flips it. Omit onSortChange for a read-only table." },
+          { name: "isLoading / emptyText", type: "boolean / string", desc: "Spinner instead of the rows; what an empty table says." },
         ],
         usage: `<MetricTable
-  ids={q.data?.days ?? []}
-  order={q.data?.order}
-  metricTypes={metricTypes}
-  visibleFields={visible}
-  labelById={labels}
+  rows={keys.map((key) => ({ key, label: labelOf(key) }))}
+  groups={metricGroups(t, defs)}
+  value={(key, metricId, field) => cells[metricId]?.[key]?.[field]}
+  rowHeader={groupLabel(t, groupBy)}
+  rowHeaderSortable={isTimeGroup(groupBy)}
   sort={sort}
-  onSortChange={setSort}
-  dimensionHeader={t("analytics.menu.daily")}
+  onSortChange={(next) => commit(withChange(state, { sort: toReportSort(next) }))}
+  isLoading={report.rowsLoading}
 />`,
+        notes: "Generic: it knows nothing of analytics RPCs — the caller passes ordered, named rows and a cell lookup (routes/analytics/ReportTable.tsx is the reference caller). Cells format through lib/analytics/figures.ts by stat type (money/position as Rupiah, counts grouped, ratio as %). Send the sort to the server; sorting a paged list on the client re-orders one page, not the list. Below md the table is replaced by one block per row (rendered AFTER the table in the DOM). The two-row sticky header measures the metric row's height for the field row's offset — don't hardcode it.",
         Demo: demo.MetricTableDemo,
       },
       {
@@ -680,15 +684,36 @@ const q = useBatchesQuery({ sortBy: sort?.by, sortDesc: sort?.desc, page: page.p
           { name: "xKey", type: "string", required: true, desc: "Row key for the X axis (day string / bucket label)." },
           { name: "series", type: "TrendSeries[]", required: true, desc: "{ dataKey, label, colorIndex? }. One series → filled area; 2+ → lines + legend." },
           { name: "money", type: "boolean", desc: "Compact currency ticks on the axis, exact formatMoney in the tooltip." },
+          { name: "formatValue / formatTick", type: "(value: number) => string", desc: "Override the tooltip's exact value / the axis tick (e.g. a percentage). Default by `money`." },
+          { name: "allowDecimals", type: "boolean", desc: "Default true. Pass false when every figure is a whole number (a count, units, Rupiah), so the Y axis never ticks at 0.5 and a small maximum reads one tick per whole step (0, 1, 2), not an axis stretched to 0–4." },
         ],
         usage: `<TrendChart
   data={trendData}
   xKey="day"
   money
-  series={[{ dataKey: "revenue", label: t("analytics.metric.order.terjual"), colorIndex: 0 }]}
+  series={[{ dataKey: "revenue", label: t("analytics.field.revenue"), colorIndex: 0 }]}
 />`,
         notes: "Colours come from CHART_SERIES in lib/chartTheme.ts — a fixed 4-slot order (blue, orange, teal, purple), never cycled, validated for colour-blind separation and contrast in both modes. Pin `colorIndex` so a metric keeps one colour across pages (revenue = slot 0). Never a second Y axis: two measures of different scale = two charts.",
         Demo: demo.TrendChartDemo,
+      },
+      {
+        id: "bar-chart",
+        name: "BarChart",
+        file: "src/components/BarChart.tsx",
+        summary: "The app's bar chart, for figures whose rows are ENTITIES (products, cashiers, customers, accounts) — bars run sideways, in the order given.",
+        props: [
+          { name: "data", type: "Record<string, string | number>[]", required: true, desc: "One row per entity, IN DISPLAY ORDER (the table's ranking)." },
+          { name: "labelKey", type: "string", required: true, desc: "Row key for the category axis (the entity's name). A long name is cut to the axis width by its MEASURED width (a code in capitals is cut sooner than lowercase), never by a character count; the tooltip and the tick's title show it whole." },
+          { name: "series", type: "BarSeries[]", required: true, desc: "{ dataKey, label, colorIndex? } — at most 4. 2+ → bars side by side + a legend." },
+          { name: "money", type: "boolean", desc: "Compact currency ticks on the axis, exact formatMoney in the tooltip." },
+          { name: "formatValue / formatTick", type: "(value: number) => string", desc: "Override the tooltip's exact value / the axis tick." },
+          { name: "allowDecimals", type: "boolean", desc: "Default true. Pass false when every figure is a whole number (a count, units, Rupiah), so the value axis never ticks at 0.5 and a small maximum reads one tick per whole step (0, 1, 2), not an axis stretched to 0–4." },
+        ],
+        usage: `<ChartCard title={t("analytics.report.graph.money")} height={barChartHeight(rows.length, series.length)}>
+  <BarChart data={rows} labelKey="name" money series={[{ dataKey: "s0", label: t("analytics.field.item_revenue"), colorIndex: 0 }]} />
+</ChartCard>`,
+        notes: "TrendChart's sibling under the same Charts HARD RULE: inside <ChartCard>, colours from CHART_SERIES (revenue = slot 0, never cycled, at most 4 series — split into another chart beyond), axes/grid/tooltip in Chakra tokens (lib/chartTheme.ts), no second value axis. Use it when the rows are entities (a ranking is not a trend); periods stay a TrendChart. Size the card with barChartHeight(rows, series) so every row keeps the same band at any page size. The tooltip is TrendChart's ChartTooltip.",
+        Demo: demo.BarChartDemo,
       },
       {
         id: "barcode",

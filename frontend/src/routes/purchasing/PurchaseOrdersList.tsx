@@ -21,10 +21,7 @@ import Pagination from "../../components/Pagination";
 import ManufacturerSelect from "../../components/ManufacturerSelect";
 import SupplierSelect, { supplierLabel } from "../../components/SupplierSelect";
 import TableScroll from "../../components/TableScroll";
-import {
-  POStatus,
-  type PurchaseOrder,
-} from "../../gen/purchasing_iface/v1/order_pb";
+import { POStatus, type PurchaseOrder } from "../../gen/purchasing_iface/v1/order_pb";
 import { downloadCsv } from "../../lib/csv";
 import { formatMoney, formatDate } from "../../lib/format";
 import { usePageState } from "../../lib/pagination";

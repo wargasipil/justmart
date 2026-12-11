@@ -46,6 +46,11 @@ make release-demo
 # terminal 2 — seed the shop ONCE, into a fresh demo.db
 make release-seed
 
+# terminal 1 — stop the server and start it again (Ctrl+C, then `make release-demo`
+# or `cd .release-demo && ./justmart`): the seed moves a month of history into the
+# past behind the server's back, and analytics only rebuilds its report tables at
+# the next start. Skip this and the Analytics chapter shows the whole month on today.
+
 # record (~3.5 min), then encode + regenerate the description
 make release-video
 make release-encode
@@ -71,7 +76,10 @@ loudly instead of quietly doubling the catalog.
   history at one timestamp and every chart in the video is a single spike.
   Stock arrivals are moved *before* the trading window for the same reason: leave
   them at `now` and a month of sales draws on stock that had not arrived yet, so
-  every historical stock level reads negative.
+  every historical stock level reads negative. The move happens behind the
+  server's back, so the analytics report tables (fed by events at `now`) would
+  still hold the whole month on today: the seed clears `analytic_report_builds`,
+  and the server's next start rebuilds every report from the moved history.
 - **Three products left under the low-stock threshold** and none at zero. An
   empty shelf is a real state the app handles, but a promo video should not open
   on one, and the low-stock bell has nothing to say if everything is comfortable.

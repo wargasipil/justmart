@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { productDiscountClient } from "../lib/clients";
 import { DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
-import type {
-  CreateProductDiscountRequest,
-  UpdateProductDiscountRequest,
+import {
+  CreateProductDiscountRequestSchema,
+  UpdateProductDiscountRequestSchema,
 } from "../gen/inventory_iface/v1/product_discount_pb";
 
 export const productDiscountKeys = {
@@ -40,7 +40,7 @@ export function useProductDiscountsQuery(
 export function useCreateProductDiscountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateProductDiscountRequest>) => productDiscountClient.createProductDiscount(req),
+    mutationFn: (req: MessageInitShape<typeof CreateProductDiscountRequestSchema>) => productDiscountClient.createProductDiscount(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productDiscountKeys.all }),
     meta: { silentError: true },
   });
@@ -49,7 +49,7 @@ export function useCreateProductDiscountMutation() {
 export function useUpdateProductDiscountMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateProductDiscountRequest>) => productDiscountClient.updateProductDiscount(req),
+    mutationFn: (req: MessageInitShape<typeof UpdateProductDiscountRequestSchema>) => productDiscountClient.updateProductDiscount(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: productDiscountKeys.all }),
     meta: { silentError: true },
   });

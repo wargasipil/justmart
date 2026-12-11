@@ -1,0 +1,191 @@
+syntax = "proto3";
+
+package metric_iface.v1;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/justmart/backend/gen/metric_iface/v1;metricifacev1";
+
+// THE SHARED HALF OF EVERY ANALYTIC SERVICE (CLAUDE.md "Analytics revamp", ported from warehouse_revamp's
+// analytic_base). Types only, like auth_iface: no services here.
+//
+// A report is ONE table. The user picks what a row is (the group), the metrics (from any number of services), one field
+// to sort by, and the filters every chosen metric supports. The service owning the sorted field ranks the keys
+// (`MetricSearch`); every service owning a chosen metric fills the same keys (`MetricData`). The headline is
+// `MetricData` grouped by SUMMARY over the same filters, so it always equals the sum of every row.
+//
+// A METRIC IS A MESSAGE in its own service's package, declared by the `metric` option and read by reflection: at app
+// start (a malformed metric stops the boot) and by the frontend off the generated descriptors. Its label and picker
+// category are the screen's own.
+//
+//   message SalesMetric {
+//     option (metric_iface.v1.metric) = {
+//       metric_id: "metrics/sales"
+//       supported_filters: [FILTER_TYPE_DATE_RANGE, FILTER_TYPE_USER]
+//       required_filters: [FILTER_TYPE_DATE_RANGE]
+//       supported_group_by: [GROUP_TYPE_SUMMARY, GROUP_TYPE_DAILY, GROUP_TYPE_USER]
+//     };
+//     int64 revenue = 1 [
+//       (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+//       (metric_iface.v1.metric_sort) = {can_sort: true}
+//     ];
+//   }
+//
+// SCOPE is the caller's active warehouse, resolved server-side; no request carries it. Money is whole rupiah (int64).
+//
+// Each analytic service names its oneof cases after the metric message: `SalesItemsMetric` is served as
+// `sales_items_by_key` (a page of keys) or `sales_items_summary` (the headline).
+
+// SortType: an unspecified sort reads as DESC. The key DESC breaks every tie, so paging is stable.
+enum SortType {
+  SORT_TYPE_UNSPECIFIED = 0;
+  SORT_TYPE_DESC = 1;
+  SORT_TYPE_ASC = 2;
+}
+
+// MetricSort: the table's ONE sort, a field of one metric named by its proto name. The field must carry
+// `metric_sort` with `can_sort`.
+message MetricSort {
+  string metric_id = 1;
+  string field = 2;
+  SortType sort_type = 3;
+}
+
+// DateRangeFilter: two local days (YYYY-MM-DD), both inclusive. At most one year apart.
+message DateRangeFilter {
+  string date_min = 1;
+  string date_max = 2;
+}
+
+message ProductFilter {
+  string product_id = 1;
+}
+
+// UserFilter: the user a fact is booked to. Each metric's comment says which user that is (for a sale, its cashier).
+message UserFilter {
+  string user_id = 1;
+}
+
+message CustomerFilter {
+  string customer_id = 1;
+}
+
+// AccountFilter: one or several financial accounts.
+message AccountFilter {
+  repeated string account_ids = 1;
+}
+
+// FilterItem: one case per FilterType, and each case's NUMBER IS ITS FilterType's, so a set case maps to its type
+// without a table. At most one of each type per request.
+message FilterItem {
+  oneof f {
+    DateRangeFilter date_range_filter = 1;
+    ProductFilter product_filter = 2;
+    UserFilter user_filter = 3;
+    CustomerFilter customer_filter = 4;
+    AccountFilter account_filter = 5;
+  }
+}
+
+// FilterType: what a metric can be narrowed by. Paging is not a filter.
+enum FilterType {
+  FILTER_TYPE_UNSPECIFIED = 0;
+  FILTER_TYPE_DATE_RANGE = 1;
+  FILTER_TYPE_PRODUCT = 2;
+  FILTER_TYPE_USER = 3;
+  FILTER_TYPE_CUSTOMER = 4;
+  FILTER_TYPE_ACCOUNT = 5;
+}
+
+// PaginationFilter: on the search request only. limit 1..200. The response says whether another page follows, never
+// how many.
+message PaginationFilter {
+  int32 offset = 1;
+  int32 limit = 2;
+}
+
+// GroupType: what the table's rows are. The table picks one.
+enum GroupType {
+  GROUP_TYPE_UNSPECIFIED = 0;
+
+  // The headline: the metric over the whole filtered scope, with no keys. Every metric lists it, and it is never
+  // searched.
+  GROUP_TYPE_SUMMARY = 1;
+
+  // Each bucket is keyed by its first local day (YYYY-MM-DD). A week runs Monday to Sunday.
+  GROUP_TYPE_DAILY = 2;
+  GROUP_TYPE_WEEKLY = 3;
+  GROUP_TYPE_MONTHLY = 4;
+  GROUP_TYPE_YEARLY = 5;
+
+  GROUP_TYPE_PRODUCT = 6;
+  // The user a fact is booked to (for a sale, its cashier).
+  GROUP_TYPE_USER = 7;
+  // A fact with no customer (a walk-in sale) is the row keyed "".
+  GROUP_TYPE_CUSTOMER = 8;
+  GROUP_TYPE_ACCOUNT = 9;
+}
+
+// MetricOption: what a metric declares about itself. Checked at app start.
+message MetricOption {
+  // A name, never a route: `metrics/sales`. Unique across every service.
+  string metric_id = 1;
+  repeated FilterType supported_filters = 2;
+  // Every required filter is also supported. Always includes FILTER_TYPE_DATE_RANGE.
+  repeated FilterType required_filters = 3;
+  // Always includes GROUP_TYPE_SUMMARY.
+  repeated GroupType supported_group_by = 4;
+}
+
+extend google.protobuf.MessageOptions {
+  // 50000/50001 are auth_iface's, on MethodOptions.
+  MetricOption metric = 50100;
+}
+
+// SortOption: on a metric's number field, whether a table may be sorted by it.
+message SortOption {
+  bool can_sort = 1;
+}
+
+// FieldStatType: what kind of number a metric's field is. Every number field of a metric carries one, checked at app
+// start. The screen formats a cell by it and draws one graph per type, so a count never shares an axis with an amount.
+// It is never a rule for summing: a total is the service's SUMMARY.
+enum FieldStatType {
+  FIELD_STAT_TYPE_UNSPECIFIED = 0;
+  // 0 to 1, shown as a percentage.
+  FIELD_STAT_TYPE_RATIO = 1;
+  // A count of things that happened in the period: sales, units sold. Summed.
+  FIELD_STAT_TYPE_QTY = 2;
+  // An amount of money that MOVED in the period. Summed.
+  FIELD_STAT_TYPE_CURRENCY = 3;
+  // An amount of money at a MOMENT (a balance, a stock value). It adds up across keys, never across time: a period's
+  // figure is its value at the period's end, unless its field says another moment (an opening balance: the start).
+  FIELD_STAT_TYPE_POSITION = 4;
+  // A count of things at a MOMENT (units on hand, units on order). It adds up across keys, never across time: a
+  // period's figure is its value at the period's end.
+  FIELD_STAT_TYPE_QTY_POSITION = 5;
+}
+
+extend google.protobuf.FieldOptions {
+  SortOption metric_sort = 50100;
+  FieldStatType field_stat_type = 50101;
+}
+
+// IDList: the keys of an id group (PRODUCT, USER, CUSTOMER, ACCOUNT), UUID strings. "" is the group's own row for a
+// fact with no such entity, served only by a group that documents it (CUSTOMER). At most a page.
+message IDList {
+  repeated string ids = 1;
+}
+
+// DayList: the keys of a time group, each bucket's first local day (YYYY-MM-DD). At most a page.
+message DayList {
+  repeated string days = 1;
+}
+
+// MetricKeys: the rows. Absent for GROUP_TYPE_SUMMARY.
+message MetricKeys {
+  oneof k {
+    IDList ids = 1;
+    DayList days = 2;
+  }
+}

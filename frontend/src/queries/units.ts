@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { unitClient } from "../lib/clients";
 import { DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
-import type {
-  ArchiveUnitBaseRequest,
-  ArchiveUnitDerivativeRequest,
-  CreateUnitBaseRequest,
-  CreateUnitDerivativeRequest,
-  UpdateUnitBaseRequest,
-  UpdateUnitDerivativeRequest,
+import {
+  ArchiveUnitBaseRequestSchema,
+  ArchiveUnitDerivativeRequestSchema,
+  CreateUnitBaseRequestSchema,
+  CreateUnitDerivativeRequestSchema,
+  UpdateUnitBaseRequestSchema,
+  UpdateUnitDerivativeRequestSchema,
 } from "../gen/unit_iface/v1/unit_pb";
 
 export const unitKeys = {
@@ -45,7 +45,7 @@ export function useUnitBasesQuery(
 export function useCreateUnitBaseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateUnitBaseRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateUnitBaseRequestSchema>) =>
       unitClient.createUnitBase(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });
@@ -54,7 +54,7 @@ export function useCreateUnitBaseMutation() {
 export function useUpdateUnitBaseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateUnitBaseRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateUnitBaseRequestSchema>) =>
       unitClient.updateUnitBase(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });
@@ -63,7 +63,7 @@ export function useUpdateUnitBaseMutation() {
 export function useArchiveUnitBaseMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveUnitBaseRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveUnitBaseRequestSchema>) =>
       unitClient.archiveUnitBase(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });
@@ -72,7 +72,7 @@ export function useArchiveUnitBaseMutation() {
 export function useCreateUnitDerivativeMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateUnitDerivativeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateUnitDerivativeRequestSchema>) =>
       unitClient.createUnitDerivative(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });
@@ -81,7 +81,7 @@ export function useCreateUnitDerivativeMutation() {
 export function useUpdateUnitDerivativeMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateUnitDerivativeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateUnitDerivativeRequestSchema>) =>
       unitClient.updateUnitDerivative(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });
@@ -90,7 +90,7 @@ export function useUpdateUnitDerivativeMutation() {
 export function useArchiveUnitDerivativeMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveUnitDerivativeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveUnitDerivativeRequestSchema>) =>
       unitClient.archiveUnitDerivative(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: unitKeys.all }),
   });

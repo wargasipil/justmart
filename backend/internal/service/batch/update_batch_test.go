@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/events"
 	batchsvc "github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/servicetest"
 )
@@ -100,4 +101,45 @@ func TestUpdateBatch_MissingID(t *testing.T) {
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
+}
+
+// A corrected cost price announces itself (events.BatchCostChanged) so the sale report recomputes the cost of every
+// sale of the lot; an edit that keeps the cost announces nothing.
+func TestUpdateBatch_ACostCorrectionAnnouncesItself(t *testing.T) {
+	t.Parallel()
+	gormDB, cfg := servicetest.New(t)
+	ownerID := servicetest.EnsureOwner(t, gormDB, cfg)
+	svc := batchsvc.NewBatchService(gormDB)
+	ctx := servicetest.OwnerCtx(context.Background(), ownerID)
+
+	prodID := seedProduct(t, gormDB, "UB-SKU-COST", "Cost Med")
+	created, err := svc.CreateBatch(ctx, connect.NewRequest(&inventoryifacev1.CreateBatchRequest{
+		ProductId: prodID, BatchNumber: "UB-COST", ExpiryDate: "2030-01-01", CostPrice: 1000, InitialQuantity: 7,
+	}))
+	require.NoError(t, err)
+	batchID := created.Msg.Batch.Id
+	update := func(cost int64, number string) {
+		t.Helper()
+		_, err := svc.UpdateBatch(ctx, connect.NewRequest(&inventoryifacev1.UpdateBatchRequest{
+			Id: batchID, BatchNumber: number, CostPrice: cost, ExpiryDate: "2030-01-01", ReceivedAt: "2026-02-02",
+		}))
+		require.NoError(t, err)
+	}
+	announced := func() []string {
+		t.Helper()
+		var payloads []string
+		require.NoError(t, gormDB.Model(&events.Outbox{}).Where("topic = ?", events.TopicBatchCostChanged).
+			Order("id").Pluck("payload", &payloads).Error)
+		return payloads
+	}
+
+	update(1000, "UB-COST-RENAMED")
+	require.Empty(t, announced(), "the same cost: nothing to recompute")
+
+	update(1200, "UB-COST-RENAMED")
+	got := announced()
+	require.Len(t, got, 1)
+	var p events.BatchCostChanged
+	require.NoError(t, events.Event{Payload: []byte(got[0])}.Decode(&p))
+	require.Equal(t, batchID, p.BatchID)
 }

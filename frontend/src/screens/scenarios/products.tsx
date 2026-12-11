@@ -2,15 +2,15 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 
-import { BatchService } from "../../gen/inventory_iface/v1/batch_connect";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
+import { BatchService } from "../../gen/inventory_iface/v1/batch_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
-import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_connect";
-import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_connect";
-import { StockMovementService } from "../../gen/inventory_iface/v1/stock_connect";
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
-import { UnitService } from "../../gen/unit_iface/v1/unit_connect";
+import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_pb";
+import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_pb";
+import { StockMovementService } from "../../gen/inventory_iface/v1/stock_pb";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
+import { UnitService } from "../../gen/unit_iface/v1/unit_pb";
 import {
   PHARMACY_CATALOG,
   RETAIL_CATALOG,
@@ -21,7 +21,7 @@ import {
   unitBasesFor,
 } from "../../routes/dev/fixtures";
 import { withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, plain } from "../../routes/dev/storyMocks";
 import ProductDetail from "../../routes/inventory/ProductDetail";
 import Products from "../../routes/inventory/Products";
 
@@ -65,7 +65,7 @@ export function listHandlers(catalog: Product[]) {
     mockRpc(BatchService, "listBatches", { batches: [], total: 0 }),
     // Opening a row shows the Pabrik field, which resolves one id.
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     mockRpc(ProductService, "getProductsSummary", (req) => summarizeProducts(filterProducts(rows, req))),
     mockRpc(SupplierService, "resolveSuppliers", (req) => ({

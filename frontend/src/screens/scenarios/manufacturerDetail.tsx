@@ -2,7 +2,7 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
 import type { Manufacturer } from "../../gen/inventory_iface/v1/manufacturer_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
 import {
@@ -13,7 +13,7 @@ import {
   manufacturerProductsFor,
 } from "../../routes/dev/fixtures";
 import { withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, plain } from "../../routes/dev/storyMocks";
 import Inventory from "../../routes/Inventory";
 import ManufacturerDetail from "../../routes/inventory/ManufacturerDetail";
 
@@ -43,13 +43,13 @@ export function detailHandlers(rows: Manufacturer[], catalog: Product[]) {
     }),
     // The header's Edit / Archive / Restore actions.
     mockRpc(ManufacturerService, "updateManufacturer", (req) => ({
-      manufacturer: { ...req, active: true },
+      manufacturer: { ...plain(req), active: true },
     })),
     mockRpc(ManufacturerService, "archiveManufacturer", (req) => ({
-      manufacturer: { ...rows.find((m) => m.id === req.id), active: false },
+      manufacturer: { ...plain(rows.find((m) => m.id === req.id)), active: false },
     })),
     mockRpc(ManufacturerService, "unarchiveManufacturer", (req) => ({
-      manufacturer: { ...rows.find((m) => m.id === req.id), active: true },
+      manufacturer: { ...plain(rows.find((m) => m.id === req.id)), active: true },
     })),
   ];
 }

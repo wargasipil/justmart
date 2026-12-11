@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { CATALOG_NOUN_RE, expect, test } from "./_helpers";
+import { expect, test } from "./_helpers";
 
 // Seed fixtures over the wire (same shape as medicines/grosir/restock specs) so
 // a test only drives the UI it actually asserts on.
@@ -183,20 +183,20 @@ test.describe("Dialog (centered modal)", () => {
 });
 
 test.describe("RouteTabs (Chakra Tabs + NavLink)", () => {
-  test("Analytics tab strip is Chakra Tabs and clicking changes the URL", async ({ page }) => {
-    await page.goto("/analytics/daily");
+  test("Restock status tab strip is Chakra Tabs and clicking changes the URL", async ({ page }) => {
+    // /purchasing's status tabs (All · Draft · Sent · … · Suppliers) are a RouteTabs strip. (This test drove the old
+    // /analytics/{daily,product,user} strip until the composed report replaced those pages.)
+    await page.goto("/purchasing/all");
 
     // Hard rule: the tab strip is a Chakra Tabs.List, not a hand-rolled
     // NavLink row. The accessibility tree exposes [role=tablist] +
-    // [role=tab] only when the Chakra primitive is in use. Daily now has an
-    // INNER tab strip (Table | Graph) on top of the outer Analytics strip;
-    // scope to the outer one via `.first()` (DOM order).
+    // [role=tab] only when the Chakra primitive is in use.
     const tablist = page.getByRole("tablist").first();
     await expect(tablist).toBeVisible();
-    await expect(tablist.getByRole("tab")).toHaveCount(3);
+    await expect(tablist.getByRole("tab")).toHaveCount(8);
 
     // The active tab matches the URL.
-    await expect(page.getByRole("tab", { name: "Daily" })).toHaveAttribute(
+    await expect(tablist.getByRole("tab", { name: "All", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -209,10 +209,9 @@ test.describe("RouteTabs (Chakra Tabs + NavLink)", () => {
     });
 
     // Clicking a tab updates the URL (no full reload) and shifts active state.
-    // The middle tab is labelled with the mode-aware catalog noun.
-    await page.getByRole("tab", { name: CATALOG_NOUN_RE }).click();
-    await expect(page).toHaveURL(/\/analytics\/product$/);
-    await expect(page.getByRole("tab", { name: CATALOG_NOUN_RE })).toHaveAttribute(
+    await tablist.getByRole("tab", { name: "Draft", exact: true }).click();
+    await expect(page).toHaveURL(/\/purchasing\/draft$/);
+    await expect(tablist.getByRole("tab", { name: "Draft", exact: true })).toHaveAttribute(
       "aria-selected",
       "true",
     );

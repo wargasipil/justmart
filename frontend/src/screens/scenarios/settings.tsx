@@ -2,10 +2,10 @@ import type { StoryObj } from "@storybook/react";
 import type { HttpHandler } from "msw";
 import { Navigate, Route } from "react-router-dom";
 
-import { BackupService } from "../../gen/backup_iface/v1/backup_connect";
-import { ConnectorService } from "../../gen/connector_iface/v1/connector_connect";
-import { SettingsService } from "../../gen/settings_iface/v1/settings_connect";
-import { UnitService } from "../../gen/unit_iface/v1/unit_connect";
+import { BackupService } from "../../gen/backup_iface/v1/backup_pb";
+import { ConnectorService } from "../../gen/connector_iface/v1/connector_pb";
+import { SettingsService } from "../../gen/settings_iface/v1/settings_pb";
+import { UnitService } from "../../gen/unit_iface/v1/unit_pb";
 import { withPageContext } from "../../routes/dev/storyDecorators";
 import { mockApi, mockRpc } from "../../routes/dev/storyMocks";
 import Settings from "../../routes/Settings";

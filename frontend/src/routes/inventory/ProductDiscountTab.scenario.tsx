@@ -2,7 +2,7 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { userEvent, within } from "storybook/test";
 
-import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_connect";
+import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_pb";
 import { PHARMACY_CATALOG } from "../dev/fixtures";
 import { discountsFor } from "../dev/productDetailFixtures";
 import { mockApi, mockRpc, mockRpcError } from "../dev/storyMocks";

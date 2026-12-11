@@ -234,11 +234,13 @@ test("record: product tour", async ({ browser, baseURL }, testInfo) => {
 
     // ---- 6. Analytics ------------------------------------------------------
     chapters.mark("Analitik");
-    await page.goto("/analytics/daily");
+    // The composed report, Sales by day over the last 30 days (the report's default; /analytics/daily redirects to
+    // a report that also carries Ready stock). Its table has a metric header row over the field row: Laba is a field.
+    await page.goto("/analytics?g=daily&m=metrics%2Fsales&r=30d");
     await page.getByRole("heading", { name: "Analitik" }).first().waitFor();
     await page.waitForTimeout(BEAT.read);
-    await say(page, "Semua itu bermuara di <b>Analitik</b>: terjual, HPP, dan profit per hari.", BEAT.dwell);
-    await spotlight(page, page.locator("thead th").filter({ hasText: /^Profit$/ }).first(), 10);
+    await say(page, "Semua itu bermuara di <b>Analitik</b>: pendapatan, HPP, dan laba per hari.", BEAT.dwell);
+    await spotlight(page, page.locator("thead th").filter({ hasText: /^Laba$/ }).first(), 10);
     await page.waitForTimeout(BEAT.short);
     await unspotlight(page);
 

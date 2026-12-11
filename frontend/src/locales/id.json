@@ -52,6 +52,7 @@
     "noResults": "Tidak ada hasil",
     "pagination": {
       "showing": "Menampilkan {{from}}–{{to}} dari {{total}}",
+      "showingNoTotal": "Menampilkan {{from}}–{{to}}",
       "prev": "Sebelumnya",
       "next": "Berikutnya",
       "loadMore": "Muat lebih banyak",
@@ -101,6 +102,7 @@
     "components": "Komponen"
   },
   "filters": {
+    "cashier": "Kasir",
     "cashierAll": "Semua kasir",
     "button": "Filter",
     "title": "Filter",
@@ -469,7 +471,7 @@
     },
     "tile": {
       "revenueToday": "Pendapatan hari ini",
-      "profitToday": "Profit hari ini",
+      "profitToday": "Laba hari ini",
       "salesToday": "Transaksi hari ini",
       "itemsToday": "Item terjual hari ini",
       "avgBasket": "Rata-rata transaksi",
@@ -507,12 +509,7 @@
   },
   "analytics": {
     "title": "Analitik",
-    "description": "Angka penjualan, biaya, dan stok untuk periode yang Anda pilih.",
-    "menu": {
-      "daily": "Harian",
-      "product": "$t(glossary.productCap)",
-      "user": "Pengguna"
-    },
+    "description": "Angka penjualan, biaya, stok, dan keuangan untuk periode yang Anda pilih.",
     "range": {
       "today": "Hari ini",
       "yesterday": "Kemarin",
@@ -550,23 +547,132 @@
     },
     "exportCsv": "Ekspor CSV",
     "metric": {
+      "sales": "Penjualan",
+      "salesItems": "Penjualan $t(glossary.product)",
+      "salesRefunds": "Refund",
+      "readyStock": "Stok siap",
+      "financeAccounts": "Arus kas"
+    },
+    "field": {
+      "revenue": "Pendapatan",
+      "cogs": "HPP",
+      "profit": "Laba",
+      "sales_count": "Transaksi",
+      "service_fee": "Biaya jasa",
+      "discount": "Diskon",
+      "item_revenue": "Pendapatan item",
+      "gross_profit": "Laba kotor",
+      "qty_sold": "Unit terjual",
+      "refund_count": "Transaksi di-refund",
+      "refund_amount": "Jumlah refund",
+      "restocked_count": "Refund kembali ke stok",
+      "units": "Unit di stok",
+      "value": "Nilai stok",
+      "ongoing": "Dalam pesanan",
+      "expiring_units": "Unit kedaluwarsa (30 hr)",
+      "expiring_value": "Nilai kedaluwarsa (30 hr)",
+      "opening_balance": "Saldo awal",
+      "money_in": "Uang masuk",
+      "money_out": "Uang keluar",
+      "closing_balance": "Saldo akhir",
+      "sales_in": "Penjualan masuk",
+      "refunds_out": "Refund keluar",
+      "supplier_payments_out": "Bayar pemasok",
+      "transfers_in": "Transfer masuk",
+      "transfers_out": "Transfer keluar",
+      "capital_in": "Modal masuk",
+      "capital_out": "Modal keluar",
+      "adjustments_in": "Penyesuaian masuk",
+      "adjustments_out": "Penyesuaian keluar",
+      "opening_entries_in": "Akun baru"
+    },
+    "report": {
+      "groupBy": "Baris",
       "group": {
-        "order": "Order",
-        "stock": "Stok"
+        "daily": "Hari",
+        "weekly": "Minggu",
+        "monthly": "Bulan",
+        "yearly": "Tahun",
+        "product": "$t(glossary.productCap)",
+        "user": "Kasir",
+        "customer": "Pelanggan",
+        "account": "Akun"
       },
-      "order": {
-        "terjual": "Terjual",
-        "hpp": "HPP",
-        "profit": "Profit",
-        "lastOrder": "Order terakhir",
-        "avgSold": "Rata-rata / hari"
+      "groupPlural": {
+        "daily": "hari",
+        "weekly": "minggu",
+        "monthly": "bulan",
+        "yearly": "tahun",
+        "product": "$t(glossary.products)",
+        "user": "kasir",
+        "customer": "pelanggan",
+        "account": "akun"
       },
-      "stock": {
-        "ready": "Tersedia",
-        "ongoing": "Dipesan",
-        "lastRestock": "Restok terakhir",
-        "expiring": "Kedaluwarsa 30h"
-      }
+      "category": {
+        "sales": "Penjualan",
+        "stock": "Stok",
+        "finance": "Keuangan"
+      },
+      "filter": {
+        "dateRange": "Rentang tanggal",
+        "product": "$t(glossary.productCap)",
+        "user": "Kasir",
+        "customer": "Pelanggan",
+        "account": "Akun"
+      },
+      "all": {
+        "product": "Semua $t(glossary.products)",
+        "user": "Semua kasir",
+        "customer": "Semua pelanggan",
+        "account": "Semua akun"
+      },
+      "addMetric": "Tambah metrik",
+      "searchMetric": "Cari metrik",
+      "noMetricMatches": "Tidak ada metrik yang cocok.",
+      "cannotGroup": "Tidak bisa dirinci per {{groups}}",
+      "removeMetric": "Hapus {{metric}}",
+      "done": "Selesai",
+      "reset": "Kembali ke bawaan",
+      "period": "Periode",
+      "weekOf": "Minggu {{date}}",
+      "walkIn": "Pelanggan umum",
+      "positionAt": "per {{date}}",
+      "positionFrom": "pada awal {{date}}",
+      "asOf": "Angka per {{time}}",
+      "loadFailed": "Laporan tidak bisa dimuat.",
+      "rangeTooLong": "Rentang ini {{days}} hari; laporan paling panjang {{max}} hari. Pilih rentang yang lebih pendek.",
+      "sortBy": "Urutkan",
+      "sortOption": "{{field}} · {{order}}",
+      "dir": {
+        "desc": "terbesar dulu",
+        "asc": "terkecil dulu"
+      },
+      "dateDir": {
+        "desc": "terbaru dulu",
+        "asc": "terlama dulu"
+      },
+      "rowsLine": {
+        "period": "Baris berisi semua {{groups}} dalam rentang, {{order}}.",
+        "ranked": "Baris berisi {{groups}} yang punya {{metric}} dalam rentang, menurut {{field}}, {{order}}."
+      },
+      "empty": {
+        "noMetric": "Tambahkan metrik untuk melihat {{groups}}.",
+        "noRows": "Tidak ada data dalam rentang ini."
+      },
+      "toast": {
+        "metricRemoved": "Metrik dihapus: {{metrics}}",
+        "metricRemovedReason": "Tidak bisa dirinci per {{groups}}.",
+        "filterRemoved": "Filter dikosongkan: {{filters}}",
+        "filterRemovedReason": "{{metric}} tidak bisa disaring dengannya."
+      },
+      "graph": {
+        "money": "Uang",
+        "position": "Nilai tersimpan",
+        "count": "Jumlah",
+        "unitsPosition": "Unit tersimpan",
+        "ratio": "Rasio"
+      },
+      "graphPart": "{{title}} ({{part}}/{{parts}})"
     },
     "granularity": {
       "day": "Hari",
@@ -576,9 +682,6 @@
     "tab": {
       "table": "Tabel",
       "graph": "Grafik"
-    },
-    "errors": {
-      "userStockUnsupported": "Metrik stok tidak tersedia pada menu Pengguna."
     },
     "columns": {
       "button": "Kolom",

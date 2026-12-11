@@ -11,7 +11,6 @@ import (
 	"github.com/google/wire"
 	"gorm.io/gorm"
 
-	"github.com/justmart/backend/gen/analytics_iface/v1/analyticsifacev1connect"
 	"github.com/justmart/backend/gen/backup_iface/v1/backupifacev1connect"
 	"github.com/justmart/backend/gen/branch_iface/v1/branchifacev1connect"
 	"github.com/justmart/backend/gen/connector_iface/v1/connectorifacev1connect"
@@ -32,7 +31,6 @@ import (
 	"github.com/justmart/backend/internal/db"
 	"github.com/justmart/backend/internal/dbmigrate"
 	"github.com/justmart/backend/internal/events"
-	"github.com/justmart/backend/internal/service/analytics"
 	authsvc "github.com/justmart/backend/internal/service/auth"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
@@ -74,7 +72,6 @@ type buildVersion string
 // with wire.Struct(new(Handlers), "*"), so adding a service is: add a field
 // here, add its constructor to serviceSet, register it in provideRootHandler.
 type Handlers struct {
-	Analytics         *analytics.AnalyticsService
 	Auth              *authsvc.AuthService
 	Backups           *backup.Backups
 	Batches           *batch.BatchService
@@ -82,6 +79,7 @@ type Handlers struct {
 	Connectors        *connector.ConnectorService
 	Customers         *customer.CustomerService
 	Finance           *finance.FinanceService
+	FinanceAnalytics  *finance.FinanceAnalytic
 	Health            *health.HealthService
 	PriceAgreements   *priceagreement.PriceAgreementService
 	Prescriptions     *prescription.PrescriptionService
@@ -93,8 +91,10 @@ type Handlers struct {
 	PurchaseReceipts  *purchasing.PurchaseReceipts
 	PurchaseReturns   *purchasing.PurchaseReturns
 	Sales             *sale.SaleService
+	SaleAnalytics     *sale.SaleAnalytic
 	Settings          *settings.SettingsService
 	Stock             *stock.StockService
+	StockAnalytics    *stock.StockAnalytic
 	Stocktakes        *stocktake.StocktakeService
 	Suppliers         *supplier.SupplierService
 	Manufacturers     *manufacturer.ManufacturerService
@@ -139,13 +139,13 @@ var authSet = wire.NewSet(
 // post-construction wiring (connector mode, printer, autoupdater) have a
 // provide* wrapper below.
 var serviceSet = wire.NewSet(
-	analytics.NewAnalyticsService,
 	authsvc.NewAuthService,
 	backup.NewBackupService,
 	batch.NewBatchService,
 	branch.NewBranchService,
 	customer.NewCustomerService,
 	finance.NewFinanceService,
+	finance.NewFinanceAnalytic,
 	health.NewHealthService,
 	prescription.NewPrescriptionService,
 	priceagreement.NewPriceAgreementService,
@@ -156,6 +156,7 @@ var serviceSet = wire.NewSet(
 	purchasing.NewPurchaseReceiptService,
 	purchasing.NewPurchaseReturnService,
 	stock.NewStockService,
+	stock.NewStockAnalytic,
 	stocktake.NewStocktakeService,
 	supplier.NewSupplierService,
 	manufacturer.NewManufacturerService,
@@ -166,6 +167,7 @@ var serviceSet = wire.NewSet(
 	provideConnectorService,
 	provideProductService,
 	provideSaleService,
+	sale.NewSaleAnalytic,
 	provideSettingsService,
 	wire.Struct(new(Handlers), "*"),
 )
@@ -343,11 +345,13 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	apiMux.Handle(inventoryifacev1connect.NewProductServiceHandler(h.Products, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewBatchServiceHandler(h.Batches, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewStockMovementServiceHandler(h.Stock, interceptors))
+	apiMux.Handle(inventoryifacev1connect.NewStockAnalyticServiceHandler(h.StockAnalytics, interceptors))
 	apiMux.Handle(customerifacev1connect.NewCustomerServiceHandler(h.Customers, interceptors))
 	apiMux.Handle(financeifacev1connect.NewFinanceServiceHandler(h.Finance, interceptors))
+	apiMux.Handle(financeifacev1connect.NewFinanceAnalyticServiceHandler(h.FinanceAnalytics, interceptors))
 	apiMux.Handle(posifacev1connect.NewSaleServiceHandler(h.Sales, interceptors))
+	apiMux.Handle(posifacev1connect.NewSaleAnalyticServiceHandler(h.SaleAnalytics, interceptors))
 	apiMux.Handle(connectorifacev1connect.NewConnectorServiceHandler(h.Connectors, interceptors))
-	apiMux.Handle(analyticsifacev1connect.NewAnalyticsServiceHandler(h.Analytics, interceptors))
 	apiMux.Handle(purchasingifacev1connect.NewPurchaseOrderServiceHandler(h.PurchaseOrders, interceptors))
 	apiMux.Handle(purchasingifacev1connect.NewPurchaseReceiptServiceHandler(h.PurchaseReceipts, interceptors))
 	apiMux.Handle(purchasingifacev1connect.NewPurchasePaymentServiceHandler(h.PurchasePayments, interceptors))
@@ -373,9 +377,11 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 
 // provideEventRegistry lists who handles which event. A subscriber registers
 // here; the bus creates its topic + pull subscriber and runs it.
-func provideEventRegistry(fin *finance.FinanceService) *events.Registry {
+func provideEventRegistry(fin *finance.FinanceService, sales *sale.SaleAnalytic, stocks *stock.StockAnalytic) *events.Registry {
 	reg := events.NewRegistry()
 	fin.RegisterEventHandlers(reg)
+	sales.RegisterEventHandlers(reg)
+	stocks.RegisterEventHandlers(reg)
 	return reg
 }
 

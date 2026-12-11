@@ -1,15 +1,16 @@
+import { clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import type { HttpHandler } from "msw";
 import { Route } from "react-router-dom";
 import { expect, userEvent, within } from "storybook/test";
 
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { PriceAgreementService } from "../../gen/inventory_iface/v1/price_agreement_connect";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { PriceAgreementService } from "../../gen/inventory_iface/v1/price_agreement_pb";
 import type { PriceAgreement } from "../../gen/inventory_iface/v1/price_agreement_pb";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
+import { ProductService, ProductSchema } from "../../gen/inventory_iface/v1/product_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
-import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_connect";
+import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_pb";
 import { type PurchaseOrderSeed, emptyLine } from "../../lib/purchaseLine";
 import { clearRestockDraft, saveRestockDraft } from "../../lib/restockDraft";
 import {
@@ -22,7 +23,7 @@ import {
 } from "../../routes/dev/fixtures";
 import { agreementsForSupplier } from "../../routes/dev/restockFixtures";
 import { STORY_USERS, withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, plain } from "../../routes/dev/storyMocks";
 import NewPurchaseOrder from "../../routes/purchasing/NewPurchaseOrder";
 import PurchaseOrderDetail from "../../routes/purchasing/PurchaseOrderDetail";
 import PurchaseOrdersList from "../../routes/purchasing/PurchaseOrdersList";
@@ -91,7 +92,7 @@ export function formHandlers(opts: FormOpts = {}): HttpHandler[] {
   // to the product. Mutating the shared fixture would leak one story's edit
   // into every other story that reads the catalog, in whatever order the
   // reader happened to open them.
-  const shelf = catalog.map((p) => p.clone());
+  const shelf = catalog.map((p) => clone(ProductSchema, p));
   const productOf = (id: string) => shelf.find((p) => p.id === id);
   return [
     ...first,
@@ -112,7 +113,7 @@ export function formHandlers(opts: FormOpts = {}): HttpHandler[] {
     // still render a name) while search is active-only (you cannot assign an
     // archived pabrik), which is exactly the asymmetry the real RPCs have.
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     mockRpc(ManufacturerService, "searchManufacturers", (req) => ({
       manufacturers: filterManufacturers(MANUFACTURERS, {
@@ -183,7 +184,7 @@ const own = (opts: FormOpts = {}, extra: Record<string, unknown> = {}): StoryObj
  * mutation would silently empty the Pabrik field on all of them.
  */
 const NO_MAKERS: Product[] = RETAIL_CATALOG.map((p) => {
-  const copy = p.clone();
+  const copy = clone(ProductSchema, p);
   copy.manufacturerId = "";
   copy.manufacturerIds = [];
   return copy;
@@ -198,7 +199,7 @@ const NO_MAKERS: Product[] = RETAIL_CATALOG.map((p) => {
  */
 const MULTI_SOURCE: Product[] = RETAIL_CATALOG.map((p, i) => {
   if (i > 5) return p;
-  const copy = p.clone();
+  const copy = clone(ProductSchema, p);
   copy.manufacturerIds = ["mfr-1", "mfr-2", "mfr-4"];
   copy.manufacturerId = copy.manufacturerIds[0];
   return copy;

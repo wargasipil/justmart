@@ -1,14 +1,21 @@
+import { create, clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 import { userEvent, within } from "storybook/test";
 
-import { BatchService } from "../../gen/inventory_iface/v1/batch_connect";
-import { BatchExpiryChange, ExpirySource, type Batch } from "../../gen/inventory_iface/v1/batch_pb";
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
-import { UserService } from "../../gen/user_iface/v1/users_connect";
+import {
+  BatchService,
+  BatchExpiryChange,
+  ExpirySource,
+  type Batch,
+  BatchExpiryChangeSchema,
+  BatchSchema,
+} from "../../gen/inventory_iface/v1/batch_pb";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
+import { UserService } from "../../gen/user_iface/v1/users_pb";
 import {
   MANUFACTURERS,
   RETAIL_CATALOG,
@@ -18,7 +25,7 @@ import {
 import { filterSuppliers } from "../../routes/dev/restockFixtures";
 import { batchesFor } from "../../routes/dev/productDetailFixtures";
 import { STORY_USERS, withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, rpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, rpcError, plain } from "../../routes/dev/storyMocks";
 import Inventory from "../../routes/Inventory";
 import Batches from "../../routes/inventory/Batches";
 
@@ -49,7 +56,7 @@ const DEFAULT_LIMIT = 25;
 const LOTS: Batch[] = [
   ...RETAIL_CATALOG.slice(0, 6).flatMap((p, i) =>
     batchesFor(p).map((b, j) => {
-      const copy = b.clone();
+      const copy = clone(BatchSchema, b);
       // Product 0 is the multi-source case: three lots, three makers. Every third
       // lot elsewhere stays blank, standing in for stock that arrived before the
       // fact was ever recorded.
@@ -63,7 +70,7 @@ const LOTS: Batch[] = [
   ),
   // Batteries do not expire: the lot stores the placeholder date and says so.
   ...batchesFor(RETAIL_CATALOG[26]).map((b) => {
-    const copy = b.clone();
+    const copy = clone(BatchSchema, b);
     copy.expirySource = ExpirySource.NONE;
     copy.expiryDate = "2099-12-31";
     return copy;
@@ -76,7 +83,7 @@ const sourceOf = (b: Batch) =>
 
 /** One earlier correction, so the history in the edit dialog has something to show. */
 const SEED_CHANGES = (): BatchExpiryChange[] => [
-  new BatchExpiryChange({
+  create(BatchExpiryChangeSchema, {
     id: "chg-seed",
     batchId: RETAIL_CATALOG[26].id + "-b1",
     oldExpiryDate: "2027-03-31",
@@ -131,7 +138,7 @@ function filterBatches(
  * tokens, which is what lands them on the dialog's fields.
  */
 function listHandlers(seed: Batch[]) {
-  const rows = seed.map((b) => b.clone());
+  const rows = seed.map((b) => clone(BatchSchema, b));
   const changes = seed.length ? SEED_CHANGES() : [];
   return [
     mockRpc(BatchService, "listBatches", (req) => {
@@ -157,7 +164,7 @@ function listHandlers(seed: Batch[]) {
     // Resolve includes archived rows (a lot made by a retired factory must still
     // render its name); search is active-only. Same asymmetry as the server.
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     mockRpc(ManufacturerService, "searchManufacturers", (req) => ({
       manufacturers: filterManufacturers(MANUFACTURERS, {
@@ -179,7 +186,7 @@ function listHandlers(seed: Batch[]) {
         return rpcError(Code.InvalidArgument, "batch.expiry_unchanged");
       }
       changes.unshift(
-        new BatchExpiryChange({
+        create(BatchExpiryChangeSchema, {
           id: "chg-" + (changes.length + 1),
           batchId: b.id,
           oldExpiryDate: b.expiryDate,

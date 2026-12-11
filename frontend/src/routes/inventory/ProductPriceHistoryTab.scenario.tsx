@@ -2,8 +2,8 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { userEvent, within } from "storybook/test";
 
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_connect";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { ProductPriceTierService } from "../../gen/inventory_iface/v1/product_price_tier_pb";
 import { PHARMACY_CATALOG } from "../dev/fixtures";
 import { tierPricesFor, unitPricesFor } from "../dev/productDetailFixtures";
 import { mockApi, mockRpc, mockRpcError } from "../dev/storyMocks";

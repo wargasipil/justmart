@@ -3,7 +3,7 @@ import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 import { expect, userEvent, within } from "storybook/test";
 
-import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_connect";
+import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_pb";
 import { withPageContext } from "../../routes/dev/storyDecorators";
 import { mockApi, mockRpc, mockRpcError } from "../../routes/dev/storyMocks";
 import PurchaseOrderDetail from "../../routes/purchasing/PurchaseOrderDetail";

@@ -16,14 +16,21 @@ import UserAvatar from "./UserAvatar";
 // Options come from `searchSellingUsers`, so the list is exactly the people who
 // appear in the data being filtered: no deactivated ex-staff, and nobody whose
 // selection could only ever produce an empty table.
+//
+// It is a STANDALONE select (no Field.Label), so it carries its own accessible
+// name (Selects HARD RULE): `ariaLabel`, else "Cashier". Without one, Chromium
+// falls back to the placeholder ("All cashiers"), which then names the control
+// by the one value it no longer holds once a cashier is picked.
 export default function CashierFilterSelect({
   value,
   onChange,
   selectedLabel,
+  ariaLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
   selectedLabel?: string;
+  ariaLabel?: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -37,6 +44,7 @@ export default function CashierFilterSelect({
       renderItem={(u) => <CashierOption user={u} />}
       selectedLabel={selectedLabel}
       placeholder={t("filters.cashierAll")}
+      ariaLabel={ariaLabel ?? t("filters.cashier")}
       size="sm"
       width="220px"
     />

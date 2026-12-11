@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { customerClient } from "../lib/clients";
-import type {
-  ArchiveCustomerRequest,
-  CreateCustomerRequest,
-  SearchCustomersRequest,
-  UpdateCustomerRequest,
+import type { SearchCustomersRequest } from "../gen/customer_iface/v1/customer_pb";
+import {
+  ArchiveCustomerRequestSchema,
+  CreateCustomerRequestSchema,
+  UpdateCustomerRequestSchema,
 } from "../gen/customer_iface/v1/customer_pb";
 
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -89,7 +89,7 @@ export function useCustomerQuery(id: string) {
 export function useCreateCustomerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateCustomerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateCustomerRequestSchema>) =>
       customerClient.createCustomer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: customerKeys.all }),
   });
@@ -98,7 +98,7 @@ export function useCreateCustomerMutation() {
 export function useUpdateCustomerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateCustomerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateCustomerRequestSchema>) =>
       customerClient.updateCustomer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: customerKeys.all }),
   });
@@ -107,7 +107,7 @@ export function useUpdateCustomerMutation() {
 export function useArchiveCustomerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveCustomerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveCustomerRequestSchema>) =>
       customerClient.archiveCustomer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: customerKeys.all }),
   });

@@ -112,6 +112,9 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 		}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		if err := enqueuePOChanged(tx, po.ID); err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
 		return nil
 	})
 	if err != nil {

@@ -2,7 +2,7 @@ import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { Route } from "react-router-dom";
 
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
 import type { Manufacturer } from "../../gen/inventory_iface/v1/manufacturer_pb";
 import {
   MANUFACTURERS,
@@ -12,7 +12,7 @@ import {
   manufacturerProductsFor,
 } from "../../routes/dev/fixtures";
 import { withPageContext } from "../../routes/dev/storyDecorators";
-import { mockApi, mockRpc, mockRpcError, rpcError } from "../../routes/dev/storyMocks";
+import { mockApi, mockRpc, mockRpcError, rpcError, plain } from "../../routes/dev/storyMocks";
 import Inventory from "../../routes/Inventory";
 import ManufacturerDetail from "../../routes/inventory/ManufacturerDetail";
 import Manufacturers from "../../routes/inventory/Manufacturers";
@@ -67,16 +67,16 @@ export function listHandlers(rows: Manufacturer[]) {
 function writeHandlers(rows: Manufacturer[]) {
   return [
     mockRpc(ManufacturerService, "createManufacturer", (req) => ({
-      manufacturer: { ...req, id: "mfr-new", active: true },
+      manufacturer: { ...plain(req), id: "mfr-new", active: true },
     })),
     mockRpc(ManufacturerService, "updateManufacturer", (req) => ({
-      manufacturer: { ...req, active: true },
+      manufacturer: { ...plain(req), active: true },
     })),
     mockRpc(ManufacturerService, "archiveManufacturer", (req) => ({
-      manufacturer: { ...rows.find((m) => m.id === req.id), active: false },
+      manufacturer: { ...plain(rows.find((m) => m.id === req.id)), active: false },
     })),
     mockRpc(ManufacturerService, "unarchiveManufacturer", (req) => ({
-      manufacturer: { ...rows.find((m) => m.id === req.id), active: true },
+      manufacturer: { ...plain(rows.find((m) => m.id === req.id)), active: true },
     })),
   ];
 }
@@ -144,7 +144,7 @@ export const stories = {
           mockRpc(ManufacturerService, "createManufacturer", (req) =>
             MANUFACTURERS.some((m) => m.code.toLowerCase() === req.code.trim().toLowerCase())
               ? rpcError(Code.AlreadyExists, "manufacturer.code_taken")
-              : { manufacturer: { ...req, id: "mfr-new", active: true } },
+              : { manufacturer: { ...plain(req), id: "mfr-new", active: true } },
           ),
           ...listHandlers(MANUFACTURERS),
           ...writeHandlers(MANUFACTURERS),

@@ -26,10 +26,13 @@ func (p *PurchaseOrders) SendPurchaseOrder(
 				fmt.Errorf("only DRAFT POs can be sent; this one is %s", po.Status))
 		}
 		now := time.Now()
-		return tx.Model(po).Updates(map[string]any{
+		if err := tx.Model(po).Updates(map[string]any{
 			"status":  poStatusSent,
 			"sent_at": now,
-		}).Error
+		}).Error; err != nil {
+			return err
+		}
+		return enqueuePOChanged(tx, po.ID)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

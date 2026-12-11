@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { userClient } from "../lib/clients";
-import { AvatarVariant } from "../gen/user_iface/v1/users_pb";
-import type {
-  ChangePasswordRequest,
-  CreateUserRequest,
-  SetUserActiveRequest,
-  UpdateUserRoleRequest,
+import {
+  AvatarVariant,
+  ChangePasswordRequestSchema,
+  CreateUserRequestSchema,
+  SetUserActiveRequestSchema,
+  UpdateUserRoleRequestSchema,
 } from "../gen/user_iface/v1/users_pb";
 import { useAuth } from "../lib/auth";
 import { dataUrlFromBytes, makeImageRenditions } from "../lib/imageRenditions";
@@ -47,7 +47,7 @@ export function useUsersQuery(opts: { page?: number; pageSize?: number } = {}) {
 export function useCreateUserMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateUserRequest>) => userClient.createUser(req),
+    mutationFn: (req: MessageInitShape<typeof CreateUserRequestSchema>) => userClient.createUser(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.lists() }),
     // The form handles errors via useServerFormErrors (field-level + fallback).
     meta: { silentError: true },
@@ -57,7 +57,7 @@ export function useCreateUserMutation() {
 export function useUpdateUserRoleMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateUserRoleRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateUserRoleRequestSchema>) =>
       userClient.updateUserRole(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.lists() }),
   });
@@ -66,7 +66,7 @@ export function useUpdateUserRoleMutation() {
 export function useSetUserActiveMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetUserActiveRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetUserActiveRequestSchema>) =>
       userClient.setUserActive(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: userKeys.lists() }),
   });
@@ -74,7 +74,7 @@ export function useSetUserActiveMutation() {
 
 export function useChangePasswordMutation() {
   return useMutation({
-    mutationFn: (req: PartialMessage<ChangePasswordRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ChangePasswordRequestSchema>) =>
       userClient.changePassword(req),
     // The dialog handles errors via useServerFormErrors (field-level + fallback).
     meta: { silentError: true },

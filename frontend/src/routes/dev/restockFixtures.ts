@@ -1,10 +1,24 @@
-import { PriceAgreement } from "../../gen/inventory_iface/v1/price_agreement_pb";
+import { create } from "@bufbuild/protobuf";
+import { PriceAgreement, PriceAgreementSchema } from "../../gen/inventory_iface/v1/price_agreement_pb";
 import type { Product, ProductUnit } from "../../gen/inventory_iface/v1/product_pb";
 import type { ListPurchaseOrdersRequest } from "../../gen/purchasing_iface/v1/order_pb";
-import { POStatus, PurchaseOrder, PurchaseOrderItem } from "../../gen/purchasing_iface/v1/order_pb";
-import { SupplierBalance } from "../../gen/purchasing_iface/v1/payment_pb";
-import { PurchaseReceipt, PurchaseReceiptItem } from "../../gen/purchasing_iface/v1/receipt_pb";
-import { PurchaseReturn, PurchaseReturnItem } from "../../gen/purchasing_iface/v1/return_pb";
+import {
+  POStatus,
+  PurchaseOrder,
+  PurchaseOrderItemSchema,
+  PurchaseOrderSchema,
+} from "../../gen/purchasing_iface/v1/order_pb";
+import { SupplierBalance, SupplierBalanceSchema } from "../../gen/purchasing_iface/v1/payment_pb";
+import {
+  PurchaseReceipt,
+  PurchaseReceiptItemSchema,
+  PurchaseReceiptSchema,
+} from "../../gen/purchasing_iface/v1/receipt_pb";
+import {
+  PurchaseReturn,
+  PurchaseReturnItemSchema,
+  PurchaseReturnSchema,
+} from "../../gen/purchasing_iface/v1/return_pb";
 import { RETAIL_CATALOG, SUPPLIERS, WAREHOUSES, dateIn, daysAgo } from "./fixtures";
 
 // The restock ledger behind /purchasing, for the screen stories: orders across
@@ -133,7 +147,7 @@ function makePurchaseOrder(seed: POSeed): PurchaseOrder {
     // per pack, the way the restock form sends a line: the pack price is the
     // per-base cost × factor, so the derived per-base cost is that cost exactly.
     const cost = lineGross(l.packs, unit.factor, l.product.referenceCost * unit.factor, 0n);
-    return new PurchaseOrderItem({
+    return create(PurchaseOrderItemSchema, {
       id: `${seed.id}-i${i + 1}`,
       purchaseOrderId: seed.id,
       productId: l.product.id,
@@ -164,7 +178,7 @@ function makePurchaseOrder(seed: POSeed): PurchaseOrder {
   const paid = seed.paid ?? 0n;
   const returned = seed.returned ?? 0n;
 
-  return new PurchaseOrder({
+  return create(PurchaseOrderSchema, {
     id: seed.id,
     poNo: `PO-2026-${String(seed.no).padStart(4, "0")}`,
     supplierId: seed.supplier.id,
@@ -463,7 +477,7 @@ type ReceiptSeed = {
 function makeReceipt(seed: ReceiptSeed): PurchaseReceipt {
   const po = PURCHASE_ORDERS_BY_ID.get(seed.poId)!;
   const voided = seed.voided !== undefined;
-  return new PurchaseReceipt({
+  return create(PurchaseReceiptSchema, {
     id: seed.id,
     receiptNo: `RCV-2026-${String(seed.no).padStart(4, "0")}`,
     purchaseOrderId: seed.poId,
@@ -481,7 +495,7 @@ function makeReceipt(seed: ReceiptSeed): PurchaseReceipt {
     items: seed.lines.map((l, i) => {
       const item = po.items[l.itemIndex];
       const factor = Number(item.unitFactor);
-      return new PurchaseReceiptItem({
+      return create(PurchaseReceiptItemSchema, {
         id: `${seed.id}-i${i + 1}`,
         purchaseReceiptId: seed.id,
         purchaseOrderItemId: item.id,
@@ -608,7 +622,7 @@ export function receiptsFor(poId: string): PurchaseReceipt[] {
 const CREDIT_LINE = PURCHASE_ORDERS_BY_ID.get("po-credit")!.items[0];
 
 export const PURCHASE_RETURNS: PurchaseReturn[] = [
-  new PurchaseReturn({
+  create(PurchaseReturnSchema, {
     id: "rtn-1",
     returnNo: "RTN-2026-0003",
     purchaseOrderId: "po-credit",
@@ -619,7 +633,7 @@ export const PURCHASE_RETURNS: PurchaseReturn[] = [
     refundAmount: 204_600n,
     createdAt: daysAgo(30),
     items: [
-      new PurchaseReturnItem({
+      create(PurchaseReturnItemSchema, {
         id: "rtn-1-i1",
         purchaseReturnId: "rtn-1",
         purchaseReceiptItemId: "rcv-credit-1-i1",
@@ -649,7 +663,7 @@ export function supplierBalances(onlyOutstanding = false): SupplierBalance[] {
     const orders = PURCHASE_ORDERS.filter(
       (po) => po.supplierId === s.id && po.status !== POStatus.PO_STATUS_VOIDED,
     );
-    return new SupplierBalance({
+    return create(SupplierBalanceSchema, {
       supplierId: s.id,
       supplierName: s.name,
       orderedTotal: orders.reduce((n, po) => n + po.orderedTotal, 0n),
@@ -693,7 +707,7 @@ const AGREEMENT_SUPPLIERS = [SUPPLIERS[0].id, SUPPLIERS[2].id];
 function makeAgreement(p: Product): PriceAgreement {
   const unit = purchaseUnitOf(p);
   const packCost = p.referenceCost * unit.factor;
-  return new PriceAgreement({
+  return create(PriceAgreementSchema, {
     id: `agr-${p.id}`,
     supplierId: p.lastRestockSupplierId,
     productId: p.id,

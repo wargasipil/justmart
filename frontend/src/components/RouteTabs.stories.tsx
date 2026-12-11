@@ -5,10 +5,10 @@ import RouteTabs from "./RouteTabs";
 import { storyDocs } from "../routes/dev/storyDocs";
 import { MOBILE } from "../screens/viewports";
 
-const ANALYTICS_TABS = [
-  { value: "daily", to: "/analytics/daily", label: "Harian" },
-  { value: "product", to: "/analytics/product", label: "Produk" },
-  { value: "user", to: "/analytics/user", label: "Pengguna" },
+const PURCHASING_TABS = [
+  { value: "all", to: "/purchasing/all", label: "Semua PO" },
+  { value: "draft", to: "/purchasing/draft", label: "Draf" },
+  { value: "sent", to: "/purchasing/sent", label: "Terkirim" },
 ];
 
 const SETTINGS_TABS = [
@@ -24,14 +24,14 @@ const meta = {
   component: RouteTabs,
   parameters: {
     ...storyDocs("route-tabs"),
-    router: { initialEntries: ["/analytics/daily"] },
+    router: { initialEntries: ["/purchasing/all"] },
   },
   tags: ["autodocs"],
   argTypes: {
     orientation: { control: "inline-radio", options: ["horizontal", "vertical"] },
     items: { control: false },
   },
-  args: { items: ANALYTICS_TABS },
+  args: { items: PURCHASING_TABS },
 } satisfies Meta<typeof RouteTabs>;
 
 export default meta;
@@ -46,7 +46,7 @@ export const Horizontal: Story = {};
 
 /** A different entry point selects a different tab — nothing else changes. */
 export const SecondTabActive: Story = {
-  parameters: { router: { initialEntries: ["/analytics/product"] } },
+  parameters: { router: { initialEntries: ["/purchasing/draft"] } },
 };
 
 /**

@@ -33,12 +33,9 @@ type RouteDef = {
 const ROUTES: RouteDef[] = [
   { path: "/", labelKey: "nav.dashboard" },
 
+  // One page: the report lives in its query string (lib/analytics/url.ts), and the old /analytics/<page> paths are
+  // redirects (lib/analytics/legacy.ts), so nothing below /analytics earns a crumb.
   { path: "/analytics", labelKey: "nav.analytics" },
-  {
-    path: "/analytics/:tab",
-    labelKeyFromParam: (s) => `analytics.menu.${s}`,
-    parent: "/analytics",
-  },
 
   { path: "@order", labelKey: "nav.order" },
   { path: "/pos", labelKey: "nav.pos", parent: "@order" },
@@ -198,8 +195,8 @@ export function useBreadcrumbs(): Crumb[] {
       label = isLeaf ? dynamicLabel : "";
     } else if (def.labelKeyFromParam) {
       const key = def.labelKeyFromParam(match.params[0] ?? "");
-      // defaultValue "" so an unregistered segment (e.g. an /analytics legacy
-      // redirect passing through) drops the crumb instead of printing the key.
+      // defaultValue "" so an unregistered segment (e.g. a legacy redirect
+      // passing through) drops the crumb instead of printing the key.
       label = t(key, { defaultValue: "" });
     } else {
       const key = isPharmacy && def.pharmacyLabelKey ? def.pharmacyLabelKey : def.labelKey;

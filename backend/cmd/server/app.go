@@ -16,8 +16,10 @@ import (
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/licensegate"
+	"github.com/justmart/backend/internal/metric"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
+	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/user"
 )
 
@@ -51,6 +53,27 @@ func (a *App) Boot(ctx context.Context) error {
 	// DB is open by now but nothing is exposed, since Run binds the port.
 	if err := licensegate.Verify(ctx, licenseOptions(a.Cfg)); err != nil {
 		return fmt.Errorf("licence: %w", err)
+	}
+
+	// Every analytic metric in the binary must be well-formed (CLAUDE.md "Analytics
+	// revamp"): a malformed one stops the boot rather than serving a report that
+	// quietly disagrees with itself.
+	if err := metric.ValidateDescriptors(); err != nil {
+		return err
+	}
+
+	// The analytic report tables are fed by events from here on; one never built
+	// (or built by older logic) is first rebuilt from the operational tables, history
+	// included, before Run starts the event bus.
+	if rebuilt, err := sale.EnsureReports(ctx, a.DB); err != nil {
+		return fmt.Errorf("sale reports: %w", err)
+	} else if rebuilt {
+		slog.Info("rebuilt the sale report tables")
+	}
+	if rebuilt, err := stock.EnsureReports(ctx, a.DB); err != nil {
+		return fmt.Errorf("stock reports: %w", err)
+	} else if rebuilt {
+		slog.Info("rebuilt the stock report tables")
 	}
 
 	if err := a.Users.EnsureBootstrapOwner(ctx, a.Cfg.Bootstrap); err != nil {

@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { supplierClient } from "../lib/clients";
-import type {
-  ArchiveSupplierRequest,
-  CreateSupplierRequest,
-  UnarchiveSupplierRequest,
-  UpdateSupplierRequest,
+import {
+  ArchiveSupplierRequestSchema,
+  CreateSupplierRequestSchema,
+  UnarchiveSupplierRequestSchema,
+  UpdateSupplierRequestSchema,
 } from "../gen/inventory_iface/v1/supplier_pb";
 
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -125,7 +125,7 @@ export async function searchSuppliers(query: string) {
 export function useCreateSupplierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateSupplierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateSupplierRequestSchema>) =>
       supplierClient.createSupplier(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: supplierKeys.all }),
     // The form handles errors via useServerFormErrors (field-level + fallback).
@@ -136,7 +136,7 @@ export function useCreateSupplierMutation() {
 export function useUpdateSupplierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateSupplierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateSupplierRequestSchema>) =>
       supplierClient.updateSupplier(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: supplierKeys.all }),
     meta: { silentError: true },
@@ -146,7 +146,7 @@ export function useUpdateSupplierMutation() {
 export function useArchiveSupplierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveSupplierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveSupplierRequestSchema>) =>
       supplierClient.archiveSupplier(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: supplierKeys.all }),
   });
@@ -158,7 +158,7 @@ export function useArchiveSupplierMutation() {
 export function useUnarchiveSupplierMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UnarchiveSupplierRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UnarchiveSupplierRequestSchema>) =>
       supplierClient.unarchiveSupplier(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: supplierKeys.all }),
   });

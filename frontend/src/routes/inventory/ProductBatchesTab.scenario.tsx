@@ -1,10 +1,11 @@
+import { clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 import { expect, userEvent, within } from "storybook/test";
 
-import { BatchService } from "../../gen/inventory_iface/v1/batch_connect";
+import { BatchService, BatchSchema } from "../../gen/inventory_iface/v1/batch_pb";
 import type { Batch } from "../../gen/inventory_iface/v1/batch_pb";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
 import { PHARMACY_CATALOG, SUPPLIERS, dateIn } from "../dev/fixtures";
 import { batchesFor } from "../dev/productDetailFixtures";
 import { mockApi, mockRpc, mockRpcError } from "../dev/storyMocks";
@@ -37,7 +38,7 @@ const AMLODIPINE = PHARMACY_CATALOG[5];
 // tablet, stored as 2.167; 2.167 x 30 would read 65.010).
 const amlodipineLots = (): Batch[] =>
   batchesFor(AMLODIPINE).map((b, i) => {
-    const r = b.clone();
+    const r = clone(BatchSchema, b);
     r.costPrice = [2_150n, 2_160n, 2_167n][i];
     if (i === 2) {
       r.costPackPrice = 65_000n;
@@ -163,7 +164,7 @@ export const stories = {
         msw: mockApi(
           listBatches(
             batchesFor(PRODUCT).map((b, i) => {
-              const r = b.clone();
+              const r = clone(BatchSchema, b);
               r.expiryDate = dateIn([-6, 9, 25][i]);
               return r;
             }),
@@ -182,7 +183,7 @@ export const stories = {
         msw: mockApi(
           listBatches(
             Array.from({ length: 30 }, (_, i) => {
-              const b = batchesFor(PRODUCT)[i % 3].clone();
+              const b = clone(BatchSchema, batchesFor(PRODUCT)[i % 3]);
               b.id = `${PRODUCT.id}-bp${i}`;
               b.batchNumber = `PCT24${String(i + 10).padStart(2, "0")}X`;
               b.expiryDate = dateIn(30 + i * 20);

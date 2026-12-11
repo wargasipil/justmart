@@ -1,8 +1,8 @@
-import { Code, ConnectError, createPromiseClient } from "@connectrpc/connect";
+import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import type { Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 
-import { AuthService } from "../gen/user_iface/v1/auth_connect";
+import { AuthService } from "../gen/user_iface/v1/auth_pb";
 
 export const ACCESS_KEY = "justmart_access_token";
 export const REFRESH_KEY = "justmart_refresh_token";
@@ -11,7 +11,7 @@ export const WAREHOUSE_KEY = "justmart_warehouse_id";
 // Dedicated transport without the auth interceptor: used to call Refresh so
 // we don't recurse on 401.
 const noAuthTransport = createConnectTransport({ baseUrl: "/api" });
-const refreshClient = createPromiseClient(AuthService, noAuthTransport);
+const refreshClient = createClient(AuthService, noAuthTransport);
 
 // Singleton in-flight refresh promise so concurrent requests on an expired
 // access token trigger only ONE Refresh call.

@@ -443,7 +443,9 @@ async function sellOneAtPos(page: Page, p: Product, price: number, nonCash = fal
   await page.getByPlaceholder(/search (medicine|product)|cari/i).fill(p.sku);
   await page.waitForTimeout(400);
   await page.getByText(p.name).first().click();
-  await expect(page.getByText(p.name)).toHaveCount(2); // search row + cart row
+  // The cart holds the line (an add clears the search box, so "search row +
+  // cart row" only held while the catalog was small enough to list it).
+  await expect(page.getByText(/^1 items?$/)).toBeVisible();
   if (nonCash) {
     await page.getByRole("radio", { name: "Non-cash" }).check({ force: true });
   } else {
@@ -769,7 +771,9 @@ test.describe("Keuangan UI", () => {
     expect(await isErrorColored(balA)).toBe(true);
     await expect.poll(async () => money(await tile(page, "Below zero").innerText())).toBe(1);
     expect(await isErrorColored(tile(page, "Below zero"))).toBe(true);
-    expect(money(await tile(page, "Total balance").innerText())).toBe(65000);
+    // Polled: "Below zero" is already 1 BEFORE the search narrows the summary (A is the only negative account), so
+    // a single read here could still see the unfiltered total (t_2be95e14: 345.000 once, 65.000 a moment later).
+    await expect.poll(async () => money(await tile(page, "Total balance").innerText())).toBe(65000);
 
     // Reconcile B (100.000 in the books).
     await openAccount(page, B);
@@ -1429,7 +1433,8 @@ test.describe("Keuangan UI", () => {
     await expect(page.getByRole("button", { name: "New account" })).toBeVisible();
     const balA = rowA.locator("span").filter({ hasText: /IDR/ }).first();
     expect(money(await balA.innerText())).toBe(-5000);
-    expect(await isErrorColored(balA)).toBe(true);
+    // Polled: the row can be read while the search's page is still arriving (t_2be95e14 saw it uncoloured once).
+    await expect.poll(() => isErrorColored(balA)).toBe(true);
     await noSideways("account list");
 
     // Detail: actions wrap, statement as rows.

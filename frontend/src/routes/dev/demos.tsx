@@ -1,3 +1,4 @@
+import { create } from "@bufbuild/protobuf";
 import { useState } from "react";
 import {
   Badge,
@@ -20,6 +21,7 @@ import { z } from "zod";
 import BackButton from "../../components/BackButton";
 import Barcode from "../../components/Barcode";
 import BatchSelect from "../../components/BatchSelect";
+import BarChart, { barChartHeight } from "../../components/BarChart";
 import ChartCard from "../../components/ChartCard";
 import ColumnsPopover from "../../components/ColumnsPopover";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -34,7 +36,7 @@ import EnumSelect from "../../components/EnumSelect";
 import ExpiryBadge from "../../components/ExpiryBadge";
 import ExportButton from "../../components/ExportButton";
 import FormField from "../../components/FormField";
-import MetricTable from "../../components/MetricTable";
+import MetricTable, { type MetricTableSort, ROW_HEADER_SORT } from "../../components/MetricTable";
 import MoneyInput from "../../components/MoneyInput";
 import NumberInput from "../../components/NumberInput";
 import PageHeader from "../../components/PageHeader";
@@ -59,13 +61,7 @@ import ManufacturerListItemMobile from "../../components/manufacturer/Manufactur
 import ProductItemMobile from "../../components/products/ProductItemMobile";
 import ProductPickerDialog from "../../components/ProductPickerDialog";
 import WarehouseSelect from "../../components/WarehouseSelect";
-import {
-  MetricOrder,
-  MetricStock,
-  MetricType,
-  Sort,
-} from "../../gen/analytics_iface/v1/analytics_pb";
-import { Warehouse } from "../../gen/warehouse_iface/v1/warehouse_pb";
+import { WarehouseSchema } from "../../gen/warehouse_iface/v1/warehouse_pb";
 import {
   formatAbsolute,
   rangeBounds,
@@ -488,9 +484,9 @@ export function AccountSelectDemo() {
 }
 
 const FAKE_WAREHOUSES = [
-  new Warehouse({ id: "w1", code: "MAIN", name: "Gudang Utama" }),
-  new Warehouse({ id: "w2", code: "CAB-01", name: "Cabang Kemang" }),
-  new Warehouse({ id: "w3", code: "CAB-02", name: "Cabang Bintaro" }),
+  create(WarehouseSchema, { id: "w1", code: "MAIN", name: "Gudang Utama" }),
+  create(WarehouseSchema, { id: "w2", code: "CAB-01", name: "Cabang Kemang" }),
+  create(WarehouseSchema, { id: "w3", code: "CAB-02", name: "Cabang Bintaro" }),
 ];
 
 export function WarehouseSelectDemo() {
@@ -673,46 +669,74 @@ export function TableScrollDemo() {
 
 export function PaginationDemo() {
   const { page, setPage, pageSize, setPageSize } = usePageState("demo");
+  // No-total mode (the analytics report): a 58-row list the server never counts, only says whether more follow.
+  const [p2, setP2] = useState(0);
+  const NO_TOTAL_ROWS = 58;
+  const shown = Math.max(0, Math.min(25, NO_TOTAL_ROWS - p2 * 25));
   return (
-    <Pagination
-      page={page}
-      pageSize={pageSize}
-      total={137}
-      onPageChange={setPage}
-      onPageSizeChange={setPageSize}
-    />
+    <Stack gap={4}>
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={137}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
+      />
+      <Pagination
+        page={p2}
+        pageSize={25}
+        hasNext={(p2 + 1) * 25 < NO_TOTAL_ROWS}
+        rowCount={shown}
+        onPageChange={setP2}
+      />
+    </Stack>
   );
 }
 
-const METRIC_IDS = ["2026-07-28", "2026-07-29", "2026-07-30"];
-const METRIC_ORDER = new MetricOrder({
-  data: {
-    "2026-07-28": { terjual: 1_250_000n, hpp: 800_000n, profit: 450_000n, avgSold: 12n },
-    "2026-07-29": { terjual: 2_100_000n, hpp: 1_340_000n, profit: 760_000n, avgSold: 19n },
-    "2026-07-30": { terjual: 880_000n, hpp: 610_000n, profit: 270_000n, avgSold: 8n },
+// Sample report rows for the MetricTable demo: two metrics (column groups) over three days.
+const METRIC_DAYS = ["2026-07-30", "2026-07-29", "2026-07-28"];
+const METRIC_CELLS: Record<string, Record<string, Record<string, number>>> = {
+  "metrics/sales": {
+    "2026-07-30": { revenue: 880_000, profit: 270_000, sales_count: 8 },
+    "2026-07-29": { revenue: 2_100_000, profit: 760_000, sales_count: 19 },
+    "2026-07-28": { revenue: 1_250_000, profit: 450_000, sales_count: 12 },
   },
-});
-const METRIC_STOCK = new MetricStock({
-  data: {
-    "2026-07-28": { ready: 640n, ongoing: 120n, expiring: 0n },
-    "2026-07-29": { ready: 590n, ongoing: 120n, expiring: 24n },
-    "2026-07-30": { ready: 540n, ongoing: 60n, expiring: 24n },
+  "metrics/stock/ready": {
+    "2026-07-30": { units: 540 },
+    "2026-07-29": { units: 590 },
+    "2026-07-28": { units: 640 },
   },
-});
+};
 
 export function MetricTableDemo() {
-  const { t } = useTranslation();
-  const [sort, setSort] = useState<Sort | undefined>(undefined);
+  const [sort, setSort] = useState<MetricTableSort>({ column: ROW_HEADER_SORT, dir: "desc" });
+  // The demo sorts its three rows in memory; the report sends the sort to the server.
+  const rows = [...METRIC_DAYS].sort((a, b) => {
+    const [g, c] = sort.column === ROW_HEADER_SORT ? ["", ""] : sort.column.split("|");
+    const x = g ? (METRIC_CELLS[g!]?.[a]?.[c!] ?? 0) : a;
+    const y = g ? (METRIC_CELLS[g!]?.[b]?.[c!] ?? 0) : b;
+    return (x < y ? -1 : x > y ? 1 : 0) * (sort.dir === "desc" ? -1 : 1);
+  });
   return (
     <MetricTable
-      ids={METRIC_IDS}
-      order={METRIC_ORDER}
-      stock={METRIC_STOCK}
-      metricTypes={[MetricType.ORDER, MetricType.STOCK]}
-      labelById={new Map(METRIC_IDS.map((d) => [d, d]))}
+      rows={rows.map((key) => ({ key, label: key }))}
+      groups={[
+        {
+          id: "metrics/sales",
+          label: "Sales",
+          columns: [
+            { id: "revenue", label: "Revenue", kind: "money", sortable: true },
+            { id: "profit", label: "Profit", kind: "money", sortable: true },
+            { id: "sales_count", label: "Sales", kind: "count", sortable: true },
+          ],
+        },
+        { id: "metrics/stock/ready", label: "Ready stock", columns: [{ id: "units", label: "Units", kind: "unitsPosition" }] },
+      ]}
+      value={(row, group, column) => METRIC_CELLS[group]?.[row]?.[column]}
+      rowHeader="Day"
+      rowHeaderSortable
       sort={sort}
       onSortChange={setSort}
-      dimensionHeader={t("analytics.menu.daily")}
     />
   );
 }
@@ -772,6 +796,25 @@ const TREND_DATA = [
   { day: "2026-07-29", revenue: 2_540_000, profit: 910_000 },
   { day: "2026-07-30", revenue: 1_420_000, profit: 380_000 },
 ];
+
+const BAR_DATA = [
+  { name: "Paracetamol 500 mg", revenue: 4_200_000, profit: 1_300_000 },
+  { name: "Minyak Kayu Putih 60 ml", revenue: 2_640_000, profit: 660_000 },
+  { name: "Amoxicillin 500 mg", revenue: 1_800_000, profit: 700_000 },
+  { name: "Plester Luka", revenue: 380_000, profit: 170_000 },
+];
+
+export function BarChartDemo() {
+  const series = [
+    { dataKey: "revenue", label: "Revenue", colorIndex: 0 },
+    { dataKey: "profit", label: "Profit", colorIndex: 2 },
+  ];
+  return (
+    <ChartCard title="Revenue and profit by product" height={barChartHeight(BAR_DATA.length, series.length)}>
+      <BarChart data={BAR_DATA} labelKey="name" money series={series} />
+    </ChartCard>
+  );
+}
 
 export function ChartCardDemo() {
   return (

@@ -1,290 +1,262 @@
-import { Box, HStack, Spinner, Table, Text } from "@chakra-ui/react";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { Box, Flex, Spinner, Stack, Table, Text } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  MetricType,
-  type MetricOrder,
-  type MetricStock,
-  Sort,
-  SortDirection,
-} from "../gen/analytics_iface/v1/analytics_pb";
+import SortableColumnHeader from "./SortableColumnHeader";
 import TableScroll from "./TableScroll";
-import { formatDate, formatMoney } from "../lib/format";
-import { matchSort, nextSort, type ColField } from "../lib/metricSort";
+import type { FieldKind } from "../lib/analytics/catalogue";
+import { formatFigure } from "../lib/analytics/figures";
 
-// MetricTable renders a paginated metric grid. The page passes:
-//   - `ids` in the order the server returned (already sorted)
-//   - `order` + `stock` maps keyed by id (whichever was requested)
-//   - `metricTypes` so the table shows only the requested column groups
-//   - `labelById` Map<id, displayName>; missing -> "—"
-//   - `sort` + `onSortChange` to drive backend-side sort via column headers
+// THE METRIC TABLE — rows (days, products, cashiers…) × figure columns grouped under the metric they belong to. It is
+// generic: the caller hands in the rows already ordered and named, the column groups, and a lookup for each cell; the
+// table formats each figure by its STAT TYPE (lib/analytics/figures.ts: money as Rupiah, counts grouped, a ratio as a
+// percentage, an absent figure as "—", never 0).
+//
+// Sorting is one column at a time and only on a `sortable` column: a click on a new column sorts it largest first, a
+// second click flips it. The table reports the sort it wants; the caller sends it to the server (sorting a paged list
+// on the client would re-order one page, not the list).
+//
+// Below `md` there are no columns: each row is a block — its name, then one line per figure, under a small heading per
+// group when there are several — so a phone never scrolls sideways. The blocks follow the table in the DOM, so a
+// desktop `getByText(...).first()` still finds the visible table.
+
+export type MetricTableColumn = {
+  /** Unique within its group (a metric's field name). */
+  id: string;
+  label: string;
+  kind: FieldKind;
+  sortable?: boolean;
+};
+
+export type MetricTableGroup = {
+  /** Unique across the table (a metric id). */
+  id: string;
+  label: string;
+  columns: MetricTableColumn[];
+};
+
+export type MetricTableRow = {
+  key: string;
+  /** The row's name, already resolved ("—" while it loads; never a raw id). */
+  label: string;
+};
+
+/** The row header's own sort target (a period table sorts by its period). */
+export const ROW_HEADER_SORT = "key";
+
+/** The table's one sort: `<group id>|<column id>`, or ROW_HEADER_SORT. */
+export type MetricTableSort = { column: string; dir: "asc" | "desc" };
+
+export function metricColumnKey(groupId: string, columnId: string): string {
+  return `${groupId}|${columnId}`;
+}
+
+/** The sort a header click asks for: a new column largest first, the sorted one flipped. */
+export function nextMetricSort(current: MetricTableSort | null | undefined, column: string): MetricTableSort {
+  return current?.column === column && current.dir === "desc" ? { column, dir: "asc" } : { column, dir: "desc" };
+}
+
 type Props = {
-  ids: string[];
-  order?: MetricOrder;
-  stock?: MetricStock;
-  metricTypes: MetricType[];
-  // visibleFields drives per-column visibility (field ids like "order.terjual",
-  // "stock.ready"). The set is independent of metricTypes — even if ORDER is in
-  // metricTypes, individual order columns are hidden when their field id is
-  // absent. When omitted, defaults to "every field in any requested metric".
-  visibleFields?: Set<string>;
-  labelById: Map<string, string>;
-  sort?: Sort;
-  // undefined = clear sort (revert to backend default = sort by dimension key)
-  onSortChange?: (sort: Sort | undefined) => void;
-  dimensionHeader: string;
+  rows: MetricTableRow[];
+  groups: MetricTableGroup[];
+  /** A cell's figure; undefined reads "—". */
+  value: (rowKey: string, groupId: string, columnId: string) => number | undefined;
+  /** The first column's header: what a row is (Day, Product…). */
+  rowHeader: string;
+  /** The rows can be sorted by the row header itself (a period table). */
+  rowHeaderSortable?: boolean;
+  sort?: MetricTableSort | null;
+  /** Omit for a read-only table: no header is clickable. */
+  onSortChange?: (next: MetricTableSort) => void;
+  /** Renders a spinner instead of the rows. */
   isLoading?: boolean;
+  /** What an empty table says. Default t("common.noResults"). */
+  emptyText?: string;
 };
 
 export default function MetricTable({
-  ids,
-  order,
-  stock,
-  metricTypes,
-  visibleFields,
-  labelById,
+  rows,
+  groups,
+  value,
+  rowHeader,
+  rowHeaderSortable,
   sort,
   onSortChange,
-  dimensionHeader,
   isLoading,
+  emptyText,
 }: Props) {
-  const { t } = useTranslation();
-  // Per-field visibility, gated by both visibleFields (UI choice) and
-  // metricTypes (the group must actually be requested from the backend).
-  const want = (groupOk: boolean, fieldId: string) =>
-    groupOk && (visibleFields ? visibleFields.has(fieldId) : true);
-  const hasOrderGroup = metricTypes.includes(MetricType.ORDER);
-  const hasStockGroup = metricTypes.includes(MetricType.STOCK);
-  const showTerjual     = want(hasOrderGroup, "order.terjual");
-  const showHpp         = want(hasOrderGroup, "order.hpp");
-  const showProfit      = want(hasOrderGroup, "order.profit");
-  const showLastOrder   = want(hasOrderGroup, "order.lastOrder");
-  const showAvgSold     = want(hasOrderGroup, "order.avgSold");
-  const showReady       = want(hasStockGroup, "stock.ready");
-  const showOngoing     = want(hasStockGroup, "stock.ongoing");
-  const showLastRestock = want(hasStockGroup, "stock.lastRestock");
-  const showExpiring    = want(hasStockGroup, "stock.expiring");
-  const orderCols =
-    (showTerjual ? 1 : 0) + (showHpp ? 1 : 0) + (showProfit ? 1 : 0) +
-    (showLastOrder ? 1 : 0) + (showAvgSold ? 1 : 0);
-  const stockCols =
-    (showReady ? 1 : 0) + (showOngoing ? 1 : 0) +
-    (showLastRestock ? 1 : 0) + (showExpiring ? 1 : 0);
-  const hasOrder = orderCols > 0;
-  const hasStock = stockCols > 0;
-  const colSpan = 1 + orderCols + stockCols;
-
-  // Column-header click toggles sort: unsorted -> DESC -> ASC -> unsorted.
-  // ColField / matchSort / nextSort live in lib/metricSort.ts.
-  const sortFor = (
-    field: ColField,
-  ): { arrow: React.ReactNode; next: Sort | undefined; hasNext: boolean } => {
-    const current = matchSort(sort, field);
-    const arrow = current
-      ? current === SortDirection.DESC
-        ? <ArrowDown size={12} />
-        : <ArrowUp size={12} />
-      : null;
-    return { arrow, next: nextSort(field, current), hasNext: true };
-  };
-
-  const hasGroupRow = hasOrder || hasStock;
+  const { t, i18n } = useTranslation();
+  const colSpan = 1 + groups.reduce((n, g) => n + g.columns.length, 0);
+  const hasGroupRow = groups.length > 0;
   const { ref: groupRowRef, height: groupRowH } = useStickyRowHeight(hasGroupRow);
+  const empty = emptyText ?? t("common.noResults");
+  const fmt = (kind: FieldKind, v: number | undefined) => formatFigure(kind, v, i18n.language);
+  const keySortable = !!rowHeaderSortable && !!onSortChange;
+
+  const header = (label: string, column: string, sortable: boolean, align: "start" | "end") =>
+    sortable && onSortChange ? (
+      <SortableColumnHeader
+        key={column}
+        label={label}
+        align={align}
+        active={sort?.column === column}
+        desc={sort?.dir !== "asc"}
+        onClick={() => onSortChange(nextMetricSort(sort, column))}
+      />
+    ) : (
+      <Table.ColumnHeader key={column} textAlign={align} whiteSpace="nowrap">
+        {label}
+      </Table.ColumnHeader>
+    );
 
   return (
-    <TableScroll>
-      <Table.Root
-        size="sm"
-        variant="line"
-        stickyHeader
-        // Chakra's stickyHeader pins EVERY header row to the same offset
-        // (`header: { "& :where(tr)": { top: var(--table-sticky-offset, 0) } }`).
-        // This is the app's only two-row header, so without an override the field
-        // row sticks at 0 directly ON TOP of the group row and the Order/Stock
-        // spans vanish the moment you scroll. Pin the group row at 0 and push the
-        // field row down by the group row's MEASURED height — a hardcoded value is
-        // off by the collapsed border (2.25rem renders as 37px, not 36px) and would
-        // drift again with font size, zoom, or a taller translated label. The group
-        // row also takes the higher z-index so its rowSpan-ed dimension cell paints
-        // over the field row rather than under it.
-        css={
-          hasGroupRow
-            ? {
-                "& thead tr:first-of-type": { zIndex: 2 },
-                "& thead tr:nth-of-type(2)": { top: `${groupRowH}px` },
-              }
-            : undefined
-        }
-      >
-        <Table.Header>
-          {hasGroupRow && (
-            <Table.Row ref={groupRowRef} bg="bg.muted">
-              <Table.ColumnHeader rowSpan={2}>{dimensionHeader}</Table.ColumnHeader>
-              {hasOrder && (
-                <Table.ColumnHeader colSpan={orderCols} textAlign="center">
-                  {t("analytics.metric.group.order")}
-                </Table.ColumnHeader>
-              )}
-              {hasStock && (
-                <Table.ColumnHeader colSpan={stockCols} textAlign="center">
-                  {t("analytics.metric.group.stock")}
-                </Table.ColumnHeader>
-              )}
-            </Table.Row>
-          )}
-          <Table.Row>
-            {!hasGroupRow && (
-              <Table.ColumnHeader>{dimensionHeader}</Table.ColumnHeader>
-            )}
-            {showTerjual && (
-              <SortableHeader
-                label={t("analytics.metric.order.terjual")}
-                meta={sortFor("order-terjual")}
-                onClick={onSortChange}
-              />
-            )}
-            {showHpp && (
-              <SortableHeader
-                label={t("analytics.metric.order.hpp")}
-                meta={sortFor("order-hpp")}
-                onClick={onSortChange}
-              />
-            )}
-            {showProfit && (
-              <SortableHeader
-                label={t("analytics.metric.order.profit")}
-                meta={sortFor("order-profit")}
-                onClick={onSortChange}
-              />
-            )}
-            {showLastOrder && (
-              <SortableHeader
-                label={t("analytics.metric.order.lastOrder")}
-                meta={sortFor("order-lastOrder")}
-                onClick={onSortChange}
-              />
-            )}
-            {showAvgSold && (
-              <SortableHeader
-                label={t("analytics.metric.order.avgSold")}
-                meta={sortFor("order-avgSold")}
-                onClick={onSortChange}
-              />
-            )}
-            {showReady && (
-              <SortableHeader
-                label={t("analytics.metric.stock.ready")}
-                meta={sortFor("stock-ready")}
-                onClick={onSortChange}
-              />
-            )}
-            {showOngoing && (
-              <SortableHeader
-                label={t("analytics.metric.stock.ongoing")}
-                meta={sortFor("stock-ongoing")}
-                onClick={onSortChange}
-              />
-            )}
-            {showLastRestock && (
-              <SortableHeader
-                label={t("analytics.metric.stock.lastRestock")}
-                meta={sortFor("stock-lastRestock")}
-                onClick={onSortChange}
-              />
-            )}
-            {showExpiring && (
-              <SortableHeader
-                label={t("analytics.metric.stock.expiring")}
-                meta={sortFor("stock-expiring")}
-                onClick={onSortChange}
-              />
-            )}
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {isLoading && (
-            <Table.Row>
-              <Table.Cell colSpan={colSpan}>
-                <Box p={6} textAlign="center">
-                  <Spinner size="sm" />
-                </Box>
-              </Table.Cell>
-            </Table.Row>
-          )}
-          {!isLoading &&
-            ids.map((id) => {
-              const o = order?.data[id];
-              const s = stock?.data[id];
-              // Never fall back to the raw id — a 36-char UUID is both a HARD-RULE
-              // violation (referenced names resolve to "—" while pending) and the
-              // single worst thing for this column's width.
-              const label = labelById.get(id) ?? "—";
-              return (
-                <Table.Row key={id}>
-                  {/* Bounded + ellipsised: Table.ScrollArea sets white-space:nowrap,
-                      so an unbounded long product name stretches the table and
-                      pushes every metric column off the viewport. */}
-                  <Table.Cell maxW={LABEL_MAX_W} title={label}>
-                    <Text truncate>{label}</Text>
-                  </Table.Cell>
-                  {showTerjual && <Num>{formatMoney(Number(o?.terjual ?? 0n))}</Num>}
-                  {showHpp && <Num>{formatMoney(Number(o?.hpp ?? 0n))}</Num>}
-                  {showProfit && <Num>{formatMoney(Number(o?.profit ?? 0n))}</Num>}
-                  {showLastOrder && (
-                    <Table.Cell textAlign="end" whiteSpace="nowrap">
-                      {(o?.lastOrderUnix ?? 0n) > 0n ? formatDay(o!.lastOrderUnix) : "—"}
-                    </Table.Cell>
+    <>
+      <Box hideBelow="md">
+        <TableScroll>
+          <Table.Root
+            size="sm"
+            variant="line"
+            stickyHeader
+            data-testid="metric-table"
+            // Chakra's stickyHeader pins EVERY header row to the same offset, so the field row would stick at 0 right ON
+            // TOP of the metric row and the metric spans would vanish on scroll. Pin the metric row at 0 and push the
+            // field row down by the metric row's MEASURED height (a constant is off by the collapsed border and drifts
+            // with zoom or a translated label that wraps). The metric row takes the higher z-index so its rowSpan-ed
+            // row-header cell paints over the field row.
+            css={
+              hasGroupRow
+                ? {
+                    "& thead tr:first-of-type": { zIndex: 2 },
+                    "& thead tr:nth-of-type(2)": { top: `${groupRowH}px` },
+                  }
+                : undefined
+            }
+          >
+            <Table.Header>
+              {hasGroupRow && (
+                <Table.Row ref={groupRowRef}>
+                  {/* A sortable row header sits in the field row, beside the other sortable labels (its button could
+                      not span both rows); the cell above it stays blank. */}
+                  {keySortable ? (
+                    <Table.ColumnHeader />
+                  ) : (
+                    <Table.ColumnHeader rowSpan={2}>{rowHeader}</Table.ColumnHeader>
                   )}
-                  {showAvgSold && <Num>{String(o?.avgSold ?? 0n)}</Num>}
-                  {showReady && <Num>{String(s?.ready ?? 0n)}</Num>}
-                  {showOngoing && <Num>{String(s?.ongoing ?? 0n)}</Num>}
-                  {showLastRestock && (
-                    <Table.Cell textAlign="end" whiteSpace="nowrap">
-                      {(s?.lastRestockUnix ?? 0n) > 0n ? formatDay(s!.lastRestockUnix) : "—"}
-                    </Table.Cell>
-                  )}
-                  {showExpiring && <Num>{String(s?.expiring ?? 0n)}</Num>}
+                  {groups.map((g) => (
+                    <Table.ColumnHeader
+                      key={g.id}
+                      colSpan={g.columns.length}
+                      textAlign="center"
+                      whiteSpace="nowrap"
+                      borderLeftWidth="1px"
+                    >
+                      {g.label}
+                    </Table.ColumnHeader>
+                  ))}
                 </Table.Row>
-              );
-            })}
-          {!isLoading && ids.length === 0 && (
-            <Table.Row>
-              <Table.Cell colSpan={colSpan}>
-                <Text color="fg.muted" textAlign="center" py={4}>
-                  {t("common.noResults")}
-                </Text>
-              </Table.Cell>
-            </Table.Row>
-          )}
-        </Table.Body>
-      </Table.Root>
-    </TableScroll>
+              )}
+              <Table.Row>
+                {(!hasGroupRow || keySortable) && header(rowHeader, ROW_HEADER_SORT, keySortable, "start")}
+                {groups.flatMap((g) =>
+                  g.columns.map((c) => header(c.label, metricColumnKey(g.id, c.id), !!c.sortable, "end")),
+                )}
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {isLoading && (
+                <Table.Row>
+                  <Table.Cell colSpan={colSpan}>
+                    <Box p={6} textAlign="center">
+                      <Spinner size="sm" />
+                    </Box>
+                  </Table.Cell>
+                </Table.Row>
+              )}
+              {!isLoading &&
+                rows.map((row) => (
+                  <Table.Row key={row.key} data-row-key={row.key}>
+                    {/* Bounded + ellipsised: the scroll area sets white-space:nowrap, so a long product name would
+                        otherwise stretch the table and push every figure off the screen. */}
+                    <Table.Cell maxW={LABEL_MAX_W} title={row.label}>
+                      <Text truncate>{row.label}</Text>
+                    </Table.Cell>
+                    {groups.flatMap((g) =>
+                      g.columns.map((c) => (
+                        <Table.Cell
+                          key={metricColumnKey(g.id, c.id)}
+                          textAlign="end"
+                          fontFamily="mono"
+                          whiteSpace="nowrap"
+                        >
+                          {fmt(c.kind, value(row.key, g.id, c.id))}
+                        </Table.Cell>
+                      )),
+                    )}
+                  </Table.Row>
+                ))}
+              {!isLoading && rows.length === 0 && (
+                <Table.Row>
+                  <Table.Cell colSpan={colSpan}>
+                    <Text color="fg.muted" textAlign="center" py={4}>
+                      {empty}
+                    </Text>
+                  </Table.Cell>
+                </Table.Row>
+              )}
+            </Table.Body>
+          </Table.Root>
+        </TableScroll>
+      </Box>
+
+      {/* The phone's form: one block per row. */}
+      <Stack hideFrom="md" gap={0} data-testid="metric-table-blocks">
+        {isLoading && (
+          <Box p={6} textAlign="center">
+            <Spinner size="sm" />
+          </Box>
+        )}
+        {!isLoading && rows.length === 0 && (
+          <Text color="fg.muted" textAlign="center" py={4}>
+            {empty}
+          </Text>
+        )}
+        {!isLoading &&
+          rows.map((row) => (
+            <Stack key={row.key} gap={1} py={3} borderBottomWidth="1px" borderColor="border" data-row-key={row.key}>
+              <Text fontSize="sm" fontWeight="semibold" lineClamp={2}>
+                {row.label}
+              </Text>
+              {groups.map((g) => (
+                <Stack key={g.id} gap={0.5}>
+                  {groups.length > 1 && (
+                    <Text fontSize="xs" color="fg.muted" fontWeight="medium" pt={1}>
+                      {g.label}
+                    </Text>
+                  )}
+                  {g.columns.map((c) => (
+                    <Flex key={c.id} justify="space-between" gap={3} fontSize="sm">
+                      <Text color="fg.muted">{c.label}</Text>
+                      <Text fontFamily="mono" whiteSpace="nowrap">
+                        {fmt(c.kind, value(row.key, g.id, c.id))}
+                      </Text>
+                    </Flex>
+                  ))}
+                </Stack>
+              ))}
+            </Stack>
+          ))}
+      </Stack>
+    </>
   );
 }
 
-/** Cap for the dimension (day / product / user) column. Long product names get
- *  ellipsised instead of stretching the grid past the viewport. */
+/** Cap for the row-name column: a long product name is ellipsised instead of stretching the grid. */
 const LABEL_MAX_W = "22rem";
 
-// Date-only, NOT formatUnix (which appends time-of-day). "Last order" /
-// "Last restock" are the two widest cells in the grid — at ~150px each
-// ("Jul 11, 2026, 10:02 AM") the two of them are what pushed the Product table
-// past the viewport and clipped the final column. The clock time carries no
-// meaning in a roll-up spanning weeks, and dropping it recovers ~110px.
-function formatDay(sec: bigint): string {
-  return formatDate(Number(sec) * 1000);
-}
-
 /**
- * Live height of the group header row, used as the sticky offset for the field
- * row beneath it. Measured rather than assumed: the row's rendered height is its
- * content height PLUS the collapsed border, so any constant is off by a pixel
- * and drifts further with font scaling, browser zoom, or a translated label that
- * wraps. A 1px error is visible — the field row rides up over the group row's
- * bottom border. Returns 0 while unmeasured / when there is no group row, which
- * is the correct offset for a single-row header anyway.
+ * Live height of the metric (group) header row, used as the sticky offset for the field row beneath it. Measured
+ * rather than assumed: the rendered height is the content PLUS the collapsed border, so any constant is off by a pixel
+ * and drifts with font scaling, zoom, or a translated label that wraps. 0 while unmeasured / with no group row.
  */
 function useStickyRowHeight(enabled: boolean) {
   const ref = useRef<HTMLTableRowElement>(null);
@@ -302,46 +274,4 @@ function useStickyRowHeight(enabled: boolean) {
     return () => ro.disconnect();
   }, [enabled]);
   return { ref, height };
-}
-
-// Num = a numeric metric cell: right-aligned + tabular mono so digits line up
-// column-wise and "Rp 1.234.567" is comparable to "Rp 12" at a glance. Matches
-// the money-cell convention used by Orders / OrderDetail / SupplierDetail.
-function Num({ children }: { children: React.ReactNode }) {
-  return (
-    <Table.Cell textAlign="end" fontFamily="mono" whiteSpace="nowrap">
-      {children}
-    </Table.Cell>
-  );
-}
-
-// SortableHeader = clickable column header that cycles direction. Right-aligned
-// to sit over its numeric column; the arrow is in a fixed-width slot so the
-// label doesn't jump sideways when the sort indicator appears or clears.
-function SortableHeader({
-  label,
-  meta,
-  onClick,
-}: {
-  label: string;
-  meta: { arrow: React.ReactNode; next: Sort | undefined; hasNext: boolean };
-  onClick?: (sort: Sort | undefined) => void;
-}) {
-  const clickable = !!onClick && meta.hasNext;
-  return (
-    <Table.ColumnHeader
-      textAlign="end"
-      whiteSpace="nowrap"
-      cursor={clickable ? "pointer" : "default"}
-      userSelect="none"
-      onClick={clickable ? () => onClick?.(meta.next) : undefined}
-    >
-      <HStack gap={1} justify="flex-end">
-        <Text>{label}</Text>
-        <Box w="12px" flexShrink={0} lineHeight={0}>
-          {meta.arrow}
-        </Box>
-      </HStack>
-    </Table.ColumnHeader>
-  );
 }

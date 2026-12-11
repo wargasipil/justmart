@@ -1,9 +1,10 @@
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 import { useState } from "react";
 
 import { ExpirySource } from "../../gen/inventory_iface/v1/batch_pb";
 import type { PurchaseOrder, PurchaseOrderItem } from "../../gen/purchasing_iface/v1/order_pb";
-import type { PurchaseReceipt, ReceiveLineInput } from "../../gen/purchasing_iface/v1/receipt_pb";
+import type { PurchaseReceipt } from "../../gen/purchasing_iface/v1/receipt_pb";
+import { ReceiveLineInputSchema } from "../../gen/purchasing_iface/v1/receipt_pb";
 import { formatDateOnly } from "../../lib/dateRange";
 import { daysUntilExpiry, defaultExpiry } from "../../lib/expiry";
 import { useProductExpiryDefaultsQuery } from "../../queries/products";
@@ -208,7 +209,7 @@ export function useReceiveDraft(
     arriving.every(expiryReady) &&
     (!replacing || header.reason.trim() !== "");
 
-  const requestLines = (): PartialMessage<ReceiveLineInput>[] =>
+  const requestLines = (): MessageInitShape<typeof ReceiveLineInputSchema>[] =>
     arriving.map((l) => {
       const e = lineExpiry(l);
       return {

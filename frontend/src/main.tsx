@@ -45,10 +45,8 @@ import Batches from "./routes/inventory/Batches";
 import Movements from "./routes/inventory/Movements";
 import Stocktake from "./routes/inventory/Stocktake";
 import StocktakeDetail from "./routes/inventory/StocktakeDetail";
-import Analytics from "./routes/Analytics";
-import DailyAnalytics from "./routes/analytics/Daily";
-import ProductAnalytics from "./routes/analytics/Product";
-import UserAnalytics from "./routes/analytics/User";
+import AnalyticsReport from "./routes/analytics/AnalyticsReport";
+import { LEGACY_DAILY_ALIASES, legacyReportLink } from "./lib/analytics/legacy";
 import Purchasing from "./routes/purchasing/Purchasing";
 import Warehouses from "./routes/Warehouses";
 import WarehouseDetail from "./routes/WarehouseDetail";
@@ -191,18 +189,18 @@ const router = createBrowserRouter([
           },
           {
             path: "analytics",
-            element: <Analytics />,
             children: [
-              { index: true, element: <Navigate to="daily" replace /> },
-              { path: "daily", element: <DailyAnalytics /> },
-              { path: "product", element: <ProductAnalytics /> },
-              { path: "user", element: <UserAnalytics /> },
-              // Back-compat: every URL the old analytics shipped at points here now.
-              { path: "operations", element: <Navigate to="/analytics/daily" replace /> },
-              { path: "profitability", element: <Navigate to="/analytics/daily" replace /> },
-              { path: "inventory", element: <Navigate to="/analytics/daily" replace /> },
-              { path: "sales", element: <Navigate to="/analytics/daily" replace /> },
-              { path: "margins", element: <Navigate to="/analytics/daily" replace /> },
+              // The composed report (CLAUDE.md "Analytics"): the menu's entry, the whole report in ?g&m&r….
+              { index: true, element: <AnalyticsReport /> },
+              // Back-compat: every URL the old analytics pages shipped at opens the report asking the same question
+              // (lib/analytics/legacy.ts). The five oldest paths opened Daily, so they still do.
+              { path: "daily", element: <Navigate to={legacyReportLink("daily")} replace /> },
+              { path: "product", element: <Navigate to={legacyReportLink("product")} replace /> },
+              { path: "user", element: <Navigate to={legacyReportLink("user")} replace /> },
+              ...LEGACY_DAILY_ALIASES.map((path) => ({
+                path,
+                element: <Navigate to={legacyReportLink("daily")} replace />,
+              })),
             ],
           },
           {

@@ -34,6 +34,16 @@ export default defineConfig({
   // the Go binary is unaffected.
   test: {
     projects: [
+      // Plain unit tests: pure TypeScript (no DOM, no browser), `src/**/*.test.ts`. Run with `make test-web-unit`
+      // (`npm run test-unit`). Today: the analytics report's data layer (lib/analytics).
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
+        },
+      },
       {
         extends: true,
         plugins: [storybookTest({ configDir: path.join(dirname, ".storybook") })],

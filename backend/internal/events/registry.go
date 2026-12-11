@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"slices"
 	"sync"
 	"time"
@@ -92,12 +93,35 @@ var ErrUnknownEvent = errors.New("events: no outbox row for this event")
 // Apply runs subscriber name's handler for outbox row id exactly once: in one
 // transaction it claims (id, name) in event_consumed, runs the handler, and
 // sets done_at once every subscriber of the topic has applied the row. A row
-// already claimed by name is a no-op (applied=false). Exported so tests and
-// the consumer loop share one path.
+// already claimed by name is a no-op (applied=false), apart from setting a
+// done_at that is still missing. Exported so tests and the consumer loop share
+// one path.
+//
+// Two locks make Apply behave on Postgres as it does on SQLite, whose
+// single-connection pool already runs one transaction at a time:
+//   - one subscriber applies one event at a time, across all of its topics
+//     (serializeSubscriber). A report subscriber recomputes a cell (DELETE,
+//     then INSERT) from a SELECT, and two of its topics touch the same cells
+//     (a sale's completion and another sale's refund on the same day): run
+//     side by side, the second INSERT broke the cell's primary key and the
+//     event waited for the 30 s redelivery, or a fold wrote sums read before
+//     the other one committed.
+//   - the subscribers of one row apply it one at a time (the row is read FOR
+//     UPDATE), so the last of them counts every claim and sets done_at. Side
+//     by side, each counted only its own claim, and the row was republished
+//     every RedeliverAfter for ever.
+//
+// Apply takes the subscriber lock first, holding nothing, and the row second,
+// holding only its subscriber lock (which only transactions that hold nothing
+// wait for). Both are held until the transaction ends. So the two locks cannot
+// close a deadlock.
 func (r *Registry) Apply(ctx context.Context, db *gorm.DB, name string, id int64) (applied bool, err error) {
 	err = db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := serializeSubscriber(tx, name); err != nil {
+			return err
+		}
 		var row Outbox
-		if err := tx.Where("id = ?", id).First(&row).Error; err != nil {
+		if err := lockRow(tx).Where("id = ?", id).First(&row).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return ErrUnknownEvent
 			}
@@ -113,7 +137,10 @@ func (r *Registry) Apply(ctx context.Context, db *gorm.DB, name string, id int64
 			return claim.Error
 		}
 		if claim.RowsAffected == 0 {
-			return nil // already applied by this subscriber
+			// Already applied by this subscriber. A row every subscriber applied
+			// can still lack done_at (left so by a build before the row lock):
+			// set it now, so the republish that brought it here is its last.
+			return markDoneIfComplete(tx, row.ID, r.subscribersOf(row.Topic))
 		}
 		ev := Event{ID: row.ID, Topic: row.Topic, Payload: []byte(row.Payload), OccurredAt: row.CreatedAt}
 		if err := sub.handler(ctx, tx, ev); err != nil {
@@ -139,4 +166,33 @@ func markDoneIfComplete(tx *gorm.DB, id int64, subs []string) error {
 	}
 	return tx.Model(&Outbox{}).Where("id = ? AND done_at IS NULL", id).
 		Update("done_at", time.Now()).Error
+}
+
+func isPostgres(tx *gorm.DB) bool { return tx.Dialector.Name() == "postgres" }
+
+// serializeSubscriber makes the transaction wait until no other transaction of
+// subscriber name holds the lock, and holds it until it ends. A no-op on
+// SQLite, whose pool runs one transaction at a time anyway.
+func serializeSubscriber(tx *gorm.DB, name string) error {
+	if !isPostgres(tx) {
+		return nil
+	}
+	return tx.Exec("SELECT pg_advisory_xact_lock(?)", subscriberLockKey(name)).Error
+}
+
+// subscriberLockKey is subscriber name's advisory lock key: a 64-bit hash, the
+// same on every run, of a string no other advisory lock in the app uses.
+func subscriberLockKey(name string) int64 {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte("justmart/events/subscriber:" + name))
+	return int64(h.Sum64())
+}
+
+// lockRow reads FOR UPDATE on Postgres. SQLite has no row locks and needs none
+// (one transaction at a time), so it reads plainly there.
+func lockRow(tx *gorm.DB) *gorm.DB {
+	if !isPostgres(tx) {
+		return tx
+	}
+	return tx.Clauses(clause.Locking{Strength: "UPDATE"})
 }

@@ -88,3 +88,26 @@ export const LoadMoreAllLoaded: Story = {
   parameters: MOBILE_PAGE,
   args: { pageSize: 150, onPageSizeChange: () => {} },
 };
+
+/**
+ * NO TOTAL (the analytics report): the list only says whether another page follows. "Showing 26–50", with Next live
+ * while `hasNext` — there is no "of N" to print, and no count was asked of the server.
+ */
+export const NoTotal: Story = {
+  args: { page: 1, total: undefined, hasNext: true, rowCount: 25, onPageSizeChange: () => {} },
+};
+
+/** No total, last page: a short page and no next one — "Showing 51–58", Next disabled. */
+export const NoTotalLastPage: Story = {
+  args: { page: 2, total: undefined, hasNext: false, rowCount: 8, onPageSizeChange: () => {} },
+};
+
+/**
+ * No total on a phone: Load more while another page follows. Each tap grows the page from the rows shown; past the
+ * server's page ceiling (`maxPageSize`, 200 for the report) it steps a page instead, so the rest stays reachable.
+ */
+export const NoTotalLoadMore: Story = {
+  globals: MOBILE,
+  parameters: MOBILE_PAGE,
+  args: { total: undefined, hasNext: true, rowCount: 25, maxPageSize: 200, onPageSizeChange: () => {} },
+};

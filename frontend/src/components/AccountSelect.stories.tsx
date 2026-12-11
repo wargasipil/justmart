@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 
 import AccountSelect from "./AccountSelect";
-import { FinanceService } from "../gen/finance_iface/v1/finance_connect";
+import { FinanceService } from "../gen/finance_iface/v1/finance_pb";
 import { FIN_ACCOUNTS, filterAccounts } from "../routes/dev/financeFixtures";
 import { storyDocs } from "../routes/dev/storyDocs";
 import { Emitted } from "../routes/dev/storyDecorators";

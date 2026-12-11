@@ -1,6 +1,6 @@
 .PHONY: up down reset-devel-data generate tidy wire run dev test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
         migrate-up migrate-down migrate-status migrate-create \
-        web-install web storybook storybook-build test-stories \
+        web-install web storybook storybook-build test-stories test-web-unit \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
         portable-windows portable-windows-licensed test-license backup faq-video \
         release-demo release-seed release-video release-encode release-all \
@@ -264,7 +264,7 @@ portable-windows-licensed:
 # guard is genuinely inert in every free flavor; `make test-license` runs the
 # same package with -tags license for the enforcing half.
 test-unit: test-migrations
-	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... -count=1
+	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... -count=1
 
 # The licensed flavor's own tests. A separate target because -tags license
 # selects a DIFFERENT set of files (gate_enabled*.go instead of gate_disabled*.go),
@@ -293,7 +293,7 @@ test-migrations:
 # via JUSTMART_DB_{HOST,PORT,USER,PASSWORD,NAME,SSLMODE}.
 test-unit-postgres: export JUSTMART_TEST_DB_DRIVER := postgres
 test-unit-postgres:
-	$(GO_BACKEND) test ./internal/service/... ./internal/events/... -count=1 -p 1 -parallel 4
+	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/metric/... -count=1 -p 1 -parallel 4
 
 # Run the co-located unit suite against BOTH engines back-to-back (SQLite first
 # — fastest, no dependency — so it fails fast on the cheapest engine). This is
@@ -390,6 +390,12 @@ storybook-build: | frontend/node_modules
 test-stories: | frontend/node_modules
 	cd frontend && npx vitest --project=storybook --run
 
+# Frontend unit tests: pure TypeScript in Node, no browser and no backend
+# (`src/**/*.test.ts`, vitest project "unit"). Today: the analytics report's
+# data layer (frontend/src/lib/analytics). Also run by CI's frontend job.
+test-web-unit: | frontend/node_modules
+	cd frontend && npx vitest --project=unit --run
+
 # Browser E2E tests (Playwright). Assumes `make run` and `make web` are
 # already running in separate terminals; tests hit http://localhost:5173 and
 # share the dev DB. Suite runs against Chromium headless by default.
@@ -441,7 +447,9 @@ release-demo: build
 
 # Build the demo shop: catalog, grosir ladder, restock orders, and a month of
 # backdated trading. Expects a FRESH demo.db — re-running over a seeded one
-# fails on the uniqueness checks rather than doubling the catalog.
+# fails on the uniqueness checks rather than doubling the catalog. Restart the
+# demo server afterwards: analytics rebuilds its reports from the moved history
+# only at the next start.
 release-seed:
 	node release/seed-demo.mjs --base $(DEMO_URL) --db $(DEMO_DIR)/demo.db --password $(DEMO_PASSWORD)
 

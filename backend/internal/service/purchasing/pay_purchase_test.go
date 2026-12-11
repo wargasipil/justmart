@@ -101,7 +101,8 @@ func TestPayPurchase_RefusesMoreThanOwed(t *testing.T) {
 	require.Equal(t, int64(3000), e.getPO(t, po.Id).PaidAmount, "a refused payment changes nothing")
 	var rows, outbox int64
 	require.NoError(t, e.db.Model(&model.SupplierPayment{}).Where("purchase_order_id = ?", po.Id).Count(&rows).Error)
-	require.NoError(t, e.db.Model(&events.Outbox{}).Count(&outbox).Error)
+	// Only the payment's own event: the PO's other writes announce themselves to the stock report too.
+	require.NoError(t, e.db.Model(&events.Outbox{}).Where("topic = ?", events.TopicSupplierPaymentRecorded).Count(&outbox).Error)
 	require.Equal(t, int64(1), rows)
 	require.Equal(t, int64(1), outbox)
 

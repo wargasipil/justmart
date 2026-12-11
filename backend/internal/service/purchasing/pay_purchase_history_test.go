@@ -100,6 +100,6 @@ func TestPayPurchase_AccountAndDateRules(t *testing.T) {
 	}
 	require.Equal(t, int64(0), e.getPO(t, po.Id).PaidAmount, "a refused payment changes nothing")
 	var n int64
-	require.NoError(t, e.db.Model(&events.Outbox{}).Count(&n).Error)
+	require.NoError(t, e.db.Model(&events.Outbox{}).Where("topic = ?", events.TopicSupplierPaymentRecorded).Count(&n).Error)
 	require.Zero(t, n)
 }

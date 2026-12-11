@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { prescriptionClient } from "../lib/clients";
-import type {
-  CreatePrescriptionRequest,
-  UpdatePrescriptionRequest,
+import {
+  CreatePrescriptionRequestSchema,
+  UpdatePrescriptionRequestSchema,
 } from "../gen/prescription_iface/v1/prescription_pb";
 import { keepPageData } from "../lib/pagination";
 
@@ -48,7 +48,7 @@ export function usePrescriptionsQuery(opts: PrescriptionsQueryOpts = {}) {
 export function useCreatePrescriptionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreatePrescriptionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreatePrescriptionRequestSchema>) =>
       prescriptionClient.createPrescription(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: prescriptionKeys.all }),
   });
@@ -57,7 +57,7 @@ export function useCreatePrescriptionMutation() {
 export function useUpdatePrescriptionMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdatePrescriptionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdatePrescriptionRequestSchema>) =>
       prescriptionClient.updatePrescription(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: prescriptionKeys.all }),
   });

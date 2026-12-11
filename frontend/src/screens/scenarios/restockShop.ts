@@ -1,27 +1,40 @@
+import { create, clone } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { HttpHandler } from "msw";
 
 import { ExpirySource } from "../../gen/inventory_iface/v1/batch_pb";
-import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_connect";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
-import { SupplierService } from "../../gen/inventory_iface/v1/supplier_connect";
-import { UserService } from "../../gen/user_iface/v1/users_connect";
-import { POStatus, PurchaseOrder, PurchaseOrderItem } from "../../gen/purchasing_iface/v1/order_pb";
-import { PurchaseOrderService } from "../../gen/purchasing_iface/v1/order_connect";
-import { PurchasePaymentService } from "../../gen/purchasing_iface/v1/payment_connect";
-import { SupplierPayment } from "../../gen/purchasing_iface/v1/payment_pb";
-import { FinanceService } from "../../gen/finance_iface/v1/finance_connect";
-import { AccountStatus } from "../../gen/finance_iface/v1/finance_pb";
+import { ManufacturerService } from "../../gen/inventory_iface/v1/manufacturer_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
+import { SupplierService } from "../../gen/inventory_iface/v1/supplier_pb";
+import { UserService } from "../../gen/user_iface/v1/users_pb";
+import {
+  POStatus,
+  PurchaseOrder,
+  PurchaseOrderService,
+  PurchaseOrderItemSchema,
+  PurchaseOrderSchema,
+} from "../../gen/purchasing_iface/v1/order_pb";
+import {
+  PurchasePaymentService,
+  SupplierPayment,
+  SupplierPaymentSchema,
+} from "../../gen/purchasing_iface/v1/payment_pb";
+import { FinanceService, AccountStatus } from "../../gen/finance_iface/v1/finance_pb";
 import { FIN_ACCOUNTS, SUPPLIER_PAYMENTS, filterAccounts } from "../../routes/dev/financeFixtures";
 import {
   type CreateReceiptRequest,
   PurchaseReceipt,
-  PurchaseReceiptItem,
   type ReplaceReceiptRequest,
+  PurchaseReceiptService,
+  PurchaseReceiptItemSchema,
+  PurchaseReceiptSchema,
 } from "../../gen/purchasing_iface/v1/receipt_pb";
-import { PurchaseReceiptService } from "../../gen/purchasing_iface/v1/receipt_connect";
-import { PurchaseReturn, PurchaseReturnItem } from "../../gen/purchasing_iface/v1/return_pb";
-import { PurchaseReturnService } from "../../gen/purchasing_iface/v1/return_connect";
+import {
+  PurchaseReturn,
+  PurchaseReturnService,
+  PurchaseReturnItemSchema,
+  PurchaseReturnSchema,
+} from "../../gen/purchasing_iface/v1/return_pb";
 import {
   CATALOG_BY_ID,
   MANUFACTURERS,
@@ -39,7 +52,7 @@ import {
   poEditable,
 } from "../../routes/dev/restockFixtures";
 import { STORY_USERS } from "../../routes/dev/storyDecorators";
-import { mockRpc, rpcError } from "../../routes/dev/storyMocks";
+import { mockRpc, rpcError, plain } from "../../routes/dev/storyMocks";
 
 // The fake shop behind the restock-order stories — one writeable copy of the
 // ledger plus the handlers the detail page reads and writes. The states and
@@ -80,10 +93,10 @@ type Shop = {
 /** A fresh, independently mutable copy of the ledger. */
 export function newShop(): Shop {
   return {
-    orders: PURCHASE_ORDERS.map((po) => po.clone()),
-    receipts: PURCHASE_RECEIPTS.map((r) => r.clone()),
-    returns: PURCHASE_RETURNS.map((r) => r.clone()),
-    payments: SUPPLIER_PAYMENTS.map((p) => p.clone()),
+    orders: PURCHASE_ORDERS.map((po) => clone(PurchaseOrderSchema, po)),
+    receipts: PURCHASE_RECEIPTS.map((r) => clone(PurchaseReceiptSchema, r)),
+    returns: PURCHASE_RETURNS.map((r) => clone(PurchaseReturnSchema, r)),
+    payments: SUPPLIER_PAYMENTS.map((p) => clone(SupplierPaymentSchema, p)),
     nextReceiptNo: 89,
     nextReturnNo: 4,
     nextOrderNo: 149,
@@ -168,7 +181,7 @@ function orderHandlers(shop: Shop): HttpHandler[] {
       settle(po);
       maybeClose(po);
       shop.payments.push(
-        new SupplierPayment({
+        create(SupplierPaymentSchema, {
           id: `pay-new-${shop.payments.length + 1}`,
           purchaseOrderId: po.id,
           amount: req.amount,
@@ -230,7 +243,7 @@ function createOrderHandler(shop: Shop): HttpHandler {
       const factor = unit?.factor ?? 1n;
       const baseQty = line.orderedQty * Number(factor);
       const cost = lineGross(line.orderedQty, factor, line.packCostPrice, line.unitCostPrice);
-      return new PurchaseOrderItem({
+      return create(PurchaseOrderItemSchema, {
         id: `${id}-i${i + 1}`,
         purchaseOrderId: id,
         productId: line.productId,
@@ -259,7 +272,7 @@ function createOrderHandler(shop: Shop): HttpHandler {
     const rate = req.ppnEnabled ? req.ppnRate : 0;
     const { ppnAmount, orderedTotal } = computePOTotals(subtotal, req.cartDiscount, rate);
 
-    const order = new PurchaseOrder({
+    const order = create(PurchaseOrderSchema, {
       id,
       poNo: `PO-2026-${String(no).padStart(4, "0")}`,
       supplierId: req.supplierId,
@@ -295,7 +308,7 @@ type ReceiveInput = Pick<CreateReceiptRequest, "purchaseOrderId" | "receivedAt" 
 function receiveInto(shop: Shop, req: ReceiveInput): PurchaseReceipt {
   const po = find(shop, req.purchaseOrderId)!;
   const no = shop.nextReceiptNo++;
-  const receipt = new PurchaseReceipt({
+  const receipt = create(PurchaseReceiptSchema, {
     id: `rcv-new-${no}`,
     receiptNo: `RCV-2026-${String(no).padStart(4, "0")}`,
     purchaseOrderId: po.id,
@@ -312,7 +325,7 @@ function receiveInto(shop: Shop, req: ReceiveInput): PurchaseReceipt {
       const factor = Number(item.unitFactor) || 1;
       const qty = l.qty * factor;
       item.receivedQty += qty;
-      return new PurchaseReceiptItem({
+      return create(PurchaseReceiptItemSchema, {
         id: `rcv-new-${no}-i${i + 1}`,
         purchaseReceiptId: `rcv-new-${no}`,
         purchaseOrderItemId: item.id,
@@ -444,7 +457,7 @@ function returnHandlers(shop: Shop): HttpHandler[] {
         const line = po.items.find((it) => it.id === source.purchaseOrderItemId);
         if (line) line.receivedQty = Math.max(0, line.receivedQty - qty);
         refund += BigInt(qty) * source.unitCostPrice;
-        return new PurchaseReturnItem({
+        return create(PurchaseReturnItemSchema, {
           id: `rtn-new-${no}-i${i + 1}`,
           purchaseReturnId: `rtn-new-${no}`,
           purchaseReceiptItemId: source.id,
@@ -457,7 +470,7 @@ function returnHandlers(shop: Shop): HttpHandler[] {
           unitFactor: source.unitFactor,
         });
       });
-      const ret = new PurchaseReturn({
+      const ret = create(PurchaseReturnSchema, {
         id: `rtn-new-${no}`,
         returnNo: `RTN-2026-${String(no).padStart(4, "0")}`,
         purchaseOrderId: po.id,
@@ -500,7 +513,7 @@ function refHandlers(shop: Shop): HttpHandler[] {
     // like the server: an order placed from a factory the shop has since
     // retired must still print a name rather than blanking its own history.
     mockRpc(ManufacturerService, "resolveManufacturers", (req) => ({
-      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)),
+      manufacturers: MANUFACTURERS.filter((m) => req.ids.includes(m.id)).map(plain),
     })),
     // "Dibuat oleh" on the order header. Orders carry STORY_USERS ids
     // (user-owner / user-admin), so the name is one of the shop's own staff.

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { stockTransferClient } from "../lib/clients";
-import type { CreateTransferRequest } from "../gen/warehouse_iface/v1/transfer_pb";
+import { CreateTransferRequestSchema } from "../gen/warehouse_iface/v1/transfer_pb";
 
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
 
@@ -78,7 +78,7 @@ export function useTransferQuery(id: string | undefined) {
 export function useCreateTransferMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateTransferRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateTransferRequestSchema>) =>
       stockTransferClient.createTransfer(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: transferKeys.all });

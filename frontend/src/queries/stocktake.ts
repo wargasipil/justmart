@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { stocktakeClient } from "../lib/clients";
-import type {
-  AddAllInStockBatchesRequest,
-  AddBatchesToSessionRequest,
-  CompleteStocktakeRequest,
-  RecordCountRequest,
-  RemoveLineRequest,
-  SetLineDispositionRequest,
-  StartStocktakeRequest,
-  VoidStocktakeRequest,
+import {
+  AddAllInStockBatchesRequestSchema,
+  AddBatchesToSessionRequestSchema,
+  CompleteStocktakeRequestSchema,
+  RecordCountRequestSchema,
+  RemoveLineRequestSchema,
+  SetLineDispositionRequestSchema,
+  StartStocktakeRequestSchema,
+  VoidStocktakeRequestSchema,
 } from "../gen/stocktake_iface/v1/stocktake_pb";
 
 import { DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -91,7 +91,7 @@ export function useStocktakeQuery(id: string | undefined) {
 export function useStartStocktakeMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<StartStocktakeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof StartStocktakeRequestSchema>) =>
       stocktakeClient.startStocktake(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: stocktakeKeys.all }),
   });
@@ -100,7 +100,7 @@ export function useStartStocktakeMutation() {
 export function useAddBatchesMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<AddBatchesToSessionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof AddBatchesToSessionRequestSchema>) =>
       stocktakeClient.addBatchesToSession(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -112,7 +112,7 @@ export function useAddBatchesMutation(sessionId: string) {
 export function useAddAllInStockBatchesMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<AddAllInStockBatchesRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof AddAllInStockBatchesRequestSchema>) =>
       stocktakeClient.addAllInStockBatches(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -124,7 +124,7 @@ export function useAddAllInStockBatchesMutation(sessionId: string) {
 export function useRecordCountMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RecordCountRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof RecordCountRequestSchema>) =>
       stocktakeClient.recordCount(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -135,7 +135,7 @@ export function useRecordCountMutation(sessionId: string) {
 export function useSetLineDispositionMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<SetLineDispositionRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof SetLineDispositionRequestSchema>) =>
       stocktakeClient.setLineDisposition(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -146,7 +146,7 @@ export function useSetLineDispositionMutation(sessionId: string) {
 export function useRemoveLineMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<RemoveLineRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof RemoveLineRequestSchema>) =>
       stocktakeClient.removeLine(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -157,7 +157,7 @@ export function useRemoveLineMutation(sessionId: string) {
 export function useCompleteStocktakeMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CompleteStocktakeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CompleteStocktakeRequestSchema>) =>
       stocktakeClient.completeStocktake(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });
@@ -169,7 +169,7 @@ export function useCompleteStocktakeMutation(sessionId: string) {
 export function useVoidStocktakeMutation(sessionId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<VoidStocktakeRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof VoidStocktakeRequestSchema>) =>
       stocktakeClient.voidStocktake(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: stocktakeKeys.detail(sessionId) });

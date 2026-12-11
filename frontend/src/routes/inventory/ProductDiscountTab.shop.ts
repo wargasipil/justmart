@@ -1,8 +1,12 @@
+import { create, clone } from "@bufbuild/protobuf";
 import type { HttpHandler } from "msw";
 
-import { ProductDiscountService } from "../../gen/inventory_iface/v1/product_discount_connect";
-import { ProductDiscount } from "../../gen/inventory_iface/v1/product_discount_pb";
-import { ProductService } from "../../gen/inventory_iface/v1/product_connect";
+import {
+  ProductDiscountService,
+  ProductDiscount,
+  ProductDiscountSchema,
+} from "../../gen/inventory_iface/v1/product_discount_pb";
+import { ProductService } from "../../gen/inventory_iface/v1/product_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
 import { discountsFor } from "../dev/productDetailFixtures";
 import { mockRpc } from "../dev/storyMocks";
@@ -26,7 +30,7 @@ export type DiscountShop = { rows: ProductDiscount[] };
 
 /** A fresh table, seeded with the same two rules the page stories show. */
 export function newDiscountShop(product: Product, seed = discountsFor(product)): DiscountShop {
-  return { rows: seed.map((d) => d.clone()) };
+  return { rows: seed.map((d) => clone(ProductDiscountSchema, d)) };
 }
 
 /**
@@ -48,7 +52,7 @@ export function discountShopHandlers(product: Product, shop: DiscountShop): Http
     })),
     mockRpc(ProductDiscountService, "createProductDiscount", (req) => {
       const u = unitOf(req.minQtyUnitId);
-      const row = new ProductDiscount({
+      const row = create(ProductDiscountSchema, {
         id: `d-${shop.rows.length + 1}-${Date.now()}`,
         productId: product.id,
         discountType: req.discountType,
@@ -68,7 +72,7 @@ export function discountShopHandlers(product: Product, shop: DiscountShop): Http
       const i = shop.rows.findIndex((d) => d.id === req.id);
       if (i < 0) return { discount: undefined };
       const u = unitOf(req.minQtyUnitId);
-      const row = shop.rows[i].clone();
+      const row = clone(ProductDiscountSchema, shop.rows[i]);
       row.discountType = req.discountType;
       row.perItem = req.perItem;
       row.value = req.value;

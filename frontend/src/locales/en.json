@@ -52,6 +52,7 @@
     "noResults": "No results",
     "pagination": {
       "showing": "Showing {{from}}–{{to}} of {{total}}",
+      "showingNoTotal": "Showing {{from}}–{{to}}",
       "prev": "Prev",
       "next": "Next",
       "loadMore": "Load more",
@@ -101,6 +102,7 @@
     "components": "Components"
   },
   "filters": {
+    "cashier": "Cashier",
     "cashierAll": "All cashiers",
     "button": "Filter",
     "title": "Filter",
@@ -507,12 +509,7 @@
   },
   "analytics": {
     "title": "Analytics",
-    "description": "Sales, cost and stock figures for the period you pick.",
-    "menu": {
-      "daily": "Daily",
-      "product": "$t(glossary.productCap)",
-      "user": "User"
-    },
+    "description": "Sales, cost, stock and money figures for the period you pick.",
     "range": {
       "today": "Today",
       "yesterday": "Yesterday",
@@ -550,23 +547,135 @@
     },
     "exportCsv": "Export CSV",
     "metric": {
+      "sales": "Sales",
+      "salesItems": "$t(glossary.productCap) sales",
+      "salesRefunds": "Refunds",
+      "readyStock": "Ready stock",
+      "financeAccounts": "Cash flow"
+    },
+    "field": {
+      "revenue": "Revenue",
+      "cogs": "COGS",
+      "profit": "Profit",
+      "sales_count": "Sales",
+      "service_fee": "Service fee",
+      "discount": "Discount",
+      "item_revenue": "Item revenue",
+      "gross_profit": "Gross profit",
+      "qty_sold": "Units sold",
+      "refund_count": "Refunded sales",
+      "refund_amount": "Amount refunded",
+      "restocked_count": "Restocked refunds",
+      "units": "Units on hand",
+      "value": "Stock value",
+      "ongoing": "On order",
+      "expiring_units": "Expiring units (30d)",
+      "expiring_value": "Expiring value (30d)",
+      "opening_balance": "Opening balance",
+      "money_in": "Money in",
+      "money_out": "Money out",
+      "closing_balance": "Closing balance",
+      "sales_in": "Sales in",
+      "refunds_out": "Refunds out",
+      "supplier_payments_out": "Supplier payments",
+      "transfers_in": "Transfers in",
+      "transfers_out": "Transfers out",
+      "capital_in": "Capital in",
+      "capital_out": "Capital out",
+      "adjustments_in": "Adjustments in",
+      "adjustments_out": "Adjustments out",
+      "opening_entries_in": "New accounts"
+    },
+    "report": {
+      "groupBy": "Rows",
       "group": {
-        "order": "Order",
-        "stock": "Stock"
+        "daily": "Day",
+        "weekly": "Week",
+        "monthly": "Month",
+        "yearly": "Year",
+        "product": "$t(glossary.productCap)",
+        "user": "Cashier",
+        "customer": "Customer",
+        "account": "Account"
       },
-      "order": {
-        "terjual": "Terjual",
-        "hpp": "HPP",
-        "profit": "Profit",
-        "lastOrder": "Last order",
-        "avgSold": "Avg sold / day"
+      "groupPlural": {
+        "daily": "days",
+        "weekly": "weeks",
+        "monthly": "months",
+        "yearly": "years",
+        "product": "$t(glossary.products)",
+        "user": "cashiers",
+        "customer": "customers",
+        "account": "accounts"
       },
-      "stock": {
-        "ready": "Ready",
-        "ongoing": "Ongoing",
-        "lastRestock": "Last restock",
-        "expiring": "Expiring 30d"
-      }
+      "category": {
+        "sales": "Sales",
+        "stock": "Stock",
+        "finance": "Finance"
+      },
+      "filter": {
+        "dateRange": "Date range",
+        "product": "$t(glossary.productCap)",
+        "user": "Cashier",
+        "customer": "Customer",
+        "account": "Account"
+      },
+      "all": {
+        "product": "All $t(glossary.products)",
+        "user": "All cashiers",
+        "customer": "All customers",
+        "account": "All accounts"
+      },
+      "addMetric": "Add metric",
+      "searchMetric": "Search metrics",
+      "noMetricMatches": "No metric matches.",
+      "cannotGroup": "Can't be split into {{groups}}",
+      "removeMetric": "Remove {{metric}}",
+      "done": "Done",
+      "reset": "Reset to default",
+      "period": "Period",
+      "weekOf": "Week of {{date}}",
+      "walkIn": "Walk-in customer",
+      "positionAt": "on {{date}}",
+      "positionFrom": "at the start of {{date}}",
+      "asOf": "Figures as of {{time}}",
+      "loadFailed": "The report could not be loaded.",
+      "rangeTooLong": "The range covers {{days}} days; a report reads at most {{max}}. Pick a shorter range.",
+      "sortBy": "Sort by",
+      "sortOption": "{{field}} · {{order}}",
+      "dir": {
+        "desc": "largest first",
+        "asc": "smallest first"
+      },
+      "dateDir": {
+        "desc": "newest first",
+        "asc": "oldest first"
+      },
+      "rowsLine": {
+        "period": "Rows are all {{groups}} in the range, {{order}}.",
+        "ranked": "Rows are the {{groups}} with {{metric}} in the range, by {{field}}, {{order}}."
+      },
+      "empty": {
+        "noMetric": "Add a metric to see your {{groups}}.",
+        "noRows": "Nothing in this range."
+      },
+      "toast": {
+        "metricRemoved_one": "Removed {{metrics}}",
+        "metricRemoved_other": "Removed {{count}} metrics: {{metrics}}",
+        "metricRemovedReason_one": "It can't be split into {{groups}}.",
+        "metricRemovedReason_other": "They can't be split into {{groups}}.",
+        "filterRemoved_one": "Cleared the {{filters}} filter",
+        "filterRemoved_other": "Cleared {{count}} filters: {{filters}}",
+        "filterRemovedReason": "{{metric}} can't be narrowed by it."
+      },
+      "graph": {
+        "money": "Money",
+        "position": "Value held",
+        "count": "Counts",
+        "unitsPosition": "Units held",
+        "ratio": "Rates"
+      },
+      "graphPart": "{{title}} ({{part}}/{{parts}})"
     },
     "granularity": {
       "day": "Day",
@@ -576,9 +685,6 @@
     "tab": {
       "table": "Table",
       "graph": "Graph"
-    },
-    "errors": {
-      "userStockUnsupported": "Stock metric is not supported on the User menu."
     },
     "columns": {
       "button": "Columns",

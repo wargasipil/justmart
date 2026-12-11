@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PartialMessage } from "@bufbuild/protobuf";
+import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import { manufacturerClient } from "../lib/clients";
-import type {
-  ArchiveManufacturerRequest,
-  CreateManufacturerRequest,
-  UnarchiveManufacturerRequest,
-  UpdateManufacturerRequest,
+import {
+  ArchiveManufacturerRequestSchema,
+  CreateManufacturerRequestSchema,
+  UnarchiveManufacturerRequestSchema,
+  UpdateManufacturerRequestSchema,
 } from "../gen/inventory_iface/v1/manufacturer_pb";
 
 import { ALL_LIMIT, DEFAULT_PAGE_SIZE, keepPageData } from "../lib/pagination";
@@ -129,7 +129,7 @@ export async function searchManufacturers(query: string) {
 export function useCreateManufacturerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<CreateManufacturerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof CreateManufacturerRequestSchema>) =>
       manufacturerClient.createManufacturer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: manufacturerKeys.all }),
     // The form handles errors via useServerFormErrors (field-level + fallback).
@@ -140,7 +140,7 @@ export function useCreateManufacturerMutation() {
 export function useUpdateManufacturerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UpdateManufacturerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UpdateManufacturerRequestSchema>) =>
       manufacturerClient.updateManufacturer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: manufacturerKeys.all }),
     meta: { silentError: true },
@@ -150,7 +150,7 @@ export function useUpdateManufacturerMutation() {
 export function useArchiveManufacturerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<ArchiveManufacturerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof ArchiveManufacturerRequestSchema>) =>
       manufacturerClient.archiveManufacturer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: manufacturerKeys.all }),
   });
@@ -162,7 +162,7 @@ export function useArchiveManufacturerMutation() {
 export function useUnarchiveManufacturerMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: PartialMessage<UnarchiveManufacturerRequest>) =>
+    mutationFn: (req: MessageInitShape<typeof UnarchiveManufacturerRequestSchema>) =>
       manufacturerClient.unarchiveManufacturer(req),
     onSuccess: () => qc.invalidateQueries({ queryKey: manufacturerKeys.all }),
   });

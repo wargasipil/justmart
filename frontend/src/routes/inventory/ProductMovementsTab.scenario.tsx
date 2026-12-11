@@ -1,8 +1,8 @@
+import { create } from "@bufbuild/protobuf";
 import { Code } from "@connectrpc/connect";
 import type { StoryObj } from "@storybook/react";
 
-import { MovementType, StockMovement } from "../../gen/inventory_iface/v1/stock_pb";
-import { StockMovementService } from "../../gen/inventory_iface/v1/stock_connect";
+import { MovementType, StockMovementService, StockMovementSchema } from "../../gen/inventory_iface/v1/stock_pb";
 import { PHARMACY_CATALOG, daysAgo } from "../dev/fixtures";
 import { movementsFor } from "../dev/productDetailFixtures";
 import { mockApi, mockRpc, mockRpcError } from "../dev/storyMocks";
@@ -33,7 +33,7 @@ const busyLedger = () => {
   const base = movementsFor(PRODUCT);
   return [
     ...Array.from({ length: 28 }, (_, i) =>
-      new StockMovement({
+      create(StockMovementSchema, {
         id: `${PRODUCT.id}-ms${i}`,
         batchId: base[0].batchId,
         qty: -((i % 6) + 1) * 2,

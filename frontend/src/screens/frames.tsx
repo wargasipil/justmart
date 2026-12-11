@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 
 import AppShell from "../components/AppShell";
-import { ProductService } from "../gen/inventory_iface/v1/product_connect";
-import { SettingsService } from "../gen/settings_iface/v1/settings_connect";
-import { WarehouseService } from "../gen/warehouse_iface/v1/warehouse_connect";
+import { ProductService } from "../gen/inventory_iface/v1/product_pb";
+import { SettingsService } from "../gen/settings_iface/v1/settings_pb";
+import { WarehouseService } from "../gen/warehouse_iface/v1/warehouse_pb";
 import { RETAIL_CATALOG, WAREHOUSES } from "../routes/dev/fixtures";
 import { mockRpc } from "../routes/dev/storyMocks";
 

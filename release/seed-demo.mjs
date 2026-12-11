@@ -543,10 +543,20 @@ function backdate(dbPath) {
     }
   }
 
+  // --- the analytics reports are rebuilt at the next start ------------------
+  // Analytics reads event-fed daily report tables (CLAUDE.md "Analytics"), and
+  // the server folded every sale and stock movement into them on the day it was
+  // made: today. Moving the rows underneath it emits no event, so the reports
+  // would still show the whole month on today. Dropping the build marks makes
+  // the next boot rebuild every report from the moved history (the documented
+  // rebuild trigger), so the demo server MUST be restarted after this.
+  db.exec("DELETE FROM analytic_report_builds");
+
   db.exec("COMMIT");
   db.close();
   log(`stock arrivals moved to day -${HISTORY_DAYS + 1}`);
   log(`${cursor} sales spread across ${days.length} trading days (including today)`);
+  log("analytics reports marked for a rebuild: RESTART the demo server before recording");
 }
 
 // --- main --------------------------------------------------------------------
@@ -564,4 +574,8 @@ if ("topup-only" in args) {
 if (DB_PATH && !("topup-only" in args)) backdate(DB_PATH);
 else console.log("\n(no --db given: skipping backdate — analytics would show one spike)");
 
-console.log("\ndone. demo shop is ready to record.\n");
+console.log(
+  DB_PATH && !("topup-only" in args)
+    ? "\ndone. Restart the demo server (stop it, start it again) so analytics rebuilds from the moved history, then record.\n"
+    : "\ndone. demo shop is ready to record.\n",
+);

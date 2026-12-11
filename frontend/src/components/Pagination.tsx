@@ -14,10 +14,27 @@ import { ALL_LIMIT, LOAD_MORE_STEP, PAGE_SIZE_OPTIONS } from "../lib/pagination"
 //           and grows pageSize by LOAD_MORE_STEP so the loaded rows stay and
 //           more are appended. The list's query must use keepPageData (every
 //           List hook in queries/ does) or it blanks on each tap.
+//
+// Two ways to know where the list ends:
+//   total     the List RPC's full count (every list page) → "Showing 26–50 of 137"
+//   hasNext   NO TOTAL (the analytics report: its search reads limit + 1 and
+//             never counts) → "Showing 26–50", Next and Load more while
+//             another page follows. Pass the page's `rowCount` too: the last
+//             page is usually short, and only the caller knows by how much.
 export type PaginationProps = {
   page: number;
   pageSize: number;
-  total: number;
+  /** The list's full count. Omit it for a list that only says whether another page follows (`hasNext`). */
+  total?: number;
+  /** No-total mode: whether another page follows. */
+  hasNext?: boolean;
+  /** No-total mode: how many rows this page holds. */
+  rowCount?: number;
+  /**
+   * The server's ceiling on one page, where Load more stops growing the page. Default ALL_LIMIT. In no-total mode,
+   * Load more then steps to the next page instead, so the rest of the list stays reachable.
+   */
+  maxPageSize?: number;
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
   /**
@@ -32,23 +49,30 @@ export default function Pagination({
   page,
   pageSize,
   total,
+  hasNext,
+  rowCount,
+  maxPageSize = ALL_LIMIT,
   onPageChange,
   onPageSizeChange,
   loading,
 }: PaginationProps) {
   const { t } = useTranslation();
-  const from = total === 0 ? 0 : page * pageSize + 1;
-  const to = Math.min((page + 1) * pageSize, total);
+  const counted = total !== undefined;
+  const start = page * pageSize;
+  const to = counted ? Math.min(start + pageSize, total) : start + Math.max(rowCount ?? 0, 0);
+  const from = to > start ? start + 1 : 0;
   const canPrev = page > 0;
-  const canNext = to < total;
-  // The server clamps a page at ALL_LIMIT, so past that "more" can't grow.
-  const canLoadMore = canNext && to < ALL_LIMIT;
+  const canNext = counted ? to < total : hasNext === true;
+  // A counted list stops at the cap (the server clamps a page there, so "more"
+  // can't grow); a no-total one steps a page instead, as it has no other way on.
+  const canGrow = to < maxPageSize;
+  const canLoadMore = canNext && (canGrow || !counted);
 
   // Load more grows the page from the rows already shown; without a size
-  // setter it degrades to stepping forward a page.
+  // setter (or past the cap, in no-total mode) it steps forward a page.
   const loadMore = () =>
-    onPageSizeChange
-      ? onPageSizeChange(Math.min(to + LOAD_MORE_STEP, ALL_LIMIT))
+    onPageSizeChange && canGrow
+      ? onPageSizeChange(Math.min(to + LOAD_MORE_STEP, maxPageSize))
       : onPageChange(page + 1);
 
   // A grown Load-more size (50, 75…) isn't a preset; keep it selectable so the
@@ -70,7 +94,9 @@ export default function Pagination({
       wrap={{ md: "wrap" }}
     >
       <Text fontSize="sm" color="fg.muted" textAlign={{ base: "center", md: "start" }}>
-        {t("common.pagination.showing", { from, to, total })}
+        {counted
+          ? t("common.pagination.showing", { from, to, total })
+          : t("common.pagination.showingNoTotal", { from, to })}
       </Text>
       <HStack hideBelow="md" gap={2} wrap="wrap">
         {onPageSizeChange && (
