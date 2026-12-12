@@ -1333,15 +1333,75 @@ test.describe("analytics finance metric (metrics/finance/accounts)", () => {
 
     // A screenshot of the 14-tile headline (a design note for the owner), and how far down a phone finds the table.
     await page.screenshot({ path: test.info().outputPath("cash-flow-by-account.png"), fullPage: true });
+    // On a 390x844 phone the 14 tiles sit two a row (7 rows), the headline is under one screen tall and the page does not
+    // scroll sideways, in English and in Bahasa (the owner's decision 2026-12-11; it was one a row, 1316 px = 1.6 screens).
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.reload();
-    await expect(page.getByTestId("analytics-headline").locator("dl")).toHaveCount(14);
-    const box = await page.getByTestId("analytics-headline").boundingBox();
-    test.info().annotations.push({
-      type: "phone 390px: the Cash flow headline",
-      description: `14 tiles, ${Math.round(box?.height ?? 0)} px tall (${((box?.height ?? 0) / 844).toFixed(1)} screens) before the table`,
-    });
-    await page.screenshot({ path: test.info().outputPath("cash-flow-phone.png"), fullPage: true });
+    for (const lang of ["en", "id"] as const) {
+      await page.evaluate((l) => localStorage.setItem("justmart_lang", l), lang);
+      await page.reload();
+      await expect(page.getByTestId("analytics-headline").locator("dl")).toHaveCount(14);
+      await expect(page.getByTestId("analytics-headline").locator("dt").first()).toHaveText(lang === "en" ? "Opening balance" : "Saldo awal");
+      await expect
+        .poll(async () => (await readTiles(page)).filter((t) => t.value === "—" || t.value === "").length, { timeout: 15_000 })
+        .toBe(0);
+      const geo = await page.evaluate(() => {
+        const root = document.querySelector('[data-testid="analytics-headline"]')!;
+        const main = document.querySelector("main")!;
+        const r = root.getBoundingClientRect();
+        return {
+          height: r.height,
+          tiles: Array.from(root.children).map((t) => {
+            const b = t.getBoundingClientRect();
+            return { x: Math.round(b.left - r.left), y: Math.round(b.top - r.top), w: b.width };
+          }),
+          doc: document.documentElement.scrollWidth,
+          vw: document.documentElement.clientWidth,
+          main: main.scrollWidth,
+          mainClient: main.clientWidth,
+          // Each value (t_c7578b21): its font, title, text, printed lines (by glyph tops) and how far it runs past its box.
+          values: Array.from(root.querySelectorAll("dl")).map((dl) => {
+            const dd = dl.children[1] as HTMLElement;
+            const db = dd.getBoundingClientRect();
+            let lines = 0;
+            let lastTop: number | null = null;
+            let past = 0;
+            const tw = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+            for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+              const s = n.textContent ?? "";
+              for (let i = 0; i < s.length; i++) {
+                if (/\s/.test(s[i])) continue;
+                const rg = document.createRange();
+                rg.setStart(n, i);
+                rg.setEnd(n, i + 1);
+                const rc = rg.getBoundingClientRect();
+                if (lastTop === null || Math.abs(rc.top - lastTop) > 2) lines++;
+                lastTop = rc.top;
+                past = Math.max(past, db.left - rc.left, rc.right - db.right);
+              }
+            }
+            return {
+              text: dd.textContent ?? "",
+              title: dd.getAttribute("title"),
+              font: parseFloat(getComputedStyle(dd).fontSize),
+              lines,
+              past: Math.round(past * 10) / 10,
+            };
+          }),
+        };
+      });
+      const offRule = geo.values.filter((v) => v.lines !== 1 || v.font < 12 || v.title !== v.text || v.past > 0.5);
+      expect(offRule, `${lang}: every value whole on ONE line inside its tile, >= 12 px, titled with the figure`).toEqual([]);
+      const perRow = [...new Set(geo.tiles.map((t) => t.y))].map((y) => geo.tiles.filter((t) => t.y === y).length);
+      expect(perRow, `${lang}: tiles per row ${JSON.stringify(geo.tiles)}`).toEqual([2, 2, 2, 2, 2, 2, 2]);
+      expect(geo.height, `${lang}: the headline is under one screen tall`).toBeLessThan(844);
+      expect(geo.doc, `${lang}: document scrollWidth ${JSON.stringify(geo)}`).toBeLessThanOrEqual(geo.vw);
+      expect(geo.main, `${lang}: <main> scrollWidth ${JSON.stringify(geo)}`).toBeLessThanOrEqual(geo.mainClient);
+      test.info().annotations.push({
+        type: `phone 390px: the Cash flow headline (${lang})`,
+        description: `14 tiles, 2 a row, ${Math.round(geo.height)} px tall (${(geo.height / 844).toFixed(2)} screens) before the table`,
+      });
+      await page.screenshot({ path: test.info().outputPath(`cash-flow-phone-${lang}.png`) });
+    }
   });
 
   test("9. the contract refuses what the metric does not declare (InvalidArgument)", async ({ request }) => {

@@ -1,4 +1,7 @@
-import { Box, Stat } from "@chakra-ui/react";
+import { Box, Stat, chakra } from "@chakra-ui/react";
+import { useRef } from "react";
+
+import { currencyBreak, useFitFontSize } from "../lib/fitFontSize";
 
 // Shared tile for a list page's summary bar — the server-side aggregate over
 // ALL rows matching the active filters, shown above the table (Orders, Products,
@@ -24,6 +27,15 @@ import { Box, Stat } from "@chakra-ui/react";
 // `caption` is a muted line under the value saying WHAT the figure is of, never
 // a second figure: the analytics headline names the metric a tile belongs to
 // (two metrics both have a COGS) and the day a position stands on.
+//
+// The value is printed WHOLE on one line, minus sign and currency included. When
+// it is wider than the tile (a billion rupiah, two tiles a row on a phone) its
+// font shrinks to fit, never below the label's size (lib/fitFontSize.ts): never
+// cut off, never broken after its minus sign, never swapped for a compact
+// "Rp 14,5 M". Only a figure too wide even at that floor puts its currency on
+// a line of its own; the number itself is never broken. The value's title is
+// the whole figure. The line height is fixed (the Stat recipe's xl text style),
+// so a shrunk value leaves the tile as tall as its neighbours.
 type Props = {
   label: string;
   value: string;
@@ -31,15 +43,39 @@ type Props = {
   caption?: string;
 };
 
+/** The smallest a value is printed: the label's own size (xs), so a figure never reads smaller than its name. */
+const VALUE_MIN_PX = 12;
+
 export default function SummaryTile({ label, value, tone = "default", caption }: Props) {
+  const valueRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  useFitFontSize(valueRef, textRef, value, VALUE_MIN_PX);
+  const split = currencyBreak(value);
+
   return (
     <Box flex="1" minW="160px" bg="bg.subtle" borderWidth="1px" borderRadius="lg" px={4} py={3}>
       <Stat.Root size="sm">
         <Stat.Label fontSize="xs" color="fg.muted">
           {label}
         </Stat.Label>
-        <Stat.ValueText fontSize="xl" fontWeight="semibold" color={tone === "danger" ? "fg.error" : undefined}>
-          {value}
+        <Stat.ValueText
+          ref={valueRef}
+          fontSize="xl"
+          fontWeight="semibold"
+          color={tone === "danger" ? "fg.error" : undefined}
+          title={value}
+        >
+          {/* One line, nowrap, set by useFitFontSize; data-overflow (too wide even at the floor) puts the currency on a line of its own. */}
+          <chakra.span ref={textRef} css={{ "&[data-overflow] > span": { display: "block" } }}>
+            {split ? (
+              <>
+                <span style={{ whiteSpace: "nowrap" }}>{split[0]}</span>
+                <span style={{ whiteSpace: "nowrap" }}>{split[1]}</span>
+              </>
+            ) : (
+              value
+            )}
+          </chakra.span>
         </Stat.ValueText>
         {caption && (
           <Stat.HelpText fontSize="xs" color="fg.muted">

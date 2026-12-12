@@ -35,7 +35,9 @@ export function ReportHeadline({
   const today = formatDateOnly(new Date());
 
   return (
-    <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap={3} data-testid="analytics-headline">
+    // Two tiles a row on a phone too (the owner, 2026-12-11): Cash flow's 14
+    // figures stacked one a row took 1.6 phone screens before the table.
+    <SimpleGrid columns={{ base: 2, lg: 4 }} gap={3} data-testid="analytics-headline">
       {headlineColumns(defs, sort).map(({ def, field, id }) => {
         const position = field.kind === "position" || field.kind === "unitsPosition";
         const moment = positionMoment(field.name, from, to, today);

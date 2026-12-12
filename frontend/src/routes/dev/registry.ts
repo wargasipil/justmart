@@ -175,7 +175,7 @@ const orientation = useTabsOrientation();
   />
 </SimpleGrid>`,
         notes:
-          "One figure per tile — a count and its valuation are two cells, not a value with a subtitle. Feed it a dedicated summary RPC that honors the SAME filters as the list (GetProductsSummary / GetSalesSummary) — never a client-side sum of the page, which would change meaning as the user pages. Use <DashboardTile> instead for a landing-page card (bigger, clickable, tone-colored).",
+          "One figure per tile — a count and its valuation are two cells, not a value with a subtitle. Feed it a dedicated summary RPC that honors the SAME filters as the list (GetProductsSummary / GetSalesSummary) — never a client-side sum of the page, which would change meaning as the user pages. The value is printed whole on ONE line (minus sign and currency included) and its font shrinks to fit a narrow tile, never below the label's 12px (lib/fitFontSize.ts) — a billion rupiah two tiles a row on a phone. Never cut, never compacted to \"Rp 14,5 M\"; only a figure too wide even at 12px puts its currency on a line of its own. The value's title is the whole figure. Use <DashboardTile> instead for a landing-page card (bigger, clickable, tone-colored).",
         Demo: demo.SummaryTileDemo,
       },
     ],
