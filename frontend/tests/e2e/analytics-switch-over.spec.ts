@@ -118,6 +118,24 @@ async function tiles(page: Page): Promise<Array<{ label: string; value: string; 
 }
 const tileValue = async (page: Page, label: string) => (await tiles(page)).find((t) => t.label === label)?.value ?? "";
 
+/**
+ * The OWNER's five sales tiles (t_9bfac86a, the owner's decision 4 of 2026-12-11): today's headline of the Sales and
+ * Product sales metrics, a refund on its own day on every tile alike. Avg basket = revenue / sales, 0 when sales <= 0.
+ */
+type TodayFigures = { revenue: number; profit: number; sales: number; items: number };
+const SALES_LINK = "/analytics?g=daily&m=metrics%2Fsales&r=30d";
+function ownerSalesTiles(t: TodayFigures): Array<{ label: string; value: string; href: string }> {
+  return [
+    { label: "Revenue today", value: money("en", t.revenue), href: "/orders" },
+    { label: "Profit today", value: money("en", t.profit), href: SALES_LINK },
+    { label: "Sales today", value: String(t.sales), href: "/orders" },
+    { label: "Items sold today", value: String(t.items), href: "/orders" },
+    { label: "Avg basket", value: money("en", t.sales > 0 ? Math.round(t.revenue / t.sales) : 0), href: "/orders" },
+  ];
+}
+const salesTilesOf = async (page: Page) => (await tiles(page)).slice(0, 5);
+const unitsOf = (s: SaleRec) => s.lines.reduce((a, l) => a + l.qty, 0);
+
 /** today-6 .. today, oldest first. */
 const lastWeek = () => Array.from({ length: 7 }, (_, i) => dayKey(addDays(today(), i - 6)));
 
@@ -341,6 +359,9 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
       await page.goto("/");
       await expect(page.getByRole("link", { name: /Profit today/ })).toBeVisible();
       await expect.poll(() => tileValue(page, "Profit today")).toBe(money("en", 0));
+      await expect.poll(() => salesTilesOf(page), { message: "every sales tile before the sale" }).toEqual(
+        ownerSalesTiles({ revenue: 0, profit: 0, sales: 0, items: 0 }),
+      );
       const before = await readTrend(page, lastWeek());
       expect(before.map((t) => t.day)).toEqual(week);
       expect(before.map((t) => t.value)).toEqual([0, 0, 0, 0, 0, 0, 0]);
@@ -356,17 +377,29 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
         .toBe(expected.profit);
 
       const calls = recordAnalytics(page);
+      const snapshots: string[] = [];
+      page.on("request", (r) => {
+        if (r.url().endsWith(".SaleService/GetTodaySnapshot")) snapshots.push(r.url());
+      });
       await page.goto("/");
       await expect.poll(() => tileValue(page, "Profit today"), { timeout: 15_000 }).toBe(money("en", expected.profit));
       await expect.poll(() => tileValue(page, "Revenue today")).toBe(money("en", sale.total));
+      // t_9bfac86a: every sales tile is today's Sales / Product sales headline.
+      await expect.poll(() => salesTilesOf(page), { message: "every sales tile after the sale" }).toEqual(
+        ownerSalesTiles({ revenue: sale.total, profit: expected.profit, sales: 1, items: 3 }),
+      );
       await page.waitForLoadState("networkidle");
 
-      // Exactly the two Sales reads, for this warehouse; no search, nothing of the old service.
+      // Exactly the two Sales reads, for this warehouse; no search, nothing of the old service. Since t_9bfac86a the
+      // today headline asks Sales AND Product sales (one request: both live on SaleAnalyticService).
       const distinct = [...new Map(calls.map((c) => [JSON.stringify([c.proc, c.body]), c])).values()];
       const dayRange = (from: string, to: string) => [{ dateRangeFilter: { dateMin: from, dateMax: to } }];
       expect(distinct.map((c) => ({ proc: c.proc, body: c.body }))).toEqual(
         expect.arrayContaining([
-          { proc: `${SALE_ANALYTIC}/MetricData`, body: { groupBy: "GROUP_TYPE_SUMMARY", filters: dayRange(day, day), metricIds: [SALES] } },
+          {
+            proc: `${SALE_ANALYTIC}/MetricData`,
+            body: { groupBy: "GROUP_TYPE_SUMMARY", filters: dayRange(day, day), metricIds: [SALES, ITEMS] },
+          },
           {
             proc: `${SALE_ANALYTIC}/MetricData`,
             body: { groupBy: "GROUP_TYPE_DAILY", filters: dayRange(week[0], day), keys: { days: { days: week } }, metricIds: [SALES] },
@@ -374,6 +407,7 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
         ]),
       );
       expect(distinct, `analytic requests: ${JSON.stringify(distinct)}`).toHaveLength(2);
+      expect(snapshots, "the OWNER Dashboard asks no live snapshot (t_9bfac86a)").toEqual([]);
       expect(calls.every((c) => c.wh === W), "every analytic read names the active warehouse").toBe(true);
       test.info().annotations.push({ type: "analytic requests on one Dashboard load", description: String(calls.length) });
 
@@ -401,7 +435,7 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
       await expect(chip(page, SALES)).toBeVisible();
     });
 
-    test("4. that sale refunded today: Profit today goes back to 0 and so does today's trend point; Revenue today (live snapshot) recorded beside it", async ({
+    test("4. that sale refunded today: every sales tile (Revenue, Profit, Sales, Items sold, Avg basket) and today's trend point go back to what they were before the sale", async ({
       page,
       request,
     }) => {
@@ -411,20 +445,22 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
       await refund(request, token, saleRec!.id, true);
       await expect
         .poll(async () => summaryOf(request, token, W, SALES, [range(day, day)]), { timeout: 30_000 })
-        .toEqual(expect.objectContaining({ revenue: 0, profit: 0, cogs: 0 }));
+        .toEqual(expect.objectContaining({ revenue: 0, profit: 0, cogs: 0, salesCount: 0 }));
+      await expect
+        .poll(async () => (await summaryOf(request, token, W, ITEMS, [range(day, day)])).qtySold, { timeout: 30_000 })
+        .toBe(0);
 
       await useWarehouse(page, W);
       await page.goto("/");
       await expect.poll(() => tileValue(page, "Profit today"), { timeout: 15_000 }).toBe(money("en", 0));
       const trend = await readTrend(page, lastWeek());
       expect(trend[6]).toEqual({ day, series: "Revenue", value: 0 });
-      const revenueToday = await tileValue(page, "Revenue today");
-      const salesToday = await tileValue(page, "Sales today");
-      test.info().annotations.push({
-        type: "after refund (Revenue today | Sales today | Profit today)",
-        description: `${revenueToday} | ${salesToday} | ${await tileValue(page, "Profit today")}`,
-      });
-      expect(figure(revenueToday), "observation only: the live tile after the refund").toBeGreaterThanOrEqual(0);
+      // t_9bfac86a: made and refunded the same day, the sale nets to zero on EVERY sales tile: they read exactly what
+      // they read before the sale (scenario 3's fresh warehouse: all zero, Avg basket 0).
+      await expect
+        .poll(() => salesTilesOf(page), { message: "every sales tile back to before the sale" })
+        .toEqual(ownerSalesTiles({ revenue: 0, profit: 0, sales: 0, items: 0 }));
+      test.info().annotations.push({ type: "after the same-day refund", description: JSON.stringify(await salesTilesOf(page)) });
     });
   });
 
@@ -606,12 +642,14 @@ test.describe("analytics switch-over (t_910f65e5)", () => {
 });
 
 // =====================================================================================================================
-// Scenario 4, the cross-day case (an OBSERVATION for the owner, needs a backdated sale): a sale made YESTERDAY and
-// refunded TODAY. The Sales metric books the refund on the refund's local day, so today's profit goes negative; the
-// live "Revenue today" tile (GetTodaySnapshot: COMPLETED sales completed today) never counted the sale. Three steps:
-//   1. JUSTMART_SO_PHASE=seed JUSTMART_SO_MANIFEST=<file>   (server running) one sale in a new warehouse
-//   2. server stopped: python analytics-data-layer.backdate.py <file> <justmart.db>   (moves it to yesterday 10:00)
-//   3. JUSTMART_SO_PHASE=verify JUSTMART_SO_MANIFEST=<file> (server rebooted) refund it today, read the Dashboard
+// Scenario 4, the cross-day case (needs a backdated sale): a sale made YESTERDAY and refunded TODAY. The Sales and
+// Product sales metrics book the refund on the refund's local day, and since t_9bfac86a (the owner's decision 4,
+// 2026-12-11) every OWNER sales tile reads them: today shows minus the sale on Revenue, Profit, Sales and Items sold,
+// and Avg basket is 0 (sales <= 0). A CASHIER's My shift is still the live snapshot of their own COMPLETED sales of
+// today, so their yesterday's sale refunded today moves nothing there. Three steps:
+//   1. JUSTMART_SO_PHASE=seed JUSTMART_SO_MANIFEST=<file>   (server running) the two sales, each in a new warehouse
+//   2. server stopped: python analytics-data-layer.backdate.py <file> <justmart.db>   (moves them to yesterday)
+//   3. JUSTMART_SO_PHASE=verify JUSTMART_SO_MANIFEST=<file> (server rebooted) refund them today, read the Dashboards
 // =====================================================================================================================
 
 const SO_PHASE = process.env.JUSTMART_SO_PHASE ?? "";
@@ -622,10 +660,62 @@ type SoManifest = {
   wh: string;
   sale: SaleRec;
   yesterday: string;
+  /** t_9bfac86a: a cashier's sale, in a warehouse of its own. */
+  cashier?: { wh: string; email: string; id: string; sale: SaleRec };
 };
 
-test.describe("analytics switch-over: a sale from yesterday refunded today (observation)", () => {
-  test("4b-seed. one sale in a new warehouse, to be dated yesterday", async ({ request }) => {
+const TILE_LABELS = {
+  en: ["Revenue today", "Profit today", "Sales today", "Items sold today", "Avg basket"],
+  id: ["Pendapatan hari ini", "Laba hari ini", "Transaksi hari ini", "Item terjual hari ini", "Rata-rata transaksi"],
+} as const;
+function salesTilesIn(lang: Lang, t: TodayFigures) {
+  const [revenue, profit, sales, items, basket] = TILE_LABELS[lang];
+  return [
+    { label: revenue, value: money(lang, t.revenue), href: "/orders" },
+    { label: profit, value: money(lang, t.profit), href: SALES_LINK },
+    { label: sales, value: String(t.sales), href: "/orders" },
+    { label: items, value: String(t.items), href: "/orders" },
+    { label: basket, value: money(lang, t.sales > 0 ? Math.round(t.revenue / t.sales) : 0), href: "/orders" },
+  ];
+}
+
+/** The analytics report's headline for today (Sales + Product sales by day, r=today): Revenue, Profit, Sales, Units sold. */
+async function reportToday(page: Page) {
+  const q = new URLSearchParams({ g: "daily", m: `${SALES},${ITEMS}`, r: "today" });
+  await page.goto(`/analytics?${q.toString()}`);
+  const labels = ["Revenue", "Profit", "Sales", "Units sold"];
+  let got: Record<string, string> = {};
+  await expect
+    .poll(
+      async () => {
+        const all = await page
+          .getByTestId("analytics-headline")
+          .locator("dl")
+          .evaluateAll((dls) =>
+            dls.map((dl) => [
+              (dl.querySelector("dt")?.textContent ?? "").trim(),
+              ([...dl.children][1]?.textContent ?? "").replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim(),
+            ]),
+          );
+        got = Object.fromEntries(all);
+        return labels.every((l) => got[l] !== undefined && got[l] !== "—");
+      },
+      { message: "the report headline for today", timeout: 15_000 },
+    )
+    .toBe(true);
+  return { revenue: got.Revenue, profit: got.Profit, sales: got.Sales, items: got["Units sold"] };
+}
+
+/** Today's Sales and Product sales headlines of a warehouse, as the four tile figures. */
+async function todayFigures(request: APIRequestContext, token: string, wh: string): Promise<TodayFigures> {
+  const day = dayKey(today());
+  const s = await summaryOf(request, token, wh, SALES, [range(day, day)]);
+  const i = await summaryOf(request, token, wh, ITEMS, [range(day, day)]);
+  return { revenue: s.revenue, profit: s.profit, sales: s.salesCount, items: i.qtySold };
+}
+
+test.describe("analytics switch-over: a sale from yesterday refunded today (cross-day refund)", () => {
+  test("4b-seed. one sale in a new warehouse, to be dated yesterday (+ a cashier's sale in another)", async ({ request }) => {
     test.skip(SO_PHASE !== "seed" || !SO_MANIFEST, "needs JUSTMART_SO_PHASE=seed and JUSTMART_SO_MANIFEST");
     const token = await ownerToken(request);
     const m = marker();
@@ -633,38 +723,145 @@ test.describe("analytics switch-over: a sale from yesterday refunded today (obse
     const p = await createStockedProduct(request, token, wh, `SY-${m}`, `Switch yesterday ${m}`, 10_000, 6_500, 10);
     const sale = await sell(request, token, wh, [{ product: p, qty: 2 }], { fee: 1_000 });
     const yesterday = dayKey(addDays(today(), -1));
-    const out: SoManifest = { movements: [], saleDates: [{ saleId: sale.id, at: `${yesterday} 10:00:00` }], wh, sale, yesterday };
+
+    const whC = await createWarehouse(request, token, `SYC-${m}`, `Switch yesterday cashier ${m}`);
+    const pc = await createStockedProduct(request, token, whC, `SYC-${m}`, `Switch yesterday C ${m}`, 7_000, 3_000, 10);
+    const cashier = await createUser(request, token, "ROLE_CASHIER", `sy-cashier-${m.toLowerCase()}@e2e.local`, `SY Cashier ${m}`, whC);
+    const cSale = await sell(request, await login(request, cashier.email, PASSWORD), whC, [{ product: pc, qty: 3 }]);
+
+    const out: SoManifest = {
+      movements: [],
+      saleDates: [
+        { saleId: sale.id, at: `${yesterday} 10:00:00` },
+        { saleId: cSale.id, at: `${yesterday} 10:30:00` },
+      ],
+      wh,
+      sale,
+      yesterday,
+      cashier: { wh: whC, email: cashier.email, id: cashier.id, sale: cSale },
+    };
     fs.writeFileSync(SO_MANIFEST, JSON.stringify(out, null, 2));
   });
 
-  test("4b. a sale made yesterday and refunded today: Profit today = minus its profit (refund's day), yesterday keeps it; Revenue today recorded", async ({
+  test("4b. a sale made yesterday and refunded today: every OWNER sales tile is minus that sale today (Revenue, Profit, Sales -1, Items, Avg basket 0) and equals the report's headline; yesterday's trend point keeps it; a cashier's My shift is unmoved", async ({
+    browser,
     page,
     request,
   }) => {
+    test.setTimeout(180_000);
     test.skip(SO_PHASE !== "verify" || !SO_MANIFEST, "needs JUSTMART_SO_PHASE=verify and JUSTMART_SO_MANIFEST");
     const man = JSON.parse(fs.readFileSync(SO_MANIFEST, "utf8")) as SoManifest;
     const token = await ownerToken(request);
     const day = dayKey(today());
     const profit = man.sale.total - man.sale.cogs;
-    // Before the refund: the sale is yesterday's, today is empty.
+    const zero: TodayFigures = { revenue: 0, profit: 0, sales: 0, items: 0 };
+    // Before the refund: the sale is yesterday's, today is empty, on the API and on every tile.
     expect((await summaryOf(request, token, man.wh, SALES, [range(man.yesterday, man.yesterday)])).profit).toBe(profit);
-    expect((await summaryOf(request, token, man.wh, SALES, [range(day, day)])).profit).toBe(0);
-
-    await refund(request, token, man.sale.id, true);
-    await expect
-      .poll(async () => (await summaryOf(request, token, man.wh, SALES, [range(day, day)])).profit, { timeout: 30_000 })
-      .toBe(-profit);
-    expect((await summaryOf(request, token, man.wh, SALES, [range(man.yesterday, man.yesterday)])).profit, "yesterday keeps the sale").toBe(profit);
-
+    expect(await todayFigures(request, token, man.wh), "today before the refund").toEqual(zero);
     await useWarehouse(page, man.wh);
     await page.goto("/");
+    await expect.poll(() => salesTilesOf(page), { message: "tiles before the refund", timeout: 15_000 }).toEqual(ownerSalesTiles(zero));
+
+    await refund(request, token, man.sale.id, true);
+    const minus: TodayFigures = { revenue: -man.sale.total, profit: -profit, sales: -1, items: -unitsOf(man.sale) };
+    await expect.poll(() => todayFigures(request, token, man.wh), { timeout: 30_000, message: "the refund folded" }).toEqual(minus);
+    expect((await summaryOf(request, token, man.wh, SALES, [range(man.yesterday, man.yesterday)])).profit, "yesterday keeps the sale").toBe(profit);
+
+    await page.goto("/");
     await expect.poll(() => tileValue(page, "Profit today"), { timeout: 15_000 }).toBe(money("en", -profit));
+    await expect
+      .poll(() => salesTilesOf(page), { message: "every sales tile is minus the refunded sale", timeout: 15_000 })
+      .toEqual(ownerSalesTiles(minus));
+    const dash = await salesTilesOf(page);
     const trend = await readTrend(page, lastWeek());
     test.info().annotations.push({
-      type: "yesterday's sale refunded today (Revenue today | Sales today | Profit today | trend yesterday, today)",
-      description: `${await tileValue(page, "Revenue today")} | ${await tileValue(page, "Sales today")} | ${await tileValue(page, "Profit today")} | ${trend[5].value}, ${trend[6].value}`,
+      type: "yesterday's sale refunded today (Revenue | Profit | Sales | Items | Avg basket | trend yesterday, today)",
+      description: `${dash.map((t) => t.value).join(" | ")} | ${trend[5].value}, ${trend[6].value}`,
     });
     expect(trend[5]).toEqual({ day: man.yesterday, series: "Revenue", value: man.sale.total });
     expect(trend[6]).toEqual({ day, series: "Revenue", value: -man.sale.total });
+
+    // Scenario 4 on the cross-day case: the tiles equal the report's headline for today.
+    const rep = await reportToday(page);
+    expect({ revenue: dash[0].value, profit: dash[1].value, sales: dash[2].value, items: dash[3].value }, "Dashboard = report headline (today)").toEqual(rep);
+    test.info().annotations.push({ type: "report headline r=today", description: JSON.stringify(rep) });
+
+    // In Bahasa, on a phone.
+    {
+      const info = test.info();
+      const ctx = await browser.newContext({
+        baseURL: info.project.use.baseURL,
+        storageState: info.project.use.storageState as string,
+        viewport: { width: 390, height: 844 },
+      });
+      try {
+        const ph = await ctx.newPage();
+        const errors: string[] = [];
+        ph.on("console", (msg) => {
+          if (msg.type() === "error" && !/React Router Future Flag/.test(msg.text())) errors.push(msg.text());
+        });
+        await useWarehouse(ph, man.wh);
+        await useLang(ph, "id");
+        await ph.goto("/");
+        await expect
+          .poll(async () => (await tiles(ph)).slice(0, 5), { message: "id phone tiles", timeout: 15_000 })
+          .toEqual(salesTilesIn("id", minus));
+        test.info().annotations.push({ type: "id phone tiles", description: JSON.stringify((await tiles(ph)).slice(0, 5)) });
+        expect(errors).toEqual([]);
+      } finally {
+        await ctx.close();
+      }
+    }
+
+    // A cashier's sale from yesterday refunded today (by the owner): the owner's tiles of that warehouse take it back
+    // too; the cashier's My shift (the live snapshot of their COMPLETED sales of today) stays empty.
+    if (!man.cashier) {
+      test.info().annotations.push({ type: "cashier case", description: "not in this manifest (seeded before t_9bfac86a)" });
+      return;
+    }
+    const c = man.cashier;
+    const cProfit = c.sale.total - c.sale.cogs;
+    expect(await todayFigures(request, token, c.wh), "the cashier's warehouse today before the refund").toEqual(zero);
+    await refund(request, token, c.sale.id, true);
+    const cMinus: TodayFigures = { revenue: -c.sale.total, profit: -cProfit, sales: -1, items: -unitsOf(c.sale) };
+    await expect.poll(() => todayFigures(request, token, c.wh), { timeout: 30_000, message: "the cashier sale's refund folded" }).toEqual(cMinus);
+    await useWarehouse(page, c.wh);
+    await page.goto("/");
+    await expect
+      .poll(() => salesTilesOf(page), { message: "owner tiles of the cashier's warehouse", timeout: 15_000 })
+      .toEqual(ownerSalesTiles(cMinus));
+
+    const u = await contextAs(browser, request, c.email, c.wh);
+    try {
+      const reads: string[] = [];
+      u.page.on("request", (r) => {
+        const mm = r.url().match(/\/api\/([\w.]+\/(?:MetricData|MetricSearch|GetTodaySnapshot))$/);
+        if (mm) reads.push(mm[1]);
+      });
+      await u.page.goto("/");
+      await expect(u.page.getByRole("heading", { name: "My shift · today" })).toBeVisible({ timeout: 15_000 });
+      await u.page.waitForLoadState("networkidle");
+      await expect
+        .poll(() => tiles(u.page), { message: "the cashier's My shift" })
+        .toEqual([
+          { label: "My revenue", value: money("en", 0), href: "/orders" },
+          { label: "My sales", value: "0", href: "/orders" },
+          { label: "My items", value: "0", href: "/orders" },
+          { label: "My last sale", value: "—", href: "/orders" },
+        ]);
+      const snap = await call<{ revenue?: string; saleCount?: string; itemsSold?: string }>(
+        request,
+        u.token,
+        "pos_iface.v1.SaleService/GetTodaySnapshot",
+        { cashierUserId: c.id },
+        c.wh,
+      );
+      expect([Number(snap.revenue ?? 0), Number(snap.saleCount ?? 0), Number(snap.itemsSold ?? 0)], "the snapshot is empty").toEqual([0, 0, 0]);
+      expect(reads.filter((r) => r.endsWith("/GetTodaySnapshot")).length, "My shift reads the live snapshot").toBeGreaterThanOrEqual(1);
+      expect(reads.filter((r) => !r.endsWith("/GetTodaySnapshot")), "My shift reads no analytic metric").toEqual([]);
+      expect(u.errors).toEqual([]);
+    } finally {
+      await u.ctx.close();
+    }
   });
 });

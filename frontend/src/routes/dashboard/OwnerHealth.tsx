@@ -10,25 +10,21 @@ import { formatMoney } from "../../lib/format";
 import { DASHBOARD_SALES_METRIC, useDashboardSalesQuery } from "../../queries/analyticReport";
 import { useExpiringSoonCountQuery } from "../../queries/batches";
 import { useLowStockQuery } from "../../queries/products";
-import { useTodaySnapshotQuery } from "../../queries/sales";
 import { fieldLabel } from "../analytics/labels";
 
 /** The report the profit tile opens: Sales by day, last 30 days (the report's default). */
 const SALES_REPORT_LINK = `/analytics?${DEFAULT_REPORT_PARAMS}`;
 
-// OWNER: business health. Revenue, sales, items and basket are today's live snapshot; profit and the 7-day trend are
-// the Sales metric (CLAUDE.md "Analytics"), whose revenue includes the service fee just as the snapshot's does.
+// OWNER: business health. Revenue, profit, sales, items, basket and the 7-day trend are the Sales and Product sales
+// metrics (CLAUDE.md "Analytics"): a refund counts on its own day on every tile alike, so they always agree.
 export default function OwnerHealth() {
   const { t } = useTranslation();
-  const snapQ = useTodaySnapshotQuery();
   const lowStockQ = useLowStockQuery();
   const expiringQ = useExpiringSoonCountQuery(30);
-  const { profitToday, trend: trendData, trendLoading } = useDashboardSalesQuery();
+  const { today, trend: trendData, trendLoading } = useDashboardSalesQuery();
   const salesDef = metricById(DASHBOARD_SALES_METRIC);
 
-  const revenue = Number(snapQ.data?.revenue ?? 0n);
-  const saleCount = Number(snapQ.data?.saleCount ?? 0n);
-  const itemsSold = Number(snapQ.data?.itemsSold ?? 0n);
+  const { revenue, profit, sales: saleCount, items: itemsSold } = today;
   const avgBasket = saleCount > 0 ? Math.round(revenue / saleCount) : 0;
 
   const lowStockCount = lowStockQ.data?.total ?? 0;
@@ -39,7 +35,7 @@ export default function OwnerHealth() {
       <Heading size="md">{t("dashboard.section.ownerHealth")}</Heading>
       <Grid templateColumns={{ base: "1fr", md: "repeat(3, 1fr)" }} gap={4}>
         <DashboardTile label={t("dashboard.tile.revenueToday")} value={formatMoney(revenue)} to="/orders" />
-        <DashboardTile label={t("dashboard.tile.profitToday")} value={formatMoney(profitToday)} to={SALES_REPORT_LINK} />
+        <DashboardTile label={t("dashboard.tile.profitToday")} value={formatMoney(profit)} to={SALES_REPORT_LINK} />
         <DashboardTile label={t("dashboard.tile.salesToday")} value={String(saleCount)} to="/orders" />
         <DashboardTile label={t("dashboard.tile.itemsToday")} value={String(itemsSold)} to="/orders" />
         <DashboardTile label={t("dashboard.tile.avgBasket")} value={formatMoney(avgBasket)} to="/orders" />

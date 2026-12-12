@@ -20,6 +20,7 @@ import {
   VoidSaleRequestSchema,
 } from "../gen/pos_iface/v1/sale_pb";
 import { ALL_LIMIT, keepPageData } from "../lib/pagination";
+import { noteSaleChanged } from "./analyticReport";
 
 export const saleKeys = {
   all: ["sales"] as const,
@@ -156,13 +157,15 @@ export function useSetCartDiscountMutation() {
   });
 }
 
-// What a completed sale changes: order history / summaries + stock reads.
+// What a completed sale changes: order history / summaries + stock reads, and
+// every analytic report read (the Dashboard's today tiles among them).
 // Shared with POS, which also lands here when a CompleteSale reply was lost but
 // the sale did complete (usePosCart reads it back with GetSale).
 export function invalidateAfterCompletedSale(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: saleKeys.all });
   void qc.invalidateQueries({ queryKey: ["stock"] });
   void qc.invalidateQueries({ queryKey: ["batches"] });
+  noteSaleChanged(qc);
 }
 
 export function useCompleteSaleMutation() {
@@ -184,7 +187,8 @@ export function useVoidSaleMutation() {
 
 // Full-order refund of a COMPLETED sale (OWNER/PHARMACIST). Invalidates sales +
 // stock reads so the order list/detail, summaries, dashboards, and inventory
-// reflect the reversal.
+// reflect the reversal, and every analytic report read (a refund counts on its
+// own day). VoidSale above voids a DRAFT only, which no figure counts.
 export function useRefundSaleMutation() {
   const qc = useQueryClient();
   return useMutation({
@@ -193,6 +197,7 @@ export function useRefundSaleMutation() {
       void qc.invalidateQueries({ queryKey: saleKeys.all });
       void qc.invalidateQueries({ queryKey: ["stock"] });
       void qc.invalidateQueries({ queryKey: ["batches"] });
+      noteSaleChanged(qc);
     },
   });
 }

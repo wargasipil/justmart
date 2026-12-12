@@ -1,6 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import { isIdGroup } from "../lib/analytics/catalogue";
+import { catchUpDelay } from "../lib/analytics/catchUp";
 import { addDays } from "../lib/analytics/period";
 import {
   EMPTY_HEADLINE,
@@ -35,17 +37,43 @@ export const analyticReportKeys = {
   rows: (req: RowsRequest) => ["analyticReport", "rows", req] as const,
 };
 
-export function useReportHeadlineQuery(scope: ReportScope | undefined) {
+/** When a sale was last completed or refunded in this browser (unix ms); 0 until one is. */
+let lastSaleChangeMs = 0;
+
+/**
+ * A sale was completed or refunded in this browser (queries/sales.ts). Every report read is stale from now: the
+ * report's 30 s cache would otherwise serve it without the sale, and the sale queries' own invalidation does not reach
+ * these keys. A Dashboard opened afterwards also reads its today figures until the fold has passed this moment.
+ */
+export function noteSaleChanged(qc: QueryClient): void {
+  lastSaleChangeMs = Date.now();
+  void qc.invalidateQueries({ queryKey: analyticReportKeys.all });
+}
+
+/** How a screen that shows the figures as they are now reads them (the Dashboard; the report page passes none). */
+export interface LiveRead {
+  /** "always": read again each time the screen opens, never from the 30 s cache. */
+  refetchOnMount?: "always";
+  /** How soon to read again, given the answer's as-of; false: not again. */
+  readAgainIn?: (asOfUnix: number | undefined) => number | false;
+}
+
+export function useReportHeadlineQuery(scope: ReportScope | undefined, live: LiveRead = {}) {
+  const { readAgainIn } = live;
+
   return useQuery({
     queryKey: scope ? analyticReportKeys.headline(scope) : [...analyticReportKeys.all, "headline", "none"],
     queryFn: () => loadHeadline(scope!),
     enabled: scope !== undefined,
+    refetchOnMount: live.refetchOnMount ?? true,
+    refetchInterval: readAgainIn ? (q) => readAgainIn(q.state.data?.asOfUnix) : undefined,
   });
 }
 
-export function useReportRowsQuery(req: RowsRequest | undefined) {
+export function useReportRowsQuery(req: RowsRequest | undefined, live: LiveRead = {}) {
   const qc = useQueryClient();
   const queryKey = req ? analyticReportKeys.rows(req) : [...analyticReportKeys.all, "rows", "none"];
+  const { readAgainIn } = live;
 
   return useQuery({
     queryKey,
@@ -55,6 +83,8 @@ export function useReportRowsQuery(req: RowsRequest | undefined) {
         if (isIdGroup(group)) prefetchRefs(qc, group, keys);
       }),
     enabled: req !== undefined,
+    refetchOnMount: live.refetchOnMount ?? true,
+    refetchInterval: readAgainIn ? (q) => readAgainIn(q.state.data?.asOfUnix) : undefined,
   });
 }
 
@@ -99,41 +129,76 @@ export function useAnalyticReport(state: ReportState): AnalyticReport {
 // ── the Dashboard ───────────────────────────────────────────────────────────────────────────────
 
 /**
- * The metric the OWNER's Dashboard reads (CLAUDE.md "Analytics"): Sales, whose revenue INCLUDES the service fee, so
- * its profit and trend answer the same question as the live revenue tile beside them.
+ * The metrics the OWNER's Dashboard reads (CLAUDE.md "Analytics"): Sales (revenue fee-inclusive, profit, the number
+ * of sales) and Product sales (units sold). A refund counts on its own day in both, so a refund today of an earlier
+ * day's sale takes it back from today on every tile alike (the owner, 2026-12-11: all the sales tiles follow the
+ * metric, as profit already did, rather than a live count of today's completed sales beside an event-fed profit).
  */
 export const DASHBOARD_SALES_METRIC = "metrics/sales";
+export const DASHBOARD_ITEMS_METRIC = "metrics/sales/items";
+
+export interface DashboardToday {
+  /** Revenue, fee-inclusive, net of today's refunds. */
+  revenue: number;
+  profit: number;
+  /** Sales completed today less sales refunded today. */
+  sales: number;
+  /** Units (base units) sold today less units refunded today. */
+  items: number;
+}
 
 export interface DashboardSales {
-  /** The Sales headline's profit over today (0 until it loads). */
-  profitToday: number;
+  /** Today's figures from the Sales and Product sales headlines (0 until they load). */
+  today: DashboardToday;
   /** Revenue per day for the last 7 days, today included, oldest first; a day with no sale is 0. */
   trend: Array<{ day: string; revenue: number }>;
   trendLoading: boolean;
 }
 
 /**
- * Today's profit and the 7-day revenue trend, through the report's own two queries: a Dashboard figure and the
+ * Today's figures and the 7-day revenue trend, through the report's own two queries: a Dashboard figure and the
  * report's figure for the same days are then one cache entry and cannot disagree.
  */
 export function useDashboardSalesQuery(): DashboardSales {
   const SALES = DASHBOARD_SALES_METRIC;
   const today = formatDateOnly(new Date());
 
-  const headline = useReportHeadlineQuery({ groupBy: "daily", metricIds: [SALES], filters: { from: today, to: today } });
+  // Both are read again each time the Dashboard opens: the report's 30 s cache would otherwise show a sale just made
+  // at the till only half a minute later (the live snapshot these tiles replace was reloaded by every sale). And an
+  // answer the fold has not caught up with yet (its as-of short of the opening, or of the last sale made in this
+  // browser: a busy Postgres folds a sale up to about a second after it answered) is read again a second later, for
+  // at most 15 s (lib/analytics/catchUp.ts). Once the as-of is current, nothing is read again.
+  const [openedMs] = useState(() => Date.now());
+  const live: LiveRead = {
+    refetchOnMount: "always",
+    readAgainIn: (asOfUnix) => catchUpDelay(asOfUnix, { openedMs, saleMs: lastSaleChangeMs }, Date.now()),
+  };
+
+  const headline = useReportHeadlineQuery(
+    { groupBy: "daily", metricIds: [SALES, DASHBOARD_ITEMS_METRIC], filters: { from: today, to: today } },
+    live,
+  );
   // A time group sorted by its period asks no search: the browser lists the 7 days, quiet ones included, so a day with
-  // no sale is a 0 on the chart rather than a gap.
-  const rows = useReportRowsQuery({
-    groupBy: "daily",
-    metricIds: [SALES],
-    filters: { from: addDays(today, -6), to: today },
-    sort: { by: "key", dir: "asc" },
-    page: 0,
-    pageSize: 7,
-  });
+  // no sale is a 0 on the chart rather than a gap. Today's point is the revenue tile's figure, so it catches up alike.
+  const rows = useReportRowsQuery(
+    {
+      groupBy: "daily",
+      metricIds: [SALES],
+      filters: { from: addDays(today, -6), to: today },
+      sort: { by: "key", dir: "asc" },
+      page: 0,
+      pageSize: 7,
+    },
+    live,
+  );
 
   return {
-    profitToday: headline.data?.summary[SALES]?.profit ?? 0,
+    today: {
+      revenue: headline.data?.summary[SALES]?.revenue ?? 0,
+      profit: headline.data?.summary[SALES]?.profit ?? 0,
+      sales: headline.data?.summary[SALES]?.sales_count ?? 0,
+      items: headline.data?.summary[DASHBOARD_ITEMS_METRIC]?.qty_sold ?? 0,
+    },
     trend: (rows.data?.keys ?? []).map((day) => ({ day, revenue: rows.data?.cells[SALES]?.[day]?.revenue ?? 0 })),
     trendLoading: rows.isLoading,
   };

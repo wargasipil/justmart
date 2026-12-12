@@ -174,19 +174,20 @@ test.describe("dashboard reads the Sales metric", () => {
     await expect(tile).toBeVisible();
     await expect.poll(async () => parseFigure((await tile.innerText()).replace("Profit today", ""))).toBe(expected.profit);
 
-    // Revenue today (the live snapshot) and the Sales metric agree on the one sale: revenue is fee-inclusive in both.
+    // Revenue today and Profit today both read the Sales metric's headline over today (since t_9bfac86a every sales
+    // tile does): revenue is fee-inclusive, and both name the one sale.
     const revenueTile = page.getByRole("link", { name: /Revenue today/ });
     await expect
       .poll(async () => parseFigure((await revenueTile.innerText()).replace("Revenue today", "")))
       .toBe(expected.revenue);
 
-    // What the Dashboard asked: the Sales headline over today, and the Sales metric for the last 7 days (today
-    // included, oldest first). Nothing of the old AnalyticsService.
+    // What the Dashboard asked: the Sales + Product sales headline over today (one request, both on SaleAnalyticService),
+    // and the Sales metric for the last 7 days (today included, oldest first). Nothing of the old AnalyticsService.
     await expect.poll(() => calls.filter((c) => c.proc.endsWith("SaleAnalyticService/MetricData")).length).toBeGreaterThanOrEqual(2);
     expect(calls.filter((c) => c.proc.startsWith("analytics_iface."))).toEqual([]);
     const data = calls.filter((c) => c.proc === `${SALE_ANALYTIC}/MetricData`).map((c) => c.body);
     const dayRange = (from: string, to: string) => [{ dateRangeFilter: { dateMin: from, dateMax: to } }];
-    expect(data).toContainEqual({ groupBy: "GROUP_TYPE_SUMMARY", filters: dayRange(day, day), metricIds: [SALES] });
+    expect(data).toContainEqual({ groupBy: "GROUP_TYPE_SUMMARY", filters: dayRange(day, day), metricIds: [SALES, ITEMS] });
     const week = Array.from({ length: 7 }, (_, i) => dayKey(addDays(today(), i - 6)));
     expect(data).toContainEqual({
       groupBy: "GROUP_TYPE_DAILY",
