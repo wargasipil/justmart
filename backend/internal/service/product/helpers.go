@@ -40,6 +40,7 @@ type productFilters struct {
 	onlyArchived    bool
 	query           string
 	opnameBefore    string // YYYY-MM-DD, already validated
+	categoryID      string // a category; matches it AND its sub-categories
 	warehouseID     string
 }
 
@@ -50,13 +51,14 @@ func parseProductFilters(
 	db *gorm.DB,
 	caller auth.Principal,
 	includeInactive, onlyArchived bool,
-	query, opnameBefore string,
+	query, opnameBefore, categoryID string,
 ) (productFilters, error) {
 	f := productFilters{
 		includeInactive: includeInactive,
 		onlyArchived:    onlyArchived,
 		query:           strings.TrimSpace(query),
 		opnameBefore:    strings.TrimSpace(opnameBefore),
+		categoryID:      strings.TrimSpace(categoryID),
 	}
 	if f.opnameBefore != "" {
 		if _, err := time.Parse(common.DateLayout, f.opnameBefore); err != nil {
@@ -85,6 +87,12 @@ func (f productFilters) apply(q *gorm.DB) *gorm.DB {
 	if f.query != "" {
 		pattern := "%" + f.query + "%"
 		q = q.Where("name "+common.LikeOp(q)+" ? OR sku "+common.LikeOp(q)+" ?", pattern, pattern)
+	}
+	if f.categoryID != "" {
+		// A group's page lists its own products AND its sub-categories'
+		// (two levels only, so one sub-select reaches every descendant).
+		q = q.Where("(category_id = ? OR category_id IN (SELECT id FROM categories WHERE parent_id = ?))",
+			f.categoryID, f.categoryID)
 	}
 	if f.opnameBefore != "" {
 		// "Last opname < before OR never counted" = "no completed opname
@@ -135,6 +143,7 @@ func productToProto(m *model.Product) *inventoryifacev1.Product {
 		CreatedAt:            m.CreatedAt.Unix(),
 		ImageUpdatedAt:       imageAt,
 		ManufacturerId:       derefString(m.ManufacturerID),
+		CategoryId:           derefString(m.CategoryID),
 		ExpiryDefault:        expiryDefaultToProto(m.ExpiryDefault),
 		ExpiryDefaultMonths:  m.ExpiryDefaultMonths,
 	}

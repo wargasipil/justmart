@@ -58,6 +58,7 @@ func (s *ProductService) UpdateProduct(
 		// `med`, so a comparison made afterwards always sees the new value and
 		// the change below would never fire.
 		prevMaker := derefString(med.ManufacturerID)
+		prevCategory := derefString(med.CategoryID)
 		updates := map[string]any{
 			"name":                  name,
 			"unit":                  unit,
@@ -85,6 +86,19 @@ func (s *ProductService) UpdateProduct(
 		}
 		if priceChanged {
 			updates["unit_price"] = req.Msg.UnitPrice
+		}
+		// category_id is OPTIONAL on the wire: a client that predates
+		// categories never sends it, and that must leave the category alone
+		// rather than clear it. Only a change is checked and written.
+		if req.Msg.CategoryId != nil {
+			if newCat := strings.TrimSpace(*req.Msg.CategoryId); newCat != prevCategory {
+				if newCat != "" {
+					if err := assertCategoryAssignable(tx, newCat); err != nil {
+						return err
+					}
+				}
+				updates["category_id"] = categoryRef(newCat)
+			}
 		}
 		if err := tx.Model(med).Updates(updates).Error; err != nil {
 			return err

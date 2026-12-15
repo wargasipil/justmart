@@ -91,9 +91,15 @@ func createProductTx(tx *gorm.DB, msg *inventoryifacev1.CreateProductRequest, us
 		UnitPrice:            msg.UnitPrice,
 		PrescriptionRequired: msg.PrescriptionRequired,
 		ManufacturerID:       manufacturerRef(msg.ManufacturerId),
+		CategoryID:           categoryRef(msg.CategoryId),
 		ExpiryDefault:        expiryDefault,
 		ExpiryDefaultMonths:  expiryMonths,
 		Active:               true,
+	}
+	if med.CategoryID != nil {
+		if err := assertCategoryAssignable(tx, *med.CategoryID); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Create(med).Error; err != nil {
 		return nil, fmt.Errorf("create product: %w", err)

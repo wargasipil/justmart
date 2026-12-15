@@ -27,7 +27,7 @@ func (s *ProductService) GetProductsSummary(
 		return nil, err
 	}
 	filters, err := parseProductFilters(ctx, s.db, caller,
-		req.Msg.IncludeInactive, req.Msg.OnlyArchived, req.Msg.Query, req.Msg.OpnameBefore)
+		req.Msg.IncludeInactive, req.Msg.OnlyArchived, req.Msg.Query, req.Msg.OpnameBefore, req.Msg.CategoryId)
 	if err != nil {
 		return nil, err
 	}

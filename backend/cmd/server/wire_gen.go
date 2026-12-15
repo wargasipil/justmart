@@ -11,6 +11,7 @@ import (
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/branch"
+	"github.com/justmart/backend/internal/service/category"
 	"github.com/justmart/backend/internal/service/customer"
 	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/health"
@@ -81,6 +82,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	stocktakeService := stocktake.NewStocktakeService(db)
 	supplierService := supplier.NewSupplierService(db)
 	manufacturerService := manufacturer.NewManufacturerService(db)
+	categoryService := category.NewCategoryService(db)
 	transferService := transfer.NewTransferService(db)
 	unitService := unit.NewUnitService(db)
 	warehouseService := warehouse.NewWarehouseService(db)
@@ -111,6 +113,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		Stocktakes:        stocktakeService,
 		Suppliers:         supplierService,
 		Manufacturers:     manufacturerService,
+		Categories:        categoryService,
 		Transfers:         transferService,
 		Units:             unitService,
 		Users:             userService,

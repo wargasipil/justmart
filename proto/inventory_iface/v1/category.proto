@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package inventory_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1";
+
+// A category ("kategori") groups the catalog for browsing: a GROUP
+// (golongan: "Obat bebas", "Alat kesehatan") and the SUB-CATEGORIES under it
+// ("Analgesik & antipiretik"). Exactly TWO levels: a group has no parent, a
+// sub-category's parent is a group. The server enforces that shape — a
+// sub-category is never a parent, and a group that holds sub-categories cannot
+// move under another group.
+//
+// A product sits in at most one category (Product.category_id), a group or a
+// sub-category. Categories are catalog structure, not cost data, so every role
+// may READ them; only managers write.
+message Category {
+  string id = 1;
+  string name = 2;
+  string parent_id = 3;          // the group's id; empty = this IS a group
+  string note = 4;               // short description shown in the list ("Logo lingkaran hijau")
+  // Descriptive only: "medicines in it are sold against a prescription". It
+  // does NOT set or override any product's prescription_required — that stays
+  // per product, and is what POS enforces.
+  bool prescription_only = 5;
+  bool active = 6;
+  int64 created_at = 7;
+  string created_by = 8;         // users.id of who added it; empty for none
+  string created_by_name = 9;    // denormalized display name of created_by
+  int32 product_count = 10;      // ACTIVE products directly in this category (not its subs)
+  int32 subcategory_count = 11;  // ACTIVE sub-categories (0 for a sub-category)
+}
+
+service CategoryService {
+  // ListCategories pages the categories (name, id order). The set is small and
+  // bounded, so the tree page asks for one big page (ALL_LIMIT) and builds the
+  // groups client-side — the same carve-out warehouses have.
+  rpc ListCategories(ListCategoriesRequest) returns (ListCategoriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc GetCategory(GetCategoryRequest) returns (GetCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc CreateCategory(CreateCategoryRequest) returns (CreateCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateCategory(UpdateCategoryRequest) returns (UpdateCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // ArchiveCategory is REFUSED while the category still holds active products
+  // (category.has_products) or active sub-categories
+  // (category.has_subcategories): nothing is left without a home.
+  rpc ArchiveCategory(ArchiveCategoryRequest) returns (ArchiveCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UnarchiveCategory(UnarchiveCategoryRequest) returns (UnarchiveCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // SearchCategories backs a picker: top matches, ACTIVE rows only (a product
+  // cannot be put in an archived category).
+  rpc SearchCategories(SearchCategoriesRequest) returns (SearchCategoriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // ResolveCategories returns minimal display refs for a set of ids (batch
+  // lookup-by-IDs for name resolution). Archived rows resolve too.
+  rpc ResolveCategories(ResolveCategoriesRequest) returns (ResolveCategoriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+}
+
+message ListCategoriesRequest {
+  bool include_inactive = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  string query = 4;          // optional name match (LIKE / ILIKE)
+  bool only_archived = 5;    // when true: ONLY archived rows; overrides include_inactive
+}
+message ListCategoriesResponse {
+  repeated Category categories = 1;
+  int32 total = 2;
+}
+
+message GetCategoryRequest { string id = 1; }
+message GetCategoryResponse { Category category = 1; }
+
+message CreateCategoryRequest {
+  string name = 1;
+  string parent_id = 2;      // a group's id; empty = a new group
+  string note = 3;
+  bool prescription_only = 4;
+}
+message CreateCategoryResponse { Category category = 1; }
+
+// A full replace of the editable fields: an empty parent_id makes it a group.
+message UpdateCategoryRequest {
+  string id = 1;
+  string name = 2;
+  string parent_id = 3;
+  string note = 4;
+  bool prescription_only = 5;
+}
+message UpdateCategoryResponse { Category category = 1; }
+
+message ArchiveCategoryRequest { string id = 1; }
+message ArchiveCategoryResponse { Category category = 1; }
+
+message UnarchiveCategoryRequest { string id = 1; }
+message UnarchiveCategoryResponse { Category category = 1; }
+
+message SearchCategoriesRequest {
+  string query = 1;
+  int32 limit = 2;
+}
+message SearchCategoriesResponse {
+  repeated Category categories = 1;
+}
+
+// Minimal display ref for resolve-by-IDs name lookups.
+message CategoryRef {
+  string id = 1;
+  string name = 2;
+  string parent_id = 3;
+}
+message ResolveCategoriesRequest { repeated string ids = 1; }
+message ResolveCategoriesResponse { repeated CategoryRef categories = 1; }

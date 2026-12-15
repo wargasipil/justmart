@@ -68,7 +68,7 @@ justmart/
 │   ├── metric_iface/v1/    # Analytic metric contract: metric/field options, groups, filters, keys (no services)
 │   ├── health_iface/v1/    # HealthService
 │   ├── user_iface/v1/      # User + UserService + AuthService (login/refresh/logout/me)
-│   ├── inventory_iface/v1/ # Supplier, Manufacturer (pabrik), Medicine (+ MedicinePrice), Batch, StockMovement, ProductPriceTier (grosir), StockAnalyticService (stock metrics)
+│   ├── inventory_iface/v1/ # Supplier, Manufacturer (pabrik), Category (kategori: group + sub-category, migration 00070), Medicine (+ MedicinePrice), Batch, StockMovement, ProductPriceTier (grosir), StockAnalyticService (stock metrics)
 │   ├── customer_iface/v1/  # Customer + CustomerService
 │   ├── pos_iface/v1/       # Sale, SaleItem, PaymentSource + SaleService (FEFO consumption), SaleAnalyticService (sale metrics)
 │   ├── purchasing_iface/v1/ # PurchaseOrder + PurchaseReceipt + PurchasePayment services

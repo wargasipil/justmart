@@ -42,6 +42,11 @@ func TestCatalogPolicy_TillReadsEverythingWritesNothing(t *testing.T) {
 		// The Pabrik field on the product detail page: a maker's name is not
 		// cost, and the till reads that page.
 		"/inventory_iface.v1.ManufacturerService/ResolveManufacturers",
+		// Categories are catalog structure (no cost): every role browses them.
+		"/inventory_iface.v1.CategoryService/ListCategories",
+		"/inventory_iface.v1.CategoryService/GetCategory",
+		"/inventory_iface.v1.CategoryService/SearchCategories",
+		"/inventory_iface.v1.CategoryService/ResolveCategories",
 	}
 	for _, proc := range reads {
 		p, ok := policy[proc]
@@ -79,6 +84,11 @@ func TestCatalogPolicy_TillReadsEverythingWritesNothing(t *testing.T) {
 		// resolve above; a browsable supplier list is not part of the catalog.
 		"/inventory_iface.v1.SupplierService/ListSuppliers",
 		"/inventory_iface.v1.SupplierService/SearchSuppliers",
+		// Category writes are catalog authorship.
+		"/inventory_iface.v1.CategoryService/CreateCategory",
+		"/inventory_iface.v1.CategoryService/UpdateCategory",
+		"/inventory_iface.v1.CategoryService/ArchiveCategory",
+		"/inventory_iface.v1.CategoryService/UnarchiveCategory",
 	}
 	for _, proc := range writes {
 		p, ok := policy[proc]

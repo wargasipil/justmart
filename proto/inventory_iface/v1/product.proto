@@ -76,6 +76,9 @@ message Product {
   // or imported stock) -- then derive per-unit cost from reference_cost.
   int64 reference_cost_pack = 36;
   int64 reference_cost_pack_factor = 37;
+  // The category (a group or a sub-category) this product sits in. Resolve to
+  // a name via CategoryService.ResolveCategories. Empty = not categorized.
+  string category_id = 38;
 }
 
 // How a product's new lots get their expiry pre-filled at receive.
@@ -328,6 +331,9 @@ message ListProductsRequest {
                              // COMPLETED opname in the active warehouse is < this date OR
                              // who have never been counted there (overdue / never-counted).
   bool only_archived = 6;    // when true: return ONLY archived (active=false); overrides include_inactive.
+  // When set: only products in this category OR (for a group) in any of its
+  // sub-categories.
+  string category_id = 7;
 }
 message ListProductsResponse {
   repeated Product products = 1;
@@ -342,6 +348,7 @@ message GetProductsSummaryRequest {
   string query = 2;
   string opname_before = 3;
   bool only_archived = 4;
+  string category_id = 5;    // same meaning as ListProductsRequest.category_id
 }
 message GetProductsSummaryResponse {
   // Counts are BASE units summed across products, so a catalog holding both
@@ -368,6 +375,7 @@ message CreateProductRequest {
   string manufacturer_id = 8;           // optional; "" = none
   ExpiryDefault expiry_default = 9;     // UNSPECIFIED = MANUAL
   int32 expiry_default_months = 10;     // required (1..120) when expiry_default = MONTHS
+  string category_id = 11;              // optional; "" = none. Must be an ACTIVE category.
 }
 message CreateProductResponse { Product product = 1; }
 
@@ -408,6 +416,11 @@ message UpdateProductRequest {
   // Always written, like the rest of this full replace: UNSPECIFIED = MANUAL.
   ExpiryDefault expiry_default = 10;
   int32 expiry_default_months = 11;      // required (1..120) when expiry_default = MONTHS
+  // OPTIONAL on purpose, unlike the rest of this full replace: a client that
+  // predates categories (the old frontend) never sends it, and a plain string
+  // would then CLEAR every product's category on each edit. Absent = leave it
+  // unchanged; "" = clear it; an id = move it (must be an ACTIVE category).
+  optional string category_id = 12;
 }
 message UpdateProductResponse { Product product = 1; }
 

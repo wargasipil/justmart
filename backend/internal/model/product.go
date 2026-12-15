@@ -16,6 +16,9 @@ type Product struct {
 	// UpdateProduct writes NULL to CLEAR the link, and a non-pointer field
 	// would make that indistinguishable from "leave it alone".
 	ManufacturerID *string `gorm:"column:manufacturer_id"`
+	// The category (group or sub-category) this product sits in. Nullable for
+	// the same reason as ManufacturerID: NULL = not categorized.
+	CategoryID *string `gorm:"column:category_id"`
 	// Denormalized "has a picture, and how fresh" marker. NULL = none. The bytes
 	// live in ProductImage; this is what every product read carries instead.
 	ImageUpdatedAt *time.Time `gorm:"column:image_updated_at"`

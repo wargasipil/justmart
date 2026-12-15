@@ -252,8 +252,11 @@ type Product struct {
 	// or imported stock) -- then derive per-unit cost from reference_cost.
 	ReferenceCostPack       int64 `protobuf:"varint,36,opt,name=reference_cost_pack,json=referenceCostPack,proto3" json:"reference_cost_pack,omitempty"`
 	ReferenceCostPackFactor int64 `protobuf:"varint,37,opt,name=reference_cost_pack_factor,json=referenceCostPackFactor,proto3" json:"reference_cost_pack_factor,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// The category (a group or a sub-category) this product sits in. Resolve to
+	// a name via CategoryService.ResolveCategories. Empty = not categorized.
+	CategoryId    string `protobuf:"bytes,38,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Product) Reset() {
@@ -536,6 +539,13 @@ func (x *Product) GetReferenceCostPackFactor() int64 {
 		return x.ReferenceCostPackFactor
 	}
 	return 0
+}
+
+func (x *Product) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
 }
 
 // A product's expiry setting, as GetProductExpiryDefaults returns it -- just
@@ -1363,7 +1373,10 @@ type ListProductsRequest struct {
 	OpnameBefore    string                 `protobuf:"bytes,5,opt,name=opname_before,json=opnameBefore,proto3" json:"opname_before,omitempty"` // YYYY-MM-DD. When set, include only products whose latest
 	// COMPLETED opname in the active warehouse is < this date OR
 	// who have never been counted there (overdue / never-counted).
-	OnlyArchived  bool `protobuf:"varint,6,opt,name=only_archived,json=onlyArchived,proto3" json:"only_archived,omitempty"` // when true: return ONLY archived (active=false); overrides include_inactive.
+	OnlyArchived bool `protobuf:"varint,6,opt,name=only_archived,json=onlyArchived,proto3" json:"only_archived,omitempty"` // when true: return ONLY archived (active=false); overrides include_inactive.
+	// When set: only products in this category OR (for a group) in any of its
+	// sub-categories.
+	CategoryId    string `protobuf:"bytes,7,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1440,6 +1453,13 @@ func (x *ListProductsRequest) GetOnlyArchived() bool {
 	return false
 }
 
+func (x *ListProductsRequest) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
 type ListProductsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Products      []*Product             `protobuf:"bytes,1,rep,name=products,proto3" json:"products,omitempty"`
@@ -1501,6 +1521,7 @@ type GetProductsSummaryRequest struct {
 	Query           string                 `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	OpnameBefore    string                 `protobuf:"bytes,3,opt,name=opname_before,json=opnameBefore,proto3" json:"opname_before,omitempty"`
 	OnlyArchived    bool                   `protobuf:"varint,4,opt,name=only_archived,json=onlyArchived,proto3" json:"only_archived,omitempty"`
+	CategoryId      string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"` // same meaning as ListProductsRequest.category_id
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1561,6 +1582,13 @@ func (x *GetProductsSummaryRequest) GetOnlyArchived() bool {
 		return x.OnlyArchived
 	}
 	return false
+}
+
+func (x *GetProductsSummaryRequest) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
 }
 
 type GetProductsSummaryResponse struct {
@@ -1733,6 +1761,7 @@ type CreateProductRequest struct {
 	ManufacturerId       string                 `protobuf:"bytes,8,opt,name=manufacturer_id,json=manufacturerId,proto3" json:"manufacturer_id,omitempty"`                                     // optional; "" = none
 	ExpiryDefault        ExpiryDefault          `protobuf:"varint,9,opt,name=expiry_default,json=expiryDefault,proto3,enum=inventory_iface.v1.ExpiryDefault" json:"expiry_default,omitempty"` // UNSPECIFIED = MANUAL
 	ExpiryDefaultMonths  int32                  `protobuf:"varint,10,opt,name=expiry_default_months,json=expiryDefaultMonths,proto3" json:"expiry_default_months,omitempty"`                  // required (1..120) when expiry_default = MONTHS
+	CategoryId           string                 `protobuf:"bytes,11,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`                                                // optional; "" = none. Must be an ACTIVE category.
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1828,6 +1857,13 @@ func (x *CreateProductRequest) GetExpiryDefaultMonths() int32 {
 		return x.ExpiryDefaultMonths
 	}
 	return 0
+}
+
+func (x *CreateProductRequest) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
 }
 
 type CreateProductResponse struct {
@@ -2076,8 +2112,13 @@ type UpdateProductRequest struct {
 	// Always written, like the rest of this full replace: UNSPECIFIED = MANUAL.
 	ExpiryDefault       ExpiryDefault `protobuf:"varint,10,opt,name=expiry_default,json=expiryDefault,proto3,enum=inventory_iface.v1.ExpiryDefault" json:"expiry_default,omitempty"`
 	ExpiryDefaultMonths int32         `protobuf:"varint,11,opt,name=expiry_default_months,json=expiryDefaultMonths,proto3" json:"expiry_default_months,omitempty"` // required (1..120) when expiry_default = MONTHS
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// OPTIONAL on purpose, unlike the rest of this full replace: a client that
+	// predates categories (the old frontend) never sends it, and a plain string
+	// would then CLEAR every product's category on each edit. Absent = leave it
+	// unchanged; "" = clear it; an id = move it (must be an ACTIVE category).
+	CategoryId    *string `protobuf:"bytes,12,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateProductRequest) Reset() {
@@ -2178,6 +2219,13 @@ func (x *UpdateProductRequest) GetExpiryDefaultMonths() int32 {
 		return x.ExpiryDefaultMonths
 	}
 	return 0
+}
+
+func (x *UpdateProductRequest) GetCategoryId() string {
+	if x != nil && x.CategoryId != nil {
+		return *x.CategoryId
+	}
+	return ""
 }
 
 type UpdateProductResponse struct {
@@ -3640,7 +3688,7 @@ var File_inventory_iface_v1_product_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
-	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xca\f\n" +
+	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xeb\f\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -3684,7 +3732,9 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\flast_sale_no\x18# \x01(\tR\n" +
 	"lastSaleNo\x12.\n" +
 	"\x13reference_cost_pack\x18$ \x01(\x03R\x11referenceCostPack\x12;\n" +
-	"\x1areference_cost_pack_factor\x18% \x01(\x03R\x17referenceCostPackFactorJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
+	"\x1areference_cost_pack_factor\x18% \x01(\x03R\x17referenceCostPackFactor\x12\x1f\n" +
+	"\vcategory_id\x18& \x01(\tR\n" +
+	"categoryIdJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
 	"\x14ProductExpiryDefault\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12H\n" +
@@ -3765,22 +3815,26 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x19PrintProductLabelResponse\x12\x1d\n" +
 	"\n" +
 	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent\x12\x16\n" +
-	"\x06copies\x18\x02 \x01(\x05R\x06copies\"\xce\x01\n" +
+	"\x06copies\x18\x02 \x01(\x05R\x06copies\"\xef\x01\n" +
 	"\x13ListProductsRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x14\n" +
 	"\x05query\x18\x04 \x01(\tR\x05query\x12#\n" +
 	"\ropname_before\x18\x05 \x01(\tR\fopnameBefore\x12#\n" +
-	"\ronly_archived\x18\x06 \x01(\bR\fonlyArchived\"e\n" +
+	"\ronly_archived\x18\x06 \x01(\bR\fonlyArchived\x12\x1f\n" +
+	"\vcategory_id\x18\a \x01(\tR\n" +
+	"categoryId\"e\n" +
 	"\x14ListProductsResponse\x127\n" +
 	"\bproducts\x18\x01 \x03(\v2\x1b.inventory_iface.v1.ProductR\bproducts\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa6\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc7\x01\n" +
 	"\x19GetProductsSummaryRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12#\n" +
 	"\ropname_before\x18\x03 \x01(\tR\fopnameBefore\x12#\n" +
-	"\ronly_archived\x18\x04 \x01(\bR\fonlyArchived\"\xba\x01\n" +
+	"\ronly_archived\x18\x04 \x01(\bR\fonlyArchived\x12\x1f\n" +
+	"\vcategory_id\x18\x05 \x01(\tR\n" +
+	"categoryId\"\xba\x01\n" +
 	"\x1aGetProductsSummaryResponse\x12\x1f\n" +
 	"\vready_stock\x18\x01 \x01(\x03R\n" +
 	"readyStock\x12'\n" +
@@ -3790,7 +3844,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"K\n" +
 	"\x12GetProductResponse\x125\n" +
-	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\x9b\x03\n" +
+	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xbc\x03\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3802,7 +3856,9 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x0fmanufacturer_id\x18\b \x01(\tR\x0emanufacturerId\x12H\n" +
 	"\x0eexpiry_default\x18\t \x01(\x0e2!.inventory_iface.v1.ExpiryDefaultR\rexpiryDefault\x122\n" +
 	"\x15expiry_default_months\x18\n" +
-	" \x01(\x05R\x13expiryDefaultMonthsJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
+	" \x01(\x05R\x13expiryDefaultMonths\x12\x1f\n" +
+	"\vcategory_id\x18\v \x01(\tR\n" +
+	"categoryIdJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15CreateProductResponse\x125\n" +
 	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xb3\x01\n" +
 	"\x13ImportProductResult\x12\x10\n" +
@@ -3818,7 +3874,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\aresults\x18\x01 \x03(\v2'.inventory_iface.v1.ImportProductResultR\aresults\x12\x18\n" +
 	"\acreated\x18\x02 \x01(\x05R\acreated\x12\x18\n" +
 	"\askipped\x18\x03 \x01(\x05R\askipped\x12\x18\n" +
-	"\aerrored\x18\x04 \x01(\x05R\aerrored\"\xab\x03\n" +
+	"\aerrored\x18\x04 \x01(\x05R\aerrored\"\xe1\x03\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3831,7 +3887,10 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x0fmanufacturer_id\x18\t \x01(\tR\x0emanufacturerId\x12H\n" +
 	"\x0eexpiry_default\x18\n" +
 	" \x01(\x0e2!.inventory_iface.v1.ExpiryDefaultR\rexpiryDefault\x122\n" +
-	"\x15expiry_default_months\x18\v \x01(\x05R\x13expiryDefaultMonthsJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
+	"\x15expiry_default_months\x18\v \x01(\x05R\x13expiryDefaultMonths\x12$\n" +
+	"\vcategory_id\x18\f \x01(\tH\x00R\n" +
+	"categoryId\x88\x01\x01B\x0e\n" +
+	"\f_category_idJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15UpdateProductResponse\x125\n" +
 	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"g\n" +
 	"\x1dAddProductManufacturerRequest\x12\x1d\n" +
@@ -4118,6 +4177,7 @@ func file_inventory_iface_v1_product_proto_init() {
 		return
 	}
 	file_inventory_iface_v1_product_price_tier_proto_init()
+	file_inventory_iface_v1_product_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
