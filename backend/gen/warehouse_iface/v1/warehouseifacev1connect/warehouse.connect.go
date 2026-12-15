@@ -66,6 +66,9 @@ const (
 	// WarehouseServiceSetGlobalDefaultWarehouseProcedure is the fully-qualified name of the
 	// WarehouseService's SetGlobalDefaultWarehouse RPC.
 	WarehouseServiceSetGlobalDefaultWarehouseProcedure = "/warehouse_iface.v1.WarehouseService/SetGlobalDefaultWarehouse"
+	// WarehouseServiceListWarehouseStatsProcedure is the fully-qualified name of the WarehouseService's
+	// ListWarehouseStats RPC.
+	WarehouseServiceListWarehouseStatsProcedure = "/warehouse_iface.v1.WarehouseService/ListWarehouseStats"
 )
 
 // WarehouseServiceClient is a client for the warehouse_iface.v1.WarehouseService service.
@@ -82,6 +85,12 @@ type WarehouseServiceClient interface {
 	ListUserWarehouses(context.Context, *connect.Request[v1.ListUserWarehousesRequest]) (*connect.Response[v1.ListUserWarehousesResponse], error)
 	SetDefaultWarehouse(context.Context, *connect.Request[v1.SetDefaultWarehouseRequest]) (*connect.Response[v1.SetDefaultWarehouseResponse], error)
 	SetGlobalDefaultWarehouse(context.Context, *connect.Request[v1.SetGlobalDefaultWarehouseRequest]) (*connect.Response[v1.SetGlobalDefaultWarehouseResponse], error)
+	// ListWarehouseStats returns stock figures for the given warehouses (the
+	// warehouse list/detail cards), one WarehouseStats per requested id that
+	// exists (active or archived). Resolve-style: ids are deduped and capped at
+	// 500; an empty request returns nothing. Cost-bearing (stock_value), so
+	// managers only.
+	ListWarehouseStats(context.Context, *connect.Request[v1.ListWarehouseStatsRequest]) (*connect.Response[v1.ListWarehouseStatsResponse], error)
 }
 
 // NewWarehouseServiceClient constructs a client for the warehouse_iface.v1.WarehouseService
@@ -161,6 +170,12 @@ func NewWarehouseServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(warehouseServiceMethods.ByName("SetGlobalDefaultWarehouse")),
 			connect.WithClientOptions(opts...),
 		),
+		listWarehouseStats: connect.NewClient[v1.ListWarehouseStatsRequest, v1.ListWarehouseStatsResponse](
+			httpClient,
+			baseURL+WarehouseServiceListWarehouseStatsProcedure,
+			connect.WithSchema(warehouseServiceMethods.ByName("ListWarehouseStats")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -177,6 +192,7 @@ type warehouseServiceClient struct {
 	listUserWarehouses        *connect.Client[v1.ListUserWarehousesRequest, v1.ListUserWarehousesResponse]
 	setDefaultWarehouse       *connect.Client[v1.SetDefaultWarehouseRequest, v1.SetDefaultWarehouseResponse]
 	setGlobalDefaultWarehouse *connect.Client[v1.SetGlobalDefaultWarehouseRequest, v1.SetGlobalDefaultWarehouseResponse]
+	listWarehouseStats        *connect.Client[v1.ListWarehouseStatsRequest, v1.ListWarehouseStatsResponse]
 }
 
 // ListWarehouses calls warehouse_iface.v1.WarehouseService.ListWarehouses.
@@ -234,6 +250,11 @@ func (c *warehouseServiceClient) SetGlobalDefaultWarehouse(ctx context.Context, 
 	return c.setGlobalDefaultWarehouse.CallUnary(ctx, req)
 }
 
+// ListWarehouseStats calls warehouse_iface.v1.WarehouseService.ListWarehouseStats.
+func (c *warehouseServiceClient) ListWarehouseStats(ctx context.Context, req *connect.Request[v1.ListWarehouseStatsRequest]) (*connect.Response[v1.ListWarehouseStatsResponse], error) {
+	return c.listWarehouseStats.CallUnary(ctx, req)
+}
+
 // WarehouseServiceHandler is an implementation of the warehouse_iface.v1.WarehouseService service.
 type WarehouseServiceHandler interface {
 	ListWarehouses(context.Context, *connect.Request[v1.ListWarehousesRequest]) (*connect.Response[v1.ListWarehousesResponse], error)
@@ -248,6 +269,12 @@ type WarehouseServiceHandler interface {
 	ListUserWarehouses(context.Context, *connect.Request[v1.ListUserWarehousesRequest]) (*connect.Response[v1.ListUserWarehousesResponse], error)
 	SetDefaultWarehouse(context.Context, *connect.Request[v1.SetDefaultWarehouseRequest]) (*connect.Response[v1.SetDefaultWarehouseResponse], error)
 	SetGlobalDefaultWarehouse(context.Context, *connect.Request[v1.SetGlobalDefaultWarehouseRequest]) (*connect.Response[v1.SetGlobalDefaultWarehouseResponse], error)
+	// ListWarehouseStats returns stock figures for the given warehouses (the
+	// warehouse list/detail cards), one WarehouseStats per requested id that
+	// exists (active or archived). Resolve-style: ids are deduped and capped at
+	// 500; an empty request returns nothing. Cost-bearing (stock_value), so
+	// managers only.
+	ListWarehouseStats(context.Context, *connect.Request[v1.ListWarehouseStatsRequest]) (*connect.Response[v1.ListWarehouseStatsResponse], error)
 }
 
 // NewWarehouseServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -323,6 +350,12 @@ func NewWarehouseServiceHandler(svc WarehouseServiceHandler, opts ...connect.Han
 		connect.WithSchema(warehouseServiceMethods.ByName("SetGlobalDefaultWarehouse")),
 		connect.WithHandlerOptions(opts...),
 	)
+	warehouseServiceListWarehouseStatsHandler := connect.NewUnaryHandler(
+		WarehouseServiceListWarehouseStatsProcedure,
+		svc.ListWarehouseStats,
+		connect.WithSchema(warehouseServiceMethods.ByName("ListWarehouseStats")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/warehouse_iface.v1.WarehouseService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case WarehouseServiceListWarehousesProcedure:
@@ -347,6 +380,8 @@ func NewWarehouseServiceHandler(svc WarehouseServiceHandler, opts ...connect.Han
 			warehouseServiceSetDefaultWarehouseHandler.ServeHTTP(w, r)
 		case WarehouseServiceSetGlobalDefaultWarehouseProcedure:
 			warehouseServiceSetGlobalDefaultWarehouseHandler.ServeHTTP(w, r)
+		case WarehouseServiceListWarehouseStatsProcedure:
+			warehouseServiceListWarehouseStatsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -398,4 +433,8 @@ func (UnimplementedWarehouseServiceHandler) SetDefaultWarehouse(context.Context,
 
 func (UnimplementedWarehouseServiceHandler) SetGlobalDefaultWarehouse(context.Context, *connect.Request[v1.SetGlobalDefaultWarehouseRequest]) (*connect.Response[v1.SetGlobalDefaultWarehouseResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse is not implemented"))
+}
+
+func (UnimplementedWarehouseServiceHandler) ListWarehouseStats(context.Context, *connect.Request[v1.ListWarehouseStatsRequest]) (*connect.Response[v1.ListWarehouseStatsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("warehouse_iface.v1.WarehouseService.ListWarehouseStats is not implemented"))
 }

@@ -38,5 +38,9 @@ func (s *PriceAgreementService) CreatePriceAgreement(
 		// Unique-index race backstop.
 		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
 	}
-	return connect.NewResponse(&inventoryifacev1.CreatePriceAgreementResponse{Agreement: agreementToProto(pa)}), nil
+	one, err := s.withLastPurchase(ctx, pa)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&inventoryifacev1.CreatePriceAgreementResponse{Agreement: one}), nil
 }

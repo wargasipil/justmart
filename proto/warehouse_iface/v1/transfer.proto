@@ -66,6 +66,9 @@ message ListTransfersRequest {
   string query = 4;                  // ILIKE transfer_no / note
   int64 from_unix = 5;               // created_at range lower bound (0 = unbounded)
   int64 to_unix = 6;                 // created_at range upper bound (exclusive; 0 = unbounded)
+  // true = every warehouse (the transfers page's "Semua gudang"); wins over
+  // warehouse_id. false + empty warehouse_id = the caller's active warehouse.
+  bool all_warehouses = 7;
 }
 message ListTransfersResponse {
   repeated StockTransfer transfers = 1;

@@ -75,6 +75,9 @@ func (s *PriceAgreementService) ListPriceAgreements(
 	for i := range rows {
 		out = append(out, agreementToProto(&rows[i]))
 	}
+	if err := attachLastPurchase(ctx, s.db, out); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(&inventoryifacev1.ListPriceAgreementsResponse{
 		Agreements: out,
 		Total:      int32(total),

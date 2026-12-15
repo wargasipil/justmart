@@ -22,5 +22,9 @@ func (s *PriceAgreementService) ArchivePriceAgreement(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	pa.Active = false
-	return connect.NewResponse(&inventoryifacev1.ArchivePriceAgreementResponse{Agreement: agreementToProto(pa)}), nil
+	one, err := s.withLastPurchase(ctx, pa)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&inventoryifacev1.ArchivePriceAgreementResponse{Agreement: one}), nil
 }

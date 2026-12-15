@@ -68,5 +68,8 @@ func (s *PriceAgreementService) CreatePriceAgreements(
 	for _, pa := range created {
 		out = append(out, agreementToProto(pa))
 	}
+	if err := attachLastPurchase(ctx, s.db, out); err != nil {
+		return nil, err
+	}
 	return connect.NewResponse(&inventoryifacev1.CreatePriceAgreementsResponse{Agreements: out}), nil
 }

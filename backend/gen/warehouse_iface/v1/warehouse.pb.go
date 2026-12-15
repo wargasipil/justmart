@@ -186,6 +186,180 @@ func (x *UserWarehouseMembership) GetIsDefault() bool {
 	return false
 }
 
+// WarehouseStats are one warehouse's stock figures. On-hand = SUM of the
+// ledger (stock_movements.qty) in that warehouse, per lot.
+type WarehouseStats struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	WarehouseId       string                 `protobuf:"bytes,1,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
+	ProductCount      int32                  `protobuf:"varint,2,opt,name=product_count,json=productCount,proto3" json:"product_count,omitempty"`                  // distinct products with on-hand > 0 here
+	StockValue        int64                  `protobuf:"varint,3,opt,name=stock_value,json=stockValue,proto3" json:"stock_value,omitempty"`                        // SUM(on-hand x batches.cost_price), minor units (same basis as Product.stock_valuation)
+	LowStockCount     int32                  `protobuf:"varint,4,opt,name=low_stock_count,json=lowStockCount,proto3" json:"low_stock_count,omitempty"`             // active products with on-hand here <= the low-stock threshold (zero stock counts, as ListLowStock)
+	ExpiringSoonCount int32                  `protobuf:"varint,5,opt,name=expiring_soon_count,json=expiringSoonCount,proto3" json:"expiring_soon_count,omitempty"` // lots with on-hand > 0 here expiring today .. today+90 days
+	ExpiredCount      int32                  `protobuf:"varint,6,opt,name=expired_count,json=expiredCount,proto3" json:"expired_count,omitempty"`                  // lots with on-hand > 0 here whose expiry is before today
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *WarehouseStats) Reset() {
+	*x = WarehouseStats{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WarehouseStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WarehouseStats) ProtoMessage() {}
+
+func (x *WarehouseStats) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WarehouseStats.ProtoReflect.Descriptor instead.
+func (*WarehouseStats) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *WarehouseStats) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
+}
+
+func (x *WarehouseStats) GetProductCount() int32 {
+	if x != nil {
+		return x.ProductCount
+	}
+	return 0
+}
+
+func (x *WarehouseStats) GetStockValue() int64 {
+	if x != nil {
+		return x.StockValue
+	}
+	return 0
+}
+
+func (x *WarehouseStats) GetLowStockCount() int32 {
+	if x != nil {
+		return x.LowStockCount
+	}
+	return 0
+}
+
+func (x *WarehouseStats) GetExpiringSoonCount() int32 {
+	if x != nil {
+		return x.ExpiringSoonCount
+	}
+	return 0
+}
+
+func (x *WarehouseStats) GetExpiredCount() int32 {
+	if x != nil {
+		return x.ExpiredCount
+	}
+	return 0
+}
+
+type ListWarehouseStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WarehouseIds  []string               `protobuf:"bytes,1,rep,name=warehouse_ids,json=warehouseIds,proto3" json:"warehouse_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWarehouseStatsRequest) Reset() {
+	*x = ListWarehouseStatsRequest{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWarehouseStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWarehouseStatsRequest) ProtoMessage() {}
+
+func (x *ListWarehouseStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWarehouseStatsRequest.ProtoReflect.Descriptor instead.
+func (*ListWarehouseStatsRequest) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListWarehouseStatsRequest) GetWarehouseIds() []string {
+	if x != nil {
+		return x.WarehouseIds
+	}
+	return nil
+}
+
+type ListWarehouseStatsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Stats         []*WarehouseStats      `protobuf:"bytes,1,rep,name=stats,proto3" json:"stats,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWarehouseStatsResponse) Reset() {
+	*x = ListWarehouseStatsResponse{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWarehouseStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWarehouseStatsResponse) ProtoMessage() {}
+
+func (x *ListWarehouseStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWarehouseStatsResponse.ProtoReflect.Descriptor instead.
+func (*ListWarehouseStatsResponse) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ListWarehouseStatsResponse) GetStats() []*WarehouseStats {
+	if x != nil {
+		return x.Stats
+	}
+	return nil
+}
+
 type GetWarehouseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -195,7 +369,7 @@ type GetWarehouseRequest struct {
 
 func (x *GetWarehouseRequest) Reset() {
 	*x = GetWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[2]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -207,7 +381,7 @@ func (x *GetWarehouseRequest) String() string {
 func (*GetWarehouseRequest) ProtoMessage() {}
 
 func (x *GetWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[2]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -220,7 +394,7 @@ func (x *GetWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*GetWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{2}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetWarehouseRequest) GetId() string {
@@ -239,7 +413,7 @@ type GetWarehouseResponse struct {
 
 func (x *GetWarehouseResponse) Reset() {
 	*x = GetWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[3]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -251,7 +425,7 @@ func (x *GetWarehouseResponse) String() string {
 func (*GetWarehouseResponse) ProtoMessage() {}
 
 func (x *GetWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[3]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -264,7 +438,7 @@ func (x *GetWarehouseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*GetWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{3}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetWarehouseResponse) GetWarehouse() *Warehouse {
@@ -290,7 +464,7 @@ type WarehouseUser struct {
 
 func (x *WarehouseUser) Reset() {
 	*x = WarehouseUser{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[4]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -302,7 +476,7 @@ func (x *WarehouseUser) String() string {
 func (*WarehouseUser) ProtoMessage() {}
 
 func (x *WarehouseUser) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[4]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -315,7 +489,7 @@ func (x *WarehouseUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WarehouseUser.ProtoReflect.Descriptor instead.
 func (*WarehouseUser) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{4}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *WarehouseUser) GetUserId() string {
@@ -369,7 +543,7 @@ type ListWarehouseUsersRequest struct {
 
 func (x *ListWarehouseUsersRequest) Reset() {
 	*x = ListWarehouseUsersRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[5]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +555,7 @@ func (x *ListWarehouseUsersRequest) String() string {
 func (*ListWarehouseUsersRequest) ProtoMessage() {}
 
 func (x *ListWarehouseUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[5]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +568,7 @@ func (x *ListWarehouseUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehouseUsersRequest.ProtoReflect.Descriptor instead.
 func (*ListWarehouseUsersRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{5}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListWarehouseUsersRequest) GetWarehouseId() string {
@@ -413,7 +587,7 @@ type ListWarehouseUsersResponse struct {
 
 func (x *ListWarehouseUsersResponse) Reset() {
 	*x = ListWarehouseUsersResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[6]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -425,7 +599,7 @@ func (x *ListWarehouseUsersResponse) String() string {
 func (*ListWarehouseUsersResponse) ProtoMessage() {}
 
 func (x *ListWarehouseUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[6]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -438,7 +612,7 @@ func (x *ListWarehouseUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehouseUsersResponse.ProtoReflect.Descriptor instead.
 func (*ListWarehouseUsersResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{6}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListWarehouseUsersResponse) GetUsers() []*WarehouseUser {
@@ -460,7 +634,7 @@ type ListWarehousesRequest struct {
 
 func (x *ListWarehousesRequest) Reset() {
 	*x = ListWarehousesRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[7]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -472,7 +646,7 @@ func (x *ListWarehousesRequest) String() string {
 func (*ListWarehousesRequest) ProtoMessage() {}
 
 func (x *ListWarehousesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[7]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -485,7 +659,7 @@ func (x *ListWarehousesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehousesRequest.ProtoReflect.Descriptor instead.
 func (*ListWarehousesRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{7}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListWarehousesRequest) GetIncludeInactive() bool {
@@ -526,7 +700,7 @@ type ListWarehousesResponse struct {
 
 func (x *ListWarehousesResponse) Reset() {
 	*x = ListWarehousesResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[8]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +712,7 @@ func (x *ListWarehousesResponse) String() string {
 func (*ListWarehousesResponse) ProtoMessage() {}
 
 func (x *ListWarehousesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[8]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +725,7 @@ func (x *ListWarehousesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehousesResponse.ProtoReflect.Descriptor instead.
 func (*ListWarehousesResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{8}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListWarehousesResponse) GetWarehouses() []*Warehouse {
@@ -580,7 +754,7 @@ type CreateWarehouseRequest struct {
 
 func (x *CreateWarehouseRequest) Reset() {
 	*x = CreateWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[9]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +766,7 @@ func (x *CreateWarehouseRequest) String() string {
 func (*CreateWarehouseRequest) ProtoMessage() {}
 
 func (x *CreateWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[9]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +779,7 @@ func (x *CreateWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*CreateWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{9}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CreateWarehouseRequest) GetCode() string {
@@ -645,7 +819,7 @@ type CreateWarehouseResponse struct {
 
 func (x *CreateWarehouseResponse) Reset() {
 	*x = CreateWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[10]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -657,7 +831,7 @@ func (x *CreateWarehouseResponse) String() string {
 func (*CreateWarehouseResponse) ProtoMessage() {}
 
 func (x *CreateWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[10]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -670,7 +844,7 @@ func (x *CreateWarehouseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*CreateWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{10}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateWarehouseResponse) GetWarehouse() *Warehouse {
@@ -692,7 +866,7 @@ type UpdateWarehouseRequest struct {
 
 func (x *UpdateWarehouseRequest) Reset() {
 	*x = UpdateWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[11]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -704,7 +878,7 @@ func (x *UpdateWarehouseRequest) String() string {
 func (*UpdateWarehouseRequest) ProtoMessage() {}
 
 func (x *UpdateWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[11]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -717,7 +891,7 @@ func (x *UpdateWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{11}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdateWarehouseRequest) GetId() string {
@@ -757,7 +931,7 @@ type UpdateWarehouseResponse struct {
 
 func (x *UpdateWarehouseResponse) Reset() {
 	*x = UpdateWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[12]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -769,7 +943,7 @@ func (x *UpdateWarehouseResponse) String() string {
 func (*UpdateWarehouseResponse) ProtoMessage() {}
 
 func (x *UpdateWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[12]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -782,7 +956,7 @@ func (x *UpdateWarehouseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*UpdateWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{12}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UpdateWarehouseResponse) GetWarehouse() *Warehouse {
@@ -801,7 +975,7 @@ type ArchiveWarehouseRequest struct {
 
 func (x *ArchiveWarehouseRequest) Reset() {
 	*x = ArchiveWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[13]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -813,7 +987,7 @@ func (x *ArchiveWarehouseRequest) String() string {
 func (*ArchiveWarehouseRequest) ProtoMessage() {}
 
 func (x *ArchiveWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[13]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -826,7 +1000,7 @@ func (x *ArchiveWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{13}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ArchiveWarehouseRequest) GetId() string {
@@ -845,7 +1019,7 @@ type ArchiveWarehouseResponse struct {
 
 func (x *ArchiveWarehouseResponse) Reset() {
 	*x = ArchiveWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[14]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -857,7 +1031,7 @@ func (x *ArchiveWarehouseResponse) String() string {
 func (*ArchiveWarehouseResponse) ProtoMessage() {}
 
 func (x *ArchiveWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[14]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -870,7 +1044,7 @@ func (x *ArchiveWarehouseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{14}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ArchiveWarehouseResponse) GetWarehouse() *Warehouse {
@@ -891,7 +1065,7 @@ type GrantWarehouseAccessRequest struct {
 
 func (x *GrantWarehouseAccessRequest) Reset() {
 	*x = GrantWarehouseAccessRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[15]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +1077,7 @@ func (x *GrantWarehouseAccessRequest) String() string {
 func (*GrantWarehouseAccessRequest) ProtoMessage() {}
 
 func (x *GrantWarehouseAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[15]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -916,7 +1090,7 @@ func (x *GrantWarehouseAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantWarehouseAccessRequest.ProtoReflect.Descriptor instead.
 func (*GrantWarehouseAccessRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{15}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GrantWarehouseAccessRequest) GetUserId() string {
@@ -949,7 +1123,7 @@ type GrantWarehouseAccessResponse struct {
 
 func (x *GrantWarehouseAccessResponse) Reset() {
 	*x = GrantWarehouseAccessResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[16]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -961,7 +1135,7 @@ func (x *GrantWarehouseAccessResponse) String() string {
 func (*GrantWarehouseAccessResponse) ProtoMessage() {}
 
 func (x *GrantWarehouseAccessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[16]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -974,7 +1148,7 @@ func (x *GrantWarehouseAccessResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantWarehouseAccessResponse.ProtoReflect.Descriptor instead.
 func (*GrantWarehouseAccessResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{16}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GrantWarehouseAccessResponse) GetMembership() *UserWarehouseMembership {
@@ -994,7 +1168,7 @@ type RevokeWarehouseAccessRequest struct {
 
 func (x *RevokeWarehouseAccessRequest) Reset() {
 	*x = RevokeWarehouseAccessRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[17]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1006,7 +1180,7 @@ func (x *RevokeWarehouseAccessRequest) String() string {
 func (*RevokeWarehouseAccessRequest) ProtoMessage() {}
 
 func (x *RevokeWarehouseAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[17]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1019,7 +1193,7 @@ func (x *RevokeWarehouseAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeWarehouseAccessRequest.ProtoReflect.Descriptor instead.
 func (*RevokeWarehouseAccessRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{17}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RevokeWarehouseAccessRequest) GetUserId() string {
@@ -1044,7 +1218,7 @@ type RevokeWarehouseAccessResponse struct {
 
 func (x *RevokeWarehouseAccessResponse) Reset() {
 	*x = RevokeWarehouseAccessResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[18]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1056,7 +1230,7 @@ func (x *RevokeWarehouseAccessResponse) String() string {
 func (*RevokeWarehouseAccessResponse) ProtoMessage() {}
 
 func (x *RevokeWarehouseAccessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[18]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1069,7 +1243,7 @@ func (x *RevokeWarehouseAccessResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeWarehouseAccessResponse.ProtoReflect.Descriptor instead.
 func (*RevokeWarehouseAccessResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{18}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{21}
 }
 
 type ListUserWarehousesRequest struct {
@@ -1085,7 +1259,7 @@ type ListUserWarehousesRequest struct {
 
 func (x *ListUserWarehousesRequest) Reset() {
 	*x = ListUserWarehousesRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[19]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1271,7 @@ func (x *ListUserWarehousesRequest) String() string {
 func (*ListUserWarehousesRequest) ProtoMessage() {}
 
 func (x *ListUserWarehousesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[19]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1110,7 +1284,7 @@ func (x *ListUserWarehousesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserWarehousesRequest.ProtoReflect.Descriptor instead.
 func (*ListUserWarehousesRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{19}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListUserWarehousesRequest) GetUserId() string {
@@ -1152,7 +1326,7 @@ type ListUserWarehousesResponse struct {
 
 func (x *ListUserWarehousesResponse) Reset() {
 	*x = ListUserWarehousesResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[20]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1164,7 +1338,7 @@ func (x *ListUserWarehousesResponse) String() string {
 func (*ListUserWarehousesResponse) ProtoMessage() {}
 
 func (x *ListUserWarehousesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[20]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1177,7 +1351,7 @@ func (x *ListUserWarehousesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserWarehousesResponse.ProtoReflect.Descriptor instead.
 func (*ListUserWarehousesResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{20}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListUserWarehousesResponse) GetMemberships() []*UserWarehouseMembership {
@@ -1212,7 +1386,7 @@ type SetDefaultWarehouseRequest struct {
 
 func (x *SetDefaultWarehouseRequest) Reset() {
 	*x = SetDefaultWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[21]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1224,7 +1398,7 @@ func (x *SetDefaultWarehouseRequest) String() string {
 func (*SetDefaultWarehouseRequest) ProtoMessage() {}
 
 func (x *SetDefaultWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[21]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1237,7 +1411,7 @@ func (x *SetDefaultWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDefaultWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*SetDefaultWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{21}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SetDefaultWarehouseRequest) GetUserId() string {
@@ -1263,7 +1437,7 @@ type SetDefaultWarehouseResponse struct {
 
 func (x *SetDefaultWarehouseResponse) Reset() {
 	*x = SetDefaultWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[22]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1275,7 +1449,7 @@ func (x *SetDefaultWarehouseResponse) String() string {
 func (*SetDefaultWarehouseResponse) ProtoMessage() {}
 
 func (x *SetDefaultWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[22]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1288,7 +1462,7 @@ func (x *SetDefaultWarehouseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDefaultWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*SetDefaultWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{22}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SetDefaultWarehouseResponse) GetMembership() *UserWarehouseMembership {
@@ -1308,7 +1482,7 @@ type SetGlobalDefaultWarehouseRequest struct {
 
 func (x *SetGlobalDefaultWarehouseRequest) Reset() {
 	*x = SetGlobalDefaultWarehouseRequest{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[23]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1320,7 +1494,7 @@ func (x *SetGlobalDefaultWarehouseRequest) String() string {
 func (*SetGlobalDefaultWarehouseRequest) ProtoMessage() {}
 
 func (x *SetGlobalDefaultWarehouseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[23]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1333,7 +1507,7 @@ func (x *SetGlobalDefaultWarehouseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetGlobalDefaultWarehouseRequest.ProtoReflect.Descriptor instead.
 func (*SetGlobalDefaultWarehouseRequest) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{23}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SetGlobalDefaultWarehouseRequest) GetWarehouseId() string {
@@ -1352,7 +1526,7 @@ type SetGlobalDefaultWarehouseResponse struct {
 
 func (x *SetGlobalDefaultWarehouseResponse) Reset() {
 	*x = SetGlobalDefaultWarehouseResponse{}
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[24]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1364,7 +1538,7 @@ func (x *SetGlobalDefaultWarehouseResponse) String() string {
 func (*SetGlobalDefaultWarehouseResponse) ProtoMessage() {}
 
 func (x *SetGlobalDefaultWarehouseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[24]
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1377,7 +1551,7 @@ func (x *SetGlobalDefaultWarehouseResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SetGlobalDefaultWarehouseResponse.ProtoReflect.Descriptor instead.
 func (*SetGlobalDefaultWarehouseResponse) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{24}
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetGlobalDefaultWarehouseResponse) GetWarehouse() *Warehouse {
@@ -1407,7 +1581,19 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12!\n" +
 	"\fwarehouse_id\x18\x02 \x01(\tR\vwarehouseId\x12\x1d\n" +
 	"\n" +
-	"is_default\x18\x03 \x01(\bR\tisDefault\"%\n" +
+	"is_default\x18\x03 \x01(\bR\tisDefault\"\xf6\x01\n" +
+	"\x0eWarehouseStats\x12!\n" +
+	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12#\n" +
+	"\rproduct_count\x18\x02 \x01(\x05R\fproductCount\x12\x1f\n" +
+	"\vstock_value\x18\x03 \x01(\x03R\n" +
+	"stockValue\x12&\n" +
+	"\x0flow_stock_count\x18\x04 \x01(\x05R\rlowStockCount\x12.\n" +
+	"\x13expiring_soon_count\x18\x05 \x01(\x05R\x11expiringSoonCount\x12#\n" +
+	"\rexpired_count\x18\x06 \x01(\x05R\fexpiredCount\"@\n" +
+	"\x19ListWarehouseStatsRequest\x12#\n" +
+	"\rwarehouse_ids\x18\x01 \x03(\tR\fwarehouseIds\"V\n" +
+	"\x1aListWarehouseStatsResponse\x128\n" +
+	"\x05stats\x18\x01 \x03(\v2\".warehouse_iface.v1.WarehouseStatsR\x05stats\"%\n" +
 	"\x13GetWarehouseRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"S\n" +
 	"\x14GetWarehouseResponse\x12;\n" +
@@ -1487,8 +1673,7 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	" SetGlobalDefaultWarehouseRequest\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\"`\n" +
 	"!SetGlobalDefaultWarehouseResponse\x12;\n" +
-	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse2\xe7\n" +
-	"\n" +
+	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse2\xe4\v\n" +
 	"\x10WarehouseService\x12q\n" +
 	"\x0eListWarehouses\x12).warehouse_iface.v1.ListWarehousesRequest\x1a*.warehouse_iface.v1.ListWarehousesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12k\n" +
 	"\fGetWarehouse\x12'.warehouse_iface.v1.GetWarehouseRequest\x1a(.warehouse_iface.v1.GetWarehouseResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12z\n" +
@@ -1500,7 +1685,8 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	"\x15RevokeWarehouseAccess\x120.warehouse_iface.v1.RevokeWarehouseAccessRequest\x1a1.warehouse_iface.v1.RevokeWarehouseAccessResponse\"\x05\x8a\xb5\x18\x01\x01\x12}\n" +
 	"\x12ListUserWarehouses\x12-.warehouse_iface.v1.ListUserWarehousesRequest\x1a..warehouse_iface.v1.ListUserWarehousesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x80\x01\n" +
 	"\x13SetDefaultWarehouse\x12..warehouse_iface.v1.SetDefaultWarehouseRequest\x1a/.warehouse_iface.v1.SetDefaultWarehouseResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x8f\x01\n" +
-	"\x19SetGlobalDefaultWarehouse\x124.warehouse_iface.v1.SetGlobalDefaultWarehouseRequest\x1a5.warehouse_iface.v1.SetGlobalDefaultWarehouseResponse\"\x05\x8a\xb5\x18\x01\x01BEZCgithub.com/justmart/backend/gen/warehouse_iface/v1;warehouseifacev1b\x06proto3"
+	"\x19SetGlobalDefaultWarehouse\x124.warehouse_iface.v1.SetGlobalDefaultWarehouseRequest\x1a5.warehouse_iface.v1.SetGlobalDefaultWarehouseResponse\"\x05\x8a\xb5\x18\x01\x01\x12{\n" +
+	"\x12ListWarehouseStats\x12-.warehouse_iface.v1.ListWarehouseStatsRequest\x1a..warehouse_iface.v1.ListWarehouseStatsResponse\"\x06\x8a\xb5\x18\x02\x01\x02BEZCgithub.com/justmart/backend/gen/warehouse_iface/v1;warehouseifacev1b\x06proto3"
 
 var (
 	file_warehouse_iface_v1_warehouse_proto_rawDescOnce sync.Once
@@ -1514,73 +1700,79 @@ func file_warehouse_iface_v1_warehouse_proto_rawDescGZIP() []byte {
 	return file_warehouse_iface_v1_warehouse_proto_rawDescData
 }
 
-var file_warehouse_iface_v1_warehouse_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_warehouse_iface_v1_warehouse_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_warehouse_iface_v1_warehouse_proto_goTypes = []any{
 	(*Warehouse)(nil),                         // 0: warehouse_iface.v1.Warehouse
 	(*UserWarehouseMembership)(nil),           // 1: warehouse_iface.v1.UserWarehouseMembership
-	(*GetWarehouseRequest)(nil),               // 2: warehouse_iface.v1.GetWarehouseRequest
-	(*GetWarehouseResponse)(nil),              // 3: warehouse_iface.v1.GetWarehouseResponse
-	(*WarehouseUser)(nil),                     // 4: warehouse_iface.v1.WarehouseUser
-	(*ListWarehouseUsersRequest)(nil),         // 5: warehouse_iface.v1.ListWarehouseUsersRequest
-	(*ListWarehouseUsersResponse)(nil),        // 6: warehouse_iface.v1.ListWarehouseUsersResponse
-	(*ListWarehousesRequest)(nil),             // 7: warehouse_iface.v1.ListWarehousesRequest
-	(*ListWarehousesResponse)(nil),            // 8: warehouse_iface.v1.ListWarehousesResponse
-	(*CreateWarehouseRequest)(nil),            // 9: warehouse_iface.v1.CreateWarehouseRequest
-	(*CreateWarehouseResponse)(nil),           // 10: warehouse_iface.v1.CreateWarehouseResponse
-	(*UpdateWarehouseRequest)(nil),            // 11: warehouse_iface.v1.UpdateWarehouseRequest
-	(*UpdateWarehouseResponse)(nil),           // 12: warehouse_iface.v1.UpdateWarehouseResponse
-	(*ArchiveWarehouseRequest)(nil),           // 13: warehouse_iface.v1.ArchiveWarehouseRequest
-	(*ArchiveWarehouseResponse)(nil),          // 14: warehouse_iface.v1.ArchiveWarehouseResponse
-	(*GrantWarehouseAccessRequest)(nil),       // 15: warehouse_iface.v1.GrantWarehouseAccessRequest
-	(*GrantWarehouseAccessResponse)(nil),      // 16: warehouse_iface.v1.GrantWarehouseAccessResponse
-	(*RevokeWarehouseAccessRequest)(nil),      // 17: warehouse_iface.v1.RevokeWarehouseAccessRequest
-	(*RevokeWarehouseAccessResponse)(nil),     // 18: warehouse_iface.v1.RevokeWarehouseAccessResponse
-	(*ListUserWarehousesRequest)(nil),         // 19: warehouse_iface.v1.ListUserWarehousesRequest
-	(*ListUserWarehousesResponse)(nil),        // 20: warehouse_iface.v1.ListUserWarehousesResponse
-	(*SetDefaultWarehouseRequest)(nil),        // 21: warehouse_iface.v1.SetDefaultWarehouseRequest
-	(*SetDefaultWarehouseResponse)(nil),       // 22: warehouse_iface.v1.SetDefaultWarehouseResponse
-	(*SetGlobalDefaultWarehouseRequest)(nil),  // 23: warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
-	(*SetGlobalDefaultWarehouseResponse)(nil), // 24: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
+	(*WarehouseStats)(nil),                    // 2: warehouse_iface.v1.WarehouseStats
+	(*ListWarehouseStatsRequest)(nil),         // 3: warehouse_iface.v1.ListWarehouseStatsRequest
+	(*ListWarehouseStatsResponse)(nil),        // 4: warehouse_iface.v1.ListWarehouseStatsResponse
+	(*GetWarehouseRequest)(nil),               // 5: warehouse_iface.v1.GetWarehouseRequest
+	(*GetWarehouseResponse)(nil),              // 6: warehouse_iface.v1.GetWarehouseResponse
+	(*WarehouseUser)(nil),                     // 7: warehouse_iface.v1.WarehouseUser
+	(*ListWarehouseUsersRequest)(nil),         // 8: warehouse_iface.v1.ListWarehouseUsersRequest
+	(*ListWarehouseUsersResponse)(nil),        // 9: warehouse_iface.v1.ListWarehouseUsersResponse
+	(*ListWarehousesRequest)(nil),             // 10: warehouse_iface.v1.ListWarehousesRequest
+	(*ListWarehousesResponse)(nil),            // 11: warehouse_iface.v1.ListWarehousesResponse
+	(*CreateWarehouseRequest)(nil),            // 12: warehouse_iface.v1.CreateWarehouseRequest
+	(*CreateWarehouseResponse)(nil),           // 13: warehouse_iface.v1.CreateWarehouseResponse
+	(*UpdateWarehouseRequest)(nil),            // 14: warehouse_iface.v1.UpdateWarehouseRequest
+	(*UpdateWarehouseResponse)(nil),           // 15: warehouse_iface.v1.UpdateWarehouseResponse
+	(*ArchiveWarehouseRequest)(nil),           // 16: warehouse_iface.v1.ArchiveWarehouseRequest
+	(*ArchiveWarehouseResponse)(nil),          // 17: warehouse_iface.v1.ArchiveWarehouseResponse
+	(*GrantWarehouseAccessRequest)(nil),       // 18: warehouse_iface.v1.GrantWarehouseAccessRequest
+	(*GrantWarehouseAccessResponse)(nil),      // 19: warehouse_iface.v1.GrantWarehouseAccessResponse
+	(*RevokeWarehouseAccessRequest)(nil),      // 20: warehouse_iface.v1.RevokeWarehouseAccessRequest
+	(*RevokeWarehouseAccessResponse)(nil),     // 21: warehouse_iface.v1.RevokeWarehouseAccessResponse
+	(*ListUserWarehousesRequest)(nil),         // 22: warehouse_iface.v1.ListUserWarehousesRequest
+	(*ListUserWarehousesResponse)(nil),        // 23: warehouse_iface.v1.ListUserWarehousesResponse
+	(*SetDefaultWarehouseRequest)(nil),        // 24: warehouse_iface.v1.SetDefaultWarehouseRequest
+	(*SetDefaultWarehouseResponse)(nil),       // 25: warehouse_iface.v1.SetDefaultWarehouseResponse
+	(*SetGlobalDefaultWarehouseRequest)(nil),  // 26: warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
+	(*SetGlobalDefaultWarehouseResponse)(nil), // 27: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
 }
 var file_warehouse_iface_v1_warehouse_proto_depIdxs = []int32{
-	0,  // 0: warehouse_iface.v1.GetWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	4,  // 1: warehouse_iface.v1.ListWarehouseUsersResponse.users:type_name -> warehouse_iface.v1.WarehouseUser
-	0,  // 2: warehouse_iface.v1.ListWarehousesResponse.warehouses:type_name -> warehouse_iface.v1.Warehouse
-	0,  // 3: warehouse_iface.v1.CreateWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	0,  // 4: warehouse_iface.v1.UpdateWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	0,  // 5: warehouse_iface.v1.ArchiveWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	1,  // 6: warehouse_iface.v1.GrantWarehouseAccessResponse.membership:type_name -> warehouse_iface.v1.UserWarehouseMembership
-	1,  // 7: warehouse_iface.v1.ListUserWarehousesResponse.memberships:type_name -> warehouse_iface.v1.UserWarehouseMembership
-	0,  // 8: warehouse_iface.v1.ListUserWarehousesResponse.warehouses:type_name -> warehouse_iface.v1.Warehouse
-	1,  // 9: warehouse_iface.v1.SetDefaultWarehouseResponse.membership:type_name -> warehouse_iface.v1.UserWarehouseMembership
-	0,  // 10: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	7,  // 11: warehouse_iface.v1.WarehouseService.ListWarehouses:input_type -> warehouse_iface.v1.ListWarehousesRequest
-	2,  // 12: warehouse_iface.v1.WarehouseService.GetWarehouse:input_type -> warehouse_iface.v1.GetWarehouseRequest
-	5,  // 13: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:input_type -> warehouse_iface.v1.ListWarehouseUsersRequest
-	9,  // 14: warehouse_iface.v1.WarehouseService.CreateWarehouse:input_type -> warehouse_iface.v1.CreateWarehouseRequest
-	11, // 15: warehouse_iface.v1.WarehouseService.UpdateWarehouse:input_type -> warehouse_iface.v1.UpdateWarehouseRequest
-	13, // 16: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:input_type -> warehouse_iface.v1.ArchiveWarehouseRequest
-	15, // 17: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:input_type -> warehouse_iface.v1.GrantWarehouseAccessRequest
-	17, // 18: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:input_type -> warehouse_iface.v1.RevokeWarehouseAccessRequest
-	19, // 19: warehouse_iface.v1.WarehouseService.ListUserWarehouses:input_type -> warehouse_iface.v1.ListUserWarehousesRequest
-	21, // 20: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:input_type -> warehouse_iface.v1.SetDefaultWarehouseRequest
-	23, // 21: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:input_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
-	8,  // 22: warehouse_iface.v1.WarehouseService.ListWarehouses:output_type -> warehouse_iface.v1.ListWarehousesResponse
-	3,  // 23: warehouse_iface.v1.WarehouseService.GetWarehouse:output_type -> warehouse_iface.v1.GetWarehouseResponse
-	6,  // 24: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:output_type -> warehouse_iface.v1.ListWarehouseUsersResponse
-	10, // 25: warehouse_iface.v1.WarehouseService.CreateWarehouse:output_type -> warehouse_iface.v1.CreateWarehouseResponse
-	12, // 26: warehouse_iface.v1.WarehouseService.UpdateWarehouse:output_type -> warehouse_iface.v1.UpdateWarehouseResponse
-	14, // 27: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:output_type -> warehouse_iface.v1.ArchiveWarehouseResponse
-	16, // 28: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:output_type -> warehouse_iface.v1.GrantWarehouseAccessResponse
-	18, // 29: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:output_type -> warehouse_iface.v1.RevokeWarehouseAccessResponse
-	20, // 30: warehouse_iface.v1.WarehouseService.ListUserWarehouses:output_type -> warehouse_iface.v1.ListUserWarehousesResponse
-	22, // 31: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:output_type -> warehouse_iface.v1.SetDefaultWarehouseResponse
-	24, // 32: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:output_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
-	22, // [22:33] is the sub-list for method output_type
-	11, // [11:22] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	2,  // 0: warehouse_iface.v1.ListWarehouseStatsResponse.stats:type_name -> warehouse_iface.v1.WarehouseStats
+	0,  // 1: warehouse_iface.v1.GetWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
+	7,  // 2: warehouse_iface.v1.ListWarehouseUsersResponse.users:type_name -> warehouse_iface.v1.WarehouseUser
+	0,  // 3: warehouse_iface.v1.ListWarehousesResponse.warehouses:type_name -> warehouse_iface.v1.Warehouse
+	0,  // 4: warehouse_iface.v1.CreateWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
+	0,  // 5: warehouse_iface.v1.UpdateWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
+	0,  // 6: warehouse_iface.v1.ArchiveWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
+	1,  // 7: warehouse_iface.v1.GrantWarehouseAccessResponse.membership:type_name -> warehouse_iface.v1.UserWarehouseMembership
+	1,  // 8: warehouse_iface.v1.ListUserWarehousesResponse.memberships:type_name -> warehouse_iface.v1.UserWarehouseMembership
+	0,  // 9: warehouse_iface.v1.ListUserWarehousesResponse.warehouses:type_name -> warehouse_iface.v1.Warehouse
+	1,  // 10: warehouse_iface.v1.SetDefaultWarehouseResponse.membership:type_name -> warehouse_iface.v1.UserWarehouseMembership
+	0,  // 11: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
+	10, // 12: warehouse_iface.v1.WarehouseService.ListWarehouses:input_type -> warehouse_iface.v1.ListWarehousesRequest
+	5,  // 13: warehouse_iface.v1.WarehouseService.GetWarehouse:input_type -> warehouse_iface.v1.GetWarehouseRequest
+	8,  // 14: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:input_type -> warehouse_iface.v1.ListWarehouseUsersRequest
+	12, // 15: warehouse_iface.v1.WarehouseService.CreateWarehouse:input_type -> warehouse_iface.v1.CreateWarehouseRequest
+	14, // 16: warehouse_iface.v1.WarehouseService.UpdateWarehouse:input_type -> warehouse_iface.v1.UpdateWarehouseRequest
+	16, // 17: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:input_type -> warehouse_iface.v1.ArchiveWarehouseRequest
+	18, // 18: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:input_type -> warehouse_iface.v1.GrantWarehouseAccessRequest
+	20, // 19: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:input_type -> warehouse_iface.v1.RevokeWarehouseAccessRequest
+	22, // 20: warehouse_iface.v1.WarehouseService.ListUserWarehouses:input_type -> warehouse_iface.v1.ListUserWarehousesRequest
+	24, // 21: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:input_type -> warehouse_iface.v1.SetDefaultWarehouseRequest
+	26, // 22: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:input_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
+	3,  // 23: warehouse_iface.v1.WarehouseService.ListWarehouseStats:input_type -> warehouse_iface.v1.ListWarehouseStatsRequest
+	11, // 24: warehouse_iface.v1.WarehouseService.ListWarehouses:output_type -> warehouse_iface.v1.ListWarehousesResponse
+	6,  // 25: warehouse_iface.v1.WarehouseService.GetWarehouse:output_type -> warehouse_iface.v1.GetWarehouseResponse
+	9,  // 26: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:output_type -> warehouse_iface.v1.ListWarehouseUsersResponse
+	13, // 27: warehouse_iface.v1.WarehouseService.CreateWarehouse:output_type -> warehouse_iface.v1.CreateWarehouseResponse
+	15, // 28: warehouse_iface.v1.WarehouseService.UpdateWarehouse:output_type -> warehouse_iface.v1.UpdateWarehouseResponse
+	17, // 29: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:output_type -> warehouse_iface.v1.ArchiveWarehouseResponse
+	19, // 30: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:output_type -> warehouse_iface.v1.GrantWarehouseAccessResponse
+	21, // 31: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:output_type -> warehouse_iface.v1.RevokeWarehouseAccessResponse
+	23, // 32: warehouse_iface.v1.WarehouseService.ListUserWarehouses:output_type -> warehouse_iface.v1.ListUserWarehousesResponse
+	25, // 33: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:output_type -> warehouse_iface.v1.SetDefaultWarehouseResponse
+	27, // 34: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:output_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
+	4,  // 35: warehouse_iface.v1.WarehouseService.ListWarehouseStats:output_type -> warehouse_iface.v1.ListWarehouseStatsResponse
+	24, // [24:36] is the sub-list for method output_type
+	12, // [12:24] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_warehouse_iface_v1_warehouse_proto_init() }
@@ -1594,7 +1786,7 @@ func file_warehouse_iface_v1_warehouse_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_warehouse_iface_v1_warehouse_proto_rawDesc), len(file_warehouse_iface_v1_warehouse_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

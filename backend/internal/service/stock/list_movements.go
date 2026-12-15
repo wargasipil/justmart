@@ -22,9 +22,15 @@ func (s *StockService) ListMovements(
 	if err != nil {
 		return nil, err
 	}
-	warehouseID, err := common.ResolveWarehouse(ctx, s.db, caller)
-	if err != nil {
-		return nil, err
+	// An explicit warehouse_id lists that warehouse's ledger (a warehouse detail
+	// page); empty keeps the active-warehouse scoping (X-Warehouse-Id), like
+	// ListTransfers' explicit warehouse_id.
+	warehouseID := strings.TrimSpace(req.Msg.WarehouseId)
+	if warehouseID == "" {
+		warehouseID, err = common.ResolveWarehouse(ctx, s.db, caller)
+		if err != nil {
+			return nil, err
+		}
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 	applyFilters := func(q *gorm.DB) *gorm.DB {
@@ -64,12 +70,15 @@ func (s *StockService) ListMovements(
 	}
 	var rows []model.StockMovement
 	if err := applyFilters(s.db.WithContext(ctx).Model(&model.StockMovement{})).
-		Order("created_at DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		Order("created_at DESC, id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := make([]*inventoryifacev1.StockMovement, 0, len(rows))
 	for _, r := range rows {
 		out = append(out, movementToProto(&r))
+	}
+	if err := enrichMovements(ctx, s.db, out); err != nil {
+		return nil, err
 	}
 	return connect.NewResponse(&inventoryifacev1.ListMovementsResponse{
 		Movements: out,

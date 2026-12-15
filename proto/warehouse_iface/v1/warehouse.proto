@@ -75,7 +75,31 @@ service WarehouseService {
   rpc SetGlobalDefaultWarehouse(SetGlobalDefaultWarehouseRequest) returns (SetGlobalDefaultWarehouseResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+
+  // ListWarehouseStats returns stock figures for the given warehouses (the
+  // warehouse list/detail cards), one WarehouseStats per requested id that
+  // exists (active or archived). Resolve-style: ids are deduped and capped at
+  // 500; an empty request returns nothing. Cost-bearing (stock_value), so
+  // managers only.
+  rpc ListWarehouseStats(ListWarehouseStatsRequest) returns (ListWarehouseStatsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
 }
+
+// WarehouseStats are one warehouse's stock figures. On-hand = SUM of the
+// ledger (stock_movements.qty) in that warehouse, per lot.
+message WarehouseStats {
+  string warehouse_id        = 1;
+  int32  product_count       = 2; // distinct products with on-hand > 0 here
+  int64  stock_value         = 3; // SUM(on-hand x batches.cost_price), minor units (same basis as Product.stock_valuation)
+  int32  low_stock_count     = 4; // active products with on-hand here <= the low-stock threshold (zero stock counts, as ListLowStock)
+  int32  expiring_soon_count = 5; // lots with on-hand > 0 here expiring today .. today+90 days
+  int32  expired_count       = 6; // lots with on-hand > 0 here whose expiry is before today
+}
+
+message ListWarehouseStatsRequest  { repeated string warehouse_ids = 1; }
+message ListWarehouseStatsResponse { repeated WarehouseStats stats = 1; }
 
 message GetWarehouseRequest  { string id = 1; }
 message GetWarehouseResponse { Warehouse warehouse = 1; }

@@ -34,5 +34,9 @@ func (s *PriceAgreementService) UnarchivePriceAgreement(
 		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
 	}
 	pa.Active = true
-	return connect.NewResponse(&inventoryifacev1.UnarchivePriceAgreementResponse{Agreement: agreementToProto(pa)}), nil
+	one, err := s.withLastPurchase(ctx, pa)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&inventoryifacev1.UnarchivePriceAgreementResponse{Agreement: one}), nil
 }

@@ -81,5 +81,9 @@ func (s *StockService) RecordMovement(
 		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
 	}
 
-	return connect.NewResponse(&inventoryifacev1.RecordMovementResponse{Movement: movementToProto(&mv)}), nil
+	out := movementToProto(&mv)
+	if err := enrichMovements(ctx, s.db, []*inventoryifacev1.StockMovement{out}); err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&inventoryifacev1.RecordMovementResponse{Movement: out}), nil
 }

@@ -30,6 +30,14 @@ const (
 	MovementType_MOVEMENT_TYPE_SALE        MovementType = 2
 	MovementType_MOVEMENT_TYPE_ADJUSTMENT  MovementType = 3
 	MovementType_MOVEMENT_TYPE_WRITE_OFF   MovementType = 4
+	// Written by StockTransferService (a pair: OUT in the source warehouse,
+	// IN in the destination, both carrying transfer_id). Read-only here.
+	MovementType_MOVEMENT_TYPE_TRANSFER_IN  MovementType = 5
+	MovementType_MOVEMENT_TYPE_TRANSFER_OUT MovementType = 6
+	// A customer refund putting stock back (SaleService.RefundSale).
+	MovementType_MOVEMENT_TYPE_RETURN MovementType = 7
+	// Stock sent back to the supplier (PurchaseReturnService), negative.
+	MovementType_MOVEMENT_TYPE_PURCHASE_RETURN MovementType = 8
 )
 
 // Enum value maps for MovementType.
@@ -40,13 +48,21 @@ var (
 		2: "MOVEMENT_TYPE_SALE",
 		3: "MOVEMENT_TYPE_ADJUSTMENT",
 		4: "MOVEMENT_TYPE_WRITE_OFF",
+		5: "MOVEMENT_TYPE_TRANSFER_IN",
+		6: "MOVEMENT_TYPE_TRANSFER_OUT",
+		7: "MOVEMENT_TYPE_RETURN",
+		8: "MOVEMENT_TYPE_PURCHASE_RETURN",
 	}
 	MovementType_value = map[string]int32{
-		"MOVEMENT_TYPE_UNSPECIFIED": 0,
-		"MOVEMENT_TYPE_PURCHASE":    1,
-		"MOVEMENT_TYPE_SALE":        2,
-		"MOVEMENT_TYPE_ADJUSTMENT":  3,
-		"MOVEMENT_TYPE_WRITE_OFF":   4,
+		"MOVEMENT_TYPE_UNSPECIFIED":     0,
+		"MOVEMENT_TYPE_PURCHASE":        1,
+		"MOVEMENT_TYPE_SALE":            2,
+		"MOVEMENT_TYPE_ADJUSTMENT":      3,
+		"MOVEMENT_TYPE_WRITE_OFF":       4,
+		"MOVEMENT_TYPE_TRANSFER_IN":     5,
+		"MOVEMENT_TYPE_TRANSFER_OUT":    6,
+		"MOVEMENT_TYPE_RETURN":          7,
+		"MOVEMENT_TYPE_PURCHASE_RETURN": 8,
 	}
 )
 
@@ -78,14 +94,30 @@ func (MovementType) EnumDescriptor() ([]byte, []int) {
 }
 
 type StockMovement struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	BatchId       string                 `protobuf:"bytes,2,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
-	Qty           int32                  `protobuf:"varint,3,opt,name=qty,proto3" json:"qty,omitempty"`
-	Type          MovementType           `protobuf:"varint,4,opt,name=type,proto3,enum=inventory_iface.v1.MovementType" json:"type,omitempty"`
-	Reason        string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
-	UserId        string                 `protobuf:"bytes,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	CreatedAt     int64                  `protobuf:"varint,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	BatchId   string                 `protobuf:"bytes,2,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Qty       int32                  `protobuf:"varint,3,opt,name=qty,proto3" json:"qty,omitempty"`
+	Type      MovementType           `protobuf:"varint,4,opt,name=type,proto3,enum=inventory_iface.v1.MovementType" json:"type,omitempty"`
+	Reason    string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	UserId    string                 `protobuf:"bytes,6,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CreatedAt int64                  `protobuf:"varint,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// Display fields, batch-loaded per page so a movement list needs no extra
+	// lookups (ListMovements, RecordMovement).
+	ProductId     string `protobuf:"bytes,8,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string `protobuf:"bytes,9,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ProductSku    string `protobuf:"bytes,10,opt,name=product_sku,json=productSku,proto3" json:"product_sku,omitempty"`
+	BatchNumber   string `protobuf:"bytes,11,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ExpiryDate    string `protobuf:"bytes,12,opt,name=expiry_date,json=expiryDate,proto3" json:"expiry_date,omitempty"` // YYYY-MM-DD (the lot's expiry)
+	BaseUnit      string `protobuf:"bytes,13,opt,name=base_unit,json=baseUnit,proto3" json:"base_unit,omitempty"`       // the product's base unit name (qty is in it)
+	WarehouseId   string `protobuf:"bytes,14,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
+	WarehouseName string `protobuf:"bytes,15,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	UserName      string `protobuf:"bytes,16,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`               // users.name, falling back to email
+	TransferId    string `protobuf:"bytes,17,opt,name=transfer_id,json=transferId,proto3" json:"transfer_id,omitempty"`         // "" when not part of a transfer
+	WriteOffKind  string `protobuf:"bytes,18,opt,name=write_off_kind,json=writeOffKind,proto3" json:"write_off_kind,omitempty"` // EXPIRED / DAMAGED / ... ; "" when none
+	// The lot's on-hand IN THIS MOVEMENT'S WAREHOUSE right after this movement
+	// (running sum ordered by created_at, then id).
+	BalanceAfter  int64 `protobuf:"varint,19,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -169,6 +201,90 @@ func (x *StockMovement) GetCreatedAt() int64 {
 	return 0
 }
 
+func (x *StockMovement) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *StockMovement) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *StockMovement) GetProductSku() string {
+	if x != nil {
+		return x.ProductSku
+	}
+	return ""
+}
+
+func (x *StockMovement) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *StockMovement) GetExpiryDate() string {
+	if x != nil {
+		return x.ExpiryDate
+	}
+	return ""
+}
+
+func (x *StockMovement) GetBaseUnit() string {
+	if x != nil {
+		return x.BaseUnit
+	}
+	return ""
+}
+
+func (x *StockMovement) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
+}
+
+func (x *StockMovement) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+func (x *StockMovement) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
+func (x *StockMovement) GetTransferId() string {
+	if x != nil {
+		return x.TransferId
+	}
+	return ""
+}
+
+func (x *StockMovement) GetWriteOffKind() string {
+	if x != nil {
+		return x.WriteOffKind
+	}
+	return ""
+}
+
+func (x *StockMovement) GetBalanceAfter() int64 {
+	if x != nil {
+		return x.BalanceAfter
+	}
+	return 0
+}
+
 type StockLevel struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	BatchId         string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
@@ -238,15 +354,18 @@ func (x *StockLevel) GetCurrentQuantity() int64 {
 }
 
 type ListMovementsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	BatchId       string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
-	Type          MovementType           `protobuf:"varint,2,opt,name=type,proto3,enum=inventory_iface.v1.MovementType" json:"type,omitempty"`
-	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
-	Offset        int32                  `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
-	ProductId     string                 `protobuf:"bytes,5,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // optional: all movements for a product's batches
-	Query         string                 `protobuf:"bytes,6,opt,name=query,proto3" json:"query,omitempty"`                          // ILIKE batch_number / product name / sku
-	FromUnix      int64                  `protobuf:"varint,7,opt,name=from_unix,json=fromUnix,proto3" json:"from_unix,omitempty"`   // created_at range lower bound (0 = unbounded)
-	ToUnix        int64                  `protobuf:"varint,8,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`         // created_at range upper bound (exclusive; 0 = unbounded)
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	BatchId   string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Type      MovementType           `protobuf:"varint,2,opt,name=type,proto3,enum=inventory_iface.v1.MovementType" json:"type,omitempty"`
+	Limit     int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset    int32                  `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	ProductId string                 `protobuf:"bytes,5,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // optional: all movements for a product's batches
+	Query     string                 `protobuf:"bytes,6,opt,name=query,proto3" json:"query,omitempty"`                          // ILIKE batch_number / product name / sku
+	FromUnix  int64                  `protobuf:"varint,7,opt,name=from_unix,json=fromUnix,proto3" json:"from_unix,omitempty"`   // created_at range lower bound (0 = unbounded)
+	ToUnix    int64                  `protobuf:"varint,8,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`         // created_at range upper bound (exclusive; 0 = unbounded)
+	// Optional: list this warehouse's ledger instead of the active one
+	// (X-Warehouse-Id). Empty = the active warehouse, as before.
+	WarehouseId   string `protobuf:"bytes,9,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -335,6 +454,13 @@ func (x *ListMovementsRequest) GetToUnix() int64 {
 		return x.ToUnix
 	}
 	return 0
+}
+
+func (x *ListMovementsRequest) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
 }
 
 type ListMovementsResponse struct {
@@ -593,7 +719,7 @@ var File_inventory_iface_v1_stock_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"\n" +
-	"\x1einventory_iface/v1/stock.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xd2\x01\n" +
+	"\x1einventory_iface/v1/stock.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xe9\x04\n" +
 	"\rStockMovement\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
 	"\bbatch_id\x18\x02 \x01(\tR\abatchId\x12\x10\n" +
@@ -602,7 +728,24 @@ const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x17\n" +
 	"\auser_id\x18\x06 \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\a \x01(\x03R\tcreatedAt\"\x92\x01\n" +
+	"created_at\x18\a \x01(\x03R\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\b \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\t \x01(\tR\vproductName\x12\x1f\n" +
+	"\vproduct_sku\x18\n" +
+	" \x01(\tR\n" +
+	"productSku\x12!\n" +
+	"\fbatch_number\x18\v \x01(\tR\vbatchNumber\x12\x1f\n" +
+	"\vexpiry_date\x18\f \x01(\tR\n" +
+	"expiryDate\x12\x1b\n" +
+	"\tbase_unit\x18\r \x01(\tR\bbaseUnit\x12!\n" +
+	"\fwarehouse_id\x18\x0e \x01(\tR\vwarehouseId\x12%\n" +
+	"\x0ewarehouse_name\x18\x0f \x01(\tR\rwarehouseName\x12\x1b\n" +
+	"\tuser_name\x18\x10 \x01(\tR\buserName\x12\x1f\n" +
+	"\vtransfer_id\x18\x11 \x01(\tR\n" +
+	"transferId\x12$\n" +
+	"\x0ewrite_off_kind\x18\x12 \x01(\tR\fwriteOffKind\x12#\n" +
+	"\rbalance_after\x18\x13 \x01(\x03R\fbalanceAfter\"\x92\x01\n" +
 	"\n" +
 	"StockLevel\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12\x1d\n" +
@@ -610,7 +753,7 @@ const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"product_id\x18\x02 \x01(\tR\tproductId\x12\x1f\n" +
 	"\vexpiry_date\x18\x03 \x01(\tR\n" +
 	"expiryDate\x12)\n" +
-	"\x10current_quantity\x18\x04 \x01(\x03R\x0fcurrentQuantity\"\x80\x02\n" +
+	"\x10current_quantity\x18\x04 \x01(\x03R\x0fcurrentQuantity\"\xa3\x02\n" +
 	"\x14ListMovementsRequest\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x124\n" +
 	"\x04type\x18\x02 \x01(\x0e2 .inventory_iface.v1.MovementTypeR\x04type\x12\x14\n" +
@@ -620,7 +763,8 @@ const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"product_id\x18\x05 \x01(\tR\tproductId\x12\x14\n" +
 	"\x05query\x18\x06 \x01(\tR\x05query\x12\x1b\n" +
 	"\tfrom_unix\x18\a \x01(\x03R\bfromUnix\x12\x17\n" +
-	"\ato_unix\x18\b \x01(\x03R\x06toUnix\"n\n" +
+	"\ato_unix\x18\b \x01(\x03R\x06toUnix\x12!\n" +
+	"\fwarehouse_id\x18\t \x01(\tR\vwarehouseId\"n\n" +
 	"\x15ListMovementsResponse\x12?\n" +
 	"\tmovements\x18\x01 \x03(\v2!.inventory_iface.v1.StockMovementR\tmovements\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"\x92\x01\n" +
@@ -635,13 +779,17 @@ const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\"P\n" +
 	"\x16GetStockLevelsResponse\x126\n" +
-	"\x06levels\x18\x01 \x03(\v2\x1e.inventory_iface.v1.StockLevelR\x06levels*\x9c\x01\n" +
+	"\x06levels\x18\x01 \x03(\v2\x1e.inventory_iface.v1.StockLevelR\x06levels*\x98\x02\n" +
 	"\fMovementType\x12\x1d\n" +
 	"\x19MOVEMENT_TYPE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16MOVEMENT_TYPE_PURCHASE\x10\x01\x12\x16\n" +
 	"\x12MOVEMENT_TYPE_SALE\x10\x02\x12\x1c\n" +
 	"\x18MOVEMENT_TYPE_ADJUSTMENT\x10\x03\x12\x1b\n" +
-	"\x17MOVEMENT_TYPE_WRITE_OFF\x10\x042\xea\x02\n" +
+	"\x17MOVEMENT_TYPE_WRITE_OFF\x10\x04\x12\x1d\n" +
+	"\x19MOVEMENT_TYPE_TRANSFER_IN\x10\x05\x12\x1e\n" +
+	"\x1aMOVEMENT_TYPE_TRANSFER_OUT\x10\x06\x12\x18\n" +
+	"\x14MOVEMENT_TYPE_RETURN\x10\a\x12!\n" +
+	"\x1dMOVEMENT_TYPE_PURCHASE_RETURN\x10\b2\xea\x02\n" +
 	"\x14StockMovementService\x12n\n" +
 	"\rListMovements\x12(.inventory_iface.v1.ListMovementsRequest\x1a).inventory_iface.v1.ListMovementsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12o\n" +
 	"\x0eRecordMovement\x12).inventory_iface.v1.RecordMovementRequest\x1a*.inventory_iface.v1.RecordMovementResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12q\n" +

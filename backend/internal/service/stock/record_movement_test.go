@@ -177,3 +177,22 @@ func TestRecordMovement_Unauthenticated(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 }
+
+// acceptance: STOCK-4
+func TestRecordMovement_ResponseCarriesDisplayFieldsAndBalance(t *testing.T) {
+	t.Parallel()
+	f := newLedgerFixture(t)
+
+	resp, err := f.svc.RecordMovement(f.ctx, connect.NewRequest(&inventoryifacev1.RecordMovementRequest{
+		BatchId: f.lot1, Qty: 5, Type: inventoryifacev1.MovementType_MOVEMENT_TYPE_ADJUSTMENT, Reason: "recount",
+	}))
+	require.NoError(t, err)
+	m := resp.Msg.Movement
+	require.Equal(t, int64(7), m.BalanceAfter) // 2 on hand in MAIN + 5
+	require.Equal(t, "Test Product", m.ProductName)
+	require.Equal(t, "B-1", m.BatchNumber)
+	require.Equal(t, "tab", m.BaseUnit)
+	require.Equal(t, f.mainID, m.WarehouseId)
+	require.Equal(t, "Gudang Utama", m.WarehouseName)
+	require.NotEmpty(t, m.UserName)
+}

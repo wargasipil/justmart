@@ -74,5 +74,9 @@ func (s *PriceAgreementService) UpdatePriceAgreement(
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&inventoryifacev1.UpdatePriceAgreementResponse{Agreement: agreementToProto(pa)}), nil
+	one, err := s.withLastPurchase(ctx, pa)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&inventoryifacev1.UpdatePriceAgreementResponse{Agreement: one}), nil
 }

@@ -94,8 +94,14 @@ type PriceAgreement struct {
 	Note          string                 `protobuf:"bytes,10,opt,name=note,proto3" json:"note,omitempty"`
 	Active        bool                   `protobuf:"varint,11,opt,name=active,proto3" json:"active,omitempty"`
 	CreatedAt     int64                  `protobuf:"varint,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// What this shop last paid THIS supplier for THIS product, for 1 of this
+	// agreement's unit (minor units), from the newest restock log row. Same basis
+	// as the lot cost: NET of the line discount, PPN included when the order had
+	// it. 0 = never bought from this supplier.
+	LastPurchasePrice int64 `protobuf:"varint,13,opt,name=last_purchase_price,json=lastPurchasePrice,proto3" json:"last_purchase_price,omitempty"`
+	LastPurchaseAt    int64 `protobuf:"varint,14,opt,name=last_purchase_at,json=lastPurchaseAt,proto3" json:"last_purchase_at,omitempty"` // unix seconds of that receipt; 0 when none
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *PriceAgreement) Reset() {
@@ -208,6 +214,20 @@ func (x *PriceAgreement) GetActive() bool {
 func (x *PriceAgreement) GetCreatedAt() int64 {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return 0
+}
+
+func (x *PriceAgreement) GetLastPurchasePrice() int64 {
+	if x != nil {
+		return x.LastPurchasePrice
+	}
+	return 0
+}
+
+func (x *PriceAgreement) GetLastPurchaseAt() int64 {
+	if x != nil {
+		return x.LastPurchaseAt
 	}
 	return 0
 }
@@ -1069,7 +1089,7 @@ var File_inventory_iface_v1_price_agreement_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_price_agreement_proto_rawDesc = "" +
 	"\n" +
-	"(inventory_iface/v1/price_agreement.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xe7\x02\n" +
+	"(inventory_iface/v1/price_agreement.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xc1\x03\n" +
 	"\x0ePriceAgreement\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vsupplier_id\x18\x02 \x01(\tR\n" +
@@ -1089,7 +1109,9 @@ const file_inventory_iface_v1_price_agreement_proto_rawDesc = "" +
 	" \x01(\tR\x04note\x12\x16\n" +
 	"\x06active\x18\v \x01(\bR\x06active\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\f \x01(\x03R\tcreatedAt\"\x93\x02\n" +
+	"created_at\x18\f \x01(\x03R\tcreatedAt\x12.\n" +
+	"\x13last_purchase_price\x18\r \x01(\x03R\x11lastPurchasePrice\x12(\n" +
+	"\x10last_purchase_at\x18\x0e \x01(\x03R\x0elastPurchaseAt\"\x93\x02\n" +
 	"\x1aListPriceAgreementsRequest\x12\x1f\n" +
 	"\vsupplier_id\x18\x01 \x01(\tR\n" +
 	"supplierId\x12\x1d\n" +

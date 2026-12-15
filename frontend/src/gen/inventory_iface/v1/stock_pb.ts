@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file inventory_iface/v1/stock.proto.
  */
 export const file_inventory_iface_v1_stock: GenFile = /*@__PURE__*/
-  fileDesc("Ch5pbnZlbnRvcnlfaWZhY2UvdjEvc3RvY2sucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSKfAQoNU3RvY2tNb3ZlbWVudBIKCgJpZBgBIAEoCRIQCghiYXRjaF9pZBgCIAEoCRILCgNxdHkYAyABKAUSLgoEdHlwZRgEIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5Nb3ZlbWVudFR5cGUSDgoGcmVhc29uGAUgASgJEg8KB3VzZXJfaWQYBiABKAkSEgoKY3JlYXRlZF9hdBgHIAEoAyJhCgpTdG9ja0xldmVsEhAKCGJhdGNoX2lkGAEgASgJEhIKCnByb2R1Y3RfaWQYAiABKAkSEwoLZXhwaXJ5X2RhdGUYAyABKAkSGAoQY3VycmVudF9xdWFudGl0eRgEIAEoAyK+AQoUTGlzdE1vdmVtZW50c1JlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSLgoEdHlwZRgCIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5Nb3ZlbWVudFR5cGUSDQoFbGltaXQYAyABKAUSDgoGb2Zmc2V0GAQgASgFEhIKCnByb2R1Y3RfaWQYBSABKAkSDQoFcXVlcnkYBiABKAkSEQoJZnJvbV91bml4GAcgASgDEg8KB3RvX3VuaXgYCCABKAMiXAoVTGlzdE1vdmVtZW50c1Jlc3BvbnNlEjQKCW1vdmVtZW50cxgBIAMoCzIhLmludmVudG9yeV9pZmFjZS52MS5TdG9ja01vdmVtZW50Eg0KBXRvdGFsGAIgASgFInYKFVJlY29yZE1vdmVtZW50UmVxdWVzdBIQCghiYXRjaF9pZBgBIAEoCRILCgNxdHkYAiABKAUSLgoEdHlwZRgDIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5Nb3ZlbWVudFR5cGUSDgoGcmVhc29uGAQgASgJIk0KFlJlY29yZE1vdmVtZW50UmVzcG9uc2USMwoIbW92ZW1lbnQYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuU3RvY2tNb3ZlbWVudCIrChVHZXRTdG9ja0xldmVsc1JlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJIChZHZXRTdG9ja0xldmVsc1Jlc3BvbnNlEi4KBmxldmVscxgBIAMoCzIeLmludmVudG9yeV9pZmFjZS52MS5TdG9ja0xldmVsKpwBCgxNb3ZlbWVudFR5cGUSHQoZTU9WRU1FTlRfVFlQRV9VTlNQRUNJRklFRBAAEhoKFk1PVkVNRU5UX1RZUEVfUFVSQ0hBU0UQARIWChJNT1ZFTUVOVF9UWVBFX1NBTEUQAhIcChhNT1ZFTUVOVF9UWVBFX0FESlVTVE1FTlQQAxIbChdNT1ZFTUVOVF9UWVBFX1dSSVRFX09GRhAEMuoCChRTdG9ja01vdmVtZW50U2VydmljZRJuCg1MaXN0TW92ZW1lbnRzEiguaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RNb3ZlbWVudHNSZXF1ZXN0GikuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RNb3ZlbWVudHNSZXNwb25zZSIIirUYBAECAwQSbwoOUmVjb3JkTW92ZW1lbnQSKS5pbnZlbnRvcnlfaWZhY2UudjEuUmVjb3JkTW92ZW1lbnRSZXF1ZXN0GiouaW52ZW50b3J5X2lmYWNlLnYxLlJlY29yZE1vdmVtZW50UmVzcG9uc2UiBoq1GAIBAhJxCg5HZXRTdG9ja0xldmVscxIpLmludmVudG9yeV9pZmFjZS52MS5HZXRTdG9ja0xldmVsc1JlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuR2V0U3RvY2tMZXZlbHNSZXNwb25zZSIIirUYBAECAwRCRVpDZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9pbnZlbnRvcnlfaWZhY2UvdjE7aW52ZW50b3J5aWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("Ch5pbnZlbnRvcnlfaWZhY2UvdjEvc3RvY2sucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSKhAwoNU3RvY2tNb3ZlbWVudBIKCgJpZBgBIAEoCRIQCghiYXRjaF9pZBgCIAEoCRILCgNxdHkYAyABKAUSLgoEdHlwZRgEIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5Nb3ZlbWVudFR5cGUSDgoGcmVhc29uGAUgASgJEg8KB3VzZXJfaWQYBiABKAkSEgoKY3JlYXRlZF9hdBgHIAEoAxISCgpwcm9kdWN0X2lkGAggASgJEhQKDHByb2R1Y3RfbmFtZRgJIAEoCRITCgtwcm9kdWN0X3NrdRgKIAEoCRIUCgxiYXRjaF9udW1iZXIYCyABKAkSEwoLZXhwaXJ5X2RhdGUYDCABKAkSEQoJYmFzZV91bml0GA0gASgJEhQKDHdhcmVob3VzZV9pZBgOIAEoCRIWCg53YXJlaG91c2VfbmFtZRgPIAEoCRIRCgl1c2VyX25hbWUYECABKAkSEwoLdHJhbnNmZXJfaWQYESABKAkSFgoOd3JpdGVfb2ZmX2tpbmQYEiABKAkSFQoNYmFsYW5jZV9hZnRlchgTIAEoAyJhCgpTdG9ja0xldmVsEhAKCGJhdGNoX2lkGAEgASgJEhIKCnByb2R1Y3RfaWQYAiABKAkSEwoLZXhwaXJ5X2RhdGUYAyABKAkSGAoQY3VycmVudF9xdWFudGl0eRgEIAEoAyLUAQoUTGlzdE1vdmVtZW50c1JlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSLgoEdHlwZRgCIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5Nb3ZlbWVudFR5cGUSDQoFbGltaXQYAyABKAUSDgoGb2Zmc2V0GAQgASgFEhIKCnByb2R1Y3RfaWQYBSABKAkSDQoFcXVlcnkYBiABKAkSEQoJZnJvbV91bml4GAcgASgDEg8KB3RvX3VuaXgYCCABKAMSFAoMd2FyZWhvdXNlX2lkGAkgASgJIlwKFUxpc3RNb3ZlbWVudHNSZXNwb25zZRI0Cgltb3ZlbWVudHMYASADKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuU3RvY2tNb3ZlbWVudBINCgV0b3RhbBgCIAEoBSJ2ChVSZWNvcmRNb3ZlbWVudFJlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSCwoDcXR5GAIgASgFEi4KBHR5cGUYAyABKA4yIC5pbnZlbnRvcnlfaWZhY2UudjEuTW92ZW1lbnRUeXBlEg4KBnJlYXNvbhgEIAEoCSJNChZSZWNvcmRNb3ZlbWVudFJlc3BvbnNlEjMKCG1vdmVtZW50GAEgASgLMiEuaW52ZW50b3J5X2lmYWNlLnYxLlN0b2NrTW92ZW1lbnQiKwoVR2V0U3RvY2tMZXZlbHNSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkiSAoWR2V0U3RvY2tMZXZlbHNSZXNwb25zZRIuCgZsZXZlbHMYASADKAsyHi5pbnZlbnRvcnlfaWZhY2UudjEuU3RvY2tMZXZlbCqYAgoMTW92ZW1lbnRUeXBlEh0KGU1PVkVNRU5UX1RZUEVfVU5TUEVDSUZJRUQQABIaChZNT1ZFTUVOVF9UWVBFX1BVUkNIQVNFEAESFgoSTU9WRU1FTlRfVFlQRV9TQUxFEAISHAoYTU9WRU1FTlRfVFlQRV9BREpVU1RNRU5UEAMSGwoXTU9WRU1FTlRfVFlQRV9XUklURV9PRkYQBBIdChlNT1ZFTUVOVF9UWVBFX1RSQU5TRkVSX0lOEAUSHgoaTU9WRU1FTlRfVFlQRV9UUkFOU0ZFUl9PVVQQBhIYChRNT1ZFTUVOVF9UWVBFX1JFVFVSThAHEiEKHU1PVkVNRU5UX1RZUEVfUFVSQ0hBU0VfUkVUVVJOEAgy6gIKFFN0b2NrTW92ZW1lbnRTZXJ2aWNlEm4KDUxpc3RNb3ZlbWVudHMSKC5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdE1vdmVtZW50c1JlcXVlc3QaKS5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdE1vdmVtZW50c1Jlc3BvbnNlIgiKtRgEAQIDBBJvCg5SZWNvcmRNb3ZlbWVudBIpLmludmVudG9yeV9pZmFjZS52MS5SZWNvcmRNb3ZlbWVudFJlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuUmVjb3JkTW92ZW1lbnRSZXNwb25zZSIGirUYAgECEnEKDkdldFN0b2NrTGV2ZWxzEikuaW52ZW50b3J5X2lmYWNlLnYxLkdldFN0b2NrTGV2ZWxzUmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5HZXRTdG9ja0xldmVsc1Jlc3BvbnNlIgiKtRgEAQIDBEJFWkNnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL2ludmVudG9yeV9pZmFjZS92MTtpbnZlbnRvcnlpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
 
 /**
  * @generated from message inventory_iface.v1.StockMovement
@@ -51,6 +51,82 @@ export type StockMovement = Message<"inventory_iface.v1.StockMovement"> & {
    * @generated from field: int64 created_at = 7;
    */
   createdAt: bigint;
+
+  /**
+   * Display fields, batch-loaded per page so a movement list needs no extra
+   * lookups (ListMovements, RecordMovement).
+   *
+   * @generated from field: string product_id = 8;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 9;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string product_sku = 10;
+   */
+  productSku: string;
+
+  /**
+   * @generated from field: string batch_number = 11;
+   */
+  batchNumber: string;
+
+  /**
+   * YYYY-MM-DD (the lot's expiry)
+   *
+   * @generated from field: string expiry_date = 12;
+   */
+  expiryDate: string;
+
+  /**
+   * the product's base unit name (qty is in it)
+   *
+   * @generated from field: string base_unit = 13;
+   */
+  baseUnit: string;
+
+  /**
+   * @generated from field: string warehouse_id = 14;
+   */
+  warehouseId: string;
+
+  /**
+   * @generated from field: string warehouse_name = 15;
+   */
+  warehouseName: string;
+
+  /**
+   * users.name, falling back to email
+   *
+   * @generated from field: string user_name = 16;
+   */
+  userName: string;
+
+  /**
+   * "" when not part of a transfer
+   *
+   * @generated from field: string transfer_id = 17;
+   */
+  transferId: string;
+
+  /**
+   * EXPIRED / DAMAGED / ... ; "" when none
+   *
+   * @generated from field: string write_off_kind = 18;
+   */
+  writeOffKind: string;
+
+  /**
+   * The lot's on-hand IN THIS MOVEMENT'S WAREHOUSE right after this movement
+   * (running sum ordered by created_at, then id).
+   *
+   * @generated from field: int64 balance_after = 19;
+   */
+  balanceAfter: bigint;
 };
 
 /**
@@ -143,6 +219,14 @@ export type ListMovementsRequest = Message<"inventory_iface.v1.ListMovementsRequ
    * @generated from field: int64 to_unix = 8;
    */
   toUnix: bigint;
+
+  /**
+   * Optional: list this warehouse's ledger instead of the active one
+   * (X-Warehouse-Id). Empty = the active warehouse, as before.
+   *
+   * @generated from field: string warehouse_id = 9;
+   */
+  warehouseId: string;
 };
 
 /**
@@ -285,6 +369,33 @@ export enum MovementType {
    * @generated from enum value: MOVEMENT_TYPE_WRITE_OFF = 4;
    */
   WRITE_OFF = 4,
+
+  /**
+   * Written by StockTransferService (a pair: OUT in the source warehouse,
+   * IN in the destination, both carrying transfer_id). Read-only here.
+   *
+   * @generated from enum value: MOVEMENT_TYPE_TRANSFER_IN = 5;
+   */
+  TRANSFER_IN = 5,
+
+  /**
+   * @generated from enum value: MOVEMENT_TYPE_TRANSFER_OUT = 6;
+   */
+  TRANSFER_OUT = 6,
+
+  /**
+   * A customer refund putting stock back (SaleService.RefundSale).
+   *
+   * @generated from enum value: MOVEMENT_TYPE_RETURN = 7;
+   */
+  RETURN = 7,
+
+  /**
+   * Stock sent back to the supplier (PurchaseReturnService), negative.
+   *
+   * @generated from enum value: MOVEMENT_TYPE_PURCHASE_RETURN = 8;
+   */
+  PURCHASE_RETURN = 8,
 }
 
 /**

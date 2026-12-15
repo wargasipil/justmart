@@ -12,6 +12,14 @@ enum MovementType {
   MOVEMENT_TYPE_SALE = 2;
   MOVEMENT_TYPE_ADJUSTMENT = 3;
   MOVEMENT_TYPE_WRITE_OFF = 4;
+  // Written by StockTransferService (a pair: OUT in the source warehouse,
+  // IN in the destination, both carrying transfer_id). Read-only here.
+  MOVEMENT_TYPE_TRANSFER_IN = 5;
+  MOVEMENT_TYPE_TRANSFER_OUT = 6;
+  // A customer refund putting stock back (SaleService.RefundSale).
+  MOVEMENT_TYPE_RETURN = 7;
+  // Stock sent back to the supplier (PurchaseReturnService), negative.
+  MOVEMENT_TYPE_PURCHASE_RETURN = 8;
 }
 
 message StockMovement {
@@ -22,6 +30,23 @@ message StockMovement {
   string reason = 5;
   string user_id = 6;
   int64 created_at = 7;
+
+  // Display fields, batch-loaded per page so a movement list needs no extra
+  // lookups (ListMovements, RecordMovement).
+  string product_id = 8;
+  string product_name = 9;
+  string product_sku = 10;
+  string batch_number = 11;
+  string expiry_date = 12;     // YYYY-MM-DD (the lot's expiry)
+  string base_unit = 13;       // the product's base unit name (qty is in it)
+  string warehouse_id = 14;
+  string warehouse_name = 15;
+  string user_name = 16;       // users.name, falling back to email
+  string transfer_id = 17;     // "" when not part of a transfer
+  string write_off_kind = 18;  // EXPIRED / DAMAGED / ... ; "" when none
+  // The lot's on-hand IN THIS MOVEMENT'S WAREHOUSE right after this movement
+  // (running sum ordered by created_at, then id).
+  int64 balance_after = 19;
 }
 
 message StockLevel {
@@ -62,6 +87,9 @@ message ListMovementsRequest {
   string query = 6;         // ILIKE batch_number / product name / sku
   int64 from_unix = 7;      // created_at range lower bound (0 = unbounded)
   int64 to_unix = 8;        // created_at range upper bound (exclusive; 0 = unbounded)
+  // Optional: list this warehouse's ledger instead of the active one
+  // (X-Warehouse-Id). Empty = the active warehouse, as before.
+  string warehouse_id = 9;
 }
 message ListMovementsResponse {
   repeated StockMovement movements = 1;

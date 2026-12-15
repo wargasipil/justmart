@@ -24,9 +24,10 @@ func (s *TransferService) ListTransfers(
 	}
 	// Scope to the active warehouse — transfers touching it (from OR to). An
 	// explicit warehouse_id in the request overrides; otherwise resolve from the
-	// X-Warehouse-Id header like every other inventory read.
+	// X-Warehouse-Id header like every other inventory read. all_warehouses
+	// drops the scope (the transfers page's "every warehouse" view).
 	wh := req.Msg.WarehouseId
-	if wh == "" {
+	if wh == "" && !req.Msg.AllWarehouses {
 		wh, err = common.ResolveWarehouse(ctx, s.db, caller)
 		if err != nil {
 			return nil, err
@@ -34,7 +35,9 @@ func (s *TransferService) ListTransfers(
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 	applyFilters := func(q *gorm.DB) *gorm.DB {
-		q = q.Where("from_warehouse_id = ? OR to_warehouse_id = ?", wh, wh)
+		if !req.Msg.AllWarehouses {
+			q = q.Where("from_warehouse_id = ? OR to_warehouse_id = ?", wh, wh)
+		}
 		if query := strings.TrimSpace(req.Msg.Query); query != "" {
 			pattern := "%" + query + "%"
 			q = q.Where("transfer_no "+common.LikeOp(q)+" ? OR note "+common.LikeOp(q)+" ?", pattern, pattern)

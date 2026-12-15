@@ -72,6 +72,44 @@ func TestListTransfers_EmptyWhenNoneTouchWarehouse(t *testing.T) {
 	require.Empty(t, resp.Msg.Transfers)
 }
 
+// acceptance: TRANSFER-12
+func TestListTransfers_AllWarehousesIgnoresTheActiveOne(t *testing.T) {
+	t.Parallel()
+	gormDB, cfg := servicetest.New(t)
+	ownerID := servicetest.EnsureOwner(t, gormDB, cfg)
+	svc := transfersvc.NewTransferService(gormDB)
+	// The caller's active warehouse is MAIN; the transfer runs between two
+	// other warehouses, so only the every-warehouse view lists it.
+	ctx := servicetest.OwnerCtx(context.Background(), ownerID)
+
+	a := seedWarehouse(t, gormDB, "WH2", "Gudang Cabang")
+	b := seedWarehouse(t, gormDB, "WH3", "Gudang Lain")
+	batchID := seedStockedBatch(t, gormDB, ownerID, a, 50)
+	_, err := svc.CreateTransfer(ctx, connect.NewRequest(&warehouseifacev1.CreateTransferRequest{
+		FromWarehouseId: a,
+		ToWarehouseId:   b,
+		Lines:           []*warehouseifacev1.CreateTransferLineInput{{BatchId: batchID, Qty: 5}},
+	}))
+	require.NoError(t, err)
+
+	scoped, err := svc.ListTransfers(ctx, connect.NewRequest(&warehouseifacev1.ListTransfersRequest{}))
+	require.NoError(t, err)
+	require.Equal(t, int32(0), scoped.Msg.Total)
+
+	all, err := svc.ListTransfers(ctx, connect.NewRequest(&warehouseifacev1.ListTransfersRequest{AllWarehouses: true}))
+	require.NoError(t, err)
+	require.Equal(t, int32(1), all.Msg.Total)
+	require.Equal(t, a, all.Msg.Transfers[0].FromWarehouseId)
+
+	// all_warehouses wins over an explicit warehouse_id.
+	both, err := svc.ListTransfers(ctx, connect.NewRequest(&warehouseifacev1.ListTransfersRequest{
+		AllWarehouses: true,
+		WarehouseId:   defaultWarehouseID(t, gormDB),
+	}))
+	require.NoError(t, err)
+	require.Equal(t, int32(1), both.Msg.Total)
+}
+
 func TestListTransfers_Unauthenticated(t *testing.T) {
 	t.Parallel()
 	gormDB := servicetest.NewDB(t, servicetest.NewConfig(t))

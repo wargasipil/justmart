@@ -23,6 +23,12 @@ message PriceAgreement {
   string note = 10;
   bool active = 11;
   int64 created_at = 12;
+  // What this shop last paid THIS supplier for THIS product, for 1 of this
+  // agreement's unit (minor units), from the newest restock log row. Same basis
+  // as the lot cost: NET of the line discount, PPN included when the order had
+  // it. 0 = never bought from this supplier.
+  int64 last_purchase_price = 13;
+  int64 last_purchase_at = 14;  // unix seconds of that receipt; 0 when none
 }
 
 // Validity-window filter for the list (computed from valid_from/valid_until vs
