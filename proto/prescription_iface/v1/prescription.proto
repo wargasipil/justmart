@@ -29,6 +29,7 @@ message Prescription {
   int32 patient_age = 14;           // resep patient clinical info (0 = unset)
   string patient_weight = 15;       // free text, e.g. "12 kg"
   string patient_allergy = 16;
+  string customer_name = 17;      // patient name, denormalized for lists (List/Get)
 }
 
 message PrescriptionItem {
@@ -82,9 +83,11 @@ service PrescriptionService {
 
 message ListPrescriptionsRequest {
   string customer_id = 1;          // filter (optional)
-  string status = 2;               // filter (optional) — ACTIVE | DISPENSED | EXPIRED | VOIDED
+  string status = 2;               // filter (optional) — ACTIVE | DISPENSED | EXPIRED | VOIDED; total counts the filtered set
   int32 limit = 3;
   int32 offset = 4;
+  // query matches the Rx number, the doctor and the patient name (case-insensitive).
+  string query = 5;
 }
 message ListPrescriptionsResponse {
   repeated Prescription prescriptions = 1;

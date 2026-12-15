@@ -23,10 +23,12 @@ const (
 )
 
 // Status is computed by the server (not stored except for ACTIVE/VOIDED):
-//   ACTIVE    — issued, not voided, not expired, at least one item still has remaining qty
-//   DISPENSED — every item is fully dispensed (dispensed_qty == prescribed_qty)
-//   EXPIRED   — now > expires_at, not voided, not fully dispensed
-//   VOIDED    — explicitly voided by a pharmacist/owner/apoteker
+//
+//	ACTIVE    — issued, not voided, not expired, at least one item still has remaining qty
+//	DISPENSED — every item is fully dispensed (dispensed_qty == prescribed_qty)
+//	EXPIRED   — now > expires_at, not voided, not fully dispensed
+//	VOIDED    — explicitly voided by a pharmacist/owner/apoteker
+//
 // Clients should treat status as read-only.
 type Prescription struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
@@ -46,6 +48,7 @@ type Prescription struct {
 	PatientAge     int32                  `protobuf:"varint,14,opt,name=patient_age,json=patientAge,proto3" json:"patient_age,omitempty"`         // resep patient clinical info (0 = unset)
 	PatientWeight  string                 `protobuf:"bytes,15,opt,name=patient_weight,json=patientWeight,proto3" json:"patient_weight,omitempty"` // free text, e.g. "12 kg"
 	PatientAllergy string                 `protobuf:"bytes,16,opt,name=patient_allergy,json=patientAllergy,proto3" json:"patient_allergy,omitempty"`
+	CustomerName   string                 `protobuf:"bytes,17,opt,name=customer_name,json=customerName,proto3" json:"customer_name,omitempty"` // patient name, denormalized for lists (List/Get)
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -188,6 +191,13 @@ func (x *Prescription) GetPatientWeight() string {
 func (x *Prescription) GetPatientAllergy() string {
 	if x != nil {
 		return x.PatientAllergy
+	}
+	return ""
+}
+
+func (x *Prescription) GetCustomerName() string {
+	if x != nil {
+		return x.CustomerName
 	}
 	return ""
 }
@@ -353,11 +363,13 @@ func (x *PrescriptionItemInput) GetNote() string {
 }
 
 type ListPrescriptionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	CustomerId    string                 `protobuf:"bytes,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"` // filter (optional)
-	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`                           // filter (optional) — ACTIVE | DISPENSED | EXPIRED | VOIDED
-	Limit         int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
-	Offset        int32                  `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	CustomerId string                 `protobuf:"bytes,1,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"` // filter (optional)
+	Status     string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`                           // filter (optional) — ACTIVE | DISPENSED | EXPIRED | VOIDED; total counts the filtered set
+	Limit      int32                  `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset     int32                  `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	// query matches the Rx number, the doctor and the patient name (case-insensitive).
+	Query         string `protobuf:"bytes,5,opt,name=query,proto3" json:"query,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -418,6 +430,13 @@ func (x *ListPrescriptionsRequest) GetOffset() int32 {
 		return x.Offset
 	}
 	return 0
+}
+
+func (x *ListPrescriptionsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
 }
 
 type ListPrescriptionsResponse struct {
@@ -973,7 +992,7 @@ var File_prescription_iface_v1_prescription_proto protoreflect.FileDescriptor
 
 const file_prescription_iface_v1_prescription_proto_rawDesc = "" +
 	"\n" +
-	"(prescription_iface/v1/prescription.proto\x12\x15prescription_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\x87\x04\n" +
+	"(prescription_iface/v1/prescription.proto\x12\x15prescription_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xac\x04\n" +
 	"\fPrescription\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x13\n" +
 	"\x05rx_no\x18\x02 \x01(\tR\x04rxNo\x12\x1f\n" +
@@ -998,7 +1017,8 @@ const file_prescription_iface_v1_prescription_proto_rawDesc = "" +
 	"\vpatient_age\x18\x0e \x01(\x05R\n" +
 	"patientAge\x12%\n" +
 	"\x0epatient_weight\x18\x0f \x01(\tR\rpatientWeight\x12'\n" +
-	"\x0fpatient_allergy\x18\x10 \x01(\tR\x0epatientAllergy\"\xfb\x01\n" +
+	"\x0fpatient_allergy\x18\x10 \x01(\tR\x0epatientAllergy\x12#\n" +
+	"\rcustomer_name\x18\x11 \x01(\tR\fcustomerName\"\xfb\x01\n" +
 	"\x10PrescriptionItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0fprescription_id\x18\x02 \x01(\tR\x0eprescriptionId\x12\x1d\n" +
@@ -1013,13 +1033,14 @@ const file_prescription_iface_v1_prescription_proto_rawDesc = "" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12%\n" +
 	"\x0eprescribed_qty\x18\x02 \x01(\x05R\rprescribedQty\x12/\n" +
 	"\x13dosage_instructions\x18\x03 \x01(\tR\x12dosageInstructions\x12\x12\n" +
-	"\x04note\x18\x04 \x01(\tR\x04note\"\x81\x01\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\"\x97\x01\n" +
 	"\x18ListPrescriptionsRequest\x12\x1f\n" +
 	"\vcustomer_id\x18\x01 \x01(\tR\n" +
 	"customerId\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x04 \x01(\x05R\x06offset\"|\n" +
+	"\x06offset\x18\x04 \x01(\x05R\x06offset\x12\x14\n" +
+	"\x05query\x18\x05 \x01(\tR\x05query\"|\n" +
 	"\x19ListPrescriptionsResponse\x12I\n" +
 	"\rprescriptions\x18\x01 \x03(\v2#.prescription_iface.v1.PrescriptionR\rprescriptions\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"(\n" +

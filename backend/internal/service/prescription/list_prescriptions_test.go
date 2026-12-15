@@ -41,7 +41,7 @@ func TestListPrescriptions_FilterByComputedStatus(t *testing.T) {
 	env := newRxEnv(t)
 	createRx(t, env, 10) // ACTIVE
 
-	// ACTIVE filter keeps it; VOIDED filter drops it (total still counts base rows).
+	// ACTIVE filter keeps it; VOIDED filter drops it.
 	active, err := env.svc.ListPrescriptions(env.ctx, connect.NewRequest(&prescriptionifacev1.ListPrescriptionsRequest{
 		Status: "ACTIVE",
 	}))

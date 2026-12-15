@@ -178,8 +178,15 @@ func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, err
 }
 
 // fullToProto converts a loadFull sale, with the payments received on it.
+// fullToProto is the whole sale for one-sale reads and the finishing writes
+// (GetSale, CompleteSale, RefundSale, ReceiveSalePayment): the customer and
+// product names the list carries too (an order page and a receipt need them),
+// and a credit sale's payments.
 func (s *SaleService) fullToProto(ctx context.Context, sale *model.Sale) (*posifacev1.Sale, error) {
 	out := saleToProto(sale)
+	if err := s.enrichSaleNames(ctx, []*posifacev1.Sale{out}); err != nil {
+		return nil, err
+	}
 	if !sale.IsCredit {
 		return out, nil
 	}

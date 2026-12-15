@@ -93,3 +93,21 @@ func TestGetSale_Unauthenticated(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 }
+
+// acceptance: ORD-8
+func TestGetSale_CarriesCustomerAndProductNames(t *testing.T) {
+	t.Parallel()
+	svc, ctx, db, _ := newSaleSvc(t)
+	productID := seedProduct(t, db, "gs-name-1", "Vitamin C 1000 mg", 2500)
+	customerID := seedCustomer(t, db, "Siti Rahmawati")
+	saleID := startDraft(t, svc, ctx)
+	_, err := svc.AddItem(ctx, connect.NewRequest(&posifacev1.AddItemRequest{SaleId: saleID, ProductId: productID, Qty: 1}))
+	require.NoError(t, err)
+	_, err = svc.SetSaleCustomer(ctx, connect.NewRequest(&posifacev1.SetSaleCustomerRequest{SaleId: saleID, CustomerId: customerID}))
+	require.NoError(t, err)
+
+	resp, err := svc.GetSale(ctx, connect.NewRequest(&posifacev1.GetSaleRequest{Id: saleID}))
+	require.NoError(t, err)
+	require.Equal(t, "Siti Rahmawati", resp.Msg.Sale.CustomerName)
+	require.Equal(t, "Vitamin C 1000 mg", resp.Msg.Sale.Items[0].ProductName)
+}

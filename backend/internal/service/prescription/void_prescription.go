@@ -35,6 +35,6 @@ func (s *PrescriptionService) VoidPrescription(
 	}
 	status := computeRxStatus(full, time.Now())
 	return connect.NewResponse(&prescriptionifacev1.VoidPrescriptionResponse{
-		Prescription: rxToProto(full, status),
+		Prescription: s.named(ctx, rxToProto(full, status)),
 	}), nil
 }

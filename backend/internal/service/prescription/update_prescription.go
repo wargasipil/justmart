@@ -112,6 +112,6 @@ func (s *PrescriptionService) UpdatePrescription(
 	}
 	status := computeRxStatus(full, time.Now())
 	return connect.NewResponse(&prescriptionifacev1.UpdatePrescriptionResponse{
-		Prescription: rxToProto(full, status),
+		Prescription: s.named(ctx, rxToProto(full, status)),
 	}), nil
 }

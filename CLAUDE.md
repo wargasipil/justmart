@@ -879,6 +879,17 @@ A **connector** is a small standalone Windows program ([backend/cmd/connector](b
   - The Rx status rule is shared via the exported `prescription.ComputeStatus` + `prescription.StatusActive` (sale imports prescription — one-way, no cycle).
   - **Frontend POS** ([routes/Pos.tsx](frontend/src/routes/Pos.tsx), all gated by `useBusinessMode().isPharmacy`): a `<PrescriptionBar>` under the customer bar (attach/detach), an `<PrescriptionPickerDialog>` (F5; lists ACTIVE Rx scoped to the sale's patient), and an Rx-required search-row cue (lock + "perlu resep", dimmed but clickable). Clicking an Rx-required product with no attached Rx **defers** the add: it opens the picker, and on attach immediately adds the deferred product (one gesture). Mutations: `useAttachPrescriptionMutation`/`useDetachPrescriptionMutation` ([queries/sales.ts](frontend/src/queries/sales.ts)).
   - Tests: co-located `attach_prescription_test.go` / `detach_prescription_test.go` + `rx_coverage_test.go` (assertRxCovers via AddItem + dispense accrual via CompleteSale), engine-agnostic, green on both. Shared Rx fixtures in `rx_seed_test.go` (`seedRxProduct`/`seedCustomer`/`seedPrescription`).
+- **`ListPrescriptions` filters the computed status in SQL** (F5): ACTIVE / DISPENSED / EXPIRED are
+  EXISTS subqueries over `prescription_items` plus the expiry cutoff (`expires_at` + 1 day, mirroring
+  `computeRxStatus`), VOIDED is stored. So `status` + paging + `total` are consistent (the old
+  "filter the page client-side, total counts base rows" v1 limitation is gone). New
+  `ListPrescriptionsRequest.query` (5): case-insensitive match on the Rx number, the doctor and the
+  patient name. New `Prescription.customer_name` (17): the patient, batch-filled on List/Get/Create/
+  Update/Void (`names.go`, one query, no N+1). Tests: `list_prescriptions_status_test.go` (RX-1, RX-2).
+- **`SaleService` one-sale reads carry names** (F5): `fullToProto` (GetSale, CompleteSale, RefundSale,
+  ReceiveSalePayment) runs `enrichSaleNames`, so `customer_name` / item `product_name` are filled on
+  the order page, the result window and WhatsApp receipts. Cart mutations (AddItem, SetItemQuantity,
+  …) still answer without names; the cashier takes them from its catalog. Test: ORD-8.
 
 ## Inventory model
 - **Money**: `unit_price` (medicines) and `cost_price` (batches) are `BIGINT` storing the **minor currency unit**. For IDR (no subdivision) that's whole rupiah. Never floats. Frontend formats with `Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' })`.
