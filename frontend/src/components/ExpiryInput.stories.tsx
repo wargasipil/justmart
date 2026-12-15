@@ -118,3 +118,34 @@ export const ExpiredBlocked: Story = {
 export const Small: Story = {
   args: { value: isoInDays(200), size: "sm" },
 };
+
+/**
+ * The calendar button opens the month grid right next to the field, and a
+ * picked month is stored as its last day. It used to open in the page's
+ * top-left corner (nothing anchored it: Ark positions against
+ * DatePicker.Control). In the receive dialog that corner is the dialog's
+ * outside-click layer, so picking a month closed the dialog instead.
+ */
+export const MonthCalendar: Story = {
+  args: { value: "2027-03-31" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Expiry");
+    await userEvent.click(canvas.getByRole("button", { name: /^(pick a month|pilih bulan)$/i }));
+    const doc = canvasElement.ownerDocument;
+    const content = () =>
+      doc.querySelector<HTMLElement>('[data-scope="date-picker"][data-part="content"][data-state="open"]');
+    // Anchored: the grid sits just above or below the field and overlaps it
+    // horizontally -- not at (0, 0).
+    await waitFor(() => {
+      const c = content()?.getBoundingClientRect();
+      const f = input.getBoundingClientRect();
+      expect(c && c.width > 0).toBe(true);
+      const gap = Math.min(Math.abs(c!.top - f.bottom), Math.abs(f.top - c!.bottom));
+      expect(gap).toBeLessThan(24);
+      expect(c!.left < f.right && c!.right > f.left).toBe(true);
+    });
+    await userEvent.click(within(content()!).getByText(/^Jun$/));
+    await waitFor(() => expect(canvas.getByText("2027-06-30")).toBeInTheDocument());
+  },
+};

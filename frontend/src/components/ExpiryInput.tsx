@@ -116,54 +116,62 @@ export default function ExpiryInput({
 
   return (
     <Stack gap={0.5} width={width}>
-      <InputGroup
-        endElement={
-          <DatePicker.Root
-            value={selected}
-            onValueChange={(d) => {
-              const v = d.value[0];
-              if (v) pickMonth(v.year, v.month);
-            }}
-            minView="month"
-            defaultView="month"
-            locale={i18n.language}
-            disabled={disabled}
-            closeOnSelect
-          >
-            <DatePicker.Trigger asChild>
-              <IconButton aria-label={t("expiryInput.pickMonth")} variant="ghost" size="xs" me="-1">
-                <CalendarRange size={14} />
-              </IconButton>
-            </DatePicker.Trigger>
-            <Portal>
-              <DatePicker.Positioner>
-                <DatePicker.Content>
-                  <CalendarViews />
-                </DatePicker.Content>
-              </DatePicker.Positioner>
-            </Portal>
-          </DatePicker.Root>
-        }
+      {/* Ark anchors the calendar to DatePicker.Control, not to the Trigger.
+          Without a Control the month grid opened in the page's top-left
+          corner. Inside a dialog (receiving a restock) that corner belongs to
+          the dialog's outside-click layer, so clicking a month CLOSED THE
+          DIALOG and set no expiry. Keep the Control. */}
+      <DatePicker.Root
+        value={selected}
+        onValueChange={(d) => {
+          const v = d.value[0];
+          if (v) pickMonth(v.year, v.month);
+        }}
+        minView="month"
+        defaultView="month"
+        locale={i18n.language}
+        disabled={disabled}
+        closeOnSelect
       >
-        <Input
-          ref={inputRef}
-          size={size}
-          value={draft}
-          onChange={(e) => type(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && onEnter) {
-              e.preventDefault();
-              onEnter();
+        <DatePicker.Control>
+          <InputGroup
+            flex="1"
+            endElement={
+              <DatePicker.Trigger asChild>
+                <IconButton aria-label={t("expiryInput.pickMonth")} variant="ghost" size="xs" me="-1">
+                  <CalendarRange size={14} />
+                </IconButton>
+              </DatePicker.Trigger>
             }
-          }}
-          inputMode="numeric"
-          placeholder={t("expiryInput.placeholder")}
-          aria-label={ariaLabel}
-          aria-invalid={readout.tone === "error" || undefined}
-          disabled={disabled}
-          fontFamily="mono"
-        />
-      </InputGroup>
+          >
+            <Input
+              ref={inputRef}
+              size={size}
+              value={draft}
+              onChange={(e) => type(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && onEnter) {
+                  e.preventDefault();
+                  onEnter();
+                }
+              }}
+              inputMode="numeric"
+              placeholder={t("expiryInput.placeholder")}
+              aria-label={ariaLabel}
+              aria-invalid={readout.tone === "error" || undefined}
+              disabled={disabled}
+              fontFamily="mono"
+            />
+          </InputGroup>
+        </DatePicker.Control>
+        <Portal>
+          <DatePicker.Positioner>
+            <DatePicker.Content>
+              <CalendarViews />
+            </DatePicker.Content>
+          </DatePicker.Positioner>
+        </Portal>
+      </DatePicker.Root>
       <Text
         fontSize="xs"
         lineHeight="short"
