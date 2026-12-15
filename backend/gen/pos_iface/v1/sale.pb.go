@@ -186,6 +186,9 @@ const (
 	PerformanceGranularity_PERFORMANCE_GRANULARITY_DAY         PerformanceGranularity = 1
 	PerformanceGranularity_PERFORMANCE_GRANULARITY_WEEK        PerformanceGranularity = 2
 	PerformanceGranularity_PERFORMANCE_GRANULARITY_MONTH       PerformanceGranularity = 3
+	// One bucket per local hour (key "YYYY-MM-DDTHH"): a shift's sales per
+	// hour on the cashier dashboard. A longer range is cut to its last 31 days.
+	PerformanceGranularity_PERFORMANCE_GRANULARITY_HOUR PerformanceGranularity = 4
 )
 
 // Enum value maps for PerformanceGranularity.
@@ -195,12 +198,14 @@ var (
 		1: "PERFORMANCE_GRANULARITY_DAY",
 		2: "PERFORMANCE_GRANULARITY_WEEK",
 		3: "PERFORMANCE_GRANULARITY_MONTH",
+		4: "PERFORMANCE_GRANULARITY_HOUR",
 	}
 	PerformanceGranularity_value = map[string]int32{
 		"PERFORMANCE_GRANULARITY_UNSPECIFIED": 0,
 		"PERFORMANCE_GRANULARITY_DAY":         1,
 		"PERFORMANCE_GRANULARITY_WEEK":        2,
 		"PERFORMANCE_GRANULARITY_MONTH":       3,
+		"PERFORMANCE_GRANULARITY_HOUR":        4,
 	}
 )
 
@@ -3910,12 +3915,13 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x1fSALE_PAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SALE_PAYMENT_STATUS_PAID\x10\x01\x12\x1e\n" +
 	"\x1aSALE_PAYMENT_STATUS_UNPAID\x10\x02\x12\x1f\n" +
-	"\x1bSALE_PAYMENT_STATUS_OVERDUE\x10\x03*\xa7\x01\n" +
+	"\x1bSALE_PAYMENT_STATUS_OVERDUE\x10\x03*\xc9\x01\n" +
 	"\x16PerformanceGranularity\x12'\n" +
 	"#PERFORMANCE_GRANULARITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPERFORMANCE_GRANULARITY_DAY\x10\x01\x12 \n" +
 	"\x1cPERFORMANCE_GRANULARITY_WEEK\x10\x02\x12!\n" +
-	"\x1dPERFORMANCE_GRANULARITY_MONTH\x10\x032\x9b\x12\n" +
+	"\x1dPERFORMANCE_GRANULARITY_MONTH\x10\x03\x12 \n" +
+	"\x1cPERFORMANCE_GRANULARITY_HOUR\x10\x042\x9b\x12\n" +
 	"\vSaleService\x12V\n" +
 	"\tStartSale\x12\x1e.pos_iface.v1.StartSaleRequest\x1a\x1f.pos_iface.v1.StartSaleResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12P\n" +
 	"\aGetSale\x12\x1c.pos_iface.v1.GetSaleRequest\x1a\x1d.pos_iface.v1.GetSaleResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12V\n" +

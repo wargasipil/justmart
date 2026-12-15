@@ -33,6 +33,9 @@ func (s *SaleService) GetMyPerformance(
 
 	from, to := perfDateRange(req.Msg.FromUnix, req.Msg.ToUnix)
 	gran := perfGranularity(req.Msg.Granularity)
+	if gran == "hour" && to.Sub(from) > perfMaxHourRange {
+		from = to.Add(-perfMaxHourRange)
+	}
 
 	// Ordered, zero-filled buckets for the whole range.
 	bucketStarts := perfEnumerateBuckets(from, to, gran)
@@ -45,6 +48,13 @@ func (s *SaleService) GetMyPerformance(
 	}
 	if len(orderedKeys) == 0 {
 		return connect.NewResponse(&posifacev1.GetMyPerformanceResponse{}), nil
+	}
+
+	if gran == "hour" {
+		if err := s.foldHours(ctx, warehouseID, cashierID, from, to, byKey); err != nil {
+			return nil, err
+		}
+		return connect.NewResponse(perfResponse(orderedKeys, byKey)), nil
 	}
 
 	// foldKey maps a per-day SQL row ("YYYY-MM-DD") into its bucket key.
@@ -106,6 +116,11 @@ func (s *SaleService) GetMyPerformance(
 		}
 	}
 
+	return connect.NewResponse(perfResponse(orderedKeys, byKey)), nil
+}
+
+// perfResponse lists the buckets in order with their totals.
+func perfResponse(orderedKeys []string, byKey map[string]*posifacev1.PerformanceBucket) *posifacev1.GetMyPerformanceResponse {
 	resp := &posifacev1.GetMyPerformanceResponse{
 		Buckets: make([]*posifacev1.PerformanceBucket, 0, len(orderedKeys)),
 	}
@@ -116,7 +131,67 @@ func (s *SaleService) GetMyPerformance(
 		resp.TotalSalesCount += b.SalesCount
 		resp.TotalItemsSold += b.ItemsSold
 	}
-	return connect.NewResponse(resp), nil
+	return resp
+}
+
+// perfMaxHourRange bounds an hourly request: a shift's view, not a report.
+const perfMaxHourRange = 31 * 24 * time.Hour
+
+// foldHours adds the caller's completed sales into hourly buckets. The hour is
+// the sale's LOCAL hour, worked out in Go from each sale's completed_at, so
+// the two engines agree without an hour expression in SQL (a cashier's range
+// is at most a month of their own sales).
+func (s *SaleService) foldHours(
+	ctx context.Context, warehouseID, cashierID string, from, to time.Time,
+	byKey map[string]*posifacev1.PerformanceBucket,
+) error {
+	type saleRow struct {
+		ID          string    `gorm:"column:id"`
+		Total       int64     `gorm:"column:total"`
+		CompletedAt time.Time `gorm:"column:completed_at"`
+	}
+	var sales []saleRow
+	if err := s.db.WithContext(ctx).Raw(`
+		SELECT id, total, completed_at
+		FROM sales
+		WHERE status = ? AND warehouse_id = ? AND cashier_user_id = ?
+		  AND completed_at >= ? AND completed_at < ?
+	`, saleStatusCompleted, warehouseID, cashierID, from, to).Scan(&sales).Error; err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if len(sales) == 0 {
+		return nil
+	}
+	keyOf := make(map[string]string, len(sales))
+	ids := make([]string, 0, len(sales))
+	for _, r := range sales {
+		key := perfDayKey(perfBucketStart(r.CompletedAt.In(time.Local), "hour"), "hour")
+		b, ok := byKey[key]
+		if !ok {
+			continue
+		}
+		b.Revenue += r.Total
+		b.SalesCount++
+		keyOf[r.ID] = key
+		ids = append(ids, r.ID)
+	}
+	type itemRow struct {
+		SaleID string `gorm:"column:sale_id"`
+		Items  int64  `gorm:"column:items"`
+	}
+	var items []itemRow
+	if err := s.db.WithContext(ctx).Raw(`
+		SELECT sale_id, COALESCE(SUM(base_qty), 0) AS items
+		FROM sale_items WHERE sale_id IN ? GROUP BY sale_id
+	`, ids).Scan(&items).Error; err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	for _, r := range items {
+		if key, ok := keyOf[r.SaleID]; ok {
+			byKey[key].ItemsSold += r.Items
+		}
+	}
+	return nil
 }
 
 // perfDateRange defaults to the last 30 days when either bound is unset.
@@ -140,6 +215,8 @@ func perfGranularity(g posifacev1.PerformanceGranularity) string {
 		return "month"
 	case posifacev1.PerformanceGranularity_PERFORMANCE_GRANULARITY_WEEK:
 		return "week"
+	case posifacev1.PerformanceGranularity_PERFORMANCE_GRANULARITY_HOUR:
+		return "hour"
 	default:
 		return "day"
 	}
@@ -160,6 +237,8 @@ func perfEnumerateBuckets(from, to time.Time, gran string) []time.Time {
 func perfBucketStart(t time.Time, gran string) time.Time {
 	loc := t.Location()
 	switch gran {
+	case "hour":
+		return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), 0, 0, 0, loc)
 	case "month":
 		return time.Date(t.Year(), t.Month(), 1, 0, 0, 0, 0, loc)
 	case "week":
@@ -176,6 +255,8 @@ func perfBucketStart(t time.Time, gran string) time.Time {
 
 func perfBucketNext(t time.Time, gran string) time.Time {
 	switch gran {
+	case "hour":
+		return t.Add(time.Hour)
 	case "month":
 		return t.AddDate(0, 1, 0)
 	case "week":
@@ -188,6 +269,8 @@ func perfBucketNext(t time.Time, gran string) time.Time {
 // perfDayKey formats a bucket-start timestamp into the response key.
 func perfDayKey(t time.Time, gran string) string {
 	switch gran {
+	case "hour":
+		return t.Format("2006-01-02T15")
 	case "month":
 		return t.Format("2006-01")
 	case "week":

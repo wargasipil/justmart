@@ -500,6 +500,9 @@ enum PerformanceGranularity {
   PERFORMANCE_GRANULARITY_DAY         = 1;
   PERFORMANCE_GRANULARITY_WEEK        = 2;
   PERFORMANCE_GRANULARITY_MONTH       = 3;
+  // One bucket per local hour (key "YYYY-MM-DDTHH"): a shift's sales per
+  // hour on the cashier dashboard. A longer range is cut to its last 31 days.
+  PERFORMANCE_GRANULARITY_HOUR        = 4;
 }
 
 message GetMyPerformanceRequest {
