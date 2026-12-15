@@ -1,0 +1,13 @@
+# Resep (prescriptions)
+
+Pharmacy mode: the prescription list, a prescription as a document, the new / edit form, and filling it at the cashier. Backend rows run on SQLite; `make acceptance ARGS="--postgres"` runs them on Postgres too.
+
+|Id|Scenario Name|Test Type|Given|When|Then|Status|Fail Reason|
+|-----|-----|-----|-----|-----|-----|-----|-----|
+|RX-1|Prescription list filters the computed status on the server|🟦 unit_test|<ul><li>prescriptions in every status (active, given, expired, cancelled)</li></ul>|<ul><li>the list is asked for one status with paging</li></ul>|<ul><li>only that status comes back and total counts the filtered set, so paging is right</li></ul>|🟢 verified||
+|RX-2|Prescription search and the patient's name|🟦 unit_test|<ul><li>prescriptions of named patients and doctors</li></ul>|<ul><li>the list is searched by number, doctor or patient</li></ul>|<ul><li>the matches come back, case-insensitive</li><li>each prescription carries the patient's name</li></ul>|🟢 verified||
+|RX-3|Resep chips map to the server statuses|🟦 unit_test|<ul><li>the Resep list</li></ul>|<ul><li>the user picks Aktif, Diberikan, Kedaluwarsa, Dibatalkan or Semua</li></ul>|<ul><li>each chip asks for ACTIVE, DISPENSED, EXPIRED, VOIDED or everything</li></ul>|🟢 verified||
+|RX-4|What was given of a prescription|🟦 unit_test|<ul><li>a prescription with lines partly given</li></ul>|<ul><li>the list and the cashier show its progress</li></ul>|<ul><li>lines given in full count as given</li><li>the cashier lists what is left of each other line</li></ul>|🟢 verified||
+|RX-5|Resep baru checks the form|🟦 unit_test|<ul><li>the new prescription form</li></ul>|<ul><li>the user saves</li></ul>|<ul><li>the patient, the doctor and at least one medicine are required</li><li>each quantity is a whole number from 1</li><li>Berlaku hingga must be after Terbit</li><li>the same medicine is not added twice</li></ul>|🟢 verified||
+|RX-6|Berlaku hingga follows Terbit; an edit opens the saved prescription|🟦 unit_test|<ul><li>a new form and a saved prescription</li></ul>|<ul><li>the user moves Terbit, picks Berlaku hingga, or opens Ubah</li></ul>|<ul><li>Berlaku hingga is 90 days after Terbit until picked</li><li>the saved prescription fills the same form back</li></ul>|🟢 verified||
+|RX-7|Resep screens: create, fill at the cashier, cancel|🟫 e2e_test|<ul><li>pharmacy shop, an apoteker</li></ul>|<ul><li>create a prescription, press Simpan & tebus di kasir, finish the sale, cancel another prescription</li></ul>|<ul><li>the cashier opens with it attached</li><li>the list moves it to Diberikan when every line was given</li><li>a cancelled one shows Dibatalkan</li></ul>|🟢 verified||

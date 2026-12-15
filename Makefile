@@ -1,6 +1,6 @@
 .PHONY: up down reset-devel-data generate tidy wire run dev test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
         migrate-up migrate-down migrate-status migrate-create \
-        web-install web storybook storybook-build test-stories test-web-unit \
+        web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
         portable-windows portable-windows-licensed test-license backup faq-video \
         release-demo release-seed release-video release-encode release-all \
@@ -263,8 +263,13 @@ portable-windows-licensed:
 # internal/licensegate rides along too (no DB either). Untagged, it proves the
 # guard is genuinely inert in every free flavor; `make test-license` runs the
 # same package with -tags license for the enforcing half.
+# Package lists shared with `make acceptance` (scripts/acceptance/run.mjs), so its base step runs exactly
+# what test-unit / test-unit-postgres run.
+GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/...
+GO_UNIT_PG_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/...
+
 test-unit: test-migrations
-	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... -count=1
+	$(GO_BACKEND) test $(GO_UNIT_PKGS) -count=1
 
 # The licensed flavor's own tests. A separate target because -tags license
 # selects a DIFFERENT set of files (gate_enabled*.go instead of gate_disabled*.go),
@@ -293,7 +298,7 @@ test-migrations:
 # via JUSTMART_DB_{HOST,PORT,USER,PASSWORD,NAME,SSLMODE}.
 test-unit-postgres: export JUSTMART_TEST_DB_DRIVER := postgres
 test-unit-postgres:
-	$(GO_BACKEND) test ./internal/service/... ./internal/events/... ./internal/metric/... -count=1 -p 1 -parallel 4
+	$(GO_BACKEND) test $(GO_UNIT_PG_PKGS) -count=1 -p 1 -parallel 4
 
 # Run the co-located unit suite against BOTH engines back-to-back (SQLite first
 # — fastest, no dependency — so it fails fast on the cheapest engine). This is
@@ -302,11 +307,12 @@ test-unit-all: test-unit test-unit-postgres
 
 # End-to-end / integration tests (in-process httptest server + real dev Postgres).
 # Test binaries run with CWD = backend/e2e/, so the JUSTMART_CONFIG path needs
-# two `..` to reach the repo-root config.yaml.
+# two `..` to reach the repo-root config.yaml. Only the ./e2e package: the browser
+# acceptance tests in ./e2e/browser run their own throwaway shops (make acceptance).
 # `-count=1` disables Go's test-result caching.
 test-e2e: export JUSTMART_CONFIG := ../../config.yaml
 test-e2e:
-	$(GO_BACKEND) test ./e2e/... -v -count=1
+	$(GO_BACKEND) test ./e2e -v -count=1
 
 # Same integration suite, but against a fresh on-disk SQLite database (the
 # turnkey engine). Reuses config.yaml for the bootstrap owner/auth; env vars
@@ -318,7 +324,7 @@ test-e2e-sqlite: export JUSTMART_DB_PATH := $(CURDIR)/dist/justmart_test.sqlite
 test-e2e-sqlite:
 	@mkdir -p dist
 	rm -f "$(CURDIR)/dist/justmart_test.sqlite" "$(CURDIR)/dist/justmart_test.sqlite-wal" "$(CURDIR)/dist/justmart_test.sqlite-shm"
-	$(GO_BACKEND) test ./e2e/... -v -count=1
+	$(GO_BACKEND) test ./e2e -v -count=1
 
 migrate-up:
 	$(GO_BACKEND) run ./cmd/server migrate up
@@ -407,6 +413,26 @@ test-browser:
 # browser E2E. test-unit-all runs first (SQLite then Postgres), failing fast on
 # the cheapest engine.
 test-all: test-unit-all test-e2e test-browser
+
+# --- Acceptance (docs/acceptances) ------------------------------------------
+# The acceptance report: each row in docs/acceptances/<context>/*.md names a
+# scenario and its test type; the tests that prove it carry the row's Id. A run
+# 1) runs the base suites WITHOUT the acceptance-tagged tests (migration guards,
+#    Go unit, web unit), 2) runs only the tagged tests per type (e2e on its own
+#    throwaway server, 127.0.0.1:18080 + :15175, fresh SQLite; never the dev
+#    DB), 3) writes Status / Fail Reason back into the rows and rebuilds
+#    docs/acceptances/index.md. See docs/acceptances/README.md.
+#   make acceptance                         everything
+#   make acceptance ARGS="--only RESTOCK"   one prefix / Id / context
+#   make acceptance ARGS="--postgres"       also Go unit on Postgres (make up)
+#   make acceptance-check                   map rows to tests, run nothing
+acceptance: export GO_UNIT_PKGS := $(GO_UNIT_PKGS)
+acceptance: export GO_UNIT_PG_PKGS := $(GO_UNIT_PG_PKGS)
+acceptance: | frontend/node_modules
+	node scripts/acceptance/run.mjs $(ARGS)
+
+acceptance-check:
+	node scripts/acceptance/run.mjs --dry-run $(ARGS)
 
 # --- FAQ tutorial videos -----------------------------------------------------
 # Re-record the screen-capture tutorials in faq/videos/<question>/tutorial.webm

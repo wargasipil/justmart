@@ -22,6 +22,7 @@ import (
 //
 // It asserts the LIST price is absent as well as the grosir price present:
 // asserting only the latter would still pass if the receipt printed both.
+// acceptance: POS-8
 func TestPrintReceipt_GrosirPriceOnPrintedReceipt(t *testing.T) {
 	t.Parallel()
 	gormDB, cfg := servicetest.New(t)

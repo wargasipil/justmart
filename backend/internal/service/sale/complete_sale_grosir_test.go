@@ -12,6 +12,7 @@ import (
 
 // Order creation is the money path for grosir: the tier price must survive
 // DRAFT -> COMPLETED with the sale number, totals and stock ledger all agreeing.
+// acceptance: POS-8
 func TestCompleteSale_GrosirOrder(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)
@@ -150,6 +151,7 @@ func TestCompleteSale_GrosirInsufficientStock(t *testing.T) {
 
 // The completed order reads back with its grosir fields, and the summary
 // aggregate agrees with the list (both go through applySaleFilters).
+// acceptance: POS-8
 func TestCompleteSale_GrosirOrderReadBack(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)

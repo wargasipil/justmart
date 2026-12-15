@@ -2,6 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import { HStack, Stack, Text } from "@chakra-ui/react";
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
 
 import WarehouseSelect from "./WarehouseSelect";
 import { storyDocs } from "../routes/dev/storyDocs";
@@ -49,6 +50,19 @@ type Story = StoryObj<typeof meta>;
  * warehouse affordance: TopBar, POS header and Transfers all mount this.
  */
 export const Default: Story = {};
+
+/**
+ * The TopBar's size (sm, 180px). Acceptance WHSELECT-1 (docs/acceptances/components/warehouse-select.md): the
+ * button keeps a real width and shows the selected warehouse.
+ */
+export const TopBarSize: Story = {
+  name: "TopBar size keeps its width @WHSELECT-1",
+  args: { size: "sm", width: "180px" },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: /MAIN · Gudang Utama/ });
+    expect(button.getBoundingClientRect().width).toBeGreaterThan(0);
+  },
+};
 
 /**
  * Static mode filters in memory, which is right for a small bounded set. The

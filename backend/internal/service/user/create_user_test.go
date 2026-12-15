@@ -55,6 +55,7 @@ func TestCreateUser_DuplicateEmail(t *testing.T) {
 
 // APOTEKER (the pharmacy-only Rx-authority role) is creatable in pharmacy mode
 // and round-trips through roleFromProto/roleToProto.
+// acceptance: ROLE-1
 func TestCreateUser_ApotekerAllowedInPharmacyMode(t *testing.T) {
 	t.Parallel()
 	db := servicetest.NewDB(t, servicetest.NewConfig(t))
@@ -73,6 +74,7 @@ func TestCreateUser_ApotekerAllowedInPharmacyMode(t *testing.T) {
 
 // In retail mode the pharmacy-only APOTEKER role is rejected — roles must not
 // mix across modes (test-specification.md › User).
+// acceptance: ROLE-2
 func TestCreateUser_ApotekerRejectedInRetailMode(t *testing.T) {
 	t.Parallel()
 	db := servicetest.NewDB(t, servicetest.NewConfig(t))
@@ -90,6 +92,7 @@ func TestCreateUser_ApotekerRejectedInRetailMode(t *testing.T) {
 
 // The shared roles (OWNER, PHARMACIST/"Admin", CASHIER) are all creatable in
 // retail — no false rejections. (Default UNSPECIFIED mode also behaves as retail.)
+// acceptance: ROLE-3
 func TestCreateUser_SharedRolesAllowedInRetail(t *testing.T) {
 	t.Parallel()
 	db := servicetest.NewDB(t, servicetest.NewConfig(t))

@@ -1,0 +1,14 @@
+# Analytics (Analitik)
+
+frontend_v2's Analitik page (design D9, kit Analytics example): Harian / Produk / Pengguna over a period, read from the event-fed metrics (`metrics/sales`, `metrics/sales/items`, `metrics/stock/ready`). Owner and admin. The formal reports stay under Laporan.
+
+|Id|Scenario Name|Test Type|Given|When|Then|Status|Fail Reason|
+|-----|-----|-----|-----|-----|-----|-----|-----|
+|ANA-1|Periods and the period before|🟦 unit_test|<ul><li>today is 14 Dec 2026</li></ul>|<ul><li>a quick range or a range of one's own is picked</li></ul>|<ul><li>the range's days, both ends included</li><li>the tiles compare with the period of the same length just before</li><li>a range longer than 366 days keeps its last 366</li></ul>|🟢 verified||
+|ANA-2|Every row of a long period loads|🟦 unit_test|<ul><li>more than 200 products sold in the period</li></ul>|<ul><li>the Produk view loads</li></ul>|<ul><li>the keys are searched page after page, the figures filled 200 keys a call</li><li>a key with no figures shows none, never zeros</li><li>past 1000 rows the list is cut and says so</li></ul>|🟢 verified||
+|ANA-3|Harian tiles and periods|🟦 unit_test|<ul><li>sales on some days of a range</li></ul>|<ul><li>Harian is shown by day, week or month</li></ul>|<ul><li>tiles: sold, cost of goods, profit, average a day, each with its change</li><li>weeks start on Monday, the first and last cut to the range, quiet periods show zero</li></ul>|🟢 verified||
+|ANA-4|Produk rows with stock|🟦 unit_test|<ul><li>products sold in the period, some low, one with a lot expiring within 30 days, one sold out</li></ul>|<ul><li>Produk is shown</li></ul>|<ul><li>units sold, value, profit and margin per product</li><li>stock at the period's end with Menipis / Kedaluwarsa &lt; 30 hr / Habis</li><li>search by name or SKU; the stock column sorts what needs action first</li></ul>|🟢 verified||
+|ANA-5|Pengguna rows|🟦 unit_test|<ul><li>cashiers who sold in the period</li></ul>|<ul><li>Pengguna is shown</li></ul>|<ul><li>transactions, sales, units, average sale and profit per cashier</li></ul>|🟢 verified||
+|ANA-6|Export CSV|🟦 unit_test|<ul><li>a table with a hidden column</li></ul>|<ul><li>Ekspor CSV is chosen</li></ul>|<ul><li>the file holds the shown columns, the rows in their order, numbers plain</li></ul>|🟢 verified||
+|ANA-7|Old analytics links|🟦 unit_test|<ul><li>a bookmark to /analytics/product, /analytics/user or an older page</li></ul>|<ul><li>it is opened</li></ul>|<ul><li>Analitik opens on Produk, Pengguna or Harian</li></ul>|🟢 verified||
+|ANA-8|Analitik screen|🟫 e2e_test|<ul><li>sales over the last weeks</li></ul>|<ul><li>the owner opens Analitik at 1280 and 390 px, switches views, period, grouping, chart / table, sorts, exports</li></ul>|<ul><li>the tiles equal the Dasbor's for the same period</li><li>a product row opens the product</li><li>on a phone the views are chips and the rows cards</li></ul>|🟢 verified||

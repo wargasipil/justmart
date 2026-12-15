@@ -17,6 +17,7 @@ import (
 // RETAIL (default/unspecified mode): a product that happens to carry the
 // prescription_required flag is sold normally — POS must NOT block it, since the
 // Rx concept doesn't exist in retail. This is the retail-compatibility guarantee.
+// acceptance: POS-2
 func TestPos_RetailMode_RxFlaggedProductSellsWithoutPrescription(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)
@@ -43,6 +44,7 @@ func TestPos_RetailMode_RxFlaggedProductSellsWithoutPrescription(t *testing.T) {
 }
 
 // RETAIL (explicitly set): same guarantee, proven add-AND-complete.
+// acceptance: POS-2
 func TestPos_ExplicitRetailMode_RxFlagIgnored(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)
@@ -93,6 +95,7 @@ func TestPos_ModeFlipMidCart_CompleteBlocksUncoveredRx(t *testing.T) {
 
 // PHARMACY: the same Rx-flagged product is gated — adding it with no covering
 // prescription is rejected. (The covering-Rx happy path is in rx_coverage_test.)
+// acceptance: POS-1
 func TestPos_PharmacyMode_RxRequiresPrescription(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)
@@ -110,6 +113,7 @@ func TestPos_PharmacyMode_RxRequiresPrescription(t *testing.T) {
 
 // Non-Rx products sell identically in both modes — a quick guard that the
 // pharmacy gate never touches ordinary products.
+// acceptance: POS-1
 func TestPos_PharmacyMode_NonRxProductSellsFreely(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)

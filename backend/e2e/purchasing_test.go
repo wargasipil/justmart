@@ -151,6 +151,7 @@ func TestPurchaseOrderListSearchAndReceipt(t *testing.T) {
 // partial receipts and a deliberate over-receive. Today's other purchasing
 // tests only cover the full-receive happy path; this one pins the partial
 // transitions + the over-receive guard.
+// acceptance: RESTOCK-4
 func TestPurchaseOrder_PartialReceive(t *testing.T) {
 	env := SetupEnv(t)
 	ctx := context.Background()

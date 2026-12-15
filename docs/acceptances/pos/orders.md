@@ -1,0 +1,14 @@
+# Pesanan (order history)
+
+The order history in frontend_v2: the list (tiles, period, cashier filter, status chips, CSV), one sale as a document, and its actions (print the receipt, WhatsApp, copy to the cashier, receive a payment, refund).
+
+|Id|Scenario Name|Test Type|Given|When|Then|Status|Fail Reason|
+|-----|-----|-----|-----|-----|-----|-----|-----|
+|ORD-1|Status chips ask the server for their set|🟦 unit_test|<ul><li>the Pesanan list</li></ul>|<ul><li>the user picks Semua, Selesai, Belum lunas, Dikembalikan or Dibatalkan</li></ul>|<ul><li>each chip sends its status filter</li><li>Belum lunas is every credit sale still owed, overdue included</li></ul>|🟢 verified||
+|ORD-2|Periods are local days|🟦 unit_test|<ul><li>the period menu</li></ul>|<ul><li>the user picks Hari ini, Kemarin, 7 hari, 30 hari, Bulan ini or Semua waktu</li></ul>|<ul><li>the window is [from, to) from local midnights; Semua waktu is open</li></ul>|🟢 verified||
+|ORD-3|A finished credit sale still owed reads Belum lunas or Lewat tempo|🟦 unit_test|<ul><li>finished, refunded and cancelled sales, some on credit</li></ul>|<ul><li>the list shows their status and payment</li></ul>|<ul><li>an owed credit sale reads Belum lunas, past its due date Lewat tempo, never Selesai</li><li>payment reads Tunai, Non-tunai or Tempo</li></ul>|🟢 verified||
+|ORD-4|Refund only inside the shop's refund window|🟦 unit_test|<ul><li>the refund window from Settings (days, 0 = no limit)</li></ul>|<ul><li>a manager opens a sale's actions</li></ul>|<ul><li>Refund shows for a finished sale inside the window, never after it or for another status</li><li>0 days means no limit</li></ul>|🟢 verified||
+|ORD-5|Send the receipt on WhatsApp|🟦 unit_test|<ul><li>a sale with a customer phone</li></ul>|<ul><li>the user picks Kirim WA</li></ul>|<ul><li>the phone becomes wa.me digits (62...)</li><li>the message is the shop, number, lines, total and thanks</li><li>no usable phone shows a warning instead</li></ul>|🟢 verified||
+|ORD-6|Items column and CSV export|🟦 unit_test|<ul><li>sales with one or several items</li></ul>|<ul><li>the list shows them and the user exports CSV</li></ul>|<ul><li>one item shows its quantity and unit, more show two names and +n</li><li>the CSV escapes commas and formula-like text</li></ul>|🟢 verified||
+|ORD-7|Pesanan screens: list, detail, print, refund|🟫 e2e_test|<ul><li>finished sales today</li></ul>|<ul><li>open Pesanan, filter, open a sale, print, refund it</li></ul>|<ul><li>tiles and chips match the period</li><li>the receipt goes to the till's printer</li><li>the refunded sale moves to Dikembalikan</li></ul>|🟢 verified||
+|ORD-8|A sale read on its own carries the customer and product names|🟦 unit_test|<ul><li>a sale with a customer and a product</li></ul>|<ul><li>the order page, the result window or a receipt reads the sale</li></ul>|<ul><li>it carries the customer's name and each item's product name, as the list does</li></ul>|🟢 verified||

@@ -16,8 +16,10 @@ export default defineConfig({
       // The backend now serves Connect handlers UNDER /api (it strips the
       // prefix internally), matching how the embedded SPA is served in
       // production. So forward /api/* unchanged — no rewrite.
+      // JUSTMART_API_URL: the acceptance run (playwright.acceptance.config.ts)
+      // points this Vite at its own throwaway backend instead of the dev one.
       "/api": {
-        target: "http://localhost:8080",
+        target: process.env.JUSTMART_API_URL ?? "http://localhost:8080",
         changeOrigin: true,
       },
     },

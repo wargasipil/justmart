@@ -102,3 +102,8 @@ backend/e2e/justmart.db-wal
 # media they produce is a build output — see release/README.md.
 /.release-demo/
 /release/video/
+
+# make acceptance run folders (throwaway server DB + log, Playwright traces, JSON reports).
+/.acceptance/
+# san_e2e artifacts of a failed browser test run straight with go test.
+backend/e2e/browser/e2e-artifacts/

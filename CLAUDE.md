@@ -56,6 +56,7 @@ Each phase's full scope, schema, RPC list, and verification plan lives in the pe
 | Charts | Recharts v2 (`recharts`) |
 | Frontend component bench | Storybook 10 (`@storybook/react-vite`) + `addon-docs` + `addon-a11y` — dev-only; complements the in-app `/components` gallery |
 | Storybook API mocks | MSW 2 (`msw`) + `msw-storybook-addon` 3 — dev-only; fakes ConnectRPC calls so **page** stories render with no backend (see "Page stories") |
+| Browser e2e (acceptance) | san_e2e (`github.com/wargasipil/san_e2e` v0.1.0, chromedp + chrome-headless-shell) — `backend/e2e/browser`, Go only: no Node runner, no Vite dev server |
 | Auth | JWT HS256 (`github.com/golang-jwt/jwt/v5`); bcrypt password hashing (`golang.org/x/crypto/bcrypt`) |
 | Licensing (**licensed flavor only**) | `github.com/wargasipil/getresolved_license` — Ed25519 signed claims, device-bound, offline grace. Linked **only** under `-tags license` (see "Licensed portable flavor"); stdlib-only, no transitive deps |
 
@@ -106,6 +107,7 @@ justmart/
 │   ├── pkgs/               # standalone helpers with no internal/ deps
 │   │   └── cloudflare_tunnel/  # downloads + supervises cloudflared (see "Cloudflare tunnel")
 │   └── e2e/                # integration tests (in-process httptest + real dev DB)
+│       └── browser/        # browser acceptance tests (san_e2e): a throwaway shop per test, SPA read from a vite build on disk
 ├── frontend/               # React app
 │   ├── .storybook/         # Storybook config (main.ts + preview.tsx); `make storybook`
 │   │   └── public/         # MSW mockServiceWorker.js (Storybook staticDir — NOT the app's public/)
@@ -368,6 +370,40 @@ A **fourth flavor** (`make portable-windows-licensed` → `dist/justmart-portabl
 - **Test data**: same shared dev DB as the Go suite. Tests should use timestamped names (`e2e-customer-${Date.now()}`) and clean up after themselves (archive rows) until proper test-DB isolation lands.
 - **Interactive debugging**: `cd frontend && npx playwright test --ui` opens the time-travel debugger. `npx playwright show-report` opens the last HTML report.
 
+### Browser acceptance tests on san_e2e (`backend/e2e/browser`) — the e2e_test rows
+- **The 🟫 e2e_test acceptance rows run in Go**, on [san_e2e](https://github.com/wargasipil/san_e2e) (chromedp + chrome-headless-shell): no Node runner, no Playwright, no Vite dev server. `make acceptance` runs them; standalone `go -C backend test ./e2e/browser -run TestPos -v` (first time: `go run github.com/wargasipil/san_e2e/cmd/san_e2e@v0.1.0 install`, or an installed Chrome). `SAN_E2E_HEADFUL=1 SAN_E2E_SLOWMO=300ms` to watch.
+- **Every test opens its own throwaway shop** (`NewShop(t)`, [harness_test.go](backend/e2e/browser/harness_test.go)): `server.InitApp` — the SAME Wire graph and root mux the binary runs — on a fresh SQLite in `t.TempDir()`, booted (`App.Boot`: bootstrap owner, seeds, report tables) and served by `App.RunListener` on `127.0.0.1:<free port>`. Nothing reads config.yaml or a dev DB; TestMain unsets every `JUSTMART_*` env var except `JUSTMART_E2E_DIST`, forces the tunnel off and the updater disabled.
+- **Two SPA builds, chosen per shop**: `NewShop(t)` serves the old SPA (`frontend/dist`,
+  `JUSTMART_E2E_DIST` overrides it), `NewShop(t, V2())` serves frontend_v2
+  (`frontend_v2/dist`, `JUSTMART_E2E_DIST_V2`), both read from disk through the app's own
+  handler `web.HandlerFS(os.DirFS(...))`, so ONE `go test ./e2e/browser` run covers both.
+  Each build is checked once, the first time a test asks for it: a build older than its
+  source (src/, public/, index.html, the vite/ts/package config; for frontend_v2 also
+  `frontend/src/gen` and `frontend/src/locales`, which its bundle imports) fails that test
+  with the command to fix it. `make acceptance` rebuilds whichever build is stale.
+- **Language**: an old-SPA shop opens pages in English (`justmart_lang=en`, every literal in
+  those tests is English); a V2 shop opens them in Indonesian, so v2 tests use the shop's
+  own words, the same words the acceptance rows use.
+- **Page options**: `s.Page(t, tok, whID, Phone())` = 390 x 844 touch viewport,
+  `Storage(map)` adds localStorage (e.g. `justmart_pos_printer`). `NoSideScroll(t, p)` is the
+  phone rule (document never wider than the viewport). `s.DBPath` is the shop's SQLite file
+  for the rare past no RPC can write (TRANSFER-11 back-dates two transfers).
+- **Files**: `v2_<domain>_test.go` per area (warehouse, finance, reports, stock, transfer,
+  agreement, pos, orders, rx, dashboard, profile, restock, settings, backup); helper names
+  carry a per-file prefix (`fin`, `stk`, `sell`, `dash`, `cfg`).
+- **Restore runs in-process**: on SQLite a restore copies the backup into the live file, so
+  BACKUP-14/15 restore a real backup inside the test shop. They hold the restore on its first
+  step ("Menunggu transaksi yang sedang berjalan") with a raw /api request whose last body
+  byte is withheld, to see the "Memulihkan data" / "Sedang memulihkan data" screens.
+- **Printing in a test shop**: printer.enabled is false and no connector is connected, so
+  the print RPC fails and the UI shows "Struk tidak dapat dicetak"; POS-18 / ORD-7 assert the
+  request (right sale, the till's saved printer) and the toast, not paper.
+- **Helpers seed over the typed Connect clients** as the owner (`s.As`): `Product` (+ `Unit` for strip/box), `Stock` (one lot in MAIN), `Supplier`, `Warehouse`, `User(role, warehouses...)`, `GrosirTier`, `PercentDiscount`; `s.Login` signs in over the API and `s.Page(t, tokens, warehouseID)` opens the SPA with the tokens, active warehouse and `justmart_lang=en` in localStorage (no login form; `TestLoginForm` covers the form). A console error fails the test (same allowlist as the Playwright fixture).
+- The e2e step runs 42 Go browser tests (6 old-SPA + 36 frontend_v2): ~70 s, peak private memory ~1.5 GB.
+- `MaxWorkers` = 3 pages at a time (each Justmart page is 100-250 MB in the browser); `SAN_E2E_MAX_WORKERS` / `SAN_E2E_TIMEOUT` override. Failure artifacts (screenshot, page.html, steps, console, network) land in `backend/e2e/browser/e2e-artifacts/<Test>` (gitignored), or the run folder under `make acceptance`.
+- `make test-e2e` / `test-e2e-sqlite` now run `./e2e` only (not `./e2e/...`), so the browser package never runs against the dev DB config.
+- The Playwright specs stay (the old `make test-browser` suite) until San decides; only rows still tagged `@ID` in a spec run on the Playwright acceptance path.
+
 ### FAQ tutorial videos (`faq/`) — recordings, not tests
 **A user-facing FAQ answer that is about *doing* something ships with a screen recording of the real app doing it.** One folder per question: `faq/videos/<question-slug>/{question.md, tutorial.webm}`. Full convention in [faq/README.md](faq/README.md).
 - **Adding a question = the `/faq-video` skill** ([.claude/skills/faq-video/SKILL.md](.claude/skills/faq-video/SKILL.md)) — it drives research → `question.md` → recorder → watch-the-take → thumbnail → `youtube.md` → index, and carries the traps that each cost a cycle (English UI, devtools in frame, white flash, video landing in the test tree, a public tunnel opening). Read it before hand-rolling any of those steps.
@@ -393,6 +429,12 @@ A **fourth flavor** (`make portable-windows-licensed` → `dist/justmart-portabl
 - **Chapter marks and subtitle cues are stamped WHILE recording**, never written afterwards — beat lengths drift whenever a `waitFor` runs long. `Chapters` → `release/video/chapters.json`; the `say`/`card` wrappers in `_studio.ts` (which is why they are re-exported through a wrapper rather than straight from `faq/_recorder`) → `subtitles.id.srt`. **`description.mjs` THROWS if two chapter marks land <10s apart** — YouTube silently ignores the whole chapter list in that case, so the fix is to lengthen that section in the spec and re-record, not to nudge the file.
 - **Upload assets are generated too**: [thumbnail.mjs](release/thumbnail.mjs) composites text over frames pulled from the finished MP4 (HTML + Playwright screenshot — `drawtext` has no real typography; frame times are chapter-relative so a re-record still lands on the right screen), and [description.mjs](release/description.mjs) writes `release/youtube/{title,description,tags}.txt` alongside the `youtube.md` checklist.
 - **[encode.mjs](release/encode.mjs)** transcodes VP8 → H.264/AAC MP4 and mixes in the **same generated bed as the FAQ** (no third-party rights on a public upload), normalized to **−16 LUFS** — YouTube attenuates above ~−14 and never boosts below, so louder would just be turned back down. No `-tune stillimage`: it raises deblocking and softens exactly the small UI type the viewer is meant to read.
+
+### Acceptance report (`docs/acceptances/`) — HARD RULE
+- What the app must do lives in **`docs/acceptances/<context>/<feature>.md`**: one table per file (`Id | Scenario Name | Test Type | Given | When | Then | Status | Fail Reason`), Ids `PREFIX-n`, unique and never reused. Rules, statuses (`not_tested` / `verified` / `unimplemented` / `error`) and test types (`unit_test` / `integration_test` / `component_test` / `e2e_test`): [docs/acceptances/README.md](docs/acceptances/README.md). Report: `docs/acceptances/index.md` (generated).
+- **A test proves a row by carrying its Id**: Go `// acceptance: POS-1` directly above `func TestX(` — the folder decides the type: `backend/e2e/browser` = e2e_test, the rest of `backend/e2e` = integration_test, anything else = unit_test; Playwright `{ tag: "@POS-3" }` (only for a row not yet ported to Go); vitest / Storybook `@ID` at the end of the test / story name.
+- **New or discussed behaviour** → decide the context file, the Test Type and the scenario → add the row as `⚪ not_tested` → write the test carrying the Id → `make acceptance ARGS="--only <Id>"`.
+- **"Test" / "check" / before a release** → `make acceptance`: runs the base suites without the tagged tests, then the tagged tests per type (e2e = `go test ./e2e/browser`, a throwaway shop per test on 127.0.0.1:<free port>, after rebuilding `frontend/dist` if it is older than its source; a row still tagged in a Playwright spec runs on the old throwaway server, 127.0.0.1:18080 + :15175), then writes Status / Fail Reason into the rows. **Never set `verified` or `error` by hand.** `make acceptance-check` maps rows to tests without running anything.
 
 ### Convenience
 - `make test-all` runs all three suites back-to-back: `test-unit` (co-located Go unit tests) → `test-e2e` (Go integration) → `test-browser` (Playwright).

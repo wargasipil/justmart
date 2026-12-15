@@ -47,6 +47,7 @@ func ladder(t *testing.T, db *gorm.DB, sku string) (productID, unitID string) {
 	return productID, unitID
 }
 
+// acceptance: POS-4
 func TestPriceTier_AppliedOnAdd_ReplacesUnitPrice(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -64,6 +65,7 @@ func TestPriceTier_AppliedOnAdd_ReplacesUnitPrice(t *testing.T) {
 	require.Equal(t, int64(102000), add.Msg.Sale.Total)
 }
 
+// acceptance: POS-4
 func TestPriceTier_BelowThreshold_NoTier(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -123,6 +125,7 @@ func TestPriceTier_NonMonotonicLadderPicksCheapest(t *testing.T) {
 
 // The anti-ratchet: lowering the qty back below a threshold must restore the
 // normal price. This is why list_price_snapshot exists.
+// acceptance: POS-4
 func TestPriceTier_QtyDropReverts(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -165,6 +168,7 @@ func TestPriceTier_MergePathRePricesWholeLine(t *testing.T) {
 
 // Grosir wins: the automatic product discount is suppressed AND cleared, so a
 // discount earned at a lower qty can't survive the bump that crossed the tier.
+// acceptance: POS-6
 func TestPriceTier_SuppressesAutoProductDiscount(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -188,6 +192,7 @@ func TestPriceTier_SuppressesAutoProductDiscount(t *testing.T) {
 	require.Equal(t, int64(102000), it.LineTotal)
 }
 
+// acceptance: POS-6
 func TestPriceTier_ManualLineDiscountStillApplies(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -221,6 +226,7 @@ func TestPriceTier_ManualLineDiscountStillApplies(t *testing.T) {
 // A tier priced at or above the normal price gives no benefit, so it must NOT
 // apply — otherwise it would set the grosir flag and suppress the auto discount
 // for nothing, leaving the customer strictly worse off than with no tier at all.
+// acceptance: GROSIR-2
 func TestPriceTier_NeverExceedsListPrice(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -239,6 +245,7 @@ func TestPriceTier_NeverExceedsListPrice(t *testing.T) {
 }
 
 // Equal-to-list is also no benefit (the apply condition is strict).
+// acceptance: GROSIR-2
 func TestPriceTier_EqualToListPriceNotApplied(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)
@@ -266,6 +273,7 @@ func TestPriceTier_TierPriceZero(t *testing.T) {
 
 // Tiers bind to their OWN unit: a pcs ladder is not earned by buying boxes, and
 // the two lines coexist without cross-unit aggregation.
+// acceptance: GROSIR-1
 func TestPriceTier_OtherUnitLineUnaffected(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, _ := newSaleSvc(t)

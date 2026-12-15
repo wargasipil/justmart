@@ -39,6 +39,7 @@ func TestCreateProductPriceTier_OnLargerUnit(t *testing.T) {
 // min_qty 0 and 1 are rejected: a 0/1 tier is just the unit's sell_price, and
 // sale_items.tier_min_qty = 0 is the "no grosir" flag, so allowing 0 would let
 // one bad row silently suppress every auto discount for the product.
+// acceptance: GROSIR-3
 func TestCreateProductPriceTier_MinQtyBelowTwoRejected(t *testing.T) {
 	t.Parallel()
 	svc, db, ctx := newSvc(t)
