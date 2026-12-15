@@ -223,6 +223,16 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "transfer.same_warehouse": { i18nKey: "serverErrors.transfer.sameWarehouse" },
   "transfer.lines_required": { i18nKey: "serverErrors.common.itemsRequired" },
   "transfer.qty_invalid": { i18nKey: "serverErrors.common.qtyInvalid" },
+  // transfer requests (permintaan pindah stok)
+  "transfer_request.not_found": { i18nKey: "serverErrors.transferRequest.notFound" },
+  "transfer_request.not_allowed": { i18nKey: "serverErrors.transferRequest.notAllowed" },
+  "transfer_request.not_pending": { i18nKey: "serverErrors.transferRequest.notPending" },
+  "transfer_request.not_requester": { i18nKey: "serverErrors.transferRequest.notRequester" },
+  "transfer_request.insufficient_stock": { i18nKey: "serverErrors.transferRequest.insufficientStock" },
+  "transfer_request.reason_required": { field: "reason", i18nKey: "validation.required" },
+  "transfer_request.duplicate_product": { i18nKey: "serverErrors.transferRequest.duplicateProduct" },
+  "transfer_request.product_not_found": { i18nKey: "serverErrors.transferRequest.productNotFound" },
+  "transfer_request.warehouse_inactive": { i18nKey: "serverErrors.transferRequest.warehouseInactive" },
   // batch
   "batch.product_required": { i18nKey: "validation.required" },
   "batch.batch_required": { i18nKey: "validation.required" },

@@ -37,8 +37,11 @@ type StockTransfer struct {
 	CreatedBy         string                 `protobuf:"bytes,8,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	CreatedAt         int64                  `protobuf:"varint,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	Lines             []*StockTransferLine   `protobuf:"bytes,10,rep,name=lines,proto3" json:"lines,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The request (TRQ-...) this transfer was approved from; "" when made directly.
+	RequestId     string `protobuf:"bytes,11,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	RequestNo     string `protobuf:"bytes,12,opt,name=request_no,json=requestNo,proto3" json:"request_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StockTransfer) Reset() {
@@ -139,6 +142,20 @@ func (x *StockTransfer) GetLines() []*StockTransferLine {
 		return x.Lines
 	}
 	return nil
+}
+
+func (x *StockTransfer) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *StockTransfer) GetRequestNo() string {
+	if x != nil {
+		return x.RequestNo
+	}
+	return ""
 }
 
 type StockTransferLine struct {
@@ -628,7 +645,7 @@ var File_warehouse_iface_v1_transfer_proto protoreflect.FileDescriptor
 
 const file_warehouse_iface_v1_transfer_proto_rawDesc = "" +
 	"\n" +
-	"!warehouse_iface/v1/transfer.proto\x12\x12warehouse_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xff\x02\n" +
+	"!warehouse_iface/v1/transfer.proto\x12\x12warehouse_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xbd\x03\n" +
 	"\rStockTransfer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
 	"\vtransfer_no\x18\x02 \x01(\tR\n" +
@@ -643,7 +660,11 @@ const file_warehouse_iface_v1_transfer_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\t \x01(\x03R\tcreatedAt\x12;\n" +
 	"\x05lines\x18\n" +
-	" \x03(\v2%.warehouse_iface.v1.StockTransferLineR\x05lines\"\xc6\x01\n" +
+	" \x03(\v2%.warehouse_iface.v1.StockTransferLineR\x05lines\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\v \x01(\tR\trequestId\x12\x1d\n" +
+	"\n" +
+	"request_no\x18\f \x01(\tR\trequestNo\"\xc6\x01\n" +
 	"\x11StockTransferLine\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12\x1d\n" +
 	"\n" +

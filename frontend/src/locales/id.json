@@ -1542,6 +1542,16 @@
     "transfer": {
       "sameWarehouse": "Gudang asal dan tujuan harus berbeda"
     },
+    "transferRequest": {
+      "notFound": "Permintaan ini tidak ada, atau bukan untuk gudang Anda.",
+      "notAllowed": "Anda tidak punya akses ke gudang ini untuk permintaan tersebut.",
+      "notPending": "Permintaan ini sudah diputuskan.",
+      "notRequester": "Hanya yang membuat permintaan yang bisa membatalkannya.",
+      "insufficientStock": "Stok di gudang asal tidak cukup lagi. Cek jumlah yang tersedia, atau tolak permintaannya.",
+      "duplicateProduct": "$t(glossary.productCap) yang sama ada dua kali.",
+      "productNotFound": "Ada $t(glossary.product) yang tidak ada atau sudah diarsipkan.",
+      "warehouseInactive": "Gudang asal atau tujuan sudah diarsipkan."
+    },
     "stocktake": {
       "dispositionInvalid": "Disposisi harus Penyesuaian atau Write-off",
       "writeOffKindRequired": "Pilih alasan write-off"

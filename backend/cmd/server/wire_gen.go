@@ -86,6 +86,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	manufacturerService := manufacturer.NewManufacturerService(db)
 	categoryService := category.NewCategoryService(db)
 	transferService := transfer.NewTransferService(db)
+	requestService := transfer.NewRequestService(db)
 	unitService := unit.NewUnitService(db)
 	warehouseService := warehouse.NewWarehouseService(db)
 	handlers := Handlers{
@@ -118,6 +119,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		Manufacturers:     manufacturerService,
 		Categories:        categoryService,
 		Transfers:         transferService,
+		TransferRequests:  requestService,
 		Units:             unitService,
 		Users:             userService,
 		Warehouses:        warehouseService,

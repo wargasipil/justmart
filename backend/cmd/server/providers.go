@@ -103,6 +103,7 @@ type Handlers struct {
 	Manufacturers     *manufacturer.ManufacturerService
 	Categories        *category.CategoryService
 	Transfers         *transfer.TransferService
+	TransferRequests  *transfer.RequestService
 	Units             *unit.UnitService
 	Users             *user.UserService
 	Warehouses        *warehouse.WarehouseService
@@ -167,6 +168,7 @@ var serviceSet = wire.NewSet(
 	manufacturer.NewManufacturerService,
 	category.NewCategoryService,
 	transfer.NewTransferService,
+	transfer.NewRequestService,
 	unit.NewUnitService,
 	user.NewUserService,
 	warehouse.NewWarehouseService,
@@ -369,6 +371,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	apiMux.Handle(prescriptionifacev1connect.NewPrescriptionServiceHandler(h.Prescriptions, interceptors))
 	apiMux.Handle(warehouseifacev1connect.NewWarehouseServiceHandler(h.Warehouses, interceptors))
 	apiMux.Handle(warehouseifacev1connect.NewStockTransferServiceHandler(h.Transfers, interceptors))
+	apiMux.Handle(warehouseifacev1connect.NewTransferRequestServiceHandler(h.TransferRequests, interceptors))
 	apiMux.Handle(settingsifacev1connect.NewSettingsServiceHandler(h.Settings, interceptors))
 	apiMux.Handle(unitifacev1connect.NewUnitServiceHandler(h.Units, interceptors))
 	apiMux.Handle(backupifacev1connect.NewBackupServiceHandler(h.Backups, interceptors))

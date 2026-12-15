@@ -1545,6 +1545,16 @@
     "transfer": {
       "sameWarehouse": "Source and destination warehouses must differ"
     },
+    "transferRequest": {
+      "notFound": "This request does not exist, or is not for your warehouses.",
+      "notAllowed": "You have no access to this warehouse for that request.",
+      "notPending": "This request has already been decided.",
+      "notRequester": "Only whoever made the request can cancel it.",
+      "insufficientStock": "The source no longer has enough stock. Check what is available, or reject the request.",
+      "duplicateProduct": "The same $t(glossary.product) is listed twice.",
+      "productNotFound": "A $t(glossary.product) no longer exists or is archived.",
+      "warehouseInactive": "The source or target warehouse is archived."
+    },
     "stocktake": {
       "dispositionInvalid": "Disposition must be Adjustment or Write-off",
       "writeOffKindRequired": "Choose a write-off reason"

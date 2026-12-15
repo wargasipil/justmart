@@ -55,6 +55,15 @@ func (s *TransferService) hydrateTransfer(
 			out.ToWarehouseName = w.Name
 		}
 	}
+	// The request it was approved from, if any.
+	var reqs []model.TransferRequest
+	if err := s.db.WithContext(ctx).Where("transfer_id = ?", row.ID).Limit(1).Find(&reqs).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	if len(reqs) > 0 {
+		out.RequestId = reqs[0].ID
+		out.RequestNo = reqs[0].RequestNo
+	}
 	if !withLines {
 		return out, nil
 	}

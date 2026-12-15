@@ -1,0 +1,180 @@
+syntax = "proto3";
+
+package warehouse_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "warehouse_iface/v1/transfer.proto";
+
+option go_package = "github.com/justmart/backend/gen/warehouse_iface/v1;warehouseifacev1";
+
+// Stock transfer requests (permintaan pindah stok). A separate service from
+// StockTransferService only because its method names (CreateTransferRequest,
+// GetTransferRequest) would shadow that service's request messages.
+service TransferRequestService {
+  // Transfer REQUESTS ("Simpan sebagai permintaan"): the same lines as a
+  // transfer but per PRODUCT, nothing moves until a user with access to the
+  // SOURCE warehouse approves (owner/admin always). Approval runs the real
+  // transfer in one transaction, picking the lots FEFO at that moment and
+  // checking stock then. Open to every role; who may do what is a row-level
+  // rule on warehouse membership (the handlers), not a role rule:
+  //   create  - owner/admin, or a member of the source OR the target
+  //   approve / reject - owner/admin, or a member of the source
+  //   cancel  - the requester only, while it waits
+  //   read    - owner/admin everything; others requests touching a warehouse
+  //             they are a member of
+  rpc CreateTransferRequest(CreateTransferRequestRequest) returns (CreateTransferRequestResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc ListTransferRequests(ListTransferRequestsRequest) returns (ListTransferRequestsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // Counts for the list's chips and the approver's "Perlu persetujuan",
+  // over the same filters as ListTransferRequests (status aside).
+  rpc GetTransferRequestsSummary(GetTransferRequestsSummaryRequest) returns (GetTransferRequestsSummaryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc GetTransferRequest(GetTransferRequestRequest) returns (GetTransferRequestResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc ApproveTransferRequest(ApproveTransferRequestRequest) returns (ApproveTransferRequestResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc RejectTransferRequest(RejectTransferRequestRequest) returns (RejectTransferRequestResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc CancelTransferRequest(CancelTransferRequestRequest) returns (CancelTransferRequestResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+}
+
+enum TransferRequestStatus {
+  TRANSFER_REQUEST_STATUS_UNSPECIFIED = 0;
+  TRANSFER_REQUEST_STATUS_REQUESTED = 1;   // Menunggu
+  TRANSFER_REQUEST_STATUS_APPROVED = 2;    // Disetujui (transfer_id set)
+  TRANSFER_REQUEST_STATUS_REJECTED = 3;    // Ditolak (reject_reason)
+  TRANSFER_REQUEST_STATUS_CANCELLED = 4;   // Dibatalkan by the requester
+}
+
+message TransferRequest {
+  string id = 1;
+  string request_no = 2;             // TRQ-YYYY-NNNN
+  string from_warehouse_id = 3;
+  string to_warehouse_id = 4;
+  string from_warehouse_name = 5;    // hydrated
+  string to_warehouse_name = 6;      // hydrated
+  string note = 7;
+  TransferRequestStatus status = 8;
+  string requested_by = 9;
+  string requested_by_name = 10;     // hydrated
+  int64 created_at = 11;
+  string decided_by = 12;            // approver / rejecter / canceller ("" while waiting)
+  string decided_by_name = 13;       // hydrated
+  int64 decided_at = 14;             // 0 while waiting
+  string reject_reason = 15;
+  string transfer_id = 16;           // the transfer approval made ("" otherwise)
+  string transfer_no = 17;           // hydrated
+  int32 line_count = 18;
+  int64 total_qty = 19;              // base units over every line
+  repeated TransferRequestLine lines = 20; // Get / Create / decisions only
+  // What the CALLER may do with it right now (status + the membership rule).
+  bool can_approve = 21;             // also reject
+  bool can_cancel = 22;
+}
+
+message TransferRequestLine {
+  string product_id = 1;
+  string product_name = 2;
+  string product_sku = 3;
+  string base_unit = 4;
+  int32 qty = 5;                     // base units
+  // What the source can move of it NOW: unexpired in-stock lots (FEFO pool).
+  // Filled on reads while the request waits; 0 once decided.
+  int64 available = 6;
+}
+
+message CreateTransferRequestLineInput {
+  string product_id = 1;
+  int32 qty = 2;                     // base units
+}
+message CreateTransferRequestRequest {
+  string from_warehouse_id = 1;
+  string to_warehouse_id = 2;
+  string note = 3;
+  repeated CreateTransferRequestLineInput lines = 4;
+}
+message CreateTransferRequestResponse { TransferRequest request = 1; }
+
+message ListTransferRequestsRequest {
+  // "" + all_warehouses=false = the caller's active warehouse; matches from OR to.
+  string warehouse_id = 1;
+  bool all_warehouses = 2;
+  TransferRequestStatus status = 3;  // UNSPECIFIED = every status
+  string query = 4;                  // request_no / note
+  // true = only the requests waiting for THIS caller's decision.
+  bool awaiting_my_approval = 5;
+  int32 limit = 6;
+  int32 offset = 7;
+  int64 from_unix = 8;               // created_at lower bound (0 = unbounded)
+  int64 to_unix = 9;                 // created_at upper bound, exclusive (0 = unbounded)
+}
+message ListTransferRequestsResponse {
+  repeated TransferRequest requests = 1;
+  int32 total = 2;
+}
+
+message GetTransferRequestsSummaryRequest {
+  string warehouse_id = 1;
+  bool all_warehouses = 2;
+  string query = 3;
+  int64 from_unix = 4;
+  int64 to_unix = 5;
+}
+message GetTransferRequestsSummaryResponse {
+  int32 requested = 1;
+  int32 approved = 2;
+  int32 rejected = 3;
+  int32 cancelled = 4;
+  int32 total = 5;
+  // Waiting requests this caller may approve ("Perlu persetujuan").
+  int32 awaiting_my_approval = 6;
+}
+
+message GetTransferRequestRequest { string id = 1; }
+message GetTransferRequestResponse { TransferRequest request = 1; }
+
+message ApproveTransferRequestRequest { string id = 1; }
+message ApproveTransferRequestResponse {
+  TransferRequest request = 1;
+  StockTransfer transfer = 2;
+}
+
+message RejectTransferRequestRequest {
+  string id = 1;
+  string reason = 2;                 // required
+}
+message RejectTransferRequestResponse { TransferRequest request = 1; }
+
+message CancelTransferRequestRequest { string id = 1; }
+message CancelTransferRequestResponse { TransferRequest request = 1; }
+

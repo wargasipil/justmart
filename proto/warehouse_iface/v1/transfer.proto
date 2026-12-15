@@ -20,6 +20,9 @@ message StockTransfer {
   string created_by = 8;
   int64 created_at = 9;
   repeated StockTransferLine lines = 10;
+  // The request (TRQ-...) this transfer was approved from; "" when made directly.
+  string request_id = 11;
+  string request_no = 12;
 }
 
 message StockTransferLine {
@@ -45,6 +48,7 @@ service StockTransferService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
+
 }
 
 message CreateTransferLineInput {
