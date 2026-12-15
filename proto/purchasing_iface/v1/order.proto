@@ -149,6 +149,10 @@ message ListPurchaseOrdersRequest {
   int32 offset = 9;
   // Orders containing at least one line from this pabrik.
   string manufacturer_id = 10;
+  // "Perlu tindakan": orders waiting on the shop -- a draft to send, goods
+  // to receive (sent / partly received) or a received order still owed.
+  // ANDed with status when both are set.
+  bool needs_action = 11;
 }
 message ListPurchaseOrdersResponse {
   repeated PurchaseOrder orders = 1;
@@ -168,7 +172,15 @@ message GetPurchaseOrdersSummaryRequest {
   int64 to_unix = 6;
   string date_field = 7;       // "created" | "received"
   string manufacturer_id = 8;
+  bool needs_action = 9;       // same as ListPurchaseOrdersRequest.needs_action
 }
+
+// POStatusCount is how many orders sit in one status.
+message POStatusCount {
+  POStatus status = 1;
+  int64 count = 2;
+}
+
 message GetPurchaseOrdersSummaryResponse {
   int64 order_count = 1;    // matching purchase orders
   int64 product_count = 2;  // DISTINCT products across their lines
@@ -177,6 +189,12 @@ message GetPurchaseOrdersSummaryResponse {
   // units ordered"; `total` is the comparable figure.
   int64 item_count = 3;
   int64 total = 4;          // SUM(ordered_total) — final, incl. PPN, after discounts
+  // The list's status chips: the orders per status and the "Perlu tindakan"
+  // count, under the same filters EXCEPT status and needs_action (a chip's
+  // count is what picking that chip would list). Statuses with no order are
+  // left out.
+  repeated POStatusCount status_counts = 5;
+  int64 needs_action_count = 6;
 }
 
 message GetPurchaseOrderRequest { string id = 1; }

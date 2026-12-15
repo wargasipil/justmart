@@ -652,8 +652,12 @@ type ListPurchaseOrdersRequest struct {
 	Offset          int32                  `protobuf:"varint,9,opt,name=offset,proto3" json:"offset,omitempty"`
 	// Orders containing at least one line from this pabrik.
 	ManufacturerId string `protobuf:"bytes,10,opt,name=manufacturer_id,json=manufacturerId,proto3" json:"manufacturer_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// "Perlu tindakan": orders waiting on the shop -- a draft to send, goods
+	// to receive (sent / partly received) or a received order still owed.
+	// ANDed with status when both are set.
+	NeedsAction   bool `protobuf:"varint,11,opt,name=needs_action,json=needsAction,proto3" json:"needs_action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListPurchaseOrdersRequest) Reset() {
@@ -756,6 +760,13 @@ func (x *ListPurchaseOrdersRequest) GetManufacturerId() string {
 	return ""
 }
 
+func (x *ListPurchaseOrdersRequest) GetNeedsAction() bool {
+	if x != nil {
+		return x.NeedsAction
+	}
+	return false
+}
+
 type ListPurchaseOrdersResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Orders        []*PurchaseOrder       `protobuf:"bytes,1,rep,name=orders,proto3" json:"orders,omitempty"`
@@ -822,6 +833,7 @@ type GetPurchaseOrdersSummaryRequest struct {
 	ToUnix          int64                  `protobuf:"varint,6,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`
 	DateField       string                 `protobuf:"bytes,7,opt,name=date_field,json=dateField,proto3" json:"date_field,omitempty"` // "created" | "received"
 	ManufacturerId  string                 `protobuf:"bytes,8,opt,name=manufacturer_id,json=manufacturerId,proto3" json:"manufacturer_id,omitempty"`
+	NeedsAction     bool                   `protobuf:"varint,9,opt,name=needs_action,json=needsAction,proto3" json:"needs_action,omitempty"` // same as ListPurchaseOrdersRequest.needs_action
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -912,6 +924,66 @@ func (x *GetPurchaseOrdersSummaryRequest) GetManufacturerId() string {
 	return ""
 }
 
+func (x *GetPurchaseOrdersSummaryRequest) GetNeedsAction() bool {
+	if x != nil {
+		return x.NeedsAction
+	}
+	return false
+}
+
+// POStatusCount is how many orders sit in one status.
+type POStatusCount struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        POStatus               `protobuf:"varint,1,opt,name=status,proto3,enum=purchasing_iface.v1.POStatus" json:"status,omitempty"`
+	Count         int64                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *POStatusCount) Reset() {
+	*x = POStatusCount{}
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *POStatusCount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*POStatusCount) ProtoMessage() {}
+
+func (x *POStatusCount) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use POStatusCount.ProtoReflect.Descriptor instead.
+func (*POStatusCount) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *POStatusCount) GetStatus() POStatus {
+	if x != nil {
+		return x.Status
+	}
+	return POStatus_PO_STATUS_UNSPECIFIED
+}
+
+func (x *POStatusCount) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
 type GetPurchaseOrdersSummaryResponse struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	OrderCount   int64                  `protobuf:"varint,1,opt,name=order_count,json=orderCount,proto3" json:"order_count,omitempty"`       // matching purchase orders
@@ -919,15 +991,21 @@ type GetPurchaseOrdersSummaryResponse struct {
 	// Ordered quantity in BASE units, summed across products — so a catalog
 	// holding both tablets and bottles adds them together. Read it as "total
 	// units ordered"; `total` is the comparable figure.
-	ItemCount     int64 `protobuf:"varint,3,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
-	Total         int64 `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"` // SUM(ordered_total) — final, incl. PPN, after discounts
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ItemCount int64 `protobuf:"varint,3,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
+	Total     int64 `protobuf:"varint,4,opt,name=total,proto3" json:"total,omitempty"` // SUM(ordered_total) — final, incl. PPN, after discounts
+	// The list's status chips: the orders per status and the "Perlu tindakan"
+	// count, under the same filters EXCEPT status and needs_action (a chip's
+	// count is what picking that chip would list). Statuses with no order are
+	// left out.
+	StatusCounts     []*POStatusCount `protobuf:"bytes,5,rep,name=status_counts,json=statusCounts,proto3" json:"status_counts,omitempty"`
+	NeedsActionCount int64            `protobuf:"varint,6,opt,name=needs_action_count,json=needsActionCount,proto3" json:"needs_action_count,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetPurchaseOrdersSummaryResponse) Reset() {
 	*x = GetPurchaseOrdersSummaryResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[6]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -939,7 +1017,7 @@ func (x *GetPurchaseOrdersSummaryResponse) String() string {
 func (*GetPurchaseOrdersSummaryResponse) ProtoMessage() {}
 
 func (x *GetPurchaseOrdersSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[6]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -952,7 +1030,7 @@ func (x *GetPurchaseOrdersSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPurchaseOrdersSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetPurchaseOrdersSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{6}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetPurchaseOrdersSummaryResponse) GetOrderCount() int64 {
@@ -983,6 +1061,20 @@ func (x *GetPurchaseOrdersSummaryResponse) GetTotal() int64 {
 	return 0
 }
 
+func (x *GetPurchaseOrdersSummaryResponse) GetStatusCounts() []*POStatusCount {
+	if x != nil {
+		return x.StatusCounts
+	}
+	return nil
+}
+
+func (x *GetPurchaseOrdersSummaryResponse) GetNeedsActionCount() int64 {
+	if x != nil {
+		return x.NeedsActionCount
+	}
+	return 0
+}
+
 type GetPurchaseOrderRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -992,7 +1084,7 @@ type GetPurchaseOrderRequest struct {
 
 func (x *GetPurchaseOrderRequest) Reset() {
 	*x = GetPurchaseOrderRequest{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[7]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1004,7 +1096,7 @@ func (x *GetPurchaseOrderRequest) String() string {
 func (*GetPurchaseOrderRequest) ProtoMessage() {}
 
 func (x *GetPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[7]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1017,7 +1109,7 @@ func (x *GetPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPurchaseOrderRequest.ProtoReflect.Descriptor instead.
 func (*GetPurchaseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{7}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetPurchaseOrderRequest) GetId() string {
@@ -1036,7 +1128,7 @@ type GetPurchaseOrderResponse struct {
 
 func (x *GetPurchaseOrderResponse) Reset() {
 	*x = GetPurchaseOrderResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[8]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1048,7 +1140,7 @@ func (x *GetPurchaseOrderResponse) String() string {
 func (*GetPurchaseOrderResponse) ProtoMessage() {}
 
 func (x *GetPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[8]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1061,7 +1153,7 @@ func (x *GetPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPurchaseOrderResponse.ProtoReflect.Descriptor instead.
 func (*GetPurchaseOrderResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{8}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetPurchaseOrderResponse) GetOrder() *PurchaseOrder {
@@ -1088,7 +1180,7 @@ type CreatePurchaseOrderRequest struct {
 
 func (x *CreatePurchaseOrderRequest) Reset() {
 	*x = CreatePurchaseOrderRequest{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[9]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1100,7 +1192,7 @@ func (x *CreatePurchaseOrderRequest) String() string {
 func (*CreatePurchaseOrderRequest) ProtoMessage() {}
 
 func (x *CreatePurchaseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[9]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1113,7 +1205,7 @@ func (x *CreatePurchaseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePurchaseOrderRequest.ProtoReflect.Descriptor instead.
 func (*CreatePurchaseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{9}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreatePurchaseOrderRequest) GetSupplierId() string {
@@ -1188,7 +1280,7 @@ type CreatePurchaseOrderResponse struct {
 
 func (x *CreatePurchaseOrderResponse) Reset() {
 	*x = CreatePurchaseOrderResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[10]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1200,7 +1292,7 @@ func (x *CreatePurchaseOrderResponse) String() string {
 func (*CreatePurchaseOrderResponse) ProtoMessage() {}
 
 func (x *CreatePurchaseOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[10]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1213,7 +1305,7 @@ func (x *CreatePurchaseOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePurchaseOrderResponse.ProtoReflect.Descriptor instead.
 func (*CreatePurchaseOrderResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{10}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CreatePurchaseOrderResponse) GetOrder() *PurchaseOrder {
@@ -1241,7 +1333,7 @@ type UpdatePurchaseOrderRequest struct {
 
 func (x *UpdatePurchaseOrderRequest) Reset() {
 	*x = UpdatePurchaseOrderRequest{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[11]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1253,7 +1345,7 @@ func (x *UpdatePurchaseOrderRequest) String() string {
 func (*UpdatePurchaseOrderRequest) ProtoMessage() {}
 
 func (x *UpdatePurchaseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[11]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1266,7 +1358,7 @@ func (x *UpdatePurchaseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePurchaseOrderRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePurchaseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{11}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdatePurchaseOrderRequest) GetId() string {
@@ -1341,7 +1433,7 @@ type UpdatePurchaseOrderResponse struct {
 
 func (x *UpdatePurchaseOrderResponse) Reset() {
 	*x = UpdatePurchaseOrderResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[12]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1353,7 +1445,7 @@ func (x *UpdatePurchaseOrderResponse) String() string {
 func (*UpdatePurchaseOrderResponse) ProtoMessage() {}
 
 func (x *UpdatePurchaseOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[12]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1366,7 +1458,7 @@ func (x *UpdatePurchaseOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePurchaseOrderResponse.ProtoReflect.Descriptor instead.
 func (*UpdatePurchaseOrderResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{12}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UpdatePurchaseOrderResponse) GetOrder() *PurchaseOrder {
@@ -1385,7 +1477,7 @@ type SendPurchaseOrderRequest struct {
 
 func (x *SendPurchaseOrderRequest) Reset() {
 	*x = SendPurchaseOrderRequest{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[13]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1397,7 +1489,7 @@ func (x *SendPurchaseOrderRequest) String() string {
 func (*SendPurchaseOrderRequest) ProtoMessage() {}
 
 func (x *SendPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[13]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1410,7 +1502,7 @@ func (x *SendPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPurchaseOrderRequest.ProtoReflect.Descriptor instead.
 func (*SendPurchaseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{13}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SendPurchaseOrderRequest) GetId() string {
@@ -1429,7 +1521,7 @@ type SendPurchaseOrderResponse struct {
 
 func (x *SendPurchaseOrderResponse) Reset() {
 	*x = SendPurchaseOrderResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[14]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1441,7 +1533,7 @@ func (x *SendPurchaseOrderResponse) String() string {
 func (*SendPurchaseOrderResponse) ProtoMessage() {}
 
 func (x *SendPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[14]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1454,7 +1546,7 @@ func (x *SendPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendPurchaseOrderResponse.ProtoReflect.Descriptor instead.
 func (*SendPurchaseOrderResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{14}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SendPurchaseOrderResponse) GetOrder() *PurchaseOrder {
@@ -1473,7 +1565,7 @@ type VoidPurchaseOrderRequest struct {
 
 func (x *VoidPurchaseOrderRequest) Reset() {
 	*x = VoidPurchaseOrderRequest{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[15]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1485,7 +1577,7 @@ func (x *VoidPurchaseOrderRequest) String() string {
 func (*VoidPurchaseOrderRequest) ProtoMessage() {}
 
 func (x *VoidPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[15]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1498,7 +1590,7 @@ func (x *VoidPurchaseOrderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoidPurchaseOrderRequest.ProtoReflect.Descriptor instead.
 func (*VoidPurchaseOrderRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{15}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VoidPurchaseOrderRequest) GetId() string {
@@ -1517,7 +1609,7 @@ type VoidPurchaseOrderResponse struct {
 
 func (x *VoidPurchaseOrderResponse) Reset() {
 	*x = VoidPurchaseOrderResponse{}
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[16]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1529,7 +1621,7 @@ func (x *VoidPurchaseOrderResponse) String() string {
 func (*VoidPurchaseOrderResponse) ProtoMessage() {}
 
 func (x *VoidPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_order_proto_msgTypes[16]
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1542,7 +1634,7 @@ func (x *VoidPurchaseOrderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoidPurchaseOrderResponse.ProtoReflect.Descriptor instead.
 func (*VoidPurchaseOrderResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{16}
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *VoidPurchaseOrderResponse) GetOrder() *PurchaseOrder {
@@ -1628,7 +1720,7 @@ const file_purchasing_iface_v1_order_proto_rawDesc = "" +
 	"\x0ediscount_value\x18\x06 \x01(\x03R\rdiscountValue\x12*\n" +
 	"\x11discount_per_item\x18\a \x01(\bR\x0fdiscountPerItem\x12'\n" +
 	"\x0fmanufacturer_id\x18\b \x01(\tR\x0emanufacturerId\x12&\n" +
-	"\x0fpack_cost_price\x18\t \x01(\x03R\rpackCostPrice\"\xe0\x02\n" +
+	"\x0fpack_cost_price\x18\t \x01(\x03R\rpackCostPrice\"\x83\x03\n" +
 	"\x19ListPurchaseOrdersRequest\x125\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1d.purchasing_iface.v1.POStatusR\x06status\x12\x1f\n" +
 	"\vsupplier_id\x18\x02 \x01(\tR\n" +
@@ -1642,10 +1734,11 @@ const file_purchasing_iface_v1_order_proto_rawDesc = "" +
 	"date_field\x18\b \x01(\tR\tdateField\x12\x16\n" +
 	"\x06offset\x18\t \x01(\x05R\x06offset\x12'\n" +
 	"\x0fmanufacturer_id\x18\n" +
-	" \x01(\tR\x0emanufacturerId\"n\n" +
+	" \x01(\tR\x0emanufacturerId\x12!\n" +
+	"\fneeds_action\x18\v \x01(\bR\vneedsAction\"n\n" +
 	"\x1aListPurchaseOrdersResponse\x12:\n" +
 	"\x06orders\x18\x01 \x03(\v2\".purchasing_iface.v1.PurchaseOrderR\x06orders\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xb8\x02\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xdb\x02\n" +
 	"\x1fGetPurchaseOrdersSummaryRequest\x125\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1d.purchasing_iface.v1.POStatusR\x06status\x12\x1f\n" +
 	"\vsupplier_id\x18\x02 \x01(\tR\n" +
@@ -1656,14 +1749,20 @@ const file_purchasing_iface_v1_order_proto_rawDesc = "" +
 	"\ato_unix\x18\x06 \x01(\x03R\x06toUnix\x12\x1d\n" +
 	"\n" +
 	"date_field\x18\a \x01(\tR\tdateField\x12'\n" +
-	"\x0fmanufacturer_id\x18\b \x01(\tR\x0emanufacturerId\"\x9d\x01\n" +
+	"\x0fmanufacturer_id\x18\b \x01(\tR\x0emanufacturerId\x12!\n" +
+	"\fneeds_action\x18\t \x01(\bR\vneedsAction\"\\\n" +
+	"\rPOStatusCount\x125\n" +
+	"\x06status\x18\x01 \x01(\x0e2\x1d.purchasing_iface.v1.POStatusR\x06status\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\x94\x02\n" +
 	" GetPurchaseOrdersSummaryResponse\x12\x1f\n" +
 	"\vorder_count\x18\x01 \x01(\x03R\n" +
 	"orderCount\x12#\n" +
 	"\rproduct_count\x18\x02 \x01(\x03R\fproductCount\x12\x1d\n" +
 	"\n" +
 	"item_count\x18\x03 \x01(\x03R\titemCount\x12\x14\n" +
-	"\x05total\x18\x04 \x01(\x03R\x05total\")\n" +
+	"\x05total\x18\x04 \x01(\x03R\x05total\x12G\n" +
+	"\rstatus_counts\x18\x05 \x03(\v2\".purchasing_iface.v1.POStatusCountR\fstatusCounts\x12,\n" +
+	"\x12needs_action_count\x18\x06 \x01(\x03R\x10needsActionCount\")\n" +
 	"\x17GetPurchaseOrderRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"T\n" +
 	"\x18GetPurchaseOrderResponse\x128\n" +
@@ -1735,7 +1834,7 @@ func file_purchasing_iface_v1_order_proto_rawDescGZIP() []byte {
 }
 
 var file_purchasing_iface_v1_order_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_purchasing_iface_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_purchasing_iface_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_purchasing_iface_v1_order_proto_goTypes = []any{
 	(POStatus)(0),                            // 0: purchasing_iface.v1.POStatus
 	(*PurchaseOrder)(nil),                    // 1: purchasing_iface.v1.PurchaseOrder
@@ -1744,17 +1843,18 @@ var file_purchasing_iface_v1_order_proto_goTypes = []any{
 	(*ListPurchaseOrdersRequest)(nil),        // 4: purchasing_iface.v1.ListPurchaseOrdersRequest
 	(*ListPurchaseOrdersResponse)(nil),       // 5: purchasing_iface.v1.ListPurchaseOrdersResponse
 	(*GetPurchaseOrdersSummaryRequest)(nil),  // 6: purchasing_iface.v1.GetPurchaseOrdersSummaryRequest
-	(*GetPurchaseOrdersSummaryResponse)(nil), // 7: purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
-	(*GetPurchaseOrderRequest)(nil),          // 8: purchasing_iface.v1.GetPurchaseOrderRequest
-	(*GetPurchaseOrderResponse)(nil),         // 9: purchasing_iface.v1.GetPurchaseOrderResponse
-	(*CreatePurchaseOrderRequest)(nil),       // 10: purchasing_iface.v1.CreatePurchaseOrderRequest
-	(*CreatePurchaseOrderResponse)(nil),      // 11: purchasing_iface.v1.CreatePurchaseOrderResponse
-	(*UpdatePurchaseOrderRequest)(nil),       // 12: purchasing_iface.v1.UpdatePurchaseOrderRequest
-	(*UpdatePurchaseOrderResponse)(nil),      // 13: purchasing_iface.v1.UpdatePurchaseOrderResponse
-	(*SendPurchaseOrderRequest)(nil),         // 14: purchasing_iface.v1.SendPurchaseOrderRequest
-	(*SendPurchaseOrderResponse)(nil),        // 15: purchasing_iface.v1.SendPurchaseOrderResponse
-	(*VoidPurchaseOrderRequest)(nil),         // 16: purchasing_iface.v1.VoidPurchaseOrderRequest
-	(*VoidPurchaseOrderResponse)(nil),        // 17: purchasing_iface.v1.VoidPurchaseOrderResponse
+	(*POStatusCount)(nil),                    // 7: purchasing_iface.v1.POStatusCount
+	(*GetPurchaseOrdersSummaryResponse)(nil), // 8: purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
+	(*GetPurchaseOrderRequest)(nil),          // 9: purchasing_iface.v1.GetPurchaseOrderRequest
+	(*GetPurchaseOrderResponse)(nil),         // 10: purchasing_iface.v1.GetPurchaseOrderResponse
+	(*CreatePurchaseOrderRequest)(nil),       // 11: purchasing_iface.v1.CreatePurchaseOrderRequest
+	(*CreatePurchaseOrderResponse)(nil),      // 12: purchasing_iface.v1.CreatePurchaseOrderResponse
+	(*UpdatePurchaseOrderRequest)(nil),       // 13: purchasing_iface.v1.UpdatePurchaseOrderRequest
+	(*UpdatePurchaseOrderResponse)(nil),      // 14: purchasing_iface.v1.UpdatePurchaseOrderResponse
+	(*SendPurchaseOrderRequest)(nil),         // 15: purchasing_iface.v1.SendPurchaseOrderRequest
+	(*SendPurchaseOrderResponse)(nil),        // 16: purchasing_iface.v1.SendPurchaseOrderResponse
+	(*VoidPurchaseOrderRequest)(nil),         // 17: purchasing_iface.v1.VoidPurchaseOrderRequest
+	(*VoidPurchaseOrderResponse)(nil),        // 18: purchasing_iface.v1.VoidPurchaseOrderResponse
 }
 var file_purchasing_iface_v1_order_proto_depIdxs = []int32{
 	0,  // 0: purchasing_iface.v1.PurchaseOrder.status:type_name -> purchasing_iface.v1.POStatus
@@ -1762,32 +1862,34 @@ var file_purchasing_iface_v1_order_proto_depIdxs = []int32{
 	0,  // 2: purchasing_iface.v1.ListPurchaseOrdersRequest.status:type_name -> purchasing_iface.v1.POStatus
 	1,  // 3: purchasing_iface.v1.ListPurchaseOrdersResponse.orders:type_name -> purchasing_iface.v1.PurchaseOrder
 	0,  // 4: purchasing_iface.v1.GetPurchaseOrdersSummaryRequest.status:type_name -> purchasing_iface.v1.POStatus
-	1,  // 5: purchasing_iface.v1.GetPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	3,  // 6: purchasing_iface.v1.CreatePurchaseOrderRequest.items:type_name -> purchasing_iface.v1.PurchaseOrderItemInput
-	1,  // 7: purchasing_iface.v1.CreatePurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	3,  // 8: purchasing_iface.v1.UpdatePurchaseOrderRequest.items:type_name -> purchasing_iface.v1.PurchaseOrderItemInput
-	1,  // 9: purchasing_iface.v1.UpdatePurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	1,  // 10: purchasing_iface.v1.SendPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	1,  // 11: purchasing_iface.v1.VoidPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	4,  // 12: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:input_type -> purchasing_iface.v1.ListPurchaseOrdersRequest
-	6,  // 13: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:input_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryRequest
-	8,  // 14: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:input_type -> purchasing_iface.v1.GetPurchaseOrderRequest
-	10, // 15: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:input_type -> purchasing_iface.v1.CreatePurchaseOrderRequest
-	12, // 16: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:input_type -> purchasing_iface.v1.UpdatePurchaseOrderRequest
-	14, // 17: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:input_type -> purchasing_iface.v1.SendPurchaseOrderRequest
-	16, // 18: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:input_type -> purchasing_iface.v1.VoidPurchaseOrderRequest
-	5,  // 19: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:output_type -> purchasing_iface.v1.ListPurchaseOrdersResponse
-	7,  // 20: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:output_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
-	9,  // 21: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:output_type -> purchasing_iface.v1.GetPurchaseOrderResponse
-	11, // 22: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:output_type -> purchasing_iface.v1.CreatePurchaseOrderResponse
-	13, // 23: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:output_type -> purchasing_iface.v1.UpdatePurchaseOrderResponse
-	15, // 24: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:output_type -> purchasing_iface.v1.SendPurchaseOrderResponse
-	17, // 25: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:output_type -> purchasing_iface.v1.VoidPurchaseOrderResponse
-	19, // [19:26] is the sub-list for method output_type
-	12, // [12:19] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	0,  // 5: purchasing_iface.v1.POStatusCount.status:type_name -> purchasing_iface.v1.POStatus
+	7,  // 6: purchasing_iface.v1.GetPurchaseOrdersSummaryResponse.status_counts:type_name -> purchasing_iface.v1.POStatusCount
+	1,  // 7: purchasing_iface.v1.GetPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
+	3,  // 8: purchasing_iface.v1.CreatePurchaseOrderRequest.items:type_name -> purchasing_iface.v1.PurchaseOrderItemInput
+	1,  // 9: purchasing_iface.v1.CreatePurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
+	3,  // 10: purchasing_iface.v1.UpdatePurchaseOrderRequest.items:type_name -> purchasing_iface.v1.PurchaseOrderItemInput
+	1,  // 11: purchasing_iface.v1.UpdatePurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
+	1,  // 12: purchasing_iface.v1.SendPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
+	1,  // 13: purchasing_iface.v1.VoidPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
+	4,  // 14: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:input_type -> purchasing_iface.v1.ListPurchaseOrdersRequest
+	6,  // 15: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:input_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryRequest
+	9,  // 16: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:input_type -> purchasing_iface.v1.GetPurchaseOrderRequest
+	11, // 17: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:input_type -> purchasing_iface.v1.CreatePurchaseOrderRequest
+	13, // 18: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:input_type -> purchasing_iface.v1.UpdatePurchaseOrderRequest
+	15, // 19: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:input_type -> purchasing_iface.v1.SendPurchaseOrderRequest
+	17, // 20: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:input_type -> purchasing_iface.v1.VoidPurchaseOrderRequest
+	5,  // 21: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:output_type -> purchasing_iface.v1.ListPurchaseOrdersResponse
+	8,  // 22: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:output_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
+	10, // 23: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:output_type -> purchasing_iface.v1.GetPurchaseOrderResponse
+	12, // 24: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:output_type -> purchasing_iface.v1.CreatePurchaseOrderResponse
+	14, // 25: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:output_type -> purchasing_iface.v1.UpdatePurchaseOrderResponse
+	16, // 26: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:output_type -> purchasing_iface.v1.SendPurchaseOrderResponse
+	18, // 27: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:output_type -> purchasing_iface.v1.VoidPurchaseOrderResponse
+	21, // [21:28] is the sub-list for method output_type
+	14, // [14:21] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_order_proto_init() }
@@ -1801,7 +1903,7 @@ func file_purchasing_iface_v1_order_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_order_proto_rawDesc), len(file_purchasing_iface_v1_order_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   17,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

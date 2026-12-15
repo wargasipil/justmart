@@ -567,6 +567,21 @@ type poFilterArgs struct {
 	ToUnix          int64
 	DateField       string // "created" | "received"
 	ManufacturerID  string // orders with at least one line from this pabrik
+	NeedsAction     bool   // "Perlu tindakan": see needsActionWhere
+}
+
+// needsActionWhere is the "Perlu tindakan" predicate: an order still waiting
+// on the shop -- a draft to send, goods to receive (sent or partly received),
+// or a received order with money still owed. A received order that is paid
+// closes by itself (maybeCloseIfPaid), so RECEIVED with nothing owed only
+// happens through returns; it does not need action.
+const needsActionWhere = "(status IN ? OR (status = ? AND ordered_total > paid_amount + returned_amount))"
+
+func needsActionArgs() []any {
+	return []any{
+		[]string{poStatusDraft, poStatusSent, poStatusPartiallyReceived},
+		poStatusReceived,
+	}
 }
 
 // applyPOFilters narrows a purchase_orders query by f. Column names are left
@@ -576,6 +591,9 @@ func (p *PurchaseOrders) applyPOFilters(q *gorm.DB, f poFilterArgs) *gorm.DB {
 	q = q.Where("warehouse_id = ?", f.WarehouseID)
 	if statusStr := poStatusToString(f.Status); statusStr != "" {
 		q = q.Where("status = ?", statusStr)
+	}
+	if f.NeedsAction {
+		q = q.Where(needsActionWhere, needsActionArgs()...)
 	}
 	if f.SupplierID != "" {
 		q = q.Where("supplier_id = ?", f.SupplierID)

@@ -44,6 +44,7 @@ func (p *PurchaseOrders) GetPurchaseOrdersSummary(
 		ToUnix:          req.Msg.ToUnix,
 		DateField:       req.Msg.DateField,
 		ManufacturerID:  req.Msg.ManufacturerId,
+		NeedsAction:     req.Msg.NeedsAction,
 	}
 
 	// Order-level figures: one row, straight off the filtered orders.
@@ -74,10 +75,37 @@ func (p *PurchaseOrders) GetPurchaseOrdersSummary(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
+	// The status chips: counts per status and "Perlu tindakan", under the same
+	// filters minus status / needs_action (what picking each chip would list).
+	chipFilters := filters
+	chipFilters.Status = purchasingifacev1.POStatus_PO_STATUS_UNSPECIFIED
+	chipFilters.NeedsAction = false
+	var perStatus []struct {
+		Status string `gorm:"column:status"`
+		N      int64  `gorm:"column:n"`
+	}
+	if err := p.applyPOFilters(p.db.WithContext(ctx).Model(&model.PurchaseOrder{}), chipFilters).
+		Select("status, COUNT(*) AS n").Group("status").Order("status").
+		Scan(&perStatus).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	counts := make([]*purchasingifacev1.POStatusCount, 0, len(perStatus))
+	for _, r := range perStatus {
+		counts = append(counts, &purchasingifacev1.POStatusCount{Status: poStatusFromString(r.Status), Count: r.N})
+	}
+	chipFilters.NeedsAction = true
+	var needsAction int64
+	if err := p.applyPOFilters(p.db.WithContext(ctx).Model(&model.PurchaseOrder{}), chipFilters).
+		Count(&needsAction).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
 	return connect.NewResponse(&purchasingifacev1.GetPurchaseOrdersSummaryResponse{
-		OrderCount:   head.OrderCount,
-		ProductCount: lines.ProductCount,
-		ItemCount:    lines.ItemCount,
-		Total:        head.Total,
+		OrderCount:       head.OrderCount,
+		ProductCount:     lines.ProductCount,
+		ItemCount:        lines.ItemCount,
+		Total:            head.Total,
+		StatusCounts:     counts,
+		NeedsActionCount: needsAction,
 	}), nil
 }

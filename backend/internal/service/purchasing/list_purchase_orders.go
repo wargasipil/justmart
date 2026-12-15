@@ -36,6 +36,7 @@ func (p *PurchaseOrders) ListPurchaseOrders(
 		ToUnix:          req.Msg.ToUnix,
 		DateField:       req.Msg.DateField,
 		ManufacturerID:  req.Msg.ManufacturerId,
+		NeedsAction:     req.Msg.NeedsAction,
 	}
 	applyFilters := func(q *gorm.DB) *gorm.DB { return p.applyPOFilters(q, filters) }
 
@@ -46,7 +47,7 @@ func (p *PurchaseOrders) ListPurchaseOrders(
 
 	var rows []model.PurchaseOrder
 	if err := applyFilters(p.db.WithContext(ctx).Preload("Items")).
-		Order("created_at DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		Order("created_at DESC, id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := make([]*purchasingifacev1.PurchaseOrder, 0, len(rows))
