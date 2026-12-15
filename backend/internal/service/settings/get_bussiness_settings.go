@@ -25,8 +25,13 @@ func (s *SettingsService) GetBussinessSettings(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	requireRx, err := common.GetRequirePrescription(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return connect.NewResponse(&settingsifacev1.GetBussinessSettingsResponse{
-		Type:     settingsifacev1.BussinessType(n),
-		AppTitle: title,
+		Type:                settingsifacev1.BussinessType(n),
+		AppTitle:            title,
+		RequirePrescription: requireRx,
 	}), nil
 }

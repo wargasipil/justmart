@@ -35,6 +35,14 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 	if !pharmacy {
 		return nil // retail mode — no Rx gate
 	}
+	// The owner may switch the gate off (Settings ▸ General, "Wajib scan resep").
+	required, err := common.GetRequirePrescription(ctx, tx)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if !required {
+		return nil
+	}
 
 	var prod model.Product
 	if err := tx.Select("id", "prescription_required").

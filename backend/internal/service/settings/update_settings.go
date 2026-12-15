@@ -61,6 +61,12 @@ func (s *SettingsService) UpdateSettings(
 		if err := common.SetRefundWindowDays(ctx, tx, req.Msg.RefundWindowDays); err != nil {
 			return err
 		}
+		// Unset = leave the prescription gate alone (older callers never send it).
+		if req.Msg.RequirePrescription != nil {
+			if err := common.SetRequirePrescription(ctx, tx, *req.Msg.RequirePrescription); err != nil {
+				return err
+			}
+		}
 		// UNSPECIFIED means "don't touch the mode" — so a caller that only edits
 		// the threshold can't silently reset a pharmacy shop to retail.
 		if bt != settingsifacev1.BussinessType_BUSSINESS_TYPE_UNSPECIFIED {
@@ -76,12 +82,17 @@ func (s *SettingsService) UpdateSettings(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	requireRx, err := common.GetRequirePrescription(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return connect.NewResponse(&settingsifacev1.UpdateSettingsResponse{
 		Settings: &settingsifacev1.Settings{
-			LowStockThreshold: req.Msg.LowStockThreshold,
-			AppTitle:          title,
-			BusinessType:      settingsifacev1.BussinessType(effective),
-			RefundWindowDays:  req.Msg.RefundWindowDays,
+			LowStockThreshold:   req.Msg.LowStockThreshold,
+			AppTitle:            title,
+			BusinessType:        settingsifacev1.BussinessType(effective),
+			RefundWindowDays:    req.Msg.RefundWindowDays,
+			RequirePrescription: requireRx,
 		},
 	}), nil
 }

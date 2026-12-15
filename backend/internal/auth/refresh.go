@@ -203,3 +203,7 @@ func (r *RefreshIssuer) Revoke(ctx context.Context, raw string) error {
 		Where("family_id = ? AND revoked_at IS NULL", row.FamilyID).
 		Update("revoked_at", time.Now()).Error
 }
+
+// HashRefreshToken is how a raw refresh token is stored (sha256 hex), for
+// callers that look a token up without rotating it.
+func HashRefreshToken(raw string) string { return hashToken(raw) }

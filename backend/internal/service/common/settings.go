@@ -56,7 +56,7 @@ const (
 
 	// Business-type enum values, mirroring settings_iface.v1.BussinessType
 	// (kept as plain ints so this package stays free of a gen import).
-	BussinessTypeUnspecified int32 = 0
+	BussinessTypeUnspecified  int32 = 0
 	BussinessTypePharmacyShop int32 = 1
 	BussinessTypeRetail       int32 = 2
 )
@@ -303,4 +303,32 @@ func GetRefundWindowDays(ctx context.Context, db *gorm.DB) (int32, error) {
 // SetRefundWindowDays persists the refund window (days). 0 means unlimited.
 func SetRefundWindowDays(ctx context.Context, db *gorm.DB, days int32) error {
 	return setSetting(ctx, db, SettingKeyRefundWindowDays, strconv.FormatInt(int64(days), 10))
+}
+
+// SettingKeyRequirePrescription stores the pharmacy POS prescription gate
+// ("Wajib scan resep" in Settings ▸ General): "1" on, "0" off. Absent = on,
+// which is how every shop worked before the switch existed.
+const SettingKeyRequirePrescription = "require_prescription"
+
+// GetRequirePrescription reads the prescription gate; true when no row exists
+// or the stored value is not "0". Shared by SettingsService and the sale Rx gate.
+func GetRequirePrescription(ctx context.Context, db *gorm.DB) (bool, error) {
+	var row model.AppSetting
+	err := db.WithContext(ctx).Where("key = ?", SettingKeyRequirePrescription).First(&row).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return true, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return strings.TrimSpace(row.Value) != "0", nil
+}
+
+// SetRequirePrescription persists the prescription gate.
+func SetRequirePrescription(ctx context.Context, db *gorm.DB, on bool) error {
+	v := "0"
+	if on {
+		v = "1"
+	}
+	return setSetting(ctx, db, SettingKeyRequirePrescription, v)
 }

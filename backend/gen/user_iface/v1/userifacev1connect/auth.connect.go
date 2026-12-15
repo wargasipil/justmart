@@ -41,6 +41,12 @@ const (
 	AuthServiceLogoutProcedure = "/user_iface.v1.AuthService/Logout"
 	// AuthServiceMeProcedure is the fully-qualified name of the AuthService's Me RPC.
 	AuthServiceMeProcedure = "/user_iface.v1.AuthService/Me"
+	// AuthServiceGetMySessionsProcedure is the fully-qualified name of the AuthService's GetMySessions
+	// RPC.
+	AuthServiceGetMySessionsProcedure = "/user_iface.v1.AuthService/GetMySessions"
+	// AuthServiceLogoutOtherSessionsProcedure is the fully-qualified name of the AuthService's
+	// LogoutOtherSessions RPC.
+	AuthServiceLogoutOtherSessionsProcedure = "/user_iface.v1.AuthService/LogoutOtherSessions"
 )
 
 // AuthServiceClient is a client for the user_iface.v1.AuthService service.
@@ -49,6 +55,12 @@ type AuthServiceClient interface {
 	Refresh(context.Context, *connect.Request[v1.RefreshRequest]) (*connect.Response[v1.RefreshResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error)
+	// The caller's signed-in devices (live refresh-token families). The
+	// presented refresh token marks this device. Authenticated, own sessions only.
+	GetMySessions(context.Context, *connect.Request[v1.GetMySessionsRequest]) (*connect.Response[v1.GetMySessionsResponse], error)
+	// Signs the caller out on every OTHER device: revokes each live family but
+	// the one the presented refresh token belongs to.
+	LogoutOtherSessions(context.Context, *connect.Request[v1.LogoutOtherSessionsRequest]) (*connect.Response[v1.LogoutOtherSessionsResponse], error)
 }
 
 // NewAuthServiceClient constructs a client for the user_iface.v1.AuthService service. By default,
@@ -86,15 +98,29 @@ func NewAuthServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(authServiceMethods.ByName("Me")),
 			connect.WithClientOptions(opts...),
 		),
+		getMySessions: connect.NewClient[v1.GetMySessionsRequest, v1.GetMySessionsResponse](
+			httpClient,
+			baseURL+AuthServiceGetMySessionsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("GetMySessions")),
+			connect.WithClientOptions(opts...),
+		),
+		logoutOtherSessions: connect.NewClient[v1.LogoutOtherSessionsRequest, v1.LogoutOtherSessionsResponse](
+			httpClient,
+			baseURL+AuthServiceLogoutOtherSessionsProcedure,
+			connect.WithSchema(authServiceMethods.ByName("LogoutOtherSessions")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // authServiceClient implements AuthServiceClient.
 type authServiceClient struct {
-	login   *connect.Client[v1.LoginRequest, v1.LoginResponse]
-	refresh *connect.Client[v1.RefreshRequest, v1.RefreshResponse]
-	logout  *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
-	me      *connect.Client[v1.MeRequest, v1.MeResponse]
+	login               *connect.Client[v1.LoginRequest, v1.LoginResponse]
+	refresh             *connect.Client[v1.RefreshRequest, v1.RefreshResponse]
+	logout              *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
+	me                  *connect.Client[v1.MeRequest, v1.MeResponse]
+	getMySessions       *connect.Client[v1.GetMySessionsRequest, v1.GetMySessionsResponse]
+	logoutOtherSessions *connect.Client[v1.LogoutOtherSessionsRequest, v1.LogoutOtherSessionsResponse]
 }
 
 // Login calls user_iface.v1.AuthService.Login.
@@ -117,12 +143,28 @@ func (c *authServiceClient) Me(ctx context.Context, req *connect.Request[v1.MeRe
 	return c.me.CallUnary(ctx, req)
 }
 
+// GetMySessions calls user_iface.v1.AuthService.GetMySessions.
+func (c *authServiceClient) GetMySessions(ctx context.Context, req *connect.Request[v1.GetMySessionsRequest]) (*connect.Response[v1.GetMySessionsResponse], error) {
+	return c.getMySessions.CallUnary(ctx, req)
+}
+
+// LogoutOtherSessions calls user_iface.v1.AuthService.LogoutOtherSessions.
+func (c *authServiceClient) LogoutOtherSessions(ctx context.Context, req *connect.Request[v1.LogoutOtherSessionsRequest]) (*connect.Response[v1.LogoutOtherSessionsResponse], error) {
+	return c.logoutOtherSessions.CallUnary(ctx, req)
+}
+
 // AuthServiceHandler is an implementation of the user_iface.v1.AuthService service.
 type AuthServiceHandler interface {
 	Login(context.Context, *connect.Request[v1.LoginRequest]) (*connect.Response[v1.LoginResponse], error)
 	Refresh(context.Context, *connect.Request[v1.RefreshRequest]) (*connect.Response[v1.RefreshResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
 	Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error)
+	// The caller's signed-in devices (live refresh-token families). The
+	// presented refresh token marks this device. Authenticated, own sessions only.
+	GetMySessions(context.Context, *connect.Request[v1.GetMySessionsRequest]) (*connect.Response[v1.GetMySessionsResponse], error)
+	// Signs the caller out on every OTHER device: revokes each live family but
+	// the one the presented refresh token belongs to.
+	LogoutOtherSessions(context.Context, *connect.Request[v1.LogoutOtherSessionsRequest]) (*connect.Response[v1.LogoutOtherSessionsResponse], error)
 }
 
 // NewAuthServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -156,6 +198,18 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(authServiceMethods.ByName("Me")),
 		connect.WithHandlerOptions(opts...),
 	)
+	authServiceGetMySessionsHandler := connect.NewUnaryHandler(
+		AuthServiceGetMySessionsProcedure,
+		svc.GetMySessions,
+		connect.WithSchema(authServiceMethods.ByName("GetMySessions")),
+		connect.WithHandlerOptions(opts...),
+	)
+	authServiceLogoutOtherSessionsHandler := connect.NewUnaryHandler(
+		AuthServiceLogoutOtherSessionsProcedure,
+		svc.LogoutOtherSessions,
+		connect.WithSchema(authServiceMethods.ByName("LogoutOtherSessions")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/user_iface.v1.AuthService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AuthServiceLoginProcedure:
@@ -166,6 +220,10 @@ func NewAuthServiceHandler(svc AuthServiceHandler, opts ...connect.HandlerOption
 			authServiceLogoutHandler.ServeHTTP(w, r)
 		case AuthServiceMeProcedure:
 			authServiceMeHandler.ServeHTTP(w, r)
+		case AuthServiceGetMySessionsProcedure:
+			authServiceGetMySessionsHandler.ServeHTTP(w, r)
+		case AuthServiceLogoutOtherSessionsProcedure:
+			authServiceLogoutOtherSessionsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -189,4 +247,12 @@ func (UnimplementedAuthServiceHandler) Logout(context.Context, *connect.Request[
 
 func (UnimplementedAuthServiceHandler) Me(context.Context, *connect.Request[v1.MeRequest]) (*connect.Response[v1.MeResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("user_iface.v1.AuthService.Me is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) GetMySessions(context.Context, *connect.Request[v1.GetMySessionsRequest]) (*connect.Response[v1.GetMySessionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("user_iface.v1.AuthService.GetMySessions is not implemented"))
+}
+
+func (UnimplementedAuthServiceHandler) LogoutOtherSessions(context.Context, *connect.Request[v1.LogoutOtherSessionsRequest]) (*connect.Response[v1.LogoutOtherSessionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("user_iface.v1.AuthService.LogoutOtherSessions is not implemented"))
 }

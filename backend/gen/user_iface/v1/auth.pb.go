@@ -422,6 +422,190 @@ func (x *MeResponse) GetUser() *User {
 	return nil
 }
 
+type GetMySessionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RefreshToken  string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMySessionsRequest) Reset() {
+	*x = GetMySessionsRequest{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMySessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMySessionsRequest) ProtoMessage() {}
+
+func (x *GetMySessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMySessionsRequest.ProtoReflect.Descriptor instead.
+func (*GetMySessionsRequest) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetMySessionsRequest) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+type GetMySessionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Count         int32                  `protobuf:"varint,1,opt,name=count,proto3" json:"count,omitempty"`     // live sessions of the caller, this one included
+	Current       bool                   `protobuf:"varint,2,opt,name=current,proto3" json:"current,omitempty"` // the presented token is one of them
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMySessionsResponse) Reset() {
+	*x = GetMySessionsResponse{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMySessionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMySessionsResponse) ProtoMessage() {}
+
+func (x *GetMySessionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMySessionsResponse.ProtoReflect.Descriptor instead.
+func (*GetMySessionsResponse) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetMySessionsResponse) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *GetMySessionsResponse) GetCurrent() bool {
+	if x != nil {
+		return x.Current
+	}
+	return false
+}
+
+type LogoutOtherSessionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RefreshToken  string                 `protobuf:"bytes,1,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutOtherSessionsRequest) Reset() {
+	*x = LogoutOtherSessionsRequest{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutOtherSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutOtherSessionsRequest) ProtoMessage() {}
+
+func (x *LogoutOtherSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutOtherSessionsRequest.ProtoReflect.Descriptor instead.
+func (*LogoutOtherSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *LogoutOtherSessionsRequest) GetRefreshToken() string {
+	if x != nil {
+		return x.RefreshToken
+	}
+	return ""
+}
+
+type LogoutOtherSessionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Revoked       int32                  `protobuf:"varint,1,opt,name=revoked,proto3" json:"revoked,omitempty"` // sessions signed out
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutOtherSessionsResponse) Reset() {
+	*x = LogoutOtherSessionsResponse{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutOtherSessionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutOtherSessionsResponse) ProtoMessage() {}
+
+func (x *LogoutOtherSessionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutOtherSessionsResponse.ProtoReflect.Descriptor instead.
+func (*LogoutOtherSessionsResponse) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *LogoutOtherSessionsResponse) GetRevoked() int32 {
+	if x != nil {
+		return x.Revoked
+	}
+	return 0
+}
+
 var File_user_iface_v1_auth_proto protoreflect.FileDescriptor
 
 const file_user_iface_v1_auth_proto_rawDesc = "" +
@@ -449,12 +633,23 @@ const file_user_iface_v1_auth_proto_rawDesc = "" +
 	"\tMeRequest\"5\n" +
 	"\n" +
 	"MeResponse\x12'\n" +
-	"\x04user\x18\x01 \x01(\v2\x13.user_iface.v1.UserR\x04user2\xa9\x02\n" +
+	"\x04user\x18\x01 \x01(\v2\x13.user_iface.v1.UserR\x04user\";\n" +
+	"\x14GetMySessionsRequest\x12#\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"G\n" +
+	"\x15GetMySessionsResponse\x12\x14\n" +
+	"\x05count\x18\x01 \x01(\x05R\x05count\x12\x18\n" +
+	"\acurrent\x18\x02 \x01(\bR\acurrent\"A\n" +
+	"\x1aLogoutOtherSessionsRequest\x12#\n" +
+	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"7\n" +
+	"\x1bLogoutOtherSessionsResponse\x12\x18\n" +
+	"\arevoked\x18\x01 \x01(\x05R\arevoked2\xf3\x03\n" +
 	"\vAuthService\x12H\n" +
 	"\x05Login\x12\x1b.user_iface.v1.LoginRequest\x1a\x1c.user_iface.v1.LoginResponse\"\x04\x80\xb5\x18\x01\x12N\n" +
 	"\aRefresh\x12\x1d.user_iface.v1.RefreshRequest\x1a\x1e.user_iface.v1.RefreshResponse\"\x04\x80\xb5\x18\x01\x12E\n" +
 	"\x06Logout\x12\x1c.user_iface.v1.LogoutRequest\x1a\x1d.user_iface.v1.LogoutResponse\x129\n" +
-	"\x02Me\x12\x18.user_iface.v1.MeRequest\x1a\x19.user_iface.v1.MeResponseB;Z9github.com/justmart/backend/gen/user_iface/v1;userifacev1b\x06proto3"
+	"\x02Me\x12\x18.user_iface.v1.MeRequest\x1a\x19.user_iface.v1.MeResponse\x12Z\n" +
+	"\rGetMySessions\x12#.user_iface.v1.GetMySessionsRequest\x1a$.user_iface.v1.GetMySessionsResponse\x12l\n" +
+	"\x13LogoutOtherSessions\x12).user_iface.v1.LogoutOtherSessionsRequest\x1a*.user_iface.v1.LogoutOtherSessionsResponseB;Z9github.com/justmart/backend/gen/user_iface/v1;userifacev1b\x06proto3"
 
 var (
 	file_user_iface_v1_auth_proto_rawDescOnce sync.Once
@@ -468,34 +663,42 @@ func file_user_iface_v1_auth_proto_rawDescGZIP() []byte {
 	return file_user_iface_v1_auth_proto_rawDescData
 }
 
-var file_user_iface_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_user_iface_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_user_iface_v1_auth_proto_goTypes = []any{
-	(*LoginRequest)(nil),    // 0: user_iface.v1.LoginRequest
-	(*LoginResponse)(nil),   // 1: user_iface.v1.LoginResponse
-	(*RefreshRequest)(nil),  // 2: user_iface.v1.RefreshRequest
-	(*RefreshResponse)(nil), // 3: user_iface.v1.RefreshResponse
-	(*LogoutRequest)(nil),   // 4: user_iface.v1.LogoutRequest
-	(*LogoutResponse)(nil),  // 5: user_iface.v1.LogoutResponse
-	(*MeRequest)(nil),       // 6: user_iface.v1.MeRequest
-	(*MeResponse)(nil),      // 7: user_iface.v1.MeResponse
-	(*User)(nil),            // 8: user_iface.v1.User
+	(*LoginRequest)(nil),                // 0: user_iface.v1.LoginRequest
+	(*LoginResponse)(nil),               // 1: user_iface.v1.LoginResponse
+	(*RefreshRequest)(nil),              // 2: user_iface.v1.RefreshRequest
+	(*RefreshResponse)(nil),             // 3: user_iface.v1.RefreshResponse
+	(*LogoutRequest)(nil),               // 4: user_iface.v1.LogoutRequest
+	(*LogoutResponse)(nil),              // 5: user_iface.v1.LogoutResponse
+	(*MeRequest)(nil),                   // 6: user_iface.v1.MeRequest
+	(*MeResponse)(nil),                  // 7: user_iface.v1.MeResponse
+	(*GetMySessionsRequest)(nil),        // 8: user_iface.v1.GetMySessionsRequest
+	(*GetMySessionsResponse)(nil),       // 9: user_iface.v1.GetMySessionsResponse
+	(*LogoutOtherSessionsRequest)(nil),  // 10: user_iface.v1.LogoutOtherSessionsRequest
+	(*LogoutOtherSessionsResponse)(nil), // 11: user_iface.v1.LogoutOtherSessionsResponse
+	(*User)(nil),                        // 12: user_iface.v1.User
 }
 var file_user_iface_v1_auth_proto_depIdxs = []int32{
-	8, // 0: user_iface.v1.LoginResponse.user:type_name -> user_iface.v1.User
-	8, // 1: user_iface.v1.MeResponse.user:type_name -> user_iface.v1.User
-	0, // 2: user_iface.v1.AuthService.Login:input_type -> user_iface.v1.LoginRequest
-	2, // 3: user_iface.v1.AuthService.Refresh:input_type -> user_iface.v1.RefreshRequest
-	4, // 4: user_iface.v1.AuthService.Logout:input_type -> user_iface.v1.LogoutRequest
-	6, // 5: user_iface.v1.AuthService.Me:input_type -> user_iface.v1.MeRequest
-	1, // 6: user_iface.v1.AuthService.Login:output_type -> user_iface.v1.LoginResponse
-	3, // 7: user_iface.v1.AuthService.Refresh:output_type -> user_iface.v1.RefreshResponse
-	5, // 8: user_iface.v1.AuthService.Logout:output_type -> user_iface.v1.LogoutResponse
-	7, // 9: user_iface.v1.AuthService.Me:output_type -> user_iface.v1.MeResponse
-	6, // [6:10] is the sub-list for method output_type
-	2, // [2:6] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	12, // 0: user_iface.v1.LoginResponse.user:type_name -> user_iface.v1.User
+	12, // 1: user_iface.v1.MeResponse.user:type_name -> user_iface.v1.User
+	0,  // 2: user_iface.v1.AuthService.Login:input_type -> user_iface.v1.LoginRequest
+	2,  // 3: user_iface.v1.AuthService.Refresh:input_type -> user_iface.v1.RefreshRequest
+	4,  // 4: user_iface.v1.AuthService.Logout:input_type -> user_iface.v1.LogoutRequest
+	6,  // 5: user_iface.v1.AuthService.Me:input_type -> user_iface.v1.MeRequest
+	8,  // 6: user_iface.v1.AuthService.GetMySessions:input_type -> user_iface.v1.GetMySessionsRequest
+	10, // 7: user_iface.v1.AuthService.LogoutOtherSessions:input_type -> user_iface.v1.LogoutOtherSessionsRequest
+	1,  // 8: user_iface.v1.AuthService.Login:output_type -> user_iface.v1.LoginResponse
+	3,  // 9: user_iface.v1.AuthService.Refresh:output_type -> user_iface.v1.RefreshResponse
+	5,  // 10: user_iface.v1.AuthService.Logout:output_type -> user_iface.v1.LogoutResponse
+	7,  // 11: user_iface.v1.AuthService.Me:output_type -> user_iface.v1.MeResponse
+	9,  // 12: user_iface.v1.AuthService.GetMySessions:output_type -> user_iface.v1.GetMySessionsResponse
+	11, // 13: user_iface.v1.AuthService.LogoutOtherSessions:output_type -> user_iface.v1.LogoutOtherSessionsResponse
+	8,  // [8:14] is the sub-list for method output_type
+	2,  // [2:8] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_user_iface_v1_auth_proto_init() }
@@ -510,7 +713,7 @@ func file_user_iface_v1_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_iface_v1_auth_proto_rawDesc), len(file_user_iface_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

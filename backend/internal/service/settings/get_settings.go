@@ -29,12 +29,17 @@ func (s *SettingsService) GetSettings(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	requireRx, err := common.GetRequirePrescription(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return connect.NewResponse(&settingsifacev1.GetSettingsResponse{
 		Settings: &settingsifacev1.Settings{
-			LowStockThreshold: threshold,
-			AppTitle:          title,
-			BusinessType:      settingsifacev1.BussinessType(bt),
-			RefundWindowDays:  refundWindowDays,
+			LowStockThreshold:   threshold,
+			AppTitle:            title,
+			BusinessType:        settingsifacev1.BussinessType(bt),
+			RefundWindowDays:    refundWindowDays,
+			RequirePrescription: requireRx,
 		},
 	}), nil
 }

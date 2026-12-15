@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file user_iface/v1/auth.proto.
  */
 export const file_user_iface_v1_auth: GenFile = /*@__PURE__*/
-  fileDesc("Chh1c2VyX2lmYWNlL3YxL2F1dGgucHJvdG8SDXVzZXJfaWZhY2UudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIpYBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEiEKBHVzZXIYAyABKAsyEy51c2VyX2lmYWNlLnYxLlVzZXISGQoRYWNjZXNzX2V4cGlyZXNfYXQYBCABKAMSGgoScmVmcmVzaF9leHBpcmVzX2F0GAUgASgDIicKDlJlZnJlc2hSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkidQoPUmVmcmVzaFJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEhkKEWFjY2Vzc19leHBpcmVzX2F0GAMgASgDEhoKEnJlZnJlc2hfZXhwaXJlc19hdBgEIAEoAyImCg1Mb2dvdXRSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiEAoOTG9nb3V0UmVzcG9uc2UiCwoJTWVSZXF1ZXN0Ii8KCk1lUmVzcG9uc2USIQoEdXNlchgBIAEoCzITLnVzZXJfaWZhY2UudjEuVXNlcjKpAgoLQXV0aFNlcnZpY2USSAoFTG9naW4SGy51c2VyX2lmYWNlLnYxLkxvZ2luUmVxdWVzdBocLnVzZXJfaWZhY2UudjEuTG9naW5SZXNwb25zZSIEgLUYARJOCgdSZWZyZXNoEh0udXNlcl9pZmFjZS52MS5SZWZyZXNoUmVxdWVzdBoeLnVzZXJfaWZhY2UudjEuUmVmcmVzaFJlc3BvbnNlIgSAtRgBEkUKBkxvZ291dBIcLnVzZXJfaWZhY2UudjEuTG9nb3V0UmVxdWVzdBodLnVzZXJfaWZhY2UudjEuTG9nb3V0UmVzcG9uc2USOQoCTWUSGC51c2VyX2lmYWNlLnYxLk1lUmVxdWVzdBoZLnVzZXJfaWZhY2UudjEuTWVSZXNwb25zZUI7WjlnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3VzZXJfaWZhY2UvdjE7dXNlcmlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_user_iface_v1_users]);
+  fileDesc("Chh1c2VyX2lmYWNlL3YxL2F1dGgucHJvdG8SDXVzZXJfaWZhY2UudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIpYBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEiEKBHVzZXIYAyABKAsyEy51c2VyX2lmYWNlLnYxLlVzZXISGQoRYWNjZXNzX2V4cGlyZXNfYXQYBCABKAMSGgoScmVmcmVzaF9leHBpcmVzX2F0GAUgASgDIicKDlJlZnJlc2hSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkidQoPUmVmcmVzaFJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEhkKEWFjY2Vzc19leHBpcmVzX2F0GAMgASgDEhoKEnJlZnJlc2hfZXhwaXJlc19hdBgEIAEoAyImCg1Mb2dvdXRSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiEAoOTG9nb3V0UmVzcG9uc2UiCwoJTWVSZXF1ZXN0Ii8KCk1lUmVzcG9uc2USIQoEdXNlchgBIAEoCzITLnVzZXJfaWZhY2UudjEuVXNlciItChRHZXRNeVNlc3Npb25zUmVxdWVzdBIVCg1yZWZyZXNoX3Rva2VuGAEgASgJIjcKFUdldE15U2Vzc2lvbnNSZXNwb25zZRINCgVjb3VudBgBIAEoBRIPCgdjdXJyZW50GAIgASgIIjMKGkxvZ291dE90aGVyU2Vzc2lvbnNSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiLgobTG9nb3V0T3RoZXJTZXNzaW9uc1Jlc3BvbnNlEg8KB3Jldm9rZWQYASABKAUy8wMKC0F1dGhTZXJ2aWNlEkgKBUxvZ2luEhsudXNlcl9pZmFjZS52MS5Mb2dpblJlcXVlc3QaHC51c2VyX2lmYWNlLnYxLkxvZ2luUmVzcG9uc2UiBIC1GAESTgoHUmVmcmVzaBIdLnVzZXJfaWZhY2UudjEuUmVmcmVzaFJlcXVlc3QaHi51c2VyX2lmYWNlLnYxLlJlZnJlc2hSZXNwb25zZSIEgLUYARJFCgZMb2dvdXQSHC51c2VyX2lmYWNlLnYxLkxvZ291dFJlcXVlc3QaHS51c2VyX2lmYWNlLnYxLkxvZ291dFJlc3BvbnNlEjkKAk1lEhgudXNlcl9pZmFjZS52MS5NZVJlcXVlc3QaGS51c2VyX2lmYWNlLnYxLk1lUmVzcG9uc2USWgoNR2V0TXlTZXNzaW9ucxIjLnVzZXJfaWZhY2UudjEuR2V0TXlTZXNzaW9uc1JlcXVlc3QaJC51c2VyX2lmYWNlLnYxLkdldE15U2Vzc2lvbnNSZXNwb25zZRJsChNMb2dvdXRPdGhlclNlc3Npb25zEikudXNlcl9pZmFjZS52MS5Mb2dvdXRPdGhlclNlc3Npb25zUmVxdWVzdBoqLnVzZXJfaWZhY2UudjEuTG9nb3V0T3RoZXJTZXNzaW9uc1Jlc3BvbnNlQjtaOWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vdXNlcl9pZmFjZS92MTt1c2VyaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy, file_user_iface_v1_users]);
 
 /**
  * @generated from message user_iface.v1.LoginRequest
@@ -184,6 +184,85 @@ export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
   messageDesc(file_user_iface_v1_auth, 7);
 
 /**
+ * @generated from message user_iface.v1.GetMySessionsRequest
+ */
+export type GetMySessionsRequest = Message<"user_iface.v1.GetMySessionsRequest"> & {
+  /**
+   * @generated from field: string refresh_token = 1;
+   */
+  refreshToken: string;
+};
+
+/**
+ * Describes the message user_iface.v1.GetMySessionsRequest.
+ * Use `create(GetMySessionsRequestSchema)` to create a new message.
+ */
+export const GetMySessionsRequestSchema: GenMessage<GetMySessionsRequest> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 8);
+
+/**
+ * @generated from message user_iface.v1.GetMySessionsResponse
+ */
+export type GetMySessionsResponse = Message<"user_iface.v1.GetMySessionsResponse"> & {
+  /**
+   * live sessions of the caller, this one included
+   *
+   * @generated from field: int32 count = 1;
+   */
+  count: number;
+
+  /**
+   * the presented token is one of them
+   *
+   * @generated from field: bool current = 2;
+   */
+  current: boolean;
+};
+
+/**
+ * Describes the message user_iface.v1.GetMySessionsResponse.
+ * Use `create(GetMySessionsResponseSchema)` to create a new message.
+ */
+export const GetMySessionsResponseSchema: GenMessage<GetMySessionsResponse> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 9);
+
+/**
+ * @generated from message user_iface.v1.LogoutOtherSessionsRequest
+ */
+export type LogoutOtherSessionsRequest = Message<"user_iface.v1.LogoutOtherSessionsRequest"> & {
+  /**
+   * @generated from field: string refresh_token = 1;
+   */
+  refreshToken: string;
+};
+
+/**
+ * Describes the message user_iface.v1.LogoutOtherSessionsRequest.
+ * Use `create(LogoutOtherSessionsRequestSchema)` to create a new message.
+ */
+export const LogoutOtherSessionsRequestSchema: GenMessage<LogoutOtherSessionsRequest> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 10);
+
+/**
+ * @generated from message user_iface.v1.LogoutOtherSessionsResponse
+ */
+export type LogoutOtherSessionsResponse = Message<"user_iface.v1.LogoutOtherSessionsResponse"> & {
+  /**
+   * sessions signed out
+   *
+   * @generated from field: int32 revoked = 1;
+   */
+  revoked: number;
+};
+
+/**
+ * Describes the message user_iface.v1.LogoutOtherSessionsResponse.
+ * Use `create(LogoutOtherSessionsResponseSchema)` to create a new message.
+ */
+export const LogoutOtherSessionsResponseSchema: GenMessage<LogoutOtherSessionsResponse> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 11);
+
+/**
  * @generated from service user_iface.v1.AuthService
  */
 export const AuthService: GenService<{
@@ -218,6 +297,28 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof MeRequestSchema;
     output: typeof MeResponseSchema;
+  },
+  /**
+   * The caller's signed-in devices (live refresh-token families). The
+   * presented refresh token marks this device. Authenticated, own sessions only.
+   *
+   * @generated from rpc user_iface.v1.AuthService.GetMySessions
+   */
+  getMySessions: {
+    methodKind: "unary";
+    input: typeof GetMySessionsRequestSchema;
+    output: typeof GetMySessionsResponseSchema;
+  },
+  /**
+   * Signs the caller out on every OTHER device: revokes each live family but
+   * the one the presented refresh token belongs to.
+   *
+   * @generated from rpc user_iface.v1.AuthService.LogoutOtherSessions
+   */
+  logoutOtherSessions: {
+    methodKind: "unary";
+    input: typeof LogoutOtherSessionsRequestSchema;
+    output: typeof LogoutOtherSessionsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_user_iface_v1_auth, 0);

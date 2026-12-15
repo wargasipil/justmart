@@ -20,6 +20,10 @@ message Settings {
   BussinessType business_type = 3;
   // Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
   int32 refund_window_days = 4;
+  // Pharmacy mode: the cashier needs an active prescription before selling a
+  // prescription-only product ("Wajib scan resep"). Default true; off lets the
+  // till sell it without one. No effect in retail mode.
+  bool require_prescription = 5;
 }
 
 service SettingsService {
@@ -125,6 +129,9 @@ message GetBussinessSettingsRequest {}
 message GetBussinessSettingsResponse {
   BussinessType type = 1;   // the shop's configured business type (UNSPECIFIED when unset)
   string app_title = 2;     // configured shop/app title ("" when unset) — readable by all roles for branding
+  // The POS prescription gate is on (Settings.require_prescription); every
+  // role reads it so the cashier screen gates the same way the server does.
+  bool require_prescription = 3;
 }
 
 message GetBrandingRequest {}
@@ -144,6 +151,9 @@ message UpdateSettingsRequest {
   BussinessType business_type = 3;  // UNSPECIFIED leaves the current mode unchanged
   // Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
   int32 refund_window_days = 4;
+  // Unset leaves the prescription gate as it is, so a caller that predates the
+  // field (the old frontend) cannot switch it off by omission.
+  optional bool require_prescription = 5;
 }
 message UpdateSettingsResponse {
   Settings settings = 1;

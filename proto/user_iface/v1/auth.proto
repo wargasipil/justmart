@@ -16,6 +16,12 @@ service AuthService {
   }
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc Me(MeRequest) returns (MeResponse);
+  // The caller's signed-in devices (live refresh-token families). The
+  // presented refresh token marks this device. Authenticated, own sessions only.
+  rpc GetMySessions(GetMySessionsRequest) returns (GetMySessionsResponse);
+  // Signs the caller out on every OTHER device: revokes each live family but
+  // the one the presented refresh token belongs to.
+  rpc LogoutOtherSessions(LogoutOtherSessionsRequest) returns (LogoutOtherSessionsResponse);
 }
 
 message LoginRequest {
@@ -51,4 +57,19 @@ message LogoutResponse {}
 message MeRequest {}
 message MeResponse {
   User user = 1;
+}
+
+message GetMySessionsRequest {
+  string refresh_token = 1;
+}
+message GetMySessionsResponse {
+  int32 count = 1;    // live sessions of the caller, this one included
+  bool current = 2;   // the presented token is one of them
+}
+
+message LogoutOtherSessionsRequest {
+  string refresh_token = 1;
+}
+message LogoutOtherSessionsResponse {
+  int32 revoked = 1;  // sessions signed out
 }

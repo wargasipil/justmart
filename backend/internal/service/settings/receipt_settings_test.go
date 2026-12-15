@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	settingsifacev1 "github.com/justmart/backend/gen/settings_iface/v1"
-	settingssvc "github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/servicetest"
+	settingssvc "github.com/justmart/backend/internal/service/settings"
 )
 
 // Unset (no boot seed in tests) → empty header/footer, default width (32).

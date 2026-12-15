@@ -86,8 +86,12 @@ type Settings struct {
 	BusinessType BussinessType `protobuf:"varint,3,opt,name=business_type,json=businessType,proto3,enum=settings_iface.v1.BussinessType" json:"business_type,omitempty"`
 	// Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
 	RefundWindowDays int32 `protobuf:"varint,4,opt,name=refund_window_days,json=refundWindowDays,proto3" json:"refund_window_days,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Pharmacy mode: the cashier needs an active prescription before selling a
+	// prescription-only product ("Wajib scan resep"). Default true; off lets the
+	// till sell it without one. No effect in retail mode.
+	RequirePrescription bool `protobuf:"varint,5,opt,name=require_prescription,json=requirePrescription,proto3" json:"require_prescription,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *Settings) Reset() {
@@ -148,6 +152,13 @@ func (x *Settings) GetRefundWindowDays() int32 {
 	return 0
 }
 
+func (x *Settings) GetRequirePrescription() bool {
+	if x != nil {
+		return x.RequirePrescription
+	}
+	return false
+}
+
 type GetBussinessSettingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -185,11 +196,14 @@ func (*GetBussinessSettingsRequest) Descriptor() ([]byte, []int) {
 }
 
 type GetBussinessSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Type          BussinessType          `protobuf:"varint,1,opt,name=type,proto3,enum=settings_iface.v1.BussinessType" json:"type,omitempty"` // the shop's configured business type (UNSPECIFIED when unset)
-	AppTitle      string                 `protobuf:"bytes,2,opt,name=app_title,json=appTitle,proto3" json:"app_title,omitempty"`               // configured shop/app title ("" when unset) — readable by all roles for branding
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Type     BussinessType          `protobuf:"varint,1,opt,name=type,proto3,enum=settings_iface.v1.BussinessType" json:"type,omitempty"` // the shop's configured business type (UNSPECIFIED when unset)
+	AppTitle string                 `protobuf:"bytes,2,opt,name=app_title,json=appTitle,proto3" json:"app_title,omitempty"`               // configured shop/app title ("" when unset) — readable by all roles for branding
+	// The POS prescription gate is on (Settings.require_prescription); every
+	// role reads it so the cashier screen gates the same way the server does.
+	RequirePrescription bool `protobuf:"varint,3,opt,name=require_prescription,json=requirePrescription,proto3" json:"require_prescription,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *GetBussinessSettingsResponse) Reset() {
@@ -234,6 +248,13 @@ func (x *GetBussinessSettingsResponse) GetAppTitle() string {
 		return x.AppTitle
 	}
 	return ""
+}
+
+func (x *GetBussinessSettingsResponse) GetRequirePrescription() bool {
+	if x != nil {
+		return x.RequirePrescription
+	}
+	return false
 }
 
 type GetBrandingRequest struct {
@@ -411,8 +432,11 @@ type UpdateSettingsRequest struct {
 	BusinessType      BussinessType          `protobuf:"varint,3,opt,name=business_type,json=businessType,proto3,enum=settings_iface.v1.BussinessType" json:"business_type,omitempty"` // UNSPECIFIED leaves the current mode unchanged
 	// Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
 	RefundWindowDays int32 `protobuf:"varint,4,opt,name=refund_window_days,json=refundWindowDays,proto3" json:"refund_window_days,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Unset leaves the prescription gate as it is, so a caller that predates the
+	// field (the old frontend) cannot switch it off by omission.
+	RequirePrescription *bool `protobuf:"varint,5,opt,name=require_prescription,json=requirePrescription,proto3,oneof" json:"require_prescription,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *UpdateSettingsRequest) Reset() {
@@ -471,6 +495,13 @@ func (x *UpdateSettingsRequest) GetRefundWindowDays() int32 {
 		return x.RefundWindowDays
 	}
 	return 0
+}
+
+func (x *UpdateSettingsRequest) GetRequirePrescription() bool {
+	if x != nil && x.RequirePrescription != nil {
+		return *x.RequirePrescription
+	}
+	return false
 }
 
 type UpdateSettingsResponse struct {
@@ -1606,28 +1637,32 @@ var File_settings_iface_v1_settings_proto protoreflect.FileDescriptor
 
 const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\n" +
-	" settings_iface/v1/settings.proto\x12\x11settings_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xcc\x01\n" +
+	" settings_iface/v1/settings.proto\x12\x11settings_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xff\x01\n" +
 	"\bSettings\x12.\n" +
 	"\x13low_stock_threshold\x18\x01 \x01(\x05R\x11lowStockThreshold\x12\x1b\n" +
 	"\tapp_title\x18\x02 \x01(\tR\bappTitle\x12E\n" +
 	"\rbusiness_type\x18\x03 \x01(\x0e2 .settings_iface.v1.BussinessTypeR\fbusinessType\x12,\n" +
-	"\x12refund_window_days\x18\x04 \x01(\x05R\x10refundWindowDays\"\x1d\n" +
-	"\x1bGetBussinessSettingsRequest\"q\n" +
+	"\x12refund_window_days\x18\x04 \x01(\x05R\x10refundWindowDays\x121\n" +
+	"\x14require_prescription\x18\x05 \x01(\bR\x13requirePrescription\"\x1d\n" +
+	"\x1bGetBussinessSettingsRequest\"\xa4\x01\n" +
 	"\x1cGetBussinessSettingsResponse\x124\n" +
 	"\x04type\x18\x01 \x01(\x0e2 .settings_iface.v1.BussinessTypeR\x04type\x12\x1b\n" +
-	"\tapp_title\x18\x02 \x01(\tR\bappTitle\"\x14\n" +
+	"\tapp_title\x18\x02 \x01(\tR\bappTitle\x121\n" +
+	"\x14require_prescription\x18\x03 \x01(\bR\x13requirePrescription\"\x14\n" +
 	"\x12GetBrandingRequest\"y\n" +
 	"\x13GetBrandingResponse\x12E\n" +
 	"\rbusiness_type\x18\x01 \x01(\x0e2 .settings_iface.v1.BussinessTypeR\fbusinessType\x12\x1b\n" +
 	"\tapp_title\x18\x02 \x01(\tR\bappTitle\"\x14\n" +
 	"\x12GetSettingsRequest\"N\n" +
 	"\x13GetSettingsResponse\x127\n" +
-	"\bsettings\x18\x01 \x01(\v2\x1b.settings_iface.v1.SettingsR\bsettings\"\xd9\x01\n" +
+	"\bsettings\x18\x01 \x01(\v2\x1b.settings_iface.v1.SettingsR\bsettings\"\xaa\x02\n" +
 	"\x15UpdateSettingsRequest\x12.\n" +
 	"\x13low_stock_threshold\x18\x01 \x01(\x05R\x11lowStockThreshold\x12\x1b\n" +
 	"\tapp_title\x18\x02 \x01(\tR\bappTitle\x12E\n" +
 	"\rbusiness_type\x18\x03 \x01(\x0e2 .settings_iface.v1.BussinessTypeR\fbusinessType\x12,\n" +
-	"\x12refund_window_days\x18\x04 \x01(\x05R\x10refundWindowDays\"Q\n" +
+	"\x12refund_window_days\x18\x04 \x01(\x05R\x10refundWindowDays\x126\n" +
+	"\x14require_prescription\x18\x05 \x01(\bH\x00R\x13requirePrescription\x88\x01\x01B\x17\n" +
+	"\x15_require_prescription\"Q\n" +
 	"\x16UpdateSettingsResponse\x127\n" +
 	"\bsettings\x18\x01 \x01(\v2\x1b.settings_iface.v1.SettingsR\bsettings\"\x17\n" +
 	"\x15GetPrintTargetRequest\"k\n" +
@@ -1817,6 +1852,7 @@ func file_settings_iface_v1_settings_proto_init() {
 	if File_settings_iface_v1_settings_proto != nil {
 		return
 	}
+	file_settings_iface_v1_settings_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

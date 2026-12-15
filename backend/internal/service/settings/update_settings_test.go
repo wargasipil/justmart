@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	settingsifacev1 "github.com/justmart/backend/gen/settings_iface/v1"
-	settingssvc "github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/service/servicetest"
+	settingssvc "github.com/justmart/backend/internal/service/settings"
 )
 
 // UpdateSettings upserts the threshold and echoes it back in the response. A

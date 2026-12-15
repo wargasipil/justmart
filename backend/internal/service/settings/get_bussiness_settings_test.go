@@ -9,8 +9,8 @@ import (
 
 	settingsifacev1 "github.com/justmart/backend/gen/settings_iface/v1"
 	"github.com/justmart/backend/internal/service/common"
-	settingssvc "github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/service/servicetest"
+	settingssvc "github.com/justmart/backend/internal/service/settings"
 )
 
 // With nothing configured, GetBussinessSettings returns UNSPECIFIED + no title.
