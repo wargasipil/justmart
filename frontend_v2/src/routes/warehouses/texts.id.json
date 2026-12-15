@@ -1,0 +1,161 @@
+{
+  "title": "Gudang",
+  "description": "Tempat stok disimpan · {{n}} gudang",
+  "descriptionPlain": "Tempat stok disimpan",
+  "add": "Tambah gudang",
+  "move": "Pindahkan stok",
+  "moveShort": "Pindahkan",
+  "moveFrom": "Pindahkan stok dari {{name}}",
+  "searchPlaceholder": "Cari kode atau nama gudang",
+  "main": "Utama",
+  "archived": "Diarsipkan",
+  "active": "Aktif",
+  "col": {
+    "name": "Gudang",
+    "kinds": "Jenis $t(glossary.product)",
+    "value": "Nilai stok",
+    "attention": "Perhatian",
+    "status": "Status"
+  },
+  "status": {
+    "label": "Status gudang",
+    "active": "Aktif",
+    "archived": "Arsip",
+    "all": "Semua"
+  },
+  "attn": {
+    "ok": "Stok aman",
+    "low": "{{n}} menipis",
+    "soon": "{{n}} segera kedaluwarsa",
+    "expired": "{{n}} kedaluwarsa"
+  },
+  "kindsCount": "{{n}} jenis $t(glossary.product)",
+  "empty": "Belum ada gudang",
+  "emptyHint": "Tambahkan tempat stok disimpan: toko, ruang cadangan, cabang.",
+  "noMatch": "Tidak ada gudang yang cocok",
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka detail",
+    "edit": "Ubah",
+    "makeMain": "Jadikan gudang utama",
+    "archive": "Arsipkan"
+  },
+  "makeMain": {
+    "title": "Jadikan {{name}} gudang utama?",
+    "text": "Gudang utama dipakai saat seseorang belum memilih gudang. Hanya ada satu gudang utama.",
+    "confirm": "Jadikan utama",
+    "done": "{{name}} sekarang gudang utama"
+  },
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "text": "Gudang hilang dari daftar dan tidak bisa menerima stok lagi.",
+    "confirm": "Arsipkan",
+    "done": "{{name}} diarsipkan",
+    "main": "Gudang utama tidak bisa diarsipkan",
+    "mainHint": "Jadikan gudang lain sebagai gudang utama dulu.",
+    "stock": "Pindahkan dulu semua stok {{name}}",
+    "stockHint": "Gudang hanya bisa diarsipkan saat kosong."
+  },
+  "form": {
+    "addTitle": "Tambah gudang",
+    "editTitle": "Ubah gudang",
+    "addDescription": "Tempat stok disimpan: toko, ruang cadangan, cabang.",
+    "code": "Kode",
+    "codeHint": "Huruf besar; tidak bisa diubah setelah disimpan.",
+    "codeFixed": "Kode tidak bisa diubah.",
+    "name": "Nama",
+    "namePlaceholder": "Misalnya Gudang atas",
+    "address": "Alamat",
+    "addressPlaceholder": "Jalan, nomor, kota",
+    "phone": "Telepon",
+    "optional": "(opsional)",
+    "required": "Wajib diisi.",
+    "phoneInvalid": "Isi nomor telepon: angka, spasi, + ( ) -.",
+    "added": "{{name}} ditambahkan",
+    "saved": "{{name}} disimpan"
+  },
+  "detail": {
+    "back": "Semua gudang",
+    "startCount": "Mulai opname",
+    "opname": "Opname"
+  },
+  "tab": {
+    "summary": "Ringkasan",
+    "stockGroup": "Stok",
+    "stock": "Stok per $t(glossary.product)",
+    "batches": "Batch",
+    "movements": "Mutasi",
+    "counts": "Opname",
+    "moveGroup": "Pindah",
+    "moves": "Pindah stok"
+  },
+  "tile": {
+    "kinds": "Jenis $t(glossary.product)",
+    "kindsContext": "dengan stok di gudang ini",
+    "value": "Nilai stok",
+    "valueContext": "Dengan harga beli",
+    "low": "Menipis",
+    "lowContext": "di bawah batas stok minimum",
+    "soon": "Segera kedaluwarsa",
+    "soonContext": "Batch dalam 90 hari · {{expired}} kedaluwarsa"
+  },
+  "fact": {
+    "code": "Kode",
+    "address": "Alamat",
+    "phone": "Telepon",
+    "main": "Gudang utama",
+    "isMain": "Ya, dipakai saat seseorang belum memilih gudang",
+    "notMain": "Tidak",
+    "status": "Status",
+    "added": "Ditambahkan"
+  },
+  "users": {
+    "title": "Pengguna dengan akses",
+    "count": "{{n}} orang",
+    "add": "Beri akses",
+    "empty": "Belum ada pengguna dengan akses",
+    "emptyHint": "Beri akses agar seseorang bisa bekerja di gudang ini.",
+    "col": {
+      "name": "Pengguna",
+      "role": "Peran",
+      "default": "Gudang default"
+    },
+    "isDefault": "Default orang ini",
+    "inactive": "Nonaktif",
+    "makeDefault": "Jadikan default orang ini",
+    "defaultDone": "{{name}} sekarang default {{user}}",
+    "revoke": "Cabut akses",
+    "revokeTitle": "Cabut akses {{user}} ke {{name}}?",
+    "revokeText": "Orang ini tidak bisa lagi bekerja di gudang ini.",
+    "revokeLocked": "Gudang ini default orang ini: pindahkan default ke gudang lain dulu.",
+    "revoked": "Akses {{user}} dicabut",
+    "grantTitle": "Beri akses ke {{name}}",
+    "grantSearch": "Cari nama atau email",
+    "grantPick": "Pilih seseorang dari hasil pencarian.",
+    "grantDefault": "Jadikan gudang default orang ini",
+    "grantNoMatch": "Tidak ada pengguna yang cocok.",
+    "grantHas": "sudah punya akses",
+    "grantSave": "Beri akses",
+    "granted": "{{user}} sekarang punya akses ke {{name}}"
+  },
+  "stock": {
+    "count": "{{n}} $t(glossary.product)",
+    "search": "Cari $t(glossary.product)",
+    "label": "Stok per $t(glossary.product) di {{name}}",
+    "col": {
+      "product": "$t(glossary.productCap)",
+      "stock": "Stok"
+    },
+    "low": "Menipis",
+    "out": "Habis",
+    "empty": "Belum ada stok di gudang ini",
+    "emptyHint": "Stok masuk lewat restok, opname atau pindah stok.",
+    "noMatch": "Tidak ada $t(glossary.product) yang cocok"
+  },
+  "moves": {
+    "count": "{{n}} pindah stok",
+    "label": "Pindah stok {{name}}",
+    "empty": "Belum ada pindah stok",
+    "emptyHint": "Pindahkan stok dari atau ke gudang ini; riwayatnya muncul di sini."
+  }
+}

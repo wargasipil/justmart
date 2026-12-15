@@ -1,0 +1,86 @@
+{
+  "title": "Pajak (PPh Final)",
+  "description": "PPh Final UMKM (PP 55/2022) per masa pajak: omzet, pajak, setoran, dan jatuh tempo",
+  "year": "Tahun",
+  "prevYear": "Tahun sebelumnya",
+  "nextYear": "Tahun berikutnya",
+  "settings": "Pengaturan pajak",
+  "tableLabel": "Masa pajak",
+  "tile": {
+    "label": "Ringkasan pajak",
+    "tax": "Total PPh",
+    "taxContext": "PPh Final tahun {{year}}",
+    "paid": "Dibayar",
+    "paidContext": "Sudah disetor",
+    "outstanding": "Sisa",
+    "outstandingContext": "Belum disetor"
+  },
+  "col": {
+    "period": "Masa pajak",
+    "turnover": "Omzet",
+    "tax": "PPh",
+    "paid": "Dibayar",
+    "outstanding": "Sisa",
+    "status": "Status"
+  },
+  "reportBy": "Lapor paling lambat {{date}}",
+  "taxable": "Kena pajak {{amount}}",
+  "payment": "{{amount}} · {{date}}",
+  "ntpn": "NTPN {{ntpn}}",
+  "pay": "Bayar",
+  "payLabel": "Bayar PPh {{period}}",
+  "status": {
+    "nil": "Nihil",
+    "paid": "Lunas",
+    "due": "Belum jatuh tempo (bayar paling lambat {{date}})",
+    "late": "Lewat tempo"
+  },
+  "off": {
+    "title": "PPh Final belum diterapkan",
+    "text": "Usaha mikro dan kecil dengan omzet sampai Rp 4,8 miliar setahun bisa memakai PPh Final UMKM (PP 55/2022): 0,5% dari omzet bulanan. Setelah diaktifkan, aplikasi menghitung pajak tiap bulan, mencatatnya sebagai beban dan utang pajak, dan mencatat setorannya.",
+    "admin": "Hanya pemilik yang bisa mengaktifkannya.",
+    "enable": "Atur PPh Final"
+  },
+  "empty": "Belum ada masa pajak di tahun ini",
+  "payForm": {
+    "title": "Bayar PPh Final {{period}}",
+    "description": "Catat setoran pajak dari akun kas atau bank. Utang pajak berkurang dan uangnya keluar dari akun.",
+    "save": "Catat setoran",
+    "owed": "Masih terutang {{amount}}",
+    "account": "Dibayar dari",
+    "amount": "Jumlah",
+    "day": "Tanggal setor",
+    "ntpn": "NTPN",
+    "ntpnHint": "Nomor Transaksi Penerimaan Negara dari bukti setor (boleh diisi nanti)",
+    "note": "Catatan",
+    "done": "Setoran PPh {{period}} sebesar {{amount}} dicatat"
+  },
+  "settingsForm": {
+    "title": "Pengaturan pajak",
+    "description": "PPh Final UMKM, NPWP, dan penanda tangan laporan keuangan.",
+    "enabled": "Terapkan PPh Final UMKM",
+    "enabledHint": "Pajak dihitung dari omzet bulanan dan dicatat sebagai beban pajak dan utang pajak sampai disetor.",
+    "rate": "Tarif",
+    "rateHint": "PP 55/2022: 0,5%",
+    "start": "Mulai masa pajak",
+    "startNow": "Bulan ini",
+    "month": "Bulan",
+    "freeTurnover": "Omzet bebas pajak per tahun",
+    "freeHint": "Wajib pajak orang pribadi: Rp 500.000.000 per tahun tidak dikenai PPh Final (PP 55/2022); badan usaha: 0",
+    "statement": "Kop dan tanda tangan laporan",
+    "npwp": "NPWP",
+    "address": "Alamat usaha",
+    "signerName": "Nama penanda tangan",
+    "signerTitle": "Jabatan",
+    "signerTitlePlaceholder": "Pemilik",
+    "done": "Pengaturan pajak disimpan"
+  },
+  "err": {
+    "accountRequired": "Pilih akun asal uang.",
+    "amountRequired": "Isi jumlah di atas 0.",
+    "overpaid": "Paling banyak sisa pajak bulan ini.",
+    "dayRequired": "Pilih tanggal setor.",
+    "rateInvalid": "Isi tarif di atas 0% sampai 100%, misalnya 0,5.",
+    "freeInvalid": "Omzet bebas pajak tidak boleh negatif."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "list": {
+    "description_one": "{{count}} customer, with contact details",
+    "description_other": "{{count}} customers, with contact details",
+    "descriptionPlain": "Everyone you sell to, with contact details",
+    "searchPlaceholder": "Search name / phone",
+    "filterTitle": "Filter customers",
+    "since": "Added",
+    "empty": "No customers yet",
+    "emptyHint": "Change the search or the filter, or add a customer."
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open details"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "text": "The customer leaves the active list; past sales and prescriptions stay. An archived customer cannot be restored.",
+    "manyTitle": "Archive {{n}} customers?",
+    "done": "{{name}} archived",
+    "doneMany": "{{n}} customers archived"
+  },
+  "form": {
+    "addDescription": "After saving, the customer's page opens.",
+    "phoneInvalid": "Use digits, spaces and + ( ) - only.",
+    "notesHint": "Anything the team should know when serving this customer.",
+    "added": "{{name}} added",
+    "saved": "Changes to {{name}} saved"
+  },
+  "since": "customer since {{date}}",
+  "tab": {
+    "summary": "Summary",
+    "history": "History"
+  },
+  "tile": {
+    "rxActive": "Active prescriptions",
+    "rxActiveContext": "can still be dispensed",
+    "rxTotal": "All prescriptions",
+    "rxTotalContext": "written for this customer"
+  },
+  "fact": {
+    "added": "Added"
+  },
+  "rx": {
+    "label": "Prescriptions of {{name}}",
+    "empty": "No prescriptions yet",
+    "emptyHint": "Prescriptions written for this customer show here."
+  }
+}

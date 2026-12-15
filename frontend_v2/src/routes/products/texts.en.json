@@ -1,0 +1,93 @@
+{
+  "list": {
+    "description_one": "{{count}} $t(glossary.product) at {{shop}}",
+    "description_other": "{{count}} $t(glossary.products) at {{shop}}",
+    "import": "Import",
+    "empty": "No $t(glossary.products) found",
+    "emptyHint": "Change the search or the filter, or add a $t(glossary.product).",
+    "emptyHintReadOnly": "Change the search or the filter.",
+    "pricePerUnit": "{{price}} per {{unit}}"
+  },
+  "col": {
+    "category": "Category",
+    "stock": "Stock",
+    "price": "Price"
+  },
+  "stock": {
+    "low": "Low",
+    "out": "Out"
+  },
+  "filter": {
+    "button": "Filter",
+    "buttonCount": "Filter · {{n}}",
+    "title": "Filter $t(glossary.products)",
+    "allCategories": "All categories",
+    "wholeGroup": "{{name}} (all)",
+    "status": "Status",
+    "opnameHint": "Only $t(glossary.products) not counted (opname) since this date.",
+    "reset": "Reset",
+    "apply": "Apply",
+    "chipCategory": "Category: {{value}}",
+    "chipOpname": "Opname before {{value}}",
+    "chipRemove": "Remove filter {{name}}",
+    "clearAll": "Clear all"
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "text": "It leaves the list and can no longer be sold; its stock, batches and history stay.",
+    "done": "{{name}} archived"
+  },
+  "restore": {
+    "title": "Restore {{name}}?",
+    "text": "It comes back to the list and can be sold again.",
+    "done": "{{name}} restored"
+  },
+  "form": {
+    "optional": " (optional)",
+    "sec": {
+      "units": "Units & prices",
+      "expiry": "Expiry",
+      "rxExpiry": "Prescription & expiry"
+    },
+    "namePlaceholder": "For example: Cetirizine 10 mg",
+    "skuPlaceholder": "For example: CET-010",
+    "skuHint": "Printed as the barcode on labels.",
+    "noCategory": "No category",
+    "archivedOption": "{{name}} (archived)",
+    "unitsHint": "The first row is the base unit stock is counted in. Each larger pack holds a number of base units.",
+    "unitRow": "row {{n}}",
+    "baseUnitTag": "base unit",
+    "contains": "Contains",
+    "unitPlaceholder": "Tablet",
+    "packPlaceholder": "Box",
+    "removeUnit": "Remove unit {{name}}",
+    "makerSearch": "Find a manufacturer to add (name or code)",
+    "makerNone": "No manufacturer found",
+    "makerRemove": "Remove {{name}}",
+    "rxFollows": "Follows the category: {{name}}.",
+    "rxNoCategory": "Follows the category once one is chosen.",
+    "rxOwn": "Set for this $t(glossary.product), apart from its category.",
+    "added": "{{name}} added",
+    "addedNext": "SKU {{sku}}. Fill in the next $t(glossary.product).",
+    "skuLine": "SKU {{sku}}",
+    "saved": "{{name}} saved",
+    "saveFailed": "Could not save",
+    "makersFailed": "{{name}} saved, but its manufacturer list was not",
+    "photoFailed": "{{name}} saved, but its photo was not",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "The changes on this page will be lost.",
+    "leave": "Leave"
+  },
+  "err": {
+    "nameRequired": "Type the $t(glossary.product)'s name.",
+    "skuRequired": "Type the SKU.",
+    "unitRequired": "Name the unit.",
+    "unitTwice": "This unit is already in the list.",
+    "factor": "A whole number, at least 2.",
+    "priceRequired": "Type the price."
+  }
+}

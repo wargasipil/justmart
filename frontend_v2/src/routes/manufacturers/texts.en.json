@@ -1,0 +1,73 @@
+{
+  "list": {
+    "description": "Companies that make the $t(glossary.products) you sell · {{n}} active",
+    "tableLabel": "Manufacturers",
+    "empty": "No manufacturers match",
+    "emptyHint": "Change the search or the filter, or add a manufacturer."
+  },
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter manufacturers",
+    "status": "Status",
+    "reset": "Reset",
+    "apply": "Apply",
+    "chip": "Status: {{value}}",
+    "chipRemove": "Remove filter {{name}}",
+    "clearAll": "Clear all"
+  },
+  "more": "More actions",
+  "columns": "Columns",
+  "col": {
+    "contact": "Contact",
+    "status": "Status"
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open details"
+  },
+  "archiveSelected": "Archive ({{n}})",
+  "archive": {
+    "title": "Archive {{name}}?",
+    "text": "It leaves the list of active manufacturers; its $t(glossary.products) and their history stay. You can restore it later.",
+    "manyTitle_one": "Archive {{count}} manufacturer?",
+    "manyTitle_other": "Archive {{count}} manufacturers?",
+    "manyText": "They leave the list of active manufacturers; their $t(glossary.products) and history stay.",
+    "done": "{{name}} archived",
+    "doneMany_one": "{{count}} manufacturer archived",
+    "doneMany_other": "{{count}} manufacturers archived",
+    "restored": "{{name}} is active again",
+    "restoreFailed": "Could not restore",
+    "failed": "Could not archive"
+  },
+  "form": {
+    "addDescription": "Once saved, the manufacturer's page opens.",
+    "optional": "(optional)",
+    "codeHint": "Letters, digits and dashes, for example PAB-006",
+    "addressPlaceholder": "Street, city",
+    "emailPlaceholder": "name@manufacturer.co.id",
+    "codeFormat": "Use letters, digits and dashes only (for example PAB-006).",
+    "phone": "Use digits, spaces and + ( ) - only.",
+    "added": "{{name}} added as {{code}}",
+    "saved": "Changes to {{name}} saved"
+  },
+  "detail": {
+    "summary": "Summary",
+    "catalog": "Catalog",
+    "products": "$t(glossary.productsCap)",
+    "tileProducts": "$t(glossary.productsCap) from this manufacturer",
+    "tileProductsShort": "$t(glossary.productsCap)",
+    "tileContext": "{{active}} active · {{archived}} archived",
+    "tileContextShort": "{{active}} active",
+    "added": "Added",
+    "none": "—",
+    "notFound": "This manufacturer was not found",
+    "notFoundHint": "The address may be wrong. Open the manufacturer from the list."
+  },
+  "products": {
+    "label": "$t(glossary.productsCap) from {{name}}",
+    "out": "Out",
+    "empty": "No $t(glossary.products) from this manufacturer yet",
+    "emptyHint": "$t(glossary.productsCap) show here once they name this manufacturer."
+  }
+}

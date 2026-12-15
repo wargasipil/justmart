@@ -1,0 +1,92 @@
+{
+  "add": "Kesepakatan baru",
+  "tableLabel": "Kesepakatan harga",
+  "quick": "Status",
+  "chip": {
+    "current": "Sedang berlaku",
+    "ending": "Segera habis",
+    "upcoming": "Akan datang",
+    "expired": "Kedaluwarsa",
+    "archived": "Diarsipkan"
+  },
+  "status": {
+    "active": "Berlaku",
+    "ending": "Habis {{count}} hari",
+    "endingToday": "Habis hari ini",
+    "upcoming": "Akan datang",
+    "expired": "Kedaluwarsa",
+    "archived": "Diarsipkan"
+  },
+  "col": {
+    "product": "$t(glossary.productCap)",
+    "price": "Harga sepakat"
+  },
+  "group": "{{name}} · {{count}} $t(glossary.product)",
+  "groupCode": "{{name}} ({{code}}) · {{count}} $t(glossary.product)",
+  "lastBought": "terakhir beli {{price}} ({{diff}})",
+  "period": {
+    "from": "{{from}} – tanpa batas",
+    "until": "s/d {{until}}",
+    "open": "Tanpa batas"
+  },
+  "empty": "Tidak ada kesepakatan di sini",
+  "emptyHint": "Coba status lain, atau hapus pencarian dan filternya.",
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter kesepakatan",
+    "supplier": "Pemasok",
+    "anySupplier": "Semua pemasok",
+    "archived": "Tampilkan diarsipkan",
+    "reset": "Reset",
+    "apply": "Terapkan",
+    "chipSupplier": "Pemasok: {{name}}",
+    "chipArchived": "Termasuk diarsipkan",
+    "remove": "Hapus {{name}}",
+    "clearAll": "Hapus semua"
+  },
+  "row": {
+    "menu": "Tindakan untuk {{name}}",
+    "edit": "Ubah",
+    "archive": "Arsipkan",
+    "restore": "Pulihkan",
+    "archived": "Kesepakatan {{name}} diarsipkan",
+    "restored": "Kesepakatan {{name}} dipulihkan"
+  },
+  "edit": {
+    "title": "Ubah kesepakatan",
+    "description": "{{name}} · {{unit}} · {{supplier}}",
+    "priceMissing": "Isi harga sepakat di atas 0",
+    "saved": "Kesepakatan {{name}} disimpan"
+  },
+  "form": {
+    "back": "Kesepakatan harga",
+    "secHead": "Kesepakatan",
+    "secLines": "$t(glossary.productCap) · {{n}}",
+    "supplierSearch": "Cari nama / kode pemasok",
+    "supplierMissing": "Pilih pemasoknya",
+    "supplierChange": "Ganti",
+    "noSupplier": "Tidak ada pemasok yang cocok",
+    "until": "s/d",
+    "untilHint": "Kosongkan bila tanpa batas",
+    "untilBefore": "Tidak boleh sebelum tanggal mulai",
+    "search": "Cari $t(glossary.product) (nama / SKU) untuk ditambahkan",
+    "noMatch": "Tidak ada $t(glossary.product) yang cocok",
+    "noUnits": "$t(glossary.productCap) ini belum punya satuan beli",
+    "lastHint": "terakhir beli {{price}}",
+    "lineLabel": "Baris {{n}}: {{what}}",
+    "removeLine": "Hapus baris {{n}}",
+    "noLines": "Tambahkan minimal satu $t(glossary.product)",
+    "priceMissing": "Isi harga sepakat di atas 0",
+    "unitMissing": "Pilih satuannya",
+    "dupLine": "$t(glossary.productCap) dan satuan sama dengan baris {{n}}",
+    "existsUntil": "Sudah ada kesepakatan aktif untuk satuan ini ({{period}}). Arsipkan dulu yang lama.",
+    "summary_one": "{{count}} $t(glossary.product)",
+    "summary_other": "{{count}} $t(glossary.product)",
+    "saved_one": "{{count}} kesepakatan disimpan",
+    "saved_other": "{{count}} kesepakatan disimpan",
+    "leaveTitle": "Tinggalkan formulir?",
+    "leaveText": "Isian yang belum disimpan akan hilang.",
+    "leave": "Tinggalkan"
+  }
+}

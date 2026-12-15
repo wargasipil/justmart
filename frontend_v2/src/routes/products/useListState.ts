@@ -1,0 +1,54 @@
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+
+import { noFilter, type ProductListFilter } from "./queries";
+
+// The list's search, filters and page live in the URL (?q=&cat=&opname=
+// &archived=1&page=), so coming back from a product's page or the form shows
+// the same list. The search box is debounced into the query the server gets.
+export function useListState() {
+  const [params, setParams] = useSearchParams();
+  const filter: ProductListFilter = useMemo(
+    () => ({
+      query: params.get("q") ?? "",
+      categoryId: params.get("cat") ?? "",
+      opnameBefore: params.get("opname") ?? "",
+      archived: params.get("archived") === "1",
+    }),
+    [params],
+  );
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const [search, setSearch] = useState(filter.query);
+
+  const write = (f: ProductListFilter, nextPage = 1) => {
+    const next = new URLSearchParams();
+    if (f.query) next.set("q", f.query);
+    if (f.categoryId) next.set("cat", f.categoryId);
+    if (f.opnameBefore) next.set("opname", f.opnameBefore);
+    if (f.archived) next.set("archived", "1");
+    if (nextPage > 1) next.set("page", String(nextPage));
+    setParams(next, { replace: true });
+  };
+
+  // 250 ms after the last key, as in the old list.
+  useEffect(() => {
+    const q = search.trim();
+    if (q === filter.query) return;
+    const h = setTimeout(() => write({ ...filter, query: q }), 250);
+    return () => clearTimeout(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  return {
+    filter,
+    page,
+    search,
+    setSearch,
+    setPage: (p: number) => write(filter, p),
+    setFilter: (f: Omit<ProductListFilter, "query">) => write({ ...f, query: filter.query }),
+    reset: () => {
+      setSearch("");
+      write(noFilter);
+    },
+  };
+}

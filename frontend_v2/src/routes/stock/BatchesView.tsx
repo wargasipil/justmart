@@ -1,0 +1,175 @@
+import { Box, useBreakpointValue } from "@chakra-ui/react";
+import { DataTable, EmptyState, QuickFilter, SearchInput } from "@wargasipil/san-ui-kit";
+import { BoxesIcon } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+
+import { QueryArea } from "../../app/QueryArea";
+import { useAuth } from "../../lib/auth";
+import { canManageProducts } from "../../lib/roles";
+import { useLang } from "./format";
+import { type Quick, quicks } from "./model/expiry";
+import { type BatchFilter, useBatches, useFilterChoices, useManufacturerRefs, useProductRefs, useQuickCounts, useSupplierRefs } from "./queries";
+import { type BatchActions, type BatchRow, type BatColumn, batchColumns } from "./parts/batchColumns";
+import { DisposeDialog, type DisposeTarget } from "./parts/DisposeDialog";
+import { type Chip, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
+import { TableSkeleton } from "./parts/Skeleton";
+import { ServerPager, WarehousePicker } from "./parts/Toolbar";
+
+export interface StockViewProps {
+  // the warehouse to show ("" = the active one) and its name (dialogs).
+  warehouseId: string;
+  warehouseName: string;
+  // the page's warehouse picker (none inside a warehouse's panel).
+  picker?: { group: FilterGroup; many: boolean };
+  pageSize: number;
+  // panel: inside a white DetailPage panel (plain table, no own card).
+  panel?: boolean;
+  // frame wraps the list (page header or panel) and gets the total.
+  frame(total: number | undefined, body: ReactNode): ReactNode;
+}
+
+const noFilter: BatchFilter = { query: "", supplierId: "", manufacturerId: "" };
+
+// BatchesView is the Batch list (kit stock example BatchesView): the search,
+// the warehouse, Filter (supplier, pabrik), the chips of what needs action
+// with their counts and the open table, the nearest expiry first, paged by
+// the server. Expired lots get the fast Musnahkan. A row opens the product's
+// Batch tab. Phones: the chips become one status button, the filters one
+// filter button, rows become cards.
+export function BatchesView({ warehouseId, warehouseName, picker, pageSize, panel, frame }: StockViewProps) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const canWrite = canManageProducts(user?.role);
+  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<BatchFilter>(noFilter);
+  const [quick, setQuick] = useState<Quick>("action");
+  const [page, setPage] = useState(1);
+  const [disposing, setDisposing] = useState<DisposeTarget | null>(null);
+
+  useEffect(() => {
+    const h = setTimeout(() => {
+      setFilter((f) => (f.query === search.trim() ? f : { ...f, query: search.trim() }));
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(h);
+  }, [search]);
+  useEffect(() => setPage(1), [warehouseId]);
+
+  const listQ = useBatches(warehouseId, filter, quick, page, pageSize);
+  const counts = useQuickCounts(warehouseId, filter);
+  const choices = useFilterChoices(true).data;
+  const batches = listQ.data?.rows ?? [];
+  const products = useProductRefs(batches.map((b) => b.productId));
+  const suppliers = useSupplierRefs(batches.map((b) => b.supplierId));
+  const makers = useManufacturerRefs(batches.map((b) => b.manufacturerId));
+  const rows = useMemo<BatchRow[]>(
+    () =>
+      batches.map((b) => ({
+        b,
+        product: products?.get(b.productId)?.name ?? "…",
+        sku: products?.get(b.productId)?.sku ?? "",
+        supplier: suppliers?.get(b.supplierId)?.name ?? "",
+        manufacturer: makers?.get(b.manufacturerId)?.name ?? "",
+      })),
+    [batches, products, suppliers, makers],
+  );
+  const actions = useMemo<BatchActions>(
+    () => ({
+      dispose: (r) => setDisposing({ b: r.b, productName: r.product, warehouseId, warehouseName }),
+      open: (r) => navigate(`/products/${r.b.productId}?tab=batches`),
+    }),
+    [navigate, warehouseId, warehouseName],
+  );
+  const columns = useMemo(() => batchColumns({ t, lang, actions, phone, canWrite }), [t, lang, actions, phone, canWrite]);
+
+  const set = (part: Partial<BatchFilter>) => {
+    setFilter((f) => ({ ...f, ...part }));
+    setPage(1);
+  };
+  const nameOf = (list: readonly { value: string; label: string }[] | undefined, id: string) => list?.find((o) => o.value === id)?.label ?? "…";
+  const groups: FilterGroup[] = [
+    { name: t("v2.stock.bat.supplier"), value: filter.supplierId, options: choices?.suppliers ?? [], onChange: (v) => set({ supplierId: v ?? "" }) },
+    { name: t("v2.stock.bat.manufacturer"), value: filter.manufacturerId, options: choices?.manufacturers ?? [], onChange: (v) => set({ manufacturerId: v ?? "" }) },
+  ];
+  const chips: Chip[] = [];
+  if (filter.supplierId) {
+    const value = nameOf(choices?.suppliers, filter.supplierId);
+    chips.push({ key: "s", label: t("v2.stock.bat.chipSupplier", { value }), onRemove: () => set({ supplierId: "" }) });
+  }
+  if (filter.manufacturerId) {
+    const value = nameOf(choices?.manufacturers, filter.manufacturerId);
+    chips.push({ key: "m", label: t("v2.stock.bat.chipManufacturer", { value }), onRemove: () => set({ manufacturerId: "" }) });
+  }
+  const clear = () => set({ supplierId: "", manufacturerId: "" });
+  const sheetGroups = picker?.many ? [picker.group, ...groups] : groups;
+
+  const body = (
+    <>
+      <DataTable.Root<BatchRow, BatColumn>
+        rows={rows}
+        columns={columns}
+        rowKey={(r) => r.b.id}
+        pageSize={pageSize}
+        onRowClick={actions.open}
+        label={t("v2.stock.bat.label")}
+        surface={panel ? "plain" : undefined}
+        size={panel ? "sm" : undefined}
+        data-testid="batch-list"
+      >
+        <DataTable.Toolbar>
+          <Box flex={{ base: "1", md: "none" }} minW="0" w={{ base: "auto", md: "72" }}>
+            <SearchInput
+              size="sm"
+              w="full"
+              value={search}
+              onValueChange={({ value }) => setSearch(value)}
+              placeholder={t("v2.stock.bat.search")}
+              aria-label={t("v2.stock.bat.search")}
+            />
+          </Box>
+          <PhoneFilters groups={sheetGroups} count={chips.length} onReset={clear} />
+          {picker && <WarehousePicker group={picker.group} many={picker.many} />}
+          <FilterMenu groups={groups} on={chips.length} />
+        </DataTable.Toolbar>
+        <FilterChips chips={chips} onClear={clear} />
+        <QuickFilter
+          label={t("v2.stock.bat.quick")}
+          value={quick}
+          onValueChange={({ value }) => {
+            setQuick(value as Quick);
+            setPage(1);
+          }}
+          items={quicks.map((q) => ({
+            value: q,
+            label: t(`v2.stock.bat.q.${q}`),
+            count: counts[q],
+            tone: q !== "all" && (counts[q] ?? 0) > 0 ? "action" : "plain",
+          }))}
+        />
+        <QueryArea query={listQ} refreshing={listQ.isPlaceholderData} skeleton={<TableSkeleton />}>
+          {() => (
+            <DataTable.Table
+              empty={
+                <EmptyState.Root size="sm">
+                  <EmptyState.Indicator>
+                    <BoxesIcon />
+                  </EmptyState.Indicator>
+                  <EmptyState.Title>{t("v2.stock.bat.empty")}</EmptyState.Title>
+                  <EmptyState.Description>{t("v2.stock.bat.emptyHint")}</EmptyState.Description>
+                </EmptyState.Root>
+              }
+            />
+          )}
+        </QueryArea>
+      </DataTable.Root>
+      <ServerPager page={page} pageSize={pageSize} total={listQ.data?.total ?? 0} onPageChange={setPage} />
+      <DisposeDialog target={disposing} onClose={() => setDisposing(null)} />
+    </>
+  );
+  return <>{frame(counts.all, body)}</>;
+}

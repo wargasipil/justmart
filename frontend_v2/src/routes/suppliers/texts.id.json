@@ -1,0 +1,127 @@
+{
+  "list": {
+    "description_one": "{{count}} pemasok tempat toko membeli $t(glossary.products)",
+    "description_other": "{{count}} pemasok tempat toko membeli $t(glossary.products)",
+    "descriptionPlain": "Tempat toko membeli $t(glossary.products)",
+    "contact": "Kontak",
+    "orders": "Pesanan",
+    "owed": "Tertunggak",
+    "openOrders_one": "{{count}} PO terbuka",
+    "openOrders_other": "{{count}} PO terbuka",
+    "more": "Aksi lain",
+    "columns": "Kolom",
+    "empty": "Belum ada pemasok",
+    "emptyHint": "Ubah pencarian atau filter, atau tambah pemasok."
+  },
+  "tile": {
+    "label": "Utang dan pesanan terbuka",
+    "owed": "Total tertunggak ke pemasok",
+    "owedContext_one": "{{count}} pemasok",
+    "owedContext_other": "{{count}} pemasok",
+    "open": "PO terbuka",
+    "openContext": "belum diterima penuh atau belum lunas",
+    "activeOnly": "aktif",
+    "withArchived": "termasuk arsip",
+    "owedOne": "Tagihan",
+    "owedNone": "Tidak ada tagihan",
+    "owedBills_one": "{{count}} tagihan",
+    "owedBills_other": "{{count}} tagihan",
+    "owedLate_one": "{{count}} tagihan, lewat jatuh tempo {{days}} hari",
+    "owedLate_other": "{{count}} tagihan, lewat jatuh tempo {{days}} hari",
+    "owedDue_one": "{{count}} tagihan, jatuh tempo berikutnya {{date}}",
+    "owedDue_other": "{{count}} tagihan, jatuh tempo berikutnya {{date}}",
+    "noRestock": "Belum ada",
+    "noRestockContext": "Belum ada kiriman dari pemasok ini"
+  },
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter pemasok",
+    "reset": "Atur ulang",
+    "apply": "Terapkan",
+    "chipArchived": "Termasuk yang diarsipkan",
+    "remove": "Hapus filter {{name}}"
+  },
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka detail",
+    "payLabel": "Bayar {{name}}"
+  },
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "manyTitle": "Arsipkan {{n}} pemasok?",
+    "selected": "Arsipkan ({{n}})",
+    "done": "{{name}} diarsipkan",
+    "doneMany": "{{n}} pemasok diarsipkan",
+    "restored": "{{name}} aktif lagi"
+  },
+  "form": {
+    "optional": " (opsional)",
+    "addDescription": "Setelah disimpan, halaman pemasok terbuka.",
+    "phoneInvalid": "Pakai angka, spasi dan + ( ) - saja.",
+    "added": "{{name}} ditambahkan sebagai {{code}}",
+    "saved": "Perubahan {{name}} disimpan"
+  },
+  "pay": {
+    "description": "Ke {{name}}. Pembayaran dicatat pada satu PO.",
+    "bill": "Tagihan (PO)",
+    "left": "sisa {{amount}}",
+    "due": "jatuh tempo {{date}}",
+    "amountHint": "Sisa tagihan ini: {{left}}",
+    "notePlaceholder": "No. referensi transfer, dll.",
+    "billRequired": "Pilih tagihan yang dibayar.",
+    "amountRequired": "Isi jumlah di atas 0.",
+    "amountOver": "Tidak lebih dari sisa tagihan: {{left}}.",
+    "noBills": "Tidak ada tagihan yang bisa dibayar untuk pemasok ini di gudang ini.",
+    "done": "{{amount}} dibayar ke {{name}} ({{po}})",
+    "fromAccount": "Dari akun",
+    "fromAccountHint": "Uang keluar dari akun ini di Kas & bank.",
+    "accountRequired": "Pilih akun asal uang.",
+    "noAccounts": "Belum ada akun aktif di Kas & bank.",
+    "paidAt": "Tanggal bayar",
+    "dateRequired": "Pilih tanggal bayar."
+  },
+  "tab": {
+    "summary": "Ringkasan",
+    "buying": "Pembelian",
+    "orders": "Pesanan (PO)",
+    "bills": "Tagihan & bayar",
+    "prices": "$t(glossary.productsCap) & harga"
+  },
+  "warn": {
+    "late_one": "Tagihan {{po}} {{amount}} lewat jatuh tempo {{count}} hari",
+    "late_other": "Tagihan {{po}} {{amount}} lewat jatuh tempo {{count}} hari",
+    "soon": "Tagihan {{po}} {{amount}} jatuh tempo {{date}}",
+    "link": "Lihat tagihan"
+  },
+  "fact": {
+    "holder": "a.n. {{name}}",
+    "added": "Ditambahkan"
+  },
+  "orders": {
+    "label": "Pesanan pembelian ke {{name}}",
+    "empty": "Belum ada pesanan pembelian",
+    "emptyHint": "Buat PO untuk memesan $t(glossary.products) dari pemasok ini."
+  },
+  "bill": {
+    "label": "Tagihan dari {{name}}",
+    "late_one": "lewat {{count}} hari",
+    "late_other": "lewat {{count}} hari",
+    "unpaid": "Belum bayar",
+    "partial": "Sebagian",
+    "payLabel": "Bayar tagihan {{po}}",
+    "menu": "Aksi untuk {{po}}",
+    "showOrder": "Lihat PO",
+    "copy": "Salin nomor PO",
+    "copied": "Nomor PO disalin",
+    "empty": "Tidak ada tagihan terbuka",
+    "emptyHint": "PO yang belum lunas muncul di sini."
+  },
+  "prices": {
+    "label": "$t(glossary.productsCap) yang dibeli dari {{name}}",
+    "emptyHint": "$t(glossary.productsCap) muncul di sini setelah kiriman pertamanya diterima."
+  },
+  "agreements": {
+    "manage": "Kelola kesepakatan"
+  }
+}

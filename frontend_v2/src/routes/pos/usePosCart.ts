@@ -1,0 +1,307 @@
+// The cashier's cart: the server-side DRAFT sale and every change to it.
+// Ported from the old frontend's usePosCart with its three guarantees:
+//  1. SERIAL. Every request on the draft runs through one promise chain: a
+//     change starts only after the previous reply was applied, so two quick
+//     clicks cannot race and show a cart the server does not hold.
+//  2. ONE DRAFT. ensureSale shares an in-flight StartSale.
+//  3. RECOVER. A draft that vanished (the 24h sweeper, finished or cancelled
+//     elsewhere) answers sale.not_found / sale.not_draft: it is dropped and a
+//     fresh one started; an ADD is retried once so the scanned item lands. A
+//     FINISH answering sale.not_draft first reads the sale back: if it did
+//     complete (lost reply) that is shown as a normal finish, so a sale is
+//     never rung twice.
+import { useQueryClient } from "@tanstack/react-query";
+import { notify } from "@wargasipil/san-ui-kit";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { type PaymentSource, type Sale, type SaleItem, SaleStatus } from "@gen/pos_iface/v1/sale_pb";
+
+import { saleClient } from "../../lib/clients";
+import { serverFieldError, tokenOf } from "../../lib/formErrors";
+import type { DeferredAdd } from "../../lib/posStorage";
+import { type DiscountType, discountToWire } from "./model/cart";
+
+const NOT_FOUND = "sale.not_found";
+const NOT_DRAFT = "sale.not_draft";
+
+type Reply = { sale?: Sale };
+type RunOpts = {
+  // ensure: start a draft first when there is none (add, attach).
+  ensure?: boolean;
+  // retry: after recovering a dead draft, retry once on the fresh one (add).
+  retry?: boolean;
+  // gate: checked against the live draft before each attempt; false skips.
+  gate?: (sale: Sale) => boolean;
+};
+export type AddLine = { productId: string; productUnitId: string; qty: number };
+export type CreditPart = { isCredit: true; dueDate: string; downPayment: bigint };
+
+export function usePosCart() {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [sale, setSale] = useState<Sale | null>(null);
+  const [completing, setCompleting] = useState(false);
+  // saleRef is the live draft: queued changes and the unmount cleanup read it.
+  const saleRef = useRef<Sale | null>(null);
+  const tailRef = useRef<Promise<unknown>>(Promise.resolve());
+  const startingRef = useRef<Promise<Sale | null> | null>(null);
+  const aliveRef = useRef(true);
+  // keepDraftRef: set before going to Resep baru so leaving keeps the draft.
+  const keepDraftRef = useRef(false);
+
+  const apply = useCallback((next: Sale | null) => {
+    saleRef.current = next;
+    setSale(next);
+  }, []);
+
+  const fail = useCallback((err: unknown) => notify.failed({ title: t("v2.pos.failed"), description: serverFieldError(err).message, error: err }), [t]);
+
+  const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const next = tailRef.current.then(task);
+    tailRef.current = next.catch(() => undefined);
+    return next;
+  }, []);
+
+  const ensureSale = useCallback((): Promise<Sale | null> => {
+    if (saleRef.current) return Promise.resolve(saleRef.current);
+    if (!startingRef.current) {
+      startingRef.current = saleClient
+        .startSale({})
+        .then((res) => {
+          const s = res.sale ?? null;
+          if (s && !aliveRef.current) {
+            // The cashier was left while StartSale was in flight.
+            void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+            return null;
+          }
+          if (s) apply(s);
+          return s;
+        })
+        .catch((err) => {
+          fail(err);
+          return null;
+        })
+        .finally(() => {
+          startingRef.current = null;
+        });
+    }
+    return startingRef.current;
+  }, [apply, fail]);
+
+  const recover = useCallback(async (): Promise<Sale | null> => {
+    const hadItems = (saleRef.current?.items.length ?? 0) > 0;
+    apply(null);
+    if (hadItems) notify(t("v2.pos.cartExpired"), "info");
+    return ensureSale();
+  }, [apply, ensureSale, t]);
+
+  const run = useCallback(
+    (op: (s: Sale) => Promise<Reply>, opts: RunOpts = {}): Promise<boolean> =>
+      enqueue(async () => {
+        if (!aliveRef.current) return false;
+        let s = opts.ensure ? await ensureSale() : saleRef.current;
+        for (let attempt = 0; s; attempt++) {
+          if (opts.gate && !opts.gate(s)) return false;
+          try {
+            const res = await op(s);
+            if (res.sale) apply(res.sale);
+            return true;
+          } catch (err) {
+            const token = tokenOf(err);
+            if (token !== NOT_FOUND && token !== NOT_DRAFT) {
+              fail(err);
+              return false;
+            }
+            const fresh = await recover();
+            s = opts.retry && attempt === 0 ? fresh : null;
+          }
+        }
+        return false;
+      }),
+    [enqueue, ensureSale, apply, recover, fail],
+  );
+
+  const addLine = useCallback(
+    (line: AddLine, gate?: (s: Sale) => boolean) => run((s) => saleClient.addItem({ saleId: s.id, ...line }), { ensure: true, retry: true, gate }),
+    [run],
+  );
+  const removeLine = useCallback((itemId: string) => run((s) => saleClient.removeItem({ saleId: s.id, itemId })), [run]);
+  const changeQty = useCallback(
+    (itemId: string, qty: number) => (qty <= 0 ? removeLine(itemId) : run((s) => saleClient.setItemQuantity({ saleId: s.id, itemId, qty }))),
+    [run, removeLine],
+  );
+  // changeUnit: remove + re-add at the new unit with the same number, as one
+  // queued change.
+  const changeUnit = useCallback(
+    (item: SaleItem, unitId: string) => {
+      if (unitId === item.productUnitId) return Promise.resolve(false);
+      return run(async (s) => {
+        const removed = await saleClient.removeItem({ saleId: s.id, itemId: item.id });
+        try {
+          return await saleClient.addItem({ saleId: s.id, productId: item.productId, productUnitId: unitId, qty: item.qty });
+        } catch (err) {
+          if (removed.sale) apply(removed.sale);
+          throw err;
+        }
+      });
+    },
+    [run, apply],
+  );
+  const setCustomer = useCallback((customerId: string) => run((s) => saleClient.setSaleCustomer({ saleId: s.id, customerId })), [run]);
+  const attachPrescription = useCallback(
+    (prescriptionId: string) => run((s) => saleClient.attachPrescription({ saleId: s.id, prescriptionId }), { ensure: true }),
+    [run],
+  );
+  const detachPrescription = useCallback(() => run((s) => saleClient.detachPrescription({ saleId: s.id })), [run]);
+  const setServiceFee = useCallback((biayaJasa: bigint) => run((s) => saleClient.setServiceFee({ saleId: s.id, biayaJasa })), [run]);
+  const setCartDiscount = useCallback(
+    (type: DiscountType, human: number) =>
+      run((s) => saleClient.setCartDiscount({ saleId: s.id, discountType: type, discountValue: BigInt(Math.max(0, discountToWire(type, human))) })),
+    [run],
+  );
+  const setLineDiscount = useCallback(
+    (itemId: string, type: DiscountType, human: number) =>
+      run((s) => saleClient.setLineDiscount({ saleId: s.id, itemId, discountType: type, discountValue: BigInt(Math.max(0, discountToWire(type, human))) })),
+    [run],
+  );
+  const clearLineDiscount = useCallback((itemId: string) => run((s) => saleClient.clearLineDiscount({ saleId: s.id, itemId })), [run]);
+
+  const afterSale = useCallback(() => {
+    for (const key of [["orders"], ["stock"], ["products"], ["money"], ["customers"], ["credit"], ["reports"], ["pos", "today"], ["pos", "stock"], ["bell"]]) {
+      void qc.invalidateQueries({ queryKey: key });
+    }
+  }, [qc]);
+
+  // complete resolves to the finished sale, or null when nothing finished.
+  const complete = useCallback(
+    (paymentSource: PaymentSource, paidAmount: bigint, credit?: CreditPart): Promise<Sale | null> =>
+      enqueue(async () => {
+        const s = saleRef.current;
+        if (!s || !aliveRef.current) return null;
+        setCompleting(true);
+        try {
+          const res = await saleClient.completeSale({ saleId: s.id, paymentSource, paidAmount, ...(credit ?? {}) });
+          apply(null);
+          afterSale();
+          return res.sale ?? null;
+        } catch (err) {
+          const token = tokenOf(err);
+          if (token === NOT_DRAFT) {
+            const got = await saleClient.getSale({ id: s.id }).catch(() => null);
+            if (got?.sale?.status === SaleStatus.COMPLETED) {
+              apply(null);
+              afterSale();
+              return got.sale;
+            }
+          }
+          if (token === NOT_FOUND || token === NOT_DRAFT) await recover();
+          else fail(err);
+          return null;
+        } finally {
+          setCompleting(false);
+        }
+      }),
+    [enqueue, apply, afterSale, recover, fail],
+  );
+
+  // discard drops the DRAFT (a warehouse switch: stock is per warehouse, so
+  // the cart cannot follow). The next add starts a fresh one.
+  const discard = useCallback(
+    () =>
+      enqueue(async () => {
+        if (startingRef.current) await startingRef.current;
+        const s = saleRef.current;
+        if (!s) return;
+        await saleClient.discardSale({ saleId: s.id }).catch(() => {});
+        apply(null);
+      }),
+    [enqueue, apply],
+  );
+
+  // restore: on arrival, take back the draft kept across Resep baru, else
+  // start fresh; with a just-created prescription attach it and add the
+  // product that waited for it. True when an attach was tried.
+  const restore = useCallback(
+    async (keptSaleId: string, attachRxId: string, deferred: DeferredAdd | null) => {
+      await enqueue(async () => {
+        if (keptSaleId) {
+          const res = await saleClient.getSale({ id: keptSaleId }).catch(() => null);
+          if (res?.sale && res.sale.status === SaleStatus.DRAFT) {
+            apply(res.sale);
+            return;
+          }
+        }
+        await ensureSale();
+      });
+      if (!attachRxId) return false;
+      await run(
+        async (s) => {
+          let cur = (await saleClient.attachPrescription({ saleId: s.id, prescriptionId: attachRxId })).sale ?? s;
+          if (deferred?.productId) {
+            try {
+              cur = (await saleClient.addItem({ saleId: cur.id, productId: deferred.productId, productUnitId: deferred.unitId, qty: 1 })).sale ?? cur;
+            } catch (err) {
+              apply(cur); // the prescription did attach
+              throw err;
+            }
+          }
+          return { sale: cur };
+        },
+        { ensure: true },
+      );
+      return true;
+    },
+    [enqueue, apply, ensureSale, run],
+  );
+
+  // copyFrom: a new cart with another sale's lines ("Duplikat ke kasir").
+  const copyFrom = useCallback(
+    async (saleId: string) => {
+      const src = (await saleClient.getSale({ id: saleId }).catch(() => null))?.sale;
+      if (!src) return;
+      for (const it of src.items) await addLine({ productId: it.productId, productUnitId: it.productUnitId, qty: it.qty });
+      if (src.customerId) await setCustomer(src.customerId);
+    },
+    [addLine, setCustomer],
+  );
+
+  // Leaving the cashier deletes an abandoned DRAFT (never finished, so no
+  // trace in the order history). Best-effort.
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+      if (keepDraftRef.current) return;
+      const s = saleRef.current;
+      if (s && s.status === SaleStatus.DRAFT) void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+    };
+  }, []);
+
+  return {
+    sale,
+    currentSale: useCallback(() => saleRef.current, []),
+    ensureSale,
+    addLine,
+    changeQty,
+    changeUnit,
+    removeLine,
+    setCustomer,
+    attachPrescription,
+    detachPrescription,
+    setServiceFee,
+    setCartDiscount,
+    setLineDiscount,
+    clearLineDiscount,
+    complete,
+    completing,
+    discard,
+    restore,
+    copyFrom,
+    keepDraftOnLeave: useCallback(() => {
+      keepDraftRef.current = true;
+    }, []),
+  };
+}
+
+export type PosCart = ReturnType<typeof usePosCart>;

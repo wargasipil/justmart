@@ -1,0 +1,250 @@
+{
+  "balanceSheet": {
+    "title": "Financial position",
+    "description": "The shop's assets, liabilities and equity at the end of the period",
+    "heading": "Statement of Financial Position",
+    "file": "financial-position"
+  },
+  "profitLoss": {
+    "title": "Profit and loss",
+    "description": "The shop's revenue, expenses and profit",
+    "heading": "Profit and Loss Statement",
+    "file": "profit-loss"
+  },
+  "cashFlow": {
+    "title": "Cash flow",
+    "description": "Where the money came from and where it went",
+    "heading": "Cash Flow Statement",
+    "file": "cash-flow"
+  },
+  "equity": {
+    "title": "Changes in equity",
+    "description": "The owner's equity from the start to the end of the period",
+    "heading": "Statement of Changes in Equity",
+    "file": "changes-in-equity"
+  },
+  "notes": {
+    "title": "Notes",
+    "description": "Notes to the financial statements: accounting policies and the detail of each line",
+    "heading": "Notes to the Financial Statements",
+    "file": "notes",
+    "sakEmkm": "Prepared in the SAK EMKM format; review it with an accountant before official use.",
+    "cashOutside": "Cash outside the accounts: sale takings and supplier payments that are in no Cash & bank account (a warehouse without a takings account, a supplier paid outside the app). Note 3 has the detail.",
+    "openNote": "Click an amount on a line marked (Note n) to open its note."
+  },
+  "noteRef": "{{label}} (Note {{n}})",
+  "pl": {
+    "revenue": "Revenue",
+    "goodsSales": "Sales of goods",
+    "serviceFees": "Service revenue",
+    "salesReturns": "Sales returns",
+    "netRevenue": "Net revenue",
+    "cogs": "Cost of goods sold",
+    "grossProfit": "Gross profit",
+    "opex": "Operating expenses",
+    "transferFees": "Transfer fees",
+    "inventoryLoss": "Inventory losses",
+    "depreciation": "Depreciation",
+    "totalOpex": "Total operating expenses",
+    "operatingProfit": "Operating profit",
+    "other": "Other income and expenses",
+    "inventoryGain": "Inventory differences",
+    "cashDifference": "Cash differences",
+    "assetDisposal": "Gain (loss) on disposal of fixed assets",
+    "totalOther": "Total other income and expenses",
+    "profitBeforeTax": "Profit before income tax",
+    "incomeTax": "Income tax expense",
+    "netProfit": "NET PROFIT (LOSS)"
+  },
+  "bs": {
+    "assets": "ASSETS",
+    "current": "Current assets",
+    "cash": "Cash and cash equivalents",
+    "cashOutside": "Cash outside the accounts",
+    "receivables": "Trade receivables",
+    "inventory": "Inventory",
+    "supplierAdvances": "Advances to suppliers",
+    "totalCurrent": "Total current assets",
+    "fixed": "Fixed assets",
+    "fixedCost": "Cost",
+    "accumulated": "Accumulated depreciation",
+    "totalFixed": "Total fixed assets",
+    "totalAssets": "TOTAL ASSETS",
+    "liabilities": "LIABILITIES",
+    "payables": "Trade payables",
+    "taxPayable": "Taxes payable",
+    "totalLiabilities": "Total liabilities",
+    "equity": "EQUITY",
+    "capital": "Capital",
+    "drawings": "Drawings",
+    "retained": "Retained earnings",
+    "currentProfit": "Profit for the period",
+    "totalEquity": "Total equity",
+    "totalLe": "TOTAL LIABILITIES AND EQUITY"
+  },
+  "cf": {
+    "operating": "Cash flows from operating activities",
+    "receipts": "Receipts from customers",
+    "refunds": "Refunds to customers",
+    "suppliers": "Payments to suppliers",
+    "expenses": "Expenses paid",
+    "otherIncome": "Other receipts",
+    "taxesPaid": "Taxes paid",
+    "cashDifference": "Cash differences",
+    "netOperating": "Net cash from operating activities",
+    "investing": "Cash flows from investing activities",
+    "assetsBought": "Fixed assets bought",
+    "assetsSold": "Fixed assets sold",
+    "netInvesting": "Net cash from investing activities",
+    "financing": "Cash flows from financing activities",
+    "capitalIn": "Capital paid in (incl. opening balances of accounts)",
+    "drawings": "Drawings",
+    "netFinancing": "Net cash from financing activities",
+    "netChange": "Net increase (decrease) in cash",
+    "openingCash": "Cash at the start of the period",
+    "closingCash": "Cash at the end of the period"
+  },
+  "eq": {
+    "opening": "Equity at the start of the period",
+    "openingCapital": "Opening capital",
+    "openingRetained": "Opening retained earnings",
+    "openingEquity": "Total opening equity",
+    "capitalIn": "Capital paid in",
+    "drawings": "Drawings",
+    "netProfit": "Net profit (loss)",
+    "closing": "Equity at the end of the period"
+  },
+  "calk": {
+    "unnamed": "No name",
+    "noteTitle": "{{n}}. {{title}}",
+    "amount": "Amount",
+    "general": {
+      "title": "General",
+      "template": "These are the financial statements of {{name}} for the period {{period}}, presented in Rupiah.",
+      "address": "Business address: {{address}}.",
+      "npwp": "Tax ID (NPWP): {{npwp}}.",
+      "edit": "Edit the general note",
+      "editTitle": "Note 1: General",
+      "editDescription": "Describe your business (legal form, activity, address, tax ID). Leave it empty to use the built-in text.",
+      "field": "General note text",
+      "placeholder": "For example: Apotek Sehat is a sole proprietorship owned by Budi Santoso selling medicines and health supplies in Bandung since 2020.",
+      "saved": "General note saved"
+    },
+    "policies": {
+      "title": "Summary of accounting policies",
+      "basis": "The financial statements are prepared under the Indonesian standard for micro, small and medium entities (SAK EMKM), on the accrual basis and the historical cost convention.",
+      "revenue": "Revenue is recognised when a sale is completed; a sales return on the day of the return. Credit sales not yet paid are trade receivables.",
+      "inventory": "Inventory is stated at each lot's purchase cost. Goods go out nearest expiry first (FEFO), so the cost of goods sold uses the cost of the lots actually sold.",
+      "fixedAssets": "Fixed assets are stated at cost and depreciated straight-line per month over their useful life down to the residual value; the month of purchase counts. The gain or loss on disposal is the money received less the book value.",
+      "taxOn": "Income tax: final MSME income tax (PPh Final, PP 55/2022) at {{rate}} of monthly gross turnover, recognised as income tax expense and taxes payable until paid.",
+      "taxFree": "Gross turnover up to {{amount}} per year is not taxed.",
+      "taxOff": "Income tax: the final MSME income tax (PPh Final, PP 55/2022) is not applied in these statements.",
+      "cashOutside": "Cash outside the accounts is sale takings and supplier payments that are in no Cash & bank account; it is still presented as cash."
+    },
+    "cash": {
+      "title": "Cash and cash equivalents",
+      "text": "The balance of each cash, bank and digital wallet account at the end of the period.",
+      "outside": "Cash outside the accounts",
+      "outsideText": "Cash outside the accounts: sale takings that reached no account (a warehouse without a takings account) less supplier payments made outside the app.",
+      "total": "Total cash and cash equivalents"
+    },
+    "receivables": {
+      "title": "Trade receivables",
+      "text": "Credit sales not yet paid, per customer.",
+      "none": "No trade receivables at the end of the period.",
+      "total": "Total trade receivables"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "text": "Merchandise at each lot's purchase cost, per warehouse.",
+      "none": "No inventory at the end of the period.",
+      "total": "Total inventory"
+    },
+    "advances": {
+      "title": "Advances to suppliers",
+      "text": "Payments to suppliers beyond the goods received, per supplier.",
+      "none": "No advances to suppliers at the end of the period.",
+      "total": "Total advances to suppliers"
+    },
+    "fixedAssets": {
+      "title": "Fixed assets",
+      "text": "Fixed assets per group: cost, accumulated depreciation and book value at the end of the period.",
+      "none": "No fixed assets at the end of the period.",
+      "uncategorised": "Other",
+      "count": "{{count}} assets",
+      "cost": "Cost",
+      "accumulated": "Accumulated depreciation",
+      "bookValue": "Book value",
+      "total": "Total fixed assets"
+    },
+    "payables": {
+      "title": "Trade payables",
+      "text": "Goods received from suppliers and not yet paid, per supplier.",
+      "none": "No trade payables at the end of the period.",
+      "total": "Total trade payables"
+    },
+    "taxPayable": {
+      "title": "Taxes payable",
+      "text": "Final income tax not yet paid, per tax month.",
+      "none": "No final income tax left unpaid at the end of the period.",
+      "off": "The final income tax is not applied, so there are no taxes payable.",
+      "total": "Total taxes payable"
+    },
+    "capital": {
+      "title": "Capital",
+      "text": "The owner's capital is made of:",
+      "opening": "Opening balances of Cash & bank accounts",
+      "in": "Capital paid in",
+      "goods": "Goods the owner put in (opening stock)",
+      "assets": "Fixed assets paid by the owner",
+      "total": "Total capital"
+    },
+    "revenue": {
+      "title": "Revenue",
+      "text": "Revenue from sales completed in the period, less the returns of the same period.",
+      "total": "Net revenue"
+    },
+    "cogs": {
+      "title": "Cost of goods sold",
+      "text": "The purchase cost of the lots sold (FEFO), less goods put back by returns.",
+      "line": "Purchase cost of the goods sold",
+      "total": "Total cost of goods sold"
+    },
+    "opex": {
+      "title": "Operating expenses",
+      "text": "Operating expenses per category, including transfer fees, inventory losses and depreciation.",
+      "total": "Total operating expenses"
+    },
+    "incomeTax": {
+      "title": "Income tax expense",
+      "text": "Final MSME income tax (PP 55/2022): {{rate}} of monthly gross turnover.",
+      "off": "The final MSME income tax is not applied.",
+      "line": "Final income tax {{rate}} of gross turnover",
+      "total": "Total income tax expense"
+    }
+  },
+  "print": {
+    "signer": "Owner",
+    "package": "Financial statements package"
+  },
+  "close": {
+    "title": "Close the books through {{date}}?",
+    "text": "Once closed, money in and out dated up to {{date}} can no longer be recorded, deleted or back-dated. The report figures are still worked out from the shop's data, so they can change when other data (such as stock) changes.",
+    "done": "Books closed through {{date}}",
+    "notOver": "This period is not over yet. The books can be closed from {{date}}."
+  },
+  "reopen": {
+    "text": "Money in and out from {{date}} can be recorded and changed again. Later periods open too.",
+    "done": "Books reopened from {{date}}",
+    "reasonTitle": "Why are the books reopened?",
+    "confirm": "Reopen",
+    "reason": "Reason",
+    "reasonPlaceholder": "For example: a November expense was not recorded",
+    "reasonRequired": "Say why."
+  },
+  "excel": {
+    "done": "Downloaded {{file}} (CSV, opens in Excel)",
+    "check": "Assets − (liabilities + equity)"
+  },
+  "account": "Line"
+}

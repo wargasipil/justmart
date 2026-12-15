@@ -1,0 +1,184 @@
+import type { Product, ProductUnit } from "@gen/inventory_iface/v1/product_pb";
+import type { ProductPriceTier } from "@gen/inventory_iface/v1/product_price_tier_pb";
+import type { StockLevel } from "@gen/inventory_iface/v1/stock_pb";
+import { PaymentSource, type Sale } from "@gen/pos_iface/v1/sale_pb";
+
+// The cashier's rules as pure functions: the stock a product can sell, the
+// search rows, bulk (grosir) hints, the quick cash amounts, the discount
+// wire format and why a sale cannot be finished yet. The cart itself is the
+// server's DRAFT sale (usePosCart); nothing here prices a sale, the server
+// does, these only word and gate what the screen shows. Unit-tested.
+
+// ----- stock -----
+
+export interface ProductStock {
+  // sellable: base units checkout can take from (the active warehouse).
+  sellable: bigint;
+  // expired: base units in lots past their date (pharmacy: never sold).
+  expired: bigint;
+}
+
+// sumStockByProduct adds GetStockLevels' per-lot rows into per-product
+// stock. In pharmacy mode a lot whose expiry date is before today is not
+// sellable (CompleteSale refuses it), so it counts as expired; retail sells
+// every lot. Same rule as the old cashier.
+export function sumStockByProduct(levels: readonly StockLevel[], pharmacy: boolean, todayIso: string): Map<string, ProductStock> {
+  const out = new Map<string, ProductStock>();
+  for (const l of levels) {
+    const cur = out.get(l.productId) ?? { sellable: 0n, expired: 0n };
+    if (pharmacy && l.expiryDate !== "" && l.expiryDate < todayIso) {
+      if (l.currentQuantity > 0n) cur.expired += l.currentQuantity;
+    } else {
+      cur.sellable += l.currentQuantity;
+    }
+    out.set(l.productId, cur);
+  }
+  return out;
+}
+
+// ----- search -----
+
+// One sellable unit of one product is one search row, so a click adds that
+// exact unit; `available` is how many of that unit the sellable base stock
+// makes.
+export interface UnitRow {
+  product: Product;
+  unit: ProductUnit;
+  available: number;
+  expired: number;
+  // bulk: the cheapest bulk price below the unit's own price (a hint only; a
+  // line's applied price always comes from the server).
+  bulk: ProductPriceTier | null;
+}
+
+export const MAX_ROWS = 40;
+
+export const tiersForUnit = (tiers: readonly ProductPriceTier[], unitId: string) =>
+  tiers.filter((t) => t.productUnitId === unitId).sort((a, b) => a.minQty - b.minQty);
+
+// bulkHint: the first rung of the unit's ladder that is cheaper than its price.
+export function bulkHint(tiers: readonly ProductPriceTier[], unit: ProductUnit): ProductPriceTier | null {
+  return tiersForUnit(tiers, unit.id).find((t) => t.price < unit.sellPrice) ?? null;
+}
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+// searchRows matches the name or SKU (substring, any case) over the active
+// products; out-of-stock rows are dropped BEFORE the cap when hidden, so the
+// list does not come up short.
+export function searchRows(
+  products: readonly Product[],
+  stock: ReadonlyMap<string, ProductStock>,
+  query: string,
+  showOutOfStock: boolean,
+  max = MAX_ROWS,
+): UnitRow[] {
+  const q = norm(query);
+  const out: UnitRow[] = [];
+  for (const p of products) {
+    if (!p.active) continue;
+    if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) continue;
+    const s = stock.get(p.id);
+    const base = Number(s?.sellable ?? 0n);
+    const expiredBase = Number(s?.expired ?? 0n);
+    for (const unit of p.units.filter((u) => u.sellable && u.active)) {
+      const factor = Number(unit.factor) || 1;
+      const available = Math.floor(base / factor);
+      if (!showOutOfStock && available < 1) continue;
+      out.push({ product: p, unit, available, expired: Math.floor(expiredBase / factor), bulk: bulkHint(p.priceTiers, unit) });
+      if (out.length >= max) return out;
+    }
+  }
+  return out;
+}
+
+// exactSku: a scanner types the SKU (the barcode in this shop) and Enter;
+// matched over the WHOLE catalog so a hidden out-of-stock row still scans.
+export function exactSku(products: readonly Product[], query: string): Product | null {
+  const q = norm(query);
+  if (!q) return null;
+  return products.find((p) => p.active && p.sku.toLowerCase() === q) ?? null;
+}
+
+export const baseUnitOf = (p: Product) => p.units.find((u) => u.isBase) ?? p.units[0];
+
+// ----- cart lines -----
+
+// nudge: the bulk hint on a cart line ("1 lagi jadi Rp 30.000/strip"), when
+// the next cheaper rung is at most two units away.
+export function nudge(item: { productUnitId: string; qty: number; unitPriceSnapshot: bigint }, tiers: readonly ProductPriceTier[]): { more: number; price: bigint } | null {
+  const next = tiersForUnit(tiers, item.productUnitId).find((t) => t.minQty > item.qty && t.price < item.unitPriceSnapshot);
+  if (!next) return null;
+  const more = next.minQty - item.qty;
+  return more <= 2 ? { more, price: next.price } : null;
+}
+
+// rxMissingLines: the lines sold only with a prescription while none is
+// attached (pharmacy mode).
+export function rxMissingLines(sale: Pick<Sale, "items" | "prescriptionId"> | null, rxRequired: (productId: string) => boolean): string[] {
+  if (!sale || sale.prescriptionId) return [];
+  return sale.items.filter((i) => rxRequired(i.productId)).map((i) => i.id);
+}
+
+// ----- money -----
+
+export type DiscountType = "FIXED" | "PERCENT";
+
+// discountToWire: PERCENT in basis points, FIXED in whole rupiah.
+export const discountToWire = (type: DiscountType, human: number) => (type === "PERCENT" ? Math.round(human * 100) : Math.round(human));
+export const discountFromWire = (type: DiscountType, wire: number) => (type === "PERCENT" ? wire / 100 : wire);
+
+// quickAmounts: the cash amounts offered under "Uang diterima": the next
+// round amounts above the total (to 5.000, 10.000, 50.000, 100.000), three
+// at most.
+export function quickAmounts(total: number): number[] {
+  if (total <= 0) return [];
+  const out: number[] = [];
+  for (const step of [5000, 10000, 50000, 100000]) {
+    const v = Math.ceil((total + 1) / step) * step;
+    if (v > total && !out.includes(v)) out.push(v);
+  }
+  return out.slice(0, 3);
+}
+
+export type PayMode = "cash" | "nonCash";
+
+export const sourceOf = (m: PayMode) => (m === "cash" ? PaymentSource.CASH : PaymentSource.NON_CASH);
+
+export type FinishProblem = "empty" | "rx" | "credit" | "short" | null;
+
+export interface FinishState {
+  sale: Pick<Sale, "items" | "total"> | null;
+  rxMissing: number;
+  pay: PayMode;
+  paid: number | null;
+  // credit: a Tempo sale; dueNow is then the down payment, creditOk its check.
+  credit: boolean;
+  creditOk: boolean;
+  downPayment: number;
+}
+
+// dueNow: what the till takes now (the total, or a credit sale's down payment).
+export const dueNow = (f: Pick<FinishState, "sale" | "credit" | "downPayment">) => (f.credit ? f.downPayment : Number(f.sale?.total ?? 0n));
+
+// finishProblem says why the sale cannot be finished yet: no lines, a
+// prescription medicine without a prescription, an incomplete Tempo form,
+// or cash short of what is due now; null when it can.
+export function finishProblem(f: FinishState): FinishProblem {
+  if (!f.sale || f.sale.items.length === 0) return "empty";
+  if (f.rxMissing > 0) return "rx";
+  if (f.credit && !f.creditOk) return "credit";
+  if (f.pay === "cash" && (f.paid ?? 0) < dueNow(f)) return "short";
+  return null;
+}
+
+// paidAmount: CompleteSale's paid_amount. Cash = what the customer handed
+// over (the change is shown, not stored as paid); non-cash = exactly what is
+// due now.
+export function paidAmount(f: Pick<FinishState, "sale" | "pay" | "paid" | "credit" | "downPayment">): bigint {
+  const due = dueNow(f);
+  return BigInt(f.pay === "cash" ? Math.max(f.paid ?? 0, 0) : due);
+}
+
+export const changeDue = (f: Pick<FinishState, "sale" | "pay" | "paid" | "credit" | "downPayment">) =>
+  f.pay === "cash" && f.paid !== null ? f.paid - dueNow(f) : 0;

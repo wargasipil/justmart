@@ -1,0 +1,73 @@
+{
+  "list": {
+    "description": "Perusahaan yang membuat $t(glossary.products) yang Anda jual · {{n}} aktif",
+    "tableLabel": "Pabrik",
+    "empty": "Tidak ada pabrik yang cocok",
+    "emptyHint": "Ubah pencarian atau filter, atau tambah pabrik."
+  },
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter pabrik",
+    "status": "Status",
+    "reset": "Atur ulang",
+    "apply": "Terapkan",
+    "chip": "Status: {{value}}",
+    "chipRemove": "Hapus filter {{name}}",
+    "clearAll": "Hapus semua"
+  },
+  "more": "Aksi lain",
+  "columns": "Kolom",
+  "col": {
+    "contact": "Kontak",
+    "status": "Status"
+  },
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka detail"
+  },
+  "archiveSelected": "Arsipkan ({{n}})",
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "text": "Pabrik ini keluar dari daftar pabrik aktif; $t(glossary.products) dan riwayatnya tetap ada. Anda bisa memulihkannya nanti.",
+    "manyTitle_one": "Arsipkan {{count}} pabrik?",
+    "manyTitle_other": "Arsipkan {{count}} pabrik?",
+    "manyText": "Pabrik ini keluar dari daftar pabrik aktif; $t(glossary.products) dan riwayatnya tetap ada.",
+    "done": "{{name}} diarsipkan",
+    "doneMany_one": "{{count}} pabrik diarsipkan",
+    "doneMany_other": "{{count}} pabrik diarsipkan",
+    "restored": "{{name}} aktif lagi",
+    "restoreFailed": "Tidak dapat dipulihkan",
+    "failed": "Tidak dapat diarsipkan"
+  },
+  "form": {
+    "addDescription": "Setelah disimpan, halaman pabrik terbuka.",
+    "optional": "(opsional)",
+    "codeHint": "Huruf, angka dan tanda hubung, misalnya PAB-006",
+    "addressPlaceholder": "Jalan, kota",
+    "emailPlaceholder": "nama@pabrik.co.id",
+    "codeFormat": "Pakai huruf, angka dan tanda hubung saja (misalnya PAB-006).",
+    "phone": "Pakai angka, spasi dan + ( ) - saja.",
+    "added": "{{name}} ditambahkan sebagai {{code}}",
+    "saved": "Perubahan {{name}} disimpan"
+  },
+  "detail": {
+    "summary": "Ringkasan",
+    "catalog": "Katalog",
+    "products": "$t(glossary.productsCap)",
+    "tileProducts": "$t(glossary.productsCap) dari pabrik ini",
+    "tileProductsShort": "$t(glossary.productsCap)",
+    "tileContext": "{{active}} aktif · {{archived}} diarsipkan",
+    "tileContextShort": "{{active}} aktif",
+    "added": "Ditambahkan",
+    "none": "—",
+    "notFound": "Pabrik ini tidak ditemukan",
+    "notFoundHint": "Mungkin alamatnya salah. Buka pabrik dari daftar."
+  },
+  "products": {
+    "label": "$t(glossary.productsCap) dari {{name}}",
+    "out": "Habis",
+    "empty": "Belum ada $t(glossary.product) dari pabrik ini",
+    "emptyHint": "$t(glossary.productsCap) muncul di sini setelah dicantumkan pabrik ini."
+  }
+}

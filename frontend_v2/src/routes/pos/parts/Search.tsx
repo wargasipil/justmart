@@ -1,0 +1,267 @@
+import { Badge, Box, chakra, Flex, HStack, IconButton, Input, InputGroup, Kbd, Switch, Text } from "@chakra-ui/react";
+import { SearchInput } from "@wargasipil/san-ui-kit";
+import { LockIcon, PackageIcon, PlusIcon, ScanBarcodeIcon, XIcon } from "lucide-react";
+import { type KeyboardEvent, type ReactNode, type Ref, useId, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useLang } from "../../suppliers/format";
+import type { UnitRow } from "../model/cart";
+import { cap, K, money } from "../words";
+
+export interface SearchProps {
+  query: string;
+  onQuery(q: string): void;
+  rows: readonly UnitRow[];
+  // onEnter: Enter in the box (scan or the lit row); the page decides.
+  onEnter(lit: UnitRow | undefined): void;
+  onAdd(row: UnitRow): void;
+  showOutOfStock: boolean;
+  onShowOutOfStock(v: boolean): void;
+  // needsRx: the row is prescription-only and no prescription is attached.
+  needsRx(row: UnitRow): boolean;
+  loading: boolean;
+}
+
+// rowMeta: "SKU · Strip · stok 40" (plus expired stock held back).
+function useRowMeta() {
+  const { t } = useTranslation();
+  return (r: UnitRow) =>
+    [r.product.sku, cap(r.unit.name), t(`${K}stock`, { n: r.available }), r.expired > 0 ? t(`${K}expiredStock`, { n: r.expired }) : ""]
+      .filter(Boolean)
+      .join(" · ");
+}
+
+function RxBadge({ locked }: { locked: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Badge colorPalette="orange" variant="subtle" size="sm">
+      {locked && <LockIcon />}
+      {locked ? t(`${K}rxNeeded`) : t(`${K}rxShort`)}
+    </Badge>
+  );
+}
+
+// ProductSearch is the cashier's big search box (F2) with its list on
+// desktop: name or SKU, the arrow keys move through the list, Enter adds the
+// lit one, a scanned SKU (exact code + Enter) goes straight into the cart.
+// Products with no stock here stay listed dimmed unless hidden.
+export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref<HTMLInputElement> }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const meta = useRowMeta();
+  const [at, setAt] = useState(0);
+  const base = useId();
+  const lit = p.rows[Math.min(at, p.rows.length - 1)];
+
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setAt((i) => (p.rows.length ? (i + step + p.rows.length) % p.rows.length : 0));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      p.onEnter(lit);
+    } else if (e.key === "Escape" && p.query) {
+      e.stopPropagation();
+      p.onQuery("");
+      setAt(0);
+    }
+  };
+
+  return (
+    <Box>
+      <InputGroup startElement={<ScanBarcodeIcon />} endElement={<Kbd size="sm">F2</Kbd>} css={{ "--input-height": "sizes.14" }}>
+        <Input
+          ref={inputRef}
+          size="xl"
+          value={p.query}
+          onChange={(e) => {
+            p.onQuery(e.target.value);
+            setAt(0);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder={t(`${K}search`)}
+          aria-label={t(`${K}searchLabel`)}
+          role="combobox"
+          aria-expanded={p.rows.length > 0}
+          aria-controls={`${base}-list`}
+          aria-activedescendant={lit ? `${base}-${lit.unit.id}` : undefined}
+          borderWidth="2px"
+          borderColor="brand.solid"
+          bg="surface"
+          autoComplete="off"
+          autoFocus
+          data-testid="pos-search"
+        />
+      </InputGroup>
+      <Flex justify="space-between" align="center" mt="3" mb="2" gap="3">
+        <Text textStyle="xs" fontWeight="semibold" color="ink.muted" textTransform="uppercase">
+          {p.query.trim() ? t(`${K}results`) : t(`${K}catalog`)}
+        </Text>
+        <Switch.Root size="sm" checked={p.showOutOfStock} onCheckedChange={({ checked }) => p.onShowOutOfStock(checked)}>
+          <Switch.HiddenInput />
+          <Switch.Control />
+          <Switch.Label textStyle="xs" color="ink.muted">
+            {t(`${K}showOutOfStock`)}
+          </Switch.Label>
+        </Switch.Root>
+      </Flex>
+      {!p.loading && p.rows.length === 0 ? (
+        <Text mt="4" color="ink.muted" data-testid="pos-no-match">
+          {p.query.trim() ? t(`${K}noMatch`, { q: p.query.trim() }) : t(`${K}noProducts`)}
+        </Text>
+      ) : (
+        <chakra.ul
+          id={`${base}-list`}
+          role="listbox"
+          aria-label={t(`${K}results`)}
+          borderWidth="1px"
+          borderColor="border"
+          rounded="lg"
+          overflow="hidden"
+          bg="surface"
+          data-testid="pos-results"
+        >
+          {p.rows.map((r, i) => {
+            const active = r === lit;
+            const empty = r.available < 1;
+            const locked = p.needsRx(r);
+            return (
+              <chakra.li
+                key={r.unit.id}
+                id={`${base}-${r.unit.id}`}
+                role="option"
+                aria-selected={active}
+                aria-disabled={empty || undefined}
+                display="flex"
+                alignItems="center"
+                gap="3"
+                px="3"
+                py="2.5"
+                cursor="pointer"
+                opacity={empty || locked ? 0.6 : 1}
+                bg={active ? "brand.subtle" : "surface"}
+                _hover={{ bg: active ? "brand.subtle" : "gray.subtle" }}
+                borderBottomWidth="1px"
+                borderColor="border"
+                _last={{ borderBottomWidth: "0" }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => p.onAdd(r)}
+                onMouseEnter={() => setAt(i)}
+                data-testid={`result-${r.product.sku}-${r.unit.name}`}
+              >
+                <chakra.span display="flex" alignItems="center" justifyContent="center" boxSize="10" rounded="md" bg="brand.subtle" color="brand.fg" flexShrink={0}>
+                  <PackageIcon size={18} />
+                </chakra.span>
+                <chakra.span flex="1" minW="0">
+                  <HStack gap="2">
+                    <Text fontWeight="semibold" truncate>
+                      {r.product.name}
+                    </Text>
+                    {r.product.prescriptionRequired && <RxBadge locked={locked} />}
+                  </HStack>
+                  <Text textStyle="xs" color={empty ? "red.fg" : "ink.muted"} truncate>
+                    {meta(r)}
+                  </Text>
+                </chakra.span>
+                <chakra.span textAlign="end" flexShrink={0}>
+                  <Text fontWeight="bold" fontVariantNumeric="tabular-nums">
+                    {money(r.unit.sellPrice, lang)}
+                  </Text>
+                  {r.bulk && (
+                    <Text textStyle="xs" color="green.fg" fontVariantNumeric="tabular-nums">
+                      {t(`${K}bulk`, { min: r.bulk.minQty, unit: r.unit.name, price: money(r.bulk.price, lang) })}
+                    </Text>
+                  )}
+                </chakra.span>
+              </chakra.li>
+            );
+          })}
+        </chakra.ul>
+      )}
+      <Text textStyle="xs" color="ink.muted" mt="2">
+        {t(`${K}searchHint`)}
+      </Text>
+    </Box>
+  );
+}
+
+// PhoneSearch is the cashier on a phone above its cart bar: a top bar with
+// close (leave), "Kasir" and the warehouse, the search box full width, and
+// the results each with its + button.
+export function PhoneSearch({ warehouse, onExit, ...p }: SearchProps & { warehouse: ReactNode; onExit(): void }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const meta = useRowMeta();
+  return (
+    <>
+      <Flex as="header" align="center" gap="2" px="2" h="12" bg="surface" borderBottomWidth="1px" borderColor="border" position="sticky" top="0" zIndex="docked">
+        <IconButton variant="ghost" aria-label={t(`${K}exit`)} onClick={onExit} data-testid="pos-exit">
+          <XIcon />
+        </IconButton>
+        <Text as="h1" fontWeight="bold">
+          {t(`${K}title`)}
+        </Text>
+        <Box ms="auto" me="2">
+          {warehouse}
+        </Box>
+      </Flex>
+      <Box p="3">
+        <SearchInput
+          size="lg"
+          w="full"
+          value={p.query}
+          onValueChange={({ value }) => p.onQuery(value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              p.onEnter(p.rows[0]);
+            }
+          }}
+          placeholder={t(`${K}search`)}
+          aria-label={t(`${K}searchLabel`)}
+          data-testid="pos-search"
+        />
+        {p.query.trim() && p.rows.length === 0 && !p.loading && (
+          <Text mt="4" color="ink.muted">
+            {t(`${K}noMatch`, { q: p.query.trim() })}
+          </Text>
+        )}
+        <chakra.ul mt="3" bg="surface" borderWidth="1px" borderColor="border" rounded="lg" overflow="hidden" data-testid="pos-results">
+          {p.rows.map((r) => {
+            const empty = r.available < 1;
+            const locked = p.needsRx(r);
+            return (
+              <Flex as="li" key={r.unit.id} align="center" gap="3" px="3" py="2.5" borderBottomWidth="1px" borderColor="border" _last={{ borderBottomWidth: "0" }} opacity={empty || locked ? 0.6 : 1}>
+                <Box flex="1" minW="0">
+                  <HStack gap="2">
+                    <Text fontWeight="semibold" textStyle="sm" truncate>
+                      {r.product.name}
+                    </Text>
+                    {r.product.prescriptionRequired && <RxBadge locked={locked} />}
+                  </HStack>
+                  <Text textStyle="xs" color={empty ? "red.fg" : "ink.muted"} truncate>
+                    {meta(r)}
+                  </Text>
+                </Box>
+                <Text fontWeight="bold" textStyle="sm" fontVariantNumeric="tabular-nums">
+                  {money(r.unit.sellPrice, lang)}
+                </Text>
+                <IconButton
+                  size="md"
+                  variant="subtle"
+                  colorPalette="brand"
+                  aria-label={t(`${K}add`, { name: `${r.product.name} (${r.unit.name})` })}
+                  onClick={() => p.onAdd(r)}
+                  data-testid={`add-${r.product.sku}-${r.unit.name}`}
+                >
+                  <PlusIcon />
+                </IconButton>
+              </Flex>
+            );
+          })}
+        </chakra.ul>
+      </Box>
+    </>
+  );
+}

@@ -1,0 +1,89 @@
+{
+  "greet": {
+    "morning": "Good morning, {{name}}",
+    "midday": "Good afternoon, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "hello": "Hello, {{name}}",
+  "ownerLine": "{{shop}} · {{date}} · {{warehouse}}",
+  "ownerLinePhone": "{{date}}",
+  "cashierLine": "{{role}} · {{warehouse}}",
+  "openPos": "Open cashier",
+  "period": {
+    "label": "Period",
+    "today": "Today",
+    "week": "Last 7 days",
+    "month": "This month"
+  },
+  "when": {
+    "today": "today",
+    "week": "last 7 days",
+    "month": "this month"
+  },
+  "vs": {
+    "today": "vs last {{day}}",
+    "week": "vs the 7 days before",
+    "month": "vs last month"
+  },
+  "tile": {
+    "revenue": "Revenue",
+    "profit": "Profit",
+    "count": "Sales",
+    "cash": "Cash on hand",
+    "margin": "margin {{n}}%",
+    "average": "average {{money}}",
+    "cashHelp_one": "{{count}} cash account",
+    "cashHelp_other": "{{count}} cash accounts"
+  },
+  "chart": {
+    "week": "Revenue, 7 days",
+    "analytics": "Analytics",
+    "thisWeek": "These 7 days",
+    "lastWeek": "The 7 days before",
+    "today": "Today",
+    "sameDay": "Last {{day}}"
+  },
+  "todo": {
+    "title": "Needs action",
+    "none": "Nothing needs handling right now.",
+    "expired": "Expired batches",
+    "expiring": "Batches expiring within a month",
+    "overdueBills": "Supplier bills past due",
+    "overdueReceivables": "Customer credit past due",
+    "lowStock": "$t(glossary.productsCap) running low",
+    "poWaiting": "Orders awaiting goods",
+    "activeRx": "Active prescriptions",
+    "rxWaiting": "Prescriptions waiting to be filled",
+    "myUnpaid": "My credit sales still owed"
+  },
+  "best": { "title": "Best sellers {{when}}", "none": "No sales yet." },
+  "cashiers": {
+    "title": "Per cashier {{when}}",
+    "row": "{{money}} · {{n}}",
+    "label": "{{name}}: {{money}} from {{n}} sales",
+    "none": "No sales yet."
+  },
+  "activity": {
+    "title": "Recent activity",
+    "none": "No activity yet.",
+    "sold": "{{who}} sold {{what}}",
+    "received": "{{who}} received goods {{what}}",
+    "counted": "{{who}} closed stocktake {{what}}"
+  },
+  "my": {
+    "sales": "My sales {{when}}",
+    "salesHelp_one": "{{count}} sale",
+    "salesHelp_other": "{{count}} sales",
+    "items": "Items sold",
+    "itemsHelp": "average {{money}}",
+    "last": "Last sale",
+    "lastNone": "None yet",
+    "hourly": "My sales per hour",
+    "daily": "My sales per day"
+  },
+  "shift": { "title": "For this shift" },
+  "million": "{{n}}M",
+  "thousand": "{{n}}K",
+  "moneyShort": "Rp {{n}}"
+}

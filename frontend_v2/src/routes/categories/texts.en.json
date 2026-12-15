@@ -1,0 +1,106 @@
+{
+  "list": {
+    "description": "Groups of $t(glossary.products) for search and reports",
+    "archivedDescription": "Archived categories. Restore one to use it again.",
+    "add": "Add category",
+    "tableLabel": "Categories",
+    "searchPlaceholder": "Search categories",
+    "more": "More actions",
+    "columns": "Columns",
+    "view": "View",
+    "viewActive": "Active categories",
+    "viewArchived": "Archived categories",
+    "empty": "No categories yet",
+    "emptyHint": "Add a group first, then its sub-categories.",
+    "emptyArchived": "No archived categories"
+  },
+  "col": {
+    "name": "Category",
+    "note": "Description",
+    "count": "$t(glossary.productsCap)"
+  },
+  "rx": "Prescription only",
+  "countShort_one": "{{count}} $t(glossary.product)",
+  "countShort_other": "{{count}} $t(glossary.products)",
+  "none": "—",
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open",
+    "addSub": "Add sub-category"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "text": "It leaves the list and is no longer offered when a $t(glossary.product) is added.",
+    "done": "{{name}} archived",
+    "restored": "{{name}} is active again",
+    "restoreFailed": "Could not restore"
+  },
+  "refuse": {
+    "products_one": "Move the {{count}} $t(glossary.product) first",
+    "products_other": "Move the {{count}} $t(glossary.products) first",
+    "productsText": "{{name}} still holds them. Move them to another category, then archive it.",
+    "subs_one": "Move the {{count}} sub-category first",
+    "subs_other": "Move the {{count}} sub-categories first",
+    "subsText": "{{name}} still has them. Move or archive them, then archive the group."
+  },
+  "form": {
+    "addTitle": "Add category",
+    "addSubTitle": "Add sub-category",
+    "editTitle": "Edit category",
+    "addDescription": "A group holds sub-categories; a $t(glossary.product) can sit in either.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Eye care",
+    "parent": "Parent",
+    "noParent": "— No parent (a group)",
+    "parentHint": "Two levels only: a sub-category cannot be a parent.",
+    "parentLocked": "{{name}} has sub-categories, so it stays a group.",
+    "note": "Description",
+    "optional": " (optional)",
+    "notePlaceholder": "e.g. Blue circle logo",
+    "rx": "Prescription only",
+    "rxHint": "A label only: shown in the list and on the category's page. Each $t(glossary.product)'s prescription rule is still set on the $t(glossary.product) itself.",
+    "added": "{{name}} added",
+    "saved": "{{name}} saved"
+  },
+  "detail": {
+    "subOf": "Sub-category of {{parent}}",
+    "groupLine_one": "Group · {{count}} sub-category",
+    "groupLine_other": "Group · {{count}} sub-categories",
+    "summary": "Summary",
+    "contents": "Contents",
+    "products": "$t(glossary.productsCap)",
+    "subs": "Sub-categories",
+    "tileProducts": "Active $t(glossary.products)",
+    "tileProductsGroup": "{{own}} directly · {{inSubs}} in sub-categories",
+    "tileProductsSub": "In this category",
+    "tileSubs": "Sub-categories",
+    "tileSubsContext": "Active sub-categories in this group",
+    "factName": "Name",
+    "factParent": "Parent",
+    "factNoParent": "— (a group)",
+    "factNote": "Description",
+    "factRule": "Prescription",
+    "rxYes": "Prescription only",
+    "rxNo": "No prescription needed",
+    "factAdded": "Added",
+    "addedBy": "{{date}} by {{who}}",
+    "notFound": "This category was not found",
+    "notFoundHint": "The address may be wrong. Open the category from the list."
+  },
+  "products": {
+    "label": "$t(glossary.productsCap) in {{name}}",
+    "search": "Search $t(glossary.product) / SKU",
+    "colName": "$t(glossary.productCap)",
+    "colCategory": "Sub-category",
+    "colStock": "Stock",
+    "colPrice": "Price",
+    "out": "Out",
+    "empty": "No $t(glossary.products) in this category yet",
+    "emptyHint": "A $t(glossary.product) joins a category when it is added or edited on the $t(glossary.productsCap) page."
+  },
+  "subs": {
+    "label": "Sub-categories of {{name}}",
+    "empty": "No sub-categories yet",
+    "emptyHint": "Add sub-categories to split this group."
+  }
+}

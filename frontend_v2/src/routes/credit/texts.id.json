@@ -1,0 +1,70 @@
+{
+  "status": {
+    "paid": "Lunas",
+    "unpaid": "Belum lunas",
+    "overdue": "Lewat tempo",
+    "dueIn_one": "jatuh tempo besok",
+    "dueIn_other": "jatuh tempo {{count}} hari lagi",
+    "dueToday": "jatuh tempo hari ini",
+    "late_one": "lewat {{count}} hari",
+    "late_other": "lewat {{count}} hari"
+  },
+  "err": {
+    "customerRequired": "Pilih pelanggan: penjualan tempo butuh pelanggan.",
+    "dueDateRequired": "Pilih tanggal jatuh tempo.",
+    "dueDatePast": "Jatuh tempo tidak boleh sebelum hari ini.",
+    "downPaymentTooHigh": "Uang muka harus kurang dari total.",
+    "paidBelowDown": "Uang diterima kurang dari uang muka.",
+    "amountRequired": "Isi jumlah lebih dari nol.",
+    "amountOver": "Lebih dari sisa piutang ({{owed}}).",
+    "dayRequired": "Pilih tanggal bayar.",
+    "dayFuture": "Tanggal bayar tidak boleh di masa depan.",
+    "dayBeforeSale": "Tanggal bayar tidak boleh sebelum tanggal penjualan.",
+    "accountRequired": "Pilih akun penerima."
+  },
+  "receive": {
+    "title": "Terima pembayaran",
+    "button": "Terima pembayaran",
+    "description": "{{sale}} · sisa {{owed}}",
+    "amount": "Jumlah",
+    "amountHint": "Sisa piutang {{owed}}; boleh dicicil.",
+    "account": "Masuk ke akun",
+    "accountHint": "Uangnya tercatat di akun ini (Kas & bank).",
+    "noAccounts": "Belum ada akun di Kas & bank: pembayaran dicatat di penjualan saja.",
+    "day": "Tanggal bayar",
+    "note": "Catatan",
+    "notePlaceholder": "mis. cicilan ke-2, transfer BCA",
+    "done": "{{amount}} diterima untuk {{sale}}"
+  },
+  "tab": {
+    "title": "Piutang",
+    "group": "Keuangan",
+    "label": "Piutang {{name}}"
+  },
+  "tile": {
+    "owed": "Sisa piutang",
+    "owedContext": "dari {{count}} penjualan tempo",
+    "overdue": "Lewat tempo",
+    "overdueContext": "sudah lewat jatuh tempo",
+    "oldestDue": "Jatuh tempo terlama",
+    "none": "—"
+  },
+  "aging": {
+    "title": "Umur piutang",
+    "range": "{{from}}-{{to}} hari",
+    "over": "> {{from}} hari",
+    "sales_one": "{{count}} penjualan",
+    "sales_other": "{{count}} penjualan"
+  },
+  "col": {
+    "sale": "No. penjualan",
+    "date": "Tanggal",
+    "due": "Jatuh tempo",
+    "total": "Total",
+    "paid": "Dibayar",
+    "owed": "Sisa",
+    "status": "Status"
+  },
+  "empty": "Tidak ada piutang",
+  "emptyHint": "Penjualan tempo pelanggan ini yang belum lunas muncul di sini."
+}

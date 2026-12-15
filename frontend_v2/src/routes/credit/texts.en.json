@@ -1,0 +1,70 @@
+{
+  "status": {
+    "paid": "Paid",
+    "unpaid": "Not paid",
+    "overdue": "Overdue",
+    "dueIn_one": "due tomorrow",
+    "dueIn_other": "due in {{count}} days",
+    "dueToday": "due today",
+    "late_one": "{{count}} day late",
+    "late_other": "{{count}} days late"
+  },
+  "err": {
+    "customerRequired": "Pick a customer: a credit sale needs one.",
+    "dueDateRequired": "Pick a due date.",
+    "dueDatePast": "The due date cannot be before today.",
+    "downPaymentTooHigh": "The down payment must be less than the total.",
+    "paidBelowDown": "The cash received is less than the down payment.",
+    "amountRequired": "Enter an amount above zero.",
+    "amountOver": "More than what is still owed ({{owed}}).",
+    "dayRequired": "Pick the payment date.",
+    "dayFuture": "The payment date cannot be in the future.",
+    "dayBeforeSale": "The payment date cannot be before the sale.",
+    "accountRequired": "Pick the account it goes into."
+  },
+  "receive": {
+    "title": "Receive payment",
+    "button": "Receive payment",
+    "description": "{{sale}} · {{owed}} owed",
+    "amount": "Amount",
+    "amountHint": "{{owed}} still owed; part payments are fine.",
+    "account": "Into account",
+    "accountHint": "The money is booked into this account (Cash & bank).",
+    "noAccounts": "No Cash & bank account yet: the payment is recorded on the sale only.",
+    "day": "Paid on",
+    "note": "Note",
+    "notePlaceholder": "e.g. 2nd instalment, bank transfer",
+    "done": "{{amount}} received for {{sale}}"
+  },
+  "tab": {
+    "title": "Receivables",
+    "group": "Finance",
+    "label": "Receivables of {{name}}"
+  },
+  "tile": {
+    "owed": "Still owed",
+    "owedContext": "on {{count}} credit sales",
+    "overdue": "Overdue",
+    "overdueContext": "past the due date",
+    "oldestDue": "Oldest due date",
+    "none": "—"
+  },
+  "aging": {
+    "title": "Receivables aging",
+    "range": "{{from}}-{{to}} days",
+    "over": "> {{from}} days",
+    "sales_one": "{{count}} sale",
+    "sales_other": "{{count}} sales"
+  },
+  "col": {
+    "sale": "Sale no.",
+    "date": "Date",
+    "due": "Due",
+    "total": "Total",
+    "paid": "Paid",
+    "owed": "Owed",
+    "status": "Status"
+  },
+  "empty": "Nothing owed",
+  "emptyHint": "This customer's unpaid credit sales show here."
+}

@@ -1,0 +1,104 @@
+import { chakra, Stack } from "@chakra-ui/react";
+import { type Column, dateNames, type Lang, StatusBadge } from "@wargasipil/san-ui-kit";
+import type { TFunction } from "i18next";
+
+import type { MoneyTxn } from "./model";
+
+import { K, plain, signed, unixDayText } from "./format";
+import { type TxnActions, TxnMenu } from "./parts/TxnMenu";
+import { timeText, ymdOfUnix } from "./time";
+import type { Wording } from "./words";
+
+// StatementRow is one movement as the statement shows it: worded, with the
+// account's balance right after it (the server's balance_after).
+export interface StatementRow extends Wording {
+  txn: MoneyTxn;
+  text: string;
+}
+
+export type StatementColumn = "time" | "description" | "amount" | "balance" | "actions";
+
+// whenText is "13 Des 14:05".
+export function whenText(sec: bigint, lang: Lang): string {
+  const d = ymdOfUnix(sec);
+  return d ? `${d.day} ${dateNames[lang].months[d.month - 1]} ${timeText(sec)}` : "—";
+}
+
+const amountCell = (r: StatementRow, lang: Lang) => (
+  <chakra.span
+    color={r.txn.reversedById ? "ink.muted" : r.txn.amount >= 0n ? "green.fg" : "red.fg"}
+    textDecoration={r.txn.reversedById ? "line-through" : undefined}
+    fontWeight="semibold"
+    whiteSpace="nowrap"
+    fontVariantNumeric="tabular-nums"
+  >
+    {signed(r.txn.amount, lang)}
+  </chakra.span>
+);
+
+// descriptionCell: the description with a "Dibatalkan" badge on a cancelled
+// row, the line under it, and the real date of a row moved out of a closed
+// period ("Tanggal asli 30 Nov 2026").
+const descriptionCell = (r: StatementRow, t: TFunction, lang: Lang) => (
+  <Stack as="span" gap="0" minW="0">
+    <chakra.span color="ink" display="inline-flex" alignItems="center" gap="2" flexWrap="wrap">
+      {r.main}
+      {r.txn.reversedById && <StatusBadge status="skipped" size="sm" label={t(`${K}txn.cancelled`)} />}
+    </chakra.span>
+    {r.sub && (
+      <chakra.span textStyle="xs" color="ink.muted">
+        {r.sub}
+      </chakra.span>
+    )}
+    {r.txn.originalOccurredAt > 0n && (
+      <chakra.span textStyle="xs" color="ink.muted">
+        {t(`${K}txn.originalDate`, { date: unixDayText(r.txn.originalOccurredAt, lang) })}
+      </chakra.span>
+    )}
+  </Stack>
+);
+
+// statementColumnsOf: time, the description with the other side under it,
+// the amount (green in, red out), the running balance and the "...". The
+// server pages and orders the rows (newest first), so no column sorts. On
+// phones a card shows the description with the time, and the amount.
+export function statementColumnsOf(t: TFunction, lang: Lang, actions: TxnActions): Column<StatementRow, StatementColumn>[] {
+  return [
+    {
+      key: "time",
+      header: t(`${K}col.time`),
+      cell: (r) => (
+        <chakra.span fontFamily="mono" textStyle="xs" whiteSpace="nowrap">
+          {whenText(r.txn.occurredAt, lang)}
+        </chakra.span>
+      ),
+      sortable: false,
+      card: "meta",
+      width: "8.5rem",
+    },
+    {
+      key: "description",
+      header: t(`${K}col.description`),
+      cell: (r) => descriptionCell(r, t, lang),
+      sortable: false,
+      card: "title",
+    },
+    { key: "amount", header: t(`${K}col.amount`), cell: (r) => amountCell(r, lang), numeric: true, sortable: false, card: "badge" },
+    {
+      key: "balance",
+      header: t(`${K}col.balance`),
+      cell: (r) => <chakra.span fontVariantNumeric="tabular-nums">{plain(r.txn.balanceAfter, lang)}</chakra.span>,
+      numeric: true,
+      sortable: false,
+      card: "hidden",
+    },
+    {
+      key: "actions",
+      header: "",
+      cell: (r) => <TxnMenu txn={r.txn} what={r.main} text={r.text} actions={actions} />,
+      sortable: false,
+      width: "3rem",
+      card: "badge",
+    },
+  ];
+}

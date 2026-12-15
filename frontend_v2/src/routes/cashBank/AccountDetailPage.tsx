@@ -1,0 +1,115 @@
+import { Stack } from "@chakra-ui/react";
+import { AppShell, DetailPage, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { type MouseEvent, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+
+import { QueryArea } from "../../app/QueryArea";
+import { useCanWrite } from "./access";
+import { headerActions, tabsOf, warningsOf } from "./detail";
+import { K, useLang } from "./format";
+import { maskNumber, typeOf } from "./ledger";
+import { CountPanel } from "./parts/CountPanel";
+import { typeIcon } from "./parts/AccountIcon";
+import { ReconcilePanel } from "./parts/ReconcilePanel";
+import { StatementPanel } from "./parts/StatementPanel";
+import { SummaryPanel } from "./parts/SummaryPanel";
+import { type AccountData, useMoneyAccount, useStatement } from "./queries";
+import { type Month, monthOf, monthsBetween, monthWindow, todayYmd, ymdOfUnix } from "./time";
+import { LIST, useAccountActions } from "./useAccountActions";
+
+// AccountDetailPage is one money account (/cash-bank/:id): the header (type
+// icon, name and status, "type · number · holder", Pindahkan, Catat
+// transaksi, "..."), the warning while a check is due, and the rail tabs:
+// Ringkasan, then Uang with Mutasi and Cocokkan saldo (Hitung kas for a cash
+// account). The tab is in the address (?tab=statement).
+export default function AccountDetailPage() {
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const accountQ = useMoneyAccount(id);
+  return (
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+      <QueryArea
+        query={accountQ}
+        skeleton={
+          <Stack gap="4">
+            <SanSkeleton shape="line" w="40%" h="8" />
+            <SanSkeleton shape="block" h="48" />
+          </Stack>
+        }
+      >
+        {(data) => <AccountView data={data} />}
+      </QueryArea>
+    </AppShell.Page>
+  );
+}
+
+function AccountView({ data }: { data: AccountData }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") ?? "summary";
+  const setTab = (value: string) => setParams(value === "summary" ? {} : { tab: value }, { replace: true });
+  const { actions, dialogs, moveFrom, recordOn } = useAccountActions();
+  const canWrite = useCanWrite();
+  const a = data.account;
+  const type = typeOf(a.type);
+  const Icon = typeIcon[type];
+  // The Mutasi month lives here so the rail count reads the same month as the
+  // list (the count's query is the list's first page, shared in the cache).
+  const months = useMemo(() => {
+    const today = todayYmd();
+    const first = ymdOfUnix(data.openingAt) ?? ymdOfUnix(a.createdAt) ?? today;
+    return monthsBetween(monthOf(first), monthOf(today));
+  }, [data.openingAt, a.createdAt]);
+  const [month, setMonth] = useState<Month>(months[0]!);
+  const span = monthWindow(month);
+  const statementCount = useStatement(a.id, { from: span.from, to: span.to, page: 0 }).data?.total;
+  const tabs = useMemo(() => tabsOf(t, data, statementCount), [t, data, statementCount]);
+  const warnings = useMemo(() => warningsOf(t, lang, data), [t, lang, data]);
+  const subtitle = [t(`${K}type.${type}`), a.accountNumber ? maskNumber(a.accountNumber) : "", a.holder ? t(`${K}holder`, { holder: a.holder }) : ""]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <>
+      <DetailPage.Root tabs={tabs} value={tab} onValueChange={({ value }) => setTab(value)}>
+        <DetailPage.Header
+          back={{
+            label: t(`${K}detail.back`),
+            href: LIST,
+            onClick: (e: MouseEvent<HTMLAnchorElement>) => {
+              e.preventDefault();
+              navigate(LIST);
+            },
+          }}
+          media={<Icon />}
+          title={a.name}
+          status={
+            <StatusBadge
+              status={a.active ? "passed" : "skipped"}
+              size="sm"
+              label={a.active ? t(`${K}detail.active`) : t(`${K}detail.archived`)}
+            />
+          }
+          subtitle={subtitle}
+          actions={headerActions(t, a, {
+            move: () => moveFrom(a.id),
+            record: () => recordOn(a.id),
+            edit: () => actions.edit(a),
+            archive: () => actions.archive(a),
+            restore: () => actions.restore(a),
+          }, canWrite)}
+        />
+        <DetailPage.Warnings items={warnings} />
+        <DetailPage.Tabs>
+          <SummaryPanel data={data} />
+          <StatementPanel data={data} months={months} month={month} onMonthChange={setMonth} />
+          {type === "cash" ? <CountPanel account={a} /> : <ReconcilePanel account={a} />}
+        </DetailPage.Tabs>
+      </DetailPage.Root>
+      {dialogs}
+    </>
+  );
+}

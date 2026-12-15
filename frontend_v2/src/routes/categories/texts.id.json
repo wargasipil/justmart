@@ -1,0 +1,106 @@
+{
+  "list": {
+    "description": "Pengelompokan $t(glossary.products) untuk pencarian dan laporan",
+    "archivedDescription": "Kategori yang diarsipkan. Pulihkan untuk memakainya lagi.",
+    "add": "Tambah kategori",
+    "tableLabel": "Kategori",
+    "searchPlaceholder": "Cari kategori",
+    "more": "Aksi lain",
+    "columns": "Atur kolom",
+    "view": "Tampilan",
+    "viewActive": "Kategori aktif",
+    "viewArchived": "Kategori diarsipkan",
+    "empty": "Belum ada kategori",
+    "emptyHint": "Tambah golongan dulu, lalu sub-kategorinya.",
+    "emptyArchived": "Tidak ada kategori yang diarsipkan"
+  },
+  "col": {
+    "name": "Kategori",
+    "note": "Keterangan",
+    "count": "$t(glossary.productsCap)"
+  },
+  "rx": "Perlu resep",
+  "countShort_one": "{{count}} $t(glossary.product)",
+  "countShort_other": "{{count}} $t(glossary.products)",
+  "none": "—",
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka",
+    "addSub": "Tambah sub-kategori"
+  },
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "text": "Kategori ini keluar dari daftar dan tidak ditawarkan lagi saat menambah $t(glossary.product).",
+    "done": "{{name}} diarsipkan",
+    "restored": "{{name}} aktif lagi",
+    "restoreFailed": "Tidak dapat dipulihkan"
+  },
+  "refuse": {
+    "products_one": "Pindahkan dulu {{count}} $t(glossary.product)",
+    "products_other": "Pindahkan dulu {{count}} $t(glossary.products)",
+    "productsText": "{{name}} masih berisi $t(glossary.products) tersebut. Pindahkan ke kategori lain, lalu arsipkan.",
+    "subs_one": "Pindahkan dulu {{count}} sub-kategori",
+    "subs_other": "Pindahkan dulu {{count}} sub-kategori",
+    "subsText": "{{name}} masih punya sub-kategori tersebut. Pindahkan atau arsipkan dulu, lalu arsipkan golongannya."
+  },
+  "form": {
+    "addTitle": "Tambah kategori",
+    "addSubTitle": "Tambah sub-kategori",
+    "editTitle": "Ubah kategori",
+    "addDescription": "Golongan berisi sub-kategori; $t(glossary.product) bisa masuk ke keduanya.",
+    "name": "Nama",
+    "namePlaceholder": "mis. Perawatan mata",
+    "parent": "Induk",
+    "noParent": "— Tanpa induk (golongan)",
+    "parentHint": "Hanya dua tingkat: sub-kategori tidak bisa menjadi induk.",
+    "parentLocked": "{{name}} punya sub-kategori, jadi tetap golongan.",
+    "note": "Keterangan",
+    "optional": " (opsional)",
+    "notePlaceholder": "mis. Logo lingkaran biru",
+    "rx": "Perlu resep",
+    "rxHint": "Penanda saja: tampil di daftar dan halaman kategori. Aturan resep tiap $t(glossary.product) tetap diatur di $t(glossary.product) itu.",
+    "added": "{{name}} ditambahkan",
+    "saved": "{{name}} disimpan"
+  },
+  "detail": {
+    "subOf": "Sub-kategori dari {{parent}}",
+    "groupLine_one": "Golongan · {{count}} sub-kategori",
+    "groupLine_other": "Golongan · {{count}} sub-kategori",
+    "summary": "Ringkasan",
+    "contents": "Isi",
+    "products": "$t(glossary.productsCap)",
+    "subs": "Sub-kategori",
+    "tileProducts": "$t(glossary.productsCap) aktif",
+    "tileProductsGroup": "{{own}} langsung · {{inSubs}} di sub-kategori",
+    "tileProductsSub": "Di kategori ini",
+    "tileSubs": "Sub-kategori",
+    "tileSubsContext": "Sub-kategori aktif di golongan ini",
+    "factName": "Nama",
+    "factParent": "Induk",
+    "factNoParent": "— (golongan)",
+    "factNote": "Keterangan",
+    "factRule": "Resep",
+    "rxYes": "Perlu resep",
+    "rxNo": "Tanpa resep",
+    "factAdded": "Ditambahkan",
+    "addedBy": "{{date}} oleh {{who}}",
+    "notFound": "Kategori ini tidak ditemukan",
+    "notFoundHint": "Mungkin alamatnya salah. Buka kategori dari daftar."
+  },
+  "products": {
+    "label": "$t(glossary.productsCap) di {{name}}",
+    "search": "Cari $t(glossary.product) / SKU",
+    "colName": "$t(glossary.productCap)",
+    "colCategory": "Sub-kategori",
+    "colStock": "Stok",
+    "colPrice": "Harga",
+    "out": "Habis",
+    "empty": "Belum ada $t(glossary.product) di kategori ini",
+    "emptyHint": "$t(glossary.productCap) masuk ke kategori saat ditambah atau diubah di halaman $t(glossary.productsCap)."
+  },
+  "subs": {
+    "label": "Sub-kategori {{name}}",
+    "empty": "Belum ada sub-kategori",
+    "emptyHint": "Tambah sub-kategori untuk memecah golongan ini."
+  }
+}

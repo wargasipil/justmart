@@ -1,0 +1,93 @@
+{
+  "add": "New agreement",
+  "tableLabel": "Price agreements",
+  "quick": "Status",
+  "chip": {
+    "current": "In force",
+    "ending": "Ending soon",
+    "upcoming": "Upcoming",
+    "expired": "Expired",
+    "archived": "Archived"
+  },
+  "status": {
+    "active": "In force",
+    "ending_one": "Ends in {{count}} day",
+    "ending_other": "Ends in {{count}} days",
+    "endingToday": "Ends today",
+    "upcoming": "Upcoming",
+    "expired": "Expired",
+    "archived": "Archived"
+  },
+  "col": {
+    "product": "$t(glossary.productCap)",
+    "price": "Agreed price"
+  },
+  "group": "{{name}} · {{count}} $t(glossary.product)",
+  "groupCode": "{{name}} ({{code}}) · {{count}} $t(glossary.product)",
+  "lastBought": "last bought {{price}} ({{diff}})",
+  "period": {
+    "from": "{{from}} – no end",
+    "until": "until {{until}}",
+    "open": "No limit"
+  },
+  "empty": "No agreements here",
+  "emptyHint": "Try another status, or clear the search and the filters.",
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter agreements",
+    "supplier": "Supplier",
+    "anySupplier": "All suppliers",
+    "archived": "Show archived",
+    "reset": "Reset",
+    "apply": "Apply",
+    "chipSupplier": "Supplier: {{name}}",
+    "chipArchived": "Archived included",
+    "remove": "Remove {{name}}",
+    "clearAll": "Clear all"
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "edit": "Edit",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Agreement for {{name}} archived",
+    "restored": "Agreement for {{name}} restored"
+  },
+  "edit": {
+    "title": "Edit agreement",
+    "description": "{{name}} · {{unit}} · {{supplier}}",
+    "priceMissing": "Enter an agreed price above 0",
+    "saved": "Agreement for {{name}} saved"
+  },
+  "form": {
+    "back": "Price agreements",
+    "secHead": "Agreement",
+    "secLines": "$t(glossary.productCap)s · {{n}}",
+    "supplierSearch": "Search supplier name / code",
+    "supplierMissing": "Pick the supplier",
+    "supplierChange": "Change",
+    "noSupplier": "No matching supplier",
+    "until": "until",
+    "untilHint": "Leave empty for no end",
+    "untilBefore": "Cannot be before the start date",
+    "search": "Search a $t(glossary.product) (name / SKU) to add",
+    "noMatch": "No matching $t(glossary.product)",
+    "noUnits": "This $t(glossary.product) has no purchase unit yet",
+    "lastHint": "last bought {{price}}",
+    "lineLabel": "Line {{n}}: {{what}}",
+    "removeLine": "Remove line {{n}}",
+    "noLines": "Add at least one $t(glossary.product)",
+    "priceMissing": "Enter an agreed price above 0",
+    "unitMissing": "Pick the unit",
+    "dupLine": "Same $t(glossary.product) and unit as line {{n}}",
+    "existsUntil": "An active agreement for this unit already exists ({{period}}). Archive the old one first.",
+    "summary_one": "{{count}} $t(glossary.product)",
+    "summary_other": "{{count}} $t(glossary.product)s",
+    "saved_one": "{{count}} agreement saved",
+    "saved_other": "{{count}} agreements saved",
+    "leaveTitle": "Leave the form?",
+    "leaveText": "What you entered and did not save will be lost.",
+    "leave": "Leave"
+  }
+}

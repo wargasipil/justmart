@@ -1,0 +1,80 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { activeWarehouseId } from "../../lib/warehouse";
+import { connectorClient, customerClient, prescriptionClient, productClient, saleClient, stockClient } from "../../lib/clients";
+
+// The cashier's server reads; keys start with "pos" and carry the active
+// warehouse, so a switch reads that warehouse's stock without a reload.
+
+const ALL_LIMIT = 1000;
+
+// useCatalog: every active product with its units and bulk ladders, loaded
+// once (search, scan and stock checks run on the device, as in the old
+// cashier: a till must answer a scan instantly).
+export function useCatalog() {
+  return useQuery({
+    queryKey: ["pos", "catalog"],
+    queryFn: async () => (await productClient.listProducts({ limit: ALL_LIMIT })).products,
+    staleTime: 60_000,
+  });
+}
+
+// useStockLevels: per-lot stock in the active warehouse.
+export function useStockLevels() {
+  return useQuery({
+    queryKey: ["pos", "stock", activeWarehouseId()],
+    queryFn: async () => (await stockClient.getStockLevels({})).levels,
+    staleTime: 15_000,
+  });
+}
+
+// useToday: today's takings for the bar (a cashier sees their own).
+export function useToday(cashierId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["pos", "today", cashierId],
+    queryFn: () => saleClient.getTodaySnapshot({ cashierUserId: cashierId }),
+    enabled,
+    refetchInterval: 60_000,
+  });
+}
+
+// useConnectors: the print connectors and their printers (polled, like the
+// old cashier, so a printer plugged in mid-shift appears).
+export function useConnectors() {
+  return useQuery({
+    queryKey: ["pos", "connectors"],
+    queryFn: async () => (await connectorClient.listConnectors({})).connectors,
+    refetchInterval: 5_000,
+  });
+}
+
+export function useSaleCustomer(id: string) {
+  return useQuery({
+    queryKey: ["pos", "customer", id],
+    queryFn: async () => (await customerClient.getCustomer({ id })).customer ?? null,
+    enabled: !!id,
+    staleTime: 60_000,
+  });
+}
+
+export async function searchCustomers(query: string) {
+  return (await customerClient.searchCustomers({ query, limit: 8 })).customers;
+}
+
+// useActiveRx: the active prescriptions to attach (the customer's own when
+// the sale has a customer), newest first.
+export function useActiveRx(customerId: string, query: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["pos", "rx", customerId, query],
+    queryFn: async () => (await prescriptionClient.listPrescriptions({ status: "ACTIVE", customerId, query, limit: 20 })).prescriptions,
+    enabled,
+  });
+}
+
+export function useRxOf(id: string) {
+  return useQuery({
+    queryKey: ["pos", "rxOne", id],
+    queryFn: async () => (await prescriptionClient.getPrescription({ id })).prescription ?? null,
+    enabled: !!id,
+  });
+}

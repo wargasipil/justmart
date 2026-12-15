@@ -1,0 +1,127 @@
+{
+  "list": {
+    "description_one": "{{count}} supplier the shop buys its $t(glossary.products) from",
+    "description_other": "{{count}} suppliers the shop buys its $t(glossary.products) from",
+    "descriptionPlain": "Where the shop buys its $t(glossary.products)",
+    "contact": "Contact",
+    "orders": "Orders",
+    "owed": "Outstanding",
+    "openOrders_one": "{{count}} open PO",
+    "openOrders_other": "{{count}} open POs",
+    "more": "More actions",
+    "columns": "Columns",
+    "empty": "No suppliers yet",
+    "emptyHint": "Change the search or the filter, or add a supplier."
+  },
+  "tile": {
+    "label": "Debts and open orders",
+    "owed": "Total outstanding to suppliers",
+    "owedContext_one": "{{count}} supplier",
+    "owedContext_other": "{{count}} suppliers",
+    "open": "Open POs",
+    "openContext": "not fully received or not paid yet",
+    "activeOnly": "active",
+    "withArchived": "archived included",
+    "owedOne": "Bills",
+    "owedNone": "No bills",
+    "owedBills_one": "{{count}} bill",
+    "owedBills_other": "{{count}} bills",
+    "owedLate_one": "{{count}} bill, {{days}} days past due",
+    "owedLate_other": "{{count}} bills, {{days}} days past due",
+    "owedDue_one": "{{count}} bill, next due {{date}}",
+    "owedDue_other": "{{count}} bills, next due {{date}}",
+    "noRestock": "None yet",
+    "noRestockContext": "Nothing delivered by this supplier yet"
+  },
+  "filter": {
+    "button": "Filter",
+    "count": "Filter · {{n}}",
+    "title": "Filter suppliers",
+    "reset": "Reset",
+    "apply": "Apply",
+    "chipArchived": "Archived included",
+    "remove": "Remove filter {{name}}"
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open details",
+    "payLabel": "Pay {{name}}"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "manyTitle": "Archive {{n}} suppliers?",
+    "selected": "Archive ({{n}})",
+    "done": "{{name}} archived",
+    "doneMany": "{{n}} suppliers archived",
+    "restored": "{{name}} is active again"
+  },
+  "form": {
+    "optional": " (optional)",
+    "addDescription": "After saving, the supplier's page opens.",
+    "phoneInvalid": "Use digits, spaces and + ( ) - only.",
+    "added": "{{name}} added as {{code}}",
+    "saved": "Changes to {{name}} saved"
+  },
+  "pay": {
+    "description": "To {{name}}. The payment is recorded on one PO.",
+    "bill": "Bill (PO)",
+    "left": "{{amount}} left",
+    "due": "due {{date}}",
+    "amountHint": "Left on this bill: {{left}}",
+    "notePlaceholder": "Transfer reference, etc.",
+    "billRequired": "Choose the bill to pay.",
+    "amountRequired": "Enter an amount above 0.",
+    "amountOver": "No more than what is left: {{left}}.",
+    "noBills": "There is no bill to pay for this supplier in this warehouse.",
+    "done": "{{amount}} paid to {{name}} ({{po}})",
+    "fromAccount": "From account",
+    "fromAccountHint": "The money leaves this account in Cash & bank.",
+    "accountRequired": "Choose the account the money comes from.",
+    "noAccounts": "There is no active account in Cash & bank yet.",
+    "paidAt": "Payment date",
+    "dateRequired": "Choose the payment date."
+  },
+  "tab": {
+    "summary": "Summary",
+    "buying": "Purchasing",
+    "orders": "Orders (PO)",
+    "bills": "Bills & pay",
+    "prices": "$t(glossary.productsCap) & prices"
+  },
+  "warn": {
+    "late_one": "Bill {{po}} {{amount}} is {{count}} day past due",
+    "late_other": "Bill {{po}} {{amount}} is {{count}} days past due",
+    "soon": "Bill {{po}} {{amount}} is due {{date}}",
+    "link": "See bills"
+  },
+  "fact": {
+    "holder": "in the name of {{name}}",
+    "added": "Added"
+  },
+  "orders": {
+    "label": "Purchase orders to {{name}}",
+    "empty": "No purchase orders yet",
+    "emptyHint": "Create a PO to order $t(glossary.products) from this supplier."
+  },
+  "bill": {
+    "label": "Bills from {{name}}",
+    "late_one": "{{count}} day late",
+    "late_other": "{{count}} days late",
+    "unpaid": "Unpaid",
+    "partial": "Part paid",
+    "payLabel": "Pay bill {{po}}",
+    "menu": "Actions for {{po}}",
+    "showOrder": "See the PO",
+    "copy": "Copy PO number",
+    "copied": "PO number copied",
+    "empty": "No open bills",
+    "emptyHint": "POs not fully paid show here."
+  },
+  "prices": {
+    "label": "$t(glossary.productsCap) bought from {{name}}",
+    "emptyHint": "$t(glossary.productsCap) show here after their first delivery is received."
+  },
+  "agreements": {
+    "manage": "Manage agreements"
+  }
+}

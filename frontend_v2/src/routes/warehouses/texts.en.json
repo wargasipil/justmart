@@ -1,0 +1,161 @@
+{
+  "title": "Warehouses",
+  "description": "Where the stock is kept · {{n}} warehouses",
+  "descriptionPlain": "Where the stock is kept",
+  "add": "Add warehouse",
+  "move": "Move stock",
+  "moveShort": "Move",
+  "moveFrom": "Move stock from {{name}}",
+  "searchPlaceholder": "Search warehouse code or name",
+  "main": "Main",
+  "archived": "Archived",
+  "active": "Active",
+  "col": {
+    "name": "Warehouse",
+    "kinds": "$t(glossary.productsCap)",
+    "value": "Stock value",
+    "attention": "Attention",
+    "status": "Status"
+  },
+  "status": {
+    "label": "Warehouse status",
+    "active": "Active",
+    "archived": "Archived",
+    "all": "All"
+  },
+  "attn": {
+    "ok": "All stocked",
+    "low": "{{n}} low",
+    "soon": "{{n}} expiring soon",
+    "expired": "{{n}} expired"
+  },
+  "kindsCount": "{{n}} $t(glossary.products)",
+  "empty": "No warehouses yet",
+  "emptyHint": "Add a place where stock is kept: a shop, a reserve room, a branch.",
+  "noMatch": "No warehouse matches",
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open details",
+    "edit": "Edit",
+    "makeMain": "Make main warehouse",
+    "archive": "Archive"
+  },
+  "makeMain": {
+    "title": "Make {{name}} the main warehouse?",
+    "text": "The main warehouse is used when someone has not picked one. There is only one.",
+    "confirm": "Make main",
+    "done": "{{name}} is now the main warehouse"
+  },
+  "archive": {
+    "title": "Archive {{name}}?",
+    "text": "It leaves the list and can no longer receive stock.",
+    "confirm": "Archive",
+    "done": "{{name}} archived",
+    "main": "The main warehouse cannot be archived",
+    "mainHint": "Make another warehouse the main one first.",
+    "stock": "Move the stock of {{name}} out first",
+    "stockHint": "A warehouse is archived only when it is empty."
+  },
+  "form": {
+    "addTitle": "Add warehouse",
+    "editTitle": "Edit warehouse",
+    "addDescription": "A place where stock is kept: a shop, a reserve room, a branch.",
+    "code": "Code",
+    "codeHint": "Upper case; it cannot change after saving.",
+    "codeFixed": "The code cannot change.",
+    "name": "Name",
+    "namePlaceholder": "For example Upstairs store",
+    "address": "Address",
+    "addressPlaceholder": "Street, number, city",
+    "phone": "Phone",
+    "optional": "(optional)",
+    "required": "Required.",
+    "phoneInvalid": "Enter a phone number: digits, spaces, + ( ) -.",
+    "added": "{{name}} added",
+    "saved": "{{name}} saved"
+  },
+  "detail": {
+    "back": "All warehouses",
+    "startCount": "Start stock count",
+    "opname": "Stock count"
+  },
+  "tab": {
+    "summary": "Summary",
+    "stockGroup": "Stock",
+    "stock": "Stock per $t(glossary.product)",
+    "batches": "Batches",
+    "movements": "Movements",
+    "counts": "Stock counts",
+    "moveGroup": "Moves",
+    "moves": "Stock moves"
+  },
+  "tile": {
+    "kinds": "$t(glossary.productsCap)",
+    "kindsContext": "with stock here",
+    "value": "Stock value",
+    "valueContext": "At buying price",
+    "low": "Low",
+    "lowContext": "at or under the low-stock limit",
+    "soon": "Expiring soon",
+    "soonContext": "Batches within 90 days · {{expired}} expired"
+  },
+  "fact": {
+    "code": "Code",
+    "address": "Address",
+    "phone": "Phone",
+    "main": "Main warehouse",
+    "isMain": "Yes, used when someone has not picked a warehouse",
+    "notMain": "No",
+    "status": "Status",
+    "added": "Added"
+  },
+  "users": {
+    "title": "People with access",
+    "count": "{{n}} people",
+    "add": "Give access",
+    "empty": "Nobody has access yet",
+    "emptyHint": "Give someone access so they can work in this warehouse.",
+    "col": {
+      "name": "Person",
+      "role": "Role",
+      "default": "Default warehouse"
+    },
+    "isDefault": "Their default",
+    "inactive": "Inactive",
+    "makeDefault": "Make it their default",
+    "defaultDone": "{{name}} is now {{user}}'s default",
+    "revoke": "Revoke access",
+    "revokeTitle": "Revoke {{user}}'s access to {{name}}?",
+    "revokeText": "They can no longer work in this warehouse.",
+    "revokeLocked": "This is their default warehouse: move their default first.",
+    "revoked": "{{user}}'s access revoked",
+    "grantTitle": "Give access to {{name}}",
+    "grantSearch": "Search name or email",
+    "grantPick": "Pick someone from the results.",
+    "grantDefault": "Make it their default warehouse",
+    "grantNoMatch": "Nobody matches.",
+    "grantHas": "has access",
+    "grantSave": "Give access",
+    "granted": "{{user}} now has access to {{name}}"
+  },
+  "stock": {
+    "count": "{{n}} $t(glossary.products)",
+    "search": "Search $t(glossary.products)",
+    "label": "Stock per $t(glossary.product) in {{name}}",
+    "col": {
+      "product": "$t(glossary.productCap)",
+      "stock": "Stock"
+    },
+    "low": "Low",
+    "out": "Out",
+    "empty": "No stock in this warehouse yet",
+    "emptyHint": "Stock comes in by restock, stock count or a stock move.",
+    "noMatch": "No $t(glossary.product) matches"
+  },
+  "moves": {
+    "count": "{{n}} stock moves",
+    "label": "Stock moves of {{name}}",
+    "empty": "No stock moves yet",
+    "emptyHint": "Move stock from or to this warehouse; its history shows here."
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "list": {
+    "description_one": "{{count}} $t(glossary.product) di {{shop}}",
+    "description_other": "{{count}} $t(glossary.product) di {{shop}}",
+    "import": "Impor",
+    "empty": "$t(glossary.productCap) tidak ditemukan",
+    "emptyHint": "Ubah pencarian atau filter, atau tambah $t(glossary.product).",
+    "emptyHintReadOnly": "Ubah pencarian atau filter.",
+    "pricePerUnit": "{{price}} per {{unit}}"
+  },
+  "col": {
+    "category": "Kategori",
+    "stock": "Stok",
+    "price": "Harga"
+  },
+  "stock": {
+    "low": "Menipis",
+    "out": "Habis"
+  },
+  "filter": {
+    "button": "Filter",
+    "buttonCount": "Filter · {{n}}",
+    "title": "Filter $t(glossary.product)",
+    "allCategories": "Semua kategori",
+    "wholeGroup": "{{name}} (semua)",
+    "status": "Status",
+    "opnameHint": "Hanya $t(glossary.product) yang belum diopname sejak tanggal ini.",
+    "reset": "Atur ulang",
+    "apply": "Terapkan",
+    "chipCategory": "Kategori: {{value}}",
+    "chipOpname": "Opname sebelum {{value}}",
+    "chipRemove": "Hapus filter {{name}}",
+    "clearAll": "Hapus semua"
+  },
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka"
+  },
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "text": "$t(glossary.productCap) ini keluar dari daftar dan tidak bisa dijual lagi; stok, batch, dan riwayatnya tetap ada.",
+    "done": "{{name}} diarsipkan"
+  },
+  "restore": {
+    "title": "Pulihkan {{name}}?",
+    "text": "$t(glossary.productCap) ini kembali ke daftar dan bisa dijual lagi.",
+    "done": "{{name}} dipulihkan"
+  },
+  "form": {
+    "optional": " (opsional)",
+    "sec": {
+      "units": "Satuan & harga",
+      "expiry": "Kedaluwarsa",
+      "rxExpiry": "Resep & kedaluwarsa"
+    },
+    "namePlaceholder": "Contoh: Cetirizine 10 mg",
+    "skuPlaceholder": "Contoh: CET-010",
+    "skuHint": "Dicetak sebagai barcode di label.",
+    "noCategory": "Tanpa kategori",
+    "archivedOption": "{{name}} (diarsipkan)",
+    "unitsHint": "Baris pertama adalah satuan dasar untuk menghitung stok. Tiap kemasan lebih besar berisi sejumlah satuan dasar.",
+    "unitRow": "baris {{n}}",
+    "baseUnitTag": "satuan dasar",
+    "contains": "Isi",
+    "unitPlaceholder": "Tablet",
+    "packPlaceholder": "Box",
+    "removeUnit": "Hapus satuan {{name}}",
+    "makerSearch": "Cari pabrik untuk ditambahkan (nama atau kode)",
+    "makerNone": "Pabrik tidak ditemukan",
+    "makerRemove": "Hapus {{name}}",
+    "rxFollows": "Mengikuti kategori: {{name}}.",
+    "rxNoCategory": "Mengikuti kategori setelah dipilih.",
+    "rxOwn": "Diatur untuk $t(glossary.product) ini, lepas dari kategorinya.",
+    "added": "{{name}} ditambahkan",
+    "addedNext": "SKU {{sku}}. Isi $t(glossary.product) berikutnya.",
+    "skuLine": "SKU {{sku}}",
+    "saved": "{{name}} disimpan",
+    "saveFailed": "Gagal menyimpan",
+    "makersFailed": "{{name}} disimpan, tapi daftar pabriknya gagal disimpan",
+    "photoFailed": "{{name}} disimpan, tapi fotonya gagal disimpan",
+    "leaveTitle": "Keluar tanpa menyimpan?",
+    "leaveText": "Perubahan di halaman ini akan hilang.",
+    "leave": "Keluar"
+  },
+  "err": {
+    "nameRequired": "Isi nama $t(glossary.product).",
+    "skuRequired": "Isi SKU.",
+    "unitRequired": "Isi nama satuan.",
+    "unitTwice": "Satuan ini sudah ada di daftar.",
+    "factor": "Bilangan bulat, paling sedikit 2.",
+    "priceRequired": "Isi harganya."
+  }
+}

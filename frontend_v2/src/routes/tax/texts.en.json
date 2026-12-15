@@ -1,0 +1,86 @@
+{
+  "title": "Tax (final income tax)",
+  "description": "Final MSME income tax (PPh Final, PP 55/2022) per tax month: turnover, tax, payments and due dates",
+  "year": "Year",
+  "prevYear": "Previous year",
+  "nextYear": "Next year",
+  "settings": "Tax settings",
+  "tableLabel": "Tax months",
+  "tile": {
+    "label": "Tax summary",
+    "tax": "Total tax",
+    "taxContext": "Final income tax {{year}}",
+    "paid": "Paid",
+    "paidContext": "Already paid",
+    "outstanding": "Outstanding",
+    "outstandingContext": "Not paid yet"
+  },
+  "col": {
+    "period": "Tax month",
+    "turnover": "Turnover",
+    "tax": "Tax",
+    "paid": "Paid",
+    "outstanding": "Outstanding",
+    "status": "Status"
+  },
+  "reportBy": "Report by {{date}}",
+  "taxable": "Taxable {{amount}}",
+  "payment": "{{amount}} · {{date}}",
+  "ntpn": "NTPN {{ntpn}}",
+  "pay": "Pay",
+  "payLabel": "Pay the tax of {{period}}",
+  "status": {
+    "nil": "Nil",
+    "paid": "Paid",
+    "due": "Not due yet (pay by {{date}})",
+    "late": "Overdue"
+  },
+  "off": {
+    "title": "The final income tax is not applied",
+    "text": "Micro and small businesses with a turnover up to Rp 4.8 billion a year can use the final MSME income tax (PP 55/2022): 0.5% of monthly turnover. Once it is on, the app works out the tax each month, books it as an expense and a tax payable, and records the payments.",
+    "admin": "Only the owner can switch it on.",
+    "enable": "Set up the final income tax"
+  },
+  "empty": "No tax months in this year yet",
+  "payForm": {
+    "title": "Pay the final income tax of {{period}}",
+    "description": "Record a tax payment from a cash or bank account. The tax payable goes down and the money leaves the account.",
+    "save": "Record payment",
+    "owed": "Still owed {{amount}}",
+    "account": "Paid from",
+    "amount": "Amount",
+    "day": "Payment date",
+    "ntpn": "NTPN",
+    "ntpnHint": "The state receipt number on the payment slip (can be filled in later)",
+    "note": "Note",
+    "done": "Tax payment of {{amount}} for {{period}} recorded"
+  },
+  "settingsForm": {
+    "title": "Tax settings",
+    "description": "The final MSME income tax, the tax ID and who signs the financial statements.",
+    "enabled": "Apply the final MSME income tax",
+    "enabledHint": "The tax is worked out from monthly turnover and booked as income tax expense and taxes payable until paid.",
+    "rate": "Rate",
+    "rateHint": "PP 55/2022: 0.5%",
+    "start": "First tax month",
+    "startNow": "This month",
+    "month": "Month",
+    "freeTurnover": "Tax-free turnover per year",
+    "freeHint": "Individual taxpayer: Rp 500,000,000 a year is not taxed (PP 55/2022); a company: 0",
+    "statement": "Statement letterhead and signature",
+    "npwp": "Tax ID (NPWP)",
+    "address": "Business address",
+    "signerName": "Signer's name",
+    "signerTitle": "Title",
+    "signerTitlePlaceholder": "Owner",
+    "done": "Tax settings saved"
+  },
+  "err": {
+    "accountRequired": "Choose the account the money comes from.",
+    "amountRequired": "Enter an amount above 0.",
+    "overpaid": "At most what is still owed for the month.",
+    "dayRequired": "Choose the payment date.",
+    "rateInvalid": "Enter a rate above 0% up to 100%, for example 0.5.",
+    "freeInvalid": "The tax-free turnover cannot be negative."
+  }
+}

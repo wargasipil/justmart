@@ -1,0 +1,139 @@
+import { Box, useBreakpointValue } from "@chakra-ui/react";
+import { DataTable, EmptyState, SearchInput } from "@wargasipil/san-ui-kit";
+import { ArrowLeftRightIcon, CalendarIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+
+import type { StockMovement } from "@gen/inventory_iface/v1/stock_pb";
+
+import { QueryArea } from "../../app/QueryArea";
+import type { StockViewProps } from "./BatchesView";
+import { dayMonth, num, useLang } from "./format";
+import { dayKey, isToday, type KindFilter, kindFilters, type Period, periods } from "./model/movements";
+import { type MovementFilter, useMovements } from "./queries";
+import { type Chip, ChoiceMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
+import { type MovColumn, movementColumns } from "./parts/movementColumns";
+import { TableSkeleton } from "./parts/Skeleton";
+import { ServerPager, WarehousePicker } from "./parts/Toolbar";
+
+// MovementsView is the Mutasi stok list (kit stock example MovementsView):
+// the search, the warehouse, the period, Filter (type), the chips of the
+// filters on and the open table, newest first, paged by the server (the
+// warehouse is sent explicitly). A row opens the product's movements. Phones:
+// cards under a heading per day; period, type and warehouse fold into one
+// filter button.
+export function MovementsView({ warehouseId, picker, pageSize, panel, frame, startPeriod = "today" }: StockViewProps & { startPeriod?: Period }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const navigate = useNavigate();
+  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<MovementFilter>({ query: "", kind: null, period: startPeriod });
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const h = setTimeout(() => {
+      setFilter((f) => (f.query === search.trim() ? f : { ...f, query: search.trim() }));
+      setPage(1);
+    }, 250);
+    return () => clearTimeout(h);
+  }, [search]);
+  useEffect(() => setPage(1), [warehouseId]);
+
+  const listQ = useMovements(warehouseId, filter, page, pageSize);
+  const rows = listQ.data?.rows ?? [];
+  const columns = useMemo(() => movementColumns({ t, lang, phone }), [t, lang, phone]);
+  const groups = useMemo(
+    () =>
+      phone
+        ? {
+            of: (m: StockMovement) => dayKey(m.createdAt),
+            label: (key: string, list: readonly StockMovement[]) => {
+              const vars = { date: dayMonth(list[0]!.createdAt, lang), n: num(list.length, lang) };
+              return isToday(key) ? t("v2.stock.mov.groupToday", vars) : t("v2.stock.mov.group", vars);
+            },
+          }
+        : undefined,
+    [phone, t, lang],
+  );
+
+  const set = (part: Partial<MovementFilter>) => {
+    setFilter((f) => ({ ...f, ...part }));
+    setPage(1);
+  };
+  const kindName = (k: KindFilter) => (k === "adjustment" ? t("v2.stock.kindFilter.adjustment") : t(`v2.stock.kind.${k}`));
+  const kindGroup: FilterGroup = {
+    name: t("v2.stock.mov.kind"),
+    value: filter.kind ?? "",
+    options: kindFilters.map((k) => ({ value: k, label: kindName(k) })),
+    onChange: (v) => set({ kind: (v as KindFilter | null) ?? null }),
+  };
+  const periodGroup: FilterGroup = {
+    name: t("v2.stock.mov.period"),
+    value: filter.period,
+    options: periods.map((p) => ({ value: p, label: t(`v2.stock.period.${p}`) })),
+    noAny: true,
+    onChange: (v) => v && set({ period: v as Period }),
+  };
+  const chips: Chip[] = filter.kind
+    ? [{ key: "k", label: t("v2.stock.mov.chipKind", { value: kindName(filter.kind) }), onRemove: () => set({ kind: null }) }]
+    : [];
+  const sheetGroups = [...(picker?.many ? [picker.group] : []), periodGroup, kindGroup];
+
+  const body = (
+    <>
+      <DataTable.Root<StockMovement, MovColumn>
+        rows={rows}
+        columns={columns}
+        rowKey={(m) => m.id}
+        pageSize={pageSize}
+        groups={groups}
+        onRowClick={(m) => m.productId && navigate(`/products/${m.productId}?tab=movements`)}
+        label={t("v2.stock.mov.label")}
+        surface={panel ? "plain" : undefined}
+        size={panel ? "sm" : undefined}
+        data-testid="movement-list"
+      >
+        <DataTable.Toolbar>
+          <Box flex={{ base: "1", md: "none" }} minW="0" w={{ base: "auto", md: "72" }}>
+            <SearchInput
+              size="sm"
+              w="full"
+              value={search}
+              onValueChange={({ value }) => setSearch(value)}
+              placeholder={t("v2.stock.mov.search")}
+              aria-label={t("v2.stock.mov.search")}
+            />
+          </Box>
+          <PhoneFilters
+            groups={sheetGroups}
+            count={chips.length + (filter.period === startPeriod ? 0 : 1)}
+            onReset={() => set({ kind: null, period: startPeriod })}
+          />
+          {picker && <WarehousePicker group={picker.group} many={picker.many} />}
+          <ChoiceMenu group={periodGroup} icon={<CalendarIcon />} testId="period" />
+          <FilterMenu groups={[kindGroup]} on={chips.length} />
+        </DataTable.Toolbar>
+        <FilterChips chips={chips} onClear={() => set({ kind: null })} />
+        <QueryArea query={listQ} refreshing={listQ.isPlaceholderData} skeleton={<TableSkeleton />}>
+          {() => (
+            <DataTable.Table
+              empty={
+                <EmptyState.Root size="sm">
+                  <EmptyState.Indicator>
+                    <ArrowLeftRightIcon />
+                  </EmptyState.Indicator>
+                  <EmptyState.Title>{t("v2.stock.mov.empty")}</EmptyState.Title>
+                  <EmptyState.Description>{t("v2.stock.mov.emptyHint")}</EmptyState.Description>
+                </EmptyState.Root>
+              }
+            />
+          )}
+        </QueryArea>
+      </DataTable.Root>
+      <ServerPager page={page} pageSize={pageSize} total={listQ.data?.total ?? 0} onPageChange={setPage} />
+    </>
+  );
+  return <>{frame(listQ.data?.total, body)}</>;
+}

@@ -1,0 +1,49 @@
+{
+  "list": {
+    "description_one": "{{count}} pelanggan, lengkap dengan kontaknya",
+    "description_other": "{{count}} pelanggan, lengkap dengan kontaknya",
+    "descriptionPlain": "Semua pelanggan Anda, lengkap dengan kontaknya",
+    "searchPlaceholder": "Cari nama / telepon",
+    "filterTitle": "Filter pelanggan",
+    "since": "Ditambahkan",
+    "empty": "Belum ada pelanggan",
+    "emptyHint": "Ubah pencarian atau filter, atau tambah pelanggan."
+  },
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka detail"
+  },
+  "archive": {
+    "title": "Arsipkan {{name}}?",
+    "text": "Pelanggan ini keluar dari daftar aktif; penjualan dan resep lamanya tetap ada. Pelanggan yang diarsipkan tidak bisa diaktifkan lagi.",
+    "manyTitle": "Arsipkan {{n}} pelanggan?",
+    "done": "{{name}} diarsipkan",
+    "doneMany": "{{n}} pelanggan diarsipkan"
+  },
+  "form": {
+    "addDescription": "Setelah disimpan, halaman pelanggan terbuka.",
+    "phoneInvalid": "Pakai angka, spasi dan + ( ) - saja.",
+    "notesHint": "Hal yang perlu diketahui tim saat melayani pelanggan ini.",
+    "added": "{{name}} ditambahkan",
+    "saved": "Perubahan {{name}} disimpan"
+  },
+  "since": "pelanggan sejak {{date}}",
+  "tab": {
+    "summary": "Ringkasan",
+    "history": "Riwayat"
+  },
+  "tile": {
+    "rxActive": "Resep aktif",
+    "rxActiveContext": "masih bisa ditebus",
+    "rxTotal": "Semua resep",
+    "rxTotalContext": "ditulis untuk pelanggan ini"
+  },
+  "fact": {
+    "added": "Ditambahkan"
+  },
+  "rx": {
+    "label": "Resep {{name}}",
+    "empty": "Belum ada resep",
+    "emptyHint": "Resep yang ditulis untuk pelanggan ini muncul di sini."
+  }
+}

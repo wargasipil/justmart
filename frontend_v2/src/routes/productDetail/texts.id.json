@@ -1,0 +1,67 @@
+{
+  "back": "Semua $t(glossary.products)",
+  "tab": {
+    "summary": "Ringkasan",
+    "prices": "Harga",
+    "units": "Satuan & harga",
+    "stock": "Stok",
+    "history": "Riwayat",
+    "sellingPrice": "Harga jual",
+    "tierPrice": "Harga grosir",
+    "restockPrice": "Harga restok",
+    "other": "Lainnya",
+    "label": "Label & barcode"
+  },
+  "warn": {
+    "urgent": "{{count}} batch sudah atau hampir kedaluwarsa (kurang dari 1 bulan)",
+    "soon": "{{count}} batch kedaluwarsa dalam 3 bulan",
+    "seeBatches": "Lihat batch"
+  },
+  "tile": {
+    "worth": "senilai {{value}}",
+    "nothingOnOrder": "tidak ada pesanan terbuka",
+    "price": "Harga jual",
+    "priceContext": "modal {{cost}} · margin {{margin}}",
+    "noCost": "belum ada harga modal",
+    "expiry": "Kedaluwarsa terdekat",
+    "expiryContext": "{{qty}} {{unit}} · batch {{batch}}",
+    "noStock": "tidak ada stok"
+  },
+  "facts": {
+    "category": "Kategori",
+    "uncategorized": "Tanpa kategori"
+  },
+  "col": {
+    "note": "Catatan"
+  },
+  "archive": {
+    "done": "$t(glossary.productCap) diarsipkan",
+    "restored": "$t(glossary.productCap) dipulihkan"
+  },
+  "tiers": {
+    "normalPrice": "{{unit}} · harga normal {{price}}",
+    "saved": "Harga grosir disimpan",
+    "deleted": "Harga grosir dihapus",
+    "minQtyHint": "Minimal 2"
+  },
+  "discounts": {
+    "saved": "Diskon disimpan",
+    "deleted": "Diskon dihapus",
+    "percentHint": "0–100"
+  },
+  "makers": {
+    "searchPlaceholder": "Cari nama atau kode pabrik…",
+    "added": "Pabrik ditambahkan",
+    "removeTitle": "Hapus pabrik ini dari daftar?",
+    "removeBody": "{{name}} tidak lagi tercatat sebagai sumber $t(glossary.product) ini. Batch yang sudah diterima tidak berubah."
+  },
+  "picture": {
+    "none": "Belum ada foto.",
+    "removed": "Foto dihapus"
+  },
+  "label": {
+    "barcode": "Barcode (SKU)",
+    "prices": "Harga per satuan",
+    "sheetGap": "Cetak ke lembar label di printer biasa belum ada di tampilan baru; pakai printer termal."
+  }
+}

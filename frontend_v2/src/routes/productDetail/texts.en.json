@@ -1,0 +1,67 @@
+{
+  "back": "All $t(glossary.products)",
+  "tab": {
+    "summary": "Summary",
+    "prices": "Prices",
+    "units": "Units & prices",
+    "stock": "Stock",
+    "history": "History",
+    "sellingPrice": "Selling price",
+    "tierPrice": "Wholesale price",
+    "restockPrice": "Restock price",
+    "other": "Other",
+    "label": "Label & barcode"
+  },
+  "warn": {
+    "urgent": "{{count}} batch(es) expired or expiring within a month",
+    "soon": "{{count}} batch(es) expire within three months",
+    "seeBatches": "See batches"
+  },
+  "tile": {
+    "worth": "worth {{value}}",
+    "nothingOnOrder": "no open orders",
+    "price": "Selling price",
+    "priceContext": "cost {{cost}} · margin {{margin}}",
+    "noCost": "no cost recorded yet",
+    "expiry": "Nearest expiry",
+    "expiryContext": "{{qty}} {{unit}} · batch {{batch}}",
+    "noStock": "no stock"
+  },
+  "facts": {
+    "category": "Category",
+    "uncategorized": "No category"
+  },
+  "col": {
+    "note": "Note"
+  },
+  "archive": {
+    "done": "$t(glossary.productCap) archived",
+    "restored": "$t(glossary.productCap) restored"
+  },
+  "tiers": {
+    "normalPrice": "{{unit}} · normal price {{price}}",
+    "saved": "Wholesale price saved",
+    "deleted": "Wholesale price deleted",
+    "minQtyHint": "At least 2"
+  },
+  "discounts": {
+    "saved": "Discount saved",
+    "deleted": "Discount deleted",
+    "percentHint": "0–100"
+  },
+  "makers": {
+    "searchPlaceholder": "Search manufacturer name or code…",
+    "added": "Manufacturer added",
+    "removeTitle": "Remove this manufacturer from the list?",
+    "removeBody": "{{name}} will no longer be listed as a source of this $t(glossary.product). Batches already received do not change."
+  },
+  "picture": {
+    "none": "No photo yet.",
+    "removed": "Photo removed"
+  },
+  "label": {
+    "barcode": "Barcode (SKU)",
+    "prices": "Price per unit",
+    "sheetGap": "Printing a label sheet on an ordinary printer is not in the new look yet; use the thermal printer."
+  }
+}

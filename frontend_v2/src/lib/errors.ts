@@ -1,0 +1,35 @@
+import { Code, ConnectError } from "@connectrpc/connect";
+
+import i18n from "./i18n";
+
+// A backend validation failure arrives as a stable machine token
+// ("product.sku_taken", see common.TokenError on the Go side). Shapes like that,
+// and raw database messages, must never reach the user as text.
+const TOKEN = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
+const RAW_DB = /(constraint|violates|duplicate key|SQLSTATE|UNIQUE|FOREIGN KEY)/i;
+
+// errorCode is the short code a failed toast shows next to the time
+// ("UNAVAILABLE · 14:02"), so a shop owner can read it out over the phone.
+export function errorCode(err: unknown): string | undefined {
+  if (err instanceof ConnectError) {
+    return Code[err.code]?.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
+  }
+  return undefined;
+}
+
+// describeError is the one sentence a toast shows for a failure. A token with
+// a translation under serverErrors.* in the shared locales uses it; any other
+// token or database text becomes the generic message. Field-level errors on
+// forms (the old frontend's serverErrors.ts catalog) arrive with the first
+// form card (F2).
+export function describeError(err: unknown): string {
+  const raw = err instanceof ConnectError ? err.rawMessage : err instanceof Error ? err.message : String(err ?? "");
+  const message = raw.trim();
+  if (TOKEN.test(message)) {
+    const key = `serverErrors.${message.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())}`;
+    return i18n.exists(key) ? i18n.t(key) : i18n.t("errors.generic");
+  }
+  if (err instanceof ConnectError && err.code === Code.Unavailable) return i18n.t("v2.unreachable");
+  if (!message || RAW_DB.test(message)) return i18n.t("errors.generic");
+  return message;
+}

@@ -1,0 +1,89 @@
+{
+  "greet": {
+    "morning": "Selamat pagi, {{name}}",
+    "midday": "Selamat siang, {{name}}",
+    "afternoon": "Selamat sore, {{name}}",
+    "evening": "Selamat malam, {{name}}"
+  },
+  "hello": "Halo, {{name}}",
+  "ownerLine": "{{shop}} · {{date}} · {{warehouse}}",
+  "ownerLinePhone": "{{date}}",
+  "cashierLine": "{{role}} · {{warehouse}}",
+  "openPos": "Buka kasir",
+  "period": {
+    "label": "Periode",
+    "today": "Hari ini",
+    "week": "7 hari terakhir",
+    "month": "Bulan ini"
+  },
+  "when": {
+    "today": "hari ini",
+    "week": "7 hari terakhir",
+    "month": "bulan ini"
+  },
+  "vs": {
+    "today": "vs {{day}} lalu",
+    "week": "vs 7 hari sebelumnya",
+    "month": "vs bulan lalu"
+  },
+  "tile": {
+    "revenue": "Pendapatan",
+    "profit": "Profit",
+    "count": "Transaksi",
+    "cash": "Uang di kas",
+    "margin": "margin {{n}}%",
+    "average": "rata-rata {{money}}",
+    "cashHelp_one": "{{count}} akun kas",
+    "cashHelp_other": "{{count}} akun kas"
+  },
+  "chart": {
+    "week": "Pendapatan 7 hari",
+    "analytics": "Analitik",
+    "thisWeek": "7 hari ini",
+    "lastWeek": "7 hari sebelumnya",
+    "today": "Hari ini",
+    "sameDay": "{{day}} lalu"
+  },
+  "todo": {
+    "title": "Perlu tindakan",
+    "none": "Tidak ada yang perlu ditangani sekarang.",
+    "expired": "Batch kedaluwarsa",
+    "expiring": "Batch kedaluwarsa < 1 bulan",
+    "overdueBills": "Tagihan pemasok lewat tempo",
+    "overdueReceivables": "Piutang pelanggan lewat tempo",
+    "lowStock": "$t(glossary.productCap) menipis",
+    "poWaiting": "PO menunggu barang",
+    "activeRx": "Resep aktif",
+    "rxWaiting": "Resep menunggu ditebus",
+    "myUnpaid": "Penjualan tempo saya belum lunas"
+  },
+  "best": { "title": "$t(glossary.productCap) terlaris {{when}}", "none": "Belum ada penjualan." },
+  "cashiers": {
+    "title": "Per kasir {{when}}",
+    "row": "{{money}} · {{n}}",
+    "label": "{{name}}: {{money}} dari {{n}} transaksi",
+    "none": "Belum ada penjualan."
+  },
+  "activity": {
+    "title": "Aktivitas terbaru",
+    "none": "Belum ada aktivitas.",
+    "sold": "{{who}} menjual {{what}}",
+    "received": "{{who}} menerima barang {{what}}",
+    "counted": "{{who}} menutup opname {{what}}"
+  },
+  "my": {
+    "sales": "Penjualan saya {{when}}",
+    "salesHelp_one": "{{count}} transaksi",
+    "salesHelp_other": "{{count}} transaksi",
+    "items": "Item terjual",
+    "itemsHelp": "rata-rata {{money}}",
+    "last": "Transaksi terakhir",
+    "lastNone": "Belum ada",
+    "hourly": "Penjualan saya per jam",
+    "daily": "Penjualan saya per hari"
+  },
+  "shift": { "title": "Untuk shift ini" },
+  "million": "{{n}} jt",
+  "thousand": "{{n}} rb",
+  "moneyShort": "Rp {{n}}"
+}

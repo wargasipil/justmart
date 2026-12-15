@@ -1,0 +1,250 @@
+{
+  "balanceSheet": {
+    "title": "Posisi keuangan",
+    "description": "Aset, liabilitas, dan ekuitas toko pada akhir periode",
+    "heading": "Laporan Posisi Keuangan",
+    "file": "posisi-keuangan"
+  },
+  "profitLoss": {
+    "title": "Laba rugi",
+    "description": "Pendapatan, beban, dan laba toko",
+    "heading": "Laporan Laba Rugi",
+    "file": "laba-rugi"
+  },
+  "cashFlow": {
+    "title": "Arus kas",
+    "description": "Dari mana uang masuk dan ke mana uang keluar",
+    "heading": "Laporan Arus Kas",
+    "file": "arus-kas"
+  },
+  "equity": {
+    "title": "Perubahan ekuitas",
+    "description": "Ekuitas pemilik dari awal sampai akhir periode",
+    "heading": "Laporan Perubahan Ekuitas",
+    "file": "perubahan-ekuitas"
+  },
+  "notes": {
+    "title": "Catatan (CaLK)",
+    "description": "Catatan atas laporan keuangan: kebijakan akuntansi dan rincian tiap pos",
+    "heading": "Catatan atas Laporan Keuangan",
+    "file": "calk",
+    "sakEmkm": "Disusun mengikuti format SAK EMKM; tinjau bersama akuntan sebelum dipakai resmi.",
+    "cashOutside": "Kas di luar akun: uang penjualan dan pembayaran pemasok yang tidak tercatat di akun Kas & bank mana pun (gudang tanpa akun penjualan, pemasok dibayar di luar aplikasi). Rinciannya ada di Catatan 3.",
+    "openNote": "Klik angka pada baris bertanda (Cat. n) untuk membuka catatannya."
+  },
+  "noteRef": "{{label}} (Cat. {{n}})",
+  "pl": {
+    "revenue": "Pendapatan",
+    "goodsSales": "Penjualan barang",
+    "serviceFees": "Pendapatan jasa",
+    "salesReturns": "Retur penjualan",
+    "netRevenue": "Pendapatan bersih",
+    "cogs": "Beban pokok penjualan",
+    "grossProfit": "Laba kotor",
+    "opex": "Beban usaha",
+    "transferFees": "Biaya transfer",
+    "inventoryLoss": "Kerugian persediaan",
+    "depreciation": "Beban penyusutan",
+    "totalOpex": "Jumlah beban usaha",
+    "operatingProfit": "Laba usaha",
+    "other": "Pendapatan dan beban lain",
+    "inventoryGain": "Selisih persediaan",
+    "cashDifference": "Selisih kas",
+    "assetDisposal": "Laba (rugi) pelepasan aset tetap",
+    "totalOther": "Jumlah pendapatan dan beban lain",
+    "profitBeforeTax": "Laba sebelum pajak penghasilan",
+    "incomeTax": "Beban pajak penghasilan",
+    "netProfit": "LABA (RUGI) BERSIH"
+  },
+  "bs": {
+    "assets": "ASET",
+    "current": "Aset lancar",
+    "cash": "Kas dan setara kas",
+    "cashOutside": "Kas di luar akun",
+    "receivables": "Piutang usaha",
+    "inventory": "Persediaan",
+    "supplierAdvances": "Uang muka pembelian",
+    "totalCurrent": "Jumlah aset lancar",
+    "fixed": "Aset tetap",
+    "fixedCost": "Harga perolehan",
+    "accumulated": "Akumulasi penyusutan",
+    "totalFixed": "Jumlah aset tetap",
+    "totalAssets": "JUMLAH ASET",
+    "liabilities": "LIABILITAS",
+    "payables": "Utang usaha",
+    "taxPayable": "Utang pajak",
+    "totalLiabilities": "Jumlah liabilitas",
+    "equity": "EKUITAS",
+    "capital": "Modal",
+    "drawings": "Prive",
+    "retained": "Saldo laba",
+    "currentProfit": "Laba periode berjalan",
+    "totalEquity": "Jumlah ekuitas",
+    "totalLe": "JUMLAH LIABILITAS DAN EKUITAS"
+  },
+  "cf": {
+    "operating": "Arus kas dari aktivitas operasi",
+    "receipts": "Penerimaan dari pelanggan",
+    "refunds": "Pengembalian ke pelanggan",
+    "suppliers": "Pembayaran ke pemasok",
+    "expenses": "Pembayaran beban",
+    "otherIncome": "Penerimaan lain",
+    "taxesPaid": "Pembayaran pajak",
+    "cashDifference": "Selisih kas",
+    "netOperating": "Arus kas bersih dari aktivitas operasi",
+    "investing": "Arus kas dari aktivitas investasi",
+    "assetsBought": "Pembelian aset tetap",
+    "assetsSold": "Penjualan aset tetap",
+    "netInvesting": "Arus kas bersih dari aktivitas investasi",
+    "financing": "Arus kas dari aktivitas pendanaan",
+    "capitalIn": "Setoran modal (termasuk saldo awal akun)",
+    "drawings": "Prive",
+    "netFinancing": "Arus kas bersih dari aktivitas pendanaan",
+    "netChange": "Kenaikan (penurunan) kas bersih",
+    "openingCash": "Kas awal periode",
+    "closingCash": "Kas akhir periode"
+  },
+  "eq": {
+    "opening": "Ekuitas awal periode",
+    "openingCapital": "Modal awal",
+    "openingRetained": "Saldo laba awal",
+    "openingEquity": "Jumlah ekuitas awal",
+    "capitalIn": "Setoran modal",
+    "drawings": "Prive",
+    "netProfit": "Laba (rugi) bersih",
+    "closing": "Ekuitas akhir periode"
+  },
+  "calk": {
+    "unnamed": "Tanpa nama",
+    "noteTitle": "{{n}}. {{title}}",
+    "amount": "Jumlah",
+    "general": {
+      "title": "Umum",
+      "template": "Laporan keuangan ini adalah laporan keuangan {{name}} untuk periode {{period}}, disajikan dalam Rupiah.",
+      "address": "Alamat usaha: {{address}}.",
+      "npwp": "NPWP: {{npwp}}.",
+      "edit": "Ubah catatan umum",
+      "editTitle": "Catatan 1: Umum",
+      "editDescription": "Tulis keterangan tentang usaha Anda (bentuk usaha, kegiatan, alamat, NPWP). Kosongkan untuk memakai teks bawaan.",
+      "field": "Teks catatan umum",
+      "placeholder": "Contoh: Apotek Sehat adalah usaha perorangan milik Budi Santoso yang menjual obat dan alat kesehatan di Bandung sejak 2020.",
+      "saved": "Catatan umum disimpan"
+    },
+    "policies": {
+      "title": "Ikhtisar kebijakan akuntansi",
+      "basis": "Laporan keuangan disusun berdasarkan Standar Akuntansi Keuangan Entitas Mikro, Kecil, dan Menengah (SAK EMKM) dengan dasar akrual dan konsep biaya historis.",
+      "revenue": "Pendapatan diakui saat penjualan selesai; retur penjualan diakui pada tanggal retur. Penjualan kredit yang belum dibayar dicatat sebagai piutang usaha.",
+      "inventory": "Persediaan dinilai sebesar biaya perolehan per batch. Barang keluar menurut urutan kedaluwarsa terdekat (FEFO), sehingga beban pokok penjualan memakai biaya batch yang benar-benar terjual.",
+      "fixedAssets": "Aset tetap dicatat sebesar harga perolehan dan disusutkan dengan metode garis lurus per bulan sesuai umur manfaatnya sampai nilai sisa; bulan perolehan ikut disusutkan. Laba atau rugi pelepasan adalah uang yang diterima dikurangi nilai buku.",
+      "taxOn": "Pajak penghasilan: PPh Final UMKM menurut PP 55/2022 dengan tarif {{rate}} dari peredaran bruto bulanan, diakui sebagai beban pajak penghasilan dan utang pajak sampai disetor.",
+      "taxFree": "Peredaran bruto sampai {{amount}} per tahun tidak dikenai PPh Final.",
+      "taxOff": "Pajak penghasilan: PPh Final UMKM (PP 55/2022) tidak diterapkan dalam laporan ini.",
+      "cashOutside": "Kas di luar akun adalah uang penjualan dan pembayaran pemasok yang tidak tercatat di akun Kas & bank mana pun; jumlahnya tetap disajikan sebagai kas."
+    },
+    "cash": {
+      "title": "Kas dan setara kas",
+      "text": "Saldo setiap akun kas, bank, dan dompet digital pada akhir periode.",
+      "outside": "Kas di luar akun",
+      "outsideText": "Kas di luar akun: uang penjualan yang tidak masuk akun mana pun (gudang tanpa akun penjualan) dikurangi pembayaran pemasok yang dibayar di luar aplikasi.",
+      "total": "Jumlah kas dan setara kas"
+    },
+    "receivables": {
+      "title": "Piutang usaha",
+      "text": "Penjualan kredit yang belum dibayar, per pelanggan.",
+      "none": "Tidak ada piutang usaha pada akhir periode.",
+      "total": "Jumlah piutang usaha"
+    },
+    "inventory": {
+      "title": "Persediaan",
+      "text": "Persediaan barang dagang sebesar biaya perolehan per batch, per gudang.",
+      "none": "Tidak ada persediaan pada akhir periode.",
+      "total": "Jumlah persediaan"
+    },
+    "advances": {
+      "title": "Uang muka pembelian",
+      "text": "Pembayaran ke pemasok yang melebihi barang yang sudah diterima, per pemasok.",
+      "none": "Tidak ada uang muka pembelian pada akhir periode.",
+      "total": "Jumlah uang muka pembelian"
+    },
+    "fixedAssets": {
+      "title": "Aset tetap",
+      "text": "Aset tetap per kelompok: harga perolehan, akumulasi penyusutan, dan nilai buku pada akhir periode.",
+      "none": "Tidak ada aset tetap pada akhir periode.",
+      "uncategorised": "Lainnya",
+      "count": "{{count}} aset",
+      "cost": "Harga perolehan",
+      "accumulated": "Akumulasi penyusutan",
+      "bookValue": "Nilai buku",
+      "total": "Jumlah aset tetap"
+    },
+    "payables": {
+      "title": "Utang usaha",
+      "text": "Barang yang sudah diterima dari pemasok tetapi belum dibayar, per pemasok.",
+      "none": "Tidak ada utang usaha pada akhir periode.",
+      "total": "Jumlah utang usaha"
+    },
+    "taxPayable": {
+      "title": "Utang pajak",
+      "text": "PPh Final yang belum disetor, per masa pajak.",
+      "none": "Tidak ada PPh Final yang belum disetor pada akhir periode.",
+      "off": "PPh Final tidak diterapkan, jadi tidak ada utang pajak.",
+      "total": "Jumlah utang pajak"
+    },
+    "capital": {
+      "title": "Modal",
+      "text": "Modal pemilik terdiri dari:",
+      "opening": "Saldo awal akun Kas & bank",
+      "in": "Setoran modal",
+      "goods": "Barang yang dimasukkan pemilik (stok awal)",
+      "assets": "Aset tetap yang dibayar pemilik",
+      "total": "Jumlah modal"
+    },
+    "revenue": {
+      "title": "Pendapatan",
+      "text": "Pendapatan dari penjualan yang selesai dalam periode, dikurangi retur pada periode yang sama.",
+      "total": "Pendapatan bersih"
+    },
+    "cogs": {
+      "title": "Beban pokok penjualan",
+      "text": "Biaya perolehan batch yang terjual (FEFO), dikurangi barang yang kembali karena retur.",
+      "line": "Biaya perolehan barang yang terjual",
+      "total": "Jumlah beban pokok penjualan"
+    },
+    "opex": {
+      "title": "Beban usaha",
+      "text": "Beban usaha per kategori, termasuk biaya transfer, kerugian persediaan, dan beban penyusutan.",
+      "total": "Jumlah beban usaha"
+    },
+    "incomeTax": {
+      "title": "Beban pajak penghasilan",
+      "text": "PPh Final UMKM (PP 55/2022): {{rate}} dari peredaran bruto bulanan.",
+      "off": "PPh Final UMKM tidak diterapkan.",
+      "line": "PPh Final {{rate}} dari peredaran bruto",
+      "total": "Jumlah beban pajak penghasilan"
+    }
+  },
+  "print": {
+    "signer": "Pemilik",
+    "package": "Paket laporan keuangan"
+  },
+  "close": {
+    "title": "Tutup buku sampai {{date}}?",
+    "text": "Setelah ditutup, uang masuk dan keluar bertanggal sampai {{date}} tidak bisa dicatat, dihapus, atau dimundurkan lagi. Angka laporan tetap dihitung dari data toko, jadi bisa berubah bila data lain (misalnya stok) berubah.",
+    "done": "Buku ditutup sampai {{date}}",
+    "notOver": "Periode ini belum selesai. Tutup buku bisa dilakukan mulai {{date}}."
+  },
+  "reopen": {
+    "text": "Uang masuk dan keluar mulai {{date}} bisa dicatat dan diubah lagi. Periode sesudahnya ikut terbuka.",
+    "done": "Buku dibuka kembali mulai {{date}}",
+    "reasonTitle": "Kenapa buku dibuka kembali?",
+    "confirm": "Buka kembali",
+    "reason": "Alasan",
+    "reasonPlaceholder": "Misalnya: ada pengeluaran November yang belum dicatat",
+    "reasonRequired": "Tulis alasannya."
+  },
+  "excel": {
+    "done": "File {{file}} diunduh (CSV, bisa dibuka di Excel)",
+    "check": "Selisih aset − (liabilitas + ekuitas)"
+  },
+  "account": "Pos"
+}
