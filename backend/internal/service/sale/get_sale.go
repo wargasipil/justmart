@@ -27,5 +27,9 @@ func (s *SaleService) GetSale(
 		return nil, connect.NewError(connect.CodePermissionDenied,
 			errors.New("can only view own sale"))
 	}
-	return connect.NewResponse(&posifacev1.GetSaleResponse{Sale: saleToProto(sale)}), nil
+	out, err := s.fullToProto(ctx, sale)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&posifacev1.GetSaleResponse{Sale: out}), nil
 }

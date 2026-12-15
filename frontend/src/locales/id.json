@@ -1536,6 +1536,19 @@
     "unit": {
       "factorInvalid": "Faktor harus lebih dari 1"
     },
+    "credit": {
+      "customerRequired": "Penjualan tempo butuh pelanggan.",
+      "dueDateRequired": "Pilih tanggal jatuh tempo.",
+      "dueDateInvalid": "Tanggal jatuh tempo tidak valid.",
+      "dueDatePast": "Jatuh tempo tidak boleh sebelum hari ini.",
+      "downPaymentInvalid": "Uang muka harus kurang dari total.",
+      "paymentAmountInvalid": "Isi jumlah lebih dari nol.",
+      "destinationRequired": "Pilih tunai atau non-tunai, atau sebuah akun.",
+      "notCreditOpen": "Penjualan ini tidak punya piutang.",
+      "alreadySettled": "Penjualan ini sudah lunas.",
+      "paidOnBeforeSale": "Tanggal bayar tidak boleh sebelum tanggal penjualan.",
+      "paidOnFuture": "Tanggal tidak boleh di masa depan"
+    },
     "sale": {
       "cartEmpty": "Keranjang kosong",
       "paidTooLow": "Jumlah bayar kurang dari total",
@@ -1571,6 +1584,36 @@
       "hasSubcategories": "Pindahkan atau arsipkan dulu sub-kategorinya",
       "archived": "Kategori itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
       "notFound": "Kategori itu tidak ditemukan"
+    }
+  },
+  "credit": {
+    "tempo": "Tempo (bayar nanti)",
+    "tempoHint": "Dibayar nanti. Penjualan harus punya pelanggan.",
+    "needCustomer": "Pilih pelanggan dulu (F4): penjualan tempo butuh pelanggan.",
+    "dueDate": "Jatuh tempo",
+    "downPayment": "Uang muka",
+    "owed": "Sisa piutang",
+    "received": "Sudah dibayar",
+    "section": "Tempo / piutang",
+    "payments": "Pembayaran diterima",
+    "noPayments": "Belum ada pembayaran.",
+    "receive": "Terima pembayaran",
+    "receiveTitle": "Terima pembayaran",
+    "amount": "Jumlah",
+    "paidOn": "Tanggal bayar",
+    "source": "Diterima sebagai",
+    "account": "Masuk ke akun",
+    "accountHint": "Kosongkan untuk memakai akun tunai / non-tunai gudang.",
+    "accountNone": "Akun penerimaan gudang",
+    "note": "Catatan",
+    "receivedToast": "Pembayaran diterima",
+    "refundNote": "Refund mengembalikan {{paid}} yang sudah dibayar; sisa {{owed}} dibatalkan.",
+    "receiptOwed": "Sisa {{owed}}, jatuh tempo {{due}}",
+    "filterAll": "Semua pembayaran",
+    "status": {
+      "paid": "Lunas",
+      "unpaid": "Belum lunas",
+      "overdue": "Lewat tempo"
     }
   },
   "orders": {
@@ -1718,6 +1761,7 @@
       "supplierPayment": "Bayar pemasok",
       "income": "Pemasukan",
       "expense": "Pengeluaran",
+      "receivable": "Pelunasan piutang",
       "transferFee": "Biaya transfer",
       "unknown": "—"
     },
@@ -1823,6 +1867,7 @@
         "opening": "Saldo awal",
         "openingEntries": "Akun baru",
         "sales": "Penjualan",
+        "receivables": "Pelunasan piutang",
         "saleRefunds": "Refund",
         "supplierPayments": "Bayar pemasok",
         "transfers": "Transfer",

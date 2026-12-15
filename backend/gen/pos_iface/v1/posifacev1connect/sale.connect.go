@@ -76,6 +76,12 @@ const (
 	SaleServiceDiscardSaleProcedure = "/pos_iface.v1.SaleService/DiscardSale"
 	// SaleServiceRefundSaleProcedure is the fully-qualified name of the SaleService's RefundSale RPC.
 	SaleServiceRefundSaleProcedure = "/pos_iface.v1.SaleService/RefundSale"
+	// SaleServiceReceiveSalePaymentProcedure is the fully-qualified name of the SaleService's
+	// ReceiveSalePayment RPC.
+	SaleServiceReceiveSalePaymentProcedure = "/pos_iface.v1.SaleService/ReceiveSalePayment"
+	// SaleServiceGetReceivablesSummaryProcedure is the fully-qualified name of the SaleService's
+	// GetReceivablesSummary RPC.
+	SaleServiceGetReceivablesSummaryProcedure = "/pos_iface.v1.SaleService/GetReceivablesSummary"
 	// SaleServiceGetTodaySnapshotProcedure is the fully-qualified name of the SaleService's
 	// GetTodaySnapshot RPC.
 	SaleServiceGetTodaySnapshotProcedure = "/pos_iface.v1.SaleService/GetTodaySnapshot"
@@ -127,6 +133,17 @@ type SaleServiceClient interface {
 	// dispensing, and records the refunded amount. Manager-tier (money + stock
 	// reversal) — OWNER + PHARMACIST only, unlike the DRAFT-only VoidSale.
 	RefundSale(context.Context, *connect.Request[v1.RefundSaleRequest]) (*connect.Response[v1.RefundSaleResponse], error)
+	// ReceiveSalePayment records money received on a COMPLETED credit sale
+	// ("Terima pembayaran"); partial payments are fine, more than is owed is
+	// not. Keuangan posts it (a RECEIVABLE entry) from the
+	// sale_payment_received event, never by a direct call. Open to everyone who
+	// runs the till: a customer pays at the counter.
+	ReceiveSalePayment(context.Context, *connect.Request[v1.ReceiveSalePaymentRequest]) (*connect.Response[v1.ReceiveSalePaymentResponse], error)
+	// GetReceivablesSummary: money still owed on credit sales as of a moment
+	// (company-wide, or one warehouse / customer), with aging by the sale's age
+	// and a per-customer breakdown. For the financial statements and the
+	// customer page. Manager-tier.
+	GetReceivablesSummary(context.Context, *connect.Request[v1.GetReceivablesSummaryRequest]) (*connect.Response[v1.GetReceivablesSummaryResponse], error)
 	GetTodaySnapshot(context.Context, *connect.Request[v1.GetTodaySnapshotRequest]) (*connect.Response[v1.GetTodaySnapshotResponse], error)
 	GetSalesSummary(context.Context, *connect.Request[v1.GetSalesSummaryRequest]) (*connect.Response[v1.GetSalesSummaryResponse], error)
 	// GetMyPerformance returns the CALLER's own COMPLETED-sales metrics (revenue,
@@ -250,6 +267,18 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(saleServiceMethods.ByName("RefundSale")),
 			connect.WithClientOptions(opts...),
 		),
+		receiveSalePayment: connect.NewClient[v1.ReceiveSalePaymentRequest, v1.ReceiveSalePaymentResponse](
+			httpClient,
+			baseURL+SaleServiceReceiveSalePaymentProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("ReceiveSalePayment")),
+			connect.WithClientOptions(opts...),
+		),
+		getReceivablesSummary: connect.NewClient[v1.GetReceivablesSummaryRequest, v1.GetReceivablesSummaryResponse](
+			httpClient,
+			baseURL+SaleServiceGetReceivablesSummaryProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("GetReceivablesSummary")),
+			connect.WithClientOptions(opts...),
+		),
 		getTodaySnapshot: connect.NewClient[v1.GetTodaySnapshotRequest, v1.GetTodaySnapshotResponse](
 			httpClient,
 			baseURL+SaleServiceGetTodaySnapshotProcedure,
@@ -279,27 +308,29 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // saleServiceClient implements SaleServiceClient.
 type saleServiceClient struct {
-	startSale          *connect.Client[v1.StartSaleRequest, v1.StartSaleResponse]
-	getSale            *connect.Client[v1.GetSaleRequest, v1.GetSaleResponse]
-	listSales          *connect.Client[v1.ListSalesRequest, v1.ListSalesResponse]
-	addItem            *connect.Client[v1.AddItemRequest, v1.AddItemResponse]
-	setItemQuantity    *connect.Client[v1.SetItemQuantityRequest, v1.SetItemQuantityResponse]
-	removeItem         *connect.Client[v1.RemoveItemRequest, v1.RemoveItemResponse]
-	setSaleCustomer    *connect.Client[v1.SetSaleCustomerRequest, v1.SetSaleCustomerResponse]
-	attachPrescription *connect.Client[v1.AttachPrescriptionRequest, v1.AttachPrescriptionResponse]
-	detachPrescription *connect.Client[v1.DetachPrescriptionRequest, v1.DetachPrescriptionResponse]
-	setServiceFee      *connect.Client[v1.SetServiceFeeRequest, v1.SetServiceFeeResponse]
-	setLineDiscount    *connect.Client[v1.SetLineDiscountRequest, v1.SetLineDiscountResponse]
-	clearLineDiscount  *connect.Client[v1.ClearLineDiscountRequest, v1.ClearLineDiscountResponse]
-	setCartDiscount    *connect.Client[v1.SetCartDiscountRequest, v1.SetCartDiscountResponse]
-	completeSale       *connect.Client[v1.CompleteSaleRequest, v1.CompleteSaleResponse]
-	voidSale           *connect.Client[v1.VoidSaleRequest, v1.VoidSaleResponse]
-	discardSale        *connect.Client[v1.DiscardSaleRequest, v1.DiscardSaleResponse]
-	refundSale         *connect.Client[v1.RefundSaleRequest, v1.RefundSaleResponse]
-	getTodaySnapshot   *connect.Client[v1.GetTodaySnapshotRequest, v1.GetTodaySnapshotResponse]
-	getSalesSummary    *connect.Client[v1.GetSalesSummaryRequest, v1.GetSalesSummaryResponse]
-	getMyPerformance   *connect.Client[v1.GetMyPerformanceRequest, v1.GetMyPerformanceResponse]
-	printReceipt       *connect.Client[v1.PrintReceiptRequest, v1.PrintReceiptResponse]
+	startSale             *connect.Client[v1.StartSaleRequest, v1.StartSaleResponse]
+	getSale               *connect.Client[v1.GetSaleRequest, v1.GetSaleResponse]
+	listSales             *connect.Client[v1.ListSalesRequest, v1.ListSalesResponse]
+	addItem               *connect.Client[v1.AddItemRequest, v1.AddItemResponse]
+	setItemQuantity       *connect.Client[v1.SetItemQuantityRequest, v1.SetItemQuantityResponse]
+	removeItem            *connect.Client[v1.RemoveItemRequest, v1.RemoveItemResponse]
+	setSaleCustomer       *connect.Client[v1.SetSaleCustomerRequest, v1.SetSaleCustomerResponse]
+	attachPrescription    *connect.Client[v1.AttachPrescriptionRequest, v1.AttachPrescriptionResponse]
+	detachPrescription    *connect.Client[v1.DetachPrescriptionRequest, v1.DetachPrescriptionResponse]
+	setServiceFee         *connect.Client[v1.SetServiceFeeRequest, v1.SetServiceFeeResponse]
+	setLineDiscount       *connect.Client[v1.SetLineDiscountRequest, v1.SetLineDiscountResponse]
+	clearLineDiscount     *connect.Client[v1.ClearLineDiscountRequest, v1.ClearLineDiscountResponse]
+	setCartDiscount       *connect.Client[v1.SetCartDiscountRequest, v1.SetCartDiscountResponse]
+	completeSale          *connect.Client[v1.CompleteSaleRequest, v1.CompleteSaleResponse]
+	voidSale              *connect.Client[v1.VoidSaleRequest, v1.VoidSaleResponse]
+	discardSale           *connect.Client[v1.DiscardSaleRequest, v1.DiscardSaleResponse]
+	refundSale            *connect.Client[v1.RefundSaleRequest, v1.RefundSaleResponse]
+	receiveSalePayment    *connect.Client[v1.ReceiveSalePaymentRequest, v1.ReceiveSalePaymentResponse]
+	getReceivablesSummary *connect.Client[v1.GetReceivablesSummaryRequest, v1.GetReceivablesSummaryResponse]
+	getTodaySnapshot      *connect.Client[v1.GetTodaySnapshotRequest, v1.GetTodaySnapshotResponse]
+	getSalesSummary       *connect.Client[v1.GetSalesSummaryRequest, v1.GetSalesSummaryResponse]
+	getMyPerformance      *connect.Client[v1.GetMyPerformanceRequest, v1.GetMyPerformanceResponse]
+	printReceipt          *connect.Client[v1.PrintReceiptRequest, v1.PrintReceiptResponse]
 }
 
 // StartSale calls pos_iface.v1.SaleService.StartSale.
@@ -387,6 +418,16 @@ func (c *saleServiceClient) RefundSale(ctx context.Context, req *connect.Request
 	return c.refundSale.CallUnary(ctx, req)
 }
 
+// ReceiveSalePayment calls pos_iface.v1.SaleService.ReceiveSalePayment.
+func (c *saleServiceClient) ReceiveSalePayment(ctx context.Context, req *connect.Request[v1.ReceiveSalePaymentRequest]) (*connect.Response[v1.ReceiveSalePaymentResponse], error) {
+	return c.receiveSalePayment.CallUnary(ctx, req)
+}
+
+// GetReceivablesSummary calls pos_iface.v1.SaleService.GetReceivablesSummary.
+func (c *saleServiceClient) GetReceivablesSummary(ctx context.Context, req *connect.Request[v1.GetReceivablesSummaryRequest]) (*connect.Response[v1.GetReceivablesSummaryResponse], error) {
+	return c.getReceivablesSummary.CallUnary(ctx, req)
+}
+
 // GetTodaySnapshot calls pos_iface.v1.SaleService.GetTodaySnapshot.
 func (c *saleServiceClient) GetTodaySnapshot(ctx context.Context, req *connect.Request[v1.GetTodaySnapshotRequest]) (*connect.Response[v1.GetTodaySnapshotResponse], error) {
 	return c.getTodaySnapshot.CallUnary(ctx, req)
@@ -444,6 +485,17 @@ type SaleServiceHandler interface {
 	// dispensing, and records the refunded amount. Manager-tier (money + stock
 	// reversal) — OWNER + PHARMACIST only, unlike the DRAFT-only VoidSale.
 	RefundSale(context.Context, *connect.Request[v1.RefundSaleRequest]) (*connect.Response[v1.RefundSaleResponse], error)
+	// ReceiveSalePayment records money received on a COMPLETED credit sale
+	// ("Terima pembayaran"); partial payments are fine, more than is owed is
+	// not. Keuangan posts it (a RECEIVABLE entry) from the
+	// sale_payment_received event, never by a direct call. Open to everyone who
+	// runs the till: a customer pays at the counter.
+	ReceiveSalePayment(context.Context, *connect.Request[v1.ReceiveSalePaymentRequest]) (*connect.Response[v1.ReceiveSalePaymentResponse], error)
+	// GetReceivablesSummary: money still owed on credit sales as of a moment
+	// (company-wide, or one warehouse / customer), with aging by the sale's age
+	// and a per-customer breakdown. For the financial statements and the
+	// customer page. Manager-tier.
+	GetReceivablesSummary(context.Context, *connect.Request[v1.GetReceivablesSummaryRequest]) (*connect.Response[v1.GetReceivablesSummaryResponse], error)
 	GetTodaySnapshot(context.Context, *connect.Request[v1.GetTodaySnapshotRequest]) (*connect.Response[v1.GetTodaySnapshotResponse], error)
 	GetSalesSummary(context.Context, *connect.Request[v1.GetSalesSummaryRequest]) (*connect.Response[v1.GetSalesSummaryResponse], error)
 	// GetMyPerformance returns the CALLER's own COMPLETED-sales metrics (revenue,
@@ -563,6 +615,18 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(saleServiceMethods.ByName("RefundSale")),
 		connect.WithHandlerOptions(opts...),
 	)
+	saleServiceReceiveSalePaymentHandler := connect.NewUnaryHandler(
+		SaleServiceReceiveSalePaymentProcedure,
+		svc.ReceiveSalePayment,
+		connect.WithSchema(saleServiceMethods.ByName("ReceiveSalePayment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	saleServiceGetReceivablesSummaryHandler := connect.NewUnaryHandler(
+		SaleServiceGetReceivablesSummaryProcedure,
+		svc.GetReceivablesSummary,
+		connect.WithSchema(saleServiceMethods.ByName("GetReceivablesSummary")),
+		connect.WithHandlerOptions(opts...),
+	)
 	saleServiceGetTodaySnapshotHandler := connect.NewUnaryHandler(
 		SaleServiceGetTodaySnapshotProcedure,
 		svc.GetTodaySnapshot,
@@ -623,6 +687,10 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 			saleServiceDiscardSaleHandler.ServeHTTP(w, r)
 		case SaleServiceRefundSaleProcedure:
 			saleServiceRefundSaleHandler.ServeHTTP(w, r)
+		case SaleServiceReceiveSalePaymentProcedure:
+			saleServiceReceiveSalePaymentHandler.ServeHTTP(w, r)
+		case SaleServiceGetReceivablesSummaryProcedure:
+			saleServiceGetReceivablesSummaryHandler.ServeHTTP(w, r)
 		case SaleServiceGetTodaySnapshotProcedure:
 			saleServiceGetTodaySnapshotHandler.ServeHTTP(w, r)
 		case SaleServiceGetSalesSummaryProcedure:
@@ -706,6 +774,14 @@ func (UnimplementedSaleServiceHandler) DiscardSale(context.Context, *connect.Req
 
 func (UnimplementedSaleServiceHandler) RefundSale(context.Context, *connect.Request[v1.RefundSaleRequest]) (*connect.Response[v1.RefundSaleResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.RefundSale is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) ReceiveSalePayment(context.Context, *connect.Request[v1.ReceiveSalePaymentRequest]) (*connect.Response[v1.ReceiveSalePaymentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.ReceiveSalePayment is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) GetReceivablesSummary(context.Context, *connect.Request[v1.GetReceivablesSummaryRequest]) (*connect.Response[v1.GetReceivablesSummaryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.GetReceivablesSummary is not implemented"))
 }
 
 func (UnimplementedSaleServiceHandler) GetTodaySnapshot(context.Context, *connect.Request[v1.GetTodaySnapshotRequest]) (*connect.Response[v1.GetTodaySnapshotResponse], error) {

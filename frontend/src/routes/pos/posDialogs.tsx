@@ -23,6 +23,7 @@ import { useTranslation } from "react-i18next";
 import type { Customer } from "../../gen/customer_iface/v1/customer_pb";
 import type { Prescription } from "../../gen/prescription_iface/v1/prescription_pb";
 import type { Sale } from "../../gen/pos_iface/v1/sale_pb";
+import { formatPeriod } from "../../lib/finance";
 import { formatMoney } from "../../lib/format";
 import { toast } from "../../lib/toaster";
 import { useCustomerSearchQuery } from "../../queries/customers";
@@ -279,9 +280,22 @@ export function ReceiptDialog({
                   <Flex justify="space-between">
                     <Text fontSize="sm" color="fg.muted">{t("pos.change")}</Text>
                     <Text fontSize="sm">
-                      {formatMoney(Math.max(0, Number(sale.paidAmount) - Number(sale.total)))}
+                      {formatMoney(
+                        Math.max(0, Number(sale.paidAmount) - Number(sale.isCredit ? sale.downPayment : sale.total)),
+                      )}
                     </Text>
                   </Flex>
+                  {sale.isCredit && (
+                    <Flex justify="space-between" color="fg.warning">
+                      <Text fontSize="sm">{t("credit.tempo")}</Text>
+                      <Text fontSize="sm">
+                        {t("credit.receiptOwed", {
+                          owed: formatMoney(Number(sale.outstanding)),
+                          due: formatPeriod(sale.dueDate),
+                        })}
+                      </Text>
+                    </Flex>
+                  )}
                 </Box>
               </Stack>
             </Dialog.Body>

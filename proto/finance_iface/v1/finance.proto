@@ -36,6 +36,7 @@ enum EntryKind {
   ENTRY_KIND_INCOME = 8;           // other income, with a category (+; its reversal -)
   ENTRY_KIND_EXPENSE = 9;          // an expense, with a category (-; its reversal +)
   ENTRY_KIND_TRANSFER_FEE = 10;    // the bank fee of a transfer, out of the source (-); an expense in reports
+  ENTRY_KIND_RECEIVABLE = 11;      // a payment received on a credit sale (+)
 }
 
 // Which list a finance category belongs to.
@@ -115,6 +116,8 @@ message AccountEntry {
   // period books on the first open day; this is the date it really happened.
   // 0 = booked on its own date.
   int64 original_occurred_at = 24;
+  // RECEIVABLE (and the refund of one): the sale payment it books.
+  string sale_payment_id = 25;
 }
 
 message FinanceCategory {
@@ -423,6 +426,7 @@ message FinanceReportRow {
   int64 closing_balance = 11;
   int64 income = 12;             // other income, net of reversals
   int64 expenses = 13;           // expenses + transfer fees, net of reversals (negative)
+  int64 receivables = 14;        // payments received on credit sales
 }
 message FinanceReportAccountRow {
   string account_id = 1;

@@ -162,7 +162,7 @@ export default function Pos() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sale, pay.paymentSource, pay.paidAmount, isPharmacy]);
+  }, [sale, pay.paymentSource, pay.paidAmount, pay.credit, pay.dueDate, pay.downPayment, isPharmacy]);
 
   const onAttachCustomer = async (customerId: string) => {
     if (await cart.setSaleCustomer(customerId)) setCustomerOpen(false);
@@ -170,7 +170,11 @@ export default function Pos() {
 
   const doComplete = async () => {
     if (!pay.canComplete || !sale) return;
-    const done = await cart.complete(pay.paymentSource, BigInt(pay.paidNum));
+    const done = await cart.complete(
+      pay.paymentSource,
+      BigInt(pay.paidNum),
+      pay.credit ? { dueDate: pay.dueDate, downPayment: BigInt(pay.downNum) } : undefined,
+    );
     if (!done) return;
     if (done.sale) setCompletedSale(done.sale);
     setQuery("");
@@ -329,6 +333,15 @@ export default function Pos() {
             setPaidAmount={pay.setPaidAmount}
             change={pay.change}
             doComplete={doComplete}
+            credit={{
+              on: pay.credit,
+              setOn: pay.setCredit,
+              dueDate: pay.dueDate,
+              setDueDate: pay.setDueDate,
+              downPayment: pay.downPayment,
+              setDownPayment: pay.setDownPayment,
+              hasCustomer: pay.hasCustomer,
+            }}
             canComplete={pay.canComplete}
             completing={cart.completing}
           />

@@ -39,6 +39,7 @@ type FinancialAccountEntry struct {
 	CounterAccountID   *string    `gorm:"type:uuid;column:counter_account_id"`
 	SaleID             *string    `gorm:"type:uuid;column:sale_id"`
 	SupplierPaymentID  *string    `gorm:"type:uuid;column:supplier_payment_id"`
+	SalePaymentID      *string    `gorm:"type:uuid;column:sale_payment_id"` // RECEIVABLE, and the refund of one
 	WarehouseID        *string    `gorm:"type:uuid;column:warehouse_id"`
 	CategoryID         *string    `gorm:"type:uuid;column:category_id"` // INCOME / EXPENSE
 	Counterparty       string     `gorm:"not null;default:''"`

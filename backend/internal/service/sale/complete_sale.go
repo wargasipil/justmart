@@ -21,10 +21,17 @@ func (s *SaleService) CompleteSale(
 	if err != nil {
 		return nil, err
 	}
+	credit := req.Msg.IsCredit
 	paymentStr, err := paymentSourceToString(req.Msg.PaymentSource)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		// A credit sale with no down payment takes no money now, so it
+		// needs no payment source.
+		if !credit || req.Msg.DownPayment != 0 {
+			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		}
+		paymentStr = ""
 	}
+	now := time.Now()
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
@@ -57,12 +64,27 @@ func (s *SaleService) CompleteSale(
 			}
 		}
 
-		// Cash requires paid_amount >= total. Non-cash settles externally.
-		if paymentStr == paymentCash && req.Msg.PaidAmount < sale.Total {
+		// Credit sale ("Tempo"): a known customer, a due date from today on,
+		// and a down payment below the total. Only the down payment is taken
+		// now, so a cash credit sale needs paid_amount >= down_payment.
+		var dueDate string
+		if credit {
+			if common.Deref(sale.CustomerID) == "" {
+				return common.TokenError(connect.CodeFailedPrecondition, "sale.credit_customer_required")
+			}
+			if dueDate, err = parseDueDate(req.Msg.DueDate, now); err != nil {
+				return err
+			}
+			if req.Msg.DownPayment < 0 || req.Msg.DownPayment >= sale.Total {
+				return common.TokenError(connect.CodeInvalidArgument, "sale.credit_down_payment_invalid")
+			}
+			if paymentStr == paymentCash && req.Msg.PaidAmount < req.Msg.DownPayment {
+				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
+			}
+		} else if paymentStr == paymentCash && req.Msg.PaidAmount < sale.Total {
+			// Cash requires paid_amount >= total. Non-cash settles externally.
 			return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
 		}
-
-		now := time.Now()
 
 		// FEFO consumes stock from the sale's warehouse only.
 		saleWh := common.Deref(sale.WarehouseID)
@@ -181,11 +203,22 @@ func (s *SaleService) CompleteSale(
 		}
 
 		updates := map[string]any{
-			"sale_no":        saleNo,
-			"payment_source": paymentStr,
-			"paid_amount":    req.Msg.PaidAmount,
-			"status":         saleStatusCompleted,
-			"completed_at":   now,
+			"sale_no":      saleNo,
+			"paid_amount":  req.Msg.PaidAmount,
+			"status":       saleStatusCompleted,
+			"completed_at": now,
+		}
+		if paymentStr != "" {
+			updates["payment_source"] = paymentStr
+		}
+		if credit {
+			updates["is_credit"] = true
+			updates["due_date"] = dueDate
+			updates["down_payment"] = req.Msg.DownPayment
+			updates["settled_amount"] = req.Msg.DownPayment
+		} else {
+			// Paid in full at the till (total as recomputed above).
+			updates["settled_amount"] = gorm.Expr("total")
 		}
 		if err := tx.Model(sale).Updates(updates).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
@@ -193,13 +226,18 @@ func (s *SaleService) CompleteSale(
 		sale.Status = saleStatusCompleted
 		sale.CompletedAt = &now
 		sale.SaleNo = &saleNo
-		sale.PaymentSource = &paymentStr
+		if paymentStr != "" {
+			sale.PaymentSource = &paymentStr
+		}
 		sale.PaidAmount = req.Msg.PaidAmount
+		sale.IsCredit = credit
+		sale.DownPayment = req.Msg.DownPayment
 
 		// Keuangan: announce the takings in THIS transaction (outbox), so the
 		// sale and its event commit together. The total is re-read because
 		// recomputeSaleTotals wrote it; the account is the one the warehouse
-		// sends this payment source to right now ("" = not set up).
+		// sends this payment source to right now ("" = not set up). A credit
+		// sale announces only its down payment: the rest is owed, not taken.
 		return enqueueSaleCompleted(tx, sale, paymentStr, now)
 	})
 	if err != nil {
@@ -210,5 +248,9 @@ func (s *SaleService) CompleteSale(
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&posifacev1.CompleteSaleResponse{Sale: saleToProto(sale)}), nil
+	out, err := s.fullToProto(ctx, sale)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&posifacev1.CompleteSaleResponse{Sale: out}), nil
 }

@@ -164,6 +164,8 @@ func addKind(row *financeifacev1.FinanceReportRow, kind string, v int64) {
 		row.Income += v
 	case kindExpense, kindTransferFee:
 		row.Expenses += v
+	case kindReceivable:
+		row.Receivables += v
 	}
 	row.Change += v
 }

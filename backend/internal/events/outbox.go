@@ -31,6 +31,7 @@ const (
 	TopicSaleCompleted           = "sale_completed"
 	TopicSaleRefunded            = "sale_refunded"
 	TopicSupplierPaymentRecorded = "supplier_payment_recorded"
+	TopicSalePaymentReceived     = "sale_payment_received"
 
 	// Analytics (CLAUDE.md "Analytics revamp"): changes the report tables fold.
 	TopicStockMoved           = "stock_moved"
@@ -96,14 +97,36 @@ type SaleCompleted struct {
 }
 
 // SaleRefunded is published by RefundSale. Same account rule as SaleCompleted,
-// resolved at refund time.
+// resolved at refund time. Amount is the money paid back out of that account:
+// the total for a sale paid at the till, the down payment for a credit sale.
+// A credit sale's later payments go back out of the accounts they came into
+// (Payments); what was never paid is simply no longer owed.
 type SaleRefunded struct {
+	SaleID        string                `json:"sale_id"`
+	WarehouseID   string                `json:"warehouse_id"`
+	PaymentSource string                `json:"payment_source"`
+	AccountID     string                `json:"account_id"`
+	Amount        int64                 `json:"amount"`      // paid back from AccountID (positive)
+	OccurredAt    int64                 `json:"occurred_at"` // refunded_at
+	Payments      []SalePaymentRefunded `json:"payments,omitempty"`
+}
+
+// SalePaymentRefunded is one received credit-sale payment paid back by a refund.
+type SalePaymentRefunded struct {
+	SalePaymentID string `json:"sale_payment_id"`
+	AccountID     string `json:"account_id"` // "" = it was never posted: nothing to pay back from an account
+	Amount        int64  `json:"amount"`
+}
+
+// SalePaymentReceived is published by ReceiveSalePayment (money received on a
+// credit sale). AccountID "" = recorded on the sale, not posted.
+type SalePaymentReceived struct {
+	SalePaymentID string `json:"sale_payment_id"`
 	SaleID        string `json:"sale_id"`
 	WarehouseID   string `json:"warehouse_id"`
-	PaymentSource string `json:"payment_source"`
 	AccountID     string `json:"account_id"`
-	Amount        int64  `json:"amount"`      // refund_amount (positive)
-	OccurredAt    int64  `json:"occurred_at"` // refunded_at
+	Amount        int64  `json:"amount"`
+	OccurredAt    int64  `json:"occurred_at"` // paid_at
 }
 
 // SupplierPaymentRecorded is published by PayPurchase.

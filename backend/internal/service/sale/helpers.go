@@ -33,39 +33,46 @@ func resolveCashierFilter(caller auth.Principal, requested string) (string, erro
 	}
 }
 
+// saleFilter is the order-history filter shared by ListSales and
+// GetSalesSummary so the paginated list and its summary always agree.
+type saleFilter struct {
+	warehouseID   string // the active warehouse ("" = all); ignored when customerID is set
+	fromUnix      int64
+	toUnix        int64
+	status        posifacev1.SaleStatus
+	query         string
+	cashierID     string // the effective filter from resolveCashierFilter ("" = all cashiers)
+	paymentStatus posifacev1.SalePaymentStatus
+	customerID    string // one customer's sales, across warehouses
+}
+
 // applySaleFilters applies the order-history filters (date range, status,
-// cashier scope, free-text search) shared by ListSales and GetSalesSummary so
-// the paginated list and its summary always agree. The caller's query root
-// must be `sales`. cashierID is the effective filter from resolveCashierFilter
-// ("" = all cashiers).
-func (s *SaleService) applySaleFilters(
-	q *gorm.DB,
-	warehouseID string,
-	fromUnix, toUnix int64,
-	status posifacev1.SaleStatus,
-	query string,
-	cashierID string,
-) *gorm.DB {
-	if warehouseID != "" {
-		q = q.Where("warehouse_id = ?", warehouseID)
+// cashier scope, free-text search, payment status, customer). The caller's
+// query root must be `sales`.
+func (s *SaleService) applySaleFilters(q *gorm.DB, f saleFilter) *gorm.DB {
+	if f.customerID != "" {
+		q = q.Where("customer_id = ?", f.customerID)
+	} else if f.warehouseID != "" {
+		q = q.Where("warehouse_id = ?", f.warehouseID)
 	}
-	if fromUnix > 0 {
-		q = q.Where("created_at >= ?", time.Unix(fromUnix, 0))
+	if f.fromUnix > 0 {
+		q = q.Where("created_at >= ?", time.Unix(f.fromUnix, 0))
 	}
-	if toUnix > 0 {
-		q = q.Where("created_at < ?", time.Unix(toUnix, 0))
+	if f.toUnix > 0 {
+		q = q.Where("created_at < ?", time.Unix(f.toUnix, 0))
 	}
-	if statusStr := saleStatusToString(status); statusStr != "" {
+	if statusStr := saleStatusToString(f.status); statusStr != "" {
 		q = q.Where("status = ?", statusStr)
 	} else {
 		// "All" in order history means finalized orders only — in-progress
 		// carts (DRAFT) are never shown in history or its summary.
 		q = q.Where("status <> ?", saleStatusDraft)
 	}
-	if cashierID != "" {
-		q = q.Where("cashier_user_id = ?", cashierID)
+	q = applyPaymentStatus(q, f.paymentStatus, localToday(time.Now()))
+	if f.cashierID != "" {
+		q = q.Where("cashier_user_id = ?", f.cashierID)
 	}
-	if qstr := strings.TrimSpace(query); qstr != "" {
+	if qstr := strings.TrimSpace(f.query); qstr != "" {
 		pattern := "%" + qstr + "%"
 		sub := s.db.Table("sales AS s").Select("s.id").
 			Joins("LEFT JOIN customers c ON c.id = s.customer_id").
@@ -168,6 +175,22 @@ func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, err
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	return &sale, nil
+}
+
+// fullToProto converts a loadFull sale, with the payments received on it.
+func (s *SaleService) fullToProto(ctx context.Context, sale *model.Sale) (*posifacev1.Sale, error) {
+	out := saleToProto(sale)
+	if !sale.IsCredit {
+		return out, nil
+	}
+	pays, err := loadSalePayments(s.db.WithContext(ctx), sale.ID)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	for i := range pays[sale.ID] {
+		out.Payments = append(out.Payments, salePaymentToProto(&pays[sale.ID][i]))
+	}
+	return out, nil
 }
 
 const (

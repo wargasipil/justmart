@@ -20,6 +20,27 @@ enum SaleStatus {
   SALE_STATUS_REFUNDED = 4; // a completed order that was fully refunded
 }
 
+// Payment state of a completed sale (credit sales, "Tempo").
+enum SalePaymentStatus {
+  SALE_PAYMENT_STATUS_UNSPECIFIED = 0; // not a completed sale (draft, voided, refunded)
+  SALE_PAYMENT_STATUS_PAID = 1;        // "Lunas": paid at the till, or a credit sale paid in full
+  SALE_PAYMENT_STATUS_UNPAID = 2;      // "Belum lunas": a credit sale with money still owed, due date not passed
+  SALE_PAYMENT_STATUS_OVERDUE = 3;     // "Lewat tempo": money still owed after the due date
+}
+
+// One payment received on a credit sale after it completed ("Terima pembayaran").
+message SalePayment {
+  string id = 1;
+  string sale_id = 2;
+  int64 amount = 3;
+  string account_id = 4;            // "" = recorded, not posted to an account
+  PaymentSource payment_source = 5; // set when the warehouse's takings account was used
+  int64 paid_at = 6;                // unix seconds
+  string note = 7;
+  string user_id = 8;
+  int64 created_at = 9;
+}
+
 message Sale {
   reserved 6;  // removed: tax_invoice_no
 
@@ -51,6 +72,18 @@ message Sale {
   int64 refund_amount = 23;     // amount refunded (= total at refund time)
   string refund_reason = 24;
   bool refund_restocked = 25;   // true = goods returned to stock; false = money-only
+  // Credit sale ("Tempo"). due_date is a shop-local "YYYY-MM-DD" ("" = not a
+  // credit sale). settled_amount = money received so far (the total for a sale
+  // paid at the till; down payment + received payments for a credit sale).
+  // outstanding = total - settled_amount for a COMPLETED credit sale, else 0.
+  // A refund of a credit sale pays back settled_amount; the rest is cancelled.
+  bool is_credit = 26;
+  string due_date = 27;
+  int64 down_payment = 28;
+  int64 settled_amount = 29;
+  int64 outstanding = 30;
+  SalePaymentStatus payment_status = 31;
+  repeated SalePayment payments = 32; // GetSale / ReceiveSalePayment only; oldest first
 }
 
 message SaleItem {
@@ -205,6 +238,25 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
+  // ReceiveSalePayment records money received on a COMPLETED credit sale
+  // ("Terima pembayaran"); partial payments are fine, more than is owed is
+  // not. Keuangan posts it (a RECEIVABLE entry) from the
+  // sale_payment_received event, never by a direct call. Open to everyone who
+  // runs the till: a customer pays at the counter.
+  rpc ReceiveSalePayment(ReceiveSalePaymentRequest) returns (ReceiveSalePaymentResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // GetReceivablesSummary: money still owed on credit sales as of a moment
+  // (company-wide, or one warehouse / customer), with aging by the sale's age
+  // and a per-customer breakdown. For the financial statements and the
+  // customer page. Manager-tier.
+  rpc GetReceivablesSummary(GetReceivablesSummaryRequest) returns (GetReceivablesSummaryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
   rpc GetTodaySnapshot(GetTodaySnapshotRequest) returns (GetTodaySnapshotResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
@@ -250,6 +302,14 @@ message ListSalesRequest {
   // cashier (empty = all). CASHIER/APOTEKER are forced to their own id
   // server-side and may not request another's (InvalidArgument).
   string cashier_user_id = 7;
+  // Credit sales: UNPAID = every credit sale with money still owed (overdue
+  // ones included, the "Belum lunas" chip); OVERDUE = only those past their
+  // due date; PAID = settled sales. Setting payment_status narrows to
+  // COMPLETED sales.
+  SalePaymentStatus payment_status = 8;
+  // One customer's sales. A customer's history spans warehouses, so this
+  // filter drops the active-warehouse scope.
+  string customer_id = 9;
 }
 message ListSalesResponse {
   repeated Sale sales = 1;
@@ -323,8 +383,16 @@ message SetCartDiscountResponse { Sale sale = 1; }
 
 message CompleteSaleRequest {
   string sale_id = 1;
+  // Of the money taken now: the down payment for a credit sale (may be
+  // UNSPECIFIED when there is none).
   PaymentSource payment_source = 2;
   int64 paid_amount = 3;
+  // Credit sale ("Tempo"): needs a customer on the sale and a due date (today
+  // or later). down_payment (optional, less than the total) is the only money
+  // Keuangan books at completion; the rest is owed.
+  bool is_credit = 4;
+  string due_date = 5;      // "YYYY-MM-DD", shop-local
+  int64 down_payment = 6;
 }
 message CompleteSaleResponse { Sale sale = 1; }
 
@@ -344,6 +412,51 @@ message RefundSaleRequest {
   bool restock = 3;    // true = return goods to stock (RETURN movements) + reverse Rx; false = money-only
 }
 message RefundSaleResponse { Sale sale = 1; }
+
+message ReceiveSalePaymentRequest {
+  string sale_id = 1;
+  int64 amount = 2;
+  // Where the money goes: an account, or (account_id "") the takings account
+  // the sale's warehouse sends this payment source to. Neither set up =
+  // recorded on the sale, not posted.
+  string account_id = 3;
+  PaymentSource payment_source = 4;
+  int64 paid_on = 5;   // unix seconds; 0 = now; never in the future, never before the sale
+  string note = 6;
+}
+message ReceiveSalePaymentResponse { Sale sale = 1; }
+
+message GetReceivablesSummaryRequest {
+  int64 as_of_unix = 1;     // 0 = now
+  string warehouse_id = 2;  // "" = every warehouse
+  string customer_id = 3;   // "" = every customer
+  int32 limit = 4;          // customers page
+  int32 offset = 5;
+}
+// Aging bucket by the sale's age at as_of (days since it completed):
+// 0-30, 31-60, 61-90, over 90.
+message ReceivablesAgingBucket {
+  int32 from_days = 1;
+  int32 to_days = 2;        // 0 = open-ended (over 90)
+  int64 amount = 3;
+  int64 sale_count = 4;
+}
+message ReceivableCustomer {
+  string customer_id = 1;
+  string customer_name = 2;
+  int64 outstanding = 3;
+  int64 overdue = 4;
+  int64 sale_count = 5;
+  string oldest_due_date = 6;
+}
+message GetReceivablesSummaryResponse {
+  int64 outstanding = 1;    // money still owed on credit sales
+  int64 overdue = 2;        // of which past the due date
+  int64 sale_count = 3;     // credit sales with money owed
+  repeated ReceivablesAgingBucket aging = 4;
+  repeated ReceivableCustomer customers = 5; // by outstanding, largest first
+  int32 total_customers = 6;
+}
 
 message GetTodaySnapshotRequest {
   // Optional cashier-scope filter. Empty = include every cashier (OWNER /
@@ -372,11 +485,14 @@ message GetSalesSummaryRequest {
   string query = 4;          // ILIKE sale_no / customer name / product name
   // Optional cashier-scope filter — same rules as ListSalesRequest.cashier_user_id.
   string cashier_user_id = 5;
+  SalePaymentStatus payment_status = 6; // same as ListSalesRequest
+  string customer_id = 7;               // same as ListSalesRequest
 }
 message GetSalesSummaryResponse {
   int64 sale_count = 1;
   int64 items_sold = 2;      // SUM(sale_items.qty)
   int64 revenue = 3;         // SUM(sales.total)
+  int64 outstanding = 4;     // money still owed on the matching completed credit sales
 }
 
 enum PerformanceGranularity {

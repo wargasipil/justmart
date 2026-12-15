@@ -23,6 +23,7 @@ const GRANULARITIES = [ReportGranularity.DAY, ReportGranularity.MONTH] as const;
 const MOVEMENTS = [
   ["openingEntries", "finance.report.columns.openingEntries"],
   ["sales", "finance.report.columns.sales"],
+  ["receivables", "finance.report.columns.receivables"],
   ["saleRefunds", "finance.report.columns.saleRefunds"],
   ["supplierPayments", "finance.report.columns.supplierPayments"],
   ["transfers", "finance.report.columns.transfers"],

@@ -240,4 +240,17 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   // would show; any other screen still gets a translated message.
   "sale.not_found": { i18nKey: "serverErrors.sale.notFound" },
   "sale.not_draft": { i18nKey: "serverErrors.sale.notDraft" },
+  // credit sales (Tempo) + receiving payments on them
+  "sale.credit_customer_required": { i18nKey: "serverErrors.credit.customerRequired" },
+  "sale.credit_due_date_required": { field: "dueDate", i18nKey: "serverErrors.credit.dueDateRequired" },
+  "sale.credit_due_date_invalid": { field: "dueDate", i18nKey: "serverErrors.credit.dueDateInvalid" },
+  "sale.credit_due_date_past": { field: "dueDate", i18nKey: "serverErrors.credit.dueDatePast" },
+  "sale.credit_down_payment_invalid": { field: "downPayment", i18nKey: "serverErrors.credit.downPaymentInvalid" },
+  "sale.payment_amount_invalid": { field: "amount", i18nKey: "serverErrors.credit.paymentAmountInvalid" },
+  "sale.payment_destination_required": { field: "source", i18nKey: "serverErrors.credit.destinationRequired" },
+  "sale.not_credit_open": { i18nKey: "serverErrors.credit.notCreditOpen" },
+  "sale.already_settled": { i18nKey: "serverErrors.credit.alreadySettled" },
+  "sale.overpay": { field: "amount", i18nKey: "validation.overpay" },
+  "sale.paid_on_future": { field: "paidOn", i18nKey: "serverErrors.credit.paidOnFuture" },
+  "sale.paid_on_before_sale": { field: "paidOn", i18nKey: "serverErrors.credit.paidOnBeforeSale" },
 };

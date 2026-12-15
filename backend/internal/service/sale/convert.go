@@ -2,6 +2,7 @@ package sale
 
 import (
 	"errors"
+	"time"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/model"
@@ -47,6 +48,12 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out.RefundAmount = s.RefundAmount
 	out.RefundReason = s.RefundReason
 	out.RefundRestocked = s.RefundRestocked
+	out.IsCredit = s.IsCredit
+	out.DueDate = s.DueDate
+	out.DownPayment = s.DownPayment
+	out.SettledAmount = s.SettledAmount
+	out.Outstanding = saleOutstanding(s)
+	out.PaymentStatus = salePaymentStatus(s, localToday(time.Now()))
 	for i := range s.Items {
 		out.Items = append(out.Items, saleItemToProto(&s.Items[i]))
 	}

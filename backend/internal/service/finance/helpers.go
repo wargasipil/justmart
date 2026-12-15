@@ -87,6 +87,7 @@ type entryArgs struct {
 	CounterAccountID  string
 	SaleID            string
 	SupplierPaymentID string
+	SalePaymentID     string
 	WarehouseID       string
 	CategoryID        string
 	Counterparty      string
@@ -128,6 +129,7 @@ func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.Financi
 		CounterAccountID:   nullable(a.CounterAccountID),
 		SaleID:             nullable(a.SaleID),
 		SupplierPaymentID:  nullable(a.SupplierPaymentID),
+		SalePaymentID:      nullable(a.SalePaymentID),
 		WarehouseID:        nullable(a.WarehouseID),
 		CategoryID:         nullable(a.CategoryID),
 		Counterparty:       a.Counterparty,

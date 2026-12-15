@@ -10,6 +10,7 @@ import {
   DetachPrescriptionRequestSchema,
   GetSalesSummaryRequestSchema,
   ListSalesRequestSchema,
+  ReceiveSalePaymentRequestSchema,
   RefundSaleRequestSchema,
   RemoveItemRequestSchema,
   SetCartDiscountRequestSchema,
@@ -198,6 +199,23 @@ export function useRefundSaleMutation() {
       void qc.invalidateQueries({ queryKey: ["stock"] });
       void qc.invalidateQueries({ queryKey: ["batches"] });
       noteSaleChanged(qc);
+    },
+  });
+}
+
+// Receive money on a credit sale ("Terima pembayaran"). Keuangan books it from
+// the sale_payment_received event a moment later, so the finance reads are
+// invalidated too (the posting may still be in flight when they refetch).
+// meta.silentError: the dialog routes field errors itself (useServerFormErrors).
+export function useReceiveSalePaymentMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    meta: { silentError: true },
+    mutationFn: (req: MessageInitShape<typeof ReceiveSalePaymentRequestSchema>) => saleClient.receiveSalePayment(req),
+    onSuccess: (res) => {
+      if (res.sale?.id) qc.setQueryData(saleKeys.detail(res.sale.id), res.sale);
+      void qc.invalidateQueries({ queryKey: saleKeys.all });
+      void qc.invalidateQueries({ queryKey: ["finance"] });
     },
   });
 }

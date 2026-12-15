@@ -50,6 +50,7 @@ var kindNames = map[financeifacev1.EntryKind]string{
 	financeifacev1.EntryKind_ENTRY_KIND_INCOME:           kindIncome,
 	financeifacev1.EntryKind_ENTRY_KIND_EXPENSE:          kindExpense,
 	financeifacev1.EntryKind_ENTRY_KIND_TRANSFER_FEE:     kindTransferFee,
+	financeifacev1.EntryKind_ENTRY_KIND_RECEIVABLE:       kindReceivable,
 }
 
 func categoryKindToString(k financeifacev1.CategoryKind) string {
@@ -161,6 +162,7 @@ func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeiface
 		Counterparty:       e.Counterparty,
 		ReversalOfId:       common.Deref(e.ReversalOf),
 		OriginalOccurredAt: unix(e.OriginalOccurredAt),
+		SalePaymentId:      common.Deref(e.SalePaymentID),
 	}
 	if docs != nil {
 		out.SaleNo = docs.saleNo[out.SaleId]

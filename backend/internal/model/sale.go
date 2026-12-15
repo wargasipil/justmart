@@ -29,11 +29,35 @@ type Sale struct {
 	RefundAmount    int64      `gorm:"not null;default:0;column:refund_amount"`
 	RefundReason    string     `gorm:"not null;default:'';column:refund_reason"`
 	RefundRestocked bool       `gorm:"not null;default:false;column:refund_restocked"`
+	// Credit sale ("Tempo"). DueDate is a shop-local "YYYY-MM-DD" ("" = not a
+	// credit sale). SettledAmount is the money received for the sale so far: the
+	// total for a sale paid at the till, the down payment plus every
+	// SalePayment for a credit sale.
+	IsCredit      bool   `gorm:"not null;default:false;column:is_credit"`
+	DueDate       string `gorm:"not null;default:'';column:due_date"`
+	DownPayment   int64  `gorm:"not null;default:0;column:down_payment"`
+	SettledAmount int64  `gorm:"not null;default:0;column:settled_amount"`
 
 	Items []SaleItem `gorm:"foreignKey:SaleID"`
 }
 
 func (Sale) TableName() string { return "sales" }
+
+// SalePayment is one payment received on a credit sale after it completed
+// ("Terima pembayaran"). AccountID nil = recorded, not posted to an account.
+type SalePayment struct {
+	ID            string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	SaleID        string    `gorm:"not null;type:uuid;column:sale_id"`
+	Amount        int64     `gorm:"not null"`
+	AccountID     *string   `gorm:"type:uuid;column:account_id"`
+	PaymentSource string    `gorm:"not null;default:'';column:payment_source"`
+	PaidAt        time.Time `gorm:"not null;column:paid_at"`
+	Note          string    `gorm:"not null;default:''"`
+	UserID        string    `gorm:"not null;type:uuid;column:user_id"`
+	CreatedAt     time.Time
+}
+
+func (SalePayment) TableName() string { return "sale_payments" }
 
 type SaleItem struct {
 	ID                string  `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`

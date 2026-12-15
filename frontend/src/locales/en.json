@@ -1539,6 +1539,19 @@
     "unit": {
       "factorInvalid": "Factor must be greater than 1"
     },
+    "credit": {
+      "customerRequired": "A credit sale needs a customer.",
+      "dueDateRequired": "Pick a due date.",
+      "dueDateInvalid": "That due date is not a real date.",
+      "dueDatePast": "The due date cannot be before today.",
+      "downPaymentInvalid": "The down payment must be less than the total.",
+      "paymentAmountInvalid": "Enter an amount above zero.",
+      "destinationRequired": "Choose cash or non-cash, or an account.",
+      "notCreditOpen": "This sale has nothing owed on credit.",
+      "alreadySettled": "This sale is already paid in full.",
+      "paidOnBeforeSale": "The payment cannot be dated before the sale.",
+      "paidOnFuture": "The date cannot be in the future"
+    },
     "sale": {
       "cartEmpty": "The cart is empty",
       "paidTooLow": "Amount paid is less than the total",
@@ -1574,6 +1587,36 @@
       "hasSubcategories": "Move or archive its sub-categories first",
       "archived": "That category is archived. Restore it first, or pick another one.",
       "notFound": "That category was not found"
+    }
+  },
+  "credit": {
+    "tempo": "Credit (Tempo)",
+    "tempoHint": "Pay later. Needs a customer on the sale.",
+    "needCustomer": "Pick a customer first (F4): a credit sale needs one.",
+    "dueDate": "Due date",
+    "downPayment": "Down payment",
+    "owed": "Still owed",
+    "received": "Received",
+    "section": "Credit (Tempo)",
+    "payments": "Payments received",
+    "noPayments": "No payment received yet.",
+    "receive": "Receive payment",
+    "receiveTitle": "Receive payment",
+    "amount": "Amount",
+    "paidOn": "Paid on",
+    "source": "Received as",
+    "account": "Into account",
+    "accountHint": "Leave empty to use the warehouse's cash / non-cash account.",
+    "accountNone": "Warehouse takings account",
+    "note": "Note",
+    "receivedToast": "Payment received",
+    "refundNote": "A refund pays back the {{paid}} received; the {{owed}} still owed is cancelled.",
+    "receiptOwed": "Still owed {{owed}}, due {{due}}",
+    "filterAll": "All payments",
+    "status": {
+      "paid": "Paid",
+      "unpaid": "Not paid",
+      "overdue": "Overdue"
     }
   },
   "orders": {
@@ -1721,6 +1764,7 @@
       "supplierPayment": "Supplier payment",
       "income": "Income",
       "expense": "Expense",
+      "receivable": "Credit payment",
       "transferFee": "Transfer fee",
       "unknown": "—"
     },
@@ -1826,6 +1870,7 @@
         "opening": "Opening",
         "openingEntries": "New accounts",
         "sales": "Sales",
+        "receivables": "Credit payments",
         "saleRefunds": "Refunds",
         "supplierPayments": "Supplier payments",
         "transfers": "Transfers",

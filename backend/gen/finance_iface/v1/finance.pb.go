@@ -137,6 +137,7 @@ const (
 	EntryKind_ENTRY_KIND_INCOME           EntryKind = 8  // other income, with a category (+; its reversal -)
 	EntryKind_ENTRY_KIND_EXPENSE          EntryKind = 9  // an expense, with a category (-; its reversal +)
 	EntryKind_ENTRY_KIND_TRANSFER_FEE     EntryKind = 10 // the bank fee of a transfer, out of the source (-); an expense in reports
+	EntryKind_ENTRY_KIND_RECEIVABLE       EntryKind = 11 // a payment received on a credit sale (+)
 )
 
 // Enum value maps for EntryKind.
@@ -153,6 +154,7 @@ var (
 		8:  "ENTRY_KIND_INCOME",
 		9:  "ENTRY_KIND_EXPENSE",
 		10: "ENTRY_KIND_TRANSFER_FEE",
+		11: "ENTRY_KIND_RECEIVABLE",
 	}
 	EntryKind_value = map[string]int32{
 		"ENTRY_KIND_UNSPECIFIED":      0,
@@ -166,6 +168,7 @@ var (
 		"ENTRY_KIND_INCOME":           8,
 		"ENTRY_KIND_EXPENSE":          9,
 		"ENTRY_KIND_TRANSFER_FEE":     10,
+		"ENTRY_KIND_RECEIVABLE":       11,
 	}
 )
 
@@ -588,8 +591,10 @@ type AccountEntry struct {
 	// period books on the first open day; this is the date it really happened.
 	// 0 = booked on its own date.
 	OriginalOccurredAt int64 `protobuf:"varint,24,opt,name=original_occurred_at,json=originalOccurredAt,proto3" json:"original_occurred_at,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// RECEIVABLE (and the refund of one): the sale payment it books.
+	SalePaymentId string `protobuf:"bytes,25,opt,name=sale_payment_id,json=salePaymentId,proto3" json:"sale_payment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AccountEntry) Reset() {
@@ -788,6 +793,13 @@ func (x *AccountEntry) GetOriginalOccurredAt() int64 {
 		return x.OriginalOccurredAt
 	}
 	return 0
+}
+
+func (x *AccountEntry) GetSalePaymentId() string {
+	if x != nil {
+		return x.SalePaymentId
+	}
+	return ""
 }
 
 type FinanceCategory struct {
@@ -2802,8 +2814,9 @@ type FinanceReportRow struct {
 	Adjustments      int64                  `protobuf:"varint,9,opt,name=adjustments,proto3" json:"adjustments,omitempty"`
 	Change           int64                  `protobuf:"varint,10,opt,name=change,proto3" json:"change,omitempty"`
 	ClosingBalance   int64                  `protobuf:"varint,11,opt,name=closing_balance,json=closingBalance,proto3" json:"closing_balance,omitempty"`
-	Income           int64                  `protobuf:"varint,12,opt,name=income,proto3" json:"income,omitempty"`     // other income, net of reversals
-	Expenses         int64                  `protobuf:"varint,13,opt,name=expenses,proto3" json:"expenses,omitempty"` // expenses + transfer fees, net of reversals (negative)
+	Income           int64                  `protobuf:"varint,12,opt,name=income,proto3" json:"income,omitempty"`           // other income, net of reversals
+	Expenses         int64                  `protobuf:"varint,13,opt,name=expenses,proto3" json:"expenses,omitempty"`       // expenses + transfer fees, net of reversals (negative)
+	Receivables      int64                  `protobuf:"varint,14,opt,name=receivables,proto3" json:"receivables,omitempty"` // payments received on credit sales
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -2925,6 +2938,13 @@ func (x *FinanceReportRow) GetIncome() int64 {
 func (x *FinanceReportRow) GetExpenses() int64 {
 	if x != nil {
 		return x.Expenses
+	}
+	return 0
+}
+
+func (x *FinanceReportRow) GetReceivables() int64 {
+	if x != nil {
+		return x.Receivables
 	}
 	return 0
 }
@@ -4722,7 +4742,7 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x1d.finance_iface.v1.AccountTypeR\x04type\x127\n" +
-	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\"\xa3\x06\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\"\xcb\x06\n" +
 	"\fAccountEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -4752,7 +4772,8 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\fcounterparty\x18\x15 \x01(\tR\fcounterparty\x12$\n" +
 	"\x0ereversal_of_id\x18\x16 \x01(\tR\freversalOfId\x12$\n" +
 	"\x0ereversed_by_id\x18\x17 \x01(\tR\freversedById\x120\n" +
-	"\x14original_occurred_at\x18\x18 \x01(\x03R\x12originalOccurredAt\"\xbf\x01\n" +
+	"\x14original_occurred_at\x18\x18 \x01(\x03R\x12originalOccurredAt\x12&\n" +
+	"\x0fsale_payment_id\x18\x19 \x01(\tR\rsalePaymentId\"\xbf\x01\n" +
 	"\x0fFinanceCategory\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1e.finance_iface.v1.CategoryKindR\x04kind\x12\x12\n" +
@@ -4914,7 +4935,7 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\ato_unix\x18\x02 \x01(\x03R\x06toUnix\x12\x1f\n" +
 	"\vaccount_ids\x18\x03 \x03(\tR\n" +
 	"accountIds\x12E\n" +
-	"\vgranularity\x18\x04 \x01(\x0e2#.finance_iface.v1.ReportGranularityR\vgranularity\"\xb1\x03\n" +
+	"\vgranularity\x18\x04 \x01(\x0e2#.finance_iface.v1.ReportGranularityR\vgranularity\"\xd3\x03\n" +
 	"\x10FinanceReportRow\x12\x16\n" +
 	"\x06period\x18\x01 \x01(\tR\x06period\x12'\n" +
 	"\x0fopening_balance\x18\x02 \x01(\x03R\x0eopeningBalance\x12'\n" +
@@ -4929,7 +4950,8 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	" \x01(\x03R\x06change\x12'\n" +
 	"\x0fclosing_balance\x18\v \x01(\x03R\x0eclosingBalance\x12\x16\n" +
 	"\x06income\x18\f \x01(\x03R\x06income\x12\x1a\n" +
-	"\bexpenses\x18\r \x01(\x03R\bexpenses\"\xa2\x01\n" +
+	"\bexpenses\x18\r \x01(\x03R\bexpenses\x12 \n" +
+	"\vreceivables\x18\x0e \x01(\x03R\vreceivables\"\xa2\x01\n" +
 	"\x17FinanceReportAccountRow\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tR\taccountId\x12'\n" +
@@ -5055,7 +5077,7 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\rAccountStatus\x12\x1e\n" +
 	"\x1aACCOUNT_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ACCOUNT_STATUS_ACTIVE\x10\x01\x12\x1b\n" +
-	"\x17ACCOUNT_STATUS_ARCHIVED\x10\x02*\xb1\x02\n" +
+	"\x17ACCOUNT_STATUS_ARCHIVED\x10\x02*\xcc\x02\n" +
 	"\tEntryKind\x12\x1a\n" +
 	"\x16ENTRY_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aENTRY_KIND_OPENING_BALANCE\x10\x01\x12\x17\n" +
@@ -5068,7 +5090,8 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x11ENTRY_KIND_INCOME\x10\b\x12\x16\n" +
 	"\x12ENTRY_KIND_EXPENSE\x10\t\x12\x1b\n" +
 	"\x17ENTRY_KIND_TRANSFER_FEE\x10\n" +
-	"*b\n" +
+	"\x12\x19\n" +
+	"\x15ENTRY_KIND_RECEIVABLE\x10\v*b\n" +
 	"\fCategoryKind\x12\x1d\n" +
 	"\x19CATEGORY_KIND_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14CATEGORY_KIND_INCOME\x10\x01\x12\x19\n" +

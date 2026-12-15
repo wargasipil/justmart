@@ -16,6 +16,7 @@ import { savedPrinterTarget } from "../lib/printerTarget";
 import { toast } from "../lib/toaster";
 import { useCustomerRefs, useProductRefs, useUserRefs } from "../queries/refs";
 import { usePrintReceiptMutation, useRefundSaleMutation, useSaleQuery } from "../queries/sales";
+import { OrderCreditSection } from "./orders/OrderCreditSection";
 import { useSettingsQuery } from "../queries/settings";
 
 const PAYMENT_KEY: Record<number, string> = {
@@ -100,8 +101,10 @@ export default function OrderDetail() {
     cashierRefs.get(sale.cashierUserId)?.name ||
     cashierRefs.get(sale.cashierUserId)?.email ||
     "—";
-  const paymentLabel = t(`orders.payments.${PAYMENT_KEY[sale.paymentSource] ?? "unspecified"}`);
-  const change = Number(sale.paidAmount) - Number(sale.total);
+  const paymentLabel = sale.isCredit
+    ? t("credit.tempo")
+    : t(`orders.payments.${PAYMENT_KEY[sale.paymentSource] ?? "unspecified"}`);
+  const change = Number(sale.paidAmount) - Number(sale.isCredit ? sale.downPayment : sale.total);
 
   // Refund window is configurable via Settings ▸ General (refund_window_days).
   // 0 = unlimited. When settings are still loading, hide the button (safe default).
@@ -206,6 +209,8 @@ export default function OrderDetail() {
             <MoneyTile label={t("orders.detail.change")} value={change} />
           </Grid>
         </Section>
+
+        {sale.isCredit && <OrderCreditSection sale={sale} />}
 
         {sale.status === SaleStatus.REFUNDED && (
           <Section title={t("orders.refund.infoTitle")}>

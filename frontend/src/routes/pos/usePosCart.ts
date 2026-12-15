@@ -256,12 +256,21 @@ export function usePosCart() {
 
   // Resolves to the completed sale (the receipt) or null when nothing completed.
   const complete = useCallback(
-    (paymentSource: PaymentSource, paidAmount: bigint): Promise<{ sale?: Sale } | null> =>
+    (
+      paymentSource: PaymentSource,
+      paidAmount: bigint,
+      credit?: { dueDate: string; downPayment: bigint },
+    ): Promise<{ sale?: Sale } | null> =>
       enqueue(async () => {
         const s = saleRef.current;
         if (!s || !aliveRef.current) return null;
         try {
-          const res = await completeSale({ saleId: s.id, paymentSource, paidAmount });
+          const res = await completeSale({
+            saleId: s.id,
+            paymentSource,
+            paidAmount,
+            ...(credit ? { isCredit: true, dueDate: credit.dueDate, downPayment: credit.downPayment } : {}),
+          });
           apply(null);
           return { sale: res.sale };
         } catch (err) {

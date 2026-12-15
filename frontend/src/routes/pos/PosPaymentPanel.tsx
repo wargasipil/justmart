@@ -1,16 +1,29 @@
 // The POS totals + payment block: subtotal, cart discount, service fee
 // (pharmacy), total, payment source, cash paid + change, and Complete. Split out
 // of routes/Pos.tsx; the page owns the values and the mutations.
-import { Box, Button, Flex, HStack, RadioGroup, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, HStack, RadioGroup, Stack, Switch, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 
+import DatePickerField from "../../components/DatePicker";
 import DiscountField, { type DiscountType } from "../../components/DiscountField";
 import MoneyInput from "../../components/MoneyInput";
 import { PaymentSource, type Sale } from "../../gen/pos_iface/v1/sale_pb";
+import { todayYmd } from "../../lib/finance";
 import { formatMoney } from "../../lib/format";
 import { QuickAmountRow } from "./posControls";
 
 type CartDiscount = { type: DiscountType; value: number };
+
+/** The Tempo (credit sale) controls, owned by usePosPayment. */
+export type PosCreditControls = {
+  on: boolean;
+  setOn: (v: boolean) => void;
+  dueDate: string;
+  setDueDate: (v: string) => void;
+  downPayment: string;
+  setDownPayment: (v: string) => void;
+  hasCustomer: boolean;
+};
 
 export type PosPaymentPanelProps = {
   sale: Sale | null;
@@ -29,6 +42,7 @@ export type PosPaymentPanelProps = {
   setPaidAmount: (v: string) => void;
   change: number;
   doComplete: () => void | Promise<void>;
+  credit: PosCreditControls;
   canComplete: boolean;
   completing: boolean;
 };
@@ -49,6 +63,7 @@ export default function PosPaymentPanel({
   setPaidAmount,
   change,
   doComplete,
+  credit,
   canComplete,
   completing,
 }: PosPaymentPanelProps) {
@@ -103,6 +118,48 @@ export default function PosPaymentPanel({
           </Text>
         </Flex>
 
+        <Box pt={1}>
+          <Switch.Root size="sm" checked={credit.on} onCheckedChange={(d) => credit.setOn(d.checked)}>
+            <Switch.HiddenInput />
+            <Switch.Control />
+            <Switch.Label>{t("credit.tempo")}</Switch.Label>
+          </Switch.Root>
+          {credit.on && (
+            <Stack gap={1} mt={2}>
+              {!credit.hasCustomer && (
+                <Text fontSize="xs" color="fg.error">
+                  {t("credit.needCustomer")}
+                </Text>
+              )}
+              <HStack>
+                <Text fontSize="xs" color="fg.muted" minW="96px">{t("credit.dueDate")}</Text>
+                <DatePickerField
+                  size="sm"
+                  value={credit.dueDate}
+                  onChange={credit.setDueDate}
+                  min={todayYmd()}
+                  clearable={false}
+                />
+              </HStack>
+              <HStack>
+                <Text fontSize="xs" color="fg.muted" minW="96px">{t("credit.downPayment")}</Text>
+                <MoneyInput
+                  size="sm"
+                  value={credit.downPayment}
+                  onChange={credit.setDownPayment}
+                  aria-label={t("credit.downPayment")}
+                />
+              </HStack>
+              <Flex justify="space-between">
+                <Text fontSize="xs" color="fg.muted">{t("credit.owed")}</Text>
+                <Text fontSize="sm" fontFamily="mono">
+                  {formatMoney(Math.max(0, total - (Number(credit.downPayment || "0") || 0)))}
+                </Text>
+              </Flex>
+            </Stack>
+          )}
+        </Box>
+
         <Box pt={2}>
           <Text fontSize="xs" color="fg.muted" mb={1}>
             {t("pos.payment")}
@@ -137,7 +194,7 @@ export default function PosPaymentPanel({
               />
             </HStack>
             <QuickAmountRow
-              total={total}
+              total={credit.on ? Number(credit.downPayment || "0") || 0 : total}
               onPick={(n) => setPaidAmount(String(n))}
             />
             <Flex justify="space-between">

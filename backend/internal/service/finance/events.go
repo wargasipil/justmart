@@ -20,6 +20,7 @@ func (s *FinanceService) RegisterEventHandlers(reg *events.Registry) {
 	reg.Handle(SubscriberName, events.TopicSaleCompleted, s.onSaleCompleted)
 	reg.Handle(SubscriberName, events.TopicSaleRefunded, s.onSaleRefunded)
 	reg.Handle(SubscriberName, events.TopicSupplierPaymentRecorded, s.onSupplierPayment)
+	reg.Handle(SubscriberName, events.TopicSalePaymentReceived, s.onSalePaymentReceived)
 }
 
 // onSaleCompleted posts a sale's total INTO the account its warehouse sends
@@ -36,15 +37,42 @@ func (s *FinanceService) onSaleCompleted(ctx context.Context, tx *gorm.DB, ev ev
 }
 
 // onSaleRefunded posts the refund OUT of the account the warehouse sends that
-// payment source to (as set up at refund time).
+// payment source to (as set up at refund time). A credit sale's received
+// payments each go back out of the account they came into, as SALE_REFUND
+// entries linked to their sale payment.
 func (s *FinanceService) onSaleRefunded(ctx context.Context, tx *gorm.DB, ev events.Event) error {
 	var p events.SaleRefunded
 	if err := ev.Decode(&p); err != nil {
 		return err
 	}
-	return postFromEvent(tx, p.AccountID, entryArgs{
-		Kind: kindSaleRefund, Amount: -p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
+	at := time.Unix(p.OccurredAt, 0)
+	if err := postFromEvent(tx, p.AccountID, entryArgs{
+		Kind: kindSaleRefund, Amount: -p.Amount, OccurredAt: at,
 		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+	}); err != nil {
+		return err
+	}
+	for _, pay := range p.Payments {
+		if err := postFromEvent(tx, pay.AccountID, entryArgs{
+			Kind: kindSaleRefund, Amount: -pay.Amount, OccurredAt: at,
+			SaleID: p.SaleID, SalePaymentID: pay.SalePaymentID, WarehouseID: p.WarehouseID,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// onSalePaymentReceived posts money received on a credit sale INTO the
+// account it was paid into (a RECEIVABLE entry).
+func (s *FinanceService) onSalePaymentReceived(ctx context.Context, tx *gorm.DB, ev events.Event) error {
+	var p events.SalePaymentReceived
+	if err := ev.Decode(&p); err != nil {
+		return err
+	}
+	return postFromEvent(tx, p.AccountID, entryArgs{
+		Kind: kindReceivable, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
+		SaleID: p.SaleID, SalePaymentID: p.SalePaymentID, WarehouseID: p.WarehouseID,
 	})
 }
 
@@ -74,8 +102,10 @@ func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 	}
 	q := tx.Model(&model.FinancialAccountEntry{}).Where("kind = ?", a.Kind)
 	switch {
+	case a.SalePaymentID != "":
+		q = q.Where("sale_payment_id = ?", a.SalePaymentID)
 	case a.SaleID != "":
-		q = q.Where("sale_id = ?", a.SaleID)
+		q = q.Where("sale_id = ? AND sale_payment_id IS NULL", a.SaleID)
 	case a.SupplierPaymentID != "":
 		q = q.Where("supplier_payment_id = ?", a.SupplierPaymentID)
 	}

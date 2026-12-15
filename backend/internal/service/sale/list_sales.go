@@ -30,7 +30,11 @@ func (s *SaleService) ListSales(
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 	applyFilters := func(q *gorm.DB) *gorm.DB {
-		return s.applySaleFilters(q, warehouseID, req.Msg.FromUnix, req.Msg.ToUnix, req.Msg.Status, req.Msg.Query, cashierID)
+		return s.applySaleFilters(q, saleFilter{
+			warehouseID: warehouseID, fromUnix: req.Msg.FromUnix, toUnix: req.Msg.ToUnix,
+			status: req.Msg.Status, query: req.Msg.Query, cashierID: cashierID,
+			paymentStatus: req.Msg.PaymentStatus, customerID: req.Msg.CustomerId,
+		})
 	}
 
 	var total int64
@@ -39,7 +43,7 @@ func (s *SaleService) ListSales(
 	}
 	var rows []model.Sale
 	if err := applyFilters(s.db.WithContext(ctx).Preload("Items")).
-		Order("created_at DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		Order("created_at DESC").Order("id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := make([]*posifacev1.Sale, 0, len(rows))

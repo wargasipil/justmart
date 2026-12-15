@@ -29,6 +29,11 @@ import (
 // Analytics/summary/today-snapshot all filter status='COMPLETED' and COGS keys
 // off type='SALE', so a refunded order drops out of revenue/COGS automatically
 // and the RETURN movement is never counted as COGS.
+//
+// A credit sale pays back only what was received (settled_amount: down
+// payment + received payments, each out of the account it came into); the
+// rest is no longer owed. refund_amount stays the sale total (the revenue the
+// refund takes back).
 func (s *SaleService) RefundSale(
 	ctx context.Context,
 	req *connect.Request[posifacev1.RefundSaleRequest],
@@ -107,7 +112,11 @@ func (s *SaleService) RefundSale(
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&posifacev1.RefundSaleResponse{Sale: saleToProto(sale)}), nil
+	out, err := s.fullToProto(ctx, sale)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&posifacev1.RefundSaleResponse{Sale: out}), nil
 }
 
 // restockSaleItems writes a positive RETURN movement mirroring each SALE

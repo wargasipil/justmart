@@ -11,7 +11,72 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pos_iface/v1/sale.proto.
  */
 export const file_pos_iface_v1_sale: GenFile = /*@__PURE__*/
-  fileDesc("Chdwb3NfaWZhY2UvdjEvc2FsZS5wcm90bxIMcG9zX2lmYWNlLnYxItcECgRTYWxlEgoKAmlkGAEgASgJEg8KB3NhbGVfbm8YAiABKAkSEwoLY3VzdG9tZXJfaWQYAyABKAkSFwoPY2FzaGllcl91c2VyX2lkGAQgASgJEjMKDnBheW1lbnRfc291cmNlGAUgASgOMhsucG9zX2lmYWNlLnYxLlBheW1lbnRTb3VyY2USEAoIc3VidG90YWwYByABKAMSFQoNY2FydF9kaXNjb3VudBgIIAEoAxINCgV0b3RhbBgJIAEoAxITCgtwYWlkX2Ftb3VudBgKIAEoAxIoCgZzdGF0dXMYCyABKA4yGC5wb3NfaWZhY2UudjEuU2FsZVN0YXR1cxIRCglicmFuY2hfaWQYDCABKAkSEgoKY3JlYXRlZF9hdBgNIAEoAxIUCgxjb21wbGV0ZWRfYXQYDiABKAMSJQoFaXRlbXMYDyADKAsyFi5wb3NfaWZhY2UudjEuU2FsZUl0ZW0SFwoPcHJlc2NyaXB0aW9uX2lkGBAgASgJEhQKDHdhcmVob3VzZV9pZBgRIAEoCRIVCg1jdXN0b21lcl9uYW1lGBIgASgJEhIKCmJpYXlhX2phc2EYEyABKAMSGgoSY2FydF9kaXNjb3VudF90eXBlGBQgASgJEhsKE2NhcnRfZGlzY291bnRfdmFsdWUYFSABKAMSEwoLcmVmdW5kZWRfYXQYFiABKAMSFQoNcmVmdW5kX2Ftb3VudBgXIAEoAxIVCg1yZWZ1bmRfcmVhc29uGBggASgJEhgKEHJlZnVuZF9yZXN0b2NrZWQYGSABKAhKBAgGEAcioQMKCFNhbGVJdGVtEgoKAmlkGAEgASgJEg8KB3NhbGVfaWQYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoCRIQCghiYXRjaF9pZBgEIAEoCRILCgNxdHkYBSABKAUSGwoTdW5pdF9wcmljZV9zbmFwc2hvdBgGIAEoAxIVCg1saW5lX2Rpc2NvdW50GAcgASgDEhIKCmxpbmVfdG90YWwYCCABKAMSFAoMcHJvZHVjdF9uYW1lGAkgASgJEhcKD3Byb2R1Y3RfdW5pdF9pZBgKIAEoCRIRCgl1bml0X25hbWUYCyABKAkSEwoLdW5pdF9mYWN0b3IYDCABKAMSEAoIYmFzZV9xdHkYDSABKAUSFQoNZGlzY291bnRfdHlwZRgOIAEoCRIWCg5kaXNjb3VudF92YWx1ZRgPIAEoAxIZChFkaXNjb3VudF9wZXJfaXRlbRgQIAEoCBIXCg9kaXNjb3VudF9tYW51YWwYESABKAgSGwoTbGlzdF9wcmljZV9zbmFwc2hvdBgSIAEoAxIUCgx0aWVyX21pbl9xdHkYEyABKAUiEgoQU3RhcnRTYWxlUmVxdWVzdCI1ChFTdGFydFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiHAoOR2V0U2FsZVJlcXVlc3QSCgoCaWQYASABKAkiMwoPR2V0U2FsZVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSKnAQoQTGlzdFNhbGVzUmVxdWVzdBIRCglmcm9tX3VuaXgYASABKAMSDwoHdG9fdW5peBgCIAEoAxIoCgZzdGF0dXMYAyABKA4yGC5wb3NfaWZhY2UudjEuU2FsZVN0YXR1cxINCgVsaW1pdBgEIAEoBRIOCgZvZmZzZXQYBSABKAUSDQoFcXVlcnkYBiABKAkSFwoPY2FzaGllcl91c2VyX2lkGAcgASgJIkUKEUxpc3RTYWxlc1Jlc3BvbnNlEiEKBXNhbGVzGAEgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUSDQoFdG90YWwYAiABKAUiWwoOQWRkSXRlbVJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRISCgpwcm9kdWN0X2lkGAIgASgJEgsKA3F0eRgDIAEoBRIXCg9wcm9kdWN0X3VuaXRfaWQYBCABKAkiMwoPQWRkSXRlbVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSJHChZTZXRJdGVtUXVhbnRpdHlSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRILCgNxdHkYAyABKAUiOwoXU2V0SXRlbVF1YW50aXR5UmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIjUKEVJlbW92ZUl0ZW1SZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCSI2ChJSZW1vdmVJdGVtUmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIj4KFlNldFNhbGVDdXN0b21lclJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRITCgtjdXN0b21lcl9pZBgCIAEoCSI7ChdTZXRTYWxlQ3VzdG9tZXJSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiRQoZQXR0YWNoUHJlc2NyaXB0aW9uUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhcKD3ByZXNjcmlwdGlvbl9pZBgCIAEoCSI+ChpBdHRhY2hQcmVzY3JpcHRpb25SZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiLAoZRGV0YWNoUHJlc2NyaXB0aW9uUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJIj4KGkRldGFjaFByZXNjcmlwdGlvblJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSI7ChRTZXRTZXJ2aWNlRmVlUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhIKCmJpYXlhX2phc2EYAiABKAMiOQoVU2V0U2VydmljZUZlZVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSJpChZTZXRMaW5lRGlzY291bnRSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRIVCg1kaXNjb3VudF90eXBlGAMgASgJEhYKDmRpc2NvdW50X3ZhbHVlGAQgASgDIjsKF1NldExpbmVEaXNjb3VudFJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSI8ChhDbGVhckxpbmVEaXNjb3VudFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIj0KGUNsZWFyTGluZURpc2NvdW50UmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIlgKFlNldENhcnREaXNjb3VudFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRIVCg1kaXNjb3VudF90eXBlGAIgASgJEhYKDmRpc2NvdW50X3ZhbHVlGAMgASgDIjsKF1NldENhcnREaXNjb3VudFJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSJwChNDb21wbGV0ZVNhbGVSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSMwoOcGF5bWVudF9zb3VyY2UYAiABKA4yGy5wb3NfaWZhY2UudjEuUGF5bWVudFNvdXJjZRITCgtwYWlkX2Ftb3VudBgDIAEoAyI4ChRDb21wbGV0ZVNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiIgoPVm9pZFNhbGVSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkiNAoQVm9pZFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiJQoSRGlzY2FyZFNhbGVSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkiFQoTRGlzY2FyZFNhbGVSZXNwb25zZSJFChFSZWZ1bmRTYWxlUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCRIPCgdyZXN0b2NrGAMgASgIIjYKElJlZnVuZFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiMgoXR2V0VG9kYXlTbmFwc2hvdFJlcXVlc3QSFwoPY2FzaGllcl91c2VyX2lkGAEgASgJIpwBChhHZXRUb2RheVNuYXBzaG90UmVzcG9uc2USDwoHcmV2ZW51ZRgBIAEoAxISCgpzYWxlX2NvdW50GAIgASgDEhIKCml0ZW1zX3NvbGQYAyABKAMSFgoOdG9wX3Byb2R1Y3RfaWQYBCABKAkSFwoPdG9wX3Byb2R1Y3RfcXR5GAUgASgDEhYKDmxhc3Rfc2FsZV91bml4GAYgASgDIo4BChZHZXRTYWxlc1N1bW1hcnlSZXF1ZXN0EhEKCWZyb21fdW5peBgBIAEoAxIPCgd0b191bml4GAIgASgDEigKBnN0YXR1cxgDIAEoDjIYLnBvc19pZmFjZS52MS5TYWxlU3RhdHVzEg0KBXF1ZXJ5GAQgASgJEhcKD2Nhc2hpZXJfdXNlcl9pZBgFIAEoCSJSChdHZXRTYWxlc1N1bW1hcnlSZXNwb25zZRISCgpzYWxlX2NvdW50GAEgASgDEhIKCml0ZW1zX3NvbGQYAiABKAMSDwoHcmV2ZW51ZRgDIAEoAyJ4ChdHZXRNeVBlcmZvcm1hbmNlUmVxdWVzdBIRCglmcm9tX3VuaXgYASABKAMSDwoHdG9fdW5peBgCIAEoAxI5CgtncmFudWxhcml0eRgDIAEoDjIkLnBvc19pZmFjZS52MS5QZXJmb3JtYW5jZUdyYW51bGFyaXR5Il4KEVBlcmZvcm1hbmNlQnVja2V0Eg8KB2RheV9rZXkYASABKAkSDwoHcmV2ZW51ZRgCIAEoAxITCgtzYWxlc19jb3VudBgDIAEoAxISCgppdGVtc19zb2xkGAQgASgDIpgBChhHZXRNeVBlcmZvcm1hbmNlUmVzcG9uc2USMAoHYnVja2V0cxgBIAMoCzIfLnBvc19pZmFjZS52MS5QZXJmb3JtYW5jZUJ1Y2tldBIVCg10b3RhbF9yZXZlbnVlGAIgASgDEhkKEXRvdGFsX3NhbGVzX2NvdW50GAMgASgDEhgKEHRvdGFsX2l0ZW1zX3NvbGQYBCABKAMiWQoTUHJpbnRSZWNlaXB0UmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhsKE2Nvbm5lY3Rvcl9kZXZpY2VfaWQYAiABKAkSFAoMcHJpbnRlcl9uYW1lGAMgASgJIioKFFByaW50UmVjZWlwdFJlc3BvbnNlEhIKCmJ5dGVzX3NlbnQYASABKAUqZQoNUGF5bWVudFNvdXJjZRIeChpQQVlNRU5UX1NPVVJDRV9VTlNQRUNJRklFRBAAEhcKE1BBWU1FTlRfU09VUkNFX0NBU0gQARIbChdQQVlNRU5UX1NPVVJDRV9OT05fQ0FTSBACKo0BCgpTYWxlU3RhdHVzEhsKF1NBTEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRU0FMRV9TVEFUVVNfRFJBRlQQARIZChVTQUxFX1NUQVRVU19DT01QTEVURUQQAhIWChJTQUxFX1NUQVRVU19WT0lERUQQAxIYChRTQUxFX1NUQVRVU19SRUZVTkRFRBAEKqcBChZQZXJmb3JtYW5jZUdyYW51bGFyaXR5EicKI1BFUkZPUk1BTkNFX0dSQU5VTEFSSVRZX1VOU1BFQ0lGSUVEEAASHwobUEVSRk9STUFOQ0VfR1JBTlVMQVJJVFlfREFZEAESIAocUEVSRk9STUFOQ0VfR1JBTlVMQVJJVFlfV0VFSxACEiEKHVBFUkZPUk1BTkNFX0dSQU5VTEFSSVRZX01PTlRIEAMyrhAKC1NhbGVTZXJ2aWNlElYKCVN0YXJ0U2FsZRIeLnBvc19pZmFjZS52MS5TdGFydFNhbGVSZXF1ZXN0Gh8ucG9zX2lmYWNlLnYxLlN0YXJ0U2FsZVJlc3BvbnNlIgiKtRgEAQIDBBJQCgdHZXRTYWxlEhwucG9zX2lmYWNlLnYxLkdldFNhbGVSZXF1ZXN0Gh0ucG9zX2lmYWNlLnYxLkdldFNhbGVSZXNwb25zZSIIirUYBAECAwQSVgoJTGlzdFNhbGVzEh4ucG9zX2lmYWNlLnYxLkxpc3RTYWxlc1JlcXVlc3QaHy5wb3NfaWZhY2UudjEuTGlzdFNhbGVzUmVzcG9uc2UiCIq1GAQBAgMEElAKB0FkZEl0ZW0SHC5wb3NfaWZhY2UudjEuQWRkSXRlbVJlcXVlc3QaHS5wb3NfaWZhY2UudjEuQWRkSXRlbVJlc3BvbnNlIgiKtRgEAQIDBBJoCg9TZXRJdGVtUXVhbnRpdHkSJC5wb3NfaWZhY2UudjEuU2V0SXRlbVF1YW50aXR5UmVxdWVzdBolLnBvc19pZmFjZS52MS5TZXRJdGVtUXVhbnRpdHlSZXNwb25zZSIIirUYBAECAwQSWQoKUmVtb3ZlSXRlbRIfLnBvc19pZmFjZS52MS5SZW1vdmVJdGVtUmVxdWVzdBogLnBvc19pZmFjZS52MS5SZW1vdmVJdGVtUmVzcG9uc2UiCIq1GAQBAgMEEmgKD1NldFNhbGVDdXN0b21lchIkLnBvc19pZmFjZS52MS5TZXRTYWxlQ3VzdG9tZXJSZXF1ZXN0GiUucG9zX2lmYWNlLnYxLlNldFNhbGVDdXN0b21lclJlc3BvbnNlIgiKtRgEAQIDBBJxChJBdHRhY2hQcmVzY3JpcHRpb24SJy5wb3NfaWZhY2UudjEuQXR0YWNoUHJlc2NyaXB0aW9uUmVxdWVzdBooLnBvc19pZmFjZS52MS5BdHRhY2hQcmVzY3JpcHRpb25SZXNwb25zZSIIirUYBAECAwQScQoSRGV0YWNoUHJlc2NyaXB0aW9uEicucG9zX2lmYWNlLnYxLkRldGFjaFByZXNjcmlwdGlvblJlcXVlc3QaKC5wb3NfaWZhY2UudjEuRGV0YWNoUHJlc2NyaXB0aW9uUmVzcG9uc2UiCIq1GAQBAgMEEmIKDVNldFNlcnZpY2VGZWUSIi5wb3NfaWZhY2UudjEuU2V0U2VydmljZUZlZVJlcXVlc3QaIy5wb3NfaWZhY2UudjEuU2V0U2VydmljZUZlZVJlc3BvbnNlIgiKtRgEAQIDBBJoCg9TZXRMaW5lRGlzY291bnQSJC5wb3NfaWZhY2UudjEuU2V0TGluZURpc2NvdW50UmVxdWVzdBolLnBvc19pZmFjZS52MS5TZXRMaW5lRGlzY291bnRSZXNwb25zZSIIirUYBAECAwQSbgoRQ2xlYXJMaW5lRGlzY291bnQSJi5wb3NfaWZhY2UudjEuQ2xlYXJMaW5lRGlzY291bnRSZXF1ZXN0GicucG9zX2lmYWNlLnYxLkNsZWFyTGluZURpc2NvdW50UmVzcG9uc2UiCIq1GAQBAgMEEmgKD1NldENhcnREaXNjb3VudBIkLnBvc19pZmFjZS52MS5TZXRDYXJ0RGlzY291bnRSZXF1ZXN0GiUucG9zX2lmYWNlLnYxLlNldENhcnREaXNjb3VudFJlc3BvbnNlIgiKtRgEAQIDBBJfCgxDb21wbGV0ZVNhbGUSIS5wb3NfaWZhY2UudjEuQ29tcGxldGVTYWxlUmVxdWVzdBoiLnBvc19pZmFjZS52MS5Db21wbGV0ZVNhbGVSZXNwb25zZSIIirUYBAECAwQSUwoIVm9pZFNhbGUSHS5wb3NfaWZhY2UudjEuVm9pZFNhbGVSZXF1ZXN0Gh4ucG9zX2lmYWNlLnYxLlZvaWRTYWxlUmVzcG9uc2UiCIq1GAQBAgMEElwKC0Rpc2NhcmRTYWxlEiAucG9zX2lmYWNlLnYxLkRpc2NhcmRTYWxlUmVxdWVzdBohLnBvc19pZmFjZS52MS5EaXNjYXJkU2FsZVJlc3BvbnNlIgiKtRgEAQIDBBJXCgpSZWZ1bmRTYWxlEh8ucG9zX2lmYWNlLnYxLlJlZnVuZFNhbGVSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLlJlZnVuZFNhbGVSZXNwb25zZSIGirUYAgECEmsKEEdldFRvZGF5U25hcHNob3QSJS5wb3NfaWZhY2UudjEuR2V0VG9kYXlTbmFwc2hvdFJlcXVlc3QaJi5wb3NfaWZhY2UudjEuR2V0VG9kYXlTbmFwc2hvdFJlc3BvbnNlIgiKtRgEAQIDBBJoCg9HZXRTYWxlc1N1bW1hcnkSJC5wb3NfaWZhY2UudjEuR2V0U2FsZXNTdW1tYXJ5UmVxdWVzdBolLnBvc19pZmFjZS52MS5HZXRTYWxlc1N1bW1hcnlSZXNwb25zZSIIirUYBAECAwQSaQoQR2V0TXlQZXJmb3JtYW5jZRIlLnBvc19pZmFjZS52MS5HZXRNeVBlcmZvcm1hbmNlUmVxdWVzdBomLnBvc19pZmFjZS52MS5HZXRNeVBlcmZvcm1hbmNlUmVzcG9uc2UiBoq1GAIDBBJfCgxQcmludFJlY2VpcHQSIS5wb3NfaWZhY2UudjEuUHJpbnRSZWNlaXB0UmVxdWVzdBoiLnBvc19pZmFjZS52MS5QcmludFJlY2VpcHRSZXNwb25zZSIIirUYBAECAwRCOVo3Z2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wb3NfaWZhY2UvdjE7cG9zaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("Chdwb3NfaWZhY2UvdjEvc2FsZS5wcm90bxIMcG9zX2lmYWNlLnYxIscBCgtTYWxlUGF5bWVudBIKCgJpZBgBIAEoCRIPCgdzYWxlX2lkGAIgASgJEg4KBmFtb3VudBgDIAEoAxISCgphY2NvdW50X2lkGAQgASgJEjMKDnBheW1lbnRfc291cmNlGAUgASgOMhsucG9zX2lmYWNlLnYxLlBheW1lbnRTb3VyY2USDwoHcGFpZF9hdBgGIAEoAxIMCgRub3RlGAcgASgJEg8KB3VzZXJfaWQYCCABKAkSEgoKY3JlYXRlZF9hdBgJIAEoAyKlBgoEU2FsZRIKCgJpZBgBIAEoCRIPCgdzYWxlX25vGAIgASgJEhMKC2N1c3RvbWVyX2lkGAMgASgJEhcKD2Nhc2hpZXJfdXNlcl9pZBgEIAEoCRIzCg5wYXltZW50X3NvdXJjZRgFIAEoDjIbLnBvc19pZmFjZS52MS5QYXltZW50U291cmNlEhAKCHN1YnRvdGFsGAcgASgDEhUKDWNhcnRfZGlzY291bnQYCCABKAMSDQoFdG90YWwYCSABKAMSEwoLcGFpZF9hbW91bnQYCiABKAMSKAoGc3RhdHVzGAsgASgOMhgucG9zX2lmYWNlLnYxLlNhbGVTdGF0dXMSEQoJYnJhbmNoX2lkGAwgASgJEhIKCmNyZWF0ZWRfYXQYDSABKAMSFAoMY29tcGxldGVkX2F0GA4gASgDEiUKBWl0ZW1zGA8gAygLMhYucG9zX2lmYWNlLnYxLlNhbGVJdGVtEhcKD3ByZXNjcmlwdGlvbl9pZBgQIAEoCRIUCgx3YXJlaG91c2VfaWQYESABKAkSFQoNY3VzdG9tZXJfbmFtZRgSIAEoCRISCgpiaWF5YV9qYXNhGBMgASgDEhoKEmNhcnRfZGlzY291bnRfdHlwZRgUIAEoCRIbChNjYXJ0X2Rpc2NvdW50X3ZhbHVlGBUgASgDEhMKC3JlZnVuZGVkX2F0GBYgASgDEhUKDXJlZnVuZF9hbW91bnQYFyABKAMSFQoNcmVmdW5kX3JlYXNvbhgYIAEoCRIYChByZWZ1bmRfcmVzdG9ja2VkGBkgASgIEhEKCWlzX2NyZWRpdBgaIAEoCBIQCghkdWVfZGF0ZRgbIAEoCRIUCgxkb3duX3BheW1lbnQYHCABKAMSFgoOc2V0dGxlZF9hbW91bnQYHSABKAMSEwoLb3V0c3RhbmRpbmcYHiABKAMSNwoOcGF5bWVudF9zdGF0dXMYHyABKA4yHy5wb3NfaWZhY2UudjEuU2FsZVBheW1lbnRTdGF0dXMSKwoIcGF5bWVudHMYICADKAsyGS5wb3NfaWZhY2UudjEuU2FsZVBheW1lbnRKBAgGEAcioQMKCFNhbGVJdGVtEgoKAmlkGAEgASgJEg8KB3NhbGVfaWQYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoCRIQCghiYXRjaF9pZBgEIAEoCRILCgNxdHkYBSABKAUSGwoTdW5pdF9wcmljZV9zbmFwc2hvdBgGIAEoAxIVCg1saW5lX2Rpc2NvdW50GAcgASgDEhIKCmxpbmVfdG90YWwYCCABKAMSFAoMcHJvZHVjdF9uYW1lGAkgASgJEhcKD3Byb2R1Y3RfdW5pdF9pZBgKIAEoCRIRCgl1bml0X25hbWUYCyABKAkSEwoLdW5pdF9mYWN0b3IYDCABKAMSEAoIYmFzZV9xdHkYDSABKAUSFQoNZGlzY291bnRfdHlwZRgOIAEoCRIWCg5kaXNjb3VudF92YWx1ZRgPIAEoAxIZChFkaXNjb3VudF9wZXJfaXRlbRgQIAEoCBIXCg9kaXNjb3VudF9tYW51YWwYESABKAgSGwoTbGlzdF9wcmljZV9zbmFwc2hvdBgSIAEoAxIUCgx0aWVyX21pbl9xdHkYEyABKAUiEgoQU3RhcnRTYWxlUmVxdWVzdCI1ChFTdGFydFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiHAoOR2V0U2FsZVJlcXVlc3QSCgoCaWQYASABKAkiMwoPR2V0U2FsZVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSL1AQoQTGlzdFNhbGVzUmVxdWVzdBIRCglmcm9tX3VuaXgYASABKAMSDwoHdG9fdW5peBgCIAEoAxIoCgZzdGF0dXMYAyABKA4yGC5wb3NfaWZhY2UudjEuU2FsZVN0YXR1cxINCgVsaW1pdBgEIAEoBRIOCgZvZmZzZXQYBSABKAUSDQoFcXVlcnkYBiABKAkSFwoPY2FzaGllcl91c2VyX2lkGAcgASgJEjcKDnBheW1lbnRfc3RhdHVzGAggASgOMh8ucG9zX2lmYWNlLnYxLlNhbGVQYXltZW50U3RhdHVzEhMKC2N1c3RvbWVyX2lkGAkgASgJIkUKEUxpc3RTYWxlc1Jlc3BvbnNlEiEKBXNhbGVzGAEgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUSDQoFdG90YWwYAiABKAUiWwoOQWRkSXRlbVJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRISCgpwcm9kdWN0X2lkGAIgASgJEgsKA3F0eRgDIAEoBRIXCg9wcm9kdWN0X3VuaXRfaWQYBCABKAkiMwoPQWRkSXRlbVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSJHChZTZXRJdGVtUXVhbnRpdHlSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRILCgNxdHkYAyABKAUiOwoXU2V0SXRlbVF1YW50aXR5UmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIjUKEVJlbW92ZUl0ZW1SZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCSI2ChJSZW1vdmVJdGVtUmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIj4KFlNldFNhbGVDdXN0b21lclJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRITCgtjdXN0b21lcl9pZBgCIAEoCSI7ChdTZXRTYWxlQ3VzdG9tZXJSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiRQoZQXR0YWNoUHJlc2NyaXB0aW9uUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhcKD3ByZXNjcmlwdGlvbl9pZBgCIAEoCSI+ChpBdHRhY2hQcmVzY3JpcHRpb25SZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiLAoZRGV0YWNoUHJlc2NyaXB0aW9uUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJIj4KGkRldGFjaFByZXNjcmlwdGlvblJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSI7ChRTZXRTZXJ2aWNlRmVlUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhIKCmJpYXlhX2phc2EYAiABKAMiOQoVU2V0U2VydmljZUZlZVJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSJpChZTZXRMaW5lRGlzY291bnRSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkSDwoHaXRlbV9pZBgCIAEoCRIVCg1kaXNjb3VudF90eXBlGAMgASgJEhYKDmRpc2NvdW50X3ZhbHVlGAQgASgDIjsKF1NldExpbmVEaXNjb3VudFJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSI8ChhDbGVhckxpbmVEaXNjb3VudFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRIPCgdpdGVtX2lkGAIgASgJIj0KGUNsZWFyTGluZURpc2NvdW50UmVzcG9uc2USIAoEc2FsZRgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIlgKFlNldENhcnREaXNjb3VudFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRIVCg1kaXNjb3VudF90eXBlGAIgASgJEhYKDmRpc2NvdW50X3ZhbHVlGAMgASgDIjsKF1NldENhcnREaXNjb3VudFJlc3BvbnNlEiAKBHNhbGUYASABKAsyEi5wb3NfaWZhY2UudjEuU2FsZSKrAQoTQ29tcGxldGVTYWxlUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEjMKDnBheW1lbnRfc291cmNlGAIgASgOMhsucG9zX2lmYWNlLnYxLlBheW1lbnRTb3VyY2USEwoLcGFpZF9hbW91bnQYAyABKAMSEQoJaXNfY3JlZGl0GAQgASgIEhAKCGR1ZV9kYXRlGAUgASgJEhQKDGRvd25fcGF5bWVudBgGIAEoAyI4ChRDb21wbGV0ZVNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiIgoPVm9pZFNhbGVSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkiNAoQVm9pZFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUiJQoSRGlzY2FyZFNhbGVSZXF1ZXN0Eg8KB3NhbGVfaWQYASABKAkiFQoTRGlzY2FyZFNhbGVSZXNwb25zZSJFChFSZWZ1bmRTYWxlUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCRIPCgdyZXN0b2NrGAMgASgIIjYKElJlZnVuZFNhbGVSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUipAEKGVJlY2VpdmVTYWxlUGF5bWVudFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSEgoKYWNjb3VudF9pZBgDIAEoCRIzCg5wYXltZW50X3NvdXJjZRgEIAEoDjIbLnBvc19pZmFjZS52MS5QYXltZW50U291cmNlEg8KB3BhaWRfb24YBSABKAMSDAoEbm90ZRgGIAEoCSI+ChpSZWNlaXZlU2FsZVBheW1lbnRSZXNwb25zZRIgCgRzYWxlGAEgASgLMhIucG9zX2lmYWNlLnYxLlNhbGUifAocR2V0UmVjZWl2YWJsZXNTdW1tYXJ5UmVxdWVzdBISCgphc19vZl91bml4GAEgASgDEhQKDHdhcmVob3VzZV9pZBgCIAEoCRITCgtjdXN0b21lcl9pZBgDIAEoCRINCgVsaW1pdBgEIAEoBRIOCgZvZmZzZXQYBSABKAUiYAoWUmVjZWl2YWJsZXNBZ2luZ0J1Y2tldBIRCglmcm9tX2RheXMYASABKAUSDwoHdG9fZGF5cxgCIAEoBRIOCgZhbW91bnQYAyABKAMSEgoKc2FsZV9jb3VudBgEIAEoAyKTAQoSUmVjZWl2YWJsZUN1c3RvbWVyEhMKC2N1c3RvbWVyX2lkGAEgASgJEhUKDWN1c3RvbWVyX25hbWUYAiABKAkSEwoLb3V0c3RhbmRpbmcYAyABKAMSDwoHb3ZlcmR1ZRgEIAEoAxISCgpzYWxlX2NvdW50GAUgASgDEhcKD29sZGVzdF9kdWVfZGF0ZRgGIAEoCSLcAQodR2V0UmVjZWl2YWJsZXNTdW1tYXJ5UmVzcG9uc2USEwoLb3V0c3RhbmRpbmcYASABKAMSDwoHb3ZlcmR1ZRgCIAEoAxISCgpzYWxlX2NvdW50GAMgASgDEjMKBWFnaW5nGAQgAygLMiQucG9zX2lmYWNlLnYxLlJlY2VpdmFibGVzQWdpbmdCdWNrZXQSMwoJY3VzdG9tZXJzGAUgAygLMiAucG9zX2lmYWNlLnYxLlJlY2VpdmFibGVDdXN0b21lchIXCg90b3RhbF9jdXN0b21lcnMYBiABKAUiMgoXR2V0VG9kYXlTbmFwc2hvdFJlcXVlc3QSFwoPY2FzaGllcl91c2VyX2lkGAEgASgJIpwBChhHZXRUb2RheVNuYXBzaG90UmVzcG9uc2USDwoHcmV2ZW51ZRgBIAEoAxISCgpzYWxlX2NvdW50GAIgASgDEhIKCml0ZW1zX3NvbGQYAyABKAMSFgoOdG9wX3Byb2R1Y3RfaWQYBCABKAkSFwoPdG9wX3Byb2R1Y3RfcXR5GAUgASgDEhYKDmxhc3Rfc2FsZV91bml4GAYgASgDItwBChZHZXRTYWxlc1N1bW1hcnlSZXF1ZXN0EhEKCWZyb21fdW5peBgBIAEoAxIPCgd0b191bml4GAIgASgDEigKBnN0YXR1cxgDIAEoDjIYLnBvc19pZmFjZS52MS5TYWxlU3RhdHVzEg0KBXF1ZXJ5GAQgASgJEhcKD2Nhc2hpZXJfdXNlcl9pZBgFIAEoCRI3Cg5wYXltZW50X3N0YXR1cxgGIAEoDjIfLnBvc19pZmFjZS52MS5TYWxlUGF5bWVudFN0YXR1cxITCgtjdXN0b21lcl9pZBgHIAEoCSJnChdHZXRTYWxlc1N1bW1hcnlSZXNwb25zZRISCgpzYWxlX2NvdW50GAEgASgDEhIKCml0ZW1zX3NvbGQYAiABKAMSDwoHcmV2ZW51ZRgDIAEoAxITCgtvdXRzdGFuZGluZxgEIAEoAyJ4ChdHZXRNeVBlcmZvcm1hbmNlUmVxdWVzdBIRCglmcm9tX3VuaXgYASABKAMSDwoHdG9fdW5peBgCIAEoAxI5CgtncmFudWxhcml0eRgDIAEoDjIkLnBvc19pZmFjZS52MS5QZXJmb3JtYW5jZUdyYW51bGFyaXR5Il4KEVBlcmZvcm1hbmNlQnVja2V0Eg8KB2RheV9rZXkYASABKAkSDwoHcmV2ZW51ZRgCIAEoAxITCgtzYWxlc19jb3VudBgDIAEoAxISCgppdGVtc19zb2xkGAQgASgDIpgBChhHZXRNeVBlcmZvcm1hbmNlUmVzcG9uc2USMAoHYnVja2V0cxgBIAMoCzIfLnBvc19pZmFjZS52MS5QZXJmb3JtYW5jZUJ1Y2tldBIVCg10b3RhbF9yZXZlbnVlGAIgASgDEhkKEXRvdGFsX3NhbGVzX2NvdW50GAMgASgDEhgKEHRvdGFsX2l0ZW1zX3NvbGQYBCABKAMiWQoTUHJpbnRSZWNlaXB0UmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJEhsKE2Nvbm5lY3Rvcl9kZXZpY2VfaWQYAiABKAkSFAoMcHJpbnRlcl9uYW1lGAMgASgJIioKFFByaW50UmVjZWlwdFJlc3BvbnNlEhIKCmJ5dGVzX3NlbnQYASABKAUqZQoNUGF5bWVudFNvdXJjZRIeChpQQVlNRU5UX1NPVVJDRV9VTlNQRUNJRklFRBAAEhcKE1BBWU1FTlRfU09VUkNFX0NBU0gQARIbChdQQVlNRU5UX1NPVVJDRV9OT05fQ0FTSBACKo0BCgpTYWxlU3RhdHVzEhsKF1NBTEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRU0FMRV9TVEFUVVNfRFJBRlQQARIZChVTQUxFX1NUQVRVU19DT01QTEVURUQQAhIWChJTQUxFX1NUQVRVU19WT0lERUQQAxIYChRTQUxFX1NUQVRVU19SRUZVTkRFRBAEKpcBChFTYWxlUGF5bWVudFN0YXR1cxIjCh9TQUxFX1BBWU1FTlRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHAoYU0FMRV9QQVlNRU5UX1NUQVRVU19QQUlEEAESHgoaU0FMRV9QQVlNRU5UX1NUQVRVU19VTlBBSUQQAhIfChtTQUxFX1BBWU1FTlRfU1RBVFVTX09WRVJEVUUQAyqnAQoWUGVyZm9ybWFuY2VHcmFudWxhcml0eRInCiNQRVJGT1JNQU5DRV9HUkFOVUxBUklUWV9VTlNQRUNJRklFRBAAEh8KG1BFUkZPUk1BTkNFX0dSQU5VTEFSSVRZX0RBWRABEiAKHFBFUkZPUk1BTkNFX0dSQU5VTEFSSVRZX1dFRUsQAhIhCh1QRVJGT1JNQU5DRV9HUkFOVUxBUklUWV9NT05USBADMpsSCgtTYWxlU2VydmljZRJWCglTdGFydFNhbGUSHi5wb3NfaWZhY2UudjEuU3RhcnRTYWxlUmVxdWVzdBofLnBvc19pZmFjZS52MS5TdGFydFNhbGVSZXNwb25zZSIIirUYBAECAwQSUAoHR2V0U2FsZRIcLnBvc19pZmFjZS52MS5HZXRTYWxlUmVxdWVzdBodLnBvc19pZmFjZS52MS5HZXRTYWxlUmVzcG9uc2UiCIq1GAQBAgMEElYKCUxpc3RTYWxlcxIeLnBvc19pZmFjZS52MS5MaXN0U2FsZXNSZXF1ZXN0Gh8ucG9zX2lmYWNlLnYxLkxpc3RTYWxlc1Jlc3BvbnNlIgiKtRgEAQIDBBJQCgdBZGRJdGVtEhwucG9zX2lmYWNlLnYxLkFkZEl0ZW1SZXF1ZXN0Gh0ucG9zX2lmYWNlLnYxLkFkZEl0ZW1SZXNwb25zZSIIirUYBAECAwQSaAoPU2V0SXRlbVF1YW50aXR5EiQucG9zX2lmYWNlLnYxLlNldEl0ZW1RdWFudGl0eVJlcXVlc3QaJS5wb3NfaWZhY2UudjEuU2V0SXRlbVF1YW50aXR5UmVzcG9uc2UiCIq1GAQBAgMEElkKClJlbW92ZUl0ZW0SHy5wb3NfaWZhY2UudjEuUmVtb3ZlSXRlbVJlcXVlc3QaIC5wb3NfaWZhY2UudjEuUmVtb3ZlSXRlbVJlc3BvbnNlIgiKtRgEAQIDBBJoCg9TZXRTYWxlQ3VzdG9tZXISJC5wb3NfaWZhY2UudjEuU2V0U2FsZUN1c3RvbWVyUmVxdWVzdBolLnBvc19pZmFjZS52MS5TZXRTYWxlQ3VzdG9tZXJSZXNwb25zZSIIirUYBAECAwQScQoSQXR0YWNoUHJlc2NyaXB0aW9uEicucG9zX2lmYWNlLnYxLkF0dGFjaFByZXNjcmlwdGlvblJlcXVlc3QaKC5wb3NfaWZhY2UudjEuQXR0YWNoUHJlc2NyaXB0aW9uUmVzcG9uc2UiCIq1GAQBAgMEEnEKEkRldGFjaFByZXNjcmlwdGlvbhInLnBvc19pZmFjZS52MS5EZXRhY2hQcmVzY3JpcHRpb25SZXF1ZXN0GigucG9zX2lmYWNlLnYxLkRldGFjaFByZXNjcmlwdGlvblJlc3BvbnNlIgiKtRgEAQIDBBJiCg1TZXRTZXJ2aWNlRmVlEiIucG9zX2lmYWNlLnYxLlNldFNlcnZpY2VGZWVSZXF1ZXN0GiMucG9zX2lmYWNlLnYxLlNldFNlcnZpY2VGZWVSZXNwb25zZSIIirUYBAECAwQSaAoPU2V0TGluZURpc2NvdW50EiQucG9zX2lmYWNlLnYxLlNldExpbmVEaXNjb3VudFJlcXVlc3QaJS5wb3NfaWZhY2UudjEuU2V0TGluZURpc2NvdW50UmVzcG9uc2UiCIq1GAQBAgMEEm4KEUNsZWFyTGluZURpc2NvdW50EiYucG9zX2lmYWNlLnYxLkNsZWFyTGluZURpc2NvdW50UmVxdWVzdBonLnBvc19pZmFjZS52MS5DbGVhckxpbmVEaXNjb3VudFJlc3BvbnNlIgiKtRgEAQIDBBJoCg9TZXRDYXJ0RGlzY291bnQSJC5wb3NfaWZhY2UudjEuU2V0Q2FydERpc2NvdW50UmVxdWVzdBolLnBvc19pZmFjZS52MS5TZXRDYXJ0RGlzY291bnRSZXNwb25zZSIIirUYBAECAwQSXwoMQ29tcGxldGVTYWxlEiEucG9zX2lmYWNlLnYxLkNvbXBsZXRlU2FsZVJlcXVlc3QaIi5wb3NfaWZhY2UudjEuQ29tcGxldGVTYWxlUmVzcG9uc2UiCIq1GAQBAgMEElMKCFZvaWRTYWxlEh0ucG9zX2lmYWNlLnYxLlZvaWRTYWxlUmVxdWVzdBoeLnBvc19pZmFjZS52MS5Wb2lkU2FsZVJlc3BvbnNlIgiKtRgEAQIDBBJcCgtEaXNjYXJkU2FsZRIgLnBvc19pZmFjZS52MS5EaXNjYXJkU2FsZVJlcXVlc3QaIS5wb3NfaWZhY2UudjEuRGlzY2FyZFNhbGVSZXNwb25zZSIIirUYBAECAwQSVwoKUmVmdW5kU2FsZRIfLnBvc19pZmFjZS52MS5SZWZ1bmRTYWxlUmVxdWVzdBogLnBvc19pZmFjZS52MS5SZWZ1bmRTYWxlUmVzcG9uc2UiBoq1GAIBAhJxChJSZWNlaXZlU2FsZVBheW1lbnQSJy5wb3NfaWZhY2UudjEuUmVjZWl2ZVNhbGVQYXltZW50UmVxdWVzdBooLnBvc19pZmFjZS52MS5SZWNlaXZlU2FsZVBheW1lbnRSZXNwb25zZSIIirUYBAECAwQSeAoVR2V0UmVjZWl2YWJsZXNTdW1tYXJ5EioucG9zX2lmYWNlLnYxLkdldFJlY2VpdmFibGVzU3VtbWFyeVJlcXVlc3QaKy5wb3NfaWZhY2UudjEuR2V0UmVjZWl2YWJsZXNTdW1tYXJ5UmVzcG9uc2UiBoq1GAIBAhJrChBHZXRUb2RheVNuYXBzaG90EiUucG9zX2lmYWNlLnYxLkdldFRvZGF5U25hcHNob3RSZXF1ZXN0GiYucG9zX2lmYWNlLnYxLkdldFRvZGF5U25hcHNob3RSZXNwb25zZSIIirUYBAECAwQSaAoPR2V0U2FsZXNTdW1tYXJ5EiQucG9zX2lmYWNlLnYxLkdldFNhbGVzU3VtbWFyeVJlcXVlc3QaJS5wb3NfaWZhY2UudjEuR2V0U2FsZXNTdW1tYXJ5UmVzcG9uc2UiCIq1GAQBAgMEEmkKEEdldE15UGVyZm9ybWFuY2USJS5wb3NfaWZhY2UudjEuR2V0TXlQZXJmb3JtYW5jZVJlcXVlc3QaJi5wb3NfaWZhY2UudjEuR2V0TXlQZXJmb3JtYW5jZVJlc3BvbnNlIgaKtRgCAwQSXwoMUHJpbnRSZWNlaXB0EiEucG9zX2lmYWNlLnYxLlByaW50UmVjZWlwdFJlcXVlc3QaIi5wb3NfaWZhY2UudjEuUHJpbnRSZWNlaXB0UmVzcG9uc2UiCIq1GAQBAgMEQjlaN2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vcG9zX2lmYWNlL3YxO3Bvc2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
+
+/**
+ * One payment received on a credit sale after it completed ("Terima pembayaran").
+ *
+ * @generated from message pos_iface.v1.SalePayment
+ */
+export type SalePayment = Message<"pos_iface.v1.SalePayment"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string sale_id = 2;
+   */
+  saleId: string;
+
+  /**
+   * @generated from field: int64 amount = 3;
+   */
+  amount: bigint;
+
+  /**
+   * "" = recorded, not posted to an account
+   *
+   * @generated from field: string account_id = 4;
+   */
+  accountId: string;
+
+  /**
+   * set when the warehouse's takings account was used
+   *
+   * @generated from field: pos_iface.v1.PaymentSource payment_source = 5;
+   */
+  paymentSource: PaymentSource;
+
+  /**
+   * unix seconds
+   *
+   * @generated from field: int64 paid_at = 6;
+   */
+  paidAt: bigint;
+
+  /**
+   * @generated from field: string note = 7;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string user_id = 8;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: int64 created_at = 9;
+   */
+  createdAt: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.SalePayment.
+ * Use `create(SalePaymentSchema)` to create a new message.
+ */
+export const SalePaymentSchema: GenMessage<SalePayment> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 0);
 
 /**
  * @generated from message pos_iface.v1.Sale
@@ -154,6 +219,49 @@ export type Sale = Message<"pos_iface.v1.Sale"> & {
    * @generated from field: bool refund_restocked = 25;
    */
   refundRestocked: boolean;
+
+  /**
+   * Credit sale ("Tempo"). due_date is a shop-local "YYYY-MM-DD" ("" = not a
+   * credit sale). settled_amount = money received so far (the total for a sale
+   * paid at the till; down payment + received payments for a credit sale).
+   * outstanding = total - settled_amount for a COMPLETED credit sale, else 0.
+   * A refund of a credit sale pays back settled_amount; the rest is cancelled.
+   *
+   * @generated from field: bool is_credit = 26;
+   */
+  isCredit: boolean;
+
+  /**
+   * @generated from field: string due_date = 27;
+   */
+  dueDate: string;
+
+  /**
+   * @generated from field: int64 down_payment = 28;
+   */
+  downPayment: bigint;
+
+  /**
+   * @generated from field: int64 settled_amount = 29;
+   */
+  settledAmount: bigint;
+
+  /**
+   * @generated from field: int64 outstanding = 30;
+   */
+  outstanding: bigint;
+
+  /**
+   * @generated from field: pos_iface.v1.SalePaymentStatus payment_status = 31;
+   */
+  paymentStatus: SalePaymentStatus;
+
+  /**
+   * GetSale / ReceiveSalePayment only; oldest first
+   *
+   * @generated from field: repeated pos_iface.v1.SalePayment payments = 32;
+   */
+  payments: SalePayment[];
 };
 
 /**
@@ -161,7 +269,7 @@ export type Sale = Message<"pos_iface.v1.Sale"> & {
  * Use `create(SaleSchema)` to create a new message.
  */
 export const SaleSchema: GenMessage<Sale> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 0);
+  messageDesc(file_pos_iface_v1_sale, 1);
 
 /**
  * @generated from message pos_iface.v1.SaleItem
@@ -297,7 +405,7 @@ export type SaleItem = Message<"pos_iface.v1.SaleItem"> & {
  * Use `create(SaleItemSchema)` to create a new message.
  */
 export const SaleItemSchema: GenMessage<SaleItem> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 1);
+  messageDesc(file_pos_iface_v1_sale, 2);
 
 /**
  * @generated from message pos_iface.v1.StartSaleRequest
@@ -310,7 +418,7 @@ export type StartSaleRequest = Message<"pos_iface.v1.StartSaleRequest"> & {
  * Use `create(StartSaleRequestSchema)` to create a new message.
  */
 export const StartSaleRequestSchema: GenMessage<StartSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 2);
+  messageDesc(file_pos_iface_v1_sale, 3);
 
 /**
  * @generated from message pos_iface.v1.StartSaleResponse
@@ -327,7 +435,7 @@ export type StartSaleResponse = Message<"pos_iface.v1.StartSaleResponse"> & {
  * Use `create(StartSaleResponseSchema)` to create a new message.
  */
 export const StartSaleResponseSchema: GenMessage<StartSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 3);
+  messageDesc(file_pos_iface_v1_sale, 4);
 
 /**
  * @generated from message pos_iface.v1.GetSaleRequest
@@ -344,7 +452,7 @@ export type GetSaleRequest = Message<"pos_iface.v1.GetSaleRequest"> & {
  * Use `create(GetSaleRequestSchema)` to create a new message.
  */
 export const GetSaleRequestSchema: GenMessage<GetSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 4);
+  messageDesc(file_pos_iface_v1_sale, 5);
 
 /**
  * @generated from message pos_iface.v1.GetSaleResponse
@@ -361,7 +469,7 @@ export type GetSaleResponse = Message<"pos_iface.v1.GetSaleResponse"> & {
  * Use `create(GetSaleResponseSchema)` to create a new message.
  */
 export const GetSaleResponseSchema: GenMessage<GetSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 5);
+  messageDesc(file_pos_iface_v1_sale, 6);
 
 /**
  * @generated from message pos_iface.v1.ListSalesRequest
@@ -407,6 +515,24 @@ export type ListSalesRequest = Message<"pos_iface.v1.ListSalesRequest"> & {
    * @generated from field: string cashier_user_id = 7;
    */
   cashierUserId: string;
+
+  /**
+   * Credit sales: UNPAID = every credit sale with money still owed (overdue
+   * ones included, the "Belum lunas" chip); OVERDUE = only those past their
+   * due date; PAID = settled sales. Setting payment_status narrows to
+   * COMPLETED sales.
+   *
+   * @generated from field: pos_iface.v1.SalePaymentStatus payment_status = 8;
+   */
+  paymentStatus: SalePaymentStatus;
+
+  /**
+   * One customer's sales. A customer's history spans warehouses, so this
+   * filter drops the active-warehouse scope.
+   *
+   * @generated from field: string customer_id = 9;
+   */
+  customerId: string;
 };
 
 /**
@@ -414,7 +540,7 @@ export type ListSalesRequest = Message<"pos_iface.v1.ListSalesRequest"> & {
  * Use `create(ListSalesRequestSchema)` to create a new message.
  */
 export const ListSalesRequestSchema: GenMessage<ListSalesRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 6);
+  messageDesc(file_pos_iface_v1_sale, 7);
 
 /**
  * @generated from message pos_iface.v1.ListSalesResponse
@@ -436,7 +562,7 @@ export type ListSalesResponse = Message<"pos_iface.v1.ListSalesResponse"> & {
  * Use `create(ListSalesResponseSchema)` to create a new message.
  */
 export const ListSalesResponseSchema: GenMessage<ListSalesResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 7);
+  messageDesc(file_pos_iface_v1_sale, 8);
 
 /**
  * @generated from message pos_iface.v1.AddItemRequest
@@ -472,7 +598,7 @@ export type AddItemRequest = Message<"pos_iface.v1.AddItemRequest"> & {
  * Use `create(AddItemRequestSchema)` to create a new message.
  */
 export const AddItemRequestSchema: GenMessage<AddItemRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 8);
+  messageDesc(file_pos_iface_v1_sale, 9);
 
 /**
  * @generated from message pos_iface.v1.AddItemResponse
@@ -489,7 +615,7 @@ export type AddItemResponse = Message<"pos_iface.v1.AddItemResponse"> & {
  * Use `create(AddItemResponseSchema)` to create a new message.
  */
 export const AddItemResponseSchema: GenMessage<AddItemResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 9);
+  messageDesc(file_pos_iface_v1_sale, 10);
 
 /**
  * @generated from message pos_iface.v1.SetItemQuantityRequest
@@ -516,7 +642,7 @@ export type SetItemQuantityRequest = Message<"pos_iface.v1.SetItemQuantityReques
  * Use `create(SetItemQuantityRequestSchema)` to create a new message.
  */
 export const SetItemQuantityRequestSchema: GenMessage<SetItemQuantityRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 10);
+  messageDesc(file_pos_iface_v1_sale, 11);
 
 /**
  * @generated from message pos_iface.v1.SetItemQuantityResponse
@@ -533,7 +659,7 @@ export type SetItemQuantityResponse = Message<"pos_iface.v1.SetItemQuantityRespo
  * Use `create(SetItemQuantityResponseSchema)` to create a new message.
  */
 export const SetItemQuantityResponseSchema: GenMessage<SetItemQuantityResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 11);
+  messageDesc(file_pos_iface_v1_sale, 12);
 
 /**
  * @generated from message pos_iface.v1.RemoveItemRequest
@@ -555,7 +681,7 @@ export type RemoveItemRequest = Message<"pos_iface.v1.RemoveItemRequest"> & {
  * Use `create(RemoveItemRequestSchema)` to create a new message.
  */
 export const RemoveItemRequestSchema: GenMessage<RemoveItemRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 12);
+  messageDesc(file_pos_iface_v1_sale, 13);
 
 /**
  * @generated from message pos_iface.v1.RemoveItemResponse
@@ -572,7 +698,7 @@ export type RemoveItemResponse = Message<"pos_iface.v1.RemoveItemResponse"> & {
  * Use `create(RemoveItemResponseSchema)` to create a new message.
  */
 export const RemoveItemResponseSchema: GenMessage<RemoveItemResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 13);
+  messageDesc(file_pos_iface_v1_sale, 14);
 
 /**
  * @generated from message pos_iface.v1.SetSaleCustomerRequest
@@ -594,7 +720,7 @@ export type SetSaleCustomerRequest = Message<"pos_iface.v1.SetSaleCustomerReques
  * Use `create(SetSaleCustomerRequestSchema)` to create a new message.
  */
 export const SetSaleCustomerRequestSchema: GenMessage<SetSaleCustomerRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 14);
+  messageDesc(file_pos_iface_v1_sale, 15);
 
 /**
  * @generated from message pos_iface.v1.SetSaleCustomerResponse
@@ -611,7 +737,7 @@ export type SetSaleCustomerResponse = Message<"pos_iface.v1.SetSaleCustomerRespo
  * Use `create(SetSaleCustomerResponseSchema)` to create a new message.
  */
 export const SetSaleCustomerResponseSchema: GenMessage<SetSaleCustomerResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 15);
+  messageDesc(file_pos_iface_v1_sale, 16);
 
 /**
  * @generated from message pos_iface.v1.AttachPrescriptionRequest
@@ -633,7 +759,7 @@ export type AttachPrescriptionRequest = Message<"pos_iface.v1.AttachPrescription
  * Use `create(AttachPrescriptionRequestSchema)` to create a new message.
  */
 export const AttachPrescriptionRequestSchema: GenMessage<AttachPrescriptionRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 16);
+  messageDesc(file_pos_iface_v1_sale, 17);
 
 /**
  * @generated from message pos_iface.v1.AttachPrescriptionResponse
@@ -650,7 +776,7 @@ export type AttachPrescriptionResponse = Message<"pos_iface.v1.AttachPrescriptio
  * Use `create(AttachPrescriptionResponseSchema)` to create a new message.
  */
 export const AttachPrescriptionResponseSchema: GenMessage<AttachPrescriptionResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 17);
+  messageDesc(file_pos_iface_v1_sale, 18);
 
 /**
  * @generated from message pos_iface.v1.DetachPrescriptionRequest
@@ -667,7 +793,7 @@ export type DetachPrescriptionRequest = Message<"pos_iface.v1.DetachPrescription
  * Use `create(DetachPrescriptionRequestSchema)` to create a new message.
  */
 export const DetachPrescriptionRequestSchema: GenMessage<DetachPrescriptionRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 18);
+  messageDesc(file_pos_iface_v1_sale, 19);
 
 /**
  * @generated from message pos_iface.v1.DetachPrescriptionResponse
@@ -684,7 +810,7 @@ export type DetachPrescriptionResponse = Message<"pos_iface.v1.DetachPrescriptio
  * Use `create(DetachPrescriptionResponseSchema)` to create a new message.
  */
 export const DetachPrescriptionResponseSchema: GenMessage<DetachPrescriptionResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 19);
+  messageDesc(file_pos_iface_v1_sale, 20);
 
 /**
  * @generated from message pos_iface.v1.SetServiceFeeRequest
@@ -708,7 +834,7 @@ export type SetServiceFeeRequest = Message<"pos_iface.v1.SetServiceFeeRequest"> 
  * Use `create(SetServiceFeeRequestSchema)` to create a new message.
  */
 export const SetServiceFeeRequestSchema: GenMessage<SetServiceFeeRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 20);
+  messageDesc(file_pos_iface_v1_sale, 21);
 
 /**
  * @generated from message pos_iface.v1.SetServiceFeeResponse
@@ -725,7 +851,7 @@ export type SetServiceFeeResponse = Message<"pos_iface.v1.SetServiceFeeResponse"
  * Use `create(SetServiceFeeResponseSchema)` to create a new message.
  */
 export const SetServiceFeeResponseSchema: GenMessage<SetServiceFeeResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 21);
+  messageDesc(file_pos_iface_v1_sale, 22);
 
 /**
  * @generated from message pos_iface.v1.SetLineDiscountRequest
@@ -761,7 +887,7 @@ export type SetLineDiscountRequest = Message<"pos_iface.v1.SetLineDiscountReques
  * Use `create(SetLineDiscountRequestSchema)` to create a new message.
  */
 export const SetLineDiscountRequestSchema: GenMessage<SetLineDiscountRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 22);
+  messageDesc(file_pos_iface_v1_sale, 23);
 
 /**
  * @generated from message pos_iface.v1.SetLineDiscountResponse
@@ -778,7 +904,7 @@ export type SetLineDiscountResponse = Message<"pos_iface.v1.SetLineDiscountRespo
  * Use `create(SetLineDiscountResponseSchema)` to create a new message.
  */
 export const SetLineDiscountResponseSchema: GenMessage<SetLineDiscountResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 23);
+  messageDesc(file_pos_iface_v1_sale, 24);
 
 /**
  * @generated from message pos_iface.v1.ClearLineDiscountRequest
@@ -800,7 +926,7 @@ export type ClearLineDiscountRequest = Message<"pos_iface.v1.ClearLineDiscountRe
  * Use `create(ClearLineDiscountRequestSchema)` to create a new message.
  */
 export const ClearLineDiscountRequestSchema: GenMessage<ClearLineDiscountRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 24);
+  messageDesc(file_pos_iface_v1_sale, 25);
 
 /**
  * @generated from message pos_iface.v1.ClearLineDiscountResponse
@@ -817,7 +943,7 @@ export type ClearLineDiscountResponse = Message<"pos_iface.v1.ClearLineDiscountR
  * Use `create(ClearLineDiscountResponseSchema)` to create a new message.
  */
 export const ClearLineDiscountResponseSchema: GenMessage<ClearLineDiscountResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 25);
+  messageDesc(file_pos_iface_v1_sale, 26);
 
 /**
  * @generated from message pos_iface.v1.SetCartDiscountRequest
@@ -848,7 +974,7 @@ export type SetCartDiscountRequest = Message<"pos_iface.v1.SetCartDiscountReques
  * Use `create(SetCartDiscountRequestSchema)` to create a new message.
  */
 export const SetCartDiscountRequestSchema: GenMessage<SetCartDiscountRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 26);
+  messageDesc(file_pos_iface_v1_sale, 27);
 
 /**
  * @generated from message pos_iface.v1.SetCartDiscountResponse
@@ -865,7 +991,7 @@ export type SetCartDiscountResponse = Message<"pos_iface.v1.SetCartDiscountRespo
  * Use `create(SetCartDiscountResponseSchema)` to create a new message.
  */
 export const SetCartDiscountResponseSchema: GenMessage<SetCartDiscountResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 27);
+  messageDesc(file_pos_iface_v1_sale, 28);
 
 /**
  * @generated from message pos_iface.v1.CompleteSaleRequest
@@ -877,6 +1003,9 @@ export type CompleteSaleRequest = Message<"pos_iface.v1.CompleteSaleRequest"> & 
   saleId: string;
 
   /**
+   * Of the money taken now: the down payment for a credit sale (may be
+   * UNSPECIFIED when there is none).
+   *
    * @generated from field: pos_iface.v1.PaymentSource payment_source = 2;
    */
   paymentSource: PaymentSource;
@@ -885,6 +1014,27 @@ export type CompleteSaleRequest = Message<"pos_iface.v1.CompleteSaleRequest"> & 
    * @generated from field: int64 paid_amount = 3;
    */
   paidAmount: bigint;
+
+  /**
+   * Credit sale ("Tempo"): needs a customer on the sale and a due date (today
+   * or later). down_payment (optional, less than the total) is the only money
+   * Keuangan books at completion; the rest is owed.
+   *
+   * @generated from field: bool is_credit = 4;
+   */
+  isCredit: boolean;
+
+  /**
+   * "YYYY-MM-DD", shop-local
+   *
+   * @generated from field: string due_date = 5;
+   */
+  dueDate: string;
+
+  /**
+   * @generated from field: int64 down_payment = 6;
+   */
+  downPayment: bigint;
 };
 
 /**
@@ -892,7 +1042,7 @@ export type CompleteSaleRequest = Message<"pos_iface.v1.CompleteSaleRequest"> & 
  * Use `create(CompleteSaleRequestSchema)` to create a new message.
  */
 export const CompleteSaleRequestSchema: GenMessage<CompleteSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 28);
+  messageDesc(file_pos_iface_v1_sale, 29);
 
 /**
  * @generated from message pos_iface.v1.CompleteSaleResponse
@@ -909,7 +1059,7 @@ export type CompleteSaleResponse = Message<"pos_iface.v1.CompleteSaleResponse"> 
  * Use `create(CompleteSaleResponseSchema)` to create a new message.
  */
 export const CompleteSaleResponseSchema: GenMessage<CompleteSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 29);
+  messageDesc(file_pos_iface_v1_sale, 30);
 
 /**
  * @generated from message pos_iface.v1.VoidSaleRequest
@@ -926,7 +1076,7 @@ export type VoidSaleRequest = Message<"pos_iface.v1.VoidSaleRequest"> & {
  * Use `create(VoidSaleRequestSchema)` to create a new message.
  */
 export const VoidSaleRequestSchema: GenMessage<VoidSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 30);
+  messageDesc(file_pos_iface_v1_sale, 31);
 
 /**
  * @generated from message pos_iface.v1.VoidSaleResponse
@@ -943,7 +1093,7 @@ export type VoidSaleResponse = Message<"pos_iface.v1.VoidSaleResponse"> & {
  * Use `create(VoidSaleResponseSchema)` to create a new message.
  */
 export const VoidSaleResponseSchema: GenMessage<VoidSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 31);
+  messageDesc(file_pos_iface_v1_sale, 32);
 
 /**
  * @generated from message pos_iface.v1.DiscardSaleRequest
@@ -960,7 +1110,7 @@ export type DiscardSaleRequest = Message<"pos_iface.v1.DiscardSaleRequest"> & {
  * Use `create(DiscardSaleRequestSchema)` to create a new message.
  */
 export const DiscardSaleRequestSchema: GenMessage<DiscardSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 32);
+  messageDesc(file_pos_iface_v1_sale, 33);
 
 /**
  * @generated from message pos_iface.v1.DiscardSaleResponse
@@ -973,7 +1123,7 @@ export type DiscardSaleResponse = Message<"pos_iface.v1.DiscardSaleResponse"> & 
  * Use `create(DiscardSaleResponseSchema)` to create a new message.
  */
 export const DiscardSaleResponseSchema: GenMessage<DiscardSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 33);
+  messageDesc(file_pos_iface_v1_sale, 34);
 
 /**
  * @generated from message pos_iface.v1.RefundSaleRequest
@@ -1004,7 +1154,7 @@ export type RefundSaleRequest = Message<"pos_iface.v1.RefundSaleRequest"> & {
  * Use `create(RefundSaleRequestSchema)` to create a new message.
  */
 export const RefundSaleRequestSchema: GenMessage<RefundSaleRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 34);
+  messageDesc(file_pos_iface_v1_sale, 35);
 
 /**
  * @generated from message pos_iface.v1.RefundSaleResponse
@@ -1021,7 +1171,246 @@ export type RefundSaleResponse = Message<"pos_iface.v1.RefundSaleResponse"> & {
  * Use `create(RefundSaleResponseSchema)` to create a new message.
  */
 export const RefundSaleResponseSchema: GenMessage<RefundSaleResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 35);
+  messageDesc(file_pos_iface_v1_sale, 36);
+
+/**
+ * @generated from message pos_iface.v1.ReceiveSalePaymentRequest
+ */
+export type ReceiveSalePaymentRequest = Message<"pos_iface.v1.ReceiveSalePaymentRequest"> & {
+  /**
+   * @generated from field: string sale_id = 1;
+   */
+  saleId: string;
+
+  /**
+   * @generated from field: int64 amount = 2;
+   */
+  amount: bigint;
+
+  /**
+   * Where the money goes: an account, or (account_id "") the takings account
+   * the sale's warehouse sends this payment source to. Neither set up =
+   * recorded on the sale, not posted.
+   *
+   * @generated from field: string account_id = 3;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: pos_iface.v1.PaymentSource payment_source = 4;
+   */
+  paymentSource: PaymentSource;
+
+  /**
+   * unix seconds; 0 = now; never in the future, never before the sale
+   *
+   * @generated from field: int64 paid_on = 5;
+   */
+  paidOn: bigint;
+
+  /**
+   * @generated from field: string note = 6;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.ReceiveSalePaymentRequest.
+ * Use `create(ReceiveSalePaymentRequestSchema)` to create a new message.
+ */
+export const ReceiveSalePaymentRequestSchema: GenMessage<ReceiveSalePaymentRequest> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 37);
+
+/**
+ * @generated from message pos_iface.v1.ReceiveSalePaymentResponse
+ */
+export type ReceiveSalePaymentResponse = Message<"pos_iface.v1.ReceiveSalePaymentResponse"> & {
+  /**
+   * @generated from field: pos_iface.v1.Sale sale = 1;
+   */
+  sale?: Sale | undefined;
+};
+
+/**
+ * Describes the message pos_iface.v1.ReceiveSalePaymentResponse.
+ * Use `create(ReceiveSalePaymentResponseSchema)` to create a new message.
+ */
+export const ReceiveSalePaymentResponseSchema: GenMessage<ReceiveSalePaymentResponse> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 38);
+
+/**
+ * @generated from message pos_iface.v1.GetReceivablesSummaryRequest
+ */
+export type GetReceivablesSummaryRequest = Message<"pos_iface.v1.GetReceivablesSummaryRequest"> & {
+  /**
+   * 0 = now
+   *
+   * @generated from field: int64 as_of_unix = 1;
+   */
+  asOfUnix: bigint;
+
+  /**
+   * "" = every warehouse
+   *
+   * @generated from field: string warehouse_id = 2;
+   */
+  warehouseId: string;
+
+  /**
+   * "" = every customer
+   *
+   * @generated from field: string customer_id = 3;
+   */
+  customerId: string;
+
+  /**
+   * customers page
+   *
+   * @generated from field: int32 limit = 4;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 5;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.GetReceivablesSummaryRequest.
+ * Use `create(GetReceivablesSummaryRequestSchema)` to create a new message.
+ */
+export const GetReceivablesSummaryRequestSchema: GenMessage<GetReceivablesSummaryRequest> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 39);
+
+/**
+ * Aging bucket by the sale's age at as_of (days since it completed):
+ * 0-30, 31-60, 61-90, over 90.
+ *
+ * @generated from message pos_iface.v1.ReceivablesAgingBucket
+ */
+export type ReceivablesAgingBucket = Message<"pos_iface.v1.ReceivablesAgingBucket"> & {
+  /**
+   * @generated from field: int32 from_days = 1;
+   */
+  fromDays: number;
+
+  /**
+   * 0 = open-ended (over 90)
+   *
+   * @generated from field: int32 to_days = 2;
+   */
+  toDays: number;
+
+  /**
+   * @generated from field: int64 amount = 3;
+   */
+  amount: bigint;
+
+  /**
+   * @generated from field: int64 sale_count = 4;
+   */
+  saleCount: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.ReceivablesAgingBucket.
+ * Use `create(ReceivablesAgingBucketSchema)` to create a new message.
+ */
+export const ReceivablesAgingBucketSchema: GenMessage<ReceivablesAgingBucket> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 40);
+
+/**
+ * @generated from message pos_iface.v1.ReceivableCustomer
+ */
+export type ReceivableCustomer = Message<"pos_iface.v1.ReceivableCustomer"> & {
+  /**
+   * @generated from field: string customer_id = 1;
+   */
+  customerId: string;
+
+  /**
+   * @generated from field: string customer_name = 2;
+   */
+  customerName: string;
+
+  /**
+   * @generated from field: int64 outstanding = 3;
+   */
+  outstanding: bigint;
+
+  /**
+   * @generated from field: int64 overdue = 4;
+   */
+  overdue: bigint;
+
+  /**
+   * @generated from field: int64 sale_count = 5;
+   */
+  saleCount: bigint;
+
+  /**
+   * @generated from field: string oldest_due_date = 6;
+   */
+  oldestDueDate: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.ReceivableCustomer.
+ * Use `create(ReceivableCustomerSchema)` to create a new message.
+ */
+export const ReceivableCustomerSchema: GenMessage<ReceivableCustomer> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 41);
+
+/**
+ * @generated from message pos_iface.v1.GetReceivablesSummaryResponse
+ */
+export type GetReceivablesSummaryResponse = Message<"pos_iface.v1.GetReceivablesSummaryResponse"> & {
+  /**
+   * money still owed on credit sales
+   *
+   * @generated from field: int64 outstanding = 1;
+   */
+  outstanding: bigint;
+
+  /**
+   * of which past the due date
+   *
+   * @generated from field: int64 overdue = 2;
+   */
+  overdue: bigint;
+
+  /**
+   * credit sales with money owed
+   *
+   * @generated from field: int64 sale_count = 3;
+   */
+  saleCount: bigint;
+
+  /**
+   * @generated from field: repeated pos_iface.v1.ReceivablesAgingBucket aging = 4;
+   */
+  aging: ReceivablesAgingBucket[];
+
+  /**
+   * by outstanding, largest first
+   *
+   * @generated from field: repeated pos_iface.v1.ReceivableCustomer customers = 5;
+   */
+  customers: ReceivableCustomer[];
+
+  /**
+   * @generated from field: int32 total_customers = 6;
+   */
+  totalCustomers: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.GetReceivablesSummaryResponse.
+ * Use `create(GetReceivablesSummaryResponseSchema)` to create a new message.
+ */
+export const GetReceivablesSummaryResponseSchema: GenMessage<GetReceivablesSummaryResponse> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_sale, 42);
 
 /**
  * @generated from message pos_iface.v1.GetTodaySnapshotRequest
@@ -1042,7 +1431,7 @@ export type GetTodaySnapshotRequest = Message<"pos_iface.v1.GetTodaySnapshotRequ
  * Use `create(GetTodaySnapshotRequestSchema)` to create a new message.
  */
 export const GetTodaySnapshotRequestSchema: GenMessage<GetTodaySnapshotRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 36);
+  messageDesc(file_pos_iface_v1_sale, 43);
 
 /**
  * @generated from message pos_iface.v1.GetTodaySnapshotResponse
@@ -1087,7 +1476,7 @@ export type GetTodaySnapshotResponse = Message<"pos_iface.v1.GetTodaySnapshotRes
  * Use `create(GetTodaySnapshotResponseSchema)` to create a new message.
  */
 export const GetTodaySnapshotResponseSchema: GenMessage<GetTodaySnapshotResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 37);
+  messageDesc(file_pos_iface_v1_sale, 44);
 
 /**
  * Aggregate over the SAME filters as ListSales (status + date range + search),
@@ -1125,6 +1514,20 @@ export type GetSalesSummaryRequest = Message<"pos_iface.v1.GetSalesSummaryReques
    * @generated from field: string cashier_user_id = 5;
    */
   cashierUserId: string;
+
+  /**
+   * same as ListSalesRequest
+   *
+   * @generated from field: pos_iface.v1.SalePaymentStatus payment_status = 6;
+   */
+  paymentStatus: SalePaymentStatus;
+
+  /**
+   * same as ListSalesRequest
+   *
+   * @generated from field: string customer_id = 7;
+   */
+  customerId: string;
 };
 
 /**
@@ -1132,7 +1535,7 @@ export type GetSalesSummaryRequest = Message<"pos_iface.v1.GetSalesSummaryReques
  * Use `create(GetSalesSummaryRequestSchema)` to create a new message.
  */
 export const GetSalesSummaryRequestSchema: GenMessage<GetSalesSummaryRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 38);
+  messageDesc(file_pos_iface_v1_sale, 45);
 
 /**
  * @generated from message pos_iface.v1.GetSalesSummaryResponse
@@ -1156,6 +1559,13 @@ export type GetSalesSummaryResponse = Message<"pos_iface.v1.GetSalesSummaryRespo
    * @generated from field: int64 revenue = 3;
    */
   revenue: bigint;
+
+  /**
+   * money still owed on the matching completed credit sales
+   *
+   * @generated from field: int64 outstanding = 4;
+   */
+  outstanding: bigint;
 };
 
 /**
@@ -1163,7 +1573,7 @@ export type GetSalesSummaryResponse = Message<"pos_iface.v1.GetSalesSummaryRespo
  * Use `create(GetSalesSummaryResponseSchema)` to create a new message.
  */
 export const GetSalesSummaryResponseSchema: GenMessage<GetSalesSummaryResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 39);
+  messageDesc(file_pos_iface_v1_sale, 46);
 
 /**
  * @generated from message pos_iface.v1.GetMyPerformanceRequest
@@ -1194,7 +1604,7 @@ export type GetMyPerformanceRequest = Message<"pos_iface.v1.GetMyPerformanceRequ
  * Use `create(GetMyPerformanceRequestSchema)` to create a new message.
  */
 export const GetMyPerformanceRequestSchema: GenMessage<GetMyPerformanceRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 40);
+  messageDesc(file_pos_iface_v1_sale, 47);
 
 /**
  * One time bucket of the caller's own COMPLETED sales. Deliberately carries NO
@@ -1237,7 +1647,7 @@ export type PerformanceBucket = Message<"pos_iface.v1.PerformanceBucket"> & {
  * Use `create(PerformanceBucketSchema)` to create a new message.
  */
 export const PerformanceBucketSchema: GenMessage<PerformanceBucket> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 41);
+  messageDesc(file_pos_iface_v1_sale, 48);
 
 /**
  * @generated from message pos_iface.v1.GetMyPerformanceResponse
@@ -1271,7 +1681,7 @@ export type GetMyPerformanceResponse = Message<"pos_iface.v1.GetMyPerformanceRes
  * Use `create(GetMyPerformanceResponseSchema)` to create a new message.
  */
 export const GetMyPerformanceResponseSchema: GenMessage<GetMyPerformanceResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 42);
+  messageDesc(file_pos_iface_v1_sale, 49);
 
 /**
  * @generated from message pos_iface.v1.PrintReceiptRequest
@@ -1301,7 +1711,7 @@ export type PrintReceiptRequest = Message<"pos_iface.v1.PrintReceiptRequest"> & 
  * Use `create(PrintReceiptRequestSchema)` to create a new message.
  */
 export const PrintReceiptRequestSchema: GenMessage<PrintReceiptRequest> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 43);
+  messageDesc(file_pos_iface_v1_sale, 50);
 
 /**
  * @generated from message pos_iface.v1.PrintReceiptResponse
@@ -1321,7 +1731,7 @@ export type PrintReceiptResponse = Message<"pos_iface.v1.PrintReceiptResponse"> 
  * Use `create(PrintReceiptResponseSchema)` to create a new message.
  */
 export const PrintReceiptResponseSchema: GenMessage<PrintReceiptResponse> = /*@__PURE__*/
-  messageDesc(file_pos_iface_v1_sale, 44);
+  messageDesc(file_pos_iface_v1_sale, 51);
 
 /**
  * @generated from enum pos_iface.v1.PaymentSource
@@ -1390,6 +1800,47 @@ export const SaleStatusSchema: GenEnum<SaleStatus> = /*@__PURE__*/
   enumDesc(file_pos_iface_v1_sale, 1);
 
 /**
+ * Payment state of a completed sale (credit sales, "Tempo").
+ *
+ * @generated from enum pos_iface.v1.SalePaymentStatus
+ */
+export enum SalePaymentStatus {
+  /**
+   * not a completed sale (draft, voided, refunded)
+   *
+   * @generated from enum value: SALE_PAYMENT_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * "Lunas": paid at the till, or a credit sale paid in full
+   *
+   * @generated from enum value: SALE_PAYMENT_STATUS_PAID = 1;
+   */
+  PAID = 1,
+
+  /**
+   * "Belum lunas": a credit sale with money still owed, due date not passed
+   *
+   * @generated from enum value: SALE_PAYMENT_STATUS_UNPAID = 2;
+   */
+  UNPAID = 2,
+
+  /**
+   * "Lewat tempo": money still owed after the due date
+   *
+   * @generated from enum value: SALE_PAYMENT_STATUS_OVERDUE = 3;
+   */
+  OVERDUE = 3,
+}
+
+/**
+ * Describes the enum pos_iface.v1.SalePaymentStatus.
+ */
+export const SalePaymentStatusSchema: GenEnum<SalePaymentStatus> = /*@__PURE__*/
+  enumDesc(file_pos_iface_v1_sale, 2);
+
+/**
  * @generated from enum pos_iface.v1.PerformanceGranularity
  */
 export enum PerformanceGranularity {
@@ -1420,7 +1871,7 @@ export enum PerformanceGranularity {
  * Describes the enum pos_iface.v1.PerformanceGranularity.
  */
 export const PerformanceGranularitySchema: GenEnum<PerformanceGranularity> = /*@__PURE__*/
-  enumDesc(file_pos_iface_v1_sale, 2);
+  enumDesc(file_pos_iface_v1_sale, 3);
 
 /**
  * @generated from service pos_iface.v1.SaleService
@@ -1586,6 +2037,33 @@ export const SaleService: GenService<{
     methodKind: "unary";
     input: typeof RefundSaleRequestSchema;
     output: typeof RefundSaleResponseSchema;
+  },
+  /**
+   * ReceiveSalePayment records money received on a COMPLETED credit sale
+   * ("Terima pembayaran"); partial payments are fine, more than is owed is
+   * not. Keuangan posts it (a RECEIVABLE entry) from the
+   * sale_payment_received event, never by a direct call. Open to everyone who
+   * runs the till: a customer pays at the counter.
+   *
+   * @generated from rpc pos_iface.v1.SaleService.ReceiveSalePayment
+   */
+  receiveSalePayment: {
+    methodKind: "unary";
+    input: typeof ReceiveSalePaymentRequestSchema;
+    output: typeof ReceiveSalePaymentResponseSchema;
+  },
+  /**
+   * GetReceivablesSummary: money still owed on credit sales as of a moment
+   * (company-wide, or one warehouse / customer), with aging by the sale's age
+   * and a per-customer breakdown. For the financial statements and the
+   * customer page. Manager-tier.
+   *
+   * @generated from rpc pos_iface.v1.SaleService.GetReceivablesSummary
+   */
+  getReceivablesSummary: {
+    methodKind: "unary";
+    input: typeof GetReceivablesSummaryRequestSchema;
+    output: typeof GetReceivablesSummaryResponseSchema;
   },
   /**
    * @generated from rpc pos_iface.v1.SaleService.GetTodaySnapshot

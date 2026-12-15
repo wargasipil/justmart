@@ -37,6 +37,7 @@ const (
 	kindIncome          = "INCOME"
 	kindExpense         = "EXPENSE"
 	kindTransferFee     = "TRANSFER_FEE"
+	kindReceivable      = "RECEIVABLE"
 
 	categoryIncome  = "INCOME"
 	categoryExpense = "EXPENSE"

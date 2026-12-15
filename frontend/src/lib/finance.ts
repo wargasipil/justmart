@@ -27,6 +27,7 @@ export function accountTypeKey(type: AccountType): string {
 /** Statement kinds in the order the kind filter lists them. */
 export const ENTRY_KINDS = [
   EntryKind.SALE,
+  EntryKind.RECEIVABLE,
   EntryKind.SALE_REFUND,
   EntryKind.SUPPLIER_PAYMENT,
   EntryKind.INCOME,
@@ -61,6 +62,8 @@ export function entryKindKey(kind: EntryKind): string {
       return "expense";
     case EntryKind.TRANSFER_FEE:
       return "transferFee";
+    case EntryKind.RECEIVABLE:
+      return "receivable";
     default:
       return "unknown";
   }

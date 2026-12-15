@@ -23,9 +23,10 @@ import Pagination from "../components/Pagination";
 import SummaryTile from "../components/SummaryTile";
 import TableScroll from "../components/TableScroll";
 import { Role } from "../gen/auth_iface/v1/policy_pb";
-import { SaleStatus, type SaleItem } from "../gen/pos_iface/v1/sale_pb";
+import { SalePaymentStatus, SaleStatus, type Sale, type SaleItem } from "../gen/pos_iface/v1/sale_pb";
 import { useAuth } from "../lib/auth";
 import { downloadCsv } from "../lib/csv";
+import { PAYMENT_STATUS_PALETTE, paymentStatusKey, showsPaymentBadge } from "./orders/creditStatus";
 import { resolveRange, type DateRange } from "../lib/dateRange";
 import { formatCount, formatMoney, formatUnix } from "../lib/format";
 import { usePageState } from "../lib/pagination";
@@ -61,6 +62,10 @@ function statusKey(s: SaleStatus): string {
   }
 }
 
+// The "Belum lunas" tab: credit sales with money still owed (overdue ones
+// included). Not a SaleStatus, so it has its own tab value.
+const OWED_TAB = "owed";
+
 export default function Orders() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -82,12 +87,14 @@ export default function Orders() {
     return () => clearTimeout(h);
   }, [searchInput]);
 
-  const status = Number(statusFilter) as SaleStatus;
+  const owedTab = statusFilter === OWED_TAB;
+  const status = owedTab ? SaleStatus.UNSPECIFIED : (Number(statusFilter) as SaleStatus);
+  const paymentStatus = owedTab ? SalePaymentStatus.UNPAID : SalePaymentStatus.UNSPECIFIED;
   const fromUnix = BigInt(range.fromUnix);
   const toUnix = BigInt(range.toUnix);
 
   const { page, setPage, pageSize, setPageSize } = usePageState(
-    `${query}|${status}|${range.fromUnix}|${range.toUnix}|${cashierFilter}`,
+    `${query}|${statusFilter}|${range.fromUnix}|${range.toUnix}|${cashierFilter}`,
   );
 
   // List is server-paginated (one page of rows). The summary is a SEPARATE
@@ -96,13 +103,14 @@ export default function Orders() {
   const salesQ = useListSalesQuery({
     query,
     status,
+    paymentStatus,
     fromUnix,
     toUnix,
     cashierUserId: cashierFilter,
     limit: pageSize,
     offset: page * pageSize,
   });
-  const summaryQ = useSalesSummaryQuery({ query, status, fromUnix, toUnix, cashierUserId: cashierFilter });
+  const summaryQ = useSalesSummaryQuery({ query, status, paymentStatus, fromUnix, toUnix, cashierUserId: cashierFilter });
   const summary = summaryQ.data;
   // Derived, not a fourth server field: it's exactly revenue/sales over the same
   // filtered set, so computing it here can't disagree with the two cells beside
@@ -121,8 +129,12 @@ export default function Orders() {
   const createdByLabel = (cashierId: string) =>
     userRefs.get(cashierId)?.name || userRefs.get(cashierId)?.email || "—";
 
+  // A credit sale reads "Tempo"; a sale paid at the till its payment source.
+  const paymentLabel = (s: Sale) =>
+    s.isCredit ? t("credit.tempo") : t(`orders.payments.${PAYMENT_KEY[s.paymentSource] ?? "unspecified"}`);
+
   const onExport = async () => {
-    const rows = await fetchSalesForExport({ query, status, fromUnix, toUnix, cashierUserId: cashierFilter });
+    const rows = await fetchSalesForExport({ query, status, paymentStatus, fromUnix, toUnix, cashierUserId: cashierFilter });
     // Bulk-resolve cashier names for the export's rows (mirrors how the
     // page table resolves them, but imperative since this isn't a hook).
     const users = await resolveUserMap(rows.map((s) => s.cashierUserId).filter(Boolean));
@@ -139,7 +151,7 @@ export default function Orders() {
               `${it.productName || it.productId.slice(0, 8)} ×${it.qty}${it.unitName ? " " + it.unitName : ""}`,
           )
           .join("; "),
-        payment: t(`orders.payments.${PAYMENT_KEY[s.paymentSource] ?? "unspecified"}`),
+        payment: paymentLabel(s),
         total: Number(s.total),
         status: t(`orders.states.${statusKey(s.status)}`),
       })),
@@ -192,6 +204,7 @@ export default function Orders() {
         <Tabs.List>
           <Tabs.Trigger value={String(SaleStatus.UNSPECIFIED)}>{t("orders.statusAll")}</Tabs.Trigger>
           <Tabs.Trigger value={String(SaleStatus.COMPLETED)}>{t("orders.states.completed")}</Tabs.Trigger>
+          <Tabs.Trigger value={OWED_TAB}>{t("credit.status.unpaid")}</Tabs.Trigger>
           <Tabs.Trigger value={String(SaleStatus.REFUNDED)}>{t("orders.states.refunded")}</Tabs.Trigger>
           <Tabs.Trigger value={String(SaleStatus.VOIDED)}>{t("orders.states.voided")}</Tabs.Trigger>
         </Tabs.List>
@@ -254,7 +267,16 @@ export default function Orders() {
                   <Table.Cell>
                     <ItemsSummary items={s.items} moreLabel={t("orders.itemsMore")} />
                   </Table.Cell>
-                  <Table.Cell>{t(`orders.payments.${PAYMENT_KEY[s.paymentSource] ?? "unspecified"}`)}</Table.Cell>
+                  <Table.Cell>
+                    <HStack gap={1} wrap="wrap">
+                      <Text>{paymentLabel(s)}</Text>
+                      {showsPaymentBadge(s) && (
+                        <Badge colorPalette={PAYMENT_STATUS_PALETTE[s.paymentStatus] ?? "gray"} size="sm">
+                          {t(`credit.status.${paymentStatusKey(s.paymentStatus)}`)}
+                        </Badge>
+                      )}
+                    </HStack>
+                  </Table.Cell>
                   <Table.Cell textAlign="end" fontFamily="mono">{formatMoney(s.total)}</Table.Cell>
                   <Table.Cell>
                     <Badge colorPalette={STATUS_BADGE[s.status] ?? "gray"}>
