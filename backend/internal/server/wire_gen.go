@@ -4,7 +4,7 @@
 //go:build !wireinject
 // +build !wireinject
 
-package main
+package server
 
 import (
 	"github.com/justmart/backend/internal/service/auth"
@@ -31,18 +31,12 @@ import (
 	"github.com/justmart/backend/internal/service/warehouse"
 )
 
-import (
-	_ "github.com/glebarez/go-sqlite"
-	_ "github.com/jackc/pgx/v5/stdlib"
-	_ "time/tzdata"
-)
-
 // Injectors from wire.go:
 
-// initApp builds the whole server object graph: config -> DB (migrated) ->
+// InitApp builds the whole server object graph: config -> DB (migrated) ->
 // auth primitives -> every ConnectRPC service -> the HTTP stack. The returned
 // cleanup closes the DB pool.
-func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
+func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(), error) {
 	config, err := provideConfig(path)
 	if err != nil {
 		return nil, nil, err
@@ -77,8 +71,8 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	purchaseReturns := purchasing.NewPurchaseReturnService(db)
 	saleService := provideSaleService(db, config, connectorService)
 	saleAnalytic := sale.NewSaleAnalytic(db)
-	mainTunnelToken := provideTunnelToken(config, db)
-	settingsService := provideSettingsService(db, config, version2, mainTunnelToken)
+	serverTunnelToken := provideTunnelToken(config, db)
+	settingsService := provideSettingsService(db, config, version, serverTunnelToken)
 	stockService := stock.NewStockService(db)
 	stockAnalytic := stock.NewStockAnalytic(db)
 	stocktakeService := stocktake.NewStocktakeService(db)
@@ -126,9 +120,9 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	}
 	v := provideAuthPolicy()
 	handlerOption := provideInterceptors(issuer, v, db)
-	handler := provideRootHandler(handlers, handlerOption, gate)
+	handler := provideRootHandler(handlers, handlerOption, gate, spa)
 	server := provideHTTPServer(config, handler)
-	tunnelRunner := provideTunnelRunner(mainTunnelToken)
+	tunnelRunner := provideTunnelRunner(serverTunnelToken)
 	registry := provideEventRegistry(financeService, saleAnalytic, stockAnalytic)
 	bus, cleanup2, err := provideEventBus(config, db, registry)
 	if err != nil {

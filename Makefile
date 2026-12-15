@@ -49,12 +49,12 @@ generate:
 tidy:
 	go -C backend mod tidy
 
-# Regenerate the dependency-injection graph for cmd/server (google/wire). Run
-# after changing backend/cmd/server/providers.go or wire.go; wire_gen.go is
+# Regenerate the dependency-injection graph for the server (google/wire). Run
+# after changing backend/internal/server/providers.go or wire.go; wire_gen.go is
 # generated + committed. The wire CLI is a `tool` dependency in backend/go.mod,
 # so no separate install step is needed.
 wire:
-	$(GO_BACKEND) tool wire ./cmd/server
+	$(GO_BACKEND) tool wire ./internal/server
 
 run:
 	$(GO_BACKEND) run ./cmd/server

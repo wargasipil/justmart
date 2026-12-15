@@ -1,10 +1,11 @@
-package main
+package server
 
 import (
 	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -53,7 +54,7 @@ func (a *App) Boot(ctx context.Context) error {
 	// Licence gate, first and fail-closed. A no-op in every build except the
 	// licensed flavor (-tags license), where it blocks — serving the SDK's
 	// activation page on loopback — until this install is licensed. Run here
-	// rather than before initApp so it reads the one already-loaded config; the
+	// rather than before InitApp so it reads the one already-loaded config; the
 	// DB is open by now but nothing is exposed, since Run binds the port.
 	if err := licensegate.Verify(ctx, licenseOptions(a.Cfg)); err != nil {
 		return fmt.Errorf("licence: %w", err)
@@ -124,6 +125,17 @@ func (a *App) prepareData(ctx context.Context) error {
 // cut, the detached audit-log goroutines are dropped, and SQLite is left to
 // recover its WAL on next boot. Drain instead.
 func (a *App) Run(ctx context.Context) error {
+	return a.run(ctx, nil)
+}
+
+// RunListener is Run on a listener the caller already opened (nil = listen on
+// cfg.Server's address, as Run does). The browser e2e harness opens
+// 127.0.0.1:0 itself so parallel test shops never race for a port.
+func (a *App) RunListener(ctx context.Context, ln net.Listener) error {
+	return a.run(ctx, ln)
+}
+
+func (a *App) run(ctx context.Context, ln net.Listener) error {
 	shutdownCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -154,8 +166,15 @@ func (a *App) Run(ctx context.Context) error {
 
 	errCh := make(chan error, 1)
 	go func() {
-		slog.Info("justmart listening", "addr", a.Server.Addr)
-		if err := a.Server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		var err error
+		if ln != nil {
+			slog.Info("justmart listening", "addr", ln.Addr().String())
+			err = a.Server.Serve(ln)
+		} else {
+			slog.Info("justmart listening", "addr", a.Server.Addr)
+			err = a.Server.ListenAndServe()
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errCh <- err
 		}
 	}()

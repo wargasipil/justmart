@@ -33,15 +33,23 @@ const notBuilt = `<!doctype html><html><body style="font-family:sans-serif;paddi
 // same-build load is always self-consistent (Vite content-hashes asset names).
 const cacheControl = "public, max-age=5"
 
-// Handler serves the embedded SPA. Existing asset paths are served directly
-// (FileServer sets content-type + caching); unknown non-asset paths fall back
-// to index.html so client-side routes (createBrowserRouter) resolve on a hard
-// refresh. Missing /assets/* return a real 404 rather than HTML.
+// Handler serves the embedded SPA: HandlerFS over the embedded dist directory.
 func Handler() http.Handler {
 	dist, err := fs.Sub(assets, "dist")
 	if err != nil {
 		panic(err) // embed guarantees the dist dir exists at compile time
 	}
+	return HandlerFS(dist)
+}
+
+// HandlerFS serves a built SPA from dist (its root holds index.html and
+// assets/). Existing paths are served directly (FileServer sets content-type +
+// caching); unknown non-asset paths fall back to index.html so client-side
+// routes (createBrowserRouter) resolve on a hard refresh. Missing /assets/*
+// return a real 404 rather than HTML. The browser e2e harness
+// (backend/e2e/browser) passes os.DirFS over a vite build on disk, so its tests
+// run the production routing without re-embedding the bundle.
+func HandlerFS(dist fs.FS) http.Handler {
 	fileServer := http.FileServer(http.FS(dist))
 	index, indexErr := fs.ReadFile(dist, "index.html")
 

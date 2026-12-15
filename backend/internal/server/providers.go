@@ -1,4 +1,4 @@
-package main
+package server
 
 import (
 	"context"
@@ -59,17 +59,22 @@ import (
 	"github.com/justmart/backend/internal/service/unit"
 	"github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/warehouse"
-	"github.com/justmart/backend/internal/web"
 	cloudflaretunnel "github.com/justmart/backend/pkgs/cloudflare_tunnel"
 )
 
-// configPath is the --config flag value, as its own type so Wire can tell it
+// ConfigPath is the --config flag value, as its own type so Wire can tell it
 // apart from every other string in the graph. Empty => $JUSTMART_CONFIG, else
 // ./config.yaml (see config.Load).
-type configPath string
+type ConfigPath string
 
-// buildVersion is main.version (link-time stamped), as its own type for Wire.
-type buildVersion string
+// BuildVersion is main.version (link-time stamped), as its own type for Wire.
+type BuildVersion string
+
+// SPAHandler serves the web UI at "/". The binary passes web.Handler() (the
+// SPA embedded at build time); the browser e2e harness (backend/e2e/browser)
+// passes web.HandlerFS over a vite build on disk, so its tests run this same
+// root mux without re-embedding the bundle.
+type SPAHandler http.Handler
 
 // Handlers aggregates every ConnectRPC service implementation. Wire fills it
 // with wire.Struct(new(Handlers), "*"), so adding a service is: add a field
@@ -197,7 +202,7 @@ var httpSet = wire.NewSet(
 	provideHTTPServer,
 )
 
-func provideConfig(path configPath) (*config.Config, error) {
+func provideConfig(path ConfigPath) (*config.Config, error) {
 	cfg, err := config.Load(string(path))
 	if err != nil {
 		return nil, fmt.Errorf("load config: %w", err)
@@ -350,7 +355,7 @@ func provideSaleService(gormDB *gorm.DB, cfg *config.Config, pusher *connector.C
 }
 
 func provideSettingsService(
-	gormDB *gorm.DB, cfg *config.Config, version buildVersion, tunnel tunnelToken,
+	gormDB *gorm.DB, cfg *config.Config, version BuildVersion, tunnel tunnelToken,
 ) *settings.SettingsService {
 	svc := settings.NewSettingsService(gormDB)
 	svc.SetConnectorMode(cfg.Connector.Mode)
@@ -365,7 +370,7 @@ func provideSettingsService(
 // provideRootHandler mounts the Connect handlers under /api (so the embedded
 // SPA can share the same origin — frontend transport baseUrl="/api"), adds the
 // /healthz liveness probe, and serves the SPA from everything else.
-func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate) http.Handler {
+func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate, spa SPAHandler) http.Handler {
 	apiMux := http.NewServeMux()
 	apiMux.Handle(healthifacev1connect.NewHealthServiceHandler(h.Health, interceptors))
 	apiMux.Handle(userifacev1connect.NewAuthServiceHandler(h.Auth, interceptors))
@@ -407,7 +412,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))
 	})
-	root.Handle("/", web.Handler())
+	root.Handle("/", spa)
 	return root
 }
 
