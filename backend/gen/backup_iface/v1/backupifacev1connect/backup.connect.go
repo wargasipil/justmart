@@ -42,6 +42,24 @@ const (
 	// BackupServiceDeleteBackupProcedure is the fully-qualified name of the BackupService's
 	// DeleteBackup RPC.
 	BackupServiceDeleteBackupProcedure = "/backup_iface.v1.BackupService/DeleteBackup"
+	// BackupServiceDownloadBackupProcedure is the fully-qualified name of the BackupService's
+	// DownloadBackup RPC.
+	BackupServiceDownloadBackupProcedure = "/backup_iface.v1.BackupService/DownloadBackup"
+	// BackupServiceUploadBackupProcedure is the fully-qualified name of the BackupService's
+	// UploadBackup RPC.
+	BackupServiceUploadBackupProcedure = "/backup_iface.v1.BackupService/UploadBackup"
+	// BackupServiceGetBackupSettingsProcedure is the fully-qualified name of the BackupService's
+	// GetBackupSettings RPC.
+	BackupServiceGetBackupSettingsProcedure = "/backup_iface.v1.BackupService/GetBackupSettings"
+	// BackupServiceSetBackupScheduleProcedure is the fully-qualified name of the BackupService's
+	// SetBackupSchedule RPC.
+	BackupServiceSetBackupScheduleProcedure = "/backup_iface.v1.BackupService/SetBackupSchedule"
+	// BackupServiceRestoreBackupProcedure is the fully-qualified name of the BackupService's
+	// RestoreBackup RPC.
+	BackupServiceRestoreBackupProcedure = "/backup_iface.v1.BackupService/RestoreBackup"
+	// BackupServiceGetRestoreStatusProcedure is the fully-qualified name of the BackupService's
+	// GetRestoreStatus RPC.
+	BackupServiceGetRestoreStatusProcedure = "/backup_iface.v1.BackupService/GetRestoreStatus"
 )
 
 // BackupServiceClient is a client for the backup_iface.v1.BackupService service.
@@ -55,6 +73,27 @@ type BackupServiceClient interface {
 	// DeleteBackup removes a single backup_<timestamp>/ directory. `name` is
 	// validated against the regex to refuse path traversal.
 	DeleteBackup(context.Context, *connect.Request[v1.DeleteBackupRequest]) (*connect.Response[v1.DeleteBackupResponse], error)
+	// DownloadBackup returns one backup's dump file (database.sqlite or
+	// database.sql.gz) so the owner can keep a copy off this machine.
+	DownloadBackup(context.Context, *connect.Request[v1.DownloadBackupRequest]) (*connect.Response[v1.DownloadBackupResponse], error)
+	// UploadBackup validates a dump file (same engine, readable, schema not
+	// newer than this app) and stores it as a new backup of kind UPLOAD, which
+	// RestoreBackup can then restore like any other.
+	UploadBackup(context.Context, *connect.Request[v1.UploadBackupRequest]) (*connect.Response[v1.UploadBackupResponse], error)
+	// GetBackupSettings: the daily schedule, its last run, the next run, and
+	// whether this deployment can restore in-app (and if not, why).
+	GetBackupSettings(context.Context, *connect.Request[v1.GetBackupSettingsRequest]) (*connect.Response[v1.GetBackupSettingsResponse], error)
+	SetBackupSchedule(context.Context, *connect.Request[v1.SetBackupScheduleRequest]) (*connect.Response[v1.SetBackupScheduleResponse], error)
+	// RestoreBackup replaces ALL data with the named backup: takes a
+	// pre-restore backup first, refuses every other request while it runs,
+	// migrates the restored data to this app's schema and signs every session
+	// out. A failure puts the data back as it was. Synchronous: it answers when
+	// the restore is done (GetRestoreStatus reports the step meanwhile).
+	RestoreBackup(context.Context, *connect.Request[v1.RestoreBackupRequest]) (*connect.Response[v1.RestoreBackupResponse], error)
+	// GetRestoreStatus is public: during a restore every other session (signed
+	// in or not) polls it to show "sedang memulihkan data" and to know when to
+	// reload.
+	GetRestoreStatus(context.Context, *connect.Request[v1.GetRestoreStatusRequest]) (*connect.Response[v1.GetRestoreStatusResponse], error)
 }
 
 // NewBackupServiceClient constructs a client for the backup_iface.v1.BackupService service. By
@@ -86,14 +125,56 @@ func NewBackupServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(backupServiceMethods.ByName("DeleteBackup")),
 			connect.WithClientOptions(opts...),
 		),
+		downloadBackup: connect.NewClient[v1.DownloadBackupRequest, v1.DownloadBackupResponse](
+			httpClient,
+			baseURL+BackupServiceDownloadBackupProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("DownloadBackup")),
+			connect.WithClientOptions(opts...),
+		),
+		uploadBackup: connect.NewClient[v1.UploadBackupRequest, v1.UploadBackupResponse](
+			httpClient,
+			baseURL+BackupServiceUploadBackupProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("UploadBackup")),
+			connect.WithClientOptions(opts...),
+		),
+		getBackupSettings: connect.NewClient[v1.GetBackupSettingsRequest, v1.GetBackupSettingsResponse](
+			httpClient,
+			baseURL+BackupServiceGetBackupSettingsProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("GetBackupSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		setBackupSchedule: connect.NewClient[v1.SetBackupScheduleRequest, v1.SetBackupScheduleResponse](
+			httpClient,
+			baseURL+BackupServiceSetBackupScheduleProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("SetBackupSchedule")),
+			connect.WithClientOptions(opts...),
+		),
+		restoreBackup: connect.NewClient[v1.RestoreBackupRequest, v1.RestoreBackupResponse](
+			httpClient,
+			baseURL+BackupServiceRestoreBackupProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("RestoreBackup")),
+			connect.WithClientOptions(opts...),
+		),
+		getRestoreStatus: connect.NewClient[v1.GetRestoreStatusRequest, v1.GetRestoreStatusResponse](
+			httpClient,
+			baseURL+BackupServiceGetRestoreStatusProcedure,
+			connect.WithSchema(backupServiceMethods.ByName("GetRestoreStatus")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // backupServiceClient implements BackupServiceClient.
 type backupServiceClient struct {
-	createBackup *connect.Client[v1.CreateBackupRequest, v1.CreateBackupResponse]
-	listBackups  *connect.Client[v1.ListBackupsRequest, v1.ListBackupsResponse]
-	deleteBackup *connect.Client[v1.DeleteBackupRequest, v1.DeleteBackupResponse]
+	createBackup      *connect.Client[v1.CreateBackupRequest, v1.CreateBackupResponse]
+	listBackups       *connect.Client[v1.ListBackupsRequest, v1.ListBackupsResponse]
+	deleteBackup      *connect.Client[v1.DeleteBackupRequest, v1.DeleteBackupResponse]
+	downloadBackup    *connect.Client[v1.DownloadBackupRequest, v1.DownloadBackupResponse]
+	uploadBackup      *connect.Client[v1.UploadBackupRequest, v1.UploadBackupResponse]
+	getBackupSettings *connect.Client[v1.GetBackupSettingsRequest, v1.GetBackupSettingsResponse]
+	setBackupSchedule *connect.Client[v1.SetBackupScheduleRequest, v1.SetBackupScheduleResponse]
+	restoreBackup     *connect.Client[v1.RestoreBackupRequest, v1.RestoreBackupResponse]
+	getRestoreStatus  *connect.Client[v1.GetRestoreStatusRequest, v1.GetRestoreStatusResponse]
 }
 
 // CreateBackup calls backup_iface.v1.BackupService.CreateBackup.
@@ -111,6 +192,36 @@ func (c *backupServiceClient) DeleteBackup(ctx context.Context, req *connect.Req
 	return c.deleteBackup.CallUnary(ctx, req)
 }
 
+// DownloadBackup calls backup_iface.v1.BackupService.DownloadBackup.
+func (c *backupServiceClient) DownloadBackup(ctx context.Context, req *connect.Request[v1.DownloadBackupRequest]) (*connect.Response[v1.DownloadBackupResponse], error) {
+	return c.downloadBackup.CallUnary(ctx, req)
+}
+
+// UploadBackup calls backup_iface.v1.BackupService.UploadBackup.
+func (c *backupServiceClient) UploadBackup(ctx context.Context, req *connect.Request[v1.UploadBackupRequest]) (*connect.Response[v1.UploadBackupResponse], error) {
+	return c.uploadBackup.CallUnary(ctx, req)
+}
+
+// GetBackupSettings calls backup_iface.v1.BackupService.GetBackupSettings.
+func (c *backupServiceClient) GetBackupSettings(ctx context.Context, req *connect.Request[v1.GetBackupSettingsRequest]) (*connect.Response[v1.GetBackupSettingsResponse], error) {
+	return c.getBackupSettings.CallUnary(ctx, req)
+}
+
+// SetBackupSchedule calls backup_iface.v1.BackupService.SetBackupSchedule.
+func (c *backupServiceClient) SetBackupSchedule(ctx context.Context, req *connect.Request[v1.SetBackupScheduleRequest]) (*connect.Response[v1.SetBackupScheduleResponse], error) {
+	return c.setBackupSchedule.CallUnary(ctx, req)
+}
+
+// RestoreBackup calls backup_iface.v1.BackupService.RestoreBackup.
+func (c *backupServiceClient) RestoreBackup(ctx context.Context, req *connect.Request[v1.RestoreBackupRequest]) (*connect.Response[v1.RestoreBackupResponse], error) {
+	return c.restoreBackup.CallUnary(ctx, req)
+}
+
+// GetRestoreStatus calls backup_iface.v1.BackupService.GetRestoreStatus.
+func (c *backupServiceClient) GetRestoreStatus(ctx context.Context, req *connect.Request[v1.GetRestoreStatusRequest]) (*connect.Response[v1.GetRestoreStatusResponse], error) {
+	return c.getRestoreStatus.CallUnary(ctx, req)
+}
+
 // BackupServiceHandler is an implementation of the backup_iface.v1.BackupService service.
 type BackupServiceHandler interface {
 	// CreateBackup subprocesses pg_dump (compressed) into a fresh
@@ -122,6 +233,27 @@ type BackupServiceHandler interface {
 	// DeleteBackup removes a single backup_<timestamp>/ directory. `name` is
 	// validated against the regex to refuse path traversal.
 	DeleteBackup(context.Context, *connect.Request[v1.DeleteBackupRequest]) (*connect.Response[v1.DeleteBackupResponse], error)
+	// DownloadBackup returns one backup's dump file (database.sqlite or
+	// database.sql.gz) so the owner can keep a copy off this machine.
+	DownloadBackup(context.Context, *connect.Request[v1.DownloadBackupRequest]) (*connect.Response[v1.DownloadBackupResponse], error)
+	// UploadBackup validates a dump file (same engine, readable, schema not
+	// newer than this app) and stores it as a new backup of kind UPLOAD, which
+	// RestoreBackup can then restore like any other.
+	UploadBackup(context.Context, *connect.Request[v1.UploadBackupRequest]) (*connect.Response[v1.UploadBackupResponse], error)
+	// GetBackupSettings: the daily schedule, its last run, the next run, and
+	// whether this deployment can restore in-app (and if not, why).
+	GetBackupSettings(context.Context, *connect.Request[v1.GetBackupSettingsRequest]) (*connect.Response[v1.GetBackupSettingsResponse], error)
+	SetBackupSchedule(context.Context, *connect.Request[v1.SetBackupScheduleRequest]) (*connect.Response[v1.SetBackupScheduleResponse], error)
+	// RestoreBackup replaces ALL data with the named backup: takes a
+	// pre-restore backup first, refuses every other request while it runs,
+	// migrates the restored data to this app's schema and signs every session
+	// out. A failure puts the data back as it was. Synchronous: it answers when
+	// the restore is done (GetRestoreStatus reports the step meanwhile).
+	RestoreBackup(context.Context, *connect.Request[v1.RestoreBackupRequest]) (*connect.Response[v1.RestoreBackupResponse], error)
+	// GetRestoreStatus is public: during a restore every other session (signed
+	// in or not) polls it to show "sedang memulihkan data" and to know when to
+	// reload.
+	GetRestoreStatus(context.Context, *connect.Request[v1.GetRestoreStatusRequest]) (*connect.Response[v1.GetRestoreStatusResponse], error)
 }
 
 // NewBackupServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -149,6 +281,42 @@ func NewBackupServiceHandler(svc BackupServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(backupServiceMethods.ByName("DeleteBackup")),
 		connect.WithHandlerOptions(opts...),
 	)
+	backupServiceDownloadBackupHandler := connect.NewUnaryHandler(
+		BackupServiceDownloadBackupProcedure,
+		svc.DownloadBackup,
+		connect.WithSchema(backupServiceMethods.ByName("DownloadBackup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	backupServiceUploadBackupHandler := connect.NewUnaryHandler(
+		BackupServiceUploadBackupProcedure,
+		svc.UploadBackup,
+		connect.WithSchema(backupServiceMethods.ByName("UploadBackup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	backupServiceGetBackupSettingsHandler := connect.NewUnaryHandler(
+		BackupServiceGetBackupSettingsProcedure,
+		svc.GetBackupSettings,
+		connect.WithSchema(backupServiceMethods.ByName("GetBackupSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	backupServiceSetBackupScheduleHandler := connect.NewUnaryHandler(
+		BackupServiceSetBackupScheduleProcedure,
+		svc.SetBackupSchedule,
+		connect.WithSchema(backupServiceMethods.ByName("SetBackupSchedule")),
+		connect.WithHandlerOptions(opts...),
+	)
+	backupServiceRestoreBackupHandler := connect.NewUnaryHandler(
+		BackupServiceRestoreBackupProcedure,
+		svc.RestoreBackup,
+		connect.WithSchema(backupServiceMethods.ByName("RestoreBackup")),
+		connect.WithHandlerOptions(opts...),
+	)
+	backupServiceGetRestoreStatusHandler := connect.NewUnaryHandler(
+		BackupServiceGetRestoreStatusProcedure,
+		svc.GetRestoreStatus,
+		connect.WithSchema(backupServiceMethods.ByName("GetRestoreStatus")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/backup_iface.v1.BackupService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case BackupServiceCreateBackupProcedure:
@@ -157,6 +325,18 @@ func NewBackupServiceHandler(svc BackupServiceHandler, opts ...connect.HandlerOp
 			backupServiceListBackupsHandler.ServeHTTP(w, r)
 		case BackupServiceDeleteBackupProcedure:
 			backupServiceDeleteBackupHandler.ServeHTTP(w, r)
+		case BackupServiceDownloadBackupProcedure:
+			backupServiceDownloadBackupHandler.ServeHTTP(w, r)
+		case BackupServiceUploadBackupProcedure:
+			backupServiceUploadBackupHandler.ServeHTTP(w, r)
+		case BackupServiceGetBackupSettingsProcedure:
+			backupServiceGetBackupSettingsHandler.ServeHTTP(w, r)
+		case BackupServiceSetBackupScheduleProcedure:
+			backupServiceSetBackupScheduleHandler.ServeHTTP(w, r)
+		case BackupServiceRestoreBackupProcedure:
+			backupServiceRestoreBackupHandler.ServeHTTP(w, r)
+		case BackupServiceGetRestoreStatusProcedure:
+			backupServiceGetRestoreStatusHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -176,4 +356,28 @@ func (UnimplementedBackupServiceHandler) ListBackups(context.Context, *connect.R
 
 func (UnimplementedBackupServiceHandler) DeleteBackup(context.Context, *connect.Request[v1.DeleteBackupRequest]) (*connect.Response[v1.DeleteBackupResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.DeleteBackup is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) DownloadBackup(context.Context, *connect.Request[v1.DownloadBackupRequest]) (*connect.Response[v1.DownloadBackupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.DownloadBackup is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) UploadBackup(context.Context, *connect.Request[v1.UploadBackupRequest]) (*connect.Response[v1.UploadBackupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.UploadBackup is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) GetBackupSettings(context.Context, *connect.Request[v1.GetBackupSettingsRequest]) (*connect.Response[v1.GetBackupSettingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.GetBackupSettings is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) SetBackupSchedule(context.Context, *connect.Request[v1.SetBackupScheduleRequest]) (*connect.Response[v1.SetBackupScheduleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.SetBackupSchedule is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) RestoreBackup(context.Context, *connect.Request[v1.RestoreBackupRequest]) (*connect.Response[v1.RestoreBackupResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.RestoreBackup is not implemented"))
+}
+
+func (UnimplementedBackupServiceHandler) GetRestoreStatus(context.Context, *connect.Request[v1.GetRestoreStatusRequest]) (*connect.Response[v1.GetRestoreStatusResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("backup_iface.v1.BackupService.GetRestoreStatus is not implemented"))
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/licensegate"
 	"github.com/justmart/backend/internal/metric"
+	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/stock"
@@ -40,6 +41,9 @@ type App struct {
 	// Events is the in-process event bus (outbox relay + Keuangan's
 	// consumers). nil in tests that don't need it.
 	Events *events.Bus
+	// Backups runs the daily automatic backup (Run starts it) and re-runs the
+	// data boot steps after a restore. nil in tests that don't need it.
+	Backups *backup.Backups
 }
 
 // Boot runs the side effects a fresh process needs before it serves traffic:
@@ -65,6 +69,25 @@ func (a *App) Boot(ctx context.Context) error {
 	// The analytic report tables are fed by events from here on; one never built
 	// (or built by older logic) is first rebuilt from the operational tables, history
 	// included, before Run starts the event bus.
+	if err := a.prepareData(ctx); err != nil {
+		return err
+	}
+	// A restore from backup replaces every row, so it re-runs the same data
+	// steps on the restored database (the config's owner can always sign in).
+	if a.Backups != nil {
+		a.Backups.SetAfterRestore(a.prepareData)
+	}
+
+	// Background sweeper: hard-delete abandoned DRAFT carts the POS client missed
+	// (crashes, lost sessions). In-process, single-node — like the rate limiter.
+	sale.StartDraftSweeper(a.DB)
+	return nil
+}
+
+// prepareData is the part of the boot that works on the data itself: the
+// analytic report tables, the bootstrap owner and the receipt seeds. Boot runs
+// it once; a restore from backup runs it again on the restored data.
+func (a *App) prepareData(ctx context.Context) error {
 	if rebuilt, err := sale.EnsureReports(ctx, a.DB); err != nil {
 		return fmt.Errorf("sale reports: %w", err)
 	} else if rebuilt {
@@ -91,10 +114,6 @@ func (a *App) Boot(ctx context.Context) error {
 	if err := common.SeedReceiptWidth(ctx, a.DB, a.Cfg.Printer.Width); err != nil {
 		slog.Warn("could not seed receipt width", "error", err)
 	}
-
-	// Background sweeper: hard-delete abandoned DRAFT carts the POS client missed
-	// (crashes, lost sessions). In-process, single-node — like the rate limiter.
-	sale.StartDraftSweeper(a.DB)
 	return nil
 }
 
@@ -125,6 +144,12 @@ func (a *App) Run(ctx context.Context) error {
 	// yet is still in event_outbox and is picked up on the next start.
 	if a.Events != nil {
 		a.Events.Start(shutdownCtx)
+	}
+
+	// Daily automatic backup (Settings > Cadangan > Jadwal). Its first tick
+	// makes the backup a switched-off PC missed.
+	if a.Backups != nil {
+		a.Backups.StartScheduler(shutdownCtx)
 	}
 
 	errCh := make(chan error, 1)

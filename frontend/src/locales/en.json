@@ -1610,6 +1610,24 @@
       "hasSubcategories": "Move or archive its sub-categories first",
       "archived": "That category is archived. Restore it first, or pick another one.",
       "notFound": "That category was not found"
+    },
+    "backup": {
+      "notFound": "This backup no longer exists.",
+      "confirmMismatch": "The shop name you typed does not match.",
+      "engineMismatch": "This file is a backup of another database type and cannot be restored here.",
+      "invalidFile": "This file is not a readable Justmart backup.",
+      "tooNew": "This backup was made by a newer Justmart. Update the app first.",
+      "busy": "Another backup or restore is running. Try again in a moment.",
+      "requestsRunning": "Requests are still running. Try again in a moment.",
+      "safetyBackupFailed": "The safety backup failed, so nothing was changed.",
+      "restoreFailed": "The restore failed. The data was put back as it was.",
+      "rollbackFailed": "The restore failed and the data could not be put back automatically. Restore the newest \"Before restore\" backup.",
+      "timeInvalid": "Time must be HH:MM, e.g. 02:00.",
+      "keepDaysInvalid": "Keep for 1 to 365 days.",
+      "restoreNoPgTools": "The PostgreSQL tools (pg_dump and psql) are not on this server.",
+      "restoreNoCreatedb": "The database user may not create databases.",
+      "restoreNotOwner": "The database user does not own the Justmart database.",
+      "restoreOldPgTools": "The PostgreSQL tools (pg_dump) on this server are older than the database."
     }
   },
   "credit": {

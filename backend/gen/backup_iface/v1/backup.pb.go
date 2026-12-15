@@ -22,10 +22,124 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type BackupKind int32
+
+const (
+	BackupKind_BACKUP_KIND_UNSPECIFIED BackupKind = 0
+	BackupKind_BACKUP_KIND_MANUAL      BackupKind = 1 // Cadangkan sekarang
+	BackupKind_BACKUP_KIND_AUTO        BackupKind = 2 // the daily schedule (the only kind pruned)
+	BackupKind_BACKUP_KIND_PRE_RESTORE BackupKind = 3 // taken automatically right before a restore
+	BackupKind_BACKUP_KIND_UPLOAD      BackupKind = 4 // a backup file the owner uploaded
+)
+
+// Enum value maps for BackupKind.
+var (
+	BackupKind_name = map[int32]string{
+		0: "BACKUP_KIND_UNSPECIFIED",
+		1: "BACKUP_KIND_MANUAL",
+		2: "BACKUP_KIND_AUTO",
+		3: "BACKUP_KIND_PRE_RESTORE",
+		4: "BACKUP_KIND_UPLOAD",
+	}
+	BackupKind_value = map[string]int32{
+		"BACKUP_KIND_UNSPECIFIED": 0,
+		"BACKUP_KIND_MANUAL":      1,
+		"BACKUP_KIND_AUTO":        2,
+		"BACKUP_KIND_PRE_RESTORE": 3,
+		"BACKUP_KIND_UPLOAD":      4,
+	}
+)
+
+func (x BackupKind) Enum() *BackupKind {
+	p := new(BackupKind)
+	*p = x
+	return p
+}
+
+func (x BackupKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BackupKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_backup_iface_v1_backup_proto_enumTypes[0].Descriptor()
+}
+
+func (BackupKind) Type() protoreflect.EnumType {
+	return &file_backup_iface_v1_backup_proto_enumTypes[0]
+}
+
+func (x BackupKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BackupKind.Descriptor instead.
+func (BackupKind) EnumDescriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{0}
+}
+
+type RestoreStep int32
+
+const (
+	RestoreStep_RESTORE_STEP_UNSPECIFIED   RestoreStep = 0
+	RestoreStep_RESTORE_STEP_WAITING       RestoreStep = 1 // waiting for running requests to finish
+	RestoreStep_RESTORE_STEP_SAFETY_BACKUP RestoreStep = 2 // backing up the current data
+	RestoreStep_RESTORE_STEP_RESTORING     RestoreStep = 3 // replacing the data
+	RestoreStep_RESTORE_STEP_MIGRATING     RestoreStep = 4 // bringing it to this app's schema
+	RestoreStep_RESTORE_STEP_SIGNING_OUT   RestoreStep = 5 // ending every session
+)
+
+// Enum value maps for RestoreStep.
+var (
+	RestoreStep_name = map[int32]string{
+		0: "RESTORE_STEP_UNSPECIFIED",
+		1: "RESTORE_STEP_WAITING",
+		2: "RESTORE_STEP_SAFETY_BACKUP",
+		3: "RESTORE_STEP_RESTORING",
+		4: "RESTORE_STEP_MIGRATING",
+		5: "RESTORE_STEP_SIGNING_OUT",
+	}
+	RestoreStep_value = map[string]int32{
+		"RESTORE_STEP_UNSPECIFIED":   0,
+		"RESTORE_STEP_WAITING":       1,
+		"RESTORE_STEP_SAFETY_BACKUP": 2,
+		"RESTORE_STEP_RESTORING":     3,
+		"RESTORE_STEP_MIGRATING":     4,
+		"RESTORE_STEP_SIGNING_OUT":   5,
+	}
+)
+
+func (x RestoreStep) Enum() *RestoreStep {
+	p := new(RestoreStep)
+	*p = x
+	return p
+}
+
+func (x RestoreStep) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RestoreStep) Descriptor() protoreflect.EnumDescriptor {
+	return file_backup_iface_v1_backup_proto_enumTypes[1].Descriptor()
+}
+
+func (RestoreStep) Type() protoreflect.EnumType {
+	return &file_backup_iface_v1_backup_proto_enumTypes[1]
+}
+
+func (x RestoreStep) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RestoreStep.Descriptor instead.
+func (RestoreStep) EnumDescriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{1}
+}
+
 // One backup directory on disk:
-//   <config.backup.directory>/backup_<YYYY-mm-dd_HHMMSS>/
-//     database.sql.gz
-//     manifest.txt
+//
+//	<config.backup.directory>/backup_<YYYY-mm-dd_HHMMSS>/
+//	  database.sql.gz
+//	  manifest.txt
 type Backup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Directory name (e.g. "backup_2026-05-26_152400"). The name doubles as the
@@ -38,6 +152,11 @@ type Backup struct {
 	// Latest goose migration version applied at backup time (read from
 	// goose_db_version). Persisted in manifest.txt for restore validation.
 	SchemaVersion int32 `protobuf:"varint,4,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
+	// Who or what made it (manifest.txt `kind`); a backup from before kinds
+	// existed reads MANUAL, so it is never pruned.
+	Kind BackupKind `protobuf:"varint,5,opt,name=kind,proto3,enum=backup_iface.v1.BackupKind" json:"kind,omitempty"`
+	// The user who made it (manual / pre-restore / upload), "" for automatic.
+	CreatedByName string `protobuf:"bytes,6,opt,name=created_by_name,json=createdByName,proto3" json:"created_by_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -98,6 +217,20 @@ func (x *Backup) GetSchemaVersion() int32 {
 		return x.SchemaVersion
 	}
 	return 0
+}
+
+func (x *Backup) GetKind() BackupKind {
+	if x != nil {
+		return x.Kind
+	}
+	return BackupKind_BACKUP_KIND_UNSPECIFIED
+}
+
+func (x *Backup) GetCreatedByName() string {
+	if x != nil {
+		return x.CreatedByName
+	}
+	return ""
 }
 
 type CreateBackupRequest struct {
@@ -364,18 +497,805 @@ func (*DeleteBackupResponse) Descriptor() ([]byte, []int) {
 	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{6}
 }
 
+type DownloadBackupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DownloadBackupRequest) Reset() {
+	*x = DownloadBackupRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadBackupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadBackupRequest) ProtoMessage() {}
+
+func (x *DownloadBackupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DownloadBackupRequest.ProtoReflect.Descriptor instead.
+func (*DownloadBackupRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DownloadBackupRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type DownloadBackupResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Suggested file name, e.g. "justmart_2026-12-14_020000.sqlite".
+	FileName      string `protobuf:"bytes,1,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	Content       []byte `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DownloadBackupResponse) Reset() {
+	*x = DownloadBackupResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DownloadBackupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DownloadBackupResponse) ProtoMessage() {}
+
+func (x *DownloadBackupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DownloadBackupResponse.ProtoReflect.Descriptor instead.
+func (*DownloadBackupResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *DownloadBackupResponse) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *DownloadBackupResponse) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type UploadBackupRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	FileName string                 `protobuf:"bytes,1,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	// database.sqlite (SQLite) or database.sql.gz / database.sql (Postgres).
+	Content       []byte `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadBackupRequest) Reset() {
+	*x = UploadBackupRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadBackupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadBackupRequest) ProtoMessage() {}
+
+func (x *UploadBackupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadBackupRequest.ProtoReflect.Descriptor instead.
+func (*UploadBackupRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UploadBackupRequest) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *UploadBackupRequest) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type UploadBackupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Backup        *Backup                `protobuf:"bytes,1,opt,name=backup,proto3" json:"backup,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadBackupResponse) Reset() {
+	*x = UploadBackupResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadBackupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadBackupResponse) ProtoMessage() {}
+
+func (x *UploadBackupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadBackupResponse.ProtoReflect.Descriptor instead.
+func (*UploadBackupResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UploadBackupResponse) GetBackup() *Backup {
+	if x != nil {
+		return x.Backup
+	}
+	return nil
+}
+
+type BackupSchedule struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Enabled bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Shop-local time of day, "HH:MM" (24h).
+	Time string `protobuf:"bytes,2,opt,name=time,proto3" json:"time,omitempty"`
+	// Automatic backups older than this many days are deleted (1..365).
+	KeepDays      int32 `protobuf:"varint,3,opt,name=keep_days,json=keepDays,proto3" json:"keep_days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupSchedule) Reset() {
+	*x = BackupSchedule{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupSchedule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupSchedule) ProtoMessage() {}
+
+func (x *BackupSchedule) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupSchedule.ProtoReflect.Descriptor instead.
+func (*BackupSchedule) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BackupSchedule) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *BackupSchedule) GetTime() string {
+	if x != nil {
+		return x.Time
+	}
+	return ""
+}
+
+func (x *BackupSchedule) GetKeepDays() int32 {
+	if x != nil {
+		return x.KeepDays
+	}
+	return 0
+}
+
+type BackupRun struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Unix seconds of the last attempt; 0 = never ran.
+	At int64 `protobuf:"varint,1,opt,name=at,proto3" json:"at,omitempty"`
+	Ok bool  `protobuf:"varint,2,opt,name=ok,proto3" json:"ok,omitempty"`
+	// Error text when !ok.
+	Message string `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	// The backup it made when ok.
+	BackupName    string `protobuf:"bytes,4,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupRun) Reset() {
+	*x = BackupRun{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupRun) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupRun) ProtoMessage() {}
+
+func (x *BackupRun) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupRun.ProtoReflect.Descriptor instead.
+func (*BackupRun) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *BackupRun) GetAt() int64 {
+	if x != nil {
+		return x.At
+	}
+	return 0
+}
+
+func (x *BackupRun) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *BackupRun) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *BackupRun) GetBackupName() string {
+	if x != nil {
+		return x.BackupName
+	}
+	return ""
+}
+
+type RestoreSupport struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Supported bool                   `protobuf:"varint,1,opt,name=supported,proto3" json:"supported,omitempty"`
+	// Stable token naming why not (backup.restore_*), "" when supported.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// "sqlite" or "postgres".
+	Engine        string `protobuf:"bytes,3,opt,name=engine,proto3" json:"engine,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreSupport) Reset() {
+	*x = RestoreSupport{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreSupport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreSupport) ProtoMessage() {}
+
+func (x *RestoreSupport) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreSupport.ProtoReflect.Descriptor instead.
+func (*RestoreSupport) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RestoreSupport) GetSupported() bool {
+	if x != nil {
+		return x.Supported
+	}
+	return false
+}
+
+func (x *RestoreSupport) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *RestoreSupport) GetEngine() string {
+	if x != nil {
+		return x.Engine
+	}
+	return ""
+}
+
+type GetBackupSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBackupSettingsRequest) Reset() {
+	*x = GetBackupSettingsRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBackupSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBackupSettingsRequest) ProtoMessage() {}
+
+func (x *GetBackupSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBackupSettingsRequest.ProtoReflect.Descriptor instead.
+func (*GetBackupSettingsRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{14}
+}
+
+type GetBackupSettingsResponse struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Schedule *BackupSchedule        `protobuf:"bytes,1,opt,name=schedule,proto3" json:"schedule,omitempty"`
+	LastRun  *BackupRun             `protobuf:"bytes,2,opt,name=last_run,json=lastRun,proto3" json:"last_run,omitempty"`
+	// Unix seconds of the next automatic run; 0 when the schedule is off.
+	NextRunAt int64           `protobuf:"varint,3,opt,name=next_run_at,json=nextRunAt,proto3" json:"next_run_at,omitempty"`
+	Restore   *RestoreSupport `protobuf:"bytes,4,opt,name=restore,proto3" json:"restore,omitempty"`
+	// Newest schema version this app knows; a backup newer than it is refused.
+	AppSchemaVersion int32 `protobuf:"varint,5,opt,name=app_schema_version,json=appSchemaVersion,proto3" json:"app_schema_version,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetBackupSettingsResponse) Reset() {
+	*x = GetBackupSettingsResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBackupSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBackupSettingsResponse) ProtoMessage() {}
+
+func (x *GetBackupSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBackupSettingsResponse.ProtoReflect.Descriptor instead.
+func (*GetBackupSettingsResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetBackupSettingsResponse) GetSchedule() *BackupSchedule {
+	if x != nil {
+		return x.Schedule
+	}
+	return nil
+}
+
+func (x *GetBackupSettingsResponse) GetLastRun() *BackupRun {
+	if x != nil {
+		return x.LastRun
+	}
+	return nil
+}
+
+func (x *GetBackupSettingsResponse) GetNextRunAt() int64 {
+	if x != nil {
+		return x.NextRunAt
+	}
+	return 0
+}
+
+func (x *GetBackupSettingsResponse) GetRestore() *RestoreSupport {
+	if x != nil {
+		return x.Restore
+	}
+	return nil
+}
+
+func (x *GetBackupSettingsResponse) GetAppSchemaVersion() int32 {
+	if x != nil {
+		return x.AppSchemaVersion
+	}
+	return 0
+}
+
+type SetBackupScheduleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Schedule      *BackupSchedule        `protobuf:"bytes,1,opt,name=schedule,proto3" json:"schedule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetBackupScheduleRequest) Reset() {
+	*x = SetBackupScheduleRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetBackupScheduleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetBackupScheduleRequest) ProtoMessage() {}
+
+func (x *SetBackupScheduleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetBackupScheduleRequest.ProtoReflect.Descriptor instead.
+func (*SetBackupScheduleRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SetBackupScheduleRequest) GetSchedule() *BackupSchedule {
+	if x != nil {
+		return x.Schedule
+	}
+	return nil
+}
+
+type SetBackupScheduleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Schedule      *BackupSchedule        `protobuf:"bytes,1,opt,name=schedule,proto3" json:"schedule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetBackupScheduleResponse) Reset() {
+	*x = SetBackupScheduleResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetBackupScheduleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetBackupScheduleResponse) ProtoMessage() {}
+
+func (x *SetBackupScheduleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetBackupScheduleResponse.ProtoReflect.Descriptor instead.
+func (*SetBackupScheduleResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SetBackupScheduleResponse) GetSchedule() *BackupSchedule {
+	if x != nil {
+		return x.Schedule
+	}
+	return nil
+}
+
+type RestoreBackupRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The shop name, typed by the owner (case and outer spaces ignored).
+	Confirm       string `protobuf:"bytes,2,opt,name=confirm,proto3" json:"confirm,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreBackupRequest) Reset() {
+	*x = RestoreBackupRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreBackupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreBackupRequest) ProtoMessage() {}
+
+func (x *RestoreBackupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreBackupRequest.ProtoReflect.Descriptor instead.
+func (*RestoreBackupRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *RestoreBackupRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RestoreBackupRequest) GetConfirm() string {
+	if x != nil {
+		return x.Confirm
+	}
+	return ""
+}
+
+type RestoreBackupResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The automatic backup taken just before, to undo the restore by hand.
+	PreRestoreBackup string `protobuf:"bytes,1,opt,name=pre_restore_backup,json=preRestoreBackup,proto3" json:"pre_restore_backup,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *RestoreBackupResponse) Reset() {
+	*x = RestoreBackupResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreBackupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreBackupResponse) ProtoMessage() {}
+
+func (x *RestoreBackupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreBackupResponse.ProtoReflect.Descriptor instead.
+func (*RestoreBackupResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *RestoreBackupResponse) GetPreRestoreBackup() string {
+	if x != nil {
+		return x.PreRestoreBackup
+	}
+	return ""
+}
+
+type GetRestoreStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetRestoreStatusRequest) Reset() {
+	*x = GetRestoreStatusRequest{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRestoreStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRestoreStatusRequest) ProtoMessage() {}
+
+func (x *GetRestoreStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetRestoreStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetRestoreStatusRequest) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{20}
+}
+
+type GetRestoreStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
+	Step          RestoreStep            `protobuf:"varint,2,opt,name=step,proto3,enum=backup_iface.v1.RestoreStep" json:"step,omitempty"`
+	StartedAt     int64                  `protobuf:"varint,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetRestoreStatusResponse) Reset() {
+	*x = GetRestoreStatusResponse{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRestoreStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRestoreStatusResponse) ProtoMessage() {}
+
+func (x *GetRestoreStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetRestoreStatusResponse.ProtoReflect.Descriptor instead.
+func (*GetRestoreStatusResponse) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GetRestoreStatusResponse) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *GetRestoreStatusResponse) GetStep() RestoreStep {
+	if x != nil {
+		return x.Step
+	}
+	return RestoreStep_RESTORE_STEP_UNSPECIFIED
+}
+
+func (x *GetRestoreStatusResponse) GetStartedAt() int64 {
+	if x != nil {
+		return x.StartedAt
+	}
+	return 0
+}
+
 var File_backup_iface_v1_backup_proto protoreflect.FileDescriptor
 
 const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"\n" +
-	"\x1cbackup_iface/v1/backup.proto\x12\x0fbackup_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\x81\x01\n" +
+	"\x1cbackup_iface/v1/backup.proto\x12\x0fbackup_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xda\x01\n" +
 	"\x06Backup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x02 \x01(\x03R\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\x12%\n" +
-	"\x0eschema_version\x18\x04 \x01(\x05R\rschemaVersion\"\x15\n" +
+	"\x0eschema_version\x18\x04 \x01(\x05R\rschemaVersion\x12/\n" +
+	"\x04kind\x18\x05 \x01(\x0e2\x1b.backup_iface.v1.BackupKindR\x04kind\x12&\n" +
+	"\x0fcreated_by_name\x18\x06 \x01(\tR\rcreatedByName\"\x15\n" +
 	"\x13CreateBackupRequest\"G\n" +
 	"\x14CreateBackupResponse\x12/\n" +
 	"\x06backup\x18\x01 \x01(\v2\x17.backup_iface.v1.BackupR\x06backup\"B\n" +
@@ -387,11 +1307,77 @@ const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\")\n" +
 	"\x13DeleteBackupRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x16\n" +
-	"\x14DeleteBackupResponse2\xb8\x02\n" +
+	"\x14DeleteBackupResponse\"+\n" +
+	"\x15DownloadBackupRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"O\n" +
+	"\x16DownloadBackupResponse\x12\x1b\n" +
+	"\tfile_name\x18\x01 \x01(\tR\bfileName\x12\x18\n" +
+	"\acontent\x18\x02 \x01(\fR\acontent\"L\n" +
+	"\x13UploadBackupRequest\x12\x1b\n" +
+	"\tfile_name\x18\x01 \x01(\tR\bfileName\x12\x18\n" +
+	"\acontent\x18\x02 \x01(\fR\acontent\"G\n" +
+	"\x14UploadBackupResponse\x12/\n" +
+	"\x06backup\x18\x01 \x01(\v2\x17.backup_iface.v1.BackupR\x06backup\"[\n" +
+	"\x0eBackupSchedule\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
+	"\x04time\x18\x02 \x01(\tR\x04time\x12\x1b\n" +
+	"\tkeep_days\x18\x03 \x01(\x05R\bkeepDays\"f\n" +
+	"\tBackupRun\x12\x0e\n" +
+	"\x02at\x18\x01 \x01(\x03R\x02at\x12\x0e\n" +
+	"\x02ok\x18\x02 \x01(\bR\x02ok\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x12\x1f\n" +
+	"\vbackup_name\x18\x04 \x01(\tR\n" +
+	"backupName\"^\n" +
+	"\x0eRestoreSupport\x12\x1c\n" +
+	"\tsupported\x18\x01 \x01(\bR\tsupported\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x16\n" +
+	"\x06engine\x18\x03 \x01(\tR\x06engine\"\x1a\n" +
+	"\x18GetBackupSettingsRequest\"\x98\x02\n" +
+	"\x19GetBackupSettingsResponse\x12;\n" +
+	"\bschedule\x18\x01 \x01(\v2\x1f.backup_iface.v1.BackupScheduleR\bschedule\x125\n" +
+	"\blast_run\x18\x02 \x01(\v2\x1a.backup_iface.v1.BackupRunR\alastRun\x12\x1e\n" +
+	"\vnext_run_at\x18\x03 \x01(\x03R\tnextRunAt\x129\n" +
+	"\arestore\x18\x04 \x01(\v2\x1f.backup_iface.v1.RestoreSupportR\arestore\x12,\n" +
+	"\x12app_schema_version\x18\x05 \x01(\x05R\x10appSchemaVersion\"W\n" +
+	"\x18SetBackupScheduleRequest\x12;\n" +
+	"\bschedule\x18\x01 \x01(\v2\x1f.backup_iface.v1.BackupScheduleR\bschedule\"X\n" +
+	"\x19SetBackupScheduleResponse\x12;\n" +
+	"\bschedule\x18\x01 \x01(\v2\x1f.backup_iface.v1.BackupScheduleR\bschedule\"D\n" +
+	"\x14RestoreBackupRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\aconfirm\x18\x02 \x01(\tR\aconfirm\"E\n" +
+	"\x15RestoreBackupResponse\x12,\n" +
+	"\x12pre_restore_backup\x18\x01 \x01(\tR\x10preRestoreBackup\"\x19\n" +
+	"\x17GetRestoreStatusRequest\"\x83\x01\n" +
+	"\x18GetRestoreStatusResponse\x12\x16\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\x120\n" +
+	"\x04step\x18\x02 \x01(\x0e2\x1c.backup_iface.v1.RestoreStepR\x04step\x12\x1d\n" +
+	"\n" +
+	"started_at\x18\x03 \x01(\x03R\tstartedAt*\x8c\x01\n" +
+	"\n" +
+	"BackupKind\x12\x1b\n" +
+	"\x17BACKUP_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12BACKUP_KIND_MANUAL\x10\x01\x12\x14\n" +
+	"\x10BACKUP_KIND_AUTO\x10\x02\x12\x1b\n" +
+	"\x17BACKUP_KIND_PRE_RESTORE\x10\x03\x12\x16\n" +
+	"\x12BACKUP_KIND_UPLOAD\x10\x04*\xbb\x01\n" +
+	"\vRestoreStep\x12\x1c\n" +
+	"\x18RESTORE_STEP_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14RESTORE_STEP_WAITING\x10\x01\x12\x1e\n" +
+	"\x1aRESTORE_STEP_SAFETY_BACKUP\x10\x02\x12\x1a\n" +
+	"\x16RESTORE_STEP_RESTORING\x10\x03\x12\x1a\n" +
+	"\x16RESTORE_STEP_MIGRATING\x10\x04\x12\x1c\n" +
+	"\x18RESTORE_STEP_SIGNING_OUT\x10\x052\xc2\a\n" +
 	"\rBackupService\x12b\n" +
 	"\fCreateBackup\x12$.backup_iface.v1.CreateBackupRequest\x1a%.backup_iface.v1.CreateBackupResponse\"\x05\x8a\xb5\x18\x01\x01\x12_\n" +
 	"\vListBackups\x12#.backup_iface.v1.ListBackupsRequest\x1a$.backup_iface.v1.ListBackupsResponse\"\x05\x8a\xb5\x18\x01\x01\x12b\n" +
-	"\fDeleteBackup\x12$.backup_iface.v1.DeleteBackupRequest\x1a%.backup_iface.v1.DeleteBackupResponse\"\x05\x8a\xb5\x18\x01\x01B?Z=github.com/justmart/backend/gen/backup_iface/v1;backupifacev1b\x06proto3"
+	"\fDeleteBackup\x12$.backup_iface.v1.DeleteBackupRequest\x1a%.backup_iface.v1.DeleteBackupResponse\"\x05\x8a\xb5\x18\x01\x01\x12h\n" +
+	"\x0eDownloadBackup\x12&.backup_iface.v1.DownloadBackupRequest\x1a'.backup_iface.v1.DownloadBackupResponse\"\x05\x8a\xb5\x18\x01\x01\x12b\n" +
+	"\fUploadBackup\x12$.backup_iface.v1.UploadBackupRequest\x1a%.backup_iface.v1.UploadBackupResponse\"\x05\x8a\xb5\x18\x01\x01\x12q\n" +
+	"\x11GetBackupSettings\x12).backup_iface.v1.GetBackupSettingsRequest\x1a*.backup_iface.v1.GetBackupSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12q\n" +
+	"\x11SetBackupSchedule\x12).backup_iface.v1.SetBackupScheduleRequest\x1a*.backup_iface.v1.SetBackupScheduleResponse\"\x05\x8a\xb5\x18\x01\x01\x12e\n" +
+	"\rRestoreBackup\x12%.backup_iface.v1.RestoreBackupRequest\x1a&.backup_iface.v1.RestoreBackupResponse\"\x05\x8a\xb5\x18\x01\x01\x12m\n" +
+	"\x10GetRestoreStatus\x12(.backup_iface.v1.GetRestoreStatusRequest\x1a).backup_iface.v1.GetRestoreStatusResponse\"\x04\x80\xb5\x18\x01B?Z=github.com/justmart/backend/gen/backup_iface/v1;backupifacev1b\x06proto3"
 
 var (
 	file_backup_iface_v1_backup_proto_rawDescOnce sync.Once
@@ -405,30 +1391,68 @@ func file_backup_iface_v1_backup_proto_rawDescGZIP() []byte {
 	return file_backup_iface_v1_backup_proto_rawDescData
 }
 
-var file_backup_iface_v1_backup_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_backup_iface_v1_backup_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_backup_iface_v1_backup_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_backup_iface_v1_backup_proto_goTypes = []any{
-	(*Backup)(nil),               // 0: backup_iface.v1.Backup
-	(*CreateBackupRequest)(nil),  // 1: backup_iface.v1.CreateBackupRequest
-	(*CreateBackupResponse)(nil), // 2: backup_iface.v1.CreateBackupResponse
-	(*ListBackupsRequest)(nil),   // 3: backup_iface.v1.ListBackupsRequest
-	(*ListBackupsResponse)(nil),  // 4: backup_iface.v1.ListBackupsResponse
-	(*DeleteBackupRequest)(nil),  // 5: backup_iface.v1.DeleteBackupRequest
-	(*DeleteBackupResponse)(nil), // 6: backup_iface.v1.DeleteBackupResponse
+	(BackupKind)(0),                   // 0: backup_iface.v1.BackupKind
+	(RestoreStep)(0),                  // 1: backup_iface.v1.RestoreStep
+	(*Backup)(nil),                    // 2: backup_iface.v1.Backup
+	(*CreateBackupRequest)(nil),       // 3: backup_iface.v1.CreateBackupRequest
+	(*CreateBackupResponse)(nil),      // 4: backup_iface.v1.CreateBackupResponse
+	(*ListBackupsRequest)(nil),        // 5: backup_iface.v1.ListBackupsRequest
+	(*ListBackupsResponse)(nil),       // 6: backup_iface.v1.ListBackupsResponse
+	(*DeleteBackupRequest)(nil),       // 7: backup_iface.v1.DeleteBackupRequest
+	(*DeleteBackupResponse)(nil),      // 8: backup_iface.v1.DeleteBackupResponse
+	(*DownloadBackupRequest)(nil),     // 9: backup_iface.v1.DownloadBackupRequest
+	(*DownloadBackupResponse)(nil),    // 10: backup_iface.v1.DownloadBackupResponse
+	(*UploadBackupRequest)(nil),       // 11: backup_iface.v1.UploadBackupRequest
+	(*UploadBackupResponse)(nil),      // 12: backup_iface.v1.UploadBackupResponse
+	(*BackupSchedule)(nil),            // 13: backup_iface.v1.BackupSchedule
+	(*BackupRun)(nil),                 // 14: backup_iface.v1.BackupRun
+	(*RestoreSupport)(nil),            // 15: backup_iface.v1.RestoreSupport
+	(*GetBackupSettingsRequest)(nil),  // 16: backup_iface.v1.GetBackupSettingsRequest
+	(*GetBackupSettingsResponse)(nil), // 17: backup_iface.v1.GetBackupSettingsResponse
+	(*SetBackupScheduleRequest)(nil),  // 18: backup_iface.v1.SetBackupScheduleRequest
+	(*SetBackupScheduleResponse)(nil), // 19: backup_iface.v1.SetBackupScheduleResponse
+	(*RestoreBackupRequest)(nil),      // 20: backup_iface.v1.RestoreBackupRequest
+	(*RestoreBackupResponse)(nil),     // 21: backup_iface.v1.RestoreBackupResponse
+	(*GetRestoreStatusRequest)(nil),   // 22: backup_iface.v1.GetRestoreStatusRequest
+	(*GetRestoreStatusResponse)(nil),  // 23: backup_iface.v1.GetRestoreStatusResponse
 }
 var file_backup_iface_v1_backup_proto_depIdxs = []int32{
-	0, // 0: backup_iface.v1.CreateBackupResponse.backup:type_name -> backup_iface.v1.Backup
-	0, // 1: backup_iface.v1.ListBackupsResponse.backups:type_name -> backup_iface.v1.Backup
-	1, // 2: backup_iface.v1.BackupService.CreateBackup:input_type -> backup_iface.v1.CreateBackupRequest
-	3, // 3: backup_iface.v1.BackupService.ListBackups:input_type -> backup_iface.v1.ListBackupsRequest
-	5, // 4: backup_iface.v1.BackupService.DeleteBackup:input_type -> backup_iface.v1.DeleteBackupRequest
-	2, // 5: backup_iface.v1.BackupService.CreateBackup:output_type -> backup_iface.v1.CreateBackupResponse
-	4, // 6: backup_iface.v1.BackupService.ListBackups:output_type -> backup_iface.v1.ListBackupsResponse
-	6, // 7: backup_iface.v1.BackupService.DeleteBackup:output_type -> backup_iface.v1.DeleteBackupResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: backup_iface.v1.Backup.kind:type_name -> backup_iface.v1.BackupKind
+	2,  // 1: backup_iface.v1.CreateBackupResponse.backup:type_name -> backup_iface.v1.Backup
+	2,  // 2: backup_iface.v1.ListBackupsResponse.backups:type_name -> backup_iface.v1.Backup
+	2,  // 3: backup_iface.v1.UploadBackupResponse.backup:type_name -> backup_iface.v1.Backup
+	13, // 4: backup_iface.v1.GetBackupSettingsResponse.schedule:type_name -> backup_iface.v1.BackupSchedule
+	14, // 5: backup_iface.v1.GetBackupSettingsResponse.last_run:type_name -> backup_iface.v1.BackupRun
+	15, // 6: backup_iface.v1.GetBackupSettingsResponse.restore:type_name -> backup_iface.v1.RestoreSupport
+	13, // 7: backup_iface.v1.SetBackupScheduleRequest.schedule:type_name -> backup_iface.v1.BackupSchedule
+	13, // 8: backup_iface.v1.SetBackupScheduleResponse.schedule:type_name -> backup_iface.v1.BackupSchedule
+	1,  // 9: backup_iface.v1.GetRestoreStatusResponse.step:type_name -> backup_iface.v1.RestoreStep
+	3,  // 10: backup_iface.v1.BackupService.CreateBackup:input_type -> backup_iface.v1.CreateBackupRequest
+	5,  // 11: backup_iface.v1.BackupService.ListBackups:input_type -> backup_iface.v1.ListBackupsRequest
+	7,  // 12: backup_iface.v1.BackupService.DeleteBackup:input_type -> backup_iface.v1.DeleteBackupRequest
+	9,  // 13: backup_iface.v1.BackupService.DownloadBackup:input_type -> backup_iface.v1.DownloadBackupRequest
+	11, // 14: backup_iface.v1.BackupService.UploadBackup:input_type -> backup_iface.v1.UploadBackupRequest
+	16, // 15: backup_iface.v1.BackupService.GetBackupSettings:input_type -> backup_iface.v1.GetBackupSettingsRequest
+	18, // 16: backup_iface.v1.BackupService.SetBackupSchedule:input_type -> backup_iface.v1.SetBackupScheduleRequest
+	20, // 17: backup_iface.v1.BackupService.RestoreBackup:input_type -> backup_iface.v1.RestoreBackupRequest
+	22, // 18: backup_iface.v1.BackupService.GetRestoreStatus:input_type -> backup_iface.v1.GetRestoreStatusRequest
+	4,  // 19: backup_iface.v1.BackupService.CreateBackup:output_type -> backup_iface.v1.CreateBackupResponse
+	6,  // 20: backup_iface.v1.BackupService.ListBackups:output_type -> backup_iface.v1.ListBackupsResponse
+	8,  // 21: backup_iface.v1.BackupService.DeleteBackup:output_type -> backup_iface.v1.DeleteBackupResponse
+	10, // 22: backup_iface.v1.BackupService.DownloadBackup:output_type -> backup_iface.v1.DownloadBackupResponse
+	12, // 23: backup_iface.v1.BackupService.UploadBackup:output_type -> backup_iface.v1.UploadBackupResponse
+	17, // 24: backup_iface.v1.BackupService.GetBackupSettings:output_type -> backup_iface.v1.GetBackupSettingsResponse
+	19, // 25: backup_iface.v1.BackupService.SetBackupSchedule:output_type -> backup_iface.v1.SetBackupScheduleResponse
+	21, // 26: backup_iface.v1.BackupService.RestoreBackup:output_type -> backup_iface.v1.RestoreBackupResponse
+	23, // 27: backup_iface.v1.BackupService.GetRestoreStatus:output_type -> backup_iface.v1.GetRestoreStatusResponse
+	19, // [19:28] is the sub-list for method output_type
+	10, // [10:19] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_backup_iface_v1_backup_proto_init() }
@@ -441,13 +1465,14 @@ func file_backup_iface_v1_backup_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_backup_iface_v1_backup_proto_rawDesc), len(file_backup_iface_v1_backup_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   7,
+			NumEnums:      2,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_backup_iface_v1_backup_proto_goTypes,
 		DependencyIndexes: file_backup_iface_v1_backup_proto_depIdxs,
+		EnumInfos:         file_backup_iface_v1_backup_proto_enumTypes,
 		MessageInfos:      file_backup_iface_v1_backup_proto_msgTypes,
 	}.Build()
 	File_backup_iface_v1_backup_proto = out.File

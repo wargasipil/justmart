@@ -8,7 +8,6 @@ package main
 
 import (
 	"github.com/justmart/backend/internal/service/auth"
-	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/branch"
 	"github.com/justmart/backend/internal/service/category"
@@ -53,11 +52,12 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		return nil, nil, err
 	}
 	userService := user.NewUserService(db)
-	issuer := provideIssuer(config)
+	issuer := provideIssuer(config, db)
 	refreshIssuer := provideRefreshIssuer(config, db)
 	loginLimiter := provideLoginLimiter()
 	authService := auth.NewAuthService(db, issuer, refreshIssuer, loginLimiter)
-	backups := backup.NewBackupService(db, config)
+	gate := provideGate()
+	backups := provideBackupService(db, config, gate, issuer)
 	batchService := batch.NewBatchService(db)
 	branchService := branch.NewBranchService(db)
 	connectorService := provideConnectorService(config)
@@ -126,7 +126,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	}
 	v := provideAuthPolicy()
 	handlerOption := provideInterceptors(issuer, v, db)
-	handler := provideRootHandler(handlers, handlerOption)
+	handler := provideRootHandler(handlers, handlerOption, gate)
 	server := provideHTTPServer(config, handler)
 	tunnelRunner := provideTunnelRunner(mainTunnelToken)
 	registry := provideEventRegistry(financeService, saleAnalytic, stockAnalytic)
@@ -136,12 +136,13 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		return nil, nil, err
 	}
 	app := &App{
-		Cfg:    config,
-		DB:     db,
-		Users:  userService,
-		Server: server,
-		Tunnel: tunnelRunner,
-		Events: bus,
+		Cfg:     config,
+		DB:      db,
+		Users:   userService,
+		Server:  server,
+		Tunnel:  tunnelRunner,
+		Events:  bus,
+		Backups: backups,
 	}
 	return app, func() {
 		cleanup2()

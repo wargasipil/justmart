@@ -1607,6 +1607,24 @@
       "hasSubcategories": "Pindahkan atau arsipkan dulu sub-kategorinya",
       "archived": "Kategori itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
       "notFound": "Kategori itu tidak ditemukan"
+    },
+    "backup": {
+      "notFound": "Cadangan ini tidak ada lagi.",
+      "confirmMismatch": "Nama toko yang diketik tidak cocok.",
+      "engineMismatch": "Berkas ini cadangan dari jenis database lain dan tidak bisa dipulihkan di sini.",
+      "invalidFile": "Berkas ini bukan cadangan Justmart yang bisa dibaca.",
+      "tooNew": "Cadangan ini dibuat oleh versi Justmart yang lebih baru. Perbarui aplikasi dulu.",
+      "busy": "Cadangan atau pemulihan lain sedang berjalan. Coba lagi sebentar lagi.",
+      "requestsRunning": "Masih ada transaksi yang berjalan. Coba lagi sebentar lagi.",
+      "safetyBackupFailed": "Cadangan pengaman gagal dibuat, jadi data tidak diubah.",
+      "restoreFailed": "Pemulihan gagal. Data dikembalikan seperti sebelum pemulihan.",
+      "rollbackFailed": "Pemulihan gagal dan data tidak bisa dikembalikan otomatis. Pulihkan cadangan \"Sebelum pulihkan\" terbaru.",
+      "timeInvalid": "Jam harus berformat JJ:MM, misalnya 02:00.",
+      "keepDaysInvalid": "Lama simpan harus 1 sampai 365 hari.",
+      "restoreNoPgTools": "Alat PostgreSQL (pg_dump dan psql) tidak ada di server ini.",
+      "restoreNoCreatedb": "Pengguna database tidak boleh membuat database baru.",
+      "restoreNotOwner": "Pengguna database bukan pemilik database Justmart.",
+      "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya."
     }
   },
   "credit": {

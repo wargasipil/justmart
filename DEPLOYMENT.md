@@ -125,6 +125,8 @@ so no `pg_dump` is involved. Create them in-app (OWNER → Settings → Backups)
 pull them down with `fly ssh sftp get /data/backups/<dir>/database.sqlite`.
 **Backups on the volume die with the volume** — copy them off-box regularly.
 
+The daily automatic backup runs on the machine (02:00 `TZ=Asia/Jakarta`) into `/data/backups`; restore works in-app (SQLite). Backups on the volume still die with the volume — use **Unduh** in Cadangan (or `fly ssh sftp get`) to keep copies elsewhere, and **Unggah berkas cadangan** in the restore dialog to bring one back.
+
 ### Ops
 ```sh
 fly logs                # structured JSON logs
@@ -226,7 +228,11 @@ The same portable flavor, built with the `license` build tag so the install must
   - **In-app** (OWNER → Settings → Backups → Create) — `BackupService.CreateBackup`; same screen lists past backups + a Delete with confirm. Refreshes every 60s.
   - **Docker / dev CLI** — `make backup` (uses the compose Postgres' bundled `pg_dump`).
   - **Windows CLI** — `C:\Program Files\Justmart\scripts\justmart-backup.bat` (uses the bundled `pg_dump.exe`).
-- **Restore is manual.** A maintenance-mode UX is deferred, so there's no in-app restore button. Choose by flavor:
+- **Daily automatic backup**: on by default at 02:00 (server time zone = shop time), automatic backups kept 30 days; change it in OWNER → Settings → Cadangan → Jadwal. Manual and "Sebelum pulihkan" backups are never deleted automatically. A server that was off at the scheduled time makes the backup as soon as it starts. The Jadwal card shows the last run (or its error) and the next one. You no longer need the cron / Task Scheduler job for nightlies (keep it if you also ship backups off-host).
+- **Restore in the app**: OWNER → Settings → Cadangan → **Pulihkan…** → choose a backup (or upload a downloaded backup file) → type the shop name. The app first makes a "Sebelum pulihkan" backup of the current data, shows other users a "Sedang memulihkan data" screen while it runs, brings the restored data up to this version, and signs everyone out. If anything fails the data is put back. A backup made by a NEWER Justmart is refused (update first).
+  - **Works in-app on**: SQLite (portable, Fly, `database.driver: sqlite`), Docker Compose prod (the `justmart` DB user is a superuser and the image has `pg_dump`/`psql`), the Windows installer (bundled `pgsql\bin` + the `justmart` superuser).
+  - **Manual only on**: a managed Postgres whose user cannot `CREATE DATABASE` or does not own the database, or a host without `psql`. The Cadangan card says which and links here. Use the manual steps below.
+- **Manual restore** (always available). Choose by flavor:
   - **Docker (compressed)**: stop the app, restore, restart.
     ```sh
     docker compose -f docker-compose.prod.yml stop app
@@ -248,7 +254,7 @@ The same portable flavor, built with the `license` build tag so the install must
     cp backups/backup_<TS>/database.sqlite ./justmart.db   # = your database.path
     # (remove any stale ./justmart.db-wal / -shm sidecars), then start the server
     ```
-- **Operational discipline**: keep at least 7 nightlies; ship the latest off-host weekly (rsync / S3 / external drive). Test restore against a fresh DB before you rely on a backup.
+- **Operational discipline**: the schedule keeps 30 days of automatic backups by default; ship the latest off-host weekly (Unduh in the app, rsync / S3 / external drive). Test restore against a fresh DB before you rely on a backup.
 - **Why the Docker image is no longer distroless**: `BackupService` subprocesses `pg_dump`, which doesn't ship in `distroless/static`. The runtime base switched to `debian:bookworm-slim` + `postgresql-client` (~80 MB heavier). The container still runs as a non-root UID (65532).
 - **pg_dump auto-resolution**: every in-app `Create backup` looks for pg_dump in this order — system PATH → bundled next to the justmart binary (`<install>/pgsql/bin/pg_dump.exe`, the Windows installer layout — works even though the installer doesn't put that dir on PATH) → cache at `backup.pg_tools_dir` (default `%LOCALAPPDATA%\justmart\pgtools` on Windows / `~/.cache/justmart/pgtools` on Linux) → on **Windows only**, auto-download the EDB binaries zip (~75 MB) into the cache and reuse it. Linux without `postgresql-client` (and outside Docker) gets a clear "install postgresql-client" error instead of a download — apt is the right answer there. Override the cache root with `JUSTMART_PG_TOOLS_DIR`.
 - **First-time Create cost on Windows dev**: the EDB zip download is **~75 MB** and has been observed taking **30+ min on slow foreign network links** before the remote occasionally drops the connection. The resolver supports **HTTP Range resume** (partial `.tmp` files survive failures) and retries up to 3 times in one Create call, so a click eventually succeeds even on flaky links. Subsequent backups use the cached binary and complete in under a second.

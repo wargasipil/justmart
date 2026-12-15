@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strings"
-	"time"
 
 	"connectrpc.com/connect"
 
@@ -40,31 +38,7 @@ func (s *Backups) ListBackups(
 		if !e.IsDir() || !backupNameRe.MatchString(e.Name()) {
 			continue
 		}
-		dir := filepath.Join(s.directory, e.Name())
-		// The dump file is engine-specific (.sql.gz for Postgres, .sqlite for
-		// SQLite); stat whichever is present so size is right for both.
-		var size int64
-		if info, serr := os.Stat(filepath.Join(dir, dumpFileName)); serr == nil {
-			size = info.Size()
-		} else if info, serr := os.Stat(filepath.Join(dir, sqliteDumpFileName)); serr == nil {
-			size = info.Size()
-		}
-		// Parse the timestamp out of the name; fall back to dir mtime so a
-		// listing never silently drops a real backup.
-		var created int64
-		if t, perr := time.ParseInLocation("2006-01-02_150405",
-			strings.TrimPrefix(e.Name(), "backup_"), time.Local); perr == nil {
-			created = t.Unix()
-		} else if di, derr := e.Info(); derr == nil {
-			created = di.ModTime().Unix()
-		}
-		schemaVersion := readManifestSchemaVersion(filepath.Join(dir, manifestFileName))
-		out.Backups = append(out.Backups, &backupifacev1.Backup{
-			Name:          e.Name(),
-			CreatedAt:     created,
-			SizeBytes:     size,
-			SchemaVersion: schemaVersion,
-		})
+		out.Backups = append(out.Backups, backupFromDir(filepath.Join(s.directory, e.Name()), e.Name()))
 	}
 	// Name is the tiebreak: two backups taken in the same second would otherwise
 	// order non-deterministically and could repeat/vanish across pages. The name

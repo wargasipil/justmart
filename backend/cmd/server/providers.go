@@ -31,6 +31,7 @@ import (
 	"github.com/justmart/backend/internal/db"
 	"github.com/justmart/backend/internal/dbmigrate"
 	"github.com/justmart/backend/internal/events"
+	"github.com/justmart/backend/internal/maintenance"
 	authsvc "github.com/justmart/backend/internal/service/auth"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/batch"
@@ -145,7 +146,7 @@ var authSet = wire.NewSet(
 // provide* wrapper below.
 var serviceSet = wire.NewSet(
 	authsvc.NewAuthService,
-	backup.NewBackupService,
+	provideBackupService,
 	batch.NewBatchService,
 	branch.NewBranchService,
 	customer.NewCustomerService,
@@ -191,6 +192,7 @@ var eventSet = wire.NewSet(
 // httpSet: the root mux (Connect API under /api + /healthz + embedded SPA) and
 // the http.Server it is served on.
 var httpSet = wire.NewSet(
+	provideGate,
 	provideRootHandler,
 	provideHTTPServer,
 )
@@ -266,11 +268,34 @@ func provideTunnelRunner(token tunnelToken) TunnelRunner {
 	}
 }
 
-func provideIssuer(cfg *config.Config) *auth.Issuer {
-	return &auth.Issuer{
+func provideIssuer(cfg *config.Config, gormDB *gorm.DB) *auth.Issuer {
+	issuer := &auth.Issuer{
 		Secret: []byte(cfg.Auth.JWTSecret),
 		TTL:    cfg.Auth.AccessTokenTTL,
 	}
+	// A restore from backup signs every session out by refusing access tokens
+	// issued before it; the cut-off is stored so a restart keeps it.
+	if nb, err := common.GetAuthNotBefore(context.Background(), gormDB); err != nil {
+		slog.Warn("could not read the sign-out cut-off", "error", err)
+	} else if !nb.IsZero() {
+		issuer.SetNotBefore(nb)
+	}
+	return issuer
+}
+
+// provideGate is the maintenance switch a restore closes: while closed every
+// /api request except the restore itself, its public status poll, health and
+// the print connector is refused with "maintenance.restoring".
+func provideGate() *maintenance.Gate {
+	return maintenance.NewGate(maintenance.DefaultExempt...)
+}
+
+// provideBackupService wires the backup service to the gate and the issuer it
+// needs for a restore.
+func provideBackupService(gormDB *gorm.DB, cfg *config.Config, gate *maintenance.Gate, issuer *auth.Issuer) *backup.Backups {
+	svc := backup.NewBackupService(gormDB, cfg)
+	svc.SetRuntime(gate, issuer)
+	return svc
 }
 
 func provideRefreshIssuer(cfg *config.Config, gormDB *gorm.DB) *auth.RefreshIssuer {
@@ -340,7 +365,7 @@ func provideSettingsService(
 // provideRootHandler mounts the Connect handlers under /api (so the embedded
 // SPA can share the same origin — frontend transport baseUrl="/api"), adds the
 // /healthz liveness probe, and serves the SPA from everything else.
-func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Handler {
+func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate) http.Handler {
 	apiMux := http.NewServeMux()
 	apiMux.Handle(healthifacev1connect.NewHealthServiceHandler(h.Health, interceptors))
 	apiMux.Handle(userifacev1connect.NewAuthServiceHandler(h.Auth, interceptors))
@@ -377,7 +402,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	apiMux.Handle(backupifacev1connect.NewBackupServiceHandler(h.Backups, interceptors))
 
 	root := http.NewServeMux()
-	root.Handle("/api/", http.StripPrefix("/api", apiMux))
+	root.Handle("/api/", http.StripPrefix("/api", gate.Middleware(apiMux)))
 	root.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))

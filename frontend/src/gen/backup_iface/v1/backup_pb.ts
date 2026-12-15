@@ -2,8 +2,8 @@
 // @generated from file backup_iface/v1/backup.proto (package backup_iface.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file backup_iface/v1/backup.proto.
  */
 export const file_backup_iface_v1_backup: GenFile = /*@__PURE__*/
-  fileDesc("ChxiYWNrdXBfaWZhY2UvdjEvYmFja3VwLnByb3RvEg9iYWNrdXBfaWZhY2UudjEiVgoGQmFja3VwEgwKBG5hbWUYASABKAkSEgoKY3JlYXRlZF9hdBgCIAEoAxISCgpzaXplX2J5dGVzGAMgASgDEhYKDnNjaGVtYV92ZXJzaW9uGAQgASgFIhUKE0NyZWF0ZUJhY2t1cFJlcXVlc3QiPwoUQ3JlYXRlQmFja3VwUmVzcG9uc2USJwoGYmFja3VwGAEgASgLMhcuYmFja3VwX2lmYWNlLnYxLkJhY2t1cCIzChJMaXN0QmFja3Vwc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFIk4KE0xpc3RCYWNrdXBzUmVzcG9uc2USKAoHYmFja3VwcxgBIAMoCzIXLmJhY2t1cF9pZmFjZS52MS5CYWNrdXASDQoFdG90YWwYAiABKAUiIwoTRGVsZXRlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIhYKFERlbGV0ZUJhY2t1cFJlc3BvbnNlMrgCCg1CYWNrdXBTZXJ2aWNlEmIKDENyZWF0ZUJhY2t1cBIkLmJhY2t1cF9pZmFjZS52MS5DcmVhdGVCYWNrdXBSZXF1ZXN0GiUuYmFja3VwX2lmYWNlLnYxLkNyZWF0ZUJhY2t1cFJlc3BvbnNlIgWKtRgBARJfCgtMaXN0QmFja3VwcxIjLmJhY2t1cF9pZmFjZS52MS5MaXN0QmFja3Vwc1JlcXVlc3QaJC5iYWNrdXBfaWZhY2UudjEuTGlzdEJhY2t1cHNSZXNwb25zZSIFirUYAQESYgoMRGVsZXRlQmFja3VwEiQuYmFja3VwX2lmYWNlLnYxLkRlbGV0ZUJhY2t1cFJlcXVlc3QaJS5iYWNrdXBfaWZhY2UudjEuRGVsZXRlQmFja3VwUmVzcG9uc2UiBYq1GAEBQj9aPWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vYmFja3VwX2lmYWNlL3YxO2JhY2t1cGlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
+  fileDesc("ChxiYWNrdXBfaWZhY2UvdjEvYmFja3VwLnByb3RvEg9iYWNrdXBfaWZhY2UudjEimgEKBkJhY2t1cBIMCgRuYW1lGAEgASgJEhIKCmNyZWF0ZWRfYXQYAiABKAMSEgoKc2l6ZV9ieXRlcxgDIAEoAxIWCg5zY2hlbWFfdmVyc2lvbhgEIAEoBRIpCgRraW5kGAUgASgOMhsuYmFja3VwX2lmYWNlLnYxLkJhY2t1cEtpbmQSFwoPY3JlYXRlZF9ieV9uYW1lGAYgASgJIhUKE0NyZWF0ZUJhY2t1cFJlcXVlc3QiPwoUQ3JlYXRlQmFja3VwUmVzcG9uc2USJwoGYmFja3VwGAEgASgLMhcuYmFja3VwX2lmYWNlLnYxLkJhY2t1cCIzChJMaXN0QmFja3Vwc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFIk4KE0xpc3RCYWNrdXBzUmVzcG9uc2USKAoHYmFja3VwcxgBIAMoCzIXLmJhY2t1cF9pZmFjZS52MS5CYWNrdXASDQoFdG90YWwYAiABKAUiIwoTRGVsZXRlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIhYKFERlbGV0ZUJhY2t1cFJlc3BvbnNlIiUKFURvd25sb2FkQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIjwKFkRvd25sb2FkQmFja3VwUmVzcG9uc2USEQoJZmlsZV9uYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAwiOQoTVXBsb2FkQmFja3VwUmVxdWVzdBIRCglmaWxlX25hbWUYASABKAkSDwoHY29udGVudBgCIAEoDCI/ChRVcGxvYWRCYWNrdXBSZXNwb25zZRInCgZiYWNrdXAYASABKAsyFy5iYWNrdXBfaWZhY2UudjEuQmFja3VwIkIKDkJhY2t1cFNjaGVkdWxlEg8KB2VuYWJsZWQYASABKAgSDAoEdGltZRgCIAEoCRIRCglrZWVwX2RheXMYAyABKAUiSQoJQmFja3VwUnVuEgoKAmF0GAEgASgDEgoKAm9rGAIgASgIEg8KB21lc3NhZ2UYAyABKAkSEwoLYmFja3VwX25hbWUYBCABKAkiQwoOUmVzdG9yZVN1cHBvcnQSEQoJc3VwcG9ydGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIOCgZlbmdpbmUYAyABKAkiGgoYR2V0QmFja3VwU2V0dGluZ3NSZXF1ZXN0It8BChlHZXRCYWNrdXBTZXR0aW5nc1Jlc3BvbnNlEjEKCHNjaGVkdWxlGAEgASgLMh8uYmFja3VwX2lmYWNlLnYxLkJhY2t1cFNjaGVkdWxlEiwKCGxhc3RfcnVuGAIgASgLMhouYmFja3VwX2lmYWNlLnYxLkJhY2t1cFJ1bhITCgtuZXh0X3J1bl9hdBgDIAEoAxIwCgdyZXN0b3JlGAQgASgLMh8uYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVTdXBwb3J0EhoKEmFwcF9zY2hlbWFfdmVyc2lvbhgFIAEoBSJNChhTZXRCYWNrdXBTY2hlZHVsZVJlcXVlc3QSMQoIc2NoZWR1bGUYASABKAsyHy5iYWNrdXBfaWZhY2UudjEuQmFja3VwU2NoZWR1bGUiTgoZU2V0QmFja3VwU2NoZWR1bGVSZXNwb25zZRIxCghzY2hlZHVsZRgBIAEoCzIfLmJhY2t1cF9pZmFjZS52MS5CYWNrdXBTY2hlZHVsZSI1ChRSZXN0b3JlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB2NvbmZpcm0YAiABKAkiMwoVUmVzdG9yZUJhY2t1cFJlc3BvbnNlEhoKEnByZV9yZXN0b3JlX2JhY2t1cBgBIAEoCSIZChdHZXRSZXN0b3JlU3RhdHVzUmVxdWVzdCJqChhHZXRSZXN0b3JlU3RhdHVzUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEioKBHN0ZXAYAiABKA4yHC5iYWNrdXBfaWZhY2UudjEuUmVzdG9yZVN0ZXASEgoKc3RhcnRlZF9hdBgDIAEoAyqMAQoKQmFja3VwS2luZBIbChdCQUNLVVBfS0lORF9VTlNQRUNJRklFRBAAEhYKEkJBQ0tVUF9LSU5EX01BTlVBTBABEhQKEEJBQ0tVUF9LSU5EX0FVVE8QAhIbChdCQUNLVVBfS0lORF9QUkVfUkVTVE9SRRADEhYKEkJBQ0tVUF9LSU5EX1VQTE9BRBAEKrsBCgtSZXN0b3JlU3RlcBIcChhSRVNUT1JFX1NURVBfVU5TUEVDSUZJRUQQABIYChRSRVNUT1JFX1NURVBfV0FJVElORxABEh4KGlJFU1RPUkVfU1RFUF9TQUZFVFlfQkFDS1VQEAISGgoWUkVTVE9SRV9TVEVQX1JFU1RPUklORxADEhoKFlJFU1RPUkVfU1RFUF9NSUdSQVRJTkcQBBIcChhSRVNUT1JFX1NURVBfU0lHTklOR19PVVQQBTLCBwoNQmFja3VwU2VydmljZRJiCgxDcmVhdGVCYWNrdXASJC5iYWNrdXBfaWZhY2UudjEuQ3JlYXRlQmFja3VwUmVxdWVzdBolLmJhY2t1cF9pZmFjZS52MS5DcmVhdGVCYWNrdXBSZXNwb25zZSIFirUYAQESXwoLTGlzdEJhY2t1cHMSIy5iYWNrdXBfaWZhY2UudjEuTGlzdEJhY2t1cHNSZXF1ZXN0GiQuYmFja3VwX2lmYWNlLnYxLkxpc3RCYWNrdXBzUmVzcG9uc2UiBYq1GAEBEmIKDERlbGV0ZUJhY2t1cBIkLmJhY2t1cF9pZmFjZS52MS5EZWxldGVCYWNrdXBSZXF1ZXN0GiUuYmFja3VwX2lmYWNlLnYxLkRlbGV0ZUJhY2t1cFJlc3BvbnNlIgWKtRgBARJoCg5Eb3dubG9hZEJhY2t1cBImLmJhY2t1cF9pZmFjZS52MS5Eb3dubG9hZEJhY2t1cFJlcXVlc3QaJy5iYWNrdXBfaWZhY2UudjEuRG93bmxvYWRCYWNrdXBSZXNwb25zZSIFirUYAQESYgoMVXBsb2FkQmFja3VwEiQuYmFja3VwX2lmYWNlLnYxLlVwbG9hZEJhY2t1cFJlcXVlc3QaJS5iYWNrdXBfaWZhY2UudjEuVXBsb2FkQmFja3VwUmVzcG9uc2UiBYq1GAEBEnEKEUdldEJhY2t1cFNldHRpbmdzEikuYmFja3VwX2lmYWNlLnYxLkdldEJhY2t1cFNldHRpbmdzUmVxdWVzdBoqLmJhY2t1cF9pZmFjZS52MS5HZXRCYWNrdXBTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJxChFTZXRCYWNrdXBTY2hlZHVsZRIpLmJhY2t1cF9pZmFjZS52MS5TZXRCYWNrdXBTY2hlZHVsZVJlcXVlc3QaKi5iYWNrdXBfaWZhY2UudjEuU2V0QmFja3VwU2NoZWR1bGVSZXNwb25zZSIFirUYAQESZQoNUmVzdG9yZUJhY2t1cBIlLmJhY2t1cF9pZmFjZS52MS5SZXN0b3JlQmFja3VwUmVxdWVzdBomLmJhY2t1cF9pZmFjZS52MS5SZXN0b3JlQmFja3VwUmVzcG9uc2UiBYq1GAEBEm0KEEdldFJlc3RvcmVTdGF0dXMSKC5iYWNrdXBfaWZhY2UudjEuR2V0UmVzdG9yZVN0YXR1c1JlcXVlc3QaKS5iYWNrdXBfaWZhY2UudjEuR2V0UmVzdG9yZVN0YXR1c1Jlc3BvbnNlIgSAtRgBQj9aPWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vYmFja3VwX2lmYWNlL3YxO2JhY2t1cGlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
 
 /**
  * One backup directory on disk:
@@ -51,6 +51,21 @@ export type Backup = Message<"backup_iface.v1.Backup"> & {
    * @generated from field: int32 schema_version = 4;
    */
   schemaVersion: number;
+
+  /**
+   * Who or what made it (manifest.txt `kind`); a backup from before kinds
+   * existed reads MANUAL, so it is never pruned.
+   *
+   * @generated from field: backup_iface.v1.BackupKind kind = 5;
+   */
+  kind: BackupKind;
+
+  /**
+   * The user who made it (manual / pre-restore / upload), "" for automatic.
+   *
+   * @generated from field: string created_by_name = 6;
+   */
+  createdByName: string;
 };
 
 /**
@@ -165,6 +180,454 @@ export const DeleteBackupResponseSchema: GenMessage<DeleteBackupResponse> = /*@_
   messageDesc(file_backup_iface_v1_backup, 6);
 
 /**
+ * @generated from message backup_iface.v1.DownloadBackupRequest
+ */
+export type DownloadBackupRequest = Message<"backup_iface.v1.DownloadBackupRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.DownloadBackupRequest.
+ * Use `create(DownloadBackupRequestSchema)` to create a new message.
+ */
+export const DownloadBackupRequestSchema: GenMessage<DownloadBackupRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 7);
+
+/**
+ * @generated from message backup_iface.v1.DownloadBackupResponse
+ */
+export type DownloadBackupResponse = Message<"backup_iface.v1.DownloadBackupResponse"> & {
+  /**
+   * Suggested file name, e.g. "justmart_2026-12-14_020000.sqlite".
+   *
+   * @generated from field: string file_name = 1;
+   */
+  fileName: string;
+
+  /**
+   * @generated from field: bytes content = 2;
+   */
+  content: Uint8Array;
+};
+
+/**
+ * Describes the message backup_iface.v1.DownloadBackupResponse.
+ * Use `create(DownloadBackupResponseSchema)` to create a new message.
+ */
+export const DownloadBackupResponseSchema: GenMessage<DownloadBackupResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 8);
+
+/**
+ * @generated from message backup_iface.v1.UploadBackupRequest
+ */
+export type UploadBackupRequest = Message<"backup_iface.v1.UploadBackupRequest"> & {
+  /**
+   * @generated from field: string file_name = 1;
+   */
+  fileName: string;
+
+  /**
+   * database.sqlite (SQLite) or database.sql.gz / database.sql (Postgres).
+   *
+   * @generated from field: bytes content = 2;
+   */
+  content: Uint8Array;
+};
+
+/**
+ * Describes the message backup_iface.v1.UploadBackupRequest.
+ * Use `create(UploadBackupRequestSchema)` to create a new message.
+ */
+export const UploadBackupRequestSchema: GenMessage<UploadBackupRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 9);
+
+/**
+ * @generated from message backup_iface.v1.UploadBackupResponse
+ */
+export type UploadBackupResponse = Message<"backup_iface.v1.UploadBackupResponse"> & {
+  /**
+   * @generated from field: backup_iface.v1.Backup backup = 1;
+   */
+  backup?: Backup | undefined;
+};
+
+/**
+ * Describes the message backup_iface.v1.UploadBackupResponse.
+ * Use `create(UploadBackupResponseSchema)` to create a new message.
+ */
+export const UploadBackupResponseSchema: GenMessage<UploadBackupResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 10);
+
+/**
+ * @generated from message backup_iface.v1.BackupSchedule
+ */
+export type BackupSchedule = Message<"backup_iface.v1.BackupSchedule"> & {
+  /**
+   * @generated from field: bool enabled = 1;
+   */
+  enabled: boolean;
+
+  /**
+   * Shop-local time of day, "HH:MM" (24h).
+   *
+   * @generated from field: string time = 2;
+   */
+  time: string;
+
+  /**
+   * Automatic backups older than this many days are deleted (1..365).
+   *
+   * @generated from field: int32 keep_days = 3;
+   */
+  keepDays: number;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupSchedule.
+ * Use `create(BackupScheduleSchema)` to create a new message.
+ */
+export const BackupScheduleSchema: GenMessage<BackupSchedule> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 11);
+
+/**
+ * @generated from message backup_iface.v1.BackupRun
+ */
+export type BackupRun = Message<"backup_iface.v1.BackupRun"> & {
+  /**
+   * Unix seconds of the last attempt; 0 = never ran.
+   *
+   * @generated from field: int64 at = 1;
+   */
+  at: bigint;
+
+  /**
+   * @generated from field: bool ok = 2;
+   */
+  ok: boolean;
+
+  /**
+   * Error text when !ok.
+   *
+   * @generated from field: string message = 3;
+   */
+  message: string;
+
+  /**
+   * The backup it made when ok.
+   *
+   * @generated from field: string backup_name = 4;
+   */
+  backupName: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupRun.
+ * Use `create(BackupRunSchema)` to create a new message.
+ */
+export const BackupRunSchema: GenMessage<BackupRun> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 12);
+
+/**
+ * @generated from message backup_iface.v1.RestoreSupport
+ */
+export type RestoreSupport = Message<"backup_iface.v1.RestoreSupport"> & {
+  /**
+   * @generated from field: bool supported = 1;
+   */
+  supported: boolean;
+
+  /**
+   * Stable token naming why not (backup.restore_*), "" when supported.
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+
+  /**
+   * "sqlite" or "postgres".
+   *
+   * @generated from field: string engine = 3;
+   */
+  engine: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreSupport.
+ * Use `create(RestoreSupportSchema)` to create a new message.
+ */
+export const RestoreSupportSchema: GenMessage<RestoreSupport> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 13);
+
+/**
+ * @generated from message backup_iface.v1.GetBackupSettingsRequest
+ */
+export type GetBackupSettingsRequest = Message<"backup_iface.v1.GetBackupSettingsRequest"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.GetBackupSettingsRequest.
+ * Use `create(GetBackupSettingsRequestSchema)` to create a new message.
+ */
+export const GetBackupSettingsRequestSchema: GenMessage<GetBackupSettingsRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 14);
+
+/**
+ * @generated from message backup_iface.v1.GetBackupSettingsResponse
+ */
+export type GetBackupSettingsResponse = Message<"backup_iface.v1.GetBackupSettingsResponse"> & {
+  /**
+   * @generated from field: backup_iface.v1.BackupSchedule schedule = 1;
+   */
+  schedule?: BackupSchedule | undefined;
+
+  /**
+   * @generated from field: backup_iface.v1.BackupRun last_run = 2;
+   */
+  lastRun?: BackupRun | undefined;
+
+  /**
+   * Unix seconds of the next automatic run; 0 when the schedule is off.
+   *
+   * @generated from field: int64 next_run_at = 3;
+   */
+  nextRunAt: bigint;
+
+  /**
+   * @generated from field: backup_iface.v1.RestoreSupport restore = 4;
+   */
+  restore?: RestoreSupport | undefined;
+
+  /**
+   * Newest schema version this app knows; a backup newer than it is refused.
+   *
+   * @generated from field: int32 app_schema_version = 5;
+   */
+  appSchemaVersion: number;
+};
+
+/**
+ * Describes the message backup_iface.v1.GetBackupSettingsResponse.
+ * Use `create(GetBackupSettingsResponseSchema)` to create a new message.
+ */
+export const GetBackupSettingsResponseSchema: GenMessage<GetBackupSettingsResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 15);
+
+/**
+ * @generated from message backup_iface.v1.SetBackupScheduleRequest
+ */
+export type SetBackupScheduleRequest = Message<"backup_iface.v1.SetBackupScheduleRequest"> & {
+  /**
+   * @generated from field: backup_iface.v1.BackupSchedule schedule = 1;
+   */
+  schedule?: BackupSchedule | undefined;
+};
+
+/**
+ * Describes the message backup_iface.v1.SetBackupScheduleRequest.
+ * Use `create(SetBackupScheduleRequestSchema)` to create a new message.
+ */
+export const SetBackupScheduleRequestSchema: GenMessage<SetBackupScheduleRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 16);
+
+/**
+ * @generated from message backup_iface.v1.SetBackupScheduleResponse
+ */
+export type SetBackupScheduleResponse = Message<"backup_iface.v1.SetBackupScheduleResponse"> & {
+  /**
+   * @generated from field: backup_iface.v1.BackupSchedule schedule = 1;
+   */
+  schedule?: BackupSchedule | undefined;
+};
+
+/**
+ * Describes the message backup_iface.v1.SetBackupScheduleResponse.
+ * Use `create(SetBackupScheduleResponseSchema)` to create a new message.
+ */
+export const SetBackupScheduleResponseSchema: GenMessage<SetBackupScheduleResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 17);
+
+/**
+ * @generated from message backup_iface.v1.RestoreBackupRequest
+ */
+export type RestoreBackupRequest = Message<"backup_iface.v1.RestoreBackupRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The shop name, typed by the owner (case and outer spaces ignored).
+   *
+   * @generated from field: string confirm = 2;
+   */
+  confirm: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreBackupRequest.
+ * Use `create(RestoreBackupRequestSchema)` to create a new message.
+ */
+export const RestoreBackupRequestSchema: GenMessage<RestoreBackupRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 18);
+
+/**
+ * @generated from message backup_iface.v1.RestoreBackupResponse
+ */
+export type RestoreBackupResponse = Message<"backup_iface.v1.RestoreBackupResponse"> & {
+  /**
+   * The automatic backup taken just before, to undo the restore by hand.
+   *
+   * @generated from field: string pre_restore_backup = 1;
+   */
+  preRestoreBackup: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreBackupResponse.
+ * Use `create(RestoreBackupResponseSchema)` to create a new message.
+ */
+export const RestoreBackupResponseSchema: GenMessage<RestoreBackupResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 19);
+
+/**
+ * @generated from message backup_iface.v1.GetRestoreStatusRequest
+ */
+export type GetRestoreStatusRequest = Message<"backup_iface.v1.GetRestoreStatusRequest"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.GetRestoreStatusRequest.
+ * Use `create(GetRestoreStatusRequestSchema)` to create a new message.
+ */
+export const GetRestoreStatusRequestSchema: GenMessage<GetRestoreStatusRequest> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 20);
+
+/**
+ * @generated from message backup_iface.v1.GetRestoreStatusResponse
+ */
+export type GetRestoreStatusResponse = Message<"backup_iface.v1.GetRestoreStatusResponse"> & {
+  /**
+   * @generated from field: bool active = 1;
+   */
+  active: boolean;
+
+  /**
+   * @generated from field: backup_iface.v1.RestoreStep step = 2;
+   */
+  step: RestoreStep;
+
+  /**
+   * @generated from field: int64 started_at = 3;
+   */
+  startedAt: bigint;
+};
+
+/**
+ * Describes the message backup_iface.v1.GetRestoreStatusResponse.
+ * Use `create(GetRestoreStatusResponseSchema)` to create a new message.
+ */
+export const GetRestoreStatusResponseSchema: GenMessage<GetRestoreStatusResponse> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 21);
+
+/**
+ * @generated from enum backup_iface.v1.BackupKind
+ */
+export enum BackupKind {
+  /**
+   * @generated from enum value: BACKUP_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Cadangkan sekarang
+   *
+   * @generated from enum value: BACKUP_KIND_MANUAL = 1;
+   */
+  MANUAL = 1,
+
+  /**
+   * the daily schedule (the only kind pruned)
+   *
+   * @generated from enum value: BACKUP_KIND_AUTO = 2;
+   */
+  AUTO = 2,
+
+  /**
+   * taken automatically right before a restore
+   *
+   * @generated from enum value: BACKUP_KIND_PRE_RESTORE = 3;
+   */
+  PRE_RESTORE = 3,
+
+  /**
+   * a backup file the owner uploaded
+   *
+   * @generated from enum value: BACKUP_KIND_UPLOAD = 4;
+   */
+  UPLOAD = 4,
+}
+
+/**
+ * Describes the enum backup_iface.v1.BackupKind.
+ */
+export const BackupKindSchema: GenEnum<BackupKind> = /*@__PURE__*/
+  enumDesc(file_backup_iface_v1_backup, 0);
+
+/**
+ * @generated from enum backup_iface.v1.RestoreStep
+ */
+export enum RestoreStep {
+  /**
+   * @generated from enum value: RESTORE_STEP_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * waiting for running requests to finish
+   *
+   * @generated from enum value: RESTORE_STEP_WAITING = 1;
+   */
+  WAITING = 1,
+
+  /**
+   * backing up the current data
+   *
+   * @generated from enum value: RESTORE_STEP_SAFETY_BACKUP = 2;
+   */
+  SAFETY_BACKUP = 2,
+
+  /**
+   * replacing the data
+   *
+   * @generated from enum value: RESTORE_STEP_RESTORING = 3;
+   */
+  RESTORING = 3,
+
+  /**
+   * bringing it to this app's schema
+   *
+   * @generated from enum value: RESTORE_STEP_MIGRATING = 4;
+   */
+  MIGRATING = 4,
+
+  /**
+   * ending every session
+   *
+   * @generated from enum value: RESTORE_STEP_SIGNING_OUT = 5;
+   */
+  SIGNING_OUT = 5,
+}
+
+/**
+ * Describes the enum backup_iface.v1.RestoreStep.
+ */
+export const RestoreStepSchema: GenEnum<RestoreStep> = /*@__PURE__*/
+  enumDesc(file_backup_iface_v1_backup, 1);
+
+/**
  * All BackupService RPCs are OWNER-only.
  *
  * @generated from service backup_iface.v1.BackupService
@@ -202,6 +665,74 @@ export const BackupService: GenService<{
     methodKind: "unary";
     input: typeof DeleteBackupRequestSchema;
     output: typeof DeleteBackupResponseSchema;
+  },
+  /**
+   * DownloadBackup returns one backup's dump file (database.sqlite or
+   * database.sql.gz) so the owner can keep a copy off this machine.
+   *
+   * @generated from rpc backup_iface.v1.BackupService.DownloadBackup
+   */
+  downloadBackup: {
+    methodKind: "unary";
+    input: typeof DownloadBackupRequestSchema;
+    output: typeof DownloadBackupResponseSchema;
+  },
+  /**
+   * UploadBackup validates a dump file (same engine, readable, schema not
+   * newer than this app) and stores it as a new backup of kind UPLOAD, which
+   * RestoreBackup can then restore like any other.
+   *
+   * @generated from rpc backup_iface.v1.BackupService.UploadBackup
+   */
+  uploadBackup: {
+    methodKind: "unary";
+    input: typeof UploadBackupRequestSchema;
+    output: typeof UploadBackupResponseSchema;
+  },
+  /**
+   * GetBackupSettings: the daily schedule, its last run, the next run, and
+   * whether this deployment can restore in-app (and if not, why).
+   *
+   * @generated from rpc backup_iface.v1.BackupService.GetBackupSettings
+   */
+  getBackupSettings: {
+    methodKind: "unary";
+    input: typeof GetBackupSettingsRequestSchema;
+    output: typeof GetBackupSettingsResponseSchema;
+  },
+  /**
+   * @generated from rpc backup_iface.v1.BackupService.SetBackupSchedule
+   */
+  setBackupSchedule: {
+    methodKind: "unary";
+    input: typeof SetBackupScheduleRequestSchema;
+    output: typeof SetBackupScheduleResponseSchema;
+  },
+  /**
+   * RestoreBackup replaces ALL data with the named backup: takes a
+   * pre-restore backup first, refuses every other request while it runs,
+   * migrates the restored data to this app's schema and signs every session
+   * out. A failure puts the data back as it was. Synchronous: it answers when
+   * the restore is done (GetRestoreStatus reports the step meanwhile).
+   *
+   * @generated from rpc backup_iface.v1.BackupService.RestoreBackup
+   */
+  restoreBackup: {
+    methodKind: "unary";
+    input: typeof RestoreBackupRequestSchema;
+    output: typeof RestoreBackupResponseSchema;
+  },
+  /**
+   * GetRestoreStatus is public: during a restore every other session (signed
+   * in or not) polls it to show "sedang memulihkan data" and to know when to
+   * reload.
+   *
+   * @generated from rpc backup_iface.v1.BackupService.GetRestoreStatus
+   */
+  getRestoreStatus: {
+    methodKind: "unary";
+    input: typeof GetRestoreStatusRequestSchema;
+    output: typeof GetRestoreStatusResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_backup_iface_v1_backup, 0);

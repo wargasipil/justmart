@@ -21,6 +21,19 @@ message Backup {
   // Latest goose migration version applied at backup time (read from
   // goose_db_version). Persisted in manifest.txt for restore validation.
   int32 schema_version = 4;
+  // Who or what made it (manifest.txt `kind`); a backup from before kinds
+  // existed reads MANUAL, so it is never pruned.
+  BackupKind kind = 5;
+  // The user who made it (manual / pre-restore / upload), "" for automatic.
+  string created_by_name = 6;
+}
+
+enum BackupKind {
+  BACKUP_KIND_UNSPECIFIED = 0;
+  BACKUP_KIND_MANUAL = 1;      // Cadangkan sekarang
+  BACKUP_KIND_AUTO = 2;        // the daily schedule (the only kind pruned)
+  BACKUP_KIND_PRE_RESTORE = 3; // taken automatically right before a restore
+  BACKUP_KIND_UPLOAD = 4;      // a backup file the owner uploaded
 }
 
 // All BackupService RPCs are OWNER-only.
@@ -40,6 +53,39 @@ service BackupService {
   rpc DeleteBackup(DeleteBackupRequest) returns (DeleteBackupResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+  // DownloadBackup returns one backup's dump file (database.sqlite or
+  // database.sql.gz) so the owner can keep a copy off this machine.
+  rpc DownloadBackup(DownloadBackupRequest) returns (DownloadBackupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // UploadBackup validates a dump file (same engine, readable, schema not
+  // newer than this app) and stores it as a new backup of kind UPLOAD, which
+  // RestoreBackup can then restore like any other.
+  rpc UploadBackup(UploadBackupRequest) returns (UploadBackupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // GetBackupSettings: the daily schedule, its last run, the next run, and
+  // whether this deployment can restore in-app (and if not, why).
+  rpc GetBackupSettings(GetBackupSettingsRequest) returns (GetBackupSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc SetBackupSchedule(SetBackupScheduleRequest) returns (SetBackupScheduleResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // RestoreBackup replaces ALL data with the named backup: takes a
+  // pre-restore backup first, refuses every other request while it runs,
+  // migrates the restored data to this app's schema and signs every session
+  // out. A failure puts the data back as it was. Synchronous: it answers when
+  // the restore is done (GetRestoreStatus reports the step meanwhile).
+  rpc RestoreBackup(RestoreBackupRequest) returns (RestoreBackupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // GetRestoreStatus is public: during a restore every other session (signed
+  // in or not) polls it to show "sedang memulihkan data" and to know when to
+  // reload.
+  rpc GetRestoreStatus(GetRestoreStatusRequest) returns (GetRestoreStatusResponse) {
+    option (auth_iface.v1.public) = true;
+  }
 }
 
 message CreateBackupRequest {}
@@ -56,3 +102,83 @@ message ListBackupsResponse {
 
 message DeleteBackupRequest { string name = 1; }
 message DeleteBackupResponse {}
+
+message DownloadBackupRequest { string name = 1; }
+message DownloadBackupResponse {
+  // Suggested file name, e.g. "justmart_2026-12-14_020000.sqlite".
+  string file_name = 1;
+  bytes content = 2;
+}
+
+message UploadBackupRequest {
+  string file_name = 1;
+  // database.sqlite (SQLite) or database.sql.gz / database.sql (Postgres).
+  bytes content = 2;
+}
+message UploadBackupResponse { Backup backup = 1; }
+
+message BackupSchedule {
+  bool enabled = 1;
+  // Shop-local time of day, "HH:MM" (24h).
+  string time = 2;
+  // Automatic backups older than this many days are deleted (1..365).
+  int32 keep_days = 3;
+}
+
+message BackupRun {
+  // Unix seconds of the last attempt; 0 = never ran.
+  int64 at = 1;
+  bool ok = 2;
+  // Error text when !ok.
+  string message = 3;
+  // The backup it made when ok.
+  string backup_name = 4;
+}
+
+message RestoreSupport {
+  bool supported = 1;
+  // Stable token naming why not (backup.restore_*), "" when supported.
+  string reason = 2;
+  // "sqlite" or "postgres".
+  string engine = 3;
+}
+
+message GetBackupSettingsRequest {}
+message GetBackupSettingsResponse {
+  BackupSchedule schedule = 1;
+  BackupRun last_run = 2;
+  // Unix seconds of the next automatic run; 0 when the schedule is off.
+  int64 next_run_at = 3;
+  RestoreSupport restore = 4;
+  // Newest schema version this app knows; a backup newer than it is refused.
+  int32 app_schema_version = 5;
+}
+
+message SetBackupScheduleRequest { BackupSchedule schedule = 1; }
+message SetBackupScheduleResponse { BackupSchedule schedule = 1; }
+
+message RestoreBackupRequest {
+  string name = 1;
+  // The shop name, typed by the owner (case and outer spaces ignored).
+  string confirm = 2;
+}
+message RestoreBackupResponse {
+  // The automatic backup taken just before, to undo the restore by hand.
+  string pre_restore_backup = 1;
+}
+
+enum RestoreStep {
+  RESTORE_STEP_UNSPECIFIED = 0;
+  RESTORE_STEP_WAITING = 1;        // waiting for running requests to finish
+  RESTORE_STEP_SAFETY_BACKUP = 2;  // backing up the current data
+  RESTORE_STEP_RESTORING = 3;      // replacing the data
+  RESTORE_STEP_MIGRATING = 4;      // bringing it to this app's schema
+  RESTORE_STEP_SIGNING_OUT = 5;    // ending every session
+}
+
+message GetRestoreStatusRequest {}
+message GetRestoreStatusResponse {
+  bool active = 1;
+  RestoreStep step = 2;
+  int64 started_at = 3;
+}

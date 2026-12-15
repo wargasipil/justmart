@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"errors"
+	"sync/atomic"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -15,6 +17,23 @@ type Claims struct {
 type Issuer struct {
 	Secret []byte
 	TTL    time.Duration
+	// notBefore (unix seconds): access tokens issued before it are refused.
+	// Set after a restore from backup, which signs every session out.
+	notBefore atomic.Int64
+}
+
+// ErrTokenRevoked: the token predates the last sign-out of every session.
+var ErrTokenRevoked = errors.New("token issued before the last sign-out of all sessions")
+
+// SetNotBefore refuses every access token issued before t from now on.
+func (i *Issuer) SetNotBefore(t time.Time) { i.notBefore.Store(t.Unix()) }
+
+// NotBefore returns the current cut-off (zero time when none).
+func (i *Issuer) NotBefore() time.Time {
+	if v := i.notBefore.Load(); v > 0 {
+		return time.Unix(v, 0)
+	}
+	return time.Time{}
 }
 
 func (i *Issuer) Issue(userID, role string) (string, time.Time, error) {
@@ -42,6 +61,9 @@ func (i *Issuer) Parse(token string) (*Claims, error) {
 	})
 	if err != nil {
 		return nil, err
+	}
+	if nb := i.notBefore.Load(); nb > 0 && (c.IssuedAt == nil || c.IssuedAt.Unix() < nb) {
+		return nil, ErrTokenRevoked
 	}
 	return &c, nil
 }
