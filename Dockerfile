@@ -14,12 +14,17 @@ RUN npm run build
 # --- Stage 2: build the Go binary (SPA + migrations embedded) -----------------
 FROM golang:1.26 AS build
 WORKDIR /src
-COPY backend/go.mod backend/go.sum ./backend/
-RUN cd backend && go mod download
 COPY backend/ ./backend/
 # Drop the real SPA build into the embed dir (overlays the committed stub).
 COPY --from=web /app/frontend/dist/ ./backend/internal/web/dist/
-RUN cd backend && CGO_ENABLED=0 GOOS=linux go build -ldflags "-s -w" -o /out/justmart ./cmd/server
+# No separate `go mod download` layer: a bare download fetches EVERY module in
+# go.mod, including github.com/wargasipil/getresolved_license — a PRIVATE module
+# only the `-tags license` portable flavor links. Builders with no GitHub
+# credentials (Fly's remote builder, CI) fail on it. `go build` fetches only what
+# cmd/server imports; the cache mounts keep modules + build cache across builds.
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    cd backend && CGO_ENABLED=0 GOOS=linux go build -ldflags "-s -w" -o /out/justmart ./cmd/server
 
 # --- Stage 3: minimal runtime ------------------------------------------------
 # Switched from distroless/static to debian:bookworm-slim so we can install
