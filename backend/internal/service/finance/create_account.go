@@ -29,14 +29,14 @@ func (s *FinanceService) CreateAccount(
 	if req.Msg.OpeningBalance < 0 {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.opening_negative")
 	}
-	openedAt, err := s.occurredAt(req.Msg.OpeningOn)
-	if err != nil {
-		return nil, err
-	}
 	f := cleanFields(req.Msg.Name, req.Msg.Provider, req.Msg.AccountNumber, req.Msg.HolderName, req.Msg.Description)
 
 	var acc model.FinancialAccount
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		openedAt, err := s.postableAt(tx, req.Msg.OpeningOn)
+		if err != nil {
+			return err
+		}
 		if err := f.validate(tx, typ, ""); err != nil {
 			return err
 		}
@@ -57,7 +57,7 @@ func (s *FinanceService) CreateAccount(
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		_, err := post(tx, &acc, entryArgs{
+		_, err = post(tx, &acc, entryArgs{
 			Kind:       kindOpening,
 			Amount:     req.Msg.OpeningBalance,
 			OccurredAt: openedAt,

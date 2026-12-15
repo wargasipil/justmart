@@ -33,6 +33,16 @@ enum EntryKind {
   ENTRY_KIND_SALE = 5;             // a completed POS sale (+)
   ENTRY_KIND_SALE_REFUND = 6;      // a refunded POS sale (-)
   ENTRY_KIND_SUPPLIER_PAYMENT = 7; // a purchase-order payment (-)
+  ENTRY_KIND_INCOME = 8;           // other income, with a category (+; its reversal -)
+  ENTRY_KIND_EXPENSE = 9;          // an expense, with a category (-; its reversal +)
+  ENTRY_KIND_TRANSFER_FEE = 10;    // the bank fee of a transfer, out of the source (-); an expense in reports
+}
+
+// Which list a finance category belongs to.
+enum CategoryKind {
+  CATEGORY_KIND_UNSPECIFIED = 0;
+  CATEGORY_KIND_INCOME = 1;
+  CATEGORY_KIND_EXPENSE = 2;
 }
 
 enum CapitalDirection {
@@ -92,6 +102,62 @@ message AccountEntry {
   string sale_no = 16;          // INV-… for SALE / SALE_REFUND
   string purchase_order_id = 17;
   string po_no = 18;            // PO-… for SUPPLIER_PAYMENT
+  // INCOME / EXPENSE only.
+  string category_id = 19;
+  string category_name = 20;    // denormalized for the statement
+  string counterparty = 21;     // who paid / was paid, free text, optional
+  // Reversals ("Batalkan transaksi"): a wrong entry is never edited or
+  // deleted; a new entry of the same kind and the opposite sign undoes it.
+  // Both stay on the statement.
+  string reversal_of_id = 22;   // set on the reversing entry: the entry it undoes
+  string reversed_by_id = 23;   // set on an undone entry: the entry that undid it
+  // An event-fed entry (sale, refund, supplier payment) dated inside a closed
+  // period books on the first open day; this is the date it really happened.
+  // 0 = booked on its own date.
+  int64 original_occurred_at = 24;
+}
+
+message FinanceCategory {
+  string id = 1;
+  CategoryKind kind = 2;
+  string name = 3;
+  bool active = 4;
+  int64 created_at = 5;
+  int64 updated_at = 6;
+}
+
+// One counted note or coin: denomination (rupiah) × count.
+message CashCountLine {
+  int64 denomination = 1;       // > 0
+  int64 count = 2;              // >= 0
+}
+
+// One reconciliation ("Cocokkan saldo" / "Hitung kas"), booked or only
+// recorded. Rows are never edited.
+message Reconciliation {
+  string id = 1;
+  string account_id = 2;
+  int64 statement_at = 3;       // unix seconds: the moment the actual balance is as of
+  int64 book_balance = 4;       // the ledger's balance at statement_at
+  int64 actual_balance = 5;     // what the statement / the count says
+  int64 difference = 6;         // actual - book
+  bool booked = 7;              // the difference was posted as an ADJUSTMENT
+  string entry_id = 8;          // that ADJUSTMENT; "" when not booked or no difference
+  string note = 9;              // the causes
+  repeated CashCountLine cash_count = 10; // empty = not a cash count
+  string actor_id = 11;
+  int64 created_at = 12;
+}
+
+// One Tutup buku / Buka kembali action. Rows are never edited.
+message BookClosing {
+  string id = 1;
+  bool reopen = 2;                      // false = closed, true = reopened
+  string closed_through = 3;            // "YYYY-MM-DD" after the action; "" = nothing closed
+  string previous_closed_through = 4;
+  string reason = 5;                    // required on reopen
+  string actor_id = 6;
+  int64 created_at = 7;
 }
 
 service FinanceService {
@@ -151,6 +217,57 @@ service FinanceService {
   rpc SetWarehouseAccounts(SetWarehouseAccountsRequest) returns (SetWarehouseAccountsResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+
+  // Other income and expenses, with their category lists.
+  rpc RecordIncome(RecordIncomeRequest) returns (RecordIncomeResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc RecordExpense(RecordExpenseRequest) returns (RecordExpenseResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ReverseEntry(ReverseEntryRequest) returns (ReverseEntryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ListFinanceCategories(ListFinanceCategoriesRequest) returns (ListFinanceCategoriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CreateFinanceCategory(CreateFinanceCategoryRequest) returns (CreateFinanceCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc UpdateFinanceCategory(UpdateFinanceCategoryRequest) returns (UpdateFinanceCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ArchiveFinanceCategory(ArchiveFinanceCategoryRequest) returns (ArchiveFinanceCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc RestoreFinanceCategory(RestoreFinanceCategoryRequest) returns (RestoreFinanceCategoryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+
+  // Reconciliation history.
+  rpc ListReconciliations(ListReconciliationsRequest) returns (ListReconciliationsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+
+  // Tutup buku: money dated on or before closed_through can no longer be
+  // posted by hand.
+  rpc GetBooks(GetBooksRequest) returns (GetBooksResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CloseBooks(CloseBooksRequest) returns (CloseBooksResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ReopenBooks(ReopenBooksRequest) returns (ReopenBooksResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc ListBookClosings(ListBookClosingsRequest) returns (ListBookClosingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+
 }
 
 message ListAccountsRequest {
@@ -229,10 +346,14 @@ message TransferFundsRequest {
   int64 amount = 3;              // > 0
   int64 occurred_on = 4;         // unix seconds; 0 = now; never in the future
   string note = 5;
+  // The bank's fee for the transfer, taken from the source account as a
+  // third entry (TRANSFER_FEE, same group). 0 = no fee.
+  int64 fee = 6;                 // >= 0
 }
 message TransferFundsResponse {
   AccountEntry from_entry = 1;
   AccountEntry to_entry = 2;
+  AccountEntry fee_entry = 3;    // unset when fee = 0
 }
 
 message RecordCapitalRequest {
@@ -246,16 +367,25 @@ message RecordCapitalResponse { AccountEntry entry = 1; }
 
 // The owner types what is really in the account; the difference posts as an
 // ADJUSTMENT (a note is required when it is not zero). reconciled_at is
-// stamped either way.
+// stamped either way. Every call leaves a Reconciliation row.
 message ReconcileAccountRequest {
   string account_id = 1;
-  int64 actual_balance = 2;
+  int64 actual_balance = 2;      // ignored (may be 0) when cash_count is given
   string note = 3;
+  // The moment the actual balance is as of (a bank statement's date). 0 =
+  // now; never in the future. The difference is against the ledger's
+  // balance at that moment, and a booked ADJUSTMENT is dated there.
+  int64 statement_at = 4;
+  // true = only record the difference (no ADJUSTMENT); false = book it.
+  bool record_only = 5;
+  // A cash count (cash accounts only): its sum is the actual balance.
+  repeated CashCountLine cash_count = 6;
 }
 message ReconcileAccountResponse {
   int64 difference = 1;          // actual - book; 0 = books matched
-  AccountEntry entry = 2;        // unset when difference = 0
+  AccountEntry entry = 2;        // unset when difference = 0 or record_only
   FinancialAccount account = 3;
+  Reconciliation reconciliation = 4;
 }
 
 message ListAccountEntriesRequest {
@@ -291,6 +421,8 @@ message FinanceReportRow {
   int64 adjustments = 9;
   int64 change = 10;
   int64 closing_balance = 11;
+  int64 income = 12;             // other income, net of reversals
+  int64 expenses = 13;           // expenses + transfer fees, net of reversals (negative)
 }
 message FinanceReportAccountRow {
   string account_id = 1;
@@ -327,3 +459,102 @@ message SetWarehouseAccountsRequest {
   string non_cash_account_id = 3;
 }
 message SetWarehouseAccountsResponse { WarehouseAccounts warehouse = 1; }
+// Other income ("Catat pemasukan"): money in with a category.
+message RecordIncomeRequest {
+  string account_id = 1;
+  int64 amount = 2;              // > 0
+  int64 occurred_on = 3;         // unix seconds; 0 = now; never in the future
+  string category_id = 4;        // required: an active INCOME category
+  string note = 5;
+  string counterparty = 6;       // optional: who paid
+}
+message RecordIncomeResponse { AccountEntry entry = 1; }
+
+// An expense ("Catat pengeluaran"): money out with a category.
+message RecordExpenseRequest {
+  string account_id = 1;
+  int64 amount = 2;              // > 0; posted negative
+  int64 occurred_on = 3;
+  string category_id = 4;        // required: an active EXPENSE category
+  string note = 5;
+  string counterparty = 6;       // optional: who was paid
+}
+message RecordExpenseResponse { AccountEntry entry = 1; }
+
+// "Batalkan transaksi": posts the opposite of an INCOME, EXPENSE or CAPITAL
+// entry, or of every leg of a transfer (fee included). The original stays.
+message ReverseEntryRequest {
+  string entry_id = 1;           // for a transfer: any of its legs
+  string note = 2;               // required: why
+  int64 occurred_on = 3;         // 0 = now; never in the future, never in a closed period
+}
+message ReverseEntryResponse { repeated AccountEntry entries = 1; }
+
+message ListFinanceCategoriesRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  CategoryKind kind = 3;         // UNSPECIFIED = both lists
+  string query = 4;
+  bool include_archived = 5;
+}
+message ListFinanceCategoriesResponse {
+  repeated FinanceCategory categories = 1;  // kind, then name
+  int32 total = 2;
+}
+
+message CreateFinanceCategoryRequest {
+  CategoryKind kind = 1;
+  string name = 2;
+}
+message CreateFinanceCategoryResponse { FinanceCategory category = 1; }
+
+// Renames a category; entries show the new name (the kind is fixed).
+message UpdateFinanceCategoryRequest {
+  string id = 1;
+  string name = 2;
+}
+message UpdateFinanceCategoryResponse { FinanceCategory category = 1; }
+
+message ArchiveFinanceCategoryRequest { string id = 1; }
+message ArchiveFinanceCategoryResponse { FinanceCategory category = 1; }
+message RestoreFinanceCategoryRequest { string id = 1; }
+message RestoreFinanceCategoryResponse { FinanceCategory category = 1; }
+
+message ListReconciliationsRequest {
+  string account_id = 1;         // required
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListReconciliationsResponse {
+  repeated Reconciliation reconciliations = 1;  // newest first
+  int32 total = 2;
+}
+
+message GetBooksRequest {}
+message GetBooksResponse {
+  string closed_through = 1;     // "YYYY-MM-DD" (shop-local); "" = nothing closed
+  int64 closed_at = 2;           // when it was last closed or reopened; 0 = never
+}
+
+// Closes every day up to and including closed_through. Only forward: the
+// date is after the current one and before today. Reopening is ReopenBooks.
+message CloseBooksRequest { string closed_through = 1; }
+message CloseBooksResponse { BookClosing closing = 1; }
+
+// Moves closed_through back (or clears it). A reason is required; the action
+// is logged as a BookClosing row.
+message ReopenBooksRequest {
+  string reason = 1;
+  string closed_through = 2;     // the new, earlier date; "" = nothing closed
+}
+message ReopenBooksResponse { BookClosing closing = 1; }
+
+message ListBookClosingsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListBookClosingsResponse {
+  repeated BookClosing closings = 1;  // newest first
+  int32 total = 2;
+}
+

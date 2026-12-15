@@ -34,6 +34,12 @@ const (
 	kindSale            = "SALE"
 	kindSaleRefund      = "SALE_REFUND"
 	kindSupplierPayment = "SUPPLIER_PAYMENT"
+	kindIncome          = "INCOME"
+	kindExpense         = "EXPENSE"
+	kindTransferFee     = "TRANSFER_FEE"
+
+	categoryIncome  = "INCOME"
+	categoryExpense = "EXPENSE"
 
 	// maxReportDays bounds GetFinanceReport (a leap year plus a day of slack).
 	maxReportDays = 366

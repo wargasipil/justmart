@@ -15,7 +15,10 @@ import (
 
 // TransferFunds moves money between two active accounts: two TRANSFER entries
 // (out of one, into the other) sharing a group id, each naming the other
-// account. The source may go below zero (a warning on screen, not a refusal).
+// account. An optional bank fee is a third entry (TRANSFER_FEE) out of the
+// source in the same group; reports count it as an expense. The source may go
+// below zero (a warning on screen, not a refusal). A date inside the closed
+// period is refused (finance.period_closed).
 func (s *FinanceService) TransferFunds(
 	ctx context.Context,
 	req *connect.Request[financeifacev1.TransferFundsRequest],
@@ -34,12 +37,15 @@ func (s *FinanceService) TransferFunds(
 	if req.Msg.Amount <= 0 {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
 	}
-	when, err := s.occurredAt(req.Msg.OccurredOn)
-	if err != nil {
-		return nil, err
+	if req.Msg.Fee < 0 {
+		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.fee_invalid")
 	}
-	var out, in *model.FinancialAccountEntry
+	var out, in, fee *model.FinancialAccountEntry
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		when, err := s.postableAt(tx, req.Msg.OccurredOn)
+		if err != nil {
+			return err
+		}
 		accs, err := lockAccounts(tx, from, to)
 		if err != nil {
 			return err
@@ -53,15 +59,25 @@ func (s *FinanceService) TransferFunds(
 			Note: note, ActorID: caller.UserID, GroupID: group, CounterAccountID: to}); err != nil {
 			return err
 		}
-		in, err = post(tx, accs[to], entryArgs{Kind: kindTransfer, Amount: req.Msg.Amount, OccurredAt: when,
-			Note: note, ActorID: caller.UserID, GroupID: group, CounterAccountID: from})
+		if in, err = post(tx, accs[to], entryArgs{Kind: kindTransfer, Amount: req.Msg.Amount, OccurredAt: when,
+			Note: note, ActorID: caller.UserID, GroupID: group, CounterAccountID: from}); err != nil {
+			return err
+		}
+		if req.Msg.Fee > 0 {
+			fee, err = post(tx, accs[from], entryArgs{Kind: kindTransferFee, Amount: -req.Msg.Fee, OccurredAt: when,
+				Note: note, ActorID: caller.UserID, GroupID: group, CounterAccountID: to})
+		}
 		return err
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)
 	}
-	return connect.NewResponse(&financeifacev1.TransferFundsResponse{
+	resp := &financeifacev1.TransferFundsResponse{
 		FromEntry: entryToProto(out, nil),
 		ToEntry:   entryToProto(in, nil),
-	}), nil
+	}
+	if fee != nil {
+		resp.FeeEntry = entryToProto(fee, nil)
+	}
+	return connect.NewResponse(resp), nil
 }

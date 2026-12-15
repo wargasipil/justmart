@@ -15,14 +15,18 @@ import (
 // reads accounts and statements and picks the paying account on a supplier
 // payment; the till roles see nothing. This pins it where the interceptor
 // reads it.
+// acceptance: FIN-21
 func TestFinancePolicy_OwnerMovesMoneyAdminReadsTillNothing(t *testing.T) {
 	t.Parallel()
 	policy := auth.BuildPolicy()
 	svc := "/finance_iface.v1.FinanceService/"
 	reads := []string{"ListAccounts", "GetAccountsSummary", "GetAccount", "SearchAccounts", "ResolveAccounts",
-		"ListAccountEntries", "GetFinanceReport", "ListWarehouseAccounts"}
+		"ListAccountEntries", "GetFinanceReport", "ListWarehouseAccounts",
+		"ListFinanceCategories", "ListReconciliations", "GetBooks", "ListBookClosings"}
 	writes := []string{"CreateAccount", "UpdateAccount", "ArchiveAccount", "RestoreAccount", "TransferFunds",
-		"RecordCapital", "ReconcileAccount", "SetWarehouseAccounts"}
+		"RecordCapital", "ReconcileAccount", "SetWarehouseAccounts",
+		"RecordIncome", "RecordExpense", "ReverseEntry", "CreateFinanceCategory", "UpdateFinanceCategory",
+		"ArchiveFinanceCategory", "RestoreFinanceCategory", "CloseBooks", "ReopenBooks"}
 
 	for _, name := range reads {
 		p, ok := policy[svc+name]

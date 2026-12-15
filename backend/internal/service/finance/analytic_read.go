@@ -289,6 +289,12 @@ func addMovement(m *financeifacev1.FinanceAccountsMetric, r dayRow) {
 	case kindAdjustment:
 		m.AdjustmentsIn += r.MoneyIn
 		m.AdjustmentsOut += r.MoneyOut
+	case kindIncome:
+		m.IncomeIn += r.MoneyIn
+		m.IncomeOut += r.MoneyOut
+	case kindExpense, kindTransferFee:
+		m.ExpensesIn += r.MoneyIn
+		m.ExpensesOut += r.MoneyOut
 	}
 }
 

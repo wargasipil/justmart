@@ -10,6 +10,7 @@ import (
 
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/common"
 )
 
 // RegisterEventHandlers subscribes Keuangan to the money events other services
@@ -63,6 +64,10 @@ func (s *FinanceService) onSupplierPayment(ctx context.Context, tx *gorm.DB, ev 
 // account or no money, or when the same source document already has an entry
 // of this kind (a second guard behind the event claim). Archived accounts
 // still receive event entries: the money moved regardless.
+//
+// An entry dated inside the closed period (Tutup buku) books on the first
+// open day instead, keeping its real date in original_occurred_at: the money
+// still has to land, and a closed period must not change.
 func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 	if accountID == "" || a.Amount == 0 {
 		return nil
@@ -91,6 +96,15 @@ func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 	}
 	if err != nil {
 		return err
+	}
+	openFrom, err := common.BooksOpenFrom(tx)
+	if err != nil {
+		return err
+	}
+	if !openFrom.IsZero() && a.OccurredAt.Before(openFrom) {
+		orig := a.OccurredAt
+		a.OriginalOccurredAt = &orig
+		a.OccurredAt = openFrom
 	}
 	_, err = post(tx, acc, a)
 	return err

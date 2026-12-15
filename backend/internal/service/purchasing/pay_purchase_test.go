@@ -2,6 +2,7 @@ package purchasing_test
 
 import (
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 	"github.com/stretchr/testify/require"
@@ -109,4 +110,28 @@ func TestPayPurchase_RefusesMoreThanOwed(t *testing.T) {
 	require.NoError(t, pay(2000), "exactly what is left is fine")
 	requireOverpay(pay(1))
 	require.Equal(t, int64(5000), e.getPO(t, po.Id).PaidAmount)
+}
+
+// Tutup buku: a payment dated inside the closed period is refused, so a
+// closed month's cash cannot change from the purchasing side either.
+// acceptance: FIN-15
+func TestPayPurchase_RefusedInsideClosedPeriod(t *testing.T) {
+	t.Parallel()
+	e := newPOEnv(t)
+	supID := e.seedSupplier(t, "SUP-PPC", "Pay supplier closed")
+	prodID := e.seedProduct(t, "ppc-sku", "PPC product", 1000)
+	po := e.createPO(t, supID, prodID, 10, 1000)
+	now := time.Now()
+	closed := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local).AddDate(0, 0, -3)
+	require.NoError(t, e.db.Model(&model.FinanceBooks{}).Where("id = 1").
+		Update("closed_through", closed.Format("2006-01-02")).Error)
+
+	_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
+		PurchaseOrderId: po.Id, Amount: 1000, PaidOn: closed.Add(time.Hour).Unix()}))
+	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+	require.Contains(t, err.Error(), "finance.period_closed")
+
+	_, err = e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
+		PurchaseOrderId: po.Id, Amount: 1000, PaidOn: closed.AddDate(0, 0, 1).Add(time.Hour).Unix()}))
+	require.NoError(t, err)
 }

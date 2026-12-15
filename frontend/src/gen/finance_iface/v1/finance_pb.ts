@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file finance_iface/v1/finance.proto.
  */
 export const file_finance_iface_v1_finance: GenFile = /*@__PURE__*/
-  fileDesc("Ch5maW5hbmNlX2lmYWNlL3YxL2ZpbmFuY2UucHJvdG8SEGZpbmFuY2VfaWZhY2UudjEiywIKEEZpbmFuY2lhbEFjY291bnQSCgoCaWQYASABKAkSKwoEdHlwZRgCIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSDAoEbmFtZRgDIAEoCRIQCghwcm92aWRlchgEIAEoCRIWCg5hY2NvdW50X251bWJlchgFIAEoCRITCgtob2xkZXJfbmFtZRgGIAEoCRITCgtkZXNjcmlwdGlvbhgHIAEoCRIvCgZzdGF0dXMYCCABKA4yHy5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRTdGF0dXMSDwoHYmFsYW5jZRgJIAEoAxIVCg1yZWNvbmNpbGVkX2F0GAogASgDEhIKCmNyZWF0ZWRfYXQYCyABKAMSEgoKdXBkYXRlZF9hdBgMIAEoAxIbChN3YXJlaG91c2VfdXNlX2NvdW50GA0gASgFIo0BChNGaW5hbmNpYWxBY2NvdW50UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKwoEdHlwZRgDIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSLwoGc3RhdHVzGAQgASgOMh8uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50U3RhdHVzIoMDCgxBY2NvdW50RW50cnkSCgoCaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRILCgNzZXEYAyABKAMSKQoEa2luZBgEIAEoDjIbLmZpbmFuY2VfaWZhY2UudjEuRW50cnlLaW5kEg4KBmFtb3VudBgFIAEoAxIVCg1iYWxhbmNlX2FmdGVyGAYgASgDEhMKC29jY3VycmVkX2F0GAcgASgDEgwKBG5vdGUYCCABKAkSEAoIYWN0b3JfaWQYCSABKAkSEAoIZ3JvdXBfaWQYCiABKAkSGgoSY291bnRlcl9hY2NvdW50X2lkGAsgASgJEg8KB3NhbGVfaWQYDCABKAkSGwoTc3VwcGxpZXJfcGF5bWVudF9pZBgNIAEoCRIUCgx3YXJlaG91c2VfaWQYDiABKAkSEgoKY3JlYXRlZF9hdBgPIAEoAxIPCgdzYWxlX25vGBAgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGBEgASgJEg0KBXBvX25vGBIgASgJIooBChNMaXN0QWNjb3VudHNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgFEg4KBm9mZnNldBgCIAEoBRINCgVxdWVyeRgDIAEoCRIrCgR0eXBlGAQgASgOMh0uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50VHlwZRIYChBpbmNsdWRlX2FyY2hpdmVkGAUgASgIIlsKFExpc3RBY2NvdW50c1Jlc3BvbnNlEjQKCGFjY291bnRzGAEgAygLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50Eg0KBXRvdGFsGAIgASgFInEKGUdldEFjY291bnRzU3VtbWFyeVJlcXVlc3QSDQoFcXVlcnkYASABKAkSKwoEdHlwZRgCIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSGAoQaW5jbHVkZV9hcmNoaXZlZBgDIAEoCCKpAQoaR2V0QWNjb3VudHNTdW1tYXJ5UmVzcG9uc2USFQoNdG90YWxfYmFsYW5jZRgBIAEoAxIVCg1hY2NvdW50X2NvdW50GAIgASgFEhgKEGJlbG93X3plcm9fY291bnQYAyABKAUSFAoMY2FzaF9iYWxhbmNlGAQgASgDEhQKDGJhbmtfYmFsYW5jZRgFIAEoAxIXCg9ld2FsbGV0X2JhbGFuY2UYBiABKAMiHwoRR2V0QWNjb3VudFJlcXVlc3QSCgoCaWQYASABKAkiSQoSR2V0QWNjb3VudFJlc3BvbnNlEjMKB2FjY291bnQYASABKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2lhbEFjY291bnQiTwoVU2VhcmNoQWNjb3VudHNSZXF1ZXN0Eg0KBXF1ZXJ5GAEgASgJEg0KBWxpbWl0GAIgASgFEhgKEGluY2x1ZGVfYXJjaGl2ZWQYAyABKAgiTgoWU2VhcmNoQWNjb3VudHNSZXNwb25zZRI0CghhY2NvdW50cxgBIAMoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCIlChZSZXNvbHZlQWNjb3VudHNSZXF1ZXN0EgsKA2lkcxgBIAMoCSJSChdSZXNvbHZlQWNjb3VudHNSZXNwb25zZRI3CghhY2NvdW50cxgBIAMoCzIlLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudFJlZiLSAQoUQ3JlYXRlQWNjb3VudFJlcXVlc3QSKwoEdHlwZRgBIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSDAoEbmFtZRgCIAEoCRIQCghwcm92aWRlchgDIAEoCRIWCg5hY2NvdW50X251bWJlchgEIAEoCRITCgtob2xkZXJfbmFtZRgFIAEoCRITCgtkZXNjcmlwdGlvbhgGIAEoCRIXCg9vcGVuaW5nX2JhbGFuY2UYByABKAMSEgoKb3BlbmluZ19vbhgIIAEoAyJMChVDcmVhdGVBY2NvdW50UmVzcG9uc2USMwoHYWNjb3VudBgBIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCKEAQoUVXBkYXRlQWNjb3VudFJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghwcm92aWRlchgDIAEoCRIWCg5hY2NvdW50X251bWJlchgEIAEoCRITCgtob2xkZXJfbmFtZRgFIAEoCRITCgtkZXNjcmlwdGlvbhgGIAEoCSJMChVVcGRhdGVBY2NvdW50UmVzcG9uc2USMwoHYWNjb3VudBgBIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCIjChVBcmNoaXZlQWNjb3VudFJlcXVlc3QSCgoCaWQYASABKAkiTQoWQXJjaGl2ZUFjY291bnRSZXNwb25zZRIzCgdhY2NvdW50GAEgASgLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50IiMKFVJlc3RvcmVBY2NvdW50UmVxdWVzdBIKCgJpZBgBIAEoCSJNChZSZXN0b3JlQWNjb3VudFJlc3BvbnNlEjMKB2FjY291bnQYASABKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2lhbEFjY291bnQieQoUVHJhbnNmZXJGdW5kc1JlcXVlc3QSFwoPZnJvbV9hY2NvdW50X2lkGAEgASgJEhUKDXRvX2FjY291bnRfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhMKC29jY3VycmVkX29uGAQgASgDEgwKBG5vdGUYBSABKAkifQoVVHJhbnNmZXJGdW5kc1Jlc3BvbnNlEjIKCmZyb21fZW50cnkYASABKAsyHi5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRFbnRyeRIwCgh0b19lbnRyeRgCIAEoCzIeLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudEVudHJ5IpQBChRSZWNvcmRDYXBpdGFsUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEjUKCWRpcmVjdGlvbhgCIAEoDjIiLmZpbmFuY2VfaWZhY2UudjEuQ2FwaXRhbERpcmVjdGlvbhIOCgZhbW91bnQYAyABKAMSEwoLb2NjdXJyZWRfb24YBCABKAMSDAoEbm90ZRgFIAEoCSJGChVSZWNvcmRDYXBpdGFsUmVzcG9uc2USLQoFZW50cnkYASABKAsyHi5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRFbnRyeSJTChdSZWNvbmNpbGVBY2NvdW50UmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEhYKDmFjdHVhbF9iYWxhbmNlGAIgASgDEgwKBG5vdGUYAyABKAkikgEKGFJlY29uY2lsZUFjY291bnRSZXNwb25zZRISCgpkaWZmZXJlbmNlGAEgASgDEi0KBWVudHJ5GAIgASgLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkSMwoHYWNjb3VudBgDIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCKeAQoZTGlzdEFjY291bnRFbnRyaWVzUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBRIqCgVraW5kcxgEIAMoDjIbLmZpbmFuY2VfaWZhY2UudjEuRW50cnlLaW5kEhEKCWZyb21fdW5peBgFIAEoAxIPCgd0b191bml4GAYgASgDIlwKGkxpc3RBY2NvdW50RW50cmllc1Jlc3BvbnNlEi8KB2VudHJpZXMYASADKAsyHi5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRFbnRyeRINCgV0b3RhbBgCIAEoBSKMAQoXR2V0RmluYW5jZVJlcG9ydFJlcXVlc3QSEQoJZnJvbV91bml4GAEgASgDEg8KB3RvX3VuaXgYAiABKAMSEwoLYWNjb3VudF9pZHMYAyADKAkSOAoLZ3JhbnVsYXJpdHkYBCABKA4yIy5maW5hbmNlX2lmYWNlLnYxLlJlcG9ydEdyYW51bGFyaXR5IvYBChBGaW5hbmNlUmVwb3J0Um93Eg4KBnBlcmlvZBgBIAEoCRIXCg9vcGVuaW5nX2JhbGFuY2UYAiABKAMSFwoPb3BlbmluZ19lbnRyaWVzGAMgASgDEg0KBXNhbGVzGAQgASgDEhQKDHNhbGVfcmVmdW5kcxgFIAEoAxIZChFzdXBwbGllcl9wYXltZW50cxgGIAEoAxIRCgl0cmFuc2ZlcnMYByABKAMSDwoHY2FwaXRhbBgIIAEoAxITCgthZGp1c3RtZW50cxgJIAEoAxIOCgZjaGFuZ2UYCiABKAMSFwoPY2xvc2luZ19iYWxhbmNlGAsgASgDIm8KF0ZpbmFuY2VSZXBvcnRBY2NvdW50Um93EhIKCmFjY291bnRfaWQYASABKAkSFwoPb3BlbmluZ19iYWxhbmNlGAIgASgDEg4KBmNoYW5nZRgDIAEoAxIXCg9jbG9zaW5nX2JhbGFuY2UYBCABKAMivAEKGEdldEZpbmFuY2VSZXBvcnRSZXNwb25zZRIwCgRyb3dzGAEgAygLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNlUmVwb3J0Um93EjEKBXRvdGFsGAIgASgLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNlUmVwb3J0Um93EjsKCGFjY291bnRzGAMgAygLMikuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNlUmVwb3J0QWNjb3VudFJvdyKPAQoRV2FyZWhvdXNlQWNjb3VudHMSFAoMd2FyZWhvdXNlX2lkGAEgASgJEhYKDndhcmVob3VzZV9jb2RlGAIgASgJEhYKDndhcmVob3VzZV9uYW1lGAMgASgJEhcKD2Nhc2hfYWNjb3VudF9pZBgEIAEoCRIbChNub25fY2FzaF9hY2NvdW50X2lkGAUgASgJIj0KHExpc3RXYXJlaG91c2VBY2NvdW50c1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFImcKHUxpc3RXYXJlaG91c2VBY2NvdW50c1Jlc3BvbnNlEjcKCndhcmVob3VzZXMYASADKAsyIy5maW5hbmNlX2lmYWNlLnYxLldhcmVob3VzZUFjY291bnRzEg0KBXRvdGFsGAIgASgFImkKG1NldFdhcmVob3VzZUFjY291bnRzUmVxdWVzdBIUCgx3YXJlaG91c2VfaWQYASABKAkSFwoPY2FzaF9hY2NvdW50X2lkGAIgASgJEhsKE25vbl9jYXNoX2FjY291bnRfaWQYAyABKAkiVgocU2V0V2FyZWhvdXNlQWNjb3VudHNSZXNwb25zZRI2Cgl3YXJlaG91c2UYASABKAsyIy5maW5hbmNlX2lmYWNlLnYxLldhcmVob3VzZUFjY291bnRzKnMKC0FjY291bnRUeXBlEhwKGEFDQ09VTlRfVFlQRV9VTlNQRUNJRklFRBAAEhUKEUFDQ09VTlRfVFlQRV9DQVNIEAESFQoRQUNDT1VOVF9UWVBFX0JBTksQAhIYChRBQ0NPVU5UX1RZUEVfRVdBTExFVBADKmcKDUFjY291bnRTdGF0dXMSHgoaQUNDT1VOVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIZChVBQ0NPVU5UX1NUQVRVU19BQ1RJVkUQARIbChdBQ0NPVU5UX1NUQVRVU19BUkNISVZFRBACKuUBCglFbnRyeUtpbmQSGgoWRU5UUllfS0lORF9VTlNQRUNJRklFRBAAEh4KGkVOVFJZX0tJTkRfT1BFTklOR19CQUxBTkNFEAESFwoTRU5UUllfS0lORF9UUkFOU0ZFUhACEhYKEkVOVFJZX0tJTkRfQ0FQSVRBTBADEhkKFUVOVFJZX0tJTkRfQURKVVNUTUVOVBAEEhMKD0VOVFJZX0tJTkRfU0FMRRAFEhoKFkVOVFJZX0tJTkRfU0FMRV9SRUZVTkQQBhIfChtFTlRSWV9LSU5EX1NVUFBMSUVSX1BBWU1FTlQQBypqChBDYXBpdGFsRGlyZWN0aW9uEiEKHUNBUElUQUxfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASGAoUQ0FQSVRBTF9ESVJFQ1RJT05fSU4QARIZChVDQVBJVEFMX0RJUkVDVElPTl9PVVQQAipxChFSZXBvcnRHcmFudWxhcml0eRIiCh5SRVBPUlRfR1JBTlVMQVJJVFlfVU5TUEVDSUZJRUQQABIaChZSRVBPUlRfR1JBTlVMQVJJVFlfREFZEAESHAoYUkVQT1JUX0dSQU5VTEFSSVRZX01PTlRIEAIyiQ4KDkZpbmFuY2VTZXJ2aWNlEmUKDExpc3RBY2NvdW50cxIlLmZpbmFuY2VfaWZhY2UudjEuTGlzdEFjY291bnRzUmVxdWVzdBomLmZpbmFuY2VfaWZhY2UudjEuTGlzdEFjY291bnRzUmVzcG9uc2UiBoq1GAIBAhJ3ChJHZXRBY2NvdW50c1N1bW1hcnkSKy5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRzU3VtbWFyeVJlcXVlc3QaLC5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRzU3VtbWFyeVJlc3BvbnNlIgaKtRgCAQISXwoKR2V0QWNjb3VudBIjLmZpbmFuY2VfaWZhY2UudjEuR2V0QWNjb3VudFJlcXVlc3QaJC5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRSZXNwb25zZSIGirUYAgECEmsKDlNlYXJjaEFjY291bnRzEicuZmluYW5jZV9pZmFjZS52MS5TZWFyY2hBY2NvdW50c1JlcXVlc3QaKC5maW5hbmNlX2lmYWNlLnYxLlNlYXJjaEFjY291bnRzUmVzcG9uc2UiBoq1GAIBAhJuCg9SZXNvbHZlQWNjb3VudHMSKC5maW5hbmNlX2lmYWNlLnYxLlJlc29sdmVBY2NvdW50c1JlcXVlc3QaKS5maW5hbmNlX2lmYWNlLnYxLlJlc29sdmVBY2NvdW50c1Jlc3BvbnNlIgaKtRgCAQISZwoNQ3JlYXRlQWNjb3VudBImLmZpbmFuY2VfaWZhY2UudjEuQ3JlYXRlQWNjb3VudFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLkNyZWF0ZUFjY291bnRSZXNwb25zZSIFirUYAQESZwoNVXBkYXRlQWNjb3VudBImLmZpbmFuY2VfaWZhY2UudjEuVXBkYXRlQWNjb3VudFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlVwZGF0ZUFjY291bnRSZXNwb25zZSIFirUYAQESagoOQXJjaGl2ZUFjY291bnQSJy5maW5hbmNlX2lmYWNlLnYxLkFyY2hpdmVBY2NvdW50UmVxdWVzdBooLmZpbmFuY2VfaWZhY2UudjEuQXJjaGl2ZUFjY291bnRSZXNwb25zZSIFirUYAQESagoOUmVzdG9yZUFjY291bnQSJy5maW5hbmNlX2lmYWNlLnYxLlJlc3RvcmVBY2NvdW50UmVxdWVzdBooLmZpbmFuY2VfaWZhY2UudjEuUmVzdG9yZUFjY291bnRSZXNwb25zZSIFirUYAQESZwoNVHJhbnNmZXJGdW5kcxImLmZpbmFuY2VfaWZhY2UudjEuVHJhbnNmZXJGdW5kc1JlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlRyYW5zZmVyRnVuZHNSZXNwb25zZSIFirUYAQESZwoNUmVjb3JkQ2FwaXRhbBImLmZpbmFuY2VfaWZhY2UudjEuUmVjb3JkQ2FwaXRhbFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlJlY29yZENhcGl0YWxSZXNwb25zZSIFirUYAQEScAoQUmVjb25jaWxlQWNjb3VudBIpLmZpbmFuY2VfaWZhY2UudjEuUmVjb25jaWxlQWNjb3VudFJlcXVlc3QaKi5maW5hbmNlX2lmYWNlLnYxLlJlY29uY2lsZUFjY291bnRSZXNwb25zZSIFirUYAQESdwoSTGlzdEFjY291bnRFbnRyaWVzEisuZmluYW5jZV9pZmFjZS52MS5MaXN0QWNjb3VudEVudHJpZXNSZXF1ZXN0GiwuZmluYW5jZV9pZmFjZS52MS5MaXN0QWNjb3VudEVudHJpZXNSZXNwb25zZSIGirUYAgECEnEKEEdldEZpbmFuY2VSZXBvcnQSKS5maW5hbmNlX2lmYWNlLnYxLkdldEZpbmFuY2VSZXBvcnRSZXF1ZXN0GiouZmluYW5jZV9pZmFjZS52MS5HZXRGaW5hbmNlUmVwb3J0UmVzcG9uc2UiBoq1GAIBAhKAAQoVTGlzdFdhcmVob3VzZUFjY291bnRzEi4uZmluYW5jZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlQWNjb3VudHNSZXF1ZXN0Gi8uZmluYW5jZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlQWNjb3VudHNSZXNwb25zZSIGirUYAgECEnwKFFNldFdhcmVob3VzZUFjY291bnRzEi0uZmluYW5jZV9pZmFjZS52MS5TZXRXYXJlaG91c2VBY2NvdW50c1JlcXVlc3QaLi5maW5hbmNlX2lmYWNlLnYxLlNldFdhcmVob3VzZUFjY291bnRzUmVzcG9uc2UiBYq1GAEBQkFaP2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vZmluYW5jZV9pZmFjZS92MTtmaW5hbmNlaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("Ch5maW5hbmNlX2lmYWNlL3YxL2ZpbmFuY2UucHJvdG8SEGZpbmFuY2VfaWZhY2UudjEiywIKEEZpbmFuY2lhbEFjY291bnQSCgoCaWQYASABKAkSKwoEdHlwZRgCIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSDAoEbmFtZRgDIAEoCRIQCghwcm92aWRlchgEIAEoCRIWCg5hY2NvdW50X251bWJlchgFIAEoCRITCgtob2xkZXJfbmFtZRgGIAEoCRITCgtkZXNjcmlwdGlvbhgHIAEoCRIvCgZzdGF0dXMYCCABKA4yHy5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRTdGF0dXMSDwoHYmFsYW5jZRgJIAEoAxIVCg1yZWNvbmNpbGVkX2F0GAogASgDEhIKCmNyZWF0ZWRfYXQYCyABKAMSEgoKdXBkYXRlZF9hdBgMIAEoAxIbChN3YXJlaG91c2VfdXNlX2NvdW50GA0gASgFIo0BChNGaW5hbmNpYWxBY2NvdW50UmVmEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSKwoEdHlwZRgDIAEoDjIdLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudFR5cGUSLwoGc3RhdHVzGAQgASgOMh8uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50U3RhdHVzIpMECgxBY2NvdW50RW50cnkSCgoCaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRILCgNzZXEYAyABKAMSKQoEa2luZBgEIAEoDjIbLmZpbmFuY2VfaWZhY2UudjEuRW50cnlLaW5kEg4KBmFtb3VudBgFIAEoAxIVCg1iYWxhbmNlX2FmdGVyGAYgASgDEhMKC29jY3VycmVkX2F0GAcgASgDEgwKBG5vdGUYCCABKAkSEAoIYWN0b3JfaWQYCSABKAkSEAoIZ3JvdXBfaWQYCiABKAkSGgoSY291bnRlcl9hY2NvdW50X2lkGAsgASgJEg8KB3NhbGVfaWQYDCABKAkSGwoTc3VwcGxpZXJfcGF5bWVudF9pZBgNIAEoCRIUCgx3YXJlaG91c2VfaWQYDiABKAkSEgoKY3JlYXRlZF9hdBgPIAEoAxIPCgdzYWxlX25vGBAgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGBEgASgJEg0KBXBvX25vGBIgASgJEhMKC2NhdGVnb3J5X2lkGBMgASgJEhUKDWNhdGVnb3J5X25hbWUYFCABKAkSFAoMY291bnRlcnBhcnR5GBUgASgJEhYKDnJldmVyc2FsX29mX2lkGBYgASgJEhYKDnJldmVyc2VkX2J5X2lkGBcgASgJEhwKFG9yaWdpbmFsX29jY3VycmVkX2F0GBggASgDIpEBCg9GaW5hbmNlQ2F0ZWdvcnkSCgoCaWQYASABKAkSLAoEa2luZBgCIAEoDjIeLmZpbmFuY2VfaWZhY2UudjEuQ2F0ZWdvcnlLaW5kEgwKBG5hbWUYAyABKAkSDgoGYWN0aXZlGAQgASgIEhIKCmNyZWF0ZWRfYXQYBSABKAMSEgoKdXBkYXRlZF9hdBgGIAEoAyI0Cg1DYXNoQ291bnRMaW5lEhQKDGRlbm9taW5hdGlvbhgBIAEoAxINCgVjb3VudBgCIAEoAyKTAgoOUmVjb25jaWxpYXRpb24SCgoCaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRIUCgxzdGF0ZW1lbnRfYXQYAyABKAMSFAoMYm9va19iYWxhbmNlGAQgASgDEhYKDmFjdHVhbF9iYWxhbmNlGAUgASgDEhIKCmRpZmZlcmVuY2UYBiABKAMSDgoGYm9va2VkGAcgASgIEhAKCGVudHJ5X2lkGAggASgJEgwKBG5vdGUYCSABKAkSMwoKY2FzaF9jb3VudBgKIAMoCzIfLmZpbmFuY2VfaWZhY2UudjEuQ2FzaENvdW50TGluZRIQCghhY3Rvcl9pZBgLIAEoCRISCgpjcmVhdGVkX2F0GAwgASgDIpgBCgtCb29rQ2xvc2luZxIKCgJpZBgBIAEoCRIOCgZyZW9wZW4YAiABKAgSFgoOY2xvc2VkX3Rocm91Z2gYAyABKAkSHwoXcHJldmlvdXNfY2xvc2VkX3Rocm91Z2gYBCABKAkSDgoGcmVhc29uGAUgASgJEhAKCGFjdG9yX2lkGAYgASgJEhIKCmNyZWF0ZWRfYXQYByABKAMiigEKE0xpc3RBY2NvdW50c1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFEg0KBXF1ZXJ5GAMgASgJEisKBHR5cGUYBCABKA4yHS5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRUeXBlEhgKEGluY2x1ZGVfYXJjaGl2ZWQYBSABKAgiWwoUTGlzdEFjY291bnRzUmVzcG9uc2USNAoIYWNjb3VudHMYASADKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2lhbEFjY291bnQSDQoFdG90YWwYAiABKAUicQoZR2V0QWNjb3VudHNTdW1tYXJ5UmVxdWVzdBINCgVxdWVyeRgBIAEoCRIrCgR0eXBlGAIgASgOMh0uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50VHlwZRIYChBpbmNsdWRlX2FyY2hpdmVkGAMgASgIIqkBChpHZXRBY2NvdW50c1N1bW1hcnlSZXNwb25zZRIVCg10b3RhbF9iYWxhbmNlGAEgASgDEhUKDWFjY291bnRfY291bnQYAiABKAUSGAoQYmVsb3dfemVyb19jb3VudBgDIAEoBRIUCgxjYXNoX2JhbGFuY2UYBCABKAMSFAoMYmFua19iYWxhbmNlGAUgASgDEhcKD2V3YWxsZXRfYmFsYW5jZRgGIAEoAyIfChFHZXRBY2NvdW50UmVxdWVzdBIKCgJpZBgBIAEoCSJJChJHZXRBY2NvdW50UmVzcG9uc2USMwoHYWNjb3VudBgBIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCJPChVTZWFyY2hBY2NvdW50c1JlcXVlc3QSDQoFcXVlcnkYASABKAkSDQoFbGltaXQYAiABKAUSGAoQaW5jbHVkZV9hcmNoaXZlZBgDIAEoCCJOChZTZWFyY2hBY2NvdW50c1Jlc3BvbnNlEjQKCGFjY291bnRzGAEgAygLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50IiUKFlJlc29sdmVBY2NvdW50c1JlcXVlc3QSCwoDaWRzGAEgAygJIlIKF1Jlc29sdmVBY2NvdW50c1Jlc3BvbnNlEjcKCGFjY291bnRzGAEgAygLMiUuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50UmVmItIBChRDcmVhdGVBY2NvdW50UmVxdWVzdBIrCgR0eXBlGAEgASgOMh0uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50VHlwZRIMCgRuYW1lGAIgASgJEhAKCHByb3ZpZGVyGAMgASgJEhYKDmFjY291bnRfbnVtYmVyGAQgASgJEhMKC2hvbGRlcl9uYW1lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhcKD29wZW5pbmdfYmFsYW5jZRgHIAEoAxISCgpvcGVuaW5nX29uGAggASgDIkwKFUNyZWF0ZUFjY291bnRSZXNwb25zZRIzCgdhY2NvdW50GAEgASgLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50IoQBChRVcGRhdGVBY2NvdW50UmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCHByb3ZpZGVyGAMgASgJEhYKDmFjY291bnRfbnVtYmVyGAQgASgJEhMKC2hvbGRlcl9uYW1lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJIkwKFVVwZGF0ZUFjY291bnRSZXNwb25zZRIzCgdhY2NvdW50GAEgASgLMiIuZmluYW5jZV9pZmFjZS52MS5GaW5hbmNpYWxBY2NvdW50IiMKFUFyY2hpdmVBY2NvdW50UmVxdWVzdBIKCgJpZBgBIAEoCSJNChZBcmNoaXZlQWNjb3VudFJlc3BvbnNlEjMKB2FjY291bnQYASABKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2lhbEFjY291bnQiIwoVUmVzdG9yZUFjY291bnRSZXF1ZXN0EgoKAmlkGAEgASgJIk0KFlJlc3RvcmVBY2NvdW50UmVzcG9uc2USMwoHYWNjb3VudBgBIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudCKGAQoUVHJhbnNmZXJGdW5kc1JlcXVlc3QSFwoPZnJvbV9hY2NvdW50X2lkGAEgASgJEhUKDXRvX2FjY291bnRfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhMKC29jY3VycmVkX29uGAQgASgDEgwKBG5vdGUYBSABKAkSCwoDZmVlGAYgASgDIrABChVUcmFuc2ZlckZ1bmRzUmVzcG9uc2USMgoKZnJvbV9lbnRyeRgBIAEoCzIeLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudEVudHJ5EjAKCHRvX2VudHJ5GAIgASgLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkSMQoJZmVlX2VudHJ5GAMgASgLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkilAEKFFJlY29yZENhcGl0YWxSZXF1ZXN0EhIKCmFjY291bnRfaWQYASABKAkSNQoJZGlyZWN0aW9uGAIgASgOMiIuZmluYW5jZV9pZmFjZS52MS5DYXBpdGFsRGlyZWN0aW9uEg4KBmFtb3VudBgDIAEoAxITCgtvY2N1cnJlZF9vbhgEIAEoAxIMCgRub3RlGAUgASgJIkYKFVJlY29yZENhcGl0YWxSZXNwb25zZRItCgVlbnRyeRgBIAEoCzIeLmZpbmFuY2VfaWZhY2UudjEuQWNjb3VudEVudHJ5IrMBChdSZWNvbmNpbGVBY2NvdW50UmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEhYKDmFjdHVhbF9iYWxhbmNlGAIgASgDEgwKBG5vdGUYAyABKAkSFAoMc3RhdGVtZW50X2F0GAQgASgDEhMKC3JlY29yZF9vbmx5GAUgASgIEjMKCmNhc2hfY291bnQYBiADKAsyHy5maW5hbmNlX2lmYWNlLnYxLkNhc2hDb3VudExpbmUizAEKGFJlY29uY2lsZUFjY291bnRSZXNwb25zZRISCgpkaWZmZXJlbmNlGAEgASgDEi0KBWVudHJ5GAIgASgLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkSMwoHYWNjb3VudBgDIAEoCzIiLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jaWFsQWNjb3VudBI4Cg5yZWNvbmNpbGlhdGlvbhgEIAEoCzIgLmZpbmFuY2VfaWZhY2UudjEuUmVjb25jaWxpYXRpb24ingEKGUxpc3RBY2NvdW50RW50cmllc1JlcXVlc3QSEgoKYWNjb3VudF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUSKgoFa2luZHMYBCADKA4yGy5maW5hbmNlX2lmYWNlLnYxLkVudHJ5S2luZBIRCglmcm9tX3VuaXgYBSABKAMSDwoHdG9fdW5peBgGIAEoAyJcChpMaXN0QWNjb3VudEVudHJpZXNSZXNwb25zZRIvCgdlbnRyaWVzGAEgAygLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkSDQoFdG90YWwYAiABKAUijAEKF0dldEZpbmFuY2VSZXBvcnRSZXF1ZXN0EhEKCWZyb21fdW5peBgBIAEoAxIPCgd0b191bml4GAIgASgDEhMKC2FjY291bnRfaWRzGAMgAygJEjgKC2dyYW51bGFyaXR5GAQgASgOMiMuZmluYW5jZV9pZmFjZS52MS5SZXBvcnRHcmFudWxhcml0eSKYAgoQRmluYW5jZVJlcG9ydFJvdxIOCgZwZXJpb2QYASABKAkSFwoPb3BlbmluZ19iYWxhbmNlGAIgASgDEhcKD29wZW5pbmdfZW50cmllcxgDIAEoAxINCgVzYWxlcxgEIAEoAxIUCgxzYWxlX3JlZnVuZHMYBSABKAMSGQoRc3VwcGxpZXJfcGF5bWVudHMYBiABKAMSEQoJdHJhbnNmZXJzGAcgASgDEg8KB2NhcGl0YWwYCCABKAMSEwoLYWRqdXN0bWVudHMYCSABKAMSDgoGY2hhbmdlGAogASgDEhcKD2Nsb3NpbmdfYmFsYW5jZRgLIAEoAxIOCgZpbmNvbWUYDCABKAMSEAoIZXhwZW5zZXMYDSABKAMibwoXRmluYW5jZVJlcG9ydEFjY291bnRSb3cSEgoKYWNjb3VudF9pZBgBIAEoCRIXCg9vcGVuaW5nX2JhbGFuY2UYAiABKAMSDgoGY2hhbmdlGAMgASgDEhcKD2Nsb3NpbmdfYmFsYW5jZRgEIAEoAyK8AQoYR2V0RmluYW5jZVJlcG9ydFJlc3BvbnNlEjAKBHJvd3MYASADKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VSZXBvcnRSb3cSMQoFdG90YWwYAiABKAsyIi5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VSZXBvcnRSb3cSOwoIYWNjb3VudHMYAyADKAsyKS5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VSZXBvcnRBY2NvdW50Um93Io8BChFXYXJlaG91c2VBY2NvdW50cxIUCgx3YXJlaG91c2VfaWQYASABKAkSFgoOd2FyZWhvdXNlX2NvZGUYAiABKAkSFgoOd2FyZWhvdXNlX25hbWUYAyABKAkSFwoPY2FzaF9hY2NvdW50X2lkGAQgASgJEhsKE25vbl9jYXNoX2FjY291bnRfaWQYBSABKAkiPQocTGlzdFdhcmVob3VzZUFjY291bnRzUmVxdWVzdBINCgVsaW1pdBgBIAEoBRIOCgZvZmZzZXQYAiABKAUiZwodTGlzdFdhcmVob3VzZUFjY291bnRzUmVzcG9uc2USNwoKd2FyZWhvdXNlcxgBIAMoCzIjLmZpbmFuY2VfaWZhY2UudjEuV2FyZWhvdXNlQWNjb3VudHMSDQoFdG90YWwYAiABKAUiaQobU2V0V2FyZWhvdXNlQWNjb3VudHNSZXF1ZXN0EhQKDHdhcmVob3VzZV9pZBgBIAEoCRIXCg9jYXNoX2FjY291bnRfaWQYAiABKAkSGwoTbm9uX2Nhc2hfYWNjb3VudF9pZBgDIAEoCSJWChxTZXRXYXJlaG91c2VBY2NvdW50c1Jlc3BvbnNlEjYKCXdhcmVob3VzZRgBIAEoCzIjLmZpbmFuY2VfaWZhY2UudjEuV2FyZWhvdXNlQWNjb3VudHMihwEKE1JlY29yZEluY29tZVJlcXVlc3QSEgoKYWNjb3VudF9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSEwoLb2NjdXJyZWRfb24YAyABKAMSEwoLY2F0ZWdvcnlfaWQYBCABKAkSDAoEbm90ZRgFIAEoCRIUCgxjb3VudGVycGFydHkYBiABKAkiRQoUUmVjb3JkSW5jb21lUmVzcG9uc2USLQoFZW50cnkYASABKAsyHi5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRFbnRyeSKIAQoUUmVjb3JkRXhwZW5zZVJlcXVlc3QSEgoKYWNjb3VudF9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSEwoLb2NjdXJyZWRfb24YAyABKAMSEwoLY2F0ZWdvcnlfaWQYBCABKAkSDAoEbm90ZRgFIAEoCRIUCgxjb3VudGVycGFydHkYBiABKAkiRgoVUmVjb3JkRXhwZW5zZVJlc3BvbnNlEi0KBWVudHJ5GAEgASgLMh4uZmluYW5jZV9pZmFjZS52MS5BY2NvdW50RW50cnkiSgoTUmV2ZXJzZUVudHJ5UmVxdWVzdBIQCghlbnRyeV9pZBgBIAEoCRIMCgRub3RlGAIgASgJEhMKC29jY3VycmVkX29uGAMgASgDIkcKFFJldmVyc2VFbnRyeVJlc3BvbnNlEi8KB2VudHJpZXMYASADKAsyHi5maW5hbmNlX2lmYWNlLnYxLkFjY291bnRFbnRyeSKUAQocTGlzdEZpbmFuY2VDYXRlZ29yaWVzUmVxdWVzdBINCgVsaW1pdBgBIAEoBRIOCgZvZmZzZXQYAiABKAUSLAoEa2luZBgDIAEoDjIeLmZpbmFuY2VfaWZhY2UudjEuQ2F0ZWdvcnlLaW5kEg0KBXF1ZXJ5GAQgASgJEhgKEGluY2x1ZGVfYXJjaGl2ZWQYBSABKAgiZQodTGlzdEZpbmFuY2VDYXRlZ29yaWVzUmVzcG9uc2USNQoKY2F0ZWdvcmllcxgBIAMoCzIhLmZpbmFuY2VfaWZhY2UudjEuRmluYW5jZUNhdGVnb3J5Eg0KBXRvdGFsGAIgASgFIloKHENyZWF0ZUZpbmFuY2VDYXRlZ29yeVJlcXVlc3QSLAoEa2luZBgBIAEoDjIeLmZpbmFuY2VfaWZhY2UudjEuQ2F0ZWdvcnlLaW5kEgwKBG5hbWUYAiABKAkiVAodQ3JlYXRlRmluYW5jZUNhdGVnb3J5UmVzcG9uc2USMwoIY2F0ZWdvcnkYASABKAsyIS5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VDYXRlZ29yeSI4ChxVcGRhdGVGaW5hbmNlQ2F0ZWdvcnlSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiVAodVXBkYXRlRmluYW5jZUNhdGVnb3J5UmVzcG9uc2USMwoIY2F0ZWdvcnkYASABKAsyIS5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VDYXRlZ29yeSIrCh1BcmNoaXZlRmluYW5jZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJVCh5BcmNoaXZlRmluYW5jZUNhdGVnb3J5UmVzcG9uc2USMwoIY2F0ZWdvcnkYASABKAsyIS5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VDYXRlZ29yeSIrCh1SZXN0b3JlRmluYW5jZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJVCh5SZXN0b3JlRmluYW5jZUNhdGVnb3J5UmVzcG9uc2USMwoIY2F0ZWdvcnkYASABKAsyIS5maW5hbmNlX2lmYWNlLnYxLkZpbmFuY2VDYXRlZ29yeSJPChpMaXN0UmVjb25jaWxpYXRpb25zUmVxdWVzdBISCgphY2NvdW50X2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJnChtMaXN0UmVjb25jaWxpYXRpb25zUmVzcG9uc2USOQoPcmVjb25jaWxpYXRpb25zGAEgAygLMiAuZmluYW5jZV9pZmFjZS52MS5SZWNvbmNpbGlhdGlvbhINCgV0b3RhbBgCIAEoBSIRCg9HZXRCb29rc1JlcXVlc3QiPQoQR2V0Qm9va3NSZXNwb25zZRIWCg5jbG9zZWRfdGhyb3VnaBgBIAEoCRIRCgljbG9zZWRfYXQYAiABKAMiKwoRQ2xvc2VCb29rc1JlcXVlc3QSFgoOY2xvc2VkX3Rocm91Z2gYASABKAkiRAoSQ2xvc2VCb29rc1Jlc3BvbnNlEi4KB2Nsb3NpbmcYASABKAsyHS5maW5hbmNlX2lmYWNlLnYxLkJvb2tDbG9zaW5nIjwKElJlb3BlbkJvb2tzUmVxdWVzdBIOCgZyZWFzb24YASABKAkSFgoOY2xvc2VkX3Rocm91Z2gYAiABKAkiRQoTUmVvcGVuQm9va3NSZXNwb25zZRIuCgdjbG9zaW5nGAEgASgLMh0uZmluYW5jZV9pZmFjZS52MS5Cb29rQ2xvc2luZyI4ChdMaXN0Qm9va0Nsb3NpbmdzUmVxdWVzdBINCgVsaW1pdBgBIAEoBRIOCgZvZmZzZXQYAiABKAUiWgoYTGlzdEJvb2tDbG9zaW5nc1Jlc3BvbnNlEi8KCGNsb3NpbmdzGAEgAygLMh0uZmluYW5jZV9pZmFjZS52MS5Cb29rQ2xvc2luZxINCgV0b3RhbBgCIAEoBSpzCgtBY2NvdW50VHlwZRIcChhBQ0NPVU5UX1RZUEVfVU5TUEVDSUZJRUQQABIVChFBQ0NPVU5UX1RZUEVfQ0FTSBABEhUKEUFDQ09VTlRfVFlQRV9CQU5LEAISGAoUQUNDT1VOVF9UWVBFX0VXQUxMRVQQAypnCg1BY2NvdW50U3RhdHVzEh4KGkFDQ09VTlRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASGQoVQUNDT1VOVF9TVEFUVVNfQUNUSVZFEAESGwoXQUNDT1VOVF9TVEFUVVNfQVJDSElWRUQQAiqxAgoJRW50cnlLaW5kEhoKFkVOVFJZX0tJTkRfVU5TUEVDSUZJRUQQABIeChpFTlRSWV9LSU5EX09QRU5JTkdfQkFMQU5DRRABEhcKE0VOVFJZX0tJTkRfVFJBTlNGRVIQAhIWChJFTlRSWV9LSU5EX0NBUElUQUwQAxIZChVFTlRSWV9LSU5EX0FESlVTVE1FTlQQBBITCg9FTlRSWV9LSU5EX1NBTEUQBRIaChZFTlRSWV9LSU5EX1NBTEVfUkVGVU5EEAYSHwobRU5UUllfS0lORF9TVVBQTElFUl9QQVlNRU5UEAcSFQoRRU5UUllfS0lORF9JTkNPTUUQCBIWChJFTlRSWV9LSU5EX0VYUEVOU0UQCRIbChdFTlRSWV9LSU5EX1RSQU5TRkVSX0ZFRRAKKmIKDENhdGVnb3J5S2luZBIdChlDQVRFR09SWV9LSU5EX1VOU1BFQ0lGSUVEEAASGAoUQ0FURUdPUllfS0lORF9JTkNPTUUQARIZChVDQVRFR09SWV9LSU5EX0VYUEVOU0UQAipqChBDYXBpdGFsRGlyZWN0aW9uEiEKHUNBUElUQUxfRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASGAoUQ0FQSVRBTF9ESVJFQ1RJT05fSU4QARIZChVDQVBJVEFMX0RJUkVDVElPTl9PVVQQAipxChFSZXBvcnRHcmFudWxhcml0eRIiCh5SRVBPUlRfR1JBTlVMQVJJVFlfVU5TUEVDSUZJRUQQABIaChZSRVBPUlRfR1JBTlVMQVJJVFlfREFZEAESHAoYUkVQT1JUX0dSQU5VTEFSSVRZX01PTlRIEAIy2hkKDkZpbmFuY2VTZXJ2aWNlEmUKDExpc3RBY2NvdW50cxIlLmZpbmFuY2VfaWZhY2UudjEuTGlzdEFjY291bnRzUmVxdWVzdBomLmZpbmFuY2VfaWZhY2UudjEuTGlzdEFjY291bnRzUmVzcG9uc2UiBoq1GAIBAhJ3ChJHZXRBY2NvdW50c1N1bW1hcnkSKy5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRzU3VtbWFyeVJlcXVlc3QaLC5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRzU3VtbWFyeVJlc3BvbnNlIgaKtRgCAQISXwoKR2V0QWNjb3VudBIjLmZpbmFuY2VfaWZhY2UudjEuR2V0QWNjb3VudFJlcXVlc3QaJC5maW5hbmNlX2lmYWNlLnYxLkdldEFjY291bnRSZXNwb25zZSIGirUYAgECEmsKDlNlYXJjaEFjY291bnRzEicuZmluYW5jZV9pZmFjZS52MS5TZWFyY2hBY2NvdW50c1JlcXVlc3QaKC5maW5hbmNlX2lmYWNlLnYxLlNlYXJjaEFjY291bnRzUmVzcG9uc2UiBoq1GAIBAhJuCg9SZXNvbHZlQWNjb3VudHMSKC5maW5hbmNlX2lmYWNlLnYxLlJlc29sdmVBY2NvdW50c1JlcXVlc3QaKS5maW5hbmNlX2lmYWNlLnYxLlJlc29sdmVBY2NvdW50c1Jlc3BvbnNlIgaKtRgCAQISZwoNQ3JlYXRlQWNjb3VudBImLmZpbmFuY2VfaWZhY2UudjEuQ3JlYXRlQWNjb3VudFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLkNyZWF0ZUFjY291bnRSZXNwb25zZSIFirUYAQESZwoNVXBkYXRlQWNjb3VudBImLmZpbmFuY2VfaWZhY2UudjEuVXBkYXRlQWNjb3VudFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlVwZGF0ZUFjY291bnRSZXNwb25zZSIFirUYAQESagoOQXJjaGl2ZUFjY291bnQSJy5maW5hbmNlX2lmYWNlLnYxLkFyY2hpdmVBY2NvdW50UmVxdWVzdBooLmZpbmFuY2VfaWZhY2UudjEuQXJjaGl2ZUFjY291bnRSZXNwb25zZSIFirUYAQESagoOUmVzdG9yZUFjY291bnQSJy5maW5hbmNlX2lmYWNlLnYxLlJlc3RvcmVBY2NvdW50UmVxdWVzdBooLmZpbmFuY2VfaWZhY2UudjEuUmVzdG9yZUFjY291bnRSZXNwb25zZSIFirUYAQESZwoNVHJhbnNmZXJGdW5kcxImLmZpbmFuY2VfaWZhY2UudjEuVHJhbnNmZXJGdW5kc1JlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlRyYW5zZmVyRnVuZHNSZXNwb25zZSIFirUYAQESZwoNUmVjb3JkQ2FwaXRhbBImLmZpbmFuY2VfaWZhY2UudjEuUmVjb3JkQ2FwaXRhbFJlcXVlc3QaJy5maW5hbmNlX2lmYWNlLnYxLlJlY29yZENhcGl0YWxSZXNwb25zZSIFirUYAQEScAoQUmVjb25jaWxlQWNjb3VudBIpLmZpbmFuY2VfaWZhY2UudjEuUmVjb25jaWxlQWNjb3VudFJlcXVlc3QaKi5maW5hbmNlX2lmYWNlLnYxLlJlY29uY2lsZUFjY291bnRSZXNwb25zZSIFirUYAQESdwoSTGlzdEFjY291bnRFbnRyaWVzEisuZmluYW5jZV9pZmFjZS52MS5MaXN0QWNjb3VudEVudHJpZXNSZXF1ZXN0GiwuZmluYW5jZV9pZmFjZS52MS5MaXN0QWNjb3VudEVudHJpZXNSZXNwb25zZSIGirUYAgECEnEKEEdldEZpbmFuY2VSZXBvcnQSKS5maW5hbmNlX2lmYWNlLnYxLkdldEZpbmFuY2VSZXBvcnRSZXF1ZXN0GiouZmluYW5jZV9pZmFjZS52MS5HZXRGaW5hbmNlUmVwb3J0UmVzcG9uc2UiBoq1GAIBAhKAAQoVTGlzdFdhcmVob3VzZUFjY291bnRzEi4uZmluYW5jZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlQWNjb3VudHNSZXF1ZXN0Gi8uZmluYW5jZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlQWNjb3VudHNSZXNwb25zZSIGirUYAgECEnwKFFNldFdhcmVob3VzZUFjY291bnRzEi0uZmluYW5jZV9pZmFjZS52MS5TZXRXYXJlaG91c2VBY2NvdW50c1JlcXVlc3QaLi5maW5hbmNlX2lmYWNlLnYxLlNldFdhcmVob3VzZUFjY291bnRzUmVzcG9uc2UiBYq1GAEBEmQKDFJlY29yZEluY29tZRIlLmZpbmFuY2VfaWZhY2UudjEuUmVjb3JkSW5jb21lUmVxdWVzdBomLmZpbmFuY2VfaWZhY2UudjEuUmVjb3JkSW5jb21lUmVzcG9uc2UiBYq1GAEBEmcKDVJlY29yZEV4cGVuc2USJi5maW5hbmNlX2lmYWNlLnYxLlJlY29yZEV4cGVuc2VSZXF1ZXN0GicuZmluYW5jZV9pZmFjZS52MS5SZWNvcmRFeHBlbnNlUmVzcG9uc2UiBYq1GAEBEmQKDFJldmVyc2VFbnRyeRIlLmZpbmFuY2VfaWZhY2UudjEuUmV2ZXJzZUVudHJ5UmVxdWVzdBomLmZpbmFuY2VfaWZhY2UudjEuUmV2ZXJzZUVudHJ5UmVzcG9uc2UiBYq1GAEBEoABChVMaXN0RmluYW5jZUNhdGVnb3JpZXMSLi5maW5hbmNlX2lmYWNlLnYxLkxpc3RGaW5hbmNlQ2F0ZWdvcmllc1JlcXVlc3QaLy5maW5hbmNlX2lmYWNlLnYxLkxpc3RGaW5hbmNlQ2F0ZWdvcmllc1Jlc3BvbnNlIgaKtRgCAQISfwoVQ3JlYXRlRmluYW5jZUNhdGVnb3J5Ei4uZmluYW5jZV9pZmFjZS52MS5DcmVhdGVGaW5hbmNlQ2F0ZWdvcnlSZXF1ZXN0Gi8uZmluYW5jZV9pZmFjZS52MS5DcmVhdGVGaW5hbmNlQ2F0ZWdvcnlSZXNwb25zZSIFirUYAQESfwoVVXBkYXRlRmluYW5jZUNhdGVnb3J5Ei4uZmluYW5jZV9pZmFjZS52MS5VcGRhdGVGaW5hbmNlQ2F0ZWdvcnlSZXF1ZXN0Gi8uZmluYW5jZV9pZmFjZS52MS5VcGRhdGVGaW5hbmNlQ2F0ZWdvcnlSZXNwb25zZSIFirUYAQESggEKFkFyY2hpdmVGaW5hbmNlQ2F0ZWdvcnkSLy5maW5hbmNlX2lmYWNlLnYxLkFyY2hpdmVGaW5hbmNlQ2F0ZWdvcnlSZXF1ZXN0GjAuZmluYW5jZV9pZmFjZS52MS5BcmNoaXZlRmluYW5jZUNhdGVnb3J5UmVzcG9uc2UiBYq1GAEBEoIBChZSZXN0b3JlRmluYW5jZUNhdGVnb3J5Ei8uZmluYW5jZV9pZmFjZS52MS5SZXN0b3JlRmluYW5jZUNhdGVnb3J5UmVxdWVzdBowLmZpbmFuY2VfaWZhY2UudjEuUmVzdG9yZUZpbmFuY2VDYXRlZ29yeVJlc3BvbnNlIgWKtRgBARJ6ChNMaXN0UmVjb25jaWxpYXRpb25zEiwuZmluYW5jZV9pZmFjZS52MS5MaXN0UmVjb25jaWxpYXRpb25zUmVxdWVzdBotLmZpbmFuY2VfaWZhY2UudjEuTGlzdFJlY29uY2lsaWF0aW9uc1Jlc3BvbnNlIgaKtRgCAQISWQoIR2V0Qm9va3MSIS5maW5hbmNlX2lmYWNlLnYxLkdldEJvb2tzUmVxdWVzdBoiLmZpbmFuY2VfaWZhY2UudjEuR2V0Qm9va3NSZXNwb25zZSIGirUYAgECEl4KCkNsb3NlQm9va3MSIy5maW5hbmNlX2lmYWNlLnYxLkNsb3NlQm9va3NSZXF1ZXN0GiQuZmluYW5jZV9pZmFjZS52MS5DbG9zZUJvb2tzUmVzcG9uc2UiBYq1GAEBEmEKC1Jlb3BlbkJvb2tzEiQuZmluYW5jZV9pZmFjZS52MS5SZW9wZW5Cb29rc1JlcXVlc3QaJS5maW5hbmNlX2lmYWNlLnYxLlJlb3BlbkJvb2tzUmVzcG9uc2UiBYq1GAEBEnEKEExpc3RCb29rQ2xvc2luZ3MSKS5maW5hbmNlX2lmYWNlLnYxLkxpc3RCb29rQ2xvc2luZ3NSZXF1ZXN0GiouZmluYW5jZV9pZmFjZS52MS5MaXN0Qm9va0Nsb3NpbmdzUmVzcG9uc2UiBoq1GAIBAkJBWj9naXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL2ZpbmFuY2VfaWZhY2UvdjE7ZmluYW5jZWlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
 
 /**
  * @generated from message finance_iface.v1.FinancialAccount
@@ -240,6 +240,54 @@ export type AccountEntry = Message<"finance_iface.v1.AccountEntry"> & {
    * @generated from field: string po_no = 18;
    */
   poNo: string;
+
+  /**
+   * INCOME / EXPENSE only.
+   *
+   * @generated from field: string category_id = 19;
+   */
+  categoryId: string;
+
+  /**
+   * denormalized for the statement
+   *
+   * @generated from field: string category_name = 20;
+   */
+  categoryName: string;
+
+  /**
+   * who paid / was paid, free text, optional
+   *
+   * @generated from field: string counterparty = 21;
+   */
+  counterparty: string;
+
+  /**
+   * Reversals ("Batalkan transaksi"): a wrong entry is never edited or
+   * deleted; a new entry of the same kind and the opposite sign undoes it.
+   * Both stay on the statement.
+   *
+   * set on the reversing entry: the entry it undoes
+   *
+   * @generated from field: string reversal_of_id = 22;
+   */
+  reversalOfId: string;
+
+  /**
+   * set on an undone entry: the entry that undid it
+   *
+   * @generated from field: string reversed_by_id = 23;
+   */
+  reversedById: string;
+
+  /**
+   * An event-fed entry (sale, refund, supplier payment) dated inside a closed
+   * period books on the first open day; this is the date it really happened.
+   * 0 = booked on its own date.
+   *
+   * @generated from field: int64 original_occurred_at = 24;
+   */
+  originalOccurredAt: bigint;
 };
 
 /**
@@ -248,6 +296,222 @@ export type AccountEntry = Message<"finance_iface.v1.AccountEntry"> & {
  */
 export const AccountEntrySchema: GenMessage<AccountEntry> = /*@__PURE__*/
   messageDesc(file_finance_iface_v1_finance, 2);
+
+/**
+ * @generated from message finance_iface.v1.FinanceCategory
+ */
+export type FinanceCategory = Message<"finance_iface.v1.FinanceCategory"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: finance_iface.v1.CategoryKind kind = 2;
+   */
+  kind: CategoryKind;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: bool active = 4;
+   */
+  active: boolean;
+
+  /**
+   * @generated from field: int64 created_at = 5;
+   */
+  createdAt: bigint;
+
+  /**
+   * @generated from field: int64 updated_at = 6;
+   */
+  updatedAt: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.FinanceCategory.
+ * Use `create(FinanceCategorySchema)` to create a new message.
+ */
+export const FinanceCategorySchema: GenMessage<FinanceCategory> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 3);
+
+/**
+ * One counted note or coin: denomination (rupiah) × count.
+ *
+ * @generated from message finance_iface.v1.CashCountLine
+ */
+export type CashCountLine = Message<"finance_iface.v1.CashCountLine"> & {
+  /**
+   * > 0
+   *
+   * @generated from field: int64 denomination = 1;
+   */
+  denomination: bigint;
+
+  /**
+   * >= 0
+   *
+   * @generated from field: int64 count = 2;
+   */
+  count: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.CashCountLine.
+ * Use `create(CashCountLineSchema)` to create a new message.
+ */
+export const CashCountLineSchema: GenMessage<CashCountLine> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 4);
+
+/**
+ * One reconciliation ("Cocokkan saldo" / "Hitung kas"), booked or only
+ * recorded. Rows are never edited.
+ *
+ * @generated from message finance_iface.v1.Reconciliation
+ */
+export type Reconciliation = Message<"finance_iface.v1.Reconciliation"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string account_id = 2;
+   */
+  accountId: string;
+
+  /**
+   * unix seconds: the moment the actual balance is as of
+   *
+   * @generated from field: int64 statement_at = 3;
+   */
+  statementAt: bigint;
+
+  /**
+   * the ledger's balance at statement_at
+   *
+   * @generated from field: int64 book_balance = 4;
+   */
+  bookBalance: bigint;
+
+  /**
+   * what the statement / the count says
+   *
+   * @generated from field: int64 actual_balance = 5;
+   */
+  actualBalance: bigint;
+
+  /**
+   * actual - book
+   *
+   * @generated from field: int64 difference = 6;
+   */
+  difference: bigint;
+
+  /**
+   * the difference was posted as an ADJUSTMENT
+   *
+   * @generated from field: bool booked = 7;
+   */
+  booked: boolean;
+
+  /**
+   * that ADJUSTMENT; "" when not booked or no difference
+   *
+   * @generated from field: string entry_id = 8;
+   */
+  entryId: string;
+
+  /**
+   * the causes
+   *
+   * @generated from field: string note = 9;
+   */
+  note: string;
+
+  /**
+   * empty = not a cash count
+   *
+   * @generated from field: repeated finance_iface.v1.CashCountLine cash_count = 10;
+   */
+  cashCount: CashCountLine[];
+
+  /**
+   * @generated from field: string actor_id = 11;
+   */
+  actorId: string;
+
+  /**
+   * @generated from field: int64 created_at = 12;
+   */
+  createdAt: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.Reconciliation.
+ * Use `create(ReconciliationSchema)` to create a new message.
+ */
+export const ReconciliationSchema: GenMessage<Reconciliation> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 5);
+
+/**
+ * One Tutup buku / Buka kembali action. Rows are never edited.
+ *
+ * @generated from message finance_iface.v1.BookClosing
+ */
+export type BookClosing = Message<"finance_iface.v1.BookClosing"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * false = closed, true = reopened
+   *
+   * @generated from field: bool reopen = 2;
+   */
+  reopen: boolean;
+
+  /**
+   * "YYYY-MM-DD" after the action; "" = nothing closed
+   *
+   * @generated from field: string closed_through = 3;
+   */
+  closedThrough: string;
+
+  /**
+   * @generated from field: string previous_closed_through = 4;
+   */
+  previousClosedThrough: string;
+
+  /**
+   * required on reopen
+   *
+   * @generated from field: string reason = 5;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string actor_id = 6;
+   */
+  actorId: string;
+
+  /**
+   * @generated from field: int64 created_at = 7;
+   */
+  createdAt: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.BookClosing.
+ * Use `create(BookClosingSchema)` to create a new message.
+ */
+export const BookClosingSchema: GenMessage<BookClosing> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 6);
 
 /**
  * @generated from message finance_iface.v1.ListAccountsRequest
@@ -290,7 +554,7 @@ export type ListAccountsRequest = Message<"finance_iface.v1.ListAccountsRequest"
  * Use `create(ListAccountsRequestSchema)` to create a new message.
  */
 export const ListAccountsRequestSchema: GenMessage<ListAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 3);
+  messageDesc(file_finance_iface_v1_finance, 7);
 
 /**
  * @generated from message finance_iface.v1.ListAccountsResponse
@@ -312,7 +576,7 @@ export type ListAccountsResponse = Message<"finance_iface.v1.ListAccountsRespons
  * Use `create(ListAccountsResponseSchema)` to create a new message.
  */
 export const ListAccountsResponseSchema: GenMessage<ListAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 4);
+  messageDesc(file_finance_iface_v1_finance, 8);
 
 /**
  * Same filters as ListAccounts (no paging). Totals are over the matching set.
@@ -341,7 +605,7 @@ export type GetAccountsSummaryRequest = Message<"finance_iface.v1.GetAccountsSum
  * Use `create(GetAccountsSummaryRequestSchema)` to create a new message.
  */
 export const GetAccountsSummaryRequestSchema: GenMessage<GetAccountsSummaryRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 5);
+  messageDesc(file_finance_iface_v1_finance, 9);
 
 /**
  * @generated from message finance_iface.v1.GetAccountsSummaryResponse
@@ -383,7 +647,7 @@ export type GetAccountsSummaryResponse = Message<"finance_iface.v1.GetAccountsSu
  * Use `create(GetAccountsSummaryResponseSchema)` to create a new message.
  */
 export const GetAccountsSummaryResponseSchema: GenMessage<GetAccountsSummaryResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 6);
+  messageDesc(file_finance_iface_v1_finance, 10);
 
 /**
  * @generated from message finance_iface.v1.GetAccountRequest
@@ -400,7 +664,7 @@ export type GetAccountRequest = Message<"finance_iface.v1.GetAccountRequest"> & 
  * Use `create(GetAccountRequestSchema)` to create a new message.
  */
 export const GetAccountRequestSchema: GenMessage<GetAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 7);
+  messageDesc(file_finance_iface_v1_finance, 11);
 
 /**
  * @generated from message finance_iface.v1.GetAccountResponse
@@ -417,7 +681,7 @@ export type GetAccountResponse = Message<"finance_iface.v1.GetAccountResponse"> 
  * Use `create(GetAccountResponseSchema)` to create a new message.
  */
 export const GetAccountResponseSchema: GenMessage<GetAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 8);
+  messageDesc(file_finance_iface_v1_finance, 12);
 
 /**
  * @generated from message finance_iface.v1.SearchAccountsRequest
@@ -444,7 +708,7 @@ export type SearchAccountsRequest = Message<"finance_iface.v1.SearchAccountsRequ
  * Use `create(SearchAccountsRequestSchema)` to create a new message.
  */
 export const SearchAccountsRequestSchema: GenMessage<SearchAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 9);
+  messageDesc(file_finance_iface_v1_finance, 13);
 
 /**
  * @generated from message finance_iface.v1.SearchAccountsResponse
@@ -461,7 +725,7 @@ export type SearchAccountsResponse = Message<"finance_iface.v1.SearchAccountsRes
  * Use `create(SearchAccountsResponseSchema)` to create a new message.
  */
 export const SearchAccountsResponseSchema: GenMessage<SearchAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 10);
+  messageDesc(file_finance_iface_v1_finance, 14);
 
 /**
  * @generated from message finance_iface.v1.ResolveAccountsRequest
@@ -478,7 +742,7 @@ export type ResolveAccountsRequest = Message<"finance_iface.v1.ResolveAccountsRe
  * Use `create(ResolveAccountsRequestSchema)` to create a new message.
  */
 export const ResolveAccountsRequestSchema: GenMessage<ResolveAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 11);
+  messageDesc(file_finance_iface_v1_finance, 15);
 
 /**
  * @generated from message finance_iface.v1.ResolveAccountsResponse
@@ -495,7 +759,7 @@ export type ResolveAccountsResponse = Message<"finance_iface.v1.ResolveAccountsR
  * Use `create(ResolveAccountsResponseSchema)` to create a new message.
  */
 export const ResolveAccountsResponseSchema: GenMessage<ResolveAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 12);
+  messageDesc(file_finance_iface_v1_finance, 16);
 
 /**
  * @generated from message finance_iface.v1.CreateAccountRequest
@@ -553,7 +817,7 @@ export type CreateAccountRequest = Message<"finance_iface.v1.CreateAccountReques
  * Use `create(CreateAccountRequestSchema)` to create a new message.
  */
 export const CreateAccountRequestSchema: GenMessage<CreateAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 13);
+  messageDesc(file_finance_iface_v1_finance, 17);
 
 /**
  * @generated from message finance_iface.v1.CreateAccountResponse
@@ -570,7 +834,7 @@ export type CreateAccountResponse = Message<"finance_iface.v1.CreateAccountRespo
  * Use `create(CreateAccountResponseSchema)` to create a new message.
  */
 export const CreateAccountResponseSchema: GenMessage<CreateAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 14);
+  messageDesc(file_finance_iface_v1_finance, 18);
 
 /**
  * The type is fixed once created (a cash box does not become a bank account).
@@ -614,7 +878,7 @@ export type UpdateAccountRequest = Message<"finance_iface.v1.UpdateAccountReques
  * Use `create(UpdateAccountRequestSchema)` to create a new message.
  */
 export const UpdateAccountRequestSchema: GenMessage<UpdateAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 15);
+  messageDesc(file_finance_iface_v1_finance, 19);
 
 /**
  * @generated from message finance_iface.v1.UpdateAccountResponse
@@ -631,7 +895,7 @@ export type UpdateAccountResponse = Message<"finance_iface.v1.UpdateAccountRespo
  * Use `create(UpdateAccountResponseSchema)` to create a new message.
  */
 export const UpdateAccountResponseSchema: GenMessage<UpdateAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 16);
+  messageDesc(file_finance_iface_v1_finance, 20);
 
 /**
  * Only at a zero balance, and not while a warehouse uses it.
@@ -650,7 +914,7 @@ export type ArchiveAccountRequest = Message<"finance_iface.v1.ArchiveAccountRequ
  * Use `create(ArchiveAccountRequestSchema)` to create a new message.
  */
 export const ArchiveAccountRequestSchema: GenMessage<ArchiveAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 17);
+  messageDesc(file_finance_iface_v1_finance, 21);
 
 /**
  * @generated from message finance_iface.v1.ArchiveAccountResponse
@@ -667,7 +931,7 @@ export type ArchiveAccountResponse = Message<"finance_iface.v1.ArchiveAccountRes
  * Use `create(ArchiveAccountResponseSchema)` to create a new message.
  */
 export const ArchiveAccountResponseSchema: GenMessage<ArchiveAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 18);
+  messageDesc(file_finance_iface_v1_finance, 22);
 
 /**
  * @generated from message finance_iface.v1.RestoreAccountRequest
@@ -684,7 +948,7 @@ export type RestoreAccountRequest = Message<"finance_iface.v1.RestoreAccountRequ
  * Use `create(RestoreAccountRequestSchema)` to create a new message.
  */
 export const RestoreAccountRequestSchema: GenMessage<RestoreAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 19);
+  messageDesc(file_finance_iface_v1_finance, 23);
 
 /**
  * @generated from message finance_iface.v1.RestoreAccountResponse
@@ -701,7 +965,7 @@ export type RestoreAccountResponse = Message<"finance_iface.v1.RestoreAccountRes
  * Use `create(RestoreAccountResponseSchema)` to create a new message.
  */
 export const RestoreAccountResponseSchema: GenMessage<RestoreAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 20);
+  messageDesc(file_finance_iface_v1_finance, 24);
 
 /**
  * @generated from message finance_iface.v1.TransferFundsRequest
@@ -735,6 +999,16 @@ export type TransferFundsRequest = Message<"finance_iface.v1.TransferFundsReques
    * @generated from field: string note = 5;
    */
   note: string;
+
+  /**
+   * The bank's fee for the transfer, taken from the source account as a
+   * third entry (TRANSFER_FEE, same group). 0 = no fee.
+   *
+   * >= 0
+   *
+   * @generated from field: int64 fee = 6;
+   */
+  fee: bigint;
 };
 
 /**
@@ -742,7 +1016,7 @@ export type TransferFundsRequest = Message<"finance_iface.v1.TransferFundsReques
  * Use `create(TransferFundsRequestSchema)` to create a new message.
  */
 export const TransferFundsRequestSchema: GenMessage<TransferFundsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 21);
+  messageDesc(file_finance_iface_v1_finance, 25);
 
 /**
  * @generated from message finance_iface.v1.TransferFundsResponse
@@ -757,6 +1031,13 @@ export type TransferFundsResponse = Message<"finance_iface.v1.TransferFundsRespo
    * @generated from field: finance_iface.v1.AccountEntry to_entry = 2;
    */
   toEntry?: AccountEntry | undefined;
+
+  /**
+   * unset when fee = 0
+   *
+   * @generated from field: finance_iface.v1.AccountEntry fee_entry = 3;
+   */
+  feeEntry?: AccountEntry | undefined;
 };
 
 /**
@@ -764,7 +1045,7 @@ export type TransferFundsResponse = Message<"finance_iface.v1.TransferFundsRespo
  * Use `create(TransferFundsResponseSchema)` to create a new message.
  */
 export const TransferFundsResponseSchema: GenMessage<TransferFundsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 22);
+  messageDesc(file_finance_iface_v1_finance, 26);
 
 /**
  * @generated from message finance_iface.v1.RecordCapitalRequest
@@ -803,7 +1084,7 @@ export type RecordCapitalRequest = Message<"finance_iface.v1.RecordCapitalReques
  * Use `create(RecordCapitalRequestSchema)` to create a new message.
  */
 export const RecordCapitalRequestSchema: GenMessage<RecordCapitalRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 23);
+  messageDesc(file_finance_iface_v1_finance, 27);
 
 /**
  * @generated from message finance_iface.v1.RecordCapitalResponse
@@ -820,12 +1101,12 @@ export type RecordCapitalResponse = Message<"finance_iface.v1.RecordCapitalRespo
  * Use `create(RecordCapitalResponseSchema)` to create a new message.
  */
 export const RecordCapitalResponseSchema: GenMessage<RecordCapitalResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 24);
+  messageDesc(file_finance_iface_v1_finance, 28);
 
 /**
  * The owner types what is really in the account; the difference posts as an
  * ADJUSTMENT (a note is required when it is not zero). reconciled_at is
- * stamped either way.
+ * stamped either way. Every call leaves a Reconciliation row.
  *
  * @generated from message finance_iface.v1.ReconcileAccountRequest
  */
@@ -836,6 +1117,8 @@ export type ReconcileAccountRequest = Message<"finance_iface.v1.ReconcileAccount
   accountId: string;
 
   /**
+   * ignored (may be 0) when cash_count is given
+   *
    * @generated from field: int64 actual_balance = 2;
    */
   actualBalance: bigint;
@@ -844,6 +1127,29 @@ export type ReconcileAccountRequest = Message<"finance_iface.v1.ReconcileAccount
    * @generated from field: string note = 3;
    */
   note: string;
+
+  /**
+   * The moment the actual balance is as of (a bank statement's date). 0 =
+   * now; never in the future. The difference is against the ledger's
+   * balance at that moment, and a booked ADJUSTMENT is dated there.
+   *
+   * @generated from field: int64 statement_at = 4;
+   */
+  statementAt: bigint;
+
+  /**
+   * true = only record the difference (no ADJUSTMENT); false = book it.
+   *
+   * @generated from field: bool record_only = 5;
+   */
+  recordOnly: boolean;
+
+  /**
+   * A cash count (cash accounts only): its sum is the actual balance.
+   *
+   * @generated from field: repeated finance_iface.v1.CashCountLine cash_count = 6;
+   */
+  cashCount: CashCountLine[];
 };
 
 /**
@@ -851,7 +1157,7 @@ export type ReconcileAccountRequest = Message<"finance_iface.v1.ReconcileAccount
  * Use `create(ReconcileAccountRequestSchema)` to create a new message.
  */
 export const ReconcileAccountRequestSchema: GenMessage<ReconcileAccountRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 25);
+  messageDesc(file_finance_iface_v1_finance, 29);
 
 /**
  * @generated from message finance_iface.v1.ReconcileAccountResponse
@@ -865,7 +1171,7 @@ export type ReconcileAccountResponse = Message<"finance_iface.v1.ReconcileAccoun
   difference: bigint;
 
   /**
-   * unset when difference = 0
+   * unset when difference = 0 or record_only
    *
    * @generated from field: finance_iface.v1.AccountEntry entry = 2;
    */
@@ -875,6 +1181,11 @@ export type ReconcileAccountResponse = Message<"finance_iface.v1.ReconcileAccoun
    * @generated from field: finance_iface.v1.FinancialAccount account = 3;
    */
   account?: FinancialAccount | undefined;
+
+  /**
+   * @generated from field: finance_iface.v1.Reconciliation reconciliation = 4;
+   */
+  reconciliation?: Reconciliation | undefined;
 };
 
 /**
@@ -882,7 +1193,7 @@ export type ReconcileAccountResponse = Message<"finance_iface.v1.ReconcileAccoun
  * Use `create(ReconcileAccountResponseSchema)` to create a new message.
  */
 export const ReconcileAccountResponseSchema: GenMessage<ReconcileAccountResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 26);
+  messageDesc(file_finance_iface_v1_finance, 30);
 
 /**
  * @generated from message finance_iface.v1.ListAccountEntriesRequest
@@ -928,7 +1239,7 @@ export type ListAccountEntriesRequest = Message<"finance_iface.v1.ListAccountEnt
  * Use `create(ListAccountEntriesRequestSchema)` to create a new message.
  */
 export const ListAccountEntriesRequestSchema: GenMessage<ListAccountEntriesRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 27);
+  messageDesc(file_finance_iface_v1_finance, 31);
 
 /**
  * @generated from message finance_iface.v1.ListAccountEntriesResponse
@@ -952,7 +1263,7 @@ export type ListAccountEntriesResponse = Message<"finance_iface.v1.ListAccountEn
  * Use `create(ListAccountEntriesResponseSchema)` to create a new message.
  */
 export const ListAccountEntriesResponseSchema: GenMessage<ListAccountEntriesResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 28);
+  messageDesc(file_finance_iface_v1_finance, 32);
 
 /**
  * @generated from message finance_iface.v1.GetFinanceReportRequest
@@ -988,7 +1299,7 @@ export type GetFinanceReportRequest = Message<"finance_iface.v1.GetFinanceReport
  * Use `create(GetFinanceReportRequestSchema)` to create a new message.
  */
 export const GetFinanceReportRequestSchema: GenMessage<GetFinanceReportRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 29);
+  messageDesc(file_finance_iface_v1_finance, 33);
 
 /**
  * One period (a local day or month). Every money figure is signed: + in, - out.
@@ -1057,6 +1368,20 @@ export type FinanceReportRow = Message<"finance_iface.v1.FinanceReportRow"> & {
    * @generated from field: int64 closing_balance = 11;
    */
   closingBalance: bigint;
+
+  /**
+   * other income, net of reversals
+   *
+   * @generated from field: int64 income = 12;
+   */
+  income: bigint;
+
+  /**
+   * expenses + transfer fees, net of reversals (negative)
+   *
+   * @generated from field: int64 expenses = 13;
+   */
+  expenses: bigint;
 };
 
 /**
@@ -1064,7 +1389,7 @@ export type FinanceReportRow = Message<"finance_iface.v1.FinanceReportRow"> & {
  * Use `create(FinanceReportRowSchema)` to create a new message.
  */
 export const FinanceReportRowSchema: GenMessage<FinanceReportRow> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 30);
+  messageDesc(file_finance_iface_v1_finance, 34);
 
 /**
  * @generated from message finance_iface.v1.FinanceReportAccountRow
@@ -1096,7 +1421,7 @@ export type FinanceReportAccountRow = Message<"finance_iface.v1.FinanceReportAcc
  * Use `create(FinanceReportAccountRowSchema)` to create a new message.
  */
 export const FinanceReportAccountRowSchema: GenMessage<FinanceReportAccountRow> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 31);
+  messageDesc(file_finance_iface_v1_finance, 35);
 
 /**
  * @generated from message finance_iface.v1.GetFinanceReportResponse
@@ -1129,7 +1454,7 @@ export type GetFinanceReportResponse = Message<"finance_iface.v1.GetFinanceRepor
  * Use `create(GetFinanceReportResponseSchema)` to create a new message.
  */
 export const GetFinanceReportResponseSchema: GenMessage<GetFinanceReportResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 32);
+  messageDesc(file_finance_iface_v1_finance, 36);
 
 /**
  * @generated from message finance_iface.v1.WarehouseAccounts
@@ -1170,7 +1495,7 @@ export type WarehouseAccounts = Message<"finance_iface.v1.WarehouseAccounts"> & 
  * Use `create(WarehouseAccountsSchema)` to create a new message.
  */
 export const WarehouseAccountsSchema: GenMessage<WarehouseAccounts> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 33);
+  messageDesc(file_finance_iface_v1_finance, 37);
 
 /**
  * @generated from message finance_iface.v1.ListWarehouseAccountsRequest
@@ -1192,7 +1517,7 @@ export type ListWarehouseAccountsRequest = Message<"finance_iface.v1.ListWarehou
  * Use `create(ListWarehouseAccountsRequestSchema)` to create a new message.
  */
 export const ListWarehouseAccountsRequestSchema: GenMessage<ListWarehouseAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 34);
+  messageDesc(file_finance_iface_v1_finance, 38);
 
 /**
  * @generated from message finance_iface.v1.ListWarehouseAccountsResponse
@@ -1214,7 +1539,7 @@ export type ListWarehouseAccountsResponse = Message<"finance_iface.v1.ListWareho
  * Use `create(ListWarehouseAccountsResponseSchema)` to create a new message.
  */
 export const ListWarehouseAccountsResponseSchema: GenMessage<ListWarehouseAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 35);
+  messageDesc(file_finance_iface_v1_finance, 39);
 
 /**
  * Both fields are written as given; "" clears one.
@@ -1243,7 +1568,7 @@ export type SetWarehouseAccountsRequest = Message<"finance_iface.v1.SetWarehouse
  * Use `create(SetWarehouseAccountsRequestSchema)` to create a new message.
  */
 export const SetWarehouseAccountsRequestSchema: GenMessage<SetWarehouseAccountsRequest> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 36);
+  messageDesc(file_finance_iface_v1_finance, 40);
 
 /**
  * @generated from message finance_iface.v1.SetWarehouseAccountsResponse
@@ -1260,7 +1585,626 @@ export type SetWarehouseAccountsResponse = Message<"finance_iface.v1.SetWarehous
  * Use `create(SetWarehouseAccountsResponseSchema)` to create a new message.
  */
 export const SetWarehouseAccountsResponseSchema: GenMessage<SetWarehouseAccountsResponse> = /*@__PURE__*/
-  messageDesc(file_finance_iface_v1_finance, 37);
+  messageDesc(file_finance_iface_v1_finance, 41);
+
+/**
+ * Other income ("Catat pemasukan"): money in with a category.
+ *
+ * @generated from message finance_iface.v1.RecordIncomeRequest
+ */
+export type RecordIncomeRequest = Message<"finance_iface.v1.RecordIncomeRequest"> & {
+  /**
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * > 0
+   *
+   * @generated from field: int64 amount = 2;
+   */
+  amount: bigint;
+
+  /**
+   * unix seconds; 0 = now; never in the future
+   *
+   * @generated from field: int64 occurred_on = 3;
+   */
+  occurredOn: bigint;
+
+  /**
+   * required: an active INCOME category
+   *
+   * @generated from field: string category_id = 4;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+
+  /**
+   * optional: who paid
+   *
+   * @generated from field: string counterparty = 6;
+   */
+  counterparty: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.RecordIncomeRequest.
+ * Use `create(RecordIncomeRequestSchema)` to create a new message.
+ */
+export const RecordIncomeRequestSchema: GenMessage<RecordIncomeRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 42);
+
+/**
+ * @generated from message finance_iface.v1.RecordIncomeResponse
+ */
+export type RecordIncomeResponse = Message<"finance_iface.v1.RecordIncomeResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.AccountEntry entry = 1;
+   */
+  entry?: AccountEntry | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.RecordIncomeResponse.
+ * Use `create(RecordIncomeResponseSchema)` to create a new message.
+ */
+export const RecordIncomeResponseSchema: GenMessage<RecordIncomeResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 43);
+
+/**
+ * An expense ("Catat pengeluaran"): money out with a category.
+ *
+ * @generated from message finance_iface.v1.RecordExpenseRequest
+ */
+export type RecordExpenseRequest = Message<"finance_iface.v1.RecordExpenseRequest"> & {
+  /**
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * > 0; posted negative
+   *
+   * @generated from field: int64 amount = 2;
+   */
+  amount: bigint;
+
+  /**
+   * @generated from field: int64 occurred_on = 3;
+   */
+  occurredOn: bigint;
+
+  /**
+   * required: an active EXPENSE category
+   *
+   * @generated from field: string category_id = 4;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+
+  /**
+   * optional: who was paid
+   *
+   * @generated from field: string counterparty = 6;
+   */
+  counterparty: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.RecordExpenseRequest.
+ * Use `create(RecordExpenseRequestSchema)` to create a new message.
+ */
+export const RecordExpenseRequestSchema: GenMessage<RecordExpenseRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 44);
+
+/**
+ * @generated from message finance_iface.v1.RecordExpenseResponse
+ */
+export type RecordExpenseResponse = Message<"finance_iface.v1.RecordExpenseResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.AccountEntry entry = 1;
+   */
+  entry?: AccountEntry | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.RecordExpenseResponse.
+ * Use `create(RecordExpenseResponseSchema)` to create a new message.
+ */
+export const RecordExpenseResponseSchema: GenMessage<RecordExpenseResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 45);
+
+/**
+ * "Batalkan transaksi": posts the opposite of an INCOME, EXPENSE or CAPITAL
+ * entry, or of every leg of a transfer (fee included). The original stays.
+ *
+ * @generated from message finance_iface.v1.ReverseEntryRequest
+ */
+export type ReverseEntryRequest = Message<"finance_iface.v1.ReverseEntryRequest"> & {
+  /**
+   * for a transfer: any of its legs
+   *
+   * @generated from field: string entry_id = 1;
+   */
+  entryId: string;
+
+  /**
+   * required: why
+   *
+   * @generated from field: string note = 2;
+   */
+  note: string;
+
+  /**
+   * 0 = now; never in the future, never in a closed period
+   *
+   * @generated from field: int64 occurred_on = 3;
+   */
+  occurredOn: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.ReverseEntryRequest.
+ * Use `create(ReverseEntryRequestSchema)` to create a new message.
+ */
+export const ReverseEntryRequestSchema: GenMessage<ReverseEntryRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 46);
+
+/**
+ * @generated from message finance_iface.v1.ReverseEntryResponse
+ */
+export type ReverseEntryResponse = Message<"finance_iface.v1.ReverseEntryResponse"> & {
+  /**
+   * @generated from field: repeated finance_iface.v1.AccountEntry entries = 1;
+   */
+  entries: AccountEntry[];
+};
+
+/**
+ * Describes the message finance_iface.v1.ReverseEntryResponse.
+ * Use `create(ReverseEntryResponseSchema)` to create a new message.
+ */
+export const ReverseEntryResponseSchema: GenMessage<ReverseEntryResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 47);
+
+/**
+ * @generated from message finance_iface.v1.ListFinanceCategoriesRequest
+ */
+export type ListFinanceCategoriesRequest = Message<"finance_iface.v1.ListFinanceCategoriesRequest"> & {
+  /**
+   * @generated from field: int32 limit = 1;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 2;
+   */
+  offset: number;
+
+  /**
+   * UNSPECIFIED = both lists
+   *
+   * @generated from field: finance_iface.v1.CategoryKind kind = 3;
+   */
+  kind: CategoryKind;
+
+  /**
+   * @generated from field: string query = 4;
+   */
+  query: string;
+
+  /**
+   * @generated from field: bool include_archived = 5;
+   */
+  includeArchived: boolean;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListFinanceCategoriesRequest.
+ * Use `create(ListFinanceCategoriesRequestSchema)` to create a new message.
+ */
+export const ListFinanceCategoriesRequestSchema: GenMessage<ListFinanceCategoriesRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 48);
+
+/**
+ * @generated from message finance_iface.v1.ListFinanceCategoriesResponse
+ */
+export type ListFinanceCategoriesResponse = Message<"finance_iface.v1.ListFinanceCategoriesResponse"> & {
+  /**
+   * kind, then name
+   *
+   * @generated from field: repeated finance_iface.v1.FinanceCategory categories = 1;
+   */
+  categories: FinanceCategory[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListFinanceCategoriesResponse.
+ * Use `create(ListFinanceCategoriesResponseSchema)` to create a new message.
+ */
+export const ListFinanceCategoriesResponseSchema: GenMessage<ListFinanceCategoriesResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 49);
+
+/**
+ * @generated from message finance_iface.v1.CreateFinanceCategoryRequest
+ */
+export type CreateFinanceCategoryRequest = Message<"finance_iface.v1.CreateFinanceCategoryRequest"> & {
+  /**
+   * @generated from field: finance_iface.v1.CategoryKind kind = 1;
+   */
+  kind: CategoryKind;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.CreateFinanceCategoryRequest.
+ * Use `create(CreateFinanceCategoryRequestSchema)` to create a new message.
+ */
+export const CreateFinanceCategoryRequestSchema: GenMessage<CreateFinanceCategoryRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 50);
+
+/**
+ * @generated from message finance_iface.v1.CreateFinanceCategoryResponse
+ */
+export type CreateFinanceCategoryResponse = Message<"finance_iface.v1.CreateFinanceCategoryResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.FinanceCategory category = 1;
+   */
+  category?: FinanceCategory | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.CreateFinanceCategoryResponse.
+ * Use `create(CreateFinanceCategoryResponseSchema)` to create a new message.
+ */
+export const CreateFinanceCategoryResponseSchema: GenMessage<CreateFinanceCategoryResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 51);
+
+/**
+ * Renames a category; entries show the new name (the kind is fixed).
+ *
+ * @generated from message finance_iface.v1.UpdateFinanceCategoryRequest
+ */
+export type UpdateFinanceCategoryRequest = Message<"finance_iface.v1.UpdateFinanceCategoryRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.UpdateFinanceCategoryRequest.
+ * Use `create(UpdateFinanceCategoryRequestSchema)` to create a new message.
+ */
+export const UpdateFinanceCategoryRequestSchema: GenMessage<UpdateFinanceCategoryRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 52);
+
+/**
+ * @generated from message finance_iface.v1.UpdateFinanceCategoryResponse
+ */
+export type UpdateFinanceCategoryResponse = Message<"finance_iface.v1.UpdateFinanceCategoryResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.FinanceCategory category = 1;
+   */
+  category?: FinanceCategory | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.UpdateFinanceCategoryResponse.
+ * Use `create(UpdateFinanceCategoryResponseSchema)` to create a new message.
+ */
+export const UpdateFinanceCategoryResponseSchema: GenMessage<UpdateFinanceCategoryResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 53);
+
+/**
+ * @generated from message finance_iface.v1.ArchiveFinanceCategoryRequest
+ */
+export type ArchiveFinanceCategoryRequest = Message<"finance_iface.v1.ArchiveFinanceCategoryRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.ArchiveFinanceCategoryRequest.
+ * Use `create(ArchiveFinanceCategoryRequestSchema)` to create a new message.
+ */
+export const ArchiveFinanceCategoryRequestSchema: GenMessage<ArchiveFinanceCategoryRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 54);
+
+/**
+ * @generated from message finance_iface.v1.ArchiveFinanceCategoryResponse
+ */
+export type ArchiveFinanceCategoryResponse = Message<"finance_iface.v1.ArchiveFinanceCategoryResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.FinanceCategory category = 1;
+   */
+  category?: FinanceCategory | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.ArchiveFinanceCategoryResponse.
+ * Use `create(ArchiveFinanceCategoryResponseSchema)` to create a new message.
+ */
+export const ArchiveFinanceCategoryResponseSchema: GenMessage<ArchiveFinanceCategoryResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 55);
+
+/**
+ * @generated from message finance_iface.v1.RestoreFinanceCategoryRequest
+ */
+export type RestoreFinanceCategoryRequest = Message<"finance_iface.v1.RestoreFinanceCategoryRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.RestoreFinanceCategoryRequest.
+ * Use `create(RestoreFinanceCategoryRequestSchema)` to create a new message.
+ */
+export const RestoreFinanceCategoryRequestSchema: GenMessage<RestoreFinanceCategoryRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 56);
+
+/**
+ * @generated from message finance_iface.v1.RestoreFinanceCategoryResponse
+ */
+export type RestoreFinanceCategoryResponse = Message<"finance_iface.v1.RestoreFinanceCategoryResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.FinanceCategory category = 1;
+   */
+  category?: FinanceCategory | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.RestoreFinanceCategoryResponse.
+ * Use `create(RestoreFinanceCategoryResponseSchema)` to create a new message.
+ */
+export const RestoreFinanceCategoryResponseSchema: GenMessage<RestoreFinanceCategoryResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 57);
+
+/**
+ * @generated from message finance_iface.v1.ListReconciliationsRequest
+ */
+export type ListReconciliationsRequest = Message<"finance_iface.v1.ListReconciliationsRequest"> & {
+  /**
+   * required
+   *
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListReconciliationsRequest.
+ * Use `create(ListReconciliationsRequestSchema)` to create a new message.
+ */
+export const ListReconciliationsRequestSchema: GenMessage<ListReconciliationsRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 58);
+
+/**
+ * @generated from message finance_iface.v1.ListReconciliationsResponse
+ */
+export type ListReconciliationsResponse = Message<"finance_iface.v1.ListReconciliationsResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated finance_iface.v1.Reconciliation reconciliations = 1;
+   */
+  reconciliations: Reconciliation[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListReconciliationsResponse.
+ * Use `create(ListReconciliationsResponseSchema)` to create a new message.
+ */
+export const ListReconciliationsResponseSchema: GenMessage<ListReconciliationsResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 59);
+
+/**
+ * @generated from message finance_iface.v1.GetBooksRequest
+ */
+export type GetBooksRequest = Message<"finance_iface.v1.GetBooksRequest"> & {
+};
+
+/**
+ * Describes the message finance_iface.v1.GetBooksRequest.
+ * Use `create(GetBooksRequestSchema)` to create a new message.
+ */
+export const GetBooksRequestSchema: GenMessage<GetBooksRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 60);
+
+/**
+ * @generated from message finance_iface.v1.GetBooksResponse
+ */
+export type GetBooksResponse = Message<"finance_iface.v1.GetBooksResponse"> & {
+  /**
+   * "YYYY-MM-DD" (shop-local); "" = nothing closed
+   *
+   * @generated from field: string closed_through = 1;
+   */
+  closedThrough: string;
+
+  /**
+   * when it was last closed or reopened; 0 = never
+   *
+   * @generated from field: int64 closed_at = 2;
+   */
+  closedAt: bigint;
+};
+
+/**
+ * Describes the message finance_iface.v1.GetBooksResponse.
+ * Use `create(GetBooksResponseSchema)` to create a new message.
+ */
+export const GetBooksResponseSchema: GenMessage<GetBooksResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 61);
+
+/**
+ * Closes every day up to and including closed_through. Only forward: the
+ * date is after the current one and before today. Reopening is ReopenBooks.
+ *
+ * @generated from message finance_iface.v1.CloseBooksRequest
+ */
+export type CloseBooksRequest = Message<"finance_iface.v1.CloseBooksRequest"> & {
+  /**
+   * @generated from field: string closed_through = 1;
+   */
+  closedThrough: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.CloseBooksRequest.
+ * Use `create(CloseBooksRequestSchema)` to create a new message.
+ */
+export const CloseBooksRequestSchema: GenMessage<CloseBooksRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 62);
+
+/**
+ * @generated from message finance_iface.v1.CloseBooksResponse
+ */
+export type CloseBooksResponse = Message<"finance_iface.v1.CloseBooksResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.BookClosing closing = 1;
+   */
+  closing?: BookClosing | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.CloseBooksResponse.
+ * Use `create(CloseBooksResponseSchema)` to create a new message.
+ */
+export const CloseBooksResponseSchema: GenMessage<CloseBooksResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 63);
+
+/**
+ * Moves closed_through back (or clears it). A reason is required; the action
+ * is logged as a BookClosing row.
+ *
+ * @generated from message finance_iface.v1.ReopenBooksRequest
+ */
+export type ReopenBooksRequest = Message<"finance_iface.v1.ReopenBooksRequest"> & {
+  /**
+   * @generated from field: string reason = 1;
+   */
+  reason: string;
+
+  /**
+   * the new, earlier date; "" = nothing closed
+   *
+   * @generated from field: string closed_through = 2;
+   */
+  closedThrough: string;
+};
+
+/**
+ * Describes the message finance_iface.v1.ReopenBooksRequest.
+ * Use `create(ReopenBooksRequestSchema)` to create a new message.
+ */
+export const ReopenBooksRequestSchema: GenMessage<ReopenBooksRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 64);
+
+/**
+ * @generated from message finance_iface.v1.ReopenBooksResponse
+ */
+export type ReopenBooksResponse = Message<"finance_iface.v1.ReopenBooksResponse"> & {
+  /**
+   * @generated from field: finance_iface.v1.BookClosing closing = 1;
+   */
+  closing?: BookClosing | undefined;
+};
+
+/**
+ * Describes the message finance_iface.v1.ReopenBooksResponse.
+ * Use `create(ReopenBooksResponseSchema)` to create a new message.
+ */
+export const ReopenBooksResponseSchema: GenMessage<ReopenBooksResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 65);
+
+/**
+ * @generated from message finance_iface.v1.ListBookClosingsRequest
+ */
+export type ListBookClosingsRequest = Message<"finance_iface.v1.ListBookClosingsRequest"> & {
+  /**
+   * @generated from field: int32 limit = 1;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 2;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListBookClosingsRequest.
+ * Use `create(ListBookClosingsRequestSchema)` to create a new message.
+ */
+export const ListBookClosingsRequestSchema: GenMessage<ListBookClosingsRequest> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 66);
+
+/**
+ * @generated from message finance_iface.v1.ListBookClosingsResponse
+ */
+export type ListBookClosingsResponse = Message<"finance_iface.v1.ListBookClosingsResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated finance_iface.v1.BookClosing closings = 1;
+   */
+  closings: BookClosing[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message finance_iface.v1.ListBookClosingsResponse.
+ * Use `create(ListBookClosingsResponseSchema)` to create a new message.
+ */
+export const ListBookClosingsResponseSchema: GenMessage<ListBookClosingsResponse> = /*@__PURE__*/
+  messageDesc(file_finance_iface_v1_finance, 67);
 
 /**
  * @generated from enum finance_iface.v1.AccountType
@@ -1376,6 +2320,27 @@ export enum EntryKind {
    * @generated from enum value: ENTRY_KIND_SUPPLIER_PAYMENT = 7;
    */
   SUPPLIER_PAYMENT = 7,
+
+  /**
+   * other income, with a category (+; its reversal -)
+   *
+   * @generated from enum value: ENTRY_KIND_INCOME = 8;
+   */
+  INCOME = 8,
+
+  /**
+   * an expense, with a category (-; its reversal +)
+   *
+   * @generated from enum value: ENTRY_KIND_EXPENSE = 9;
+   */
+  EXPENSE = 9,
+
+  /**
+   * the bank fee of a transfer, out of the source (-); an expense in reports
+   *
+   * @generated from enum value: ENTRY_KIND_TRANSFER_FEE = 10;
+   */
+  TRANSFER_FEE = 10,
 }
 
 /**
@@ -1383,6 +2348,34 @@ export enum EntryKind {
  */
 export const EntryKindSchema: GenEnum<EntryKind> = /*@__PURE__*/
   enumDesc(file_finance_iface_v1_finance, 2);
+
+/**
+ * Which list a finance category belongs to.
+ *
+ * @generated from enum finance_iface.v1.CategoryKind
+ */
+export enum CategoryKind {
+  /**
+   * @generated from enum value: CATEGORY_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: CATEGORY_KIND_INCOME = 1;
+   */
+  INCOME = 1,
+
+  /**
+   * @generated from enum value: CATEGORY_KIND_EXPENSE = 2;
+   */
+  EXPENSE = 2,
+}
+
+/**
+ * Describes the enum finance_iface.v1.CategoryKind.
+ */
+export const CategoryKindSchema: GenEnum<CategoryKind> = /*@__PURE__*/
+  enumDesc(file_finance_iface_v1_finance, 3);
 
 /**
  * @generated from enum finance_iface.v1.CapitalDirection
@@ -1408,7 +2401,7 @@ export enum CapitalDirection {
  * Describes the enum finance_iface.v1.CapitalDirection.
  */
 export const CapitalDirectionSchema: GenEnum<CapitalDirection> = /*@__PURE__*/
-  enumDesc(file_finance_iface_v1_finance, 3);
+  enumDesc(file_finance_iface_v1_finance, 4);
 
 /**
  * @generated from enum finance_iface.v1.ReportGranularity
@@ -1436,7 +2429,7 @@ export enum ReportGranularity {
  * Describes the enum finance_iface.v1.ReportGranularity.
  */
 export const ReportGranularitySchema: GenEnum<ReportGranularity> = /*@__PURE__*/
-  enumDesc(file_finance_iface_v1_finance, 4);
+  enumDesc(file_finance_iface_v1_finance, 5);
 
 /**
  * @generated from service finance_iface.v1.FinanceService
@@ -1569,6 +2562,117 @@ export const FinanceService: GenService<{
     methodKind: "unary";
     input: typeof SetWarehouseAccountsRequestSchema;
     output: typeof SetWarehouseAccountsResponseSchema;
+  },
+  /**
+   * Other income and expenses, with their category lists.
+   *
+   * @generated from rpc finance_iface.v1.FinanceService.RecordIncome
+   */
+  recordIncome: {
+    methodKind: "unary";
+    input: typeof RecordIncomeRequestSchema;
+    output: typeof RecordIncomeResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.RecordExpense
+   */
+  recordExpense: {
+    methodKind: "unary";
+    input: typeof RecordExpenseRequestSchema;
+    output: typeof RecordExpenseResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.ReverseEntry
+   */
+  reverseEntry: {
+    methodKind: "unary";
+    input: typeof ReverseEntryRequestSchema;
+    output: typeof ReverseEntryResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.ListFinanceCategories
+   */
+  listFinanceCategories: {
+    methodKind: "unary";
+    input: typeof ListFinanceCategoriesRequestSchema;
+    output: typeof ListFinanceCategoriesResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.CreateFinanceCategory
+   */
+  createFinanceCategory: {
+    methodKind: "unary";
+    input: typeof CreateFinanceCategoryRequestSchema;
+    output: typeof CreateFinanceCategoryResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.UpdateFinanceCategory
+   */
+  updateFinanceCategory: {
+    methodKind: "unary";
+    input: typeof UpdateFinanceCategoryRequestSchema;
+    output: typeof UpdateFinanceCategoryResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.ArchiveFinanceCategory
+   */
+  archiveFinanceCategory: {
+    methodKind: "unary";
+    input: typeof ArchiveFinanceCategoryRequestSchema;
+    output: typeof ArchiveFinanceCategoryResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.RestoreFinanceCategory
+   */
+  restoreFinanceCategory: {
+    methodKind: "unary";
+    input: typeof RestoreFinanceCategoryRequestSchema;
+    output: typeof RestoreFinanceCategoryResponseSchema;
+  },
+  /**
+   * Reconciliation history.
+   *
+   * @generated from rpc finance_iface.v1.FinanceService.ListReconciliations
+   */
+  listReconciliations: {
+    methodKind: "unary";
+    input: typeof ListReconciliationsRequestSchema;
+    output: typeof ListReconciliationsResponseSchema;
+  },
+  /**
+   * Tutup buku: money dated on or before closed_through can no longer be
+   * posted by hand.
+   *
+   * @generated from rpc finance_iface.v1.FinanceService.GetBooks
+   */
+  getBooks: {
+    methodKind: "unary";
+    input: typeof GetBooksRequestSchema;
+    output: typeof GetBooksResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.CloseBooks
+   */
+  closeBooks: {
+    methodKind: "unary";
+    input: typeof CloseBooksRequestSchema;
+    output: typeof CloseBooksResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.ReopenBooks
+   */
+  reopenBooks: {
+    methodKind: "unary";
+    input: typeof ReopenBooksRequestSchema;
+    output: typeof ReopenBooksResponseSchema;
+  },
+  /**
+   * @generated from rpc finance_iface.v1.FinanceService.ListBookClosings
+   */
+  listBookClosings: {
+    methodKind: "unary";
+    input: typeof ListBookClosingsRequestSchema;
+    output: typeof ListBookClosingsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_finance_iface_v1_finance, 0);

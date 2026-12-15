@@ -77,3 +77,31 @@ func TestGetFinanceReport_Range(t *testing.T) {
 	_, err = e.svc.GetFinanceReport(e.ctx, connect.NewRequest(&pb.GetFinanceReportRequest{FromUnix: daysAgo(400), ToUnix: daysAgo(0)}))
 	requireToken(t, err, connect.CodeInvalidArgument, "finance.range_too_long")
 }
+
+// acceptance: FIN-20
+func TestGetFinanceReport_IncomeAndExpensesWithFeesAndReversals(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	kas := e.cash(t, "Kas", 100_000)
+	bca := e.bank(t, "BCA", 0)
+	_, err := e.svc.RecordIncome(e.ctx, connect.NewRequest(&pb.RecordIncomeRequest{
+		AccountId: kas.Id, Amount: 20_000, CategoryId: e.incomeCat(t)}))
+	require.NoError(t, err)
+	exp := e.expense(t, kas.Id, 15_000)
+	e.expense(t, kas.Id, 4_000)
+	_, err = e.svc.ReverseEntry(e.ctx, connect.NewRequest(&pb.ReverseEntryRequest{EntryId: exp.Id, Note: "salah"}))
+	require.NoError(t, err)
+	_, err = e.svc.TransferFunds(e.ctx, connect.NewRequest(&pb.TransferFundsRequest{
+		FromAccountId: kas.Id, ToAccountId: bca.Id, Amount: 10_000, Fee: 1_000}))
+	require.NoError(t, err)
+
+	resp, err := e.svc.GetFinanceReport(e.ctx, connect.NewRequest(&pb.GetFinanceReportRequest{
+		FromUnix: daysAgo(0), ToUnix: daysAgo(-1)}))
+	require.NoError(t, err)
+	tot := resp.Msg.Total
+	require.Equal(t, int64(20_000), tot.Income)
+	require.Equal(t, int64(-5_000), tot.Expenses, "4.000 expense + 1.000 fee; the reversed one nets to 0")
+	require.Equal(t, int64(0), tot.Transfers, "both legs inside the report")
+	require.Equal(t, tot.OpeningBalance+tot.Change, tot.ClosingBalance)
+	require.Equal(t, int64(115_000), tot.ClosingBalance)
+}

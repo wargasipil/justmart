@@ -29,7 +29,10 @@ export const ENTRY_KINDS = [
   EntryKind.SALE,
   EntryKind.SALE_REFUND,
   EntryKind.SUPPLIER_PAYMENT,
+  EntryKind.INCOME,
+  EntryKind.EXPENSE,
   EntryKind.TRANSFER,
+  EntryKind.TRANSFER_FEE,
   EntryKind.CAPITAL,
   EntryKind.ADJUSTMENT,
   EntryKind.OPENING_BALANCE,
@@ -52,6 +55,12 @@ export function entryKindKey(kind: EntryKind): string {
       return "saleRefund";
     case EntryKind.SUPPLIER_PAYMENT:
       return "supplierPayment";
+    case EntryKind.INCOME:
+      return "income";
+    case EntryKind.EXPENSE:
+      return "expense";
+    case EntryKind.TRANSFER_FEE:
+      return "transferFee";
     default:
       return "unknown";
   }

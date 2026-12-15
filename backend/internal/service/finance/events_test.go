@@ -129,3 +129,25 @@ func TestEvents_SupplierPayment(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(-1_000), e.get(t, bca.Id).Balance)
 }
+
+// acceptance: FIN-19
+func TestEvents_DatedInAClosedPeriodBookOnTheFirstOpenDay(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	reg := e.registry()
+	kas := e.cash(t, "Kas", 0)
+	wh := e.defaultWarehouse(t)
+	saleID := seedCompletedSale(t, e.db, e.ownerID, wh, 42_000)
+	e.closeThrough(t, 2)
+	completed := daysAgo(4) + 3600
+
+	id := enqueue(t, e.db, events.TopicSaleCompleted, events.SaleCompleted{
+		SaleID: saleID, WarehouseID: wh, PaymentSource: "CASH", AccountID: kas.Id, Amount: 42_000, OccurredAt: completed})
+	_, err := reg.Apply(context.Background(), e.db, finance.SubscriberName, id)
+	require.NoError(t, err)
+
+	sale := e.entries(t, kas.Id)[0]
+	require.Equal(t, daysAgo(1), sale.OccurredAt, "the first open day")
+	require.Equal(t, completed, sale.OriginalOccurredAt, "the day it really happened")
+	require.Equal(t, int64(42_000), e.get(t, kas.Id).Balance)
+}

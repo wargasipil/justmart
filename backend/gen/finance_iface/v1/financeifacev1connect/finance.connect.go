@@ -81,6 +81,44 @@ const (
 	// FinanceServiceSetWarehouseAccountsProcedure is the fully-qualified name of the FinanceService's
 	// SetWarehouseAccounts RPC.
 	FinanceServiceSetWarehouseAccountsProcedure = "/finance_iface.v1.FinanceService/SetWarehouseAccounts"
+	// FinanceServiceRecordIncomeProcedure is the fully-qualified name of the FinanceService's
+	// RecordIncome RPC.
+	FinanceServiceRecordIncomeProcedure = "/finance_iface.v1.FinanceService/RecordIncome"
+	// FinanceServiceRecordExpenseProcedure is the fully-qualified name of the FinanceService's
+	// RecordExpense RPC.
+	FinanceServiceRecordExpenseProcedure = "/finance_iface.v1.FinanceService/RecordExpense"
+	// FinanceServiceReverseEntryProcedure is the fully-qualified name of the FinanceService's
+	// ReverseEntry RPC.
+	FinanceServiceReverseEntryProcedure = "/finance_iface.v1.FinanceService/ReverseEntry"
+	// FinanceServiceListFinanceCategoriesProcedure is the fully-qualified name of the FinanceService's
+	// ListFinanceCategories RPC.
+	FinanceServiceListFinanceCategoriesProcedure = "/finance_iface.v1.FinanceService/ListFinanceCategories"
+	// FinanceServiceCreateFinanceCategoryProcedure is the fully-qualified name of the FinanceService's
+	// CreateFinanceCategory RPC.
+	FinanceServiceCreateFinanceCategoryProcedure = "/finance_iface.v1.FinanceService/CreateFinanceCategory"
+	// FinanceServiceUpdateFinanceCategoryProcedure is the fully-qualified name of the FinanceService's
+	// UpdateFinanceCategory RPC.
+	FinanceServiceUpdateFinanceCategoryProcedure = "/finance_iface.v1.FinanceService/UpdateFinanceCategory"
+	// FinanceServiceArchiveFinanceCategoryProcedure is the fully-qualified name of the FinanceService's
+	// ArchiveFinanceCategory RPC.
+	FinanceServiceArchiveFinanceCategoryProcedure = "/finance_iface.v1.FinanceService/ArchiveFinanceCategory"
+	// FinanceServiceRestoreFinanceCategoryProcedure is the fully-qualified name of the FinanceService's
+	// RestoreFinanceCategory RPC.
+	FinanceServiceRestoreFinanceCategoryProcedure = "/finance_iface.v1.FinanceService/RestoreFinanceCategory"
+	// FinanceServiceListReconciliationsProcedure is the fully-qualified name of the FinanceService's
+	// ListReconciliations RPC.
+	FinanceServiceListReconciliationsProcedure = "/finance_iface.v1.FinanceService/ListReconciliations"
+	// FinanceServiceGetBooksProcedure is the fully-qualified name of the FinanceService's GetBooks RPC.
+	FinanceServiceGetBooksProcedure = "/finance_iface.v1.FinanceService/GetBooks"
+	// FinanceServiceCloseBooksProcedure is the fully-qualified name of the FinanceService's CloseBooks
+	// RPC.
+	FinanceServiceCloseBooksProcedure = "/finance_iface.v1.FinanceService/CloseBooks"
+	// FinanceServiceReopenBooksProcedure is the fully-qualified name of the FinanceService's
+	// ReopenBooks RPC.
+	FinanceServiceReopenBooksProcedure = "/finance_iface.v1.FinanceService/ReopenBooks"
+	// FinanceServiceListBookClosingsProcedure is the fully-qualified name of the FinanceService's
+	// ListBookClosings RPC.
+	FinanceServiceListBookClosingsProcedure = "/finance_iface.v1.FinanceService/ListBookClosings"
 )
 
 // FinanceServiceClient is a client for the finance_iface.v1.FinanceService service.
@@ -101,6 +139,23 @@ type FinanceServiceClient interface {
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
 	SetWarehouseAccounts(context.Context, *connect.Request[v1.SetWarehouseAccountsRequest]) (*connect.Response[v1.SetWarehouseAccountsResponse], error)
+	// Other income and expenses, with their category lists.
+	RecordIncome(context.Context, *connect.Request[v1.RecordIncomeRequest]) (*connect.Response[v1.RecordIncomeResponse], error)
+	RecordExpense(context.Context, *connect.Request[v1.RecordExpenseRequest]) (*connect.Response[v1.RecordExpenseResponse], error)
+	ReverseEntry(context.Context, *connect.Request[v1.ReverseEntryRequest]) (*connect.Response[v1.ReverseEntryResponse], error)
+	ListFinanceCategories(context.Context, *connect.Request[v1.ListFinanceCategoriesRequest]) (*connect.Response[v1.ListFinanceCategoriesResponse], error)
+	CreateFinanceCategory(context.Context, *connect.Request[v1.CreateFinanceCategoryRequest]) (*connect.Response[v1.CreateFinanceCategoryResponse], error)
+	UpdateFinanceCategory(context.Context, *connect.Request[v1.UpdateFinanceCategoryRequest]) (*connect.Response[v1.UpdateFinanceCategoryResponse], error)
+	ArchiveFinanceCategory(context.Context, *connect.Request[v1.ArchiveFinanceCategoryRequest]) (*connect.Response[v1.ArchiveFinanceCategoryResponse], error)
+	RestoreFinanceCategory(context.Context, *connect.Request[v1.RestoreFinanceCategoryRequest]) (*connect.Response[v1.RestoreFinanceCategoryResponse], error)
+	// Reconciliation history.
+	ListReconciliations(context.Context, *connect.Request[v1.ListReconciliationsRequest]) (*connect.Response[v1.ListReconciliationsResponse], error)
+	// Tutup buku: money dated on or before closed_through can no longer be
+	// posted by hand.
+	GetBooks(context.Context, *connect.Request[v1.GetBooksRequest]) (*connect.Response[v1.GetBooksResponse], error)
+	CloseBooks(context.Context, *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error)
+	ReopenBooks(context.Context, *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error)
+	ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error)
 }
 
 // NewFinanceServiceClient constructs a client for the finance_iface.v1.FinanceService service. By
@@ -210,27 +265,118 @@ func NewFinanceServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(financeServiceMethods.ByName("SetWarehouseAccounts")),
 			connect.WithClientOptions(opts...),
 		),
+		recordIncome: connect.NewClient[v1.RecordIncomeRequest, v1.RecordIncomeResponse](
+			httpClient,
+			baseURL+FinanceServiceRecordIncomeProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("RecordIncome")),
+			connect.WithClientOptions(opts...),
+		),
+		recordExpense: connect.NewClient[v1.RecordExpenseRequest, v1.RecordExpenseResponse](
+			httpClient,
+			baseURL+FinanceServiceRecordExpenseProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("RecordExpense")),
+			connect.WithClientOptions(opts...),
+		),
+		reverseEntry: connect.NewClient[v1.ReverseEntryRequest, v1.ReverseEntryResponse](
+			httpClient,
+			baseURL+FinanceServiceReverseEntryProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ReverseEntry")),
+			connect.WithClientOptions(opts...),
+		),
+		listFinanceCategories: connect.NewClient[v1.ListFinanceCategoriesRequest, v1.ListFinanceCategoriesResponse](
+			httpClient,
+			baseURL+FinanceServiceListFinanceCategoriesProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ListFinanceCategories")),
+			connect.WithClientOptions(opts...),
+		),
+		createFinanceCategory: connect.NewClient[v1.CreateFinanceCategoryRequest, v1.CreateFinanceCategoryResponse](
+			httpClient,
+			baseURL+FinanceServiceCreateFinanceCategoryProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("CreateFinanceCategory")),
+			connect.WithClientOptions(opts...),
+		),
+		updateFinanceCategory: connect.NewClient[v1.UpdateFinanceCategoryRequest, v1.UpdateFinanceCategoryResponse](
+			httpClient,
+			baseURL+FinanceServiceUpdateFinanceCategoryProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("UpdateFinanceCategory")),
+			connect.WithClientOptions(opts...),
+		),
+		archiveFinanceCategory: connect.NewClient[v1.ArchiveFinanceCategoryRequest, v1.ArchiveFinanceCategoryResponse](
+			httpClient,
+			baseURL+FinanceServiceArchiveFinanceCategoryProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ArchiveFinanceCategory")),
+			connect.WithClientOptions(opts...),
+		),
+		restoreFinanceCategory: connect.NewClient[v1.RestoreFinanceCategoryRequest, v1.RestoreFinanceCategoryResponse](
+			httpClient,
+			baseURL+FinanceServiceRestoreFinanceCategoryProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("RestoreFinanceCategory")),
+			connect.WithClientOptions(opts...),
+		),
+		listReconciliations: connect.NewClient[v1.ListReconciliationsRequest, v1.ListReconciliationsResponse](
+			httpClient,
+			baseURL+FinanceServiceListReconciliationsProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ListReconciliations")),
+			connect.WithClientOptions(opts...),
+		),
+		getBooks: connect.NewClient[v1.GetBooksRequest, v1.GetBooksResponse](
+			httpClient,
+			baseURL+FinanceServiceGetBooksProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("GetBooks")),
+			connect.WithClientOptions(opts...),
+		),
+		closeBooks: connect.NewClient[v1.CloseBooksRequest, v1.CloseBooksResponse](
+			httpClient,
+			baseURL+FinanceServiceCloseBooksProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("CloseBooks")),
+			connect.WithClientOptions(opts...),
+		),
+		reopenBooks: connect.NewClient[v1.ReopenBooksRequest, v1.ReopenBooksResponse](
+			httpClient,
+			baseURL+FinanceServiceReopenBooksProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ReopenBooks")),
+			connect.WithClientOptions(opts...),
+		),
+		listBookClosings: connect.NewClient[v1.ListBookClosingsRequest, v1.ListBookClosingsResponse](
+			httpClient,
+			baseURL+FinanceServiceListBookClosingsProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ListBookClosings")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // financeServiceClient implements FinanceServiceClient.
 type financeServiceClient struct {
-	listAccounts          *connect.Client[v1.ListAccountsRequest, v1.ListAccountsResponse]
-	getAccountsSummary    *connect.Client[v1.GetAccountsSummaryRequest, v1.GetAccountsSummaryResponse]
-	getAccount            *connect.Client[v1.GetAccountRequest, v1.GetAccountResponse]
-	searchAccounts        *connect.Client[v1.SearchAccountsRequest, v1.SearchAccountsResponse]
-	resolveAccounts       *connect.Client[v1.ResolveAccountsRequest, v1.ResolveAccountsResponse]
-	createAccount         *connect.Client[v1.CreateAccountRequest, v1.CreateAccountResponse]
-	updateAccount         *connect.Client[v1.UpdateAccountRequest, v1.UpdateAccountResponse]
-	archiveAccount        *connect.Client[v1.ArchiveAccountRequest, v1.ArchiveAccountResponse]
-	restoreAccount        *connect.Client[v1.RestoreAccountRequest, v1.RestoreAccountResponse]
-	transferFunds         *connect.Client[v1.TransferFundsRequest, v1.TransferFundsResponse]
-	recordCapital         *connect.Client[v1.RecordCapitalRequest, v1.RecordCapitalResponse]
-	reconcileAccount      *connect.Client[v1.ReconcileAccountRequest, v1.ReconcileAccountResponse]
-	listAccountEntries    *connect.Client[v1.ListAccountEntriesRequest, v1.ListAccountEntriesResponse]
-	getFinanceReport      *connect.Client[v1.GetFinanceReportRequest, v1.GetFinanceReportResponse]
-	listWarehouseAccounts *connect.Client[v1.ListWarehouseAccountsRequest, v1.ListWarehouseAccountsResponse]
-	setWarehouseAccounts  *connect.Client[v1.SetWarehouseAccountsRequest, v1.SetWarehouseAccountsResponse]
+	listAccounts           *connect.Client[v1.ListAccountsRequest, v1.ListAccountsResponse]
+	getAccountsSummary     *connect.Client[v1.GetAccountsSummaryRequest, v1.GetAccountsSummaryResponse]
+	getAccount             *connect.Client[v1.GetAccountRequest, v1.GetAccountResponse]
+	searchAccounts         *connect.Client[v1.SearchAccountsRequest, v1.SearchAccountsResponse]
+	resolveAccounts        *connect.Client[v1.ResolveAccountsRequest, v1.ResolveAccountsResponse]
+	createAccount          *connect.Client[v1.CreateAccountRequest, v1.CreateAccountResponse]
+	updateAccount          *connect.Client[v1.UpdateAccountRequest, v1.UpdateAccountResponse]
+	archiveAccount         *connect.Client[v1.ArchiveAccountRequest, v1.ArchiveAccountResponse]
+	restoreAccount         *connect.Client[v1.RestoreAccountRequest, v1.RestoreAccountResponse]
+	transferFunds          *connect.Client[v1.TransferFundsRequest, v1.TransferFundsResponse]
+	recordCapital          *connect.Client[v1.RecordCapitalRequest, v1.RecordCapitalResponse]
+	reconcileAccount       *connect.Client[v1.ReconcileAccountRequest, v1.ReconcileAccountResponse]
+	listAccountEntries     *connect.Client[v1.ListAccountEntriesRequest, v1.ListAccountEntriesResponse]
+	getFinanceReport       *connect.Client[v1.GetFinanceReportRequest, v1.GetFinanceReportResponse]
+	listWarehouseAccounts  *connect.Client[v1.ListWarehouseAccountsRequest, v1.ListWarehouseAccountsResponse]
+	setWarehouseAccounts   *connect.Client[v1.SetWarehouseAccountsRequest, v1.SetWarehouseAccountsResponse]
+	recordIncome           *connect.Client[v1.RecordIncomeRequest, v1.RecordIncomeResponse]
+	recordExpense          *connect.Client[v1.RecordExpenseRequest, v1.RecordExpenseResponse]
+	reverseEntry           *connect.Client[v1.ReverseEntryRequest, v1.ReverseEntryResponse]
+	listFinanceCategories  *connect.Client[v1.ListFinanceCategoriesRequest, v1.ListFinanceCategoriesResponse]
+	createFinanceCategory  *connect.Client[v1.CreateFinanceCategoryRequest, v1.CreateFinanceCategoryResponse]
+	updateFinanceCategory  *connect.Client[v1.UpdateFinanceCategoryRequest, v1.UpdateFinanceCategoryResponse]
+	archiveFinanceCategory *connect.Client[v1.ArchiveFinanceCategoryRequest, v1.ArchiveFinanceCategoryResponse]
+	restoreFinanceCategory *connect.Client[v1.RestoreFinanceCategoryRequest, v1.RestoreFinanceCategoryResponse]
+	listReconciliations    *connect.Client[v1.ListReconciliationsRequest, v1.ListReconciliationsResponse]
+	getBooks               *connect.Client[v1.GetBooksRequest, v1.GetBooksResponse]
+	closeBooks             *connect.Client[v1.CloseBooksRequest, v1.CloseBooksResponse]
+	reopenBooks            *connect.Client[v1.ReopenBooksRequest, v1.ReopenBooksResponse]
+	listBookClosings       *connect.Client[v1.ListBookClosingsRequest, v1.ListBookClosingsResponse]
 }
 
 // ListAccounts calls finance_iface.v1.FinanceService.ListAccounts.
@@ -313,6 +459,71 @@ func (c *financeServiceClient) SetWarehouseAccounts(ctx context.Context, req *co
 	return c.setWarehouseAccounts.CallUnary(ctx, req)
 }
 
+// RecordIncome calls finance_iface.v1.FinanceService.RecordIncome.
+func (c *financeServiceClient) RecordIncome(ctx context.Context, req *connect.Request[v1.RecordIncomeRequest]) (*connect.Response[v1.RecordIncomeResponse], error) {
+	return c.recordIncome.CallUnary(ctx, req)
+}
+
+// RecordExpense calls finance_iface.v1.FinanceService.RecordExpense.
+func (c *financeServiceClient) RecordExpense(ctx context.Context, req *connect.Request[v1.RecordExpenseRequest]) (*connect.Response[v1.RecordExpenseResponse], error) {
+	return c.recordExpense.CallUnary(ctx, req)
+}
+
+// ReverseEntry calls finance_iface.v1.FinanceService.ReverseEntry.
+func (c *financeServiceClient) ReverseEntry(ctx context.Context, req *connect.Request[v1.ReverseEntryRequest]) (*connect.Response[v1.ReverseEntryResponse], error) {
+	return c.reverseEntry.CallUnary(ctx, req)
+}
+
+// ListFinanceCategories calls finance_iface.v1.FinanceService.ListFinanceCategories.
+func (c *financeServiceClient) ListFinanceCategories(ctx context.Context, req *connect.Request[v1.ListFinanceCategoriesRequest]) (*connect.Response[v1.ListFinanceCategoriesResponse], error) {
+	return c.listFinanceCategories.CallUnary(ctx, req)
+}
+
+// CreateFinanceCategory calls finance_iface.v1.FinanceService.CreateFinanceCategory.
+func (c *financeServiceClient) CreateFinanceCategory(ctx context.Context, req *connect.Request[v1.CreateFinanceCategoryRequest]) (*connect.Response[v1.CreateFinanceCategoryResponse], error) {
+	return c.createFinanceCategory.CallUnary(ctx, req)
+}
+
+// UpdateFinanceCategory calls finance_iface.v1.FinanceService.UpdateFinanceCategory.
+func (c *financeServiceClient) UpdateFinanceCategory(ctx context.Context, req *connect.Request[v1.UpdateFinanceCategoryRequest]) (*connect.Response[v1.UpdateFinanceCategoryResponse], error) {
+	return c.updateFinanceCategory.CallUnary(ctx, req)
+}
+
+// ArchiveFinanceCategory calls finance_iface.v1.FinanceService.ArchiveFinanceCategory.
+func (c *financeServiceClient) ArchiveFinanceCategory(ctx context.Context, req *connect.Request[v1.ArchiveFinanceCategoryRequest]) (*connect.Response[v1.ArchiveFinanceCategoryResponse], error) {
+	return c.archiveFinanceCategory.CallUnary(ctx, req)
+}
+
+// RestoreFinanceCategory calls finance_iface.v1.FinanceService.RestoreFinanceCategory.
+func (c *financeServiceClient) RestoreFinanceCategory(ctx context.Context, req *connect.Request[v1.RestoreFinanceCategoryRequest]) (*connect.Response[v1.RestoreFinanceCategoryResponse], error) {
+	return c.restoreFinanceCategory.CallUnary(ctx, req)
+}
+
+// ListReconciliations calls finance_iface.v1.FinanceService.ListReconciliations.
+func (c *financeServiceClient) ListReconciliations(ctx context.Context, req *connect.Request[v1.ListReconciliationsRequest]) (*connect.Response[v1.ListReconciliationsResponse], error) {
+	return c.listReconciliations.CallUnary(ctx, req)
+}
+
+// GetBooks calls finance_iface.v1.FinanceService.GetBooks.
+func (c *financeServiceClient) GetBooks(ctx context.Context, req *connect.Request[v1.GetBooksRequest]) (*connect.Response[v1.GetBooksResponse], error) {
+	return c.getBooks.CallUnary(ctx, req)
+}
+
+// CloseBooks calls finance_iface.v1.FinanceService.CloseBooks.
+func (c *financeServiceClient) CloseBooks(ctx context.Context, req *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error) {
+	return c.closeBooks.CallUnary(ctx, req)
+}
+
+// ReopenBooks calls finance_iface.v1.FinanceService.ReopenBooks.
+func (c *financeServiceClient) ReopenBooks(ctx context.Context, req *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error) {
+	return c.reopenBooks.CallUnary(ctx, req)
+}
+
+// ListBookClosings calls finance_iface.v1.FinanceService.ListBookClosings.
+func (c *financeServiceClient) ListBookClosings(ctx context.Context, req *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error) {
+	return c.listBookClosings.CallUnary(ctx, req)
+}
+
 // FinanceServiceHandler is an implementation of the finance_iface.v1.FinanceService service.
 type FinanceServiceHandler interface {
 	ListAccounts(context.Context, *connect.Request[v1.ListAccountsRequest]) (*connect.Response[v1.ListAccountsResponse], error)
@@ -331,6 +542,23 @@ type FinanceServiceHandler interface {
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
 	SetWarehouseAccounts(context.Context, *connect.Request[v1.SetWarehouseAccountsRequest]) (*connect.Response[v1.SetWarehouseAccountsResponse], error)
+	// Other income and expenses, with their category lists.
+	RecordIncome(context.Context, *connect.Request[v1.RecordIncomeRequest]) (*connect.Response[v1.RecordIncomeResponse], error)
+	RecordExpense(context.Context, *connect.Request[v1.RecordExpenseRequest]) (*connect.Response[v1.RecordExpenseResponse], error)
+	ReverseEntry(context.Context, *connect.Request[v1.ReverseEntryRequest]) (*connect.Response[v1.ReverseEntryResponse], error)
+	ListFinanceCategories(context.Context, *connect.Request[v1.ListFinanceCategoriesRequest]) (*connect.Response[v1.ListFinanceCategoriesResponse], error)
+	CreateFinanceCategory(context.Context, *connect.Request[v1.CreateFinanceCategoryRequest]) (*connect.Response[v1.CreateFinanceCategoryResponse], error)
+	UpdateFinanceCategory(context.Context, *connect.Request[v1.UpdateFinanceCategoryRequest]) (*connect.Response[v1.UpdateFinanceCategoryResponse], error)
+	ArchiveFinanceCategory(context.Context, *connect.Request[v1.ArchiveFinanceCategoryRequest]) (*connect.Response[v1.ArchiveFinanceCategoryResponse], error)
+	RestoreFinanceCategory(context.Context, *connect.Request[v1.RestoreFinanceCategoryRequest]) (*connect.Response[v1.RestoreFinanceCategoryResponse], error)
+	// Reconciliation history.
+	ListReconciliations(context.Context, *connect.Request[v1.ListReconciliationsRequest]) (*connect.Response[v1.ListReconciliationsResponse], error)
+	// Tutup buku: money dated on or before closed_through can no longer be
+	// posted by hand.
+	GetBooks(context.Context, *connect.Request[v1.GetBooksRequest]) (*connect.Response[v1.GetBooksResponse], error)
+	CloseBooks(context.Context, *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error)
+	ReopenBooks(context.Context, *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error)
+	ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error)
 }
 
 // NewFinanceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -436,6 +664,84 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 		connect.WithSchema(financeServiceMethods.ByName("SetWarehouseAccounts")),
 		connect.WithHandlerOptions(opts...),
 	)
+	financeServiceRecordIncomeHandler := connect.NewUnaryHandler(
+		FinanceServiceRecordIncomeProcedure,
+		svc.RecordIncome,
+		connect.WithSchema(financeServiceMethods.ByName("RecordIncome")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceRecordExpenseHandler := connect.NewUnaryHandler(
+		FinanceServiceRecordExpenseProcedure,
+		svc.RecordExpense,
+		connect.WithSchema(financeServiceMethods.ByName("RecordExpense")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceReverseEntryHandler := connect.NewUnaryHandler(
+		FinanceServiceReverseEntryProcedure,
+		svc.ReverseEntry,
+		connect.WithSchema(financeServiceMethods.ByName("ReverseEntry")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceListFinanceCategoriesHandler := connect.NewUnaryHandler(
+		FinanceServiceListFinanceCategoriesProcedure,
+		svc.ListFinanceCategories,
+		connect.WithSchema(financeServiceMethods.ByName("ListFinanceCategories")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceCreateFinanceCategoryHandler := connect.NewUnaryHandler(
+		FinanceServiceCreateFinanceCategoryProcedure,
+		svc.CreateFinanceCategory,
+		connect.WithSchema(financeServiceMethods.ByName("CreateFinanceCategory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceUpdateFinanceCategoryHandler := connect.NewUnaryHandler(
+		FinanceServiceUpdateFinanceCategoryProcedure,
+		svc.UpdateFinanceCategory,
+		connect.WithSchema(financeServiceMethods.ByName("UpdateFinanceCategory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceArchiveFinanceCategoryHandler := connect.NewUnaryHandler(
+		FinanceServiceArchiveFinanceCategoryProcedure,
+		svc.ArchiveFinanceCategory,
+		connect.WithSchema(financeServiceMethods.ByName("ArchiveFinanceCategory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceRestoreFinanceCategoryHandler := connect.NewUnaryHandler(
+		FinanceServiceRestoreFinanceCategoryProcedure,
+		svc.RestoreFinanceCategory,
+		connect.WithSchema(financeServiceMethods.ByName("RestoreFinanceCategory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceListReconciliationsHandler := connect.NewUnaryHandler(
+		FinanceServiceListReconciliationsProcedure,
+		svc.ListReconciliations,
+		connect.WithSchema(financeServiceMethods.ByName("ListReconciliations")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceGetBooksHandler := connect.NewUnaryHandler(
+		FinanceServiceGetBooksProcedure,
+		svc.GetBooks,
+		connect.WithSchema(financeServiceMethods.ByName("GetBooks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceCloseBooksHandler := connect.NewUnaryHandler(
+		FinanceServiceCloseBooksProcedure,
+		svc.CloseBooks,
+		connect.WithSchema(financeServiceMethods.ByName("CloseBooks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceReopenBooksHandler := connect.NewUnaryHandler(
+		FinanceServiceReopenBooksProcedure,
+		svc.ReopenBooks,
+		connect.WithSchema(financeServiceMethods.ByName("ReopenBooks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceListBookClosingsHandler := connect.NewUnaryHandler(
+		FinanceServiceListBookClosingsProcedure,
+		svc.ListBookClosings,
+		connect.WithSchema(financeServiceMethods.ByName("ListBookClosings")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/finance_iface.v1.FinanceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case FinanceServiceListAccountsProcedure:
@@ -470,6 +776,32 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 			financeServiceListWarehouseAccountsHandler.ServeHTTP(w, r)
 		case FinanceServiceSetWarehouseAccountsProcedure:
 			financeServiceSetWarehouseAccountsHandler.ServeHTTP(w, r)
+		case FinanceServiceRecordIncomeProcedure:
+			financeServiceRecordIncomeHandler.ServeHTTP(w, r)
+		case FinanceServiceRecordExpenseProcedure:
+			financeServiceRecordExpenseHandler.ServeHTTP(w, r)
+		case FinanceServiceReverseEntryProcedure:
+			financeServiceReverseEntryHandler.ServeHTTP(w, r)
+		case FinanceServiceListFinanceCategoriesProcedure:
+			financeServiceListFinanceCategoriesHandler.ServeHTTP(w, r)
+		case FinanceServiceCreateFinanceCategoryProcedure:
+			financeServiceCreateFinanceCategoryHandler.ServeHTTP(w, r)
+		case FinanceServiceUpdateFinanceCategoryProcedure:
+			financeServiceUpdateFinanceCategoryHandler.ServeHTTP(w, r)
+		case FinanceServiceArchiveFinanceCategoryProcedure:
+			financeServiceArchiveFinanceCategoryHandler.ServeHTTP(w, r)
+		case FinanceServiceRestoreFinanceCategoryProcedure:
+			financeServiceRestoreFinanceCategoryHandler.ServeHTTP(w, r)
+		case FinanceServiceListReconciliationsProcedure:
+			financeServiceListReconciliationsHandler.ServeHTTP(w, r)
+		case FinanceServiceGetBooksProcedure:
+			financeServiceGetBooksHandler.ServeHTTP(w, r)
+		case FinanceServiceCloseBooksProcedure:
+			financeServiceCloseBooksHandler.ServeHTTP(w, r)
+		case FinanceServiceReopenBooksProcedure:
+			financeServiceReopenBooksHandler.ServeHTTP(w, r)
+		case FinanceServiceListBookClosingsProcedure:
+			financeServiceListBookClosingsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -541,4 +873,56 @@ func (UnimplementedFinanceServiceHandler) ListWarehouseAccounts(context.Context,
 
 func (UnimplementedFinanceServiceHandler) SetWarehouseAccounts(context.Context, *connect.Request[v1.SetWarehouseAccountsRequest]) (*connect.Response[v1.SetWarehouseAccountsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.SetWarehouseAccounts is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) RecordIncome(context.Context, *connect.Request[v1.RecordIncomeRequest]) (*connect.Response[v1.RecordIncomeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.RecordIncome is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) RecordExpense(context.Context, *connect.Request[v1.RecordExpenseRequest]) (*connect.Response[v1.RecordExpenseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.RecordExpense is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ReverseEntry(context.Context, *connect.Request[v1.ReverseEntryRequest]) (*connect.Response[v1.ReverseEntryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ReverseEntry is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ListFinanceCategories(context.Context, *connect.Request[v1.ListFinanceCategoriesRequest]) (*connect.Response[v1.ListFinanceCategoriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListFinanceCategories is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) CreateFinanceCategory(context.Context, *connect.Request[v1.CreateFinanceCategoryRequest]) (*connect.Response[v1.CreateFinanceCategoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.CreateFinanceCategory is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) UpdateFinanceCategory(context.Context, *connect.Request[v1.UpdateFinanceCategoryRequest]) (*connect.Response[v1.UpdateFinanceCategoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.UpdateFinanceCategory is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ArchiveFinanceCategory(context.Context, *connect.Request[v1.ArchiveFinanceCategoryRequest]) (*connect.Response[v1.ArchiveFinanceCategoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ArchiveFinanceCategory is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) RestoreFinanceCategory(context.Context, *connect.Request[v1.RestoreFinanceCategoryRequest]) (*connect.Response[v1.RestoreFinanceCategoryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.RestoreFinanceCategory is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ListReconciliations(context.Context, *connect.Request[v1.ListReconciliationsRequest]) (*connect.Response[v1.ListReconciliationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListReconciliations is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) GetBooks(context.Context, *connect.Request[v1.GetBooksRequest]) (*connect.Response[v1.GetBooksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.GetBooks is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) CloseBooks(context.Context, *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.CloseBooks is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ReopenBooks(context.Context, *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ReopenBooks is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListBookClosings is not implemented"))
 }

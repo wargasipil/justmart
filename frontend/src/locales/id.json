@@ -584,7 +584,11 @@
       "capital_out": "Modal keluar",
       "adjustments_in": "Penyesuaian masuk",
       "adjustments_out": "Penyesuaian keluar",
-      "opening_entries_in": "Akun baru"
+      "opening_entries_in": "Akun baru",
+      "income_in": "Pemasukan lain",
+      "income_out": "Pemasukan dibatalkan",
+      "expenses_in": "Pengeluaran dibatalkan",
+      "expenses_out": "Pengeluaran"
     },
     "report": {
       "groupBy": "Baris",
@@ -1421,7 +1425,19 @@
       "noteRequired": "Catatan wajib diisi bila saldo sebenarnya berbeda dari pembukuan",
       "rangeInvalid": "Pilih rentang tanggal yang valid",
       "rangeTooLong": "Laporan mencakup paling lama 366 hari. Pilih rentang yang lebih pendek.",
-      "warehouseNotFound": "Gudang tersebut sudah tidak ada"
+      "warehouseNotFound": "Gudang tersebut sudah tidak ada",
+      "categoryNotFound": "Pilih kategori dari daftar ini.",
+      "categoryArchived": "Kategori ini sudah diarsipkan. Pilih kategori lain.",
+      "categoryNameTaken": "Kategori dengan nama ini sudah ada.",
+      "entryNotFound": "Transaksi ini sudah tidak ada.",
+      "entryNotReversible": "Transaksi ini tidak bisa dibatalkan di sini.",
+      "entryAlreadyReversed": "Transaksi ini sudah dibatalkan.",
+      "cashCountInvalid": "Periksa jumlah uang kertas dan koin.",
+      "cashCountCashOnly": "Hitung kas hanya untuk akun kas.",
+      "periodClosed": "Buku sudah ditutup untuk tanggal ini. Pilih tanggal yang lebih baru atau buka kembali buku.",
+      "closeDateInvalid": "Pilih tanggal sebelum hari ini.",
+      "booksAlreadyClosed": "Buku sudah ditutup sampai tanggal ini.",
+      "booksNotClosed": "Buku belum ditutup."
     },
     "common": {
       "itemsRequired": "Tambahkan minimal satu item",
@@ -1700,6 +1716,9 @@
       "sale": "Penjualan",
       "saleRefund": "Refund",
       "supplierPayment": "Bayar pemasok",
+      "income": "Pemasukan",
+      "expense": "Pengeluaran",
+      "transferFee": "Biaya transfer",
       "unknown": "—"
     },
     "fields": {

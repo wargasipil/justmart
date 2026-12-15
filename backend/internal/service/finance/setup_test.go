@@ -2,6 +2,7 @@ package finance_test
 
 import (
 	"context"
+	"sort"
 	"testing"
 	"time"
 
@@ -75,7 +76,18 @@ func (e *env) get(t *testing.T, id string) *pb.FinancialAccount {
 	return resp.Msg.Account
 }
 
+// entries is the account's statement in POSTING order (newest seq first), so
+// a test can read "the entry just posted" as es[0] whatever date it carries.
+// The RPC itself lists by date; requireBalanced reads it that way.
 func (e *env) entries(t *testing.T, accountID string) []*pb.AccountEntry {
+	t.Helper()
+	es := e.statement(t, accountID)
+	sort.SliceStable(es, func(i, j int) bool { return es[i].Seq > es[j].Seq })
+	return es
+}
+
+// statement is ListAccountEntries as the screens get it: newest by date.
+func (e *env) statement(t *testing.T, accountID string) []*pb.AccountEntry {
 	t.Helper()
 	resp, err := e.svc.ListAccountEntries(e.ctx, connect.NewRequest(&pb.ListAccountEntriesRequest{AccountId: accountID, Limit: 1000}))
 	require.NoError(t, err)
@@ -83,7 +95,8 @@ func (e *env) entries(t *testing.T, accountID string) []*pb.AccountEntry {
 }
 
 // requireBalanced pins the ledger invariant: an account's stored balance is
-// the sum of its entries, and the newest entry's balance_after equals it.
+// the sum of its entries, and the statement's top row (newest by date)
+// carries it as its running balance.
 func (e *env) requireBalanced(t *testing.T, accountID string) {
 	t.Helper()
 	var sum int64
@@ -91,7 +104,7 @@ func (e *env) requireBalanced(t *testing.T, accountID string) {
 		Select("COALESCE(SUM(amount), 0)").Scan(&sum).Error)
 	acc := e.get(t, accountID)
 	require.Equal(t, sum, acc.Balance, "balance = sum of entries")
-	if es := e.entries(t, accountID); len(es) > 0 {
+	if es := e.statement(t, accountID); len(es) > 0 {
 		require.Equal(t, acc.Balance, es[0].BalanceAfter, "newest balance_after = balance")
 	}
 }

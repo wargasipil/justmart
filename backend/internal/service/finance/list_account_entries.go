@@ -2,6 +2,7 @@ package finance
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"connectrpc.com/connect"
@@ -12,7 +13,12 @@ import (
 	"github.com/justmart/backend/internal/service/common"
 )
 
-// ListAccountEntries is an account's statement, newest entry first.
+// ListAccountEntries is an account's statement, newest first by when the
+// money moved (occurred_at, then seq). An entry booked late but dated back
+// (a reconcile as of a past moment, a back-dated capital) therefore sits at
+// its own date, not at the top. Each row's balance_after is the running
+// balance in that same order, so the column reads top-down without jumps;
+// the newest row still carries the account's balance.
 func (s *FinanceService) ListAccountEntries(
 	ctx context.Context,
 	req *connect.Request[financeifacev1.ListAccountEntriesRequest],
@@ -46,7 +52,10 @@ func (s *FinanceService) ListAccountEntries(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	var rows []model.FinancialAccountEntry
-	if err := base().Order("seq DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+	if err := base().Order("occurred_at DESC, seq DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	if err := runningBalances(db, req.Msg.AccountId, rows); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	docs, err := entryDocsFor(db, rows)
@@ -58,4 +67,64 @@ func (s *FinanceService) ListAccountEntries(
 		out[i] = entryToProto(&rows[i], docs)
 	}
 	return connect.NewResponse(&financeifacev1.ListAccountEntriesResponse{Entries: out, Total: int32(total)}), nil
+}
+
+// entryBefore orders two entries by when the money moved, then by seq.
+func entryBefore(a, b *model.FinancialAccountEntry) bool {
+	if !a.OccurredAt.Equal(b.OccurredAt) {
+		return a.OccurredAt.Before(b.OccurredAt)
+	}
+	return a.Seq < b.Seq
+}
+
+// runningBalances rewrites each row's BalanceAfter (in the response only;
+// the stored column keeps the posting-order value) to the account's balance
+// right after that entry in date order: every entry of the account before
+// it in (occurred_at, seq) order, plus itself.
+//
+// Everything older than the page's oldest row is summed in SQL; the
+// account's entries inside the page's span are walked in Go. The span is
+// widened by a second on each side so the SQL never compares a stored
+// timestamp for equality; the walk orders by the exact times.
+func runningBalances(db *gorm.DB, accountID string, rows []model.FinancialAccountEntry) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	oldest, newest := &rows[0], &rows[0]
+	for i := range rows {
+		if entryBefore(&rows[i], oldest) {
+			oldest = &rows[i]
+		}
+		if entryBefore(newest, &rows[i]) {
+			newest = &rows[i]
+		}
+	}
+	lo := oldest.OccurredAt.Add(-time.Second)
+	hi := newest.OccurredAt.Add(time.Second)
+
+	var before int64
+	if err := db.Model(&model.FinancialAccountEntry{}).
+		Where("account_id = ? AND occurred_at < ?", accountID, lo).
+		Select("COALESCE(SUM(amount), 0)").Scan(&before).Error; err != nil {
+		return err
+	}
+	var span []model.FinancialAccountEntry
+	if err := db.Select("id", "amount", "occurred_at", "seq").
+		Where("account_id = ? AND occurred_at >= ? AND occurred_at < ?", accountID, lo, hi).
+		Find(&span).Error; err != nil {
+		return err
+	}
+	sort.Slice(span, func(i, j int) bool { return entryBefore(&span[i], &span[j]) })
+	after := make(map[string]int64, len(span))
+	run := before
+	for i := range span {
+		run += span[i].Amount
+		after[span[i].ID] = run
+	}
+	for i := range rows {
+		if v, ok := after[rows[i].ID]; ok {
+			rows[i].BalanceAfter = v
+		}
+	}
+	return nil
 }

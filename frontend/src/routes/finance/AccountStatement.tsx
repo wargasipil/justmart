@@ -178,6 +178,9 @@ const KIND_PALETTE: Partial<Record<EntryKind, string>> = {
   [EntryKind.TRANSFER]: "blue",
   [EntryKind.CAPITAL]: "teal",
   [EntryKind.ADJUSTMENT]: "yellow",
+  [EntryKind.INCOME]: "green",
+  [EntryKind.EXPENSE]: "red",
+  [EntryKind.TRANSFER_FEE]: "red",
 };
 
 function KindBadge({ kind }: { kind: EntryKind }) {

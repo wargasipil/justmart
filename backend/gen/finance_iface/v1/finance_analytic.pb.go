@@ -25,7 +25,7 @@ const (
 
 // ACCOUNTS: the money the accounts hold and every movement of it. A period's row (or the headline's range) reads:
 //
-//	closing_balance = opening_balance + money_in − money_out
+//   closing_balance = opening_balance + money_in − money_out
 //
 // The two balances are positions: the opening is the balance at the START of the period's first day (in the range),
 // the closing the balance at the close of its last day, never later than today; a period that starts after today is
@@ -62,8 +62,16 @@ type FinanceAccountsMetric struct {
 	AdjustmentsOut int64 `protobuf:"varint,13,opt,name=adjustments_out,json=adjustmentsOut,proto3" json:"adjustments_out,omitempty"`
 	// The opening balance of an account created in the period (on the day it was opened).
 	OpeningEntriesIn int64 `protobuf:"varint,14,opt,name=opening_entries_in,json=openingEntriesIn,proto3" json:"opening_entries_in,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Other income recorded by hand ("Catat pemasukan").
+	IncomeIn int64 `protobuf:"varint,15,opt,name=income_in,json=incomeIn,proto3" json:"income_in,omitempty"`
+	// Other income cancelled again ("Batalkan transaksi").
+	IncomeOut int64 `protobuf:"varint,16,opt,name=income_out,json=incomeOut,proto3" json:"income_out,omitempty"`
+	// Expenses cancelled again: the money counted back in.
+	ExpensesIn int64 `protobuf:"varint,17,opt,name=expenses_in,json=expensesIn,proto3" json:"expenses_in,omitempty"`
+	// Expenses paid ("Catat pengeluaran") and the bank fees of transfers.
+	ExpensesOut   int64 `protobuf:"varint,18,opt,name=expenses_out,json=expensesOut,proto3" json:"expenses_out,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FinanceAccountsMetric) Reset() {
@@ -190,6 +198,34 @@ func (x *FinanceAccountsMetric) GetAdjustmentsOut() int64 {
 func (x *FinanceAccountsMetric) GetOpeningEntriesIn() int64 {
 	if x != nil {
 		return x.OpeningEntriesIn
+	}
+	return 0
+}
+
+func (x *FinanceAccountsMetric) GetIncomeIn() int64 {
+	if x != nil {
+		return x.IncomeIn
+	}
+	return 0
+}
+
+func (x *FinanceAccountsMetric) GetIncomeOut() int64 {
+	if x != nil {
+		return x.IncomeOut
+	}
+	return 0
+}
+
+func (x *FinanceAccountsMetric) GetExpensesIn() int64 {
+	if x != nil {
+		return x.ExpensesIn
+	}
+	return 0
+}
+
+func (x *FinanceAccountsMetric) GetExpensesOut() int64 {
+	if x != nil {
+		return x.ExpensesOut
 	}
 	return 0
 }
@@ -578,7 +614,7 @@ var File_finance_iface_v1_finance_analytic_proto protoreflect.FileDescriptor
 
 const file_finance_iface_v1_finance_analytic_proto_rawDesc = "" +
 	"\n" +
-	"'finance_iface/v1/finance_analytic.proto\x12\x10finance_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1cmetric_iface/v1/metric.proto\"\xee\x05\n" +
+	"'finance_iface/v1/finance_analytic.proto\x12\x10finance_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1cmetric_iface/v1/metric.proto\"\x9e\a\n" +
 	"\x15FinanceAccountsMetric\x123\n" +
 	"\x0fopening_balance\x18\x01 \x01(\x03B\n" +
 	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x04R\x0eopeningBalance\x12%\n" +
@@ -611,7 +647,17 @@ const file_finance_iface_v1_finance_analytic_proto_rawDesc = "" +
 	"\x0fadjustments_out\x18\r \x01(\x03B\n" +
 	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\x0eadjustmentsOut\x128\n" +
 	"\x12opening_entries_in\x18\x0e \x01(\x03B\n" +
-	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\x10openingEntriesIn:-\xa2\xbb\x18)\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\x10openingEntriesIn\x12'\n" +
+	"\tincome_in\x18\x0f \x01(\x03B\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\bincomeIn\x12)\n" +
+	"\n" +
+	"income_out\x18\x10 \x01(\x03B\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\tincomeOut\x12+\n" +
+	"\vexpenses_in\x18\x11 \x01(\x03B\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\n" +
+	"expensesIn\x12-\n" +
+	"\fexpenses_out\x18\x12 \x01(\x03B\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\vexpensesOut:-\xa2\xbb\x18)\n" +
 	"\x18metrics/finance/accounts\x12\x02\x01\x05\x1a\x01\x01\"\x06\x01\x02\x03\x04\x05\t\"\xce\x01\n" +
 	"\x1aFinanceAccountsMetricByKey\x12M\n" +
 	"\x05items\x18\x01 \x03(\v27.finance_iface.v1.FinanceAccountsMetricByKey.ItemsEntryR\x05items\x1aa\n" +

@@ -6,16 +6,16 @@ import "time"
 // e-wallet (Keuangan). Balance only moves together with a
 // FinancialAccountEntry, through finance.post.
 type FinancialAccount struct {
-	ID            string `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
-	Type          string `gorm:"not null"` // CASH | BANK | EWALLET
-	Name          string `gorm:"not null"`
-	Provider      string `gorm:"not null;default:''"`
-	AccountNumber string `gorm:"not null;default:'';column:account_number"`
-	HolderName    string `gorm:"not null;default:'';column:holder_name"`
-	Description   string `gorm:"not null;default:''"`
-	Status        string `gorm:"not null;default:'ACTIVE'"` // ACTIVE | ARCHIVED
-	Balance       int64  `gorm:"not null;default:0"`
-	EntrySeq      int64  `gorm:"not null;default:0;column:entry_seq"`
+	ID            string     `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	Type          string     `gorm:"not null"` // CASH | BANK | EWALLET
+	Name          string     `gorm:"not null"`
+	Provider      string     `gorm:"not null;default:''"`
+	AccountNumber string     `gorm:"not null;default:'';column:account_number"`
+	HolderName    string     `gorm:"not null;default:'';column:holder_name"`
+	Description   string     `gorm:"not null;default:''"`
+	Status        string     `gorm:"not null;default:'ACTIVE'"` // ACTIVE | ARCHIVED
+	Balance       int64      `gorm:"not null;default:0"`
+	EntrySeq      int64      `gorm:"not null;default:0;column:entry_seq"`
 	ReconciledAt  *time.Time `gorm:"column:reconciled_at"`
 	CreatedBy     string     `gorm:"not null;type:uuid;column:created_by"`
 	CreatedAt     time.Time
@@ -26,21 +26,25 @@ func (FinancialAccount) TableName() string { return "financial_accounts" }
 
 // FinancialAccountEntry is one line of an account statement. Append-only.
 type FinancialAccountEntry struct {
-	ID                string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
-	AccountID         string    `gorm:"not null;type:uuid;column:account_id"`
-	Seq               int64     `gorm:"not null"`
-	Kind              string    `gorm:"not null"`
-	Amount            int64     `gorm:"not null"` // signed: + in, - out
-	BalanceAfter      int64     `gorm:"not null;column:balance_after"`
-	OccurredAt        time.Time `gorm:"not null;column:occurred_at"`
-	Note              string    `gorm:"not null;default:''"`
-	ActorID           *string   `gorm:"type:uuid;column:actor_id"`
-	GroupID           *string   `gorm:"type:uuid;column:group_id"`
-	CounterAccountID  *string   `gorm:"type:uuid;column:counter_account_id"`
-	SaleID            *string   `gorm:"type:uuid;column:sale_id"`
-	SupplierPaymentID *string   `gorm:"type:uuid;column:supplier_payment_id"`
-	WarehouseID       *string   `gorm:"type:uuid;column:warehouse_id"`
-	CreatedAt         time.Time
+	ID                 string     `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	AccountID          string     `gorm:"not null;type:uuid;column:account_id"`
+	Seq                int64      `gorm:"not null"`
+	Kind               string     `gorm:"not null"`
+	Amount             int64      `gorm:"not null"` // signed: + in, - out
+	BalanceAfter       int64      `gorm:"not null;column:balance_after"`
+	OccurredAt         time.Time  `gorm:"not null;column:occurred_at"`
+	Note               string     `gorm:"not null;default:''"`
+	ActorID            *string    `gorm:"type:uuid;column:actor_id"`
+	GroupID            *string    `gorm:"type:uuid;column:group_id"`
+	CounterAccountID   *string    `gorm:"type:uuid;column:counter_account_id"`
+	SaleID             *string    `gorm:"type:uuid;column:sale_id"`
+	SupplierPaymentID  *string    `gorm:"type:uuid;column:supplier_payment_id"`
+	WarehouseID        *string    `gorm:"type:uuid;column:warehouse_id"`
+	CategoryID         *string    `gorm:"type:uuid;column:category_id"` // INCOME / EXPENSE
+	Counterparty       string     `gorm:"not null;default:''"`
+	ReversalOf         *string    `gorm:"type:uuid;column:reversal_of"`    // the entry this one undoes
+	OriginalOccurredAt *time.Time `gorm:"column:original_occurred_at"`     // event-fed, moved out of a closed period
+	CreatedAt          time.Time
 }
 
 func (FinancialAccountEntry) TableName() string { return "financial_account_entries" }
@@ -59,3 +63,57 @@ type SupplierPayment struct {
 }
 
 func (SupplierPayment) TableName() string { return "supplier_payments" }
+
+// FinanceCategory is one entry of the income or expense category list.
+type FinanceCategory struct {
+	ID        string `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	Kind      string `gorm:"not null"` // INCOME | EXPENSE
+	Name      string `gorm:"not null"`
+	Active    bool   `gorm:"not null;default:true"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+func (FinanceCategory) TableName() string { return "finance_categories" }
+
+// FinancialAccountReconciliation is one reconcile (booked or only recorded).
+// CashCount is JSON ([{"denomination":..,"count":..}]), "" = no count.
+type FinancialAccountReconciliation struct {
+	ID            string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	AccountID     string    `gorm:"not null;type:uuid;column:account_id"`
+	StatementAt   time.Time `gorm:"not null;column:statement_at"`
+	BookBalance   int64     `gorm:"not null;column:book_balance"`
+	ActualBalance int64     `gorm:"not null;column:actual_balance"`
+	Difference    int64     `gorm:"not null"`
+	Booked        bool      `gorm:"not null;default:false"`
+	EntryID       *string   `gorm:"type:uuid;column:entry_id"`
+	Note          string    `gorm:"not null;default:''"`
+	CashCount     string    `gorm:"not null;default:'';column:cash_count"`
+	ActorID       string    `gorm:"not null;type:uuid;column:actor_id"`
+	CreatedAt     time.Time
+}
+
+func (FinancialAccountReconciliation) TableName() string { return "financial_account_reconciliations" }
+
+// FinanceBooks is the single row (id 1) holding Tutup buku's closed_through
+// (a shop-local "YYYY-MM-DD", "" = nothing closed).
+type FinanceBooks struct {
+	ID            int        `gorm:"primaryKey"`
+	ClosedThrough string     `gorm:"not null;default:'';column:closed_through"`
+	UpdatedAt     *time.Time `gorm:"column:updated_at"`
+}
+
+func (FinanceBooks) TableName() string { return "finance_books" }
+
+// FinanceBookClosing logs one close / reopen of the books.
+type FinanceBookClosing struct {
+	ID                    string `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	Reopen                bool   `gorm:"not null;default:false"`
+	ClosedThrough         string `gorm:"not null;default:'';column:closed_through"`
+	PreviousClosedThrough string `gorm:"not null;default:'';column:previous_closed_through"`
+	Reason                string `gorm:"not null;default:''"`
+	ActorID               string `gorm:"not null;type:uuid;column:actor_id"`
+	CreatedAt             time.Time
+}
+
+func (FinanceBookClosing) TableName() string { return "finance_book_closings" }

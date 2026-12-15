@@ -1,6 +1,7 @@
 package finance
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"sort"
@@ -11,6 +12,7 @@ import (
 	"gorm.io/gorm"
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -86,6 +88,12 @@ type entryArgs struct {
 	SaleID            string
 	SupplierPaymentID string
 	WarehouseID       string
+	CategoryID        string
+	Counterparty      string
+	ReversalOf        string
+	// OriginalOccurredAt is set when an event-fed entry was moved out of a
+	// closed period (OccurredAt is then the first open day).
+	OriginalOccurredAt *time.Time
 }
 
 func nullable(s string) *string {
@@ -108,20 +116,24 @@ func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.Financi
 	now := time.Now()
 	acc.UpdatedAt = now
 	e := model.FinancialAccountEntry{
-		AccountID:         acc.ID,
-		Seq:               acc.EntrySeq,
-		Kind:              a.Kind,
-		Amount:            a.Amount,
-		BalanceAfter:      acc.Balance,
-		OccurredAt:        a.OccurredAt,
-		Note:              a.Note,
-		ActorID:           nullable(a.ActorID),
-		GroupID:           nullable(a.GroupID),
-		CounterAccountID:  nullable(a.CounterAccountID),
-		SaleID:            nullable(a.SaleID),
-		SupplierPaymentID: nullable(a.SupplierPaymentID),
-		WarehouseID:       nullable(a.WarehouseID),
-		CreatedAt:         now,
+		AccountID:          acc.ID,
+		Seq:                acc.EntrySeq,
+		Kind:               a.Kind,
+		Amount:             a.Amount,
+		BalanceAfter:       acc.Balance,
+		OccurredAt:         a.OccurredAt,
+		Note:               a.Note,
+		ActorID:            nullable(a.ActorID),
+		GroupID:            nullable(a.GroupID),
+		CounterAccountID:   nullable(a.CounterAccountID),
+		SaleID:             nullable(a.SaleID),
+		SupplierPaymentID:  nullable(a.SupplierPaymentID),
+		WarehouseID:        nullable(a.WarehouseID),
+		CategoryID:         nullable(a.CategoryID),
+		Counterparty:       a.Counterparty,
+		ReversalOf:         nullable(a.ReversalOf),
+		OriginalOccurredAt: a.OriginalOccurredAt,
+		CreatedAt:          now,
 	}
 	if err := tx.Create(&e).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -239,9 +251,14 @@ func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
 // entryDocsFor loads the sale and purchase-order numbers a page of entries
 // shows, in three batched queries (no N+1).
 func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDocs, error) {
-	docs := &entryDocs{saleNo: map[string]string{}, payPO: map[string]string{}, poNo: map[string]string{}}
-	var saleIDs, payIDs []string
+	docs := &entryDocs{saleNo: map[string]string{}, payPO: map[string]string{}, poNo: map[string]string{},
+		catName: map[string]string{}, undone: map[string]string{}}
+	var saleIDs, payIDs, catIDs, entryIDs []string
 	for _, e := range entries {
+		entryIDs = append(entryIDs, e.ID)
+		if e.CategoryID != nil {
+			catIDs = append(catIDs, *e.CategoryID)
+		}
 		if e.SaleID != nil {
 			saleIDs = append(saleIDs, *e.SaleID)
 		}
@@ -276,5 +293,135 @@ func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDoc
 			docs.poNo[po.ID] = common.Deref(po.PoNo)
 		}
 	}
+	if len(catIDs) > 0 {
+		var cats []model.FinanceCategory
+		if err := tx.Select("id, name").Where("id IN ?", common.DedupeIDs(catIDs)).Find(&cats).Error; err != nil {
+			return nil, err
+		}
+		for _, c := range cats {
+			docs.catName[c.ID] = c.Name
+		}
+	}
+	if len(entryIDs) > 0 {
+		var revs []model.FinancialAccountEntry
+		if err := tx.Select("id, reversal_of").Where("reversal_of IN ?", entryIDs).Find(&revs).Error; err != nil {
+			return nil, err
+		}
+		for _, r := range revs {
+			docs.undone[common.Deref(r.ReversalOf)] = r.ID
+		}
+	}
 	return docs, nil
+}
+
+// entriesOut converts freshly posted entries with their document numbers and
+// category names (one batched lookup).
+func entriesOut(tx *gorm.DB, rows ...*model.FinancialAccountEntry) ([]*financeifacev1.AccountEntry, error) {
+	vals := make([]model.FinancialAccountEntry, 0, len(rows))
+	for _, r := range rows {
+		if r != nil {
+			vals = append(vals, *r)
+		}
+	}
+	docs, err := entryDocsFor(tx, vals)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	out := make([]*financeifacev1.AccountEntry, len(rows))
+	for i, r := range rows {
+		if r != nil {
+			out[i] = entryToProto(r, docs)
+		}
+	}
+	return out, nil
+}
+
+// postableAt resolves a hand posting's date (0 = now; never the future) and
+// refuses one inside the closed period (Tutup buku).
+func (s *FinanceService) postableAt(tx *gorm.DB, unixSec int64) (time.Time, error) {
+	when, err := s.occurredAt(unixSec)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if err := common.RefuseClosedPeriod(tx, when); err != nil {
+		return time.Time{}, err
+	}
+	return when, nil
+}
+
+// categorized is one RecordIncome / RecordExpense call.
+type categorized struct {
+	accountID, categoryID, note, counterparty string
+	amount, occurredOn                        int64
+	kind                                      string // kindIncome | kindExpense
+}
+
+// recordCategorized posts other income (+) or an expense (-) with an active
+// category of the matching list. Active accounts only; a date inside the
+// closed period is refused.
+func (s *FinanceService) recordCategorized(ctx context.Context, c categorized) (*financeifacev1.AccountEntry, error) {
+	caller, err := auth.MustPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if c.amount <= 0 {
+		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+	}
+	wantCat, amount := categoryIncome, c.amount
+	if c.kind == kindExpense {
+		wantCat, amount = categoryExpense, -c.amount
+	}
+	if strings.TrimSpace(c.categoryID) == "" {
+		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.category_required")
+	}
+	var e *model.FinancialAccountEntry
+	var out []*financeifacev1.AccountEntry
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		when, err := s.postableAt(tx, c.occurredOn)
+		if err != nil {
+			return err
+		}
+		cat, err := loadCategory(tx, c.categoryID)
+		if err != nil {
+			return err
+		}
+		if cat.Kind != wantCat {
+			return common.TokenError(connect.CodeInvalidArgument, "finance.category_kind_mismatch")
+		}
+		if !cat.Active {
+			return common.TokenError(connect.CodeFailedPrecondition, "finance.category_archived")
+		}
+		acc, err := lockAccount(tx, c.accountID)
+		if err != nil {
+			return err
+		}
+		if acc.Status != statusActive {
+			return errArchived()
+		}
+		if e, err = post(tx, acc, entryArgs{Kind: c.kind, Amount: amount, OccurredAt: when,
+			Note: strings.TrimSpace(c.note), ActorID: caller.UserID, CategoryID: cat.ID,
+			Counterparty: strings.TrimSpace(c.counterparty)}); err != nil {
+			return err
+		}
+		out, err = entriesOut(tx, e)
+		return err
+	})
+	if err != nil {
+		return nil, common.AsConnectErr(err)
+	}
+	return out[0], nil
+}
+
+func loadCategory(tx *gorm.DB, id string) (*model.FinanceCategory, error) {
+	if strings.TrimSpace(id) == "" {
+		return nil, common.TokenError(connect.CodeNotFound, "finance.category_not_found")
+	}
+	var c model.FinanceCategory
+	if err := tx.Where("id = ?", id).First(&c).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, common.TokenError(connect.CodeNotFound, "finance.category_not_found")
+		}
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	return &c, nil
 }

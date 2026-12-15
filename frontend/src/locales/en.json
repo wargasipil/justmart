@@ -584,7 +584,11 @@
       "capital_out": "Capital out",
       "adjustments_in": "Adjustments in",
       "adjustments_out": "Adjustments out",
-      "opening_entries_in": "New accounts"
+      "opening_entries_in": "New accounts",
+      "income_in": "Other income",
+      "income_out": "Income cancelled",
+      "expenses_in": "Expenses cancelled",
+      "expenses_out": "Expenses"
     },
     "report": {
       "groupBy": "Rows",
@@ -1424,7 +1428,19 @@
       "noteRequired": "A note is required when the actual balance differs from the books",
       "rangeInvalid": "Choose a valid date range",
       "rangeTooLong": "The report covers at most 366 days. Choose a shorter range.",
-      "warehouseNotFound": "That warehouse no longer exists"
+      "warehouseNotFound": "That warehouse no longer exists",
+      "categoryNotFound": "Pick a category from this list.",
+      "categoryArchived": "This category is archived. Pick another one.",
+      "categoryNameTaken": "A category with this name already exists.",
+      "entryNotFound": "This transaction no longer exists.",
+      "entryNotReversible": "This transaction cannot be cancelled here.",
+      "entryAlreadyReversed": "This transaction was already cancelled.",
+      "cashCountInvalid": "Check the counted notes and coins.",
+      "cashCountCashOnly": "A cash count is for cash accounts only.",
+      "periodClosed": "The books are closed for this date. Pick a later date or reopen the books.",
+      "closeDateInvalid": "Pick a date before today.",
+      "booksAlreadyClosed": "The books are already closed through this date.",
+      "booksNotClosed": "The books are not closed."
     },
     "common": {
       "itemsRequired": "Add at least one item",
@@ -1703,6 +1719,9 @@
       "sale": "Sale",
       "saleRefund": "Refund",
       "supplierPayment": "Supplier payment",
+      "income": "Income",
+      "expense": "Expense",
+      "transferFee": "Transfer fee",
       "unknown": "—"
     },
     "fields": {

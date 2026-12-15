@@ -151,9 +151,10 @@ func (e *analyticEnv) seedLedger(t *testing.T) ledger {
 func requireBalances(t *testing.T, m *pb.FinanceAccountsMetric, msg string) {
 	t.Helper()
 	require.Equal(t, m.OpeningBalance+m.MoneyIn-m.MoneyOut, m.ClosingBalance, msg+": closing = opening + in − out")
-	require.Equal(t, m.SalesIn+m.TransfersIn+m.CapitalIn+m.AdjustmentsIn+m.OpeningEntriesIn, m.MoneyIn, msg+": in by kind")
-	require.Equal(t, m.RefundsOut+m.SupplierPaymentsOut+m.TransfersOut+m.CapitalOut+m.AdjustmentsOut, m.MoneyOut,
-		msg+": out by kind")
+	require.Equal(t, m.SalesIn+m.TransfersIn+m.CapitalIn+m.AdjustmentsIn+m.OpeningEntriesIn+m.IncomeIn+m.ExpensesIn,
+		m.MoneyIn, msg+": in by kind")
+	require.Equal(t, m.RefundsOut+m.SupplierPaymentsOut+m.TransfersOut+m.CapitalOut+m.AdjustmentsOut+m.IncomeOut+
+		m.ExpensesOut, m.MoneyOut, msg+": out by kind")
 }
 
 func TestFinanceMetricData_RefusesWhatTheMetricDoesNotDeclare(t *testing.T) {

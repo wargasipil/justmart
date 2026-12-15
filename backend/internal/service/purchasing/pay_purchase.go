@@ -57,6 +57,10 @@ func (p *PurchasePayments) PayPurchase(
 		if err != nil {
 			return err
 		}
+		// Tutup buku: a payment dated inside the closed period is refused.
+		if err := common.RefuseClosedPeriod(tx, paidAt); err != nil {
+			return err
+		}
 		if po.Status == poStatusVoided {
 			return common.TokenError(connect.CodeFailedPrecondition, "purchasing.po_voided")
 		}

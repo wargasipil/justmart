@@ -130,6 +130,26 @@ message FinanceAccountsMetric {
     (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
     (metric_iface.v1.metric_sort) = {can_sort: true}
   ];
+  // Other income recorded by hand ("Catat pemasukan").
+  int64 income_in = 15 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Other income cancelled again ("Batalkan transaksi").
+  int64 income_out = 16 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Expenses cancelled again: the money counted back in.
+  int64 expenses_in = 17 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
+  // Expenses paid ("Catat pengeluaran") and the bank fees of transfers.
+  int64 expenses_out = 18 [
+    (metric_iface.v1.field_stat_type) = FIELD_STAT_TYPE_CURRENCY,
+    (metric_iface.v1.metric_sort) = {can_sort: true}
+  ];
 }
 
 // A page of keys' figures: keyed by account id or a period's first day. An asked key with nothing is all zero, never

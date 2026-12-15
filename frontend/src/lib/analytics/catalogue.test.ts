@@ -114,6 +114,10 @@ describe("the catalogue, read off the descriptors", () => {
       ["adjustments_in", "money"],
       ["adjustments_out", "money"],
       ["opening_entries_in", "money"],
+      ["income_in", "money"],
+      ["income_out", "money"],
+      ["expenses_in", "money"],
+      ["expenses_out", "money"],
     ]);
   });
 

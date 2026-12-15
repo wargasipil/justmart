@@ -241,6 +241,10 @@ const ZERO_FINANCE: Body = {
   adjustments_in: 0,
   adjustments_out: 0,
   opening_entries_in: 0,
+  income_in: 0,
+  income_out: 0,
+  expenses_in: 0,
+  expenses_out: 0,
 };
 
 export const ZERO: Record<string, Body> = {

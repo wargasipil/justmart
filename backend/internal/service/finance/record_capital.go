@@ -34,12 +34,12 @@ func (s *FinanceService) RecordCapital(
 	default:
 		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.direction_required")
 	}
-	when, err := s.occurredAt(req.Msg.OccurredOn)
-	if err != nil {
-		return nil, err
-	}
 	var e *model.FinancialAccountEntry
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		when, err := s.postableAt(tx, req.Msg.OccurredOn)
+		if err != nil {
+			return err
+		}
 		acc, err := lockAccount(tx, req.Msg.AccountId)
 		if err != nil {
 			return err
