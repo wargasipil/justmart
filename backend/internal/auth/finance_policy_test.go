@@ -22,11 +22,13 @@ func TestFinancePolicy_OwnerMovesMoneyAdminReadsTillNothing(t *testing.T) {
 	svc := "/finance_iface.v1.FinanceService/"
 	reads := []string{"ListAccounts", "GetAccountsSummary", "GetAccount", "SearchAccounts", "ResolveAccounts",
 		"ListAccountEntries", "GetFinanceReport", "ListWarehouseAccounts",
-		"ListFinanceCategories", "ListReconciliations", "GetBooks", "ListBookClosings"}
+		"ListFinanceCategories", "ListReconciliations", "GetBooks", "ListBookClosings",
+		"ListFixedAssets", "GetFixedAsset"}
 	writes := []string{"CreateAccount", "UpdateAccount", "ArchiveAccount", "RestoreAccount", "TransferFunds",
 		"RecordCapital", "ReconcileAccount", "SetWarehouseAccounts",
 		"RecordIncome", "RecordExpense", "ReverseEntry", "CreateFinanceCategory", "UpdateFinanceCategory",
-		"ArchiveFinanceCategory", "RestoreFinanceCategory", "CloseBooks", "ReopenBooks"}
+		"ArchiveFinanceCategory", "RestoreFinanceCategory", "CloseBooks", "ReopenBooks",
+		"CreateFixedAsset", "UpdateFixedAsset", "DisposeFixedAsset", "PayTax"}
 
 	for _, name := range reads {
 		p, ok := policy[svc+name]

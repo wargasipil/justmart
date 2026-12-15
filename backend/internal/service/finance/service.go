@@ -38,6 +38,8 @@ const (
 	kindExpense         = "EXPENSE"
 	kindTransferFee     = "TRANSFER_FEE"
 	kindReceivable      = "RECEIVABLE"
+	kindFixedAsset      = "FIXED_ASSET"
+	kindTaxPayment      = "TAX_PAYMENT"
 
 	categoryIncome  = "INCOME"
 	categoryExpense = "EXPENSE"

@@ -95,6 +95,8 @@ type entryArgs struct {
 	// OriginalOccurredAt is set when an event-fed entry was moved out of a
 	// closed period (OccurredAt is then the first open day).
 	OriginalOccurredAt *time.Time
+	FixedAssetID       string
+	TaxPaymentID       string
 }
 
 func nullable(s string) *string {
@@ -135,6 +137,8 @@ func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.Financi
 		Counterparty:       a.Counterparty,
 		ReversalOf:         nullable(a.ReversalOf),
 		OriginalOccurredAt: a.OriginalOccurredAt,
+		FixedAssetID:       nullable(a.FixedAssetID),
+		TaxPaymentID:       nullable(a.TaxPaymentID),
 		CreatedAt:          now,
 	}
 	if err := tx.Create(&e).Error; err != nil {

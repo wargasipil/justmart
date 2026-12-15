@@ -45,10 +45,53 @@ type FinancialAccountEntry struct {
 	Counterparty       string     `gorm:"not null;default:''"`
 	ReversalOf         *string    `gorm:"type:uuid;column:reversal_of"`    // the entry this one undoes
 	OriginalOccurredAt *time.Time `gorm:"column:original_occurred_at"`     // event-fed, moved out of a closed period
+	FixedAssetID       *string    `gorm:"type:uuid;column:fixed_asset_id"` // FIXED_ASSET
+	TaxPaymentID       *string    `gorm:"type:uuid;column:tax_payment_id"` // TAX_PAYMENT
 	CreatedAt          time.Time
 }
 
 func (FinancialAccountEntry) TableName() string { return "financial_account_entries" }
+
+// FixedAsset is one row of the aset tetap register (00073). Dates are
+// shop-local "YYYY-MM-DD"; DisposedDate "" = still in use. AccountID nil = the
+// owner paid for it (capital).
+type FixedAsset struct {
+	ID                string  `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	Name              string  `gorm:"not null"`
+	Category          string  `gorm:"not null;default:''"`
+	PurchaseDate      string  `gorm:"not null;column:purchase_date"`
+	Cost              int64   `gorm:"not null"`
+	UsefulLifeMonths  int32   `gorm:"not null;column:useful_life_months"`
+	ResidualValue     int64   `gorm:"not null;default:0;column:residual_value"`
+	DisposedDate      string  `gorm:"not null;default:'';column:disposed_date"`
+	DisposalAmount    int64   `gorm:"not null;default:0;column:disposal_amount"`
+	AccountID         *string `gorm:"type:uuid;column:account_id"`
+	EntryID           *string `gorm:"type:uuid;column:entry_id"`
+	DisposalAccountID *string `gorm:"type:uuid;column:disposal_account_id"`
+	DisposalEntryID   *string `gorm:"type:uuid;column:disposal_entry_id"`
+	Note              string  `gorm:"not null;default:''"`
+	CreatedBy         string  `gorm:"not null;type:uuid;column:created_by"`
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
+}
+
+func (FixedAsset) TableName() string { return "fixed_assets" }
+
+// TaxPayment is one PPh Final payment (setoran) for a tax month "YYYY-MM".
+type TaxPayment struct {
+	ID        string    `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
+	Period    string    `gorm:"not null"`
+	Amount    int64     `gorm:"not null"`
+	AccountID string    `gorm:"not null;type:uuid;column:account_id"`
+	EntryID   *string   `gorm:"type:uuid;column:entry_id"`
+	PaidAt    time.Time `gorm:"not null;column:paid_at"`
+	Ntpn      string    `gorm:"not null;default:''"`
+	Note      string    `gorm:"not null;default:''"`
+	ActorID   string    `gorm:"not null;type:uuid;column:actor_id"`
+	CreatedAt time.Time
+}
+
+func (TaxPayment) TableName() string { return "tax_payments" }
 
 // SupplierPayment is one recorded PayPurchase (payment history). AccountID nil
 // = paid outside the Keuangan accounts.

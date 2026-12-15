@@ -37,6 +37,8 @@ enum EntryKind {
   ENTRY_KIND_EXPENSE = 9;          // an expense, with a category (-; its reversal +)
   ENTRY_KIND_TRANSFER_FEE = 10;    // the bank fee of a transfer, out of the source (-); an expense in reports
   ENTRY_KIND_RECEIVABLE = 11;      // a payment received on a credit sale (+)
+  ENTRY_KIND_FIXED_ASSET = 12;     // a fixed asset bought (-) or the money from disposing of one (+)
+  ENTRY_KIND_TAX_PAYMENT = 13;     // a PPh Final payment (setoran pajak) (-)
 }
 
 // Which list a finance category belongs to.
@@ -118,6 +120,49 @@ message AccountEntry {
   int64 original_occurred_at = 24;
   // RECEIVABLE (and the refund of one): the sale payment it books.
   string sale_payment_id = 25;
+  // FIXED_ASSET: the asset bought or disposed of. TAX_PAYMENT: the tax payment.
+  string fixed_asset_id = 26;
+  string tax_payment_id = 27;
+}
+
+// A fixed asset (aset tetap): bought at historical cost and depreciated
+// straight-line per month over its useful life down to the residual value.
+// The month of purchase counts; each month's charge falls at the end of that
+// month. Disposing of it stops depreciation and books the gain or loss
+// against its book value.
+message FixedAsset {
+  string id = 1;
+  string name = 2;
+  string category = 3;           // free text: Peralatan, Kendaraan, Bangunan, ...
+  string purchase_date = 4;      // "YYYY-MM-DD" (shop-local)
+  int64 cost = 5;                // harga perolehan, whole rupiah
+  int32 useful_life_months = 6;  // > 0
+  int64 residual_value = 7;      // nilai sisa, 0 <= residual < cost
+  string disposed_date = 8;      // "" = still in use
+  int64 disposal_amount = 9;     // money received when disposed of (0 = scrapped)
+  string account_id = 10;        // the money account it was paid from; "" = paid by the owner (capital)
+  string entry_id = 11;          // the FIXED_ASSET entry of the purchase
+  string disposal_account_id = 12;
+  string note = 13;
+  int64 monthly_depreciation = 14;     // (cost - residual) / life; the last month takes the rounding
+  int64 accumulated_depreciation = 15; // as of the request's as_of (default now)
+  int64 book_value = 16;               // cost - accumulated (0 once disposed of)
+  int64 created_at = 17;
+  int64 updated_at = 18;
+}
+
+// One PPh Final payment (setoran) for a tax month.
+message TaxPayment {
+  string id = 1;
+  string period = 2;             // masa pajak "YYYY-MM"
+  int64 amount = 3;
+  string account_id = 4;
+  string entry_id = 5;
+  int64 paid_at = 6;             // unix seconds
+  string ntpn = 7;               // the state's receipt number, optional
+  string note = 8;
+  string actor_id = 9;
+  int64 created_at = 10;
 }
 
 message FinanceCategory {
@@ -271,6 +316,33 @@ service FinanceService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
 
+  // Aset tetap register. Buying one from a money account posts a FIXED_ASSET
+  // entry; without an account the owner paid for it (capital).
+  rpc ListFixedAssets(ListFixedAssetsRequest) returns (ListFixedAssetsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetFixedAsset(GetFixedAssetRequest) returns (GetFixedAssetResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CreateFixedAsset(CreateFixedAssetRequest) returns (CreateFixedAssetResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // Name, category, note, useful life and residual only: cost, date and the
+  // paying account are money already booked.
+  rpc UpdateFixedAsset(UpdateFixedAssetRequest) returns (UpdateFixedAssetResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc DisposeFixedAsset(DisposeFixedAssetRequest) returns (DisposeFixedAssetResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+
+  // PPh Final: a payment (setoran) for a tax month posts a TAX_PAYMENT entry
+  // and lowers Utang pajak.
+  rpc PayTax(PayTaxRequest) returns (PayTaxResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
 }
 
 message ListAccountsRequest {
@@ -427,6 +499,8 @@ message FinanceReportRow {
   int64 income = 12;             // other income, net of reversals
   int64 expenses = 13;           // expenses + transfer fees, net of reversals (negative)
   int64 receivables = 14;        // payments received on credit sales
+  int64 fixed_assets = 15;       // fixed assets bought (-) and disposed of (+)
+  int64 tax_payments = 16;       // PPh Final paid (-)
 }
 message FinanceReportAccountRow {
   string account_id = 1;
@@ -562,3 +636,65 @@ message ListBookClosingsResponse {
   int32 total = 2;
 }
 
+message ListFixedAssetsRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+  bool include_disposed = 3;
+  string query = 4;              // name / category
+  int64 as_of_unix = 5;          // depreciation as of this instant; 0 = now
+}
+message ListFixedAssetsResponse {
+  repeated FixedAsset assets = 1;  // purchase_date DESC, id DESC
+  int32 total = 2;
+  int64 total_cost = 3;            // the same filter, every page
+  int64 total_book_value = 4;
+}
+message GetFixedAssetRequest {
+  string id = 1;
+  int64 as_of_unix = 2;
+}
+message GetFixedAssetResponse { FixedAsset asset = 1; }
+
+message CreateFixedAssetRequest {
+  string name = 1;
+  string category = 2;
+  string purchase_date = 3;      // "YYYY-MM-DD", not in the future, not in a closed period
+  int64 cost = 4;
+  int32 useful_life_months = 5;
+  int64 residual_value = 6;
+  string account_id = 7;         // "" = paid by the owner (capital)
+  string note = 8;
+}
+message CreateFixedAssetResponse { FixedAsset asset = 1; }
+
+message UpdateFixedAssetRequest {
+  string id = 1;
+  string name = 2;
+  string category = 3;
+  int32 useful_life_months = 4;
+  int64 residual_value = 5;
+  string note = 6;
+}
+message UpdateFixedAssetResponse { FixedAsset asset = 1; }
+
+message DisposeFixedAssetRequest {
+  string id = 1;
+  string disposed_date = 2;      // "YYYY-MM-DD", on/after the purchase date, not future, not closed
+  int64 disposal_amount = 3;     // money received; 0 = scrapped
+  string account_id = 4;         // required when disposal_amount > 0
+  string note = 5;
+}
+message DisposeFixedAssetResponse { FixedAsset asset = 1; }
+
+message PayTaxRequest {
+  string period = 1;             // masa pajak "YYYY-MM", a month that has started
+  string account_id = 2;
+  int64 amount = 3;              // > 0, at most what is still owed for the month
+  int64 paid_on = 4;             // unix seconds; 0 = now; not in a closed period
+  string ntpn = 5;
+  string note = 6;
+}
+message PayTaxResponse {
+  TaxPayment payment = 1;
+  AccountEntry entry = 2;
+}

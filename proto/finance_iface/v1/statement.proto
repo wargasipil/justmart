@@ -1,0 +1,226 @@
+syntax = "proto3";
+
+package finance_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "finance_iface/v1/finance.proto";
+
+option go_package = "github.com/justmart/backend/gen/finance_iface/v1;financeifacev1";
+
+// Laporan keuangan in the SAK EMKM format (IAI): Laporan Posisi Keuangan,
+// Laporan Laba Rugi and the notes (CaLK), plus Arus kas and Perubahan ekuitas.
+// Accrual basis, historical cost. There is no chart of accounts: every figure
+// is computed from the shop's own records, so the statements always agree
+// with the pages the figures come from:
+//   - money: Keuangan's append-only ledger (financial_account_entries),
+//   - revenue and receivables: completed / refunded sales and sale payments,
+//   - stock and COGS: the stock ledger at each lot's own cost (FEFO),
+//   - supplier debt: received-but-unpaid purchase orders,
+//   - fixed assets: the register, straight-line depreciation,
+//   - tax: PPh Final UMKM (PP 55/2022) on monthly gross turnover.
+// Every flow lands on both sides, so assets = liabilities + equity by
+// construction; the check line proves it per column.
+//
+// Money figures are whole rupiah. Costs and money out are POSITIVE here (the
+// statement shows them in brackets); fields marked "signed" may be either.
+
+message CategoryAmount {
+  string category_id = 1;
+  string name = 2;
+  int64 amount = 3;
+}
+
+message AccountBalance {
+  string account_id = 1;
+  string name = 2;
+  AccountType type = 3;
+  AccountStatus status = 4;
+  int64 balance = 5;
+}
+
+message IncomeStatement {
+  int64 goods_sales = 1;          // sales completed in the period (incl. later-refunded), without service fees
+  int64 service_fees = 2;         // biaya jasa (pharmacy)
+  int64 sales_returns = 3;        // refunds made in the period (the sale total)
+  int64 net_revenue = 4;          // goods + fees - returns
+  int64 cogs = 5;                 // beban pokok penjualan, net of goods put back by refunds
+  int64 gross_profit = 6;
+  repeated CategoryAmount expenses = 7;  // per expense category, net of reversals
+  int64 transfer_fees = 8;
+  int64 inventory_loss = 9;       // write-offs and negative stock adjustments, at cost
+  int64 depreciation = 10;        // beban penyusutan
+  int64 total_operating_expenses = 11;
+  int64 operating_profit = 12;    // signed
+  repeated CategoryAmount other_income = 13;
+  int64 inventory_gain = 14;      // positive stock adjustments, at cost
+  int64 cash_difference = 15;     // signed: booked reconcile differences
+  int64 asset_disposal_gain = 16; // signed: money received - book value
+  int64 total_other = 17;         // signed
+  int64 profit_before_tax = 18;   // signed
+  int64 income_tax = 19;          // PPh Final accrued for the period
+  int64 net_profit = 20;          // signed
+}
+
+message BalanceSheet {
+  repeated AccountBalance cash = 1;   // every account with a balance (archived only if non-zero)
+  // Sale takings and supplier payments that never reached a Keuangan account
+  // (no takings account set for the warehouse, a supplier paid "outside").
+  // Signed; shown only when non-zero.
+  int64 cash_outside = 2;
+  int64 total_cash = 3;               // accounts + outside
+  int64 receivables = 4;              // piutang usaha: credit sales not yet paid
+  int64 inventory = 5;                // persediaan at lot cost
+  int64 supplier_advances = 6;        // paid to suppliers beyond what they delivered
+  int64 total_current_assets = 7;
+  int64 fixed_assets_cost = 8;
+  int64 accumulated_depreciation = 9; // positive
+  int64 total_fixed_assets = 10;      // cost - accumulated
+  int64 total_assets = 11;
+  int64 payables = 12;                // utang usaha: delivered, not paid
+  int64 tax_payable = 13;             // utang pajak: PPh Final accrued, not paid
+  int64 total_liabilities = 14;
+  int64 capital = 15;                 // modal: opening balances, capital in, goods and assets the owner put in
+  int64 drawings = 16;                // prive (positive)
+  int64 retained_earnings = 17;       // signed: profit before the period
+  int64 current_profit = 18;          // signed: profit in the period
+  int64 total_equity = 19;
+  int64 total_liabilities_equity = 20;
+  bool balanced = 21;                 // total_assets == total_liabilities_equity
+}
+
+// Arus kas from Keuangan's ledger (the money accounts only; cash outside
+// them is in the balance sheet), direct method.
+message CashFlowStatement {
+  int64 opening_cash = 1;
+  int64 receipts_from_customers = 2;  // cash sales, down payments, credit-sale payments
+  int64 refunds_to_customers = 3;     // positive
+  int64 payments_to_suppliers = 4;    // positive
+  int64 expenses_paid = 5;            // expenses + transfer fees, positive
+  int64 other_income = 6;
+  int64 taxes_paid = 7;               // positive
+  int64 cash_difference = 8;          // signed
+  int64 operating = 9;                // signed
+  int64 fixed_assets_bought = 10;     // positive
+  int64 fixed_assets_sold = 11;
+  int64 investing = 12;               // signed
+  int64 capital_in = 13;              // incl. opening balances of accounts
+  int64 drawings = 14;                // positive
+  int64 financing = 15;               // signed
+  int64 net_change = 16;              // signed
+  int64 closing_cash = 17;
+}
+
+message EquityChanges {
+  int64 opening_capital = 1;
+  int64 opening_retained = 2;         // signed
+  int64 opening_equity = 3;
+  int64 capital_in = 4;
+  int64 drawings = 5;                 // positive
+  int64 net_profit = 6;               // signed
+  int64 closing_capital = 7;          // opening capital + capital in - drawings
+  int64 closing_retained = 8;         // opening retained + net profit
+  int64 closing_equity = 9;
+}
+
+// Breakdowns for the notes (CaLK), as of the statement's end. Each list adds
+// up to its balance-sheet line.
+message PartyAmount {
+  string id = 1;                      // customer / supplier / warehouse id ("" = none)
+  string name = 2;
+  int64 amount = 3;
+}
+message FixedAssetGroup {
+  string category = 1;
+  int64 cost = 2;
+  int64 accumulated_depreciation = 3;
+  int64 book_value = 4;
+  int32 count = 5;
+}
+message StatementNotes {
+  repeated PartyAmount receivables_by_customer = 1;
+  repeated PartyAmount inventory_by_warehouse = 2;
+  repeated PartyAmount payables_by_supplier = 3;
+  repeated PartyAmount advances_by_supplier = 4;
+  repeated FixedAssetGroup fixed_assets = 5;
+  repeated TaxPeriod tax_owed = 6;    // months with tax still owed
+  int64 capital_opening_balances = 7; // the parts of modal
+  int64 capital_in = 8;
+  int64 capital_goods = 9;            // stock entered by hand (opening stock)
+  int64 capital_assets = 10;          // fixed assets paid by the owner
+}
+
+message StatementSettings {
+  bool pph_final_enabled = 1;
+  int32 pph_final_rate_bp = 2;        // basis points; 50 = 0.5% (PP 55/2022)
+  string pph_final_start_month = 3;   // "YYYY-MM": the first taxed month; "" = when enabled
+  // Turnover per calendar year that is not taxed (Rp 500.000.000 for an
+  // individual taxpayer under PP 55/2022; 0 for a company).
+  int64 pph_final_free_turnover = 4;
+  string npwp = 5;
+  string address = 6;                 // letterhead
+  string signer_name = 7;
+  string signer_title = 8;            // e.g. "Pemilik"
+  string calk_general = 9;            // CaLK note 1 "Umum", free text ("" = the template)
+}
+
+// One tax month (masa pajak).
+message TaxPeriod {
+  string period = 1;                  // "YYYY-MM"
+  int64 turnover = 2;                 // omzet: net sales of the month
+  int64 taxable_turnover = 3;         // after the yearly free turnover
+  int64 tax = 4;                      // PPh Final of the month
+  int64 paid = 5;
+  int64 outstanding = 6;              // tax - paid (never below 0 for display; overpaid shows 0)
+  string pay_due = 7;                 // "YYYY-MM-15" of the next month
+  string report_due = 8;              // "YYYY-MM-20" of the next month
+  repeated TaxPayment payments = 9;
+}
+
+service FinancialStatementService {
+  rpc GetFinancialStatements(GetFinancialStatementsRequest) returns (GetFinancialStatementsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc ListTaxPeriods(ListTaxPeriodsRequest) returns (ListTaxPeriodsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetStatementSettings(GetStatementSettingsRequest) returns (GetStatementSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc SetStatementSettings(SetStatementSettingsRequest) returns (SetStatementSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+}
+
+message GetFinancialStatementsRequest {
+  int64 from_unix = 1;                // [from, to): the frontend sends shop-local midnights
+  int64 to_unix = 2;                  // at most 366 days after from
+}
+message GetFinancialStatementsResponse {
+  IncomeStatement income = 1;         // over [from, to)
+  BalanceSheet balance = 2;           // as of to (current profit = [from, to))
+  BalanceSheet opening_balance = 3;   // as of from
+  CashFlowStatement cash_flow = 4;
+  EquityChanges equity = 5;
+  StatementNotes notes = 6;           // as of to
+  string closed_through = 7;          // Tutup buku ("" = open)
+  bool final = 8;                     // the whole period is closed
+}
+
+message ListTaxPeriodsRequest {
+  int32 year = 1;                     // 0 = this year
+}
+message ListTaxPeriodsResponse {
+  repeated TaxPeriod periods = 1;     // January .. the current month (or December)
+  StatementSettings settings = 2;
+  int64 total_tax = 3;
+  int64 total_paid = 4;
+  int64 total_outstanding = 5;
+}
+
+message GetStatementSettingsRequest {}
+message GetStatementSettingsResponse { StatementSettings settings = 1; }
+message SetStatementSettingsRequest { StatementSettings settings = 1; }
+message SetStatementSettingsResponse { StatementSettings settings = 1; }

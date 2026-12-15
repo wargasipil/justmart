@@ -22,6 +22,7 @@ import (
 	"github.com/justmart/backend/internal/service/productpricetier"
 	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/sale"
+	"github.com/justmart/backend/internal/service/statement"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/supplier"
@@ -63,6 +64,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 	customerService := customer.NewCustomerService(db)
 	financeService := finance.NewFinanceService(db)
 	financeAnalytic := finance.NewFinanceAnalytic(db)
+	service := statement.NewService(db)
 	healthService := health.NewHealthService(db)
 	priceAgreementService := priceagreement.NewPriceAgreementService(db)
 	prescriptionService := prescription.NewPrescriptionService(db)
@@ -95,6 +97,7 @@ func initApp(path configPath, version2 buildVersion) (*App, func(), error) {
 		Customers:         customerService,
 		Finance:           financeService,
 		FinanceAnalytics:  financeAnalytic,
+		Statements:        service,
 		Health:            healthService,
 		PriceAgreements:   priceAgreementService,
 		Prescriptions:     prescriptionService,

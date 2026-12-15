@@ -50,6 +50,7 @@ import (
 	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/settings"
+	"github.com/justmart/backend/internal/service/statement"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/supplier"
@@ -81,6 +82,7 @@ type Handlers struct {
 	Customers         *customer.CustomerService
 	Finance           *finance.FinanceService
 	FinanceAnalytics  *finance.FinanceAnalytic
+	Statements        *statement.Service
 	Health            *health.HealthService
 	PriceAgreements   *priceagreement.PriceAgreementService
 	Prescriptions     *prescription.PrescriptionService
@@ -148,6 +150,7 @@ var serviceSet = wire.NewSet(
 	customer.NewCustomerService,
 	finance.NewFinanceService,
 	finance.NewFinanceAnalytic,
+	statement.NewService,
 	health.NewHealthService,
 	prescription.NewPrescriptionService,
 	priceagreement.NewPriceAgreementService,
@@ -353,6 +356,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption) http.Han
 	apiMux.Handle(customerifacev1connect.NewCustomerServiceHandler(h.Customers, interceptors))
 	apiMux.Handle(financeifacev1connect.NewFinanceServiceHandler(h.Finance, interceptors))
 	apiMux.Handle(financeifacev1connect.NewFinanceAnalyticServiceHandler(h.FinanceAnalytics, interceptors))
+	apiMux.Handle(financeifacev1connect.NewFinancialStatementServiceHandler(h.Statements, interceptors))
 	apiMux.Handle(posifacev1connect.NewSaleServiceHandler(h.Sales, interceptors))
 	apiMux.Handle(posifacev1connect.NewSaleAnalyticServiceHandler(h.SaleAnalytics, interceptors))
 	apiMux.Handle(connectorifacev1connect.NewConnectorServiceHandler(h.Connectors, interceptors))

@@ -119,6 +119,23 @@ const (
 	// FinanceServiceListBookClosingsProcedure is the fully-qualified name of the FinanceService's
 	// ListBookClosings RPC.
 	FinanceServiceListBookClosingsProcedure = "/finance_iface.v1.FinanceService/ListBookClosings"
+	// FinanceServiceListFixedAssetsProcedure is the fully-qualified name of the FinanceService's
+	// ListFixedAssets RPC.
+	FinanceServiceListFixedAssetsProcedure = "/finance_iface.v1.FinanceService/ListFixedAssets"
+	// FinanceServiceGetFixedAssetProcedure is the fully-qualified name of the FinanceService's
+	// GetFixedAsset RPC.
+	FinanceServiceGetFixedAssetProcedure = "/finance_iface.v1.FinanceService/GetFixedAsset"
+	// FinanceServiceCreateFixedAssetProcedure is the fully-qualified name of the FinanceService's
+	// CreateFixedAsset RPC.
+	FinanceServiceCreateFixedAssetProcedure = "/finance_iface.v1.FinanceService/CreateFixedAsset"
+	// FinanceServiceUpdateFixedAssetProcedure is the fully-qualified name of the FinanceService's
+	// UpdateFixedAsset RPC.
+	FinanceServiceUpdateFixedAssetProcedure = "/finance_iface.v1.FinanceService/UpdateFixedAsset"
+	// FinanceServiceDisposeFixedAssetProcedure is the fully-qualified name of the FinanceService's
+	// DisposeFixedAsset RPC.
+	FinanceServiceDisposeFixedAssetProcedure = "/finance_iface.v1.FinanceService/DisposeFixedAsset"
+	// FinanceServicePayTaxProcedure is the fully-qualified name of the FinanceService's PayTax RPC.
+	FinanceServicePayTaxProcedure = "/finance_iface.v1.FinanceService/PayTax"
 )
 
 // FinanceServiceClient is a client for the finance_iface.v1.FinanceService service.
@@ -156,6 +173,18 @@ type FinanceServiceClient interface {
 	CloseBooks(context.Context, *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error)
 	ReopenBooks(context.Context, *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error)
 	ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error)
+	// Aset tetap register. Buying one from a money account posts a FIXED_ASSET
+	// entry; without an account the owner paid for it (capital).
+	ListFixedAssets(context.Context, *connect.Request[v1.ListFixedAssetsRequest]) (*connect.Response[v1.ListFixedAssetsResponse], error)
+	GetFixedAsset(context.Context, *connect.Request[v1.GetFixedAssetRequest]) (*connect.Response[v1.GetFixedAssetResponse], error)
+	CreateFixedAsset(context.Context, *connect.Request[v1.CreateFixedAssetRequest]) (*connect.Response[v1.CreateFixedAssetResponse], error)
+	// Name, category, note, useful life and residual only: cost, date and the
+	// paying account are money already booked.
+	UpdateFixedAsset(context.Context, *connect.Request[v1.UpdateFixedAssetRequest]) (*connect.Response[v1.UpdateFixedAssetResponse], error)
+	DisposeFixedAsset(context.Context, *connect.Request[v1.DisposeFixedAssetRequest]) (*connect.Response[v1.DisposeFixedAssetResponse], error)
+	// PPh Final: a payment (setoran) for a tax month posts a TAX_PAYMENT entry
+	// and lowers Utang pajak.
+	PayTax(context.Context, *connect.Request[v1.PayTaxRequest]) (*connect.Response[v1.PayTaxResponse], error)
 }
 
 // NewFinanceServiceClient constructs a client for the finance_iface.v1.FinanceService service. By
@@ -343,6 +372,42 @@ func NewFinanceServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(financeServiceMethods.ByName("ListBookClosings")),
 			connect.WithClientOptions(opts...),
 		),
+		listFixedAssets: connect.NewClient[v1.ListFixedAssetsRequest, v1.ListFixedAssetsResponse](
+			httpClient,
+			baseURL+FinanceServiceListFixedAssetsProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ListFixedAssets")),
+			connect.WithClientOptions(opts...),
+		),
+		getFixedAsset: connect.NewClient[v1.GetFixedAssetRequest, v1.GetFixedAssetResponse](
+			httpClient,
+			baseURL+FinanceServiceGetFixedAssetProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("GetFixedAsset")),
+			connect.WithClientOptions(opts...),
+		),
+		createFixedAsset: connect.NewClient[v1.CreateFixedAssetRequest, v1.CreateFixedAssetResponse](
+			httpClient,
+			baseURL+FinanceServiceCreateFixedAssetProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("CreateFixedAsset")),
+			connect.WithClientOptions(opts...),
+		),
+		updateFixedAsset: connect.NewClient[v1.UpdateFixedAssetRequest, v1.UpdateFixedAssetResponse](
+			httpClient,
+			baseURL+FinanceServiceUpdateFixedAssetProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("UpdateFixedAsset")),
+			connect.WithClientOptions(opts...),
+		),
+		disposeFixedAsset: connect.NewClient[v1.DisposeFixedAssetRequest, v1.DisposeFixedAssetResponse](
+			httpClient,
+			baseURL+FinanceServiceDisposeFixedAssetProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("DisposeFixedAsset")),
+			connect.WithClientOptions(opts...),
+		),
+		payTax: connect.NewClient[v1.PayTaxRequest, v1.PayTaxResponse](
+			httpClient,
+			baseURL+FinanceServicePayTaxProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("PayTax")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -377,6 +442,12 @@ type financeServiceClient struct {
 	closeBooks             *connect.Client[v1.CloseBooksRequest, v1.CloseBooksResponse]
 	reopenBooks            *connect.Client[v1.ReopenBooksRequest, v1.ReopenBooksResponse]
 	listBookClosings       *connect.Client[v1.ListBookClosingsRequest, v1.ListBookClosingsResponse]
+	listFixedAssets        *connect.Client[v1.ListFixedAssetsRequest, v1.ListFixedAssetsResponse]
+	getFixedAsset          *connect.Client[v1.GetFixedAssetRequest, v1.GetFixedAssetResponse]
+	createFixedAsset       *connect.Client[v1.CreateFixedAssetRequest, v1.CreateFixedAssetResponse]
+	updateFixedAsset       *connect.Client[v1.UpdateFixedAssetRequest, v1.UpdateFixedAssetResponse]
+	disposeFixedAsset      *connect.Client[v1.DisposeFixedAssetRequest, v1.DisposeFixedAssetResponse]
+	payTax                 *connect.Client[v1.PayTaxRequest, v1.PayTaxResponse]
 }
 
 // ListAccounts calls finance_iface.v1.FinanceService.ListAccounts.
@@ -524,6 +595,36 @@ func (c *financeServiceClient) ListBookClosings(ctx context.Context, req *connec
 	return c.listBookClosings.CallUnary(ctx, req)
 }
 
+// ListFixedAssets calls finance_iface.v1.FinanceService.ListFixedAssets.
+func (c *financeServiceClient) ListFixedAssets(ctx context.Context, req *connect.Request[v1.ListFixedAssetsRequest]) (*connect.Response[v1.ListFixedAssetsResponse], error) {
+	return c.listFixedAssets.CallUnary(ctx, req)
+}
+
+// GetFixedAsset calls finance_iface.v1.FinanceService.GetFixedAsset.
+func (c *financeServiceClient) GetFixedAsset(ctx context.Context, req *connect.Request[v1.GetFixedAssetRequest]) (*connect.Response[v1.GetFixedAssetResponse], error) {
+	return c.getFixedAsset.CallUnary(ctx, req)
+}
+
+// CreateFixedAsset calls finance_iface.v1.FinanceService.CreateFixedAsset.
+func (c *financeServiceClient) CreateFixedAsset(ctx context.Context, req *connect.Request[v1.CreateFixedAssetRequest]) (*connect.Response[v1.CreateFixedAssetResponse], error) {
+	return c.createFixedAsset.CallUnary(ctx, req)
+}
+
+// UpdateFixedAsset calls finance_iface.v1.FinanceService.UpdateFixedAsset.
+func (c *financeServiceClient) UpdateFixedAsset(ctx context.Context, req *connect.Request[v1.UpdateFixedAssetRequest]) (*connect.Response[v1.UpdateFixedAssetResponse], error) {
+	return c.updateFixedAsset.CallUnary(ctx, req)
+}
+
+// DisposeFixedAsset calls finance_iface.v1.FinanceService.DisposeFixedAsset.
+func (c *financeServiceClient) DisposeFixedAsset(ctx context.Context, req *connect.Request[v1.DisposeFixedAssetRequest]) (*connect.Response[v1.DisposeFixedAssetResponse], error) {
+	return c.disposeFixedAsset.CallUnary(ctx, req)
+}
+
+// PayTax calls finance_iface.v1.FinanceService.PayTax.
+func (c *financeServiceClient) PayTax(ctx context.Context, req *connect.Request[v1.PayTaxRequest]) (*connect.Response[v1.PayTaxResponse], error) {
+	return c.payTax.CallUnary(ctx, req)
+}
+
 // FinanceServiceHandler is an implementation of the finance_iface.v1.FinanceService service.
 type FinanceServiceHandler interface {
 	ListAccounts(context.Context, *connect.Request[v1.ListAccountsRequest]) (*connect.Response[v1.ListAccountsResponse], error)
@@ -559,6 +660,18 @@ type FinanceServiceHandler interface {
 	CloseBooks(context.Context, *connect.Request[v1.CloseBooksRequest]) (*connect.Response[v1.CloseBooksResponse], error)
 	ReopenBooks(context.Context, *connect.Request[v1.ReopenBooksRequest]) (*connect.Response[v1.ReopenBooksResponse], error)
 	ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error)
+	// Aset tetap register. Buying one from a money account posts a FIXED_ASSET
+	// entry; without an account the owner paid for it (capital).
+	ListFixedAssets(context.Context, *connect.Request[v1.ListFixedAssetsRequest]) (*connect.Response[v1.ListFixedAssetsResponse], error)
+	GetFixedAsset(context.Context, *connect.Request[v1.GetFixedAssetRequest]) (*connect.Response[v1.GetFixedAssetResponse], error)
+	CreateFixedAsset(context.Context, *connect.Request[v1.CreateFixedAssetRequest]) (*connect.Response[v1.CreateFixedAssetResponse], error)
+	// Name, category, note, useful life and residual only: cost, date and the
+	// paying account are money already booked.
+	UpdateFixedAsset(context.Context, *connect.Request[v1.UpdateFixedAssetRequest]) (*connect.Response[v1.UpdateFixedAssetResponse], error)
+	DisposeFixedAsset(context.Context, *connect.Request[v1.DisposeFixedAssetRequest]) (*connect.Response[v1.DisposeFixedAssetResponse], error)
+	// PPh Final: a payment (setoran) for a tax month posts a TAX_PAYMENT entry
+	// and lowers Utang pajak.
+	PayTax(context.Context, *connect.Request[v1.PayTaxRequest]) (*connect.Response[v1.PayTaxResponse], error)
 }
 
 // NewFinanceServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -742,6 +855,42 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 		connect.WithSchema(financeServiceMethods.ByName("ListBookClosings")),
 		connect.WithHandlerOptions(opts...),
 	)
+	financeServiceListFixedAssetsHandler := connect.NewUnaryHandler(
+		FinanceServiceListFixedAssetsProcedure,
+		svc.ListFixedAssets,
+		connect.WithSchema(financeServiceMethods.ByName("ListFixedAssets")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceGetFixedAssetHandler := connect.NewUnaryHandler(
+		FinanceServiceGetFixedAssetProcedure,
+		svc.GetFixedAsset,
+		connect.WithSchema(financeServiceMethods.ByName("GetFixedAsset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceCreateFixedAssetHandler := connect.NewUnaryHandler(
+		FinanceServiceCreateFixedAssetProcedure,
+		svc.CreateFixedAsset,
+		connect.WithSchema(financeServiceMethods.ByName("CreateFixedAsset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceUpdateFixedAssetHandler := connect.NewUnaryHandler(
+		FinanceServiceUpdateFixedAssetProcedure,
+		svc.UpdateFixedAsset,
+		connect.WithSchema(financeServiceMethods.ByName("UpdateFixedAsset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceDisposeFixedAssetHandler := connect.NewUnaryHandler(
+		FinanceServiceDisposeFixedAssetProcedure,
+		svc.DisposeFixedAsset,
+		connect.WithSchema(financeServiceMethods.ByName("DisposeFixedAsset")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServicePayTaxHandler := connect.NewUnaryHandler(
+		FinanceServicePayTaxProcedure,
+		svc.PayTax,
+		connect.WithSchema(financeServiceMethods.ByName("PayTax")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/finance_iface.v1.FinanceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case FinanceServiceListAccountsProcedure:
@@ -802,6 +951,18 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 			financeServiceReopenBooksHandler.ServeHTTP(w, r)
 		case FinanceServiceListBookClosingsProcedure:
 			financeServiceListBookClosingsHandler.ServeHTTP(w, r)
+		case FinanceServiceListFixedAssetsProcedure:
+			financeServiceListFixedAssetsHandler.ServeHTTP(w, r)
+		case FinanceServiceGetFixedAssetProcedure:
+			financeServiceGetFixedAssetHandler.ServeHTTP(w, r)
+		case FinanceServiceCreateFixedAssetProcedure:
+			financeServiceCreateFixedAssetHandler.ServeHTTP(w, r)
+		case FinanceServiceUpdateFixedAssetProcedure:
+			financeServiceUpdateFixedAssetHandler.ServeHTTP(w, r)
+		case FinanceServiceDisposeFixedAssetProcedure:
+			financeServiceDisposeFixedAssetHandler.ServeHTTP(w, r)
+		case FinanceServicePayTaxProcedure:
+			financeServicePayTaxHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -925,4 +1086,28 @@ func (UnimplementedFinanceServiceHandler) ReopenBooks(context.Context, *connect.
 
 func (UnimplementedFinanceServiceHandler) ListBookClosings(context.Context, *connect.Request[v1.ListBookClosingsRequest]) (*connect.Response[v1.ListBookClosingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListBookClosings is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ListFixedAssets(context.Context, *connect.Request[v1.ListFixedAssetsRequest]) (*connect.Response[v1.ListFixedAssetsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListFixedAssets is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) GetFixedAsset(context.Context, *connect.Request[v1.GetFixedAssetRequest]) (*connect.Response[v1.GetFixedAssetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.GetFixedAsset is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) CreateFixedAsset(context.Context, *connect.Request[v1.CreateFixedAssetRequest]) (*connect.Response[v1.CreateFixedAssetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.CreateFixedAsset is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) UpdateFixedAsset(context.Context, *connect.Request[v1.UpdateFixedAssetRequest]) (*connect.Response[v1.UpdateFixedAssetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.UpdateFixedAsset is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) DisposeFixedAsset(context.Context, *connect.Request[v1.DisposeFixedAssetRequest]) (*connect.Response[v1.DisposeFixedAssetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.DisposeFixedAsset is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) PayTax(context.Context, *connect.Request[v1.PayTaxRequest]) (*connect.Response[v1.PayTaxResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.PayTax is not implemented"))
 }

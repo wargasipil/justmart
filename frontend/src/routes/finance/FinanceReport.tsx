@@ -29,6 +29,8 @@ const MOVEMENTS = [
   ["transfers", "finance.report.columns.transfers"],
   ["capital", "finance.report.columns.capital"],
   ["adjustments", "finance.report.columns.adjustments"],
+  ["fixedAssets", "finance.report.columns.fixedAssets"],
+  ["taxPayments", "finance.report.columns.taxPayments"],
 ] as const satisfies readonly (readonly [keyof FinanceReportRow, string])[];
 
 // Keuangan ▸ Laporan: money in and out per day or month over a range (≤ 366

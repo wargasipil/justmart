@@ -37,6 +37,8 @@ export const ENTRY_KINDS = [
   EntryKind.CAPITAL,
   EntryKind.ADJUSTMENT,
   EntryKind.OPENING_BALANCE,
+  EntryKind.FIXED_ASSET,
+  EntryKind.TAX_PAYMENT,
 ] as const;
 
 /** i18n suffix under `finance.kinds.*`. */
@@ -64,6 +66,10 @@ export function entryKindKey(kind: EntryKind): string {
       return "transferFee";
     case EntryKind.RECEIVABLE:
       return "receivable";
+    case EntryKind.FIXED_ASSET:
+      return "fixedAsset";
+    case EntryKind.TAX_PAYMENT:
+      return "taxPayment";
     default:
       return "unknown";
   }
