@@ -109,3 +109,5 @@ backend/e2e/justmart.db-wal
 /.acceptance/
 # san_e2e artifacts of a failed browser test run straight with go test.
 backend/e2e/browser/e2e-artifacts/
+# justdev's dev environment (dev config, SQLite file, events, backups)
+/.justdev/

@@ -5,8 +5,13 @@
 //	justdev build --commit v1.7.0          # the full release set of a tag
 //	justdev build --commit HEAD --only server
 //	justdev build --commit accounting --licensed
-//
-// Future commands (up, seed, reset, gen, test, check) are added to commands().
+//	justdev up [--sqlite]                  # Postgres + backend + frontend_v2 on 127.0.0.1
+//	justdev seed --type pharmacy|retail [--size small|demo] [--db sqlite|pg]
+//	justdev reset                          # wipe the DEV database and seed again
+//	justdev gen                            # buf generate + wire, autocrlf churn put back
+//	justdev test unit|pg|e2e|acceptance|all
+//	justdev check                          # every gate a card must pass, one table
+//	justdev down                           # stop the dev Postgres (compose down, never -v)
 package main
 
 import (
@@ -20,7 +25,7 @@ import (
 )
 
 func commands() []*cli.Command {
-	return []*cli.Command{buildCmd}
+	return []*cli.Command{buildCmd, upCmd, seedCmd, resetCmd, genCmd, testCmd, checkCmd, downCmd}
 }
 
 func main() {

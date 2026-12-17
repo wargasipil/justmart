@@ -1,4 +1,4 @@
-.PHONY: up down reset-devel-data generate tidy wire run dev test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
+.PHONY: up down reset-devel-data generate tidy wire run dev dev-up dev-up-sqlite dev-seed dev-reset dev-down gen check test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
         migrate-up migrate-down migrate-status migrate-create \
         web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
@@ -124,6 +124,35 @@ embed-web:
 justdev:
 	@mkdir -p bin
 	$(GO_BACKEND) build -o ../bin/justdev$(if $(filter Windows_NT,$(OS)),.exe,) ./cmd/justdev
+
+# justdev's daily commands (CLAUDE.md "Developer CLI (justdev)"). Everything runs
+# on the DEV environment (.justdev/: its own config, SQLite file and the
+# justmart_dev Postgres database), never config.yaml / justmart.db / `justmart`.
+#   make dev-up                 Postgres + backend + frontend_v2, Ctrl+C stops all (+ compose down)
+#   make dev-up-sqlite          same without Docker
+#   make dev-seed type=retail   a fresh dev shop (type=pharmacy|retail size=small|demo db=sqlite|pg)
+#   make dev-reset              wipe the dev database and seed again (same vars)
+#   make dev-down               stop the dev Postgres (compose down, never -v)
+#   make gen                    buf generate + wire, line-ending churn put back
+#   make check                  every gate a card must pass, one summary table
+JUSTDEV := $(GO_BACKEND) run ./cmd/justdev
+type ?= pharmacy
+size ?= small
+db   ?=
+dev-up:
+	$(JUSTDEV) up
+dev-up-sqlite:
+	$(JUSTDEV) up --sqlite
+dev-seed:
+	$(JUSTDEV) seed --type $(type) --size $(size) $(if $(db),--db $(db),)
+dev-reset:
+	$(JUSTDEV) reset --type $(type) --size $(size) $(if $(db),--db $(db),)
+dev-down:
+	$(JUSTDEV) down
+gen:
+	$(JUSTDEV) gen
+check:
+	$(JUSTDEV) check
 
 # Native single binary -> dist/justmart (serves UI + /api + auto-migrates).
 build: embed-web
