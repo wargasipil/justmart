@@ -1,0 +1,388 @@
+import { Box, Grid, useBreakpointValue } from "@chakra-ui/react";
+import { confirm, notify, todayOf } from "@wargasipil/san-ui-kit";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useSearchParams } from "react-router";
+
+import { Role } from "@gen/auth_iface/v1/policy_pb";
+import type { Sale } from "@gen/pos_iface/v1/sale_pb";
+
+import { useAuth } from "../../lib/auth";
+import { decodePrinter, savedPrinter, savePrinter } from "../../lib/printer";
+import { loadShowOutOfStock, saveResepRoundTrip, saveShowOutOfStock, takeResepRoundTrip } from "../../lib/posStorage";
+import { WAREHOUSE_KEY } from "../../lib/transport";
+import { usePack } from "../../pack/active";
+import { useBusinessMode } from "../../queries/settings";
+import { isoOf } from "../credit/model";
+import { useOrderActions } from "../orders/useOrderActions";
+import { useMyWarehouses } from "../stock/queries";
+import { useLang } from "../suppliers/format";
+import { exactSku, baseUnitOf, finishProblem, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
+import { CashierBar, KeyHints, PrinterMenu, WarehouseGate, WarehouseMenu } from "./parts/Bar";
+import { CartPanel, PhoneCart } from "./parts/CartPanel";
+import { CustomerDialog, DoneDialog, RxDialog } from "./parts/Dialogs";
+import { PhoneSearch, ProductSearch } from "./parts/Search";
+import { useCatalog, useConnectors, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
+import { usePosCart } from "./usePosCart";
+import { usePosPayment } from "./usePosPayment";
+import { K, money } from "./words";
+
+// releaseBodyLock undoes what an open Chakra dialog leaves on the page when
+// the route changes under it (pointer-events / overflow on <body>,
+// aria-hidden on the app root), so the next page is clickable.
+function releaseBodyLock() {
+  document.body.style.removeProperty("pointer-events");
+  document.body.style.removeProperty("overflow");
+  document.getElementById("root")?.removeAttribute("aria-hidden");
+}
+
+type Waiting = { productId: string; unitId: string; name: string };
+
+// PosPage is the cashier (/pos), a full-screen work mode with no sidebar,
+// made for the keyboard and the barcode scanner. It keeps the old cashier's
+// behaviour: the cart is the server's DRAFT sale (one change at a time,
+// recovered when it vanishes), the warehouse gate, the scan-by-SKU Enter,
+// the prescription gate (pharmacy: a prescription-only medicine waits for a
+// prescription, with the round trip to Resep baru keeping the cart), the
+// receipt printer per till, Tunai / Non-tunai / Tempo, and F2 / F4 / F5 /
+// F8 / Esc. Arriving with ?attachRx= attaches a prescription ("Tebus"),
+// with ?copy= starts a cart from another sale ("Duplikat ke kasir").
+export default function PosPage() {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const { user } = useAuth();
+  const { features } = usePack();
+  const rx = features.prescriptions;
+  const { requirePrescription } = useBusinessMode(!!user);
+  // The prescription gate: pharmacy mode with "Wajib scan resep" on (the
+  // server applies the same rule at AddItem / CompleteSale).
+  const rxGate = rx && requirePrescription;
+  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+
+  // ----- warehouse gate -----
+  const warehousesQ = useMyWarehouses();
+  const warehouses = useMemo(() => warehousesQ.data ?? [], [warehousesQ.data]);
+  const [warehouse, setWarehouse] = useState(() => localStorage.getItem(WAREHOUSE_KEY) ?? "");
+  const gateOpen = !!warehousesQ.data && warehouses.length > 1 && !warehouses.some((w) => w.id === warehouse);
+  useEffect(() => {
+    if (warehouses.length === 1 && warehouse !== warehouses[0]!.id) {
+      localStorage.setItem(WAREHOUSE_KEY, warehouses[0]!.id);
+      setWarehouse(warehouses[0]!.id);
+    }
+  }, [warehouses, warehouse]);
+
+  const cart = usePosCart();
+  const { sale } = cart;
+  const pay = usePosPayment(sale, cart);
+  const { actions: orderActions, dialogs: orderDialogs } = useOrderActions();
+
+  const pickWarehouse = async (id: string) => {
+    if (id === warehouse) return;
+    await cart.discard();
+    localStorage.setItem(WAREHOUSE_KEY, id);
+    setWarehouse(id);
+    void qc.invalidateQueries();
+  };
+
+  // ----- arrival: kept draft, Tebus, Duplikat -----
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (arrived.current || gateOpen || !warehousesQ.data) return;
+    arrived.current = true;
+    const attachRx = params.get("attachRx") ?? "";
+    const copy = params.get("copy") ?? "";
+    const kept = takeResepRoundTrip();
+    void (async () => {
+      await cart.restore(kept.saleId, attachRx, kept.deferred);
+      if (copy) await cart.copyFrom(copy);
+      if (attachRx || copy) setParams({}, { replace: true });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gateOpen, warehousesQ.data]);
+
+  // ----- catalog, stock, search -----
+  const catalogQ = useCatalog();
+  const stockQ = useStockLevels();
+  const products = useMemo(() => catalogQ.data ?? [], [catalogQ.data]);
+  const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const stock = useMemo(() => sumStockByProduct(stockQ.data ?? [], features.expiredLotsUnsellable, isoOf(todayOf())), [stockQ.data, features.expiredLotsUnsellable]);
+  const [query, setQuery] = useState("");
+  const [showOOS, setShowOOS] = useState(loadShowOutOfStock);
+  const rows = useMemo(() => searchRows(products, stock, query, showOOS), [products, stock, query, showOOS]);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const rxRequired = useCallback((id: string) => rxGate && !!productById.get(id)?.prescriptionRequired, [rxGate, productById]);
+  const rxMissing = useMemo(() => new Set(rxMissingLines(sale, rxRequired)), [sale, rxRequired]);
+
+  // ----- dialogs -----
+  const [picking, setPicking] = useState<"customer" | "rx" | null>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [done, setDone] = useState<Sale | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const [pendingNav, setPendingNav] = useState<string | null>(null);
+  const customerQ = useSaleCustomer(sale?.customerId ?? "");
+  const rxQ = useRxOf(sale?.prescriptionId ?? "");
+  const doneCustomer = useSaleCustomer(done?.customerId ?? "").data;
+
+  const afterAdd = () => {
+    setQuery("");
+    searchRef.current?.focus();
+  };
+
+  // add: one of a unit. A prescription-only medicine with no prescription
+  // waits and opens the picker; a unit with no stock here is refused.
+  const add = async (productId: string, unitId: string, available?: number) => {
+    const p = productById.get(productId);
+    if (!p) return;
+    const ok = await cart.addLine({ productId, productUnitId: unitId, qty: 1 }, (s) => {
+      if (rxGate && p.prescriptionRequired && !s.prescriptionId) {
+        setWaiting({ productId, unitId, name: p.name });
+        setPicking("rx");
+        return false;
+      }
+      const enough = available !== undefined ? available >= 1 : Number(stock.get(productId)?.sellable ?? 0n) > 0;
+      if (!enough) {
+        notify(t(`${K}outOfStock`, { name: p.name }), "warning");
+        return false;
+      }
+      return true;
+    });
+    if (ok) afterAdd();
+  };
+  const addRow = (r: UnitRow) => void add(r.product.id, r.unit.id, r.available);
+  const onEnter = (lit: UnitRow | undefined) => {
+    const scanned = exactSku(products, query);
+    if (scanned) {
+      void add(scanned.id, baseUnitOf(scanned)?.id ?? "");
+      return;
+    }
+    if (lit) addRow(lit);
+  };
+
+  const pickRx = async (id: string) => {
+    if (!(await cart.attachPrescription(id))) return;
+    setPicking(null);
+    const w = waiting;
+    setWaiting(null);
+    if (w && (await cart.addLine({ productId: w.productId, productUnitId: w.unitId, qty: 1 }))) afterAdd();
+  };
+
+  // createRx keeps the cart and the waiting product, then opens Resep baru
+  // for this customer; coming back attaches the new prescription.
+  const createRx = () => {
+    const s = cart.currentSale();
+    saveResepRoundTrip(s?.id ?? null, waiting ? { productId: waiting.productId, unitId: waiting.unitId } : null);
+    cart.keepDraftOnLeave();
+    setPicking(null);
+    setPendingNav(`/prescriptions/new?returnTo=pos${s?.customerId ? `&patient=${s.customerId}` : ""}`);
+  };
+  useEffect(() => {
+    if (pendingNav == null) return;
+    const id = requestAnimationFrame(() => {
+      releaseBodyLock();
+      navigate(pendingNav);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pendingNav, navigate]);
+
+  // ----- finish -----
+  const problem = finishProblem({
+    sale,
+    rxMissing: rxMissing.size,
+    pay: pay.pay,
+    paid: pay.paid,
+    credit: pay.credit,
+    creditOk: pay.creditOk,
+    downPayment: pay.downPayment ?? 0,
+  });
+  const finish = async () => {
+    if (problem === "rx") {
+      setPicking("rx");
+      return;
+    }
+    if (problem) {
+      if (problem !== "empty") notify(t(`${K}problem.${problem}`), "warning");
+      return;
+    }
+    const req = pay.request();
+    const finished = await cart.complete(req.source, req.paid, req.credit);
+    if (!finished) return;
+    setDone(finished);
+    setSheet(false);
+    setQuery("");
+    pay.reset();
+  };
+  const next = async () => {
+    setDone(null);
+    await cart.ensureSale();
+    requestAnimationFrame(() => searchRef.current?.focus());
+  };
+  const print = async () => {
+    if (!done) return;
+    setPrinting(true);
+    try {
+      await orderActions.print(done);
+    } finally {
+      setPrinting(false);
+    }
+  };
+
+  // ----- leave -----
+  const leave = async () => {
+    if ((sale?.items.length ?? 0) > 0) {
+      const ok = await confirm({
+        title: t(`${K}exitTitle`),
+        description: t(`${K}exitText`, { n: sale!.items.length }),
+        confirmLabel: t(`${K}exitConfirm`),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    if (window.history.length > 1) navigate(-1);
+    else navigate("/");
+  };
+
+  // ----- keys (while no window is open over the cashier) -----
+  const keys = useRef({ finish, leave, picking, done, rx });
+  keys.current = { finish, leave, picking, done, rx };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = keys.current;
+      if (k.picking || k.done || document.querySelector("[role=alertdialog]")) return;
+      const act: Record<string, (() => void) | undefined> = {
+        F2: () => searchRef.current?.focus(),
+        F4: () => setPicking("customer"),
+        F5: k.rx ? () => setPicking("rx") : undefined,
+        F8: () => void k.finish(),
+        Escape: () => void k.leave(),
+      };
+      const run = act[e.key];
+      if (!run) return;
+      e.preventDefault();
+      run();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // ----- printer, today -----
+  const connectors = useConnectors().data ?? [];
+  const [printer, setPrinter] = useState(savedPrinter);
+  useEffect(() => {
+    if (!printer || connectors.length === 0) return;
+    const { deviceId, printerName } = decodePrinter(printer);
+    if (!connectors.some((c) => c.deviceId === deviceId && c.printerNames.includes(printerName))) {
+      setPrinter("");
+      savePrinter("");
+    }
+  }, [connectors, printer]);
+  const owner = user?.role === Role.OWNER;
+  const today = useToday(owner ? "" : (user?.id ?? ""), !!user).data;
+  const todayText = today ? t(`${K}today`, { total: money(today.revenue, lang), n: Number(today.saleCount) }) : null;
+
+  if (gateOpen) return <WarehouseGate warehouses={warehouses} onPick={(id) => void pickWarehouse(id)} onExit={() => navigate("/")} />;
+
+  const warehouseMenu = <WarehouseMenu warehouses={warehouses} current={warehouse} onPick={(id) => void pickWarehouse(id)} />;
+  const search = {
+    query,
+    onQuery: setQuery,
+    rows,
+    onEnter,
+    onAdd: addRow,
+    showOutOfStock: showOOS,
+    onShowOutOfStock: (v: boolean) => {
+      setShowOOS(v);
+      saveShowOutOfStock(v);
+    },
+    needsRx: (r: UnitRow) => rxGate && r.product.prescriptionRequired && !sale?.prescriptionId,
+    loading: catalogQ.isPending,
+  };
+  const panel = (
+    <CartPanel
+      sale={sale}
+      cart={cart}
+      pay={pay}
+      pharmacy={rx}
+      customer={customerQ.data}
+      rx={rxQ.data}
+      products={productById}
+      rxMissing={rxMissing}
+      problem={problem}
+      onPickCustomer={() => setPicking("customer")}
+      onAttachRx={() => setPicking("rx")}
+      onFinish={() => void finish()}
+    />
+  );
+  const items = sale?.items.reduce((n, i) => n + i.qty, 0) ?? 0;
+
+  return (
+    <Box minH="100dvh" h={phone ? undefined : "100dvh"} overflow={phone ? undefined : "hidden"} bg="page" display="flex" flexDirection="column" data-testid="cashier">
+      {phone ? (
+        <>
+          <PhoneSearch {...search} warehouse={warehouseMenu} onExit={() => void leave()} />
+          <Box h="24" />
+          <PhoneCart items={items} total={sale?.total ?? 0n} open={sheet} onOpenChange={setSheet}>
+            {panel}
+          </PhoneCart>
+        </>
+      ) : (
+        <>
+          <CashierBar
+            warehouse={warehouseMenu}
+            printer={
+              <PrinterMenu
+                connectors={connectors}
+                value={printer}
+                onPick={(v) => {
+                  setPrinter(v);
+                  savePrinter(v);
+                }}
+              />
+            }
+            user={user?.name || user?.email || ""}
+            today={todayText}
+            onExit={() => void leave()}
+          />
+          <Grid templateColumns={{ md: "minmax(0, 1fr) 24rem", lg: "minmax(0, 1fr) 28rem" }} templateRows="minmax(0, 1fr)" flex="1" minH="0">
+            <Box display="flex" flexDirection="column" p="5" gap="4" minH="0" overflowY="auto">
+              <ProductSearch {...search} inputRef={searchRef} />
+              <Box mt="auto">
+                <KeyHints pharmacy={rx} />
+              </Box>
+            </Box>
+            <Box bg="surface" borderStartWidth="1px" borderColor="border" minH="0" display="flex" flexDirection="column" overflow="hidden">
+              {panel}
+            </Box>
+          </Grid>
+        </>
+      )}
+      <CustomerDialog open={picking === "customer"} onClose={() => setPicking(null)} onPick={(c) => void cart.setCustomer(c?.id ?? "")} />
+      <RxDialog
+        open={picking === "rx"}
+        customerId={sale?.customerId ?? ""}
+        customerName={customerQ.data?.name ?? ""}
+        waiting={waiting?.name ?? ""}
+        productName={(id) => productById.get(id)?.name ?? "…"}
+        onClose={() => {
+          setPicking(null);
+          setWaiting(null);
+        }}
+        onPick={(id) => void pickRx(id)}
+        onCreate={createRx}
+      />
+      <DoneDialog
+        sale={done}
+        customer={doneCustomer?.name ?? ""}
+        printing={printing}
+        onPrint={() => void print()}
+        onWa={() => done && void orderActions.sendWa(done)}
+        onNext={() => void next()}
+      />
+      {orderDialogs}
+    </Box>
+  );
+}

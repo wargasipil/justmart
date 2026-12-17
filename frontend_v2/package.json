@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "test": "vitest --run"
+    "test": "vitest --run",
+    "lint": "vitest --run src/packs.test.ts"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",

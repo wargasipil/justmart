@@ -1,0 +1,215 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import {
+  backupClient,
+  connectorClient,
+  settingsClient,
+  unitClient,
+  warehouseClient,
+} from "../../lib/clients";
+import { settingsKeys } from "../../queries/settings";
+import { fromServer, generalRequest, paperWidth, scheduleRequest, type ShopSettings } from "./model";
+
+// Pengaturan's server state. Every key starts with "settings" so a save
+// refreshes the branding / business mode the shell reads too.
+
+export const BACKUP_PAGE = 25;
+export const UNIT_PAGE = 50;
+export const BRANCH_PAGE = 50;
+
+export const setKeys = {
+  form: ["settings", "form"] as const,
+  info: ["settings", "printingInfo"] as const,
+  connectors: ["settings", "connectors"] as const,
+  tunnel: ["settings", "tunnel"] as const,
+  update: ["settings", "update"] as const,
+  backups: (page: number) => ["settings", "backups", page] as const,
+  backupInfo: ["settings", "backups", "info"] as const,
+  units: (page: number) => ["settings", "units", page] as const,
+  // Under "warehouses" so the warehouse pages' writes refresh it too.
+  branches: ["warehouses", "settingsBranches"] as const,
+};
+
+// useSavedSettings reads the three things the page form edits and turns them
+// into one ShopSettings (what Batalkan returns to).
+export function useSavedSettings() {
+  return useQuery({
+    queryKey: setKeys.form,
+    queryFn: async (): Promise<ShopSettings> => {
+      const [s, r, p, b] = await Promise.all([
+        settingsClient.getSettings({}),
+        settingsClient.getReceiptSettings({}),
+        settingsClient.getPrintTarget({}),
+        backupClient.getBackupSettings({}),
+      ]);
+      const st = s.settings;
+      return fromServer(
+        {
+          lowStockThreshold: st?.lowStockThreshold ?? 10,
+          appTitle: st?.appTitle ?? "",
+          refundWindowDays: st?.refundWindowDays ?? 7,
+          requirePrescription: st?.requirePrescription ?? true,
+        },
+        r,
+        p,
+        b.schedule,
+      );
+    },
+  });
+}
+
+export function usePrintingInfo() {
+  return useQuery({ queryKey: setKeys.info, queryFn: () => settingsClient.getPrintingInfo({}) });
+}
+
+export function useConnectors(enabled: boolean) {
+  return useQuery({
+    queryKey: setKeys.connectors,
+    queryFn: async () => (await connectorClient.listConnectors({})).connectors,
+    enabled,
+    refetchInterval: enabled ? 10_000 : false,
+  });
+}
+
+export function useTunnel() {
+  return useQuery({ queryKey: setKeys.tunnel, queryFn: () => settingsClient.getTunnelSettings({}) });
+}
+
+export function useUpdateInfo() {
+  return useQuery({
+    queryKey: setKeys.update,
+    queryFn: () => settingsClient.checkUpdate({}),
+    staleTime: 5 * 60_000,
+    meta: { silentError: true },
+  });
+}
+
+export function useBackups(page: number) {
+  return useQuery({
+    queryKey: setKeys.backups(page),
+    queryFn: async () => {
+      const res = await backupClient.listBackups({ limit: BACKUP_PAGE, offset: page * BACKUP_PAGE });
+      return { rows: res.backups, total: res.total };
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useUnits(page: number) {
+  return useQuery({
+    queryKey: setKeys.units(page),
+    queryFn: async () => {
+      const res = await unitClient.listUnitBases({ includeInactive: false, limit: UNIT_PAGE, offset: page * UNIT_PAGE });
+      return { rows: res.bases, total: res.total };
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+// Cabang = the shop's warehouses (Justmart's branches; the dormant branch
+// tables are not used). Active ones, main first.
+export function useBranches() {
+  return useQuery({
+    queryKey: setKeys.branches,
+    queryFn: async () => {
+      const res = await warehouseClient.listWarehouses({ includeInactive: false, query: "", limit: BRANCH_PAGE, offset: 0 });
+      return { rows: [...res.warehouses].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)), total: res.total };
+    },
+  });
+}
+
+// useSaveSettings stores the parts of the page that changed, in one go.
+export function useSaveSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ values, parts }: { values: ShopSettings; parts: Record<"general" | "receipt" | "target" | "tunnel" | "backup", boolean> }) => {
+      if (parts.general) await settingsClient.updateSettings(generalRequest(values));
+      if (parts.receipt) {
+        await settingsClient.setReceiptSettings({ header: values.header, footer: values.footer, width: paperWidth(values.paper) });
+      }
+      if (parts.target) {
+        await settingsClient.setPrintTarget({ connectorDeviceId: values.connector.trim(), printerName: values.printer.trim() });
+      }
+      if (parts.tunnel) await settingsClient.setTunnelSettings({ token: values.tunnelToken.trim() });
+      if (parts.backup) await backupClient.setBackupSchedule(scheduleRequest(values));
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: settingsKeys.all }),
+    meta: { silentError: true },
+  });
+}
+
+export function useClearTunnel() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => settingsClient.setTunnelSettings({ token: "" }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: setKeys.tunnel }),
+  });
+}
+
+export function useCreateBackup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => backupClient.createBackup({}),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings", "backups"] }),
+  });
+}
+
+// The schedule's last run / next run and whether this server can restore.
+export function useBackupInfo() {
+  return useQuery({ queryKey: setKeys.backupInfo, queryFn: () => backupClient.getBackupSettings({}) });
+}
+
+export function useUploadBackup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (file: File) =>
+      backupClient.uploadBackup({ fileName: file.name, content: new Uint8Array(await file.arrayBuffer()) }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings", "backups"] }),
+    meta: { silentError: true },
+  });
+}
+
+// downloadBackup saves one backup's file through the browser.
+export async function downloadBackup(name: string) {
+  const res = await backupClient.downloadBackup({ name });
+  const url = URL.createObjectURL(new Blob([res.content as Uint8Array<ArrayBuffer>]));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = res.fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function useDeleteBackup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => backupClient.deleteBackup({ name }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings", "backups"] }),
+  });
+}
+
+function useUnitWrite<V>(fn: (v: V) => Promise<unknown>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settings", "units"] }),
+  });
+}
+
+export const useCreateBase = () => useUnitWrite((name: string) => unitClient.createUnitBase({ name: name.trim() }));
+export const useArchiveBase = () => useUnitWrite((id: string) => unitClient.archiveUnitBase({ id }));
+export const useCreateDerivative = () =>
+  useUnitWrite((v: { baseUnitId: string; name: string; factor: bigint }) =>
+    unitClient.createUnitDerivative({ baseUnitId: v.baseUnitId, name: v.name.trim(), factor: v.factor, sortOrder: 0 }),
+  );
+export const useArchiveDerivative = () => useUnitWrite((id: string) => unitClient.archiveUnitDerivative({ id }));
+
+export function useApplyUpdate() {
+  return useMutation({ mutationFn: () => settingsClient.applyUpdate({ restart: false }) });
+}
+
+export function useRevertUpdate() {
+  return useMutation({ mutationFn: () => settingsClient.revertUpdate({}) });
+}

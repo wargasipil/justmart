@@ -81,9 +81,9 @@ const (
 type SettingsServiceClient interface {
 	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error)
-	// Readable by every authenticated role — the business mode drives branding,
+	// Readable by every authenticated role — the business type drives branding,
 	// navigation and POS behavior for all users (cashier + apoteker included).
-	// Writing it is part of UpdateSettings (owner-only).
+	// The type itself is set in config.yaml (business.type), never by an RPC.
 	GetBussinessSettings(context.Context, *connect.Request[v1.GetBussinessSettingsRequest]) (*connect.Response[v1.GetBussinessSettingsResponse], error)
 	// GetBranding exposes JUST the branding facts (business mode + app title)
 	// needed to render the app chrome BEFORE the user authenticates — the login
@@ -318,9 +318,9 @@ func (c *settingsServiceClient) RevertUpdate(ctx context.Context, req *connect.R
 type SettingsServiceHandler interface {
 	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error)
 	UpdateSettings(context.Context, *connect.Request[v1.UpdateSettingsRequest]) (*connect.Response[v1.UpdateSettingsResponse], error)
-	// Readable by every authenticated role — the business mode drives branding,
+	// Readable by every authenticated role — the business type drives branding,
 	// navigation and POS behavior for all users (cashier + apoteker included).
-	// Writing it is part of UpdateSettings (owner-only).
+	// The type itself is set in config.yaml (business.type), never by an RPC.
 	GetBussinessSettings(context.Context, *connect.Request[v1.GetBussinessSettingsRequest]) (*connect.Response[v1.GetBussinessSettingsResponse], error)
 	// GetBranding exposes JUST the branding facts (business mode + app title)
 	// needed to render the app chrome BEFORE the user authenticates — the login

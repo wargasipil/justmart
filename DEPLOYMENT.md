@@ -59,8 +59,8 @@ printing disabled**. Config lives in [fly.toml](fly.toml).
 # Every step no-ops when it already exists, so this is safe to re-run.
 make fly-setup OWNER_EMAIL=owner@justmart.com OWNER_PASSWORD='justmart123'
 
-# (The old JUSTMART_LICENSE mode token was removed - retail/pharmacy is now
-#  chosen by the OWNER in Settings > General. The getresolved licence guard is a
+# (Retail or pharmacy: set JUSTMART_BUSINESS_TYPE under [env] in fly.toml - see
+#  "Business type (pharmacy / retail)" below. The getresolved licence guard is a
 #  different thing entirely and ships only in the licensed portable flavor.)
 
 make fly-deploy
@@ -169,6 +169,47 @@ proxies `/api` → `:8080`). Dev uses the Vite server, not the embedded SPA.
 
 `make build` produces the native self-contained binary at `dist/justmart` for a
 local production smoke test.
+
+---
+
+## Business type (pharmacy / retail)
+A shop runs as ONE business type: **pharmacy** (apotek — the catalog is "Obat",
+Resep, the Apoteker role, the prescription gate at the Kasir, expired lots held
+back) or **retail** (toko). It is set **only in the config**, never in the app:
+Pengaturan has no switch.
+
+| Flavor | Where | How to change |
+|---|---|---|
+| Windows installer / portable / bare binary | `config.yaml` next to the exe (installer: `C:\ProgramData\Justmart\config.yaml`): `business:` / `  type: pharmacy` | edit the line, restart the server (`Restart-Service justmart-server`, or close + reopen *Start Justmart*) |
+| Docker | `.env`: `JUSTMART_BUSINESS_TYPE=pharmacy` (the baked config is read-only) | edit, `docker compose -f docker-compose.prod.yml up -d` |
+| Fly.io | `fly.toml` `[env]`: `JUSTMART_BUSINESS_TYPE = 'pharmacy'` | edit, `make fly-deploy` |
+
+`JUSTMART_BUSINESS_TYPE` overrides the file anywhere. `restaurant` is accepted
+by the parser but the server refuses to start with it until the restaurant pack
+ships; any other word is a config error.
+
+**Upgrading a shop from a build that had the Pengaturan switch:** nothing to do.
+On the first start without `business.type`, the server reads the type the owner
+picked in the old Pengaturan (retail when none was ever picked) and writes it
+into `config.yaml` — comments, order and line endings kept — then reads only
+the file from then on (the old database value stays, unused). If the file cannot
+be written (Docker / Fly bake it read-only) the shop keeps running on the stored
+type and logs a warning on every start asking for `JUSTMART_BUSINESS_TYPE`.
+
+**What a type change does to existing data** — nothing is deleted or converted;
+only what the app shows and allows changes:
+- Products, stock, lots, sales, orders, customers, Keuangan and reports are all
+  kept and work the same.
+- pharmacy → retail: Resep pages and APIs are closed (prescriptions stay in the
+  database and come back if the shop is switched back); the "needs prescription"
+  flag on products is ignored (no Resep badge, no gate at the Kasir); expired
+  lots become sellable again; a user still stored as **Apoteker** works as a
+  **Kasir** until the owner changes the role (Pengguna shows a warning for it).
+- retail → pharmacy: Resep and the Apoteker role appear; products flagged
+  "needs prescription" need one at the Kasir (Wajib scan resep, on by default);
+  expired lots are held back.
+- The app name is the owner's (Pengaturan ▸ Umum): after a type change the app
+  asks the owner once whether to rename it ("Ganti nama aplikasi?").
 
 ---
 

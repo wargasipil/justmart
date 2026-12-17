@@ -16,8 +16,7 @@ import (
 // acceptance: RX-7
 func TestV2Sell_RxCreateFillAtCashierCancel(t *testing.T) {
 	t.Parallel()
-	s := NewShop(t, V2())
-	sellPharmacy(t, s)
+	s := sellPharmacy(t)
 	m := marker()
 	amox := sellRxProduct(t, s, "AX"+m, "Amoxicillin "+m, "strip", 12000)
 	s.Stock(t, amox, "LA"+m, 10, 8000)

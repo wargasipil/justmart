@@ -15,8 +15,9 @@ message Settings {
   // Shop / app title shown in the browser tab, the sidebar brand and the login
   // screen. Empty = fall back to the mode's built-in brand.
   string app_title = 2;
-  // The shop's business mode (retail vs pharmacy). UNSPECIFIED behaves as
-  // retail. Owner-editable in Settings ▸ General.
+  // The shop's business type (pharmacy / retail). Read-only here: it is set in
+  // config.yaml (business.type) and changes only by editing that file and
+  // restarting. UNSPECIFIED behaves as retail.
   BussinessType business_type = 3;
   // Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
   int32 refund_window_days = 4;
@@ -35,9 +36,9 @@ service SettingsService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
 
-  // Readable by every authenticated role — the business mode drives branding,
+  // Readable by every authenticated role — the business type drives branding,
   // navigation and POS behavior for all users (cashier + apoteker included).
-  // Writing it is part of UpdateSettings (owner-only).
+  // The type itself is set in config.yaml (business.type), never by an RPC.
   rpc GetBussinessSettings(GetBussinessSettingsRequest) returns (GetBussinessSettingsResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
@@ -122,6 +123,9 @@ enum BussinessType {
   BUSSINESS_TYPE_UNSPECIFIED = 0;
   BUSSINESS_TYPE_PHARMACY_SHOP = 1;
   BUSSINESS_TYPE_RETAIL = 2;
+  // Reserved for the restaurant pack (card R1). A server configured with
+  // business.type: restaurant refuses to start until that pack ships.
+  BUSSINESS_TYPE_RESTAURANT = 3;
 }
 
 message GetBussinessSettingsRequest {}
@@ -148,7 +152,10 @@ message GetSettingsResponse {
 message UpdateSettingsRequest {
   int32 low_stock_threshold = 1;
   string app_title = 2;             // "" clears the override (built-in brand)
-  BussinessType business_type = 3;  // UNSPECIFIED leaves the current mode unchanged
+  // The type lives in config.yaml: UNSPECIFIED, or the shop's current type (an
+  // older client echoing what it read). Any other value is refused with
+  // settings.business_type_in_config.
+  BussinessType business_type = 3;
   // Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
   int32 refund_window_days = 4;
   // Unset leaves the prescription gate as it is, so a caller that predates the

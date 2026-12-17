@@ -1,0 +1,75 @@
+{
+  "v2": {
+    "notBuilt": {
+      "title": "Halaman ini belum ada di tampilan baru",
+      "hint": "{{page}} sedang dipindahkan ke tampilan baru. Sementara itu, buka halaman ini di tampilan lama."
+    },
+    "noAccess": {
+      "title": "Anda tidak punya akses ke halaman ini",
+      "hint": "Halaman ini hanya untuk peran tertentu. Minta pemilik toko mengubah peran Anda bila perlu.",
+      "home": "Kembali ke dasbor"
+    },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "hint": "Alamat ini tidak ada. Pilih halaman dari menu."
+    },
+    "loadFailed": "Data tidak dapat dimuat",
+    "nav": {
+      "categories": "Kategori",
+      "reports": "Laporan",
+      "balanceSheet": "Posisi keuangan",
+      "profitLoss": "Laba rugi",
+      "cashFlow": "Arus kas",
+      "equity": "Perubahan ekuitas",
+      "notes": "Catatan (CaLK)",
+      "fixedAssets": "Aset tetap",
+      "tax": "Pajak",
+      "cashBank": "Kas & bank",
+      "order": "Pesanan",
+      "inventory": "Inventori",
+      "orders": "Riwayat pesanan"
+    },
+    "saveFailed": "Tidak dapat disimpan",
+    "unreachable": "Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.",
+    "signedOut": "Anda sudah keluar",
+    "sessionEnded": "Sesi Anda berakhir. Silakan masuk lagi.",
+    "home": {
+      "greeting": "Halo, {{name}}",
+      "intro": "Ini tampilan baru {{app}}. Halaman lain dipindahkan satu per satu.",
+      "facts": "Tentang akun ini",
+      "role": "Peran",
+      "email": "Email",
+      "shopName": "Nama toko",
+      "mode": "Mode bisnis"
+    },
+    "auth": {
+      "subtitle": "Masuk untuk melanjutkan.",
+      "tooManyTries": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
+      "disabled": "Akun ini dinonaktifkan. Hubungi pemilik toko.",
+      "failed": "Tidak dapat masuk"
+    },
+    "bell": {
+      "title": "Notifikasi",
+      "source": "Stok menipis",
+      "low": "{{name}} hampir habis",
+      "lowDetail": "Sisa {{n}} {{unit}} · {{sku}}",
+      "out": "{{name}} habis",
+      "outDetail": "Stok kosong di gudang ini · {{sku}}"
+    },
+    "maintenance": {
+      "title": "Sedang memulihkan data",
+      "text": "Pemilik toko sedang memulihkan data dari cadangan. Tunggu sebentar: halaman dimuat ulang sendiri setelah selesai, lalu Anda perlu masuk lagi.",
+      "waiting": "Menunggu pemulihan selesai…"
+    },
+    "pack": {
+      "changedTitle": "Jenis usaha sekarang {{to}}",
+      "changedText": "Toko ini sebelumnya {{from}}. Nama aplikasi mungkin perlu diganti.",
+      "rename": "Ganti nama aplikasi",
+      "types": {
+        "pharmacy": "Apotek",
+        "retail": "Toko",
+        "restaurant": "Restoran"
+      }
+    }
+  }
+}

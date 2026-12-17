@@ -175,7 +175,8 @@ export function useUpdateSettingsMutation() {
     mutationFn: (req: {
       lowStockThreshold: number;
       appTitle: string;
-      businessType: BussinessType;
+      // Optional: the type lives in config.yaml; unset = keep it.
+      businessType?: BussinessType;
       refundWindowDays: number;
     }) => settingsClient.updateSettings(req),
     onSuccess: () => {

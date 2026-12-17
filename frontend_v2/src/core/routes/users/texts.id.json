@@ -1,0 +1,134 @@
+{
+  "description_one": "Akun staf dan peran yang menentukan hak akses masing-masing · {{count}} orang",
+  "description_other": "Akun staf dan peran yang menentukan hak akses masing-masing · {{count}} orang",
+  "add": "Tambah pengguna",
+  "empty": "Belum ada pengguna",
+  "emptyHint": "Tambahkan akun untuk staf yang memakai aplikasi ini.",
+  "notFound": "Pengguna tidak ditemukan",
+  "notFoundHint": "Akun ini tidak ada lagi atau tautannya salah. Kembali ke daftar pengguna.",
+  "col": {
+    "added": "Ditambahkan",
+    "status": "Status"
+  },
+  "row": {
+    "menu": "Aksi untuk {{name}}",
+    "open": "Buka detail",
+    "edit": "Ubah peran",
+    "token": "Token atur ulang kata sandi",
+    "deactivate": "Nonaktifkan",
+    "activate": "Aktifkan"
+  },
+  "deactivate": {
+    "title": "Nonaktifkan {{name}}?",
+    "text": "Ia tidak bisa masuk lagi. Perangkat yang sedang masuk tidak dikeluarkan otomatis. Penjualan dan riwayatnya tetap tercatat; akun bisa diaktifkan lagi.",
+    "selfText": "Ini akun Anda sendiri: setelah keluar, Anda tidak bisa masuk lagi sampai pemilik lain mengaktifkannya. Penjualan dan riwayat tetap tercatat.",
+    "confirm": "Nonaktifkan"
+  },
+  "deactivated": "{{name}} dinonaktifkan",
+  "activated": "{{name}} diaktifkan",
+  "activatedHint": "Ia masuk dengan kata sandi lamanya, atau ubah kata sandinya.",
+  "added": "{{name}} ditambahkan",
+  "addedHint": "Berikan email {{email}} dan kata sandinya kepada orang tersebut.",
+  "roleSaved": "Peran {{name}} sekarang {{role}}",
+  "roleText": {
+    "owner": "semua akses, termasuk pengguna & pengaturan",
+    "pharmacist": "kelola katalog, stok, restok & analitik",
+    "apoteker": "kasir + membuat resep",
+    "cashier": "jual di kasir & tambah pelanggan",
+    "unknown": ""
+  },
+  "form": {
+    "addTitle": "Tambah pengguna",
+    "addDescription": "Akun baru langsung aktif dengan kata sandi yang Anda tentukan.",
+    "editTitle": "Ubah peran {{name}}",
+    "editDescription": "Hak akses mengikuti peran. Nama dan email tidak bisa diubah di sini.",
+    "namePlaceholder": "mis. Tika Maharani",
+    "emailPlaceholder": "nama@contoh.com",
+    "emailHint": "Dipakai untuk masuk.",
+    "passwordHint": "Minimal 8 karakter. Berikan kepada orang tersebut secara langsung.",
+    "roleHint": "Lihat tab Peran & akses untuk rinciannya.",
+    "roleOption": "{{role}} — {{text}}",
+    "failed": "Gagal menyimpan"
+  },
+  "tab": {
+    "summary": "Ringkasan",
+    "accessGroup": "Akses",
+    "role": "Peran & akses",
+    "warehouses": "Gudang",
+    "password": "Kata sandi"
+  },
+  "tile": {
+    "warehouses": "Akses gudang",
+    "warehousesMain": "Utama: {{name}}",
+    "noMain": "Belum ada gudang utama",
+    "added": "Ditambahkan"
+  },
+  "access": {
+    "lead": "{{name}} adalah {{role}}. Hak aksesnya mengikuti peran; untuk mengubahnya, ubah perannya.",
+    "label": "Hak akses tiap peran",
+    "right": "Hak",
+    "yes": "Boleh",
+    "no": "Tidak boleh",
+    "ofRole": "Hak {{role}}",
+    "compare": "Bandingkan peran"
+  },
+  "right": {
+    "sell": "Jual di kasir (termasuk diskon)",
+    "orders": "Lihat riwayat order",
+    "refund": "Refund penjualan",
+    "customerAdd": "Tambah pelanggan",
+    "customerEdit": "Ubah & arsipkan pelanggan",
+    "cost": "Lihat harga beli",
+    "catalog": "Kelola katalog $t(glossary.product), harga, kategori, pemasok & pabrik",
+    "purchasing": "Restok, penerimaan & pembayaran pemasok",
+    "stock": "Batch, mutasi stok, stok opname & transfer",
+    "prescriptions": "Buat, ubah & batalkan resep",
+    "analytics": "Lihat analitik",
+    "myPerformance": "Lihat kinerja sendiri",
+    "shop": "Gudang, pengaturan & cadangan",
+    "users": "Kelola pengguna"
+  },
+  "pw": {
+    "setTitle": "Ubah kata sandi {{name}}",
+    "setDescription": "Kata sandi lama langsung tidak berlaku. Berikan kata sandi baru kepada orang tersebut secara langsung.",
+    "setDone": "Kata sandi {{name}} diubah",
+    "setText": "Tentukan kata sandi baru untuk {{name}} dan berikan kepadanya secara langsung.",
+    "tokenText": "Atau buat token sekali pakai (berlaku 24 jam) agar {{name}} membuat kata sandinya sendiri.",
+    "selfTitle": "Kata sandi Anda",
+    "selfText": "Ubah kata sandi Anda sendiri di halaman Profil; perlu kata sandi saat ini.",
+    "inactive": "Akun {{name}} tidak aktif. Aktifkan dulu untuk mengatur kata sandinya.",
+    "sessionsNote": "Mengubah kata sandi tidak mengeluarkan perangkat yang sedang masuk."
+  },
+  "token": {
+    "confirmTitle": "Buat token atur ulang untuk {{name}}?",
+    "confirmText": "Token sekali pakai berlaku 24 jam dan hanya ditampilkan sekali. Kata sandi lama tetap berlaku sampai token dipakai.",
+    "confirm": "Buat token",
+    "title": "Token untuk {{name}}",
+    "text": "Salin token ini dan berikan langsung kepada orangnya. Token tidak bisa ditampilkan lagi.",
+    "expires": "Berlaku sampai {{date}} pukul {{time}}",
+    "copy": "Salin",
+    "copied": "Token disalin",
+    "copyFailed": "Tidak bisa menyalin; pilih teksnya dan salin manual."
+  },
+  "wh": {
+    "lead": "Gudang tempat {{name}} boleh bekerja. Gudang utama dipilih saat ia masuk.",
+    "grant": "Beri akses gudang",
+    "grantTitle": "Beri akses gudang untuk {{name}}",
+    "give": "Beri akses",
+    "has": "Sudah punya akses",
+    "granted": "{{name}} kini punya akses ke {{warehouse}}",
+    "makeDefault": "Jadikan gudang utama",
+    "defaultDone": "{{warehouse}} kini gudang utama {{name}}",
+    "menu": "Aksi untuk {{warehouse}}",
+    "revokeTitle": "Cabut akses {{name}} ke {{warehouse}}?",
+    "revokeText": "Ia tidak bisa lagi bekerja di gudang ini. Akses bisa diberikan lagi kapan saja.",
+    "revoked": "Akses ke {{warehouse}} dicabut",
+    "empty": "Belum ada akses gudang",
+    "emptyHint": "Beri {{name}} akses ke minimal satu gudang agar bisa bekerja.",
+    "col": {
+      "default": "Utama"
+    }
+  },
+  "outOfPack_one": "{{count}} pengguna masih Apoteker — ubah perannya. Sampai diubah, akunnya bekerja sebagai Kasir.",
+  "outOfPack_other": "{{count}} pengguna masih Apoteker — ubah perannya. Sampai diubah, akunnya bekerja sebagai Kasir."
+}

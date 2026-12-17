@@ -1,0 +1,229 @@
+package business_test
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/justmart/backend/internal/business"
+	"github.com/justmart/backend/internal/config"
+	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/service/servicetest"
+)
+
+// A config written by an operator: comments, blank lines and CRLF endings.
+const oldConfig = "# Justmart config\r\nserver:\r\n  host: 127.0.0.1 # this PC only\r\n  port: 8080\r\n\r\n# the database\r\ndatabase:\r\n  driver: sqlite\r\n"
+
+func writeConfig(t *testing.T, text string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	require.NoError(t, os.WriteFile(p, []byte(text), 0o644))
+	return p
+}
+
+// An install from before business.type: the type its database stored (the old
+// Pengaturan switch) is written into config.yaml once, keeping every comment,
+// blank line and CRLF, and becomes the type the shop runs. Loading the file
+// again gives the same type, and the old row is no longer what decides.
+// acceptance: PACK-1
+func TestResolve_MissingKeyCopiesTheStoredTypeIntoTheConfigFile(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, _ := servicetest.New(t)
+	require.NoError(t, common.StoreLegacyBusinessType(ctx, db, common.BussinessTypePharmacyShop))
+	path := writeConfig(t, oldConfig)
+	cfg, err := config.Load(path)
+	require.NoError(t, err)
+	require.Empty(t, cfg.Business.Type)
+
+	bt, err := business.Resolve(ctx, db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Pharmacy, bt)
+	got, err := common.GetBussinessType(ctx, db)
+	require.NoError(t, err)
+	require.Equal(t, common.BussinessTypePharmacyShop, got)
+
+	raw, err := os.ReadFile(path)
+	require.NoError(t, err)
+	text := string(raw)
+	require.Contains(t, text, oldConfig, "everything the operator wrote is kept, byte for byte")
+	require.Contains(t, text, "business:\r\n  type: pharmacy\r\n")
+	require.NotContains(t, text[len(oldConfig):], "\n\n", "no LF-only lines in a CRLF file")
+
+	again, err := config.Load(path)
+	require.NoError(t, err)
+	require.Equal(t, "pharmacy", again.Business.Type)
+
+	// From now on the file decides: a stored row saying otherwise is ignored.
+	require.NoError(t, common.StoreLegacyBusinessType(ctx, db, common.BussinessTypeRetail))
+	bt, err = business.Resolve(ctx, db, again)
+	require.NoError(t, err)
+	require.Equal(t, business.Pharmacy, bt)
+}
+
+// A brand-new install (nothing stored) is a retail shop, and says so in its
+// config file.
+// acceptance: PACK-1
+func TestResolve_FreshInstallIsRetailAndWritten(t *testing.T) {
+	t.Parallel()
+	db, _ := servicetest.New(t)
+	path := writeConfig(t, "server:\n  port: 8080\n")
+	cfg, err := config.Load(path)
+	require.NoError(t, err)
+
+	bt, err := business.Resolve(context.Background(), db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Retail, bt)
+	raw, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Contains(t, string(raw), "server:\n  port: 8080\n")
+	require.Contains(t, string(raw), "business:\n  type: retail\n")
+}
+
+// When the file cannot be written (a read-only image, no rights), the stored
+// type is still used: the shop keeps running as it did, with a warning.
+// acceptance: PACK-2
+func TestResolve_UnwritableConfigStillUsesTheStoredType(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, _ := servicetest.New(t)
+	require.NoError(t, common.StoreLegacyBusinessType(ctx, db, common.BussinessTypePharmacyShop))
+	// A path whose folder does not exist cannot be replaced.
+	cfg := &config.Config{SourcePath: filepath.Join(t.TempDir(), "gone", "config.yaml")}
+
+	bt, err := business.Resolve(ctx, db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Pharmacy, bt)
+	got, err := common.GetBussinessType(ctx, db)
+	require.NoError(t, err)
+	require.Equal(t, common.BussinessTypePharmacyShop, got)
+}
+
+// A read-only file on disk is refused the same way.
+// acceptance: PACK-2
+func TestResolve_ReadOnlyConfigFile(t *testing.T) {
+	if runtime.GOOS != "windows" && os.Geteuid() == 0 {
+		t.Skip("root writes read-only files")
+	}
+	t.Parallel()
+	ctx := context.Background()
+	db, _ := servicetest.New(t)
+	require.NoError(t, common.StoreLegacyBusinessType(ctx, db, common.BussinessTypePharmacyShop))
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.yaml")
+	require.NoError(t, os.WriteFile(path, []byte("server:\n  port: 8080\n"), 0o444))
+	// The atomic rename needs write rights on the folder too.
+	require.NoError(t, os.Chmod(dir, 0o555))
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755); _ = os.Chmod(path, 0o644) })
+	cfg, err := config.Load(path)
+	require.NoError(t, err)
+
+	bt, err := business.Resolve(ctx, db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Pharmacy, bt)
+}
+
+// business.type set in the file (or the environment) is used as is; nothing
+// is written and the stored row is not read.
+func TestResolve_ConfiguredTypeWins(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	db, _ := servicetest.New(t)
+	require.NoError(t, common.StoreLegacyBusinessType(ctx, db, common.BussinessTypePharmacyShop))
+	path := writeConfig(t, "business:\n  type: retail\n")
+	cfg, err := config.Load(path)
+	require.NoError(t, err)
+
+	bt, err := business.Resolve(ctx, db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Retail, bt)
+	raw, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, "business:\n  type: retail\n", string(raw))
+}
+
+// restaurant is accepted by the parser and refused at start with a message
+// that says what to do; an unknown word is refused by the parser.
+// acceptance: PACK-3
+func TestResolve_RestaurantIsRefusedUntilThePackExists(t *testing.T) {
+	t.Parallel()
+	db, _ := servicetest.New(t)
+	cfg, err := config.Load(writeConfig(t, "business:\n  type: Restaurant\n"))
+	require.NoError(t, err)
+	require.Equal(t, "restaurant", cfg.Business.Type)
+
+	_, err = business.Resolve(context.Background(), db, cfg)
+	require.True(t, errors.Is(err, business.ErrRestaurantNotAvailable))
+	require.Contains(t, err.Error(), "restaurant pack is not available in this build yet")
+
+	_, err = config.Load(writeConfig(t, "business:\n  type: bakery\n"))
+	require.ErrorContains(t, err, "not one of pharmacy, retail, restaurant")
+}
+
+// The text edit handles a `business:` block that has other keys or nothing
+// under it, and leaves a set type alone.
+func TestWriteConfigType_Shapes(t *testing.T) {
+	t.Parallel()
+	cases := map[string]struct{ in, want string }{
+		"empty block": {"business:\nserver:\n  port: 1\n", "business:\n  type: retail\nserver:\n  port: 1\n"},
+		"other child": {"business:\n    note: x # kept\n", "business:\n    type: retail\n    note: x # kept\n"},
+		"already set": {"business:\n  type: pharmacy\n", "business:\n  type: pharmacy\n"},
+	}
+	for name, c := range cases {
+		path := writeConfig(t, c.in)
+		require.NoError(t, business.WriteConfigType(path, "retail"), name)
+		raw, err := os.ReadFile(path)
+		require.NoError(t, err)
+		require.Equal(t, c.want, string(raw), name)
+	}
+	flow := writeConfig(t, "business: {type: retail}\n")
+	require.Error(t, business.WriteConfigType(flow, "pharmacy"))
+}
+
+// The pack gate: the prescription APIs belong to the pharmacy pack (the whole
+// PrescriptionService and the two Rx methods of SaleService); everything
+// unlisted is core and open to every pack.
+// acceptance: PACK-4
+func TestAllowed_PerPack(t *testing.T) {
+	t.Parallel()
+	rx := []string{
+		"/prescription_iface.v1.PrescriptionService/ListPrescriptions",
+		"/prescription_iface.v1.PrescriptionService/GetPrescription",
+		"/prescription_iface.v1.PrescriptionService/CreatePrescription",
+		"/prescription_iface.v1.PrescriptionService/UpdatePrescription",
+		"/prescription_iface.v1.PrescriptionService/VoidPrescription",
+		"/pos_iface.v1.SaleService/AttachPrescription",
+		"/pos_iface.v1.SaleService/DetachPrescription",
+	}
+	core := []string{
+		"/pos_iface.v1.SaleService/CompleteSale",
+		"/inventory_iface.v1.ProductService/ListProducts",
+		"/settings_iface.v1.SettingsService/GetBranding",
+		"/some_new_iface.v1.NewService/AnyMethod",
+	}
+	for _, p := range rx {
+		require.True(t, business.Allowed(business.Pharmacy, p), p)
+		require.False(t, business.Allowed(business.Retail, p), p)
+		require.False(t, business.Allowed(business.Restaurant, p), p)
+	}
+	for _, p := range core {
+		for _, bt := range []business.Type{business.Pharmacy, business.Retail, business.Restaurant} {
+			require.True(t, business.Allowed(bt, p), "%s in %s", p, bt)
+		}
+	}
+}
+
+// The role a pack does not have: a leftover Apoteker is a Kasir outside a
+// pharmacy, and himself in a pharmacy.
+// acceptance: PACK-5
+func TestRoleAliases(t *testing.T) {
+	t.Parallel()
+	require.Nil(t, business.RoleAliases(business.Pharmacy))
+	require.Equal(t, map[string]string{"APOTEKER": "CASHIER"}, business.RoleAliases(business.Retail))
+	require.Equal(t, "business.not_in_pack", business.GateToken)
+}

@@ -1,0 +1,116 @@
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import type { RouteObject } from "react-router";
+
+import type { Role } from "@gen/auth_iface/v1/policy_pb";
+
+import type { MenuNode, PageDef } from "../app/pages";
+
+// The business pack contract (CLAUDE.md "Business packs"). The app is core
+// (src/core: the shell and every shared page) plus EXACTLY ONE pack
+// (src/business/<type>), chosen by the server's business type (config.yaml
+// business.type). A pack may import core; core never imports a pack, and one
+// pack never imports another (src/packs.test.ts enforces both). Another pack's
+// routes are not in the router at all, so its URLs are "Halaman tidak
+// ditemukan", and its code is a separate chunk that is never downloaded.
+//
+// A new business type fills this contract; it must never add a branch in core
+// (no `isPharmacy`-style booleans): core asks the pack (its pages, glossary,
+// roles, brand, features and slots) instead.
+
+export type BusinessType = "pharmacy" | "retail" | "restaurant";
+
+type Tree = Record<string, unknown>;
+
+// The role groups pages and checks are written against. A pack decides which
+// of its roles each group holds, so a new role (a restaurant's WAITER) is in
+// a group only when its pack says so.
+export type RoleGroup = "staff" | "managers" | "till";
+
+export interface PackRoles {
+  // The roles an owner may assign, in the order the app lists them.
+  assignable: readonly Role[];
+  // Who each group is in this pack.
+  groups: Record<RoleGroup, readonly Role[]>;
+  // A stored role this pack does not have, and the role it acts as (a user
+  // left as Apoteker in a shop that is not a pharmacy works as a Kasir; the
+  // server applies the same mapping).
+  aliases: Partial<Record<Role, Role>>;
+}
+
+export interface PackBrand {
+  // The glyph of the app icon and the browser tab icon.
+  icon: LucideIcon;
+  favicon: string;
+  // The brand name when the owner set no app title (a locale key).
+  nameKey: string;
+}
+
+// What the pack sells and how: core screens ask these instead of the type.
+export interface PackFeatures {
+  // Resep: prescription-only products, the POS prescription gate and F5,
+  // "Wajib scan resep", the customer's Resep tab, the Rx counts on dashboards.
+  prescriptions: boolean;
+  // Expired lots are held back from the sellable stock at the till.
+  expiredLotsUnsellable: boolean;
+}
+
+// A section a pack adds to Pengaturan (the settings page is a registry).
+// Core's sections are Umum, Cabang, Satuan, Pencetakan, Cadangan, Akses jarak
+// jauh, Pembaruan; a pack's sections are appended to the group it names and
+// open at ?section=<id>. The restaurant pack will add Meja & area, Dapur &
+// printer, Pajak & servis, Saluran penjualan.
+export interface PackSettingsSection {
+  id: string;
+  group: "shop" | "devices" | "system";
+  // A text key (the pack's own: pack.<type>.*).
+  labelKey: string;
+  icon: ReactNode;
+  render: () => ReactNode;
+}
+
+// A piece of a core screen a pack fills (a dashboard card, an order detail
+// section ...). Core renders a slot only when the active pack fills it.
+export interface PackSlot {
+  id: string;
+  render: () => ReactNode;
+}
+
+export interface Pack {
+  type: BusinessType;
+  // The pack's own pages (merged with core's PAGES; a pack page with a core
+  // page's key replaces it).
+  pages: Record<string, PageDef>;
+  // Routes inside the Shell, per page key (core pages included when the pack
+  // replaces one).
+  routes: Record<string, RouteObject[]>;
+  // Full-screen work routes beside the Shell (the Kasir at /pos), per page key.
+  workRoutes: Record<string, RouteObject[]>;
+  // The sidebar / phone drawer, in order.
+  menuLayout: readonly (readonly MenuNode[])[];
+  // The pack's own texts, merged into the app's translations when it loads.
+  locales: { en: Tree; id: Tree };
+  // The nouns every `$t(glossary.*)` text nests (Produk / Obat ...).
+  glossary: { en: Tree; id: Tree };
+  roles: PackRoles;
+  brand: PackBrand;
+  features: PackFeatures;
+
+  // Optional slots: core renders each only when the pack fills it. Pharmacy
+  // and retail fill none today (their content is core's, switched by
+  // `features`); the restaurant pack (R1) is the first to use them.
+  settingsSections?: readonly PackSettingsSection[];
+  // Appended below the dashboard (owner and cashier views alike).
+  dashboardSections?: readonly PackSlot[];
+  // Declared so the contract is complete; core wires each one the first time a
+  // pack fills it (R1): the bell's extra notification sources, product form
+  // sections, product detail tabs, order detail sections.
+  bellProviders?: readonly PackSlot[];
+  productFormSections?: readonly PackSlot[];
+  productDetailTabs?: readonly PackSlot[];
+  orderDetailSections?: readonly PackSlot[];
+}
+
+// The pack loaders by business type, given to core by the app root
+// (src/packs.ts): core only sees this shape, never a pack module.
+export type PackLoaders = Partial<Record<BusinessType, () => Promise<Pack>>>;

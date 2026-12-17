@@ -21,9 +21,12 @@ import (
 const MaxAppTitleLen = 60
 
 // UpdateSettings persists the app-wide settings edited in Settings ▸ General
-// (owner-only): the low-stock threshold, the shop/app title, and the business
-// mode. An empty app_title clears the override (built-in brand); an UNSPECIFIED
-// business_type leaves the current mode unchanged.
+// (owner-only): the low-stock threshold, the shop/app title, the refund window
+// and the prescription gate. An empty app_title clears the override (built-in
+// brand). The business type is NOT a setting any more: it lives in config.yaml
+// (business.type), so business_type must be UNSPECIFIED or the current type
+// (an older client echoing what it read back); asking for another one is
+// refused with settings.business_type_in_config.
 func (s *SettingsService) UpdateSettings(
 	ctx context.Context,
 	req *connect.Request[settingsifacev1.UpdateSettingsRequest],
@@ -42,8 +45,18 @@ func (s *SettingsService) UpdateSettings(
 	if _, ok := settingsifacev1.BussinessType_name[int32(bt)]; !ok {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.business_type_invalid")
 	}
+	current, err := common.GetBussinessType(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	// An unset type behaves as retail, so retail is "the same" there.
+	same := int32(bt) == current ||
+		(current == common.BussinessTypeUnspecified && int32(bt) == common.BussinessTypeRetail)
+	if bt != settingsifacev1.BussinessType_BUSSINESS_TYPE_UNSPECIFIED && !same {
+		return nil, common.TokenError(connect.CodeFailedPrecondition, "settings.business_type_in_config")
+	}
 
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		row := model.AppSetting{
 			Key:       common.SettingKeyLowStockThreshold,
 			Value:     strconv.FormatInt(int64(req.Msg.LowStockThreshold), 10),
@@ -67,21 +80,12 @@ func (s *SettingsService) UpdateSettings(
 				return err
 			}
 		}
-		// UNSPECIFIED means "don't touch the mode" — so a caller that only edits
-		// the threshold can't silently reset a pharmacy shop to retail.
-		if bt != settingsifacev1.BussinessType_BUSSINESS_TYPE_UNSPECIFIED {
-			return common.SetBussinessType(ctx, tx, int32(bt))
-		}
 		return nil
 	})
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 
-	effective, err := common.GetBussinessType(ctx, s.db)
-	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
-	}
 	requireRx, err := common.GetRequirePrescription(ctx, s.db)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -90,7 +94,7 @@ func (s *SettingsService) UpdateSettings(
 		Settings: &settingsifacev1.Settings{
 			LowStockThreshold:   req.Msg.LowStockThreshold,
 			AppTitle:            title,
-			BusinessType:        settingsifacev1.BussinessType(effective),
+			BusinessType:        settingsifacev1.BussinessType(current),
 			RefundWindowDays:    req.Msg.RefundWindowDays,
 			RequirePrescription: requireRx,
 		},

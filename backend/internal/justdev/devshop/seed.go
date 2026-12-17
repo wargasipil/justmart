@@ -332,7 +332,8 @@ func (s *seeder) signIn() {
 	s.sum.Users = append(s.sum.Users, Login{Role: "Pemilik (OWNER)", Name: "Owner", Email: justdev.DevOwnerEmail, Password: justdev.DevPassword, Warehouses: "all"})
 }
 
-// shop sets the business type (DB setting + dev config) and adds the branch.
+// shop records the business type (dev config only; the server already runs as
+// it), sets the shop title and adds the branch.
 func (s *seeder) shop(e *justdev.DevEnv) {
 	s.logf("[2/9] shop: %s, a second warehouse", s.typ)
 	if err := SetBusinessType(s.ctx, s.owner, e, s.typ, s.spec.Title); err != nil {

@@ -20,20 +20,17 @@ import (
 // The v2 cashier (/pos, full screen) and the selling helpers the Pesanan,
 // Piutang and Resep tests share (prefix sell).
 
-// sellPharmacy switches the shop to pharmacy mode with the prescription gate on
-// ("Wajib scan resep"), keeping every other setting.
-func sellPharmacy(t *testing.T, s *Shop) {
+// sellPharmacy opens a pharmacy shop (config business.type) with the
+// prescription gate on ("Wajib scan resep", on by default).
+func sellPharmacy(t *testing.T) *Shop {
 	t.Helper()
+	s := NewShop(t, V2(), Business("pharmacy"))
 	ctx := context.Background()
-	cur := rpc(s.As.Settings.GetSettings(ctx, connect.NewRequest(&settingsv1.GetSettingsRequest{}))).Must(t, "GetSettings").GetSettings()
-	on := true
-	rpc(s.As.Settings.UpdateSettings(ctx, connect.NewRequest(&settingsv1.UpdateSettingsRequest{
-		LowStockThreshold:   cur.GetLowStockThreshold(),
-		AppTitle:            cur.GetAppTitle(),
-		BusinessType:        settingsv1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP,
-		RefundWindowDays:    cur.GetRefundWindowDays(),
-		RequirePrescription: &on,
-	}))).Must(t, "UpdateSettings")
+	cur := rpc(s.As.Settings.GetBussinessSettings(ctx, connect.NewRequest(&settingsv1.GetBussinessSettingsRequest{}))).Must(t, "GetBussinessSettings")
+	if cur.GetType() != settingsv1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP || !cur.GetRequirePrescription() {
+		t.Fatalf("shop type %v, prescription gate %v: want a pharmacy with the gate on", cur.GetType(), cur.GetRequirePrescription())
+	}
+	return s
 }
 
 // sellRxProduct creates a prescription-only product (base unit only).
@@ -210,8 +207,7 @@ func sellPrintedTo(t *testing.T, p *san_e2e.Page, saleID, deviceID, printer stri
 // acceptance: POS-18
 func TestV2Sell_PosScanRxGateCashF8Print(t *testing.T) {
 	t.Parallel()
-	s := NewShop(t, V2())
-	sellPharmacy(t, s)
+	s := sellPharmacy(t)
 	m := marker()
 	vit := s.Product(t, "VC"+m, "Vitamin C "+m, "strip", 5000)
 	s.Stock(t, vit, "LV"+m, 20, 3000)

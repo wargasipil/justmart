@@ -35,7 +35,7 @@ const ANY_TAG = "@[A-Z][A-Z0-9]*-\\d+(?![0-9])";
 
 // Same package lists as `make test-unit` / `make test-unit-postgres` (the Makefile exports them).
 const GO_UNIT_PKGS = (process.env.GO_UNIT_PKGS ||
-  "./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/...")
+  "./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/...")
   .split(/\s+/).filter(Boolean);
 const GO_UNIT_PG_PKGS = (process.env.GO_UNIT_PG_PKGS ||
   "./internal/service/... ./internal/events/... ./internal/metric/...")

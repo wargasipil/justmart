@@ -45,6 +45,11 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 	if err != nil {
 		return nil, nil, err
 	}
+	businessType, err := provideBusiness(config, db)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
 	userService := user.NewUserService(db)
 	issuer := provideIssuer(config, db)
 	refreshIssuer := provideRefreshIssuer(config, db)
@@ -119,7 +124,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 		Warehouses:        warehouseService,
 	}
 	v := provideAuthPolicy()
-	handlerOption := provideInterceptors(issuer, v, db)
+	handlerOption := provideInterceptors(issuer, v, db, businessType)
 	handler := provideRootHandler(handlers, handlerOption, gate, spa)
 	server := provideHTTPServer(config, handler)
 	tunnelRunner := provideTunnelRunner(serverTunnelToken)
@@ -130,13 +135,14 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 		return nil, nil, err
 	}
 	app := &App{
-		Cfg:     config,
-		DB:      db,
-		Users:   userService,
-		Server:  server,
-		Tunnel:  tunnelRunner,
-		Events:  bus,
-		Backups: backups,
+		Cfg:      config,
+		DB:       db,
+		Business: businessType,
+		Users:    userService,
+		Server:   server,
+		Tunnel:   tunnelRunner,
+		Events:   bus,
+		Backups:  backups,
 	}
 	return app, func() {
 		cleanup2()

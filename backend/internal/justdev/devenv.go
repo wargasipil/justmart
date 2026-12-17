@@ -39,8 +39,8 @@ const (
 	DriverPostgres = "postgres"
 )
 
-// Business types (seed --type). The DB setting carries the BUSSINESS_TYPE_*
-// enum; the config key `business.type` carries these words (P0 reads it).
+// Business types (seed --type): the words of the config key `business.type`,
+// the only place the server reads a shop's type.
 const (
 	TypePharmacy = "pharmacy"
 	TypeRetail   = "retail"
@@ -156,7 +156,7 @@ func RenderDevConfig(e *DevEnv) string {
 		"update:", "  disabled: true",
 	)
 	if e.State.Type != "" {
-		// Read by the server once business packs land (P0); harmless before.
+		// The shop's business pack: the server reads it at start.
 		lines = append(lines, "business:", "  type: "+e.State.Type)
 	}
 	return strings.Join(lines, "\n") + "\n"

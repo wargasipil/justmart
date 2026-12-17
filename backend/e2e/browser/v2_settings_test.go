@@ -17,7 +17,8 @@ import (
 // acceptance: SET-10
 func TestV2Settings_UnsavedBarSaves(t *testing.T) {
 	t.Parallel()
-	s := NewShop(t, V2())
+	// "Wajib scan resep" is a pharmacy setting: a retail shop has no such row.
+	s := NewShop(t, V2(), Business("pharmacy"))
 	name := "Toko Uji " + marker()
 
 	p := s.OwnerPage(t)

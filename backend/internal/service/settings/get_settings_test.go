@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	settingsifacev1 "github.com/justmart/backend/gen/settings_iface/v1"
+	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/servicetest"
 	settingssvc "github.com/justmart/backend/internal/service/settings"
 )
@@ -30,7 +31,10 @@ func TestGetSettings_DefaultWhenUnset(t *testing.T) {
 // After UpdateSettings writes values, GetSettings reads them all back.
 func TestGetSettings_ReflectsStoredValue(t *testing.T) {
 	t.Parallel()
-	svc := settingssvc.NewSettingsService(servicetest.NewDB(t, servicetest.NewConfig(t)))
+	db := servicetest.NewDB(t, servicetest.NewConfig(t))
+	// The type comes from config.yaml (bound at boot), not from UpdateSettings.
+	require.NoError(t, common.SetBussinessType(context.Background(), db, common.BussinessTypeRetail))
+	svc := settingssvc.NewSettingsService(db)
 
 	_, err := svc.UpdateSettings(context.Background(), connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
 		LowStockThreshold: 42,

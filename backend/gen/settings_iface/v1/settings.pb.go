@@ -28,6 +28,9 @@ const (
 	BussinessType_BUSSINESS_TYPE_UNSPECIFIED   BussinessType = 0
 	BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP BussinessType = 1
 	BussinessType_BUSSINESS_TYPE_RETAIL        BussinessType = 2
+	// Reserved for the restaurant pack (card R1). A server configured with
+	// business.type: restaurant refuses to start until that pack ships.
+	BussinessType_BUSSINESS_TYPE_RESTAURANT BussinessType = 3
 )
 
 // Enum value maps for BussinessType.
@@ -36,11 +39,13 @@ var (
 		0: "BUSSINESS_TYPE_UNSPECIFIED",
 		1: "BUSSINESS_TYPE_PHARMACY_SHOP",
 		2: "BUSSINESS_TYPE_RETAIL",
+		3: "BUSSINESS_TYPE_RESTAURANT",
 	}
 	BussinessType_value = map[string]int32{
 		"BUSSINESS_TYPE_UNSPECIFIED":   0,
 		"BUSSINESS_TYPE_PHARMACY_SHOP": 1,
 		"BUSSINESS_TYPE_RETAIL":        2,
+		"BUSSINESS_TYPE_RESTAURANT":    3,
 	}
 )
 
@@ -81,8 +86,9 @@ type Settings struct {
 	// Shop / app title shown in the browser tab, the sidebar brand and the login
 	// screen. Empty = fall back to the mode's built-in brand.
 	AppTitle string `protobuf:"bytes,2,opt,name=app_title,json=appTitle,proto3" json:"app_title,omitempty"`
-	// The shop's business mode (retail vs pharmacy). UNSPECIFIED behaves as
-	// retail. Owner-editable in Settings ▸ General.
+	// The shop's business type (pharmacy / retail). Read-only here: it is set in
+	// config.yaml (business.type) and changes only by editing that file and
+	// restarting. UNSPECIFIED behaves as retail.
 	BusinessType BussinessType `protobuf:"varint,3,opt,name=business_type,json=businessType,proto3,enum=settings_iface.v1.BussinessType" json:"business_type,omitempty"`
 	// Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
 	RefundWindowDays int32 `protobuf:"varint,4,opt,name=refund_window_days,json=refundWindowDays,proto3" json:"refund_window_days,omitempty"`
@@ -428,8 +434,11 @@ func (x *GetSettingsResponse) GetSettings() *Settings {
 type UpdateSettingsRequest struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	LowStockThreshold int32                  `protobuf:"varint,1,opt,name=low_stock_threshold,json=lowStockThreshold,proto3" json:"low_stock_threshold,omitempty"`
-	AppTitle          string                 `protobuf:"bytes,2,opt,name=app_title,json=appTitle,proto3" json:"app_title,omitempty"`                                                   // "" clears the override (built-in brand)
-	BusinessType      BussinessType          `protobuf:"varint,3,opt,name=business_type,json=businessType,proto3,enum=settings_iface.v1.BussinessType" json:"business_type,omitempty"` // UNSPECIFIED leaves the current mode unchanged
+	AppTitle          string                 `protobuf:"bytes,2,opt,name=app_title,json=appTitle,proto3" json:"app_title,omitempty"` // "" clears the override (built-in brand)
+	// The type lives in config.yaml: UNSPECIFIED, or the shop's current type (an
+	// older client echoing what it read). Any other value is refused with
+	// settings.business_type_in_config.
+	BusinessType BussinessType `protobuf:"varint,3,opt,name=business_type,json=businessType,proto3,enum=settings_iface.v1.BussinessType" json:"business_type,omitempty"`
 	// Max days after completion a sale can be refunded. 0 = unlimited. Default 7.
 	RefundWindowDays int32 `protobuf:"varint,4,opt,name=refund_window_days,json=refundWindowDays,proto3" json:"refund_window_days,omitempty"`
 	// Unset leaves the prescription gate as it is, so a caller that predates the
@@ -1738,11 +1747,12 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"restarting\"\x15\n" +
 	"\x13RevertUpdateRequest\".\n" +
 	"\x14RevertUpdateResponse\x12\x16\n" +
-	"\x06staged\x18\x01 \x01(\bR\x06staged*l\n" +
+	"\x06staged\x18\x01 \x01(\bR\x06staged*\x8b\x01\n" +
 	"\rBussinessType\x12\x1e\n" +
 	"\x1aBUSSINESS_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cBUSSINESS_TYPE_PHARMACY_SHOP\x10\x01\x12\x19\n" +
-	"\x15BUSSINESS_TYPE_RETAIL\x10\x022\xb1\f\n" +
+	"\x15BUSSINESS_TYPE_RETAIL\x10\x02\x12\x1d\n" +
+	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\xb1\f\n" +
 	"\x0fSettingsService\x12d\n" +
 	"\vGetSettings\x12%.settings_iface.v1.GetSettingsRequest\x1a&.settings_iface.v1.GetSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eUpdateSettings\x12(.settings_iface.v1.UpdateSettingsRequest\x1a).settings_iface.v1.UpdateSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x81\x01\n" +

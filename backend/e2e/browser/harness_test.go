@@ -210,11 +210,19 @@ type Tokens struct{ Access, Refresh string }
 // ShopOption configures NewShop.
 type ShopOption func(*shopConfig)
 
-type shopConfig struct{ build *spaBuild }
+type shopConfig struct {
+	build    *spaBuild
+	business string
+}
 
 // V2 serves frontend_v2 instead of the old SPA. Its pages open in Indonesian
 // (the acceptance rows name its screens in the shop's words).
 func V2() ShopOption { return func(c *shopConfig) { c.build = buildV2 } }
+
+// Business sets the shop's business pack (config business.type): "retail"
+// (the default) or "pharmacy". The type is fixed for the shop's life, as in a
+// real one: it changes only by editing config.yaml and restarting.
+func Business(t string) ShopOption { return func(c *shopConfig) { c.business = t } }
 
 // Shop is one throwaway Justmart: the real server graph on a fresh SQLite file,
 // serving the built SPA and /api on URL.
@@ -226,7 +234,9 @@ type Shop struct {
 	// DBPath is the shop's SQLite file, for the rare test that must set up a
 	// past no RPC can write (e.g. a transfer made weeks ago).
 	DBPath string
-	Owner  Tokens
+	// Business is the shop's business pack (config business.type).
+	Business string
+	Owner    Tokens
 	// MainWarehouse is the migration-seeded default warehouse, the owner's
 	// default membership (what the Playwright setup stores as the active one).
 	MainWarehouse string
@@ -237,7 +247,7 @@ type Shop struct {
 // NewShop boots a shop for t and stops it when t ends.
 func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	t.Helper()
-	sc := shopConfig{build: buildV1}
+	sc := shopConfig{build: buildV1, business: "retail"}
 	for _, o := range opts {
 		o(&sc)
 	}
@@ -257,7 +267,8 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"connector:", "  mode: tcp",
 		"backup:", "  directory: " + yaml(filepath.Join(dir, "backups")),
 		"events:", "  dir: " + yaml(filepath.Join(dir, "events")),
-		"update:", "  disabled: true", "",
+		"update:", "  disabled: true",
+		"business:", "  type: " + sc.business, "",
 	}, "\n")
 	if err := os.WriteFile(cfgPath, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
@@ -295,7 +306,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		cleanup()
 	})
 
-	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db")}
+	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db"), Business: sc.business}
 	if sc.build == buildV2 {
 		s.Lang = "id"
 	}

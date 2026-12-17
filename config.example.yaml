@@ -68,6 +68,17 @@ printer:
 # connector/printer in Settings > Printing (or per-sale in the POS receipt dialog).
 connector:
   mode: tcp
+
+# Business type = which business pack the app runs: pharmacy (apotek: Obat,
+# Resep, the Apoteker role, the prescription gate at the Kasir) or retail
+# (toko). Set HERE only (Pengaturan has no switch); change it by editing this
+# line and restarting. Override with JUSTMART_BUSINESS_TYPE. Left out, the
+# first start writes the type the shop already had (its old Pengaturan choice,
+# else retail) into this file. `restaurant` is reserved: a server set to it
+# refuses to start until the restaurant pack ships.
+business:
+  type: retail
+
 # (backup_YYYY-mm-dd_HHMMSS/{database.sql.gz,manifest.txt}).
 # Empty => "./backups" (CWD-relative). Override with JUSTMART_BACKUP_DIR.
 backup:

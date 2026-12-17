@@ -1628,6 +1628,12 @@
       "restoreNoCreatedb": "The database user may not create databases.",
       "restoreNotOwner": "The database user does not own the Justmart database.",
       "restoreOldPgTools": "The PostgreSQL tools (pg_dump) on this server are older than the database."
+    },
+    "settings": {
+      "businessTypeInConfig": "The business type is set in config.yaml (business.type), not in Settings."
+    },
+    "business": {
+      "notInPack": "This feature is not part of this shop's business type."
     }
   },
   "credit": {

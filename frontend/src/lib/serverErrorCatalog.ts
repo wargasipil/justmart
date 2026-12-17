@@ -104,6 +104,10 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "settings.app_title_too_long": { field: "appTitle", i18nKey: "validation.appTitleTooLong" },
   "settings.business_type_invalid": { field: "businessType", i18nKey: "validation.businessTypeInvalid" },
   "settings.tunnel_token_invalid": { field: "token", i18nKey: "validation.tunnelTokenInvalid" },
+  // The business type lives in config.yaml (business.type), not in Pengaturan.
+  "settings.business_type_in_config": { i18nKey: "serverErrors.settings.businessTypeInConfig" },
+  // An API of another business pack (e.g. Resep in a retail shop).
+  "business.not_in_pack": { i18nKey: "serverErrors.business.notInPack" },
   // stock movement
   "movement.batch_required": { field: "batchId", i18nKey: "validation.required" },
   "movement.qty_zero": { field: "qty", i18nKey: "validation.qtyNonZero" },

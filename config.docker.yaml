@@ -48,3 +48,10 @@ backup:
 # Override with JUSTMART_EVENTS_DIR.
 events:
   dir: /var/lib/justmart/events
+
+# Business type (pharmacy | retail) is NOT set here: this file is baked into
+# the image and is read-only to the app, so set JUSTMART_BUSINESS_TYPE in .env
+# (docker-compose.prod.yml passes it through) and recreate the container to
+# change it. Left unset, the shop keeps the type its database stored (its old
+# Pengaturan choice, else retail) and logs a warning on every start asking for
+# the variable.

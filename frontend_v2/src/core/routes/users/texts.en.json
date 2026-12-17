@@ -1,0 +1,134 @@
+{
+  "description_one": "Staff accounts and the roles that set what each one may do · {{count}} person",
+  "description_other": "Staff accounts and the roles that set what each one may do · {{count}} people",
+  "add": "Add user",
+  "empty": "No users yet",
+  "emptyHint": "Add an account for each staff member who uses the app.",
+  "notFound": "User not found",
+  "notFoundHint": "This account no longer exists or the link is wrong. Go back to the users list.",
+  "col": {
+    "added": "Added",
+    "status": "Status"
+  },
+  "row": {
+    "menu": "Actions for {{name}}",
+    "open": "Open details",
+    "edit": "Change role",
+    "token": "Password reset token",
+    "deactivate": "Deactivate",
+    "activate": "Activate"
+  },
+  "deactivate": {
+    "title": "Deactivate {{name}}?",
+    "text": "They can no longer sign in. Devices already signed in are not signed out automatically. Their sales and history stay in the books; the account can be activated again.",
+    "selfText": "This is your own account: once you sign out you cannot sign in again until another owner activates it. Sales and history stay in the books.",
+    "confirm": "Deactivate"
+  },
+  "deactivated": "{{name}} deactivated",
+  "activated": "{{name}} activated",
+  "activatedHint": "They sign in with their old password, or change it.",
+  "added": "{{name}} added",
+  "addedHint": "Give {{email}} and the password to the person.",
+  "roleSaved": "{{name}} is now {{role}}",
+  "roleText": {
+    "owner": "full access, including users & settings",
+    "pharmacist": "manages catalog, stock, restock & analytics",
+    "apoteker": "cashier + writes prescriptions",
+    "cashier": "sells at the till & adds customers",
+    "unknown": ""
+  },
+  "form": {
+    "addTitle": "Add user",
+    "addDescription": "The new account is active at once, with the password you set.",
+    "editTitle": "Change the role of {{name}}",
+    "editDescription": "Access follows the role. Name and email cannot be changed here.",
+    "namePlaceholder": "e.g. Tika Maharani",
+    "emailPlaceholder": "name@example.com",
+    "emailHint": "Used to sign in.",
+    "passwordHint": "At least 8 characters. Hand it to the person directly.",
+    "roleHint": "See the Role & access tab for the details.",
+    "roleOption": "{{role}} — {{text}}",
+    "failed": "Could not save"
+  },
+  "tab": {
+    "summary": "Summary",
+    "accessGroup": "Access",
+    "role": "Role & access",
+    "warehouses": "Warehouses",
+    "password": "Password"
+  },
+  "tile": {
+    "warehouses": "Warehouse access",
+    "warehousesMain": "Main: {{name}}",
+    "noMain": "No main warehouse yet",
+    "added": "Added"
+  },
+  "access": {
+    "lead": "{{name}} is {{role}}. Access follows the role; to change it, change the role.",
+    "label": "What each role may do",
+    "right": "Right",
+    "yes": "Allowed",
+    "no": "Not allowed",
+    "ofRole": "{{role}} rights",
+    "compare": "Compare roles"
+  },
+  "right": {
+    "sell": "Sell at the till (incl. discounts)",
+    "orders": "See order history",
+    "refund": "Refund sales",
+    "customerAdd": "Add customers",
+    "customerEdit": "Edit & archive customers",
+    "cost": "See purchase cost",
+    "catalog": "Manage the $t(glossary.product) catalog, prices, categories, suppliers & manufacturers",
+    "purchasing": "Restock, receiving & supplier payments",
+    "stock": "Batches, stock movements, stocktake & transfers",
+    "prescriptions": "Write, edit & void prescriptions",
+    "analytics": "See analytics",
+    "myPerformance": "See own performance",
+    "shop": "Warehouses, settings & backups",
+    "users": "Manage users"
+  },
+  "pw": {
+    "setTitle": "Change the password of {{name}}",
+    "setDescription": "The old password stops working at once. Hand the new one to the person directly.",
+    "setDone": "Password of {{name}} changed",
+    "setText": "Set a new password for {{name}} and hand it to them directly.",
+    "tokenText": "Or make a one-time token (valid 24 hours) so {{name}} sets their own password.",
+    "selfTitle": "Your password",
+    "selfText": "Change your own password on the Profile page; it needs your current password.",
+    "inactive": "The account of {{name}} is inactive. Activate it first to set its password.",
+    "sessionsNote": "Changing a password does not sign out devices already signed in."
+  },
+  "token": {
+    "confirmTitle": "Make a reset token for {{name}}?",
+    "confirmText": "The one-time token is valid for 24 hours and shown only once. The old password keeps working until the token is used.",
+    "confirm": "Make token",
+    "title": "Token for {{name}}",
+    "text": "Copy this token and hand it to the person directly. It cannot be shown again.",
+    "expires": "Valid until {{date}} at {{time}}",
+    "copy": "Copy",
+    "copied": "Token copied",
+    "copyFailed": "Could not copy; select the text and copy it by hand."
+  },
+  "wh": {
+    "lead": "The warehouses {{name}} may work in. The main one is selected when they sign in.",
+    "grant": "Give warehouse access",
+    "grantTitle": "Give {{name}} warehouse access",
+    "give": "Give access",
+    "has": "Has access",
+    "granted": "{{name}} now has access to {{warehouse}}",
+    "makeDefault": "Make main warehouse",
+    "defaultDone": "{{warehouse}} is now the main warehouse of {{name}}",
+    "menu": "Actions for {{warehouse}}",
+    "revokeTitle": "Revoke the access of {{name}} to {{warehouse}}?",
+    "revokeText": "They can no longer work in this warehouse. Access can be given again at any time.",
+    "revoked": "Access to {{warehouse}} revoked",
+    "empty": "No warehouse access yet",
+    "emptyHint": "Give {{name}} access to at least one warehouse so they can work.",
+    "col": {
+      "default": "Main"
+    }
+  },
+  "outOfPack_one": "{{count}} user is still an Apoteker — change their role. Until then they work as a Kasir.",
+  "outOfPack_other": "{{count}} users are still Apoteker — change their role. Until then they work as a Kasir."
+}

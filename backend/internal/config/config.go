@@ -165,7 +165,45 @@ type License struct {
 	Headless bool `yaml:"headless"`
 }
 
+// Business is the shop's business type: which business pack the app runs
+// (CLAUDE.md "Business packs"). It is set ONLY here (or by
+// $JUSTMART_BUSINESS_TYPE): there is no switch in Pengaturan. Changing it =
+// edit this file and restart. Empty on an install that predates the key: the
+// server then copies the type the shop had in its database into this file once
+// (internal/business), and reads only the file afterwards.
+type Business struct {
+	// Type is "pharmacy" (apotek), "retail" (toko) or "restaurant". The
+	// restaurant pack is not in this build yet: the parser accepts it and the
+	// server refuses to start with a clear message.
+	Type string `yaml:"type"`
+}
+
+// Business types accepted in business.type.
+const (
+	BusinessPharmacy   = "pharmacy"
+	BusinessRetail     = "retail"
+	BusinessRestaurant = "restaurant"
+)
+
+// NormalizeBusinessType lower-cases and trims a business.type value and checks
+// it is one of the known types. "" stays "" (not set).
+func NormalizeBusinessType(v string) (string, error) {
+	t := strings.ToLower(strings.TrimSpace(v))
+	switch t {
+	case "", BusinessPharmacy, BusinessRetail, BusinessRestaurant:
+		return t, nil
+	}
+	return "", fmt.Errorf("business.type %q is not one of pharmacy, retail, restaurant", v)
+}
+
 type Config struct {
+	// SourcePath is the file this config was read from ("" when built in
+	// code). The business-type migration writes the type back into it. Derived.
+	SourcePath string `yaml:"-"`
+	// BusinessFromEnv: business.type came from $JUSTMART_BUSINESS_TYPE, so the
+	// file is not the place to write it. Derived.
+	BusinessFromEnv bool `yaml:"-"`
+
 	// CloudflareTunnelToken, when non-empty, makes the server run a Cloudflare
 	// Tunnel alongside the HTTP listener (pkgs/cloudflare_tunnel), so a shop
 	// behind NAT/CGNAT is reachable on a public hostname without port
@@ -195,6 +233,7 @@ type Config struct {
 	Events    Events    `yaml:"events"`
 	Update    Update    `yaml:"update"`
 	License   License   `yaml:"license"`
+	Business  Business  `yaml:"business"`
 }
 
 func (d Database) DSN() string {
@@ -232,8 +271,14 @@ func Load(path string) (*Config, error) {
 	if err := yaml.NewDecoder(f).Decode(&c); err != nil {
 		return nil, fmt.Errorf("decode config %s: %w", path, err)
 	}
+	c.SourcePath = path
 	applyEnvOverrides(&c)
 	applyDefaults(&c)
+	bt, err := NormalizeBusinessType(c.Business.Type)
+	if err != nil {
+		return nil, fmt.Errorf("config %s: %w", path, err)
+	}
+	c.Business.Type = bt
 	return &c, nil
 }
 
@@ -271,6 +316,12 @@ func applyEnvOverrides(c *Config) {
 	}
 	if v := os.Getenv("JUSTMART_EVENTS_DIR"); v != "" {
 		c.Events.Dir = v
+	}
+	// The business type may come from the environment (a Docker image bakes its
+	// config.yaml read-only). It then wins over the file and is never written.
+	if v := os.Getenv("JUSTMART_BUSINESS_TYPE"); v != "" {
+		c.Business.Type = v
+		c.BusinessFromEnv = true
 	}
 	if v := os.Getenv("JUSTMART_UPDATE_REPO"); v != "" {
 		c.Update.Repo = v

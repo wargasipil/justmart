@@ -1625,6 +1625,12 @@
       "restoreNoCreatedb": "Pengguna database tidak boleh membuat database baru.",
       "restoreNotOwner": "Pengguna database bukan pemilik database Justmart.",
       "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya."
+    },
+    "settings": {
+      "businessTypeInConfig": "Jenis usaha diatur di config.yaml (business.type), bukan di Pengaturan."
+    },
+    "business": {
+      "notInPack": "Fitur ini tidak ada di jenis usaha toko ini."
     }
   },
   "credit": {

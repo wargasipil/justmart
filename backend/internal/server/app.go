@@ -14,6 +14,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/justmart/backend/internal/business"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/licensegate"
@@ -36,6 +37,8 @@ type TunnelRunner func(ctx context.Context) error
 type App struct {
 	Cfg    *config.Config
 	DB     *gorm.DB
+	// Business is the shop's business pack (config business.type), bound to DB.
+	Business business.Type
 	Users  *user.UserService
 	Server *http.Server
 	Tunnel TunnelRunner // nil = no cloudflare_tunnel_token configured

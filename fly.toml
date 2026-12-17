@@ -42,6 +42,11 @@ primary_region = 'sin'
   JUSTMART_BACKUP_DIR = '/data/backups'
   JUSTMART_EVENTS_DIR = '/data/events'
 
+  # Business type: pharmacy | retail. The baked config is read-only, so the
+  # type comes from here; change it and `make fly-deploy`. Unset = the type
+  # the database stored (a warning on every start).
+  # JUSTMART_BUSINESS_TYPE = 'retail'
+
   # Self-update targets the Windows portable build; in a container the apply path
   # is already OS-gated, but this also stops Settings > Updates from calling the
   # GitHub API on every visit.

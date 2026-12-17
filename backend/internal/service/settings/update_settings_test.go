@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	settingsifacev1 "github.com/justmart/backend/gen/settings_iface/v1"
+	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/servicetest"
 	settingssvc "github.com/justmart/backend/internal/service/settings"
 )
@@ -114,40 +115,51 @@ func TestUpdateSettings_AppTitleTooLong(t *testing.T) {
 	require.Empty(t, got.Msg.Settings.AppTitle)
 }
 
-// The business mode is settable from Settings ▸ General; an UNSPECIFIED value on
-// a later call means "leave it alone" so an unrelated edit can't reset the mode.
-func TestUpdateSettings_BusinessMode(t *testing.T) {
+// The business type is not a setting any more (config.yaml business.type):
+// UpdateSettings keeps the type the shop runs, accepts an older client echoing
+// that same type back, and refuses a request for another one.
+// acceptance: PACK-6
+func TestUpdateSettings_BusinessTypeLivesInConfig(t *testing.T) {
 	t.Parallel()
-	svc := settingssvc.NewSettingsService(servicetest.NewDB(t, servicetest.NewConfig(t)))
+	db := servicetest.NewDB(t, servicetest.NewConfig(t))
+	require.NoError(t, common.SetBussinessType(context.Background(), db, common.BussinessTypePharmacyShop))
+	svc := settingssvc.NewSettingsService(db)
 	ctx := context.Background()
 
+	// Threshold-only edit (UNSPECIFIED type) keeps the pharmacy type.
 	resp, err := svc.UpdateSettings(ctx, connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
-		LowStockThreshold: 10,
-		BusinessType:      settingsifacev1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP,
+		LowStockThreshold: 7,
 	}))
 	require.NoError(t, err)
 	require.Equal(t, settingsifacev1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP, resp.Msg.Settings.BusinessType)
 
+	// The old frontend sends the type it read: the same one is fine.
+	_, err = svc.UpdateSettings(ctx, connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
+		LowStockThreshold: 7,
+		BusinessType:      settingsifacev1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP,
+	}))
+	require.NoError(t, err)
+
+	// Another type is refused and nothing changes.
+	_, err = svc.UpdateSettings(ctx, connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
+		LowStockThreshold: 9,
+		BusinessType:      settingsifacev1.BussinessType_BUSSINESS_TYPE_RETAIL,
+	}))
+	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+	var ce *connect.Error
+	require.True(t, errors.As(err, &ce))
+	require.Equal(t, "settings.business_type_in_config", ce.Message())
 	mode, err := svc.GetBussinessSettings(ctx, connect.NewRequest(&settingsifacev1.GetBussinessSettingsRequest{}))
 	require.NoError(t, err)
 	require.Equal(t, settingsifacev1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP, mode.Msg.Type)
+	got, err := svc.GetSettings(ctx, connect.NewRequest(&settingsifacev1.GetSettingsRequest{}))
+	require.NoError(t, err)
+	require.Equal(t, int32(7), got.Msg.Settings.LowStockThreshold)
 
-	// Threshold-only edit (UNSPECIFIED mode) keeps the pharmacy mode.
-	resp2, err := svc.UpdateSettings(ctx, connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
-		LowStockThreshold: 7,
-	}))
+	// Nothing is written to the old app_settings row either.
+	stored, err := common.LegacyStoredBusinessType(ctx, db)
 	require.NoError(t, err)
-	require.Equal(t, settingsifacev1.BussinessType_BUSSINESS_TYPE_PHARMACY_SHOP, resp2.Msg.Settings.BusinessType)
-
-	// Switching back to retail persists.
-	_, err = svc.UpdateSettings(ctx, connect.NewRequest(&settingsifacev1.UpdateSettingsRequest{
-		LowStockThreshold: 7,
-		BusinessType:      settingsifacev1.BussinessType_BUSSINESS_TYPE_RETAIL,
-	}))
-	require.NoError(t, err)
-	mode2, err := svc.GetBussinessSettings(ctx, connect.NewRequest(&settingsifacev1.GetBussinessSettingsRequest{}))
-	require.NoError(t, err)
-	require.Equal(t, settingsifacev1.BussinessType_BUSSINESS_TYPE_RETAIL, mode2.Msg.Type)
+	require.Zero(t, stored)
 }
 
 // An unknown business type value is rejected with a stable token.

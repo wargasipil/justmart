@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"gorm.io/gorm"
@@ -59,6 +60,7 @@ const (
 	BussinessTypeUnspecified  int32 = 0
 	BussinessTypePharmacyShop int32 = 1
 	BussinessTypeRetail       int32 = 2
+	BussinessTypeRestaurant   int32 = 3
 )
 
 // IsPharmacyMode reports whether the shop's configured business type is the
@@ -72,11 +74,48 @@ func IsPharmacyMode(ctx context.Context, db *gorm.DB) (bool, error) {
 	return bt == BussinessTypePharmacyShop, nil
 }
 
-// GetBussinessType reads the configured business type from app_settings as the
-// BussinessType enum's integer value, returning 0 (UNSPECIFIED) when no row
-// exists or the stored value is invalid. Returns int32 (not the gen enum) to
+// businessTypes holds the business type of each opened database, keyed by the
+// connection pool (Config.ConnPool) every session and transaction of one
+// gorm.Open shares (gorm copies the Config struct per Session, so the *Config
+// pointer is not a stable key; the pool inside it is). The type
+// comes from config.yaml (business.type, bound once at boot by
+// internal/business), never from the database: Pengaturan has no mode switch
+// any more. Keying it per opened DB rather than one process global keeps the
+// unit tests (one throwaway DB each, run in parallel) and the e2e harness
+// (several shops in one process) apart.
+var businessTypes sync.Map // gorm.ConnPool -> int32
+
+// BindBusinessType records the business type the shop on this DB runs. Called
+// once at boot from the configured type; tests call it through
+// SetBussinessType.
+func BindBusinessType(db *gorm.DB, t int32) {
+	businessTypes.Store(db.Config.ConnPool, t)
+}
+
+// GetBussinessType returns the shop's business type as the BussinessType enum's
+// integer value (config business.type, bound at boot), 0 (UNSPECIFIED, behaves
+// as retail) when nothing was bound. The error return is kept for the callers
+// written when this read the database. Returns int32 (not the gen enum) to
 // keep this package free of a gen import; callers cast to the proto enum.
-func GetBussinessType(ctx context.Context, db *gorm.DB) (int32, error) {
+func GetBussinessType(_ context.Context, db *gorm.DB) (int32, error) {
+	if v, ok := businessTypes.Load(db.Config.ConnPool); ok {
+		return v.(int32), nil
+	}
+	return BussinessTypeUnspecified, nil
+}
+
+// SetBussinessType binds the business type for this DB (the shop's config, in
+// a test). It no longer writes app_settings: the stored row is only read once,
+// by LegacyStoredBusinessType, to migrate an old shop into config.yaml.
+func SetBussinessType(_ context.Context, db *gorm.DB, t int32) error {
+	BindBusinessType(db, t)
+	return nil
+}
+
+// LegacyStoredBusinessType reads the business mode an older build stored in
+// app_settings (when Pengaturan still had the switch). Only the boot-time
+// migration into config.yaml reads it; 0 when the row is absent or invalid.
+func LegacyStoredBusinessType(ctx context.Context, db *gorm.DB) (int32, error) {
 	var row model.AppSetting
 	err := db.WithContext(ctx).Where("key = ?", SettingKeyBussinessType).First(&row).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -85,17 +124,16 @@ func GetBussinessType(ctx context.Context, db *gorm.DB) (int32, error) {
 	if err != nil {
 		return 0, err
 	}
-	n, perr := strconv.ParseInt(row.Value, 10, 32)
+	n, perr := strconv.ParseInt(strings.TrimSpace(row.Value), 10, 32)
 	if perr != nil {
 		return 0, nil
 	}
 	return int32(n), nil
 }
 
-// SetBussinessType upserts the shop's business type into app_settings. Written
-// by SettingsService.UpdateSettings (Settings ▸ General, owner-only) — the
-// stored value is the single source of truth for the app's mode.
-func SetBussinessType(ctx context.Context, db *gorm.DB, t int32) error {
+// StoreLegacyBusinessType writes the old app_settings row. Only tests use it,
+// to stage a database written by a build that predates config business.type.
+func StoreLegacyBusinessType(ctx context.Context, db *gorm.DB, t int32) error {
 	return setSetting(ctx, db, SettingKeyBussinessType, strconv.FormatInt(int64(t), 10))
 }
 

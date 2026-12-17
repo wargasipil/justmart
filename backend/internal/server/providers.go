@@ -27,6 +27,7 @@ import (
 	"github.com/justmart/backend/gen/user_iface/v1/userifacev1connect"
 	"github.com/justmart/backend/gen/warehouse_iface/v1/warehouseifacev1connect"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/business"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
 	"github.com/justmart/backend/internal/dbmigrate"
@@ -131,6 +132,7 @@ var appSet = wire.NewSet(
 var infraSet = wire.NewSet(
 	provideConfig,
 	provideDB,
+	provideBusiness,
 	provideTunnelToken,
 	provideTunnelRunner,
 )
@@ -237,6 +239,16 @@ func provideDB(cfg *config.Config) (*gorm.DB, func(), error) {
 	return gormDB, cleanup, nil
 }
 
+// provideBusiness decides the shop's business type from config.yaml
+// (business.type) and binds it to the DB, so every handler reads the same
+// answer. The second provider with a side effect after provideDB: an install
+// that predates the key gets the type its database stored written into the
+// config file, once (internal/business.Resolve). A restaurant type fails the
+// start with a clear message until that pack ships.
+func provideBusiness(cfg *config.Config, gormDB *gorm.DB) (business.Type, error) {
+	return business.Resolve(context.Background(), gormDB, cfg)
+}
+
 // tunnelToken is the Cloudflare token this process runs on, resolved once at
 // boot. It is its own type so Wire can tell it apart from the other strings in
 // the graph, and it is a single provider so the tunnel runner and the Settings
@@ -322,11 +334,14 @@ func provideLoginLimiter() *auth.LoginLimiter {
 	return auth.NewLoginLimiter(5, 60*time.Second)
 }
 
-// provideInterceptors is the single auth gate + the audit log, applied to every
-// handler.
-func provideInterceptors(issuer *auth.Issuer, policy map[string]auth.Policy, gormDB *gorm.DB) connect.HandlerOption {
+// provideInterceptors is the single auth gate, the business pack gate (another
+// pack's APIs are refused, internal/business) + the audit log, applied to every
+// handler. A role the pack does not have acts as its alias (a leftover
+// APOTEKER outside a pharmacy = CASHIER).
+func provideInterceptors(issuer *auth.Issuer, policy map[string]auth.Policy, gormDB *gorm.DB, bt business.Type) connect.HandlerOption {
 	return connect.WithInterceptors(
-		auth.NewInterceptor(issuer, policy),
+		auth.NewInterceptor(issuer, policy, auth.WithRoleAliases(business.RoleAliases(bt))),
+		business.NewGate(bt),
 		auth.NewAuditInterceptor(gormDB),
 	)
 }
