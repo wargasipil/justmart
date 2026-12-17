@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -41,6 +42,12 @@ func (s *Backups) RestoreBackup(
 	}
 	if !strings.EqualFold(strings.TrimSpace(req.Msg.Confirm), strings.TrimSpace(title)) {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.confirm_mismatch")
+	}
+	// An unknown backup is "not found" on every host, before the engine's
+	// tool check (a PC without pg_dump/psql would otherwise answer
+	// "no pg tools" for a name that does not exist).
+	if _, err := os.Stat(filepath.Join(s.directory, name)); err != nil {
+		return nil, common.TokenError(connect.CodeNotFound, "backup.not_found")
 	}
 	if sup := s.restoreSupport(ctx); !sup.Supported {
 		return nil, common.TokenError(connect.CodeFailedPrecondition, sup.Reason)
