@@ -82,7 +82,27 @@
     "empty": "Tidak ada mutasi pada periode ini",
     "emptyHint": "Pilih periode yang lebih panjang atau hapus filter.",
     "group": "{{date}} · {{n}} mutasi",
-    "groupToday": "Hari ini, {{date}} · {{n}} mutasi"
+    "groupToday": "Hari ini, {{date}} · {{n}} mutasi",
+    "more": "Lainnya",
+    "export": "Ekspor CSV",
+    "exported_one": "{{count}} mutasi diekspor",
+    "exported_other": "{{count}} mutasi diekspor",
+    "exportedCapped": "{{n}} dari {{total}} mutasi diekspor (batas satu file). Persempit periode untuk sisanya.",
+    "exportFailed": "Gagal mengekspor mutasi",
+    "csv": {
+      "time": "Waktu",
+      "product": "$t(glossary.productCap)",
+      "sku": "SKU",
+      "batch": "No. batch",
+      "expiry": "Kedaluwarsa",
+      "warehouse": "Gudang",
+      "kind": "Jenis",
+      "qty": "Jumlah",
+      "unit": "Satuan",
+      "after": "Sisa setelahnya",
+      "user": "Oleh",
+      "note": "Catatan"
+    }
   },
   "period": {
     "today": "Hari ini",

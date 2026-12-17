@@ -1,5 +1,5 @@
-import { Button, Flex, HStack, Menu, Portal, Tag } from "@chakra-ui/react";
-import { DataTable } from "@wargasipil/san-ui-kit";
+import { Button, Flex, HStack, IconButton, Menu, Portal, Tag } from "@chakra-ui/react";
+import { DataTable, type DataTableFilterSheetAction, icons } from "@wargasipil/san-ui-kit";
 import { CheckIcon, ChevronDownIcon, FilterIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -155,11 +155,22 @@ function SheetChoices({ options, value, onChange }: { options: readonly FilterOp
 
 // PhoneFilters is the phone toolbar's one filter button and its sheet; from
 // md on it shows nothing (the menus and chips show instead).
-export function PhoneFilters({ groups, count, onReset }: { groups: readonly FilterGroup[]; count: number; onReset(): void }) {
+export function PhoneFilters({
+  groups,
+  count,
+  onReset,
+  actions,
+}: {
+  groups: readonly FilterGroup[];
+  count: number;
+  onReset(): void;
+  // actions: the desktop "..." items (Ekspor CSV), at the sheet's end.
+  actions?: readonly DataTableFilterSheetAction[];
+}) {
   const { t } = useTranslation();
   if (groups.length === 0) return null;
   return (
-    <DataTable.FilterSheet count={count} onReset={onReset} sort={false}>
+    <DataTable.FilterSheet count={count} onReset={onReset} sort={false} actions={actions}>
       {groups.map((g) => (
         <DataTable.FilterSheetSection key={g.name} title={g.name}>
           <SheetChoices
@@ -170,5 +181,30 @@ export function PhoneFilters({ groups, count, onReset }: { groups: readonly Filt
         </DataTable.FilterSheetSection>
       ))}
     </DataTable.FilterSheet>
+  );
+}
+
+// ExportMenu is a list toolbar's "..." on the right (md and up; kit
+// guidelines section 6) holding Ekspor CSV; phones get the same item at the
+// end of the filter sheet.
+export function ExportMenu({ onExport, label, exportLabel }: { onExport(): void; label: string; exportLabel: string }) {
+  return (
+    <Menu.Root positioning={{ placement: "bottom-end" }}>
+      <Menu.Trigger asChild>
+        <IconButton size="sm" variant="outline" color="brand.fg" hideBelow="md" aria-label={label} data-testid="table-menu">
+          <icons.more />
+        </IconButton>
+      </Menu.Trigger>
+      <Portal>
+        <Menu.Positioner>
+          <Menu.Content minW="44">
+            <Menu.Item value="export" onSelect={onExport}>
+              <icons.download />
+              {exportLabel}
+            </Menu.Item>
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    </Menu.Root>
   );
 }

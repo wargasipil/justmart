@@ -1,5 +1,5 @@
 import { Box, Button, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, DataTable, EmptyState, PageHeader, SearchInput } from "@wargasipil/san-ui-kit";
+import { AppShell, DataTable, EmptyState, icons, notify, PageHeader, SearchInput } from "@wargasipil/san-ui-kit";
 import { ArrowLeftRightIcon, RepeatIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,16 +10,19 @@ import type { TransferRequest } from "@gen/warehouse_iface/v1/transfer_request_p
 
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
+import { downloadCsv } from "../../lib/csv";
 import { canMoveStock } from "../../lib/roles";
+import { ExportMenu } from "../stock/parts/Filters";
 import { TableSkeleton } from "../suppliers/parts/Skeletons";
 import { transferColumns, type TrfColumn } from "./columns";
+import { transferCsvColumns, transferCsvRow, transfersCsvName } from "./csv";
 import { useLang } from "./format";
 import { FilterButton, FilterChips, FilterSheet } from "./parts/Filters";
 import { Pager } from "./parts/Pager";
 import { RequestsEmpty } from "./parts/RequestsEmpty";
 import { TransferQuick } from "./parts/TransferQuick";
 import type { Period } from "./period";
-import { PAGE_SIZE, useAllWarehouses, useTransferList, useUserNames } from "./queries";
+import { fetchTransfersForExport, PAGE_SIZE, useAllWarehouses, useTransferList, useUserNames } from "./queries";
 import { type ReqColumn, requestColumns } from "./requestColumns";
 import { useRequestList, useRequestSummary, useTransfersTotal } from "./requestQueries";
 import { chipCounts, isQuick, type Quick, quicksFor } from "./requests";
@@ -105,6 +108,24 @@ export default function TransfersPage() {
   const total = showTransfers ? (listQ.data?.total ?? 0) : (reqQ.data?.total ?? 0);
   const filtered = !!query || !!period;
 
+  // Ekspor CSV (the finished transfers only: owner/admin read them): every
+  // transfer under the filters on, with what was moved.
+  const exportCsv = async () => {
+    try {
+      const all = await fetchTransfersForExport({ warehouseId, query, period });
+      downloadCsv(
+        transfersCsvName(),
+        all.rows.map((r) => transferCsvRow(r, (id) => all.names.get(id) ?? "")),
+        transferCsvColumns(t),
+      );
+      if (all.capped) notify(t(`${k}exportedCapped`, { n: all.rows.length, total: all.total }), "warning");
+      else notify(t(`${k}exported`, { count: all.rows.length }), "success");
+    } catch (err) {
+      notify.failed({ title: t(`${k}exportFailed`), error: err });
+    }
+  };
+  const exportAction = { value: "export", label: t(`${k}export`), icon: <icons.download aria-hidden />, onSelect: () => void exportCsv() };
+
   const toolbar = (
     <DataTable.Toolbar>
       <Box flex={{ base: "1", md: "none" }} minW="0" w={{ base: "auto", md: "72" }}>
@@ -118,7 +139,12 @@ export default function TransfersPage() {
         />
       </Box>
       <FilterButton {...filters} />
-      <FilterSheet {...filters} />
+      <FilterSheet {...filters} actions={showTransfers ? [exportAction] : undefined} />
+      {showTransfers && (
+        <DataTable.Actions hideBelow="md">
+          <ExportMenu onExport={() => void exportCsv()} label={t(`${k}more`)} exportLabel={t(`${k}export`)} />
+        </DataTable.Actions>
+      )}
     </DataTable.Toolbar>
   );
   const chips: ReactNode = (

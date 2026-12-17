@@ -112,7 +112,7 @@ func TestV2StockIn_FirstDayAndProductImport(t *testing.T) {
 	}
 }
 
-// acceptance: IMPORT-9, ADDBATCH-2
+// acceptance: IMPORT-9, ADDBATCH-2, IMPORT-13
 func TestV2StockIn_StockImportAndAddBatch(t *testing.T) {
 	t.Parallel()
 	s := NewShop(t, V2())
@@ -130,6 +130,15 @@ func TestV2StockIn_StockImportAndAddBatch(t *testing.T) {
 	p.TestID("import-next").Click()
 	san_e2e.Expect(p.TestID("import-row-2")).ToContainText("Baru")
 	san_e2e.Expect(p.TestID("import-row-3")).ToContainText("SKU tidak ada")
+	// A batch number stays on one line (an ellipsis + the whole code as a
+	// tooltip when it is too long), never broken mid-code.
+	code := p.TestID("import-row-2").CSS(`[title="` + lotImp + `"]`)
+	san_e2e.Expect(code).ToHaveCount(1)
+	var wrap string
+	p.Evaluate(`getComputedStyle(document.querySelector('[data-testid=import-row-2] [title="`+lotImp+`"]')).whiteSpace`, &wrap)
+	if wrap != "nowrap" {
+		t.Fatalf("batch number white-space %q, want nowrap", wrap)
+	}
 	stinShot(p, "import-stock-check-1280")
 	p.TestID("import-run").Click()
 	san_e2e.Expect(p.TestID("import-created")).ToHaveText("1")

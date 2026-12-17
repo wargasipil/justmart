@@ -73,6 +73,9 @@ message ListTransfersRequest {
   // true = every warehouse (the transfers page's "Semua gudang"); wins over
   // warehouse_id. false + empty warehouse_id = the caller's active warehouse.
   bool all_warehouses = 7;
+  // true = each transfer carries its lines (product, lot, qty), as GetTransfer
+  // does: the list's CSV export. The list itself leaves them out.
+  bool with_lines = 8;
 }
 message ListTransfersResponse {
   repeated StockTransfer transfers = 1;

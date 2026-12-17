@@ -1,5 +1,5 @@
 import { Box, useBreakpointValue } from "@chakra-ui/react";
-import { DataTable, EmptyState, SearchInput } from "@wargasipil/san-ui-kit";
+import { DataTable, EmptyState, icons, notify, SearchInput } from "@wargasipil/san-ui-kit";
 import { ArrowLeftRightIcon, CalendarIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,11 +8,13 @@ import { useNavigate } from "react-router";
 import type { StockMovement } from "@gen/inventory_iface/v1/stock_pb";
 
 import { QueryArea } from "../../app/QueryArea";
+import { downloadCsv } from "../../lib/csv";
 import type { StockViewProps } from "./BatchesView";
 import { dayMonth, num, useLang } from "./format";
 import { dayKey, isToday, type KindFilter, kindFilters, type Period, periods } from "./model/movements";
-import { type MovementFilter, useMovements } from "./queries";
-import { type Chip, ChoiceMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
+import { movementCsvColumns, movementCsvRow, movementsCsvName } from "./model/movementsCsv";
+import { fetchMovementsForExport, type MovementFilter, useMovements } from "./queries";
+import { type Chip, ChoiceMenu, ExportMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
 import { type MovColumn, movementColumns } from "./parts/movementColumns";
 import { TableSkeleton } from "./parts/Skeleton";
 import { ServerPager, WarehousePicker } from "./parts/Toolbar";
@@ -81,6 +83,22 @@ export function MovementsView({ warehouseId, picker, pageSize, panel, frame, sta
     : [];
   const sheetGroups = [...(picker?.many ? [picker.group] : []), periodGroup, kindGroup];
 
+  // Ekspor CSV: every movement under the filters on (all pages, not the page).
+  const exportCsv = async () => {
+    try {
+      const all = await fetchMovementsForExport(warehouseId, filter);
+      downloadCsv(
+        movementsCsvName(all.rows[0]?.warehouseName ?? ""),
+        all.rows.map((m) => movementCsvRow(m, (k) => t(`v2.stock.kind.${k}`))),
+        movementCsvColumns(t),
+      );
+      if (all.capped) notify(t("v2.stock.mov.exportedCapped", { n: all.rows.length, total: all.total }), "warning");
+      else notify(t("v2.stock.mov.exported", { count: all.rows.length }), "success");
+    } catch (err) {
+      notify.failed({ title: t("v2.stock.mov.exportFailed"), error: err });
+    }
+  };
+
   const body = (
     <>
       <DataTable.Root<StockMovement, MovColumn>
@@ -110,10 +128,14 @@ export function MovementsView({ warehouseId, picker, pageSize, panel, frame, sta
             groups={sheetGroups}
             count={chips.length + (filter.period === startPeriod ? 0 : 1)}
             onReset={() => set({ kind: null, period: startPeriod })}
+            actions={[{ value: "export", label: t("v2.stock.mov.export"), icon: <icons.download aria-hidden />, onSelect: () => void exportCsv() }]}
           />
           {picker && <WarehousePicker group={picker.group} many={picker.many} />}
           <ChoiceMenu group={periodGroup} icon={<CalendarIcon />} testId="period" />
           <FilterMenu groups={[kindGroup]} on={chips.length} />
+          <DataTable.Actions hideBelow="md">
+            <ExportMenu onExport={() => void exportCsv()} label={t("v2.stock.mov.more")} exportLabel={t("v2.stock.mov.export")} />
+          </DataTable.Actions>
         </DataTable.Toolbar>
         <FilterChips chips={chips} onClear={() => set({ kind: null })} />
         <QueryArea query={listQ} refreshing={listQ.isPlaceholderData} skeleton={<TableSkeleton />}>

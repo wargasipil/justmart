@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ImportStockResponse } from "@gen/inventory_iface/v1/batch_pb";
 
+import { CodeText } from "../../../app/CodeText";
 import { batchClient } from "../../../lib/clients";
 import { downloadCsv } from "../../../lib/csv";
 import { describeError } from "../../../lib/errors";
@@ -45,9 +46,9 @@ export function StockImportDialog({ target, onClose }: { target: StockImportTarg
   const wh = target?.warehouseId ?? "";
 
   const values = (r: StockRow) => ({
-    sku: r.sku || "—",
+    sku: r.sku ? <CodeText value={r.sku} /> : "—",
     qty: r.quantity ? `${num(r.quantity, lang)}${r.unit ? ` ${r.unit}` : ""}` : "—",
-    batch: r.batchNumber || "—",
+    batch: r.batchNumber ? <CodeText value={r.batchNumber} /> : "—",
     expiry: r.expiryDate ? isoText(r.expiryDate, lang) : t("inventory.batches.noExpiry"),
     cost: money(r.cost, lang),
   });

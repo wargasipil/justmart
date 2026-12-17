@@ -119,3 +119,55 @@ func TestListTransfers_Unauthenticated(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 }
+
+// acceptance: EXPORT-6
+func TestListTransfers_WithLinesForExport(t *testing.T) {
+	t.Parallel()
+	gormDB, cfg := servicetest.New(t)
+	ownerID := servicetest.EnsureOwner(t, gormDB, cfg)
+	svc := transfersvc.NewTransferService(gormDB)
+	ctx := servicetest.OwnerCtx(context.Background(), ownerID)
+
+	from := defaultWarehouseID(t, gormDB)
+	to := seedWarehouse(t, gormDB, "WH2", "Gudang Cabang")
+	batchID := seedStockedBatch(t, gormDB, ownerID, from, 100)
+	for _, qty := range []int32{10, 4} {
+		_, err := svc.CreateTransfer(ctx, connect.NewRequest(&warehouseifacev1.CreateTransferRequest{
+			FromWarehouseId: from,
+			ToWarehouseId:   to,
+			Lines:           []*warehouseifacev1.CreateTransferLineInput{{BatchId: batchID, Qty: qty}},
+		}))
+		require.NoError(t, err)
+	}
+
+	// The plain list leaves the lines out.
+	plain, err := svc.ListTransfers(ctx, connect.NewRequest(&warehouseifacev1.ListTransfersRequest{AllWarehouses: true}))
+	require.NoError(t, err)
+	require.Len(t, plain.Msg.Transfers, 2)
+	for _, tr := range plain.Msg.Transfers {
+		require.Empty(t, tr.Lines)
+	}
+
+	// with_lines: every transfer carries its lines, paged one at a time
+	// without losing or repeating a transfer (created_at ties break on id).
+	seen := map[string]int32{}
+	for offset := int32(0); offset < 2; offset++ {
+		page, err := svc.ListTransfers(ctx, connect.NewRequest(&warehouseifacev1.ListTransfersRequest{
+			AllWarehouses: true, WithLines: true, Limit: 1, Offset: offset,
+		}))
+		require.NoError(t, err)
+		require.Equal(t, int32(2), page.Msg.Total)
+		require.Len(t, page.Msg.Transfers, 1)
+		tr := page.Msg.Transfers[0]
+		require.Len(t, tr.Lines, 1)
+		require.Equal(t, batchID, tr.Lines[0].BatchId)
+		require.NotEmpty(t, tr.Lines[0].ProductName)
+		seen[tr.Id] = tr.Lines[0].Qty
+	}
+	require.Len(t, seen, 2)
+	got := []int32{}
+	for _, q := range seen {
+		got = append(got, q)
+	}
+	require.ElementsMatch(t, []int32{10, 4}, got)
+}

@@ -31,7 +31,7 @@ export function stockCheckRows(
   sent: readonly StockRow[],
   res: Pick<ImportStockResponse, "results"> | null,
   t: TFunction,
-  values: (r: StockRow) => Record<string, string>,
+  values: (r: StockRow) => ImportRow["values"],
   fallback: (m: string) => string,
 ): StockCheckRow[] {
   const verdict = new Map<number, ImportStockResponse["results"][number]>();

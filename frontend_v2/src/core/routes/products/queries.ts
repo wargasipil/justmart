@@ -9,7 +9,8 @@ import {
   UpdateProductRequestSchema,
 } from "@gen/inventory_iface/v1/product_pb";
 
-import { categoryClient, manufacturerClient, productClient, settingsClient } from "../../lib/clients";
+import { categoryClient, manufacturerClient, productClient, settingsClient, supplierClient, unitClient } from "../../lib/clients";
+import { fetchAll } from "../../lib/fetchAll";
 import { dataUrlFromBytes, makeImageRenditions } from "./imageRenditions";
 
 // The Products screens' server state: the catalog list (server-paginated and
@@ -69,6 +70,47 @@ export function useProductList(f: ProductListFilter, page: number) {
       return { rows: res.products, total: res.total };
     },
     placeholderData: keepPreviousData,
+  });
+}
+
+// fetchProductsForExport: every product matching the list's search and
+// filters (all pages), for Ekspor CSV.
+export function fetchProductsForExport(f: ProductListFilter) {
+  return fetchAll(async (limit, offset) => {
+    const res = await productClient.listProducts({ ...listRequest(f), limit, offset });
+    return { rows: res.products, total: res.total };
+  });
+}
+
+// The unit catalog (Settings > Satuan, every role may read it): the packs
+// "Satuan stok" offers per base unit.
+export function useUnitCatalog() {
+  return useQuery({
+    queryKey: ["units", "products-catalog"],
+    queryFn: async () => (await unitClient.listUnitBases({ includeInactive: false, limit: 1000 })).bases,
+    staleTime: 60_000,
+  });
+}
+
+// supplierNames resolves supplier ids to names (the last-supplier column and
+// the export); ids are deduped and sorted so the key is stable.
+export async function supplierNames(ids: readonly string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(ids.filter(Boolean))].sort();
+  const out = new Map<string, string>();
+  for (let i = 0; i < unique.length; i += 500) {
+    const res = await supplierClient.resolveSuppliers({ ids: unique.slice(i, i + 500) });
+    for (const s of res.suppliers) out.set(s.id, s.name);
+  }
+  return out;
+}
+
+export function useSupplierNames(ids: readonly string[], enabled: boolean) {
+  const unique = [...new Set(ids.filter(Boolean))].sort();
+  return useQuery({
+    queryKey: ["suppliers", "products-names", unique],
+    queryFn: () => supplierNames(unique),
+    enabled: enabled && unique.length > 0,
+    staleTime: 60_000,
   });
 }
 

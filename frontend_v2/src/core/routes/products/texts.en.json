@@ -129,5 +129,16 @@
     "errUnitFormat": "satuan_lain is written name:size:price, e.g. box:40:128000",
     "errUnitFactor": "unit \"{{name}}\": size must be above 1",
     "errUnitPrice": "unit \"{{name}}\": price is not a number"
+  },
+  "menu": {
+    "more": "More",
+    "columns": "Columns",
+    "stockIn": "Show {{unit}} stock in",
+    "baseUnit": "{{unit}} (base unit)",
+    "export": "Export CSV",
+    "exported_one": "{{count}} $t(glossary.product) exported",
+    "exported_other": "{{count}} $t(glossary.products) exported",
+    "exportedCapped": "{{n}} of {{total}} rows exported (one file limit). Narrow the filter for the rest.",
+    "exportFailed": "Export failed"
   }
 }

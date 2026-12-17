@@ -51,7 +51,7 @@ Each phase's full scope, schema, RPC list, and verification plan lives in the pe
 | Frontend forms | React Hook Form + Zod (resolvers via `@hookform/resolvers/zod`) |
 | Frontend i18n | `react-i18next` (id, en) — no hard-coded user strings |
 | Frontend icons | Lucide (`lucide-react`) |
-| Frontend barcodes | `jsbarcode` (CODE128 → SVG; browser-side label sheets). **Never hand-roll the symbology table** — see "Product barcode labels" |
+| Frontend barcodes | `jsbarcode` (CODE128 → SVG; browser-side label sheets), in BOTH frontends (frontend_v2: `core/lib/barcode.ts` + `core/lib/labelSheet.ts`). **Never hand-roll the symbology table** — see "Product barcode labels" |
 | Frontend toaster | Chakra v3 `createToaster` (global instance + `AppToaster` mount) |
 | Charts | Recharts v2 (`recharts`) |
 | Frontend component bench | Storybook 10 (`@storybook/react-vite`) + `addon-docs` + `addon-a11y` — dev-only; complements the in-app `/components` gallery |
@@ -1156,6 +1156,14 @@ Typing an expiry for every received line was the slowest part of receiving, most
 - **First day**: Produk with no products and no filter shows "Belum ada produk" + Impor + Tambah; Pelanggan says how to add the first customer.
 - `ListBatches` now attaches units (like `SearchBatches`) so Koreksi stok can name the base unit.
 - Acceptance: `docs/acceptances/inventory/stock-in.md` (IMPORT-1..12, ADDBATCH-1..3, ADJUST-1..4), OPNAME-14..17 in stocktake.md, `docs/acceptances/app/first-day.md` (FIRSTDAY-1..2); Go browser tests `backend/e2e/browser/v2_stockin_test.go`.
+
+### Exports and labels (frontend_v2)
+- **Every list export reads ALL pages** through `core/lib/fetchAll.ts` (1000 rows a request, the server's `normPage` cap, until `total`; hard stop at 50 000 with `capped` → a warning toast saying the file is short). Never export "one big page" with `limit: 1000`: that silently cut every old export at 1000 rows.
+- **Products** (`/products`): the toolbar "..." (`parts/TableMenu.tsx`, md+) holds **Kolom** (optional columns: category, unit, stock, on order, price, last opname + the restock group price/qty/discount/created/arrived/supplier, hidden by default as in the old list), **Satuan stok** (stock read in a pack per BASE unit: "34 strip + 5 tablet", the rest in base units shown; choices from the unit catalog `ListUnitBases` + packs the rows use; `routes/products/model/stockUnit.ts`) and **Ekspor CSV** (the old list's 12 columns in the old order, `model/exportCsv.ts`, every product matching search + filters, file `produk-`/`obat-<date>.csv`). Column + unit choices persist in localStorage (`justmart_v2_product_columns`, `justmart_v2_product_stock_units`; `prefs.ts`). Phones: the desktop Filter/chips/"..." hide; one filter sheet (`parts/PhoneFilters.tsx`) holds category, status, opname, Satuan stok and Ekspor CSV. Export is open to every role (cost is readable by every role).
+- **Mutasi stok** and **Pindah stok** have the same "..." → Ekspor CSV (shared `ExportMenu` in `routes/stock/parts/Filters.tsx`; phones: the filter sheet's `actions`). Movements: time, product, SKU, batch, expiry, warehouse, type (screen words), qty, unit, left after, who, note. Transfers (owner/admin, "Selesai dipindah" chip only; requests chips have no export): no., time, from, to, items, total moved, goods ("Paracetamol (B01) × 10; …"), note, request no., who — via **`ListTransfersRequest.with_lines`** (8), which also gained the `created_at DESC, id DESC` tiebreak so paging an export never repeats or drops a transfer. (The old frontend's transfer export always wrote 0 lines: the list sent none.)
+- **Barcode labels**: the product's Cetak barcode dialog (`productDetail/parts/LabelDialog.tsx`) has the old two destinations: Printer termal (PrintProductLabel, default) and **Kertas A4** (copies 1–100, 1–6 per row, preview = the sheet itself in an iframe, Cetak prints it through a hidden iframe and the browser dialog). The thermal path shows a one-label preview.
+- `core/app/CodeText.tsx` keeps a code (SKU, batch no.) on one line with an ellipsis + tooltip; used in both import dialogs' Periksa tables.
+- Acceptance: `docs/acceptances/inventory/exports.md` (EXPORT-1..8, PRODCOL-1..3, LABEL-1..3) + IMPORT-13 in stock-in.md; Go browser tests `backend/e2e/browser/v2_exports_test.go`.
 
 ## Keuangan / financial accounts (branch `accounting`)
 Adapted from warehouse_revamp's Financial Account, but the events run in-process over an embedded **san_message** broker instead of Google Pub/Sub (JustMart mostly runs on one PC).

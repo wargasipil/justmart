@@ -1,5 +1,5 @@
 import { Button, HStack, NativeSelect, Popover, Portal, Stack, Tag, Text } from "@chakra-ui/react";
-import { DataTable, DateRangePicker, fromIsoDate, icons, toDateValue } from "@wargasipil/san-ui-kit";
+import { DataTable, type DataTableFilterSheetAction, DateRangePicker, fromIsoDate, icons, toDateValue } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
 import type { Warehouse } from "@gen/warehouse_iface/v1/warehouse_pb";
@@ -86,10 +86,10 @@ export function FilterButton(p: FiltersProps) {
   );
 }
 
-export function FilterSheet(p: FiltersProps) {
+export function FilterSheet({ actions, ...p }: FiltersProps & { actions?: readonly DataTableFilterSheetAction[] }) {
   const { t } = useTranslation();
   return (
-    <DataTable.FilterSheet count={p.period ? 1 : 0} onReset={() => p.onPeriod(null)}>
+    <DataTable.FilterSheet count={p.period ? 1 : 0} onReset={() => p.onPeriod(null)} actions={actions}>
       <DataTable.FilterSheetSection title={t(`${F}button`)}>
         <FilterFields {...p} />
       </DataTable.FilterSheetSection>

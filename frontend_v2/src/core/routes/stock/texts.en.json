@@ -82,7 +82,27 @@
     "empty": "No movements in this period",
     "emptyHint": "Pick a longer period or clear the filters.",
     "group": "{{date}} · {{n}} movements",
-    "groupToday": "Today, {{date}} · {{n}} movements"
+    "groupToday": "Today, {{date}} · {{n}} movements",
+    "more": "More",
+    "export": "Export CSV",
+    "exported_one": "{{count}} movement exported",
+    "exported_other": "{{count}} movements exported",
+    "exportedCapped": "{{n}} of {{total}} movements exported (one file limit). Narrow the period for the rest.",
+    "exportFailed": "Movements export failed",
+    "csv": {
+      "time": "Time",
+      "product": "$t(glossary.productCap)",
+      "sku": "SKU",
+      "batch": "Batch no.",
+      "expiry": "Expiry",
+      "warehouse": "Warehouse",
+      "kind": "Type",
+      "qty": "Quantity",
+      "unit": "Unit",
+      "after": "Left after",
+      "user": "By",
+      "note": "Note"
+    }
   },
   "period": {
     "today": "Today",

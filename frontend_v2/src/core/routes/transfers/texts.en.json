@@ -172,5 +172,23 @@
     "bell": "{{no}}: {{to}} asks {{n}} $t(glossary.products) from {{from}}",
     "bellDetail": "Waiting for your approval · {{by}}",
     "bellSource": "Stock transfers"
+  },
+  "more": "More",
+  "export": "Export CSV",
+  "exported_one": "{{count}} transfer exported",
+  "exported_other": "{{count}} transfers exported",
+  "exportedCapped": "{{n}} of {{total}} transfers exported (one file limit). Narrow the period for the rest.",
+  "exportFailed": "Transfers export failed",
+  "csv": {
+    "no": "Transfer no.",
+    "time": "Time",
+    "from": "From warehouse",
+    "to": "To warehouse",
+    "lines": "Items",
+    "qty": "Total moved",
+    "items": "Goods",
+    "note": "Note",
+    "request": "Request no.",
+    "by": "Recorded by"
   }
 }

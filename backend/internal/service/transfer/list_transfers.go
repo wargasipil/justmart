@@ -56,12 +56,12 @@ func (s *TransferService) ListTransfers(
 	}
 	var rows []model.StockTransfer
 	if err := applyFilters(s.db.WithContext(ctx).Model(&model.StockTransfer{})).
-		Order("created_at DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		Order("created_at DESC, id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := make([]*warehouseifacev1.StockTransfer, 0, len(rows))
 	for i := range rows {
-		hydrated, err := s.hydrateTransfer(ctx, &rows[i], false)
+		hydrated, err := s.hydrateTransfer(ctx, &rows[i], req.Msg.WithLines)
 		if err != nil {
 			return nil, err
 		}

@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { batchClient, productClient, stockTransferClient, userClient, warehouseClient } from "../../lib/clients";
+import { fetchAll } from "../../lib/fetchAll";
 import { warehouseCall } from "../../lib/warehouse";
 import type { Lot } from "./fefo";
 import type { TransferRequest } from "./form";
@@ -47,6 +48,30 @@ export function useTransferList(o: TransferListOpts, enabled = true) {
     placeholderData: keepPreviousData,
     enabled,
   });
+}
+
+// fetchTransfersForExport: every transfer the list shows under this filter
+// (all pages), with their lines, plus who recorded each, for Ekspor CSV.
+export async function fetchTransfersForExport(o: Omit<TransferListOpts, "page">) {
+  const all = await fetchAll(async (limit, offset) => {
+    const res = await stockTransferClient.listTransfers({
+      warehouseId: o.warehouseId,
+      allWarehouses: !o.warehouseId,
+      query: o.query,
+      ...periodWindow(o.period),
+      withLines: true,
+      limit,
+      offset,
+    });
+    return { rows: res.transfers, total: res.total };
+  });
+  const ids = [...new Set(all.rows.map((r) => r.createdBy).filter(Boolean))].sort();
+  const names = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 500) {
+    const res = await userClient.resolveUsers({ ids: ids.slice(i, i + 500) });
+    for (const u of res.users) names.set(u.id, u.name || u.email.split("@")[0] || u.email);
+  }
+  return { ...all, names };
 }
 
 export function useTransfer(id: string) {

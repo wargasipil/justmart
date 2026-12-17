@@ -129,5 +129,16 @@
     "errUnitFormat": "satuan_lain ditulis nama:isi:harga, mis. dus:40:128000",
     "errUnitFactor": "satuan \"{{name}}\": isi harus lebih dari 1",
     "errUnitPrice": "satuan \"{{name}}\": harga bukan angka"
+  },
+  "menu": {
+    "more": "Lainnya",
+    "columns": "Kolom",
+    "stockIn": "Tampilkan stok {{unit}} dalam",
+    "baseUnit": "{{unit}} (satuan dasar)",
+    "export": "Ekspor CSV",
+    "exported_one": "{{count}} $t(glossary.product) diekspor",
+    "exported_other": "{{count}} $t(glossary.product) diekspor",
+    "exportedCapped": "{{n}} dari {{total}} baris diekspor (batas satu file). Persempit filter untuk sisanya.",
+    "exportFailed": "Gagal mengekspor"
   }
 }

@@ -41,7 +41,7 @@ export function productCheckRows(
   sent: readonly ParsedRow[],
   res: Pick<ImportProductsResponse, "results"> | null,
   t: TFunction,
-  values: (r: ParsedRow) => Record<string, string>,
+  values: (r: ParsedRow) => ImportRow["values"],
   fallback: (m: string) => string,
 ): ProductCheckRow[] {
   const verdict = new Map<number, ImportProductsResponse["results"][number]>();

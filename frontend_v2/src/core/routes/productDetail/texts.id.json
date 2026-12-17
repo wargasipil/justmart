@@ -62,6 +62,8 @@
   "label": {
     "barcode": "Barcode (SKU)",
     "prices": "Harga per satuan",
-    "sheetGap": "Cetak ke lembar label di printer biasa belum ada di tampilan baru; pakai printer termal."
+    "sheet": "Kertas A4",
+    "sheetHint": "Membuka dialog cetak browser, untuk kertas stiker A4 di printer biasa.",
+    "sheetPreview": "Pratinjau lembar: {{n}} label, {{cols}} per baris, {{rows}} baris"
   }
 }

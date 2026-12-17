@@ -35,7 +35,7 @@ export function FilterChips({
   }
   if (chips.length === 0) return null;
   return (
-    <HStack gap="2" mb="3" wrap="wrap">
+    <HStack gap="2" mb="3" wrap="wrap" hideBelow="md">
       {chips.map((c) => (
         <Tag.Root key={c.id} size="lg" colorPalette="brand" variant="subtle" rounded="md">
           <Tag.Label>{c.label}</Tag.Label>

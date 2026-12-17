@@ -172,5 +172,23 @@
     "bell": "{{no}}: {{to}} minta {{n}} $t(glossary.product) dari {{from}}",
     "bellDetail": "Menunggu persetujuan Anda · {{by}}",
     "bellSource": "Pindah stok"
+  },
+  "more": "Lainnya",
+  "export": "Ekspor CSV",
+  "exported_one": "{{count}} transfer diekspor",
+  "exported_other": "{{count}} transfer diekspor",
+  "exportedCapped": "{{n}} dari {{total}} transfer diekspor (batas satu file). Persempit periode untuk sisanya.",
+  "exportFailed": "Gagal mengekspor pindah stok",
+  "csv": {
+    "no": "No. transfer",
+    "time": "Waktu",
+    "from": "Dari gudang",
+    "to": "Ke gudang",
+    "lines": "Jumlah item",
+    "qty": "Total dipindah",
+    "items": "Barang",
+    "note": "Catatan",
+    "request": "No. permintaan",
+    "by": "Dicatat oleh"
   }
 }

@@ -418,6 +418,9 @@ type ListTransfersRequest struct {
 	// true = every warehouse (the transfers page's "Semua gudang"); wins over
 	// warehouse_id. false + empty warehouse_id = the caller's active warehouse.
 	AllWarehouses bool `protobuf:"varint,7,opt,name=all_warehouses,json=allWarehouses,proto3" json:"all_warehouses,omitempty"`
+	// true = each transfer carries its lines (product, lot, qty), as GetTransfer
+	// does: the list's CSV export. The list itself leaves them out.
+	WithLines     bool `protobuf:"varint,8,opt,name=with_lines,json=withLines,proto3" json:"with_lines,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -497,6 +500,13 @@ func (x *ListTransfersRequest) GetToUnix() int64 {
 func (x *ListTransfersRequest) GetAllWarehouses() bool {
 	if x != nil {
 		return x.AllWarehouses
+	}
+	return false
+}
+
+func (x *ListTransfersRequest) GetWithLines() bool {
+	if x != nil {
+		return x.WithLines
 	}
 	return false
 }
@@ -683,7 +693,7 @@ const file_warehouse_iface_v1_transfer_proto_rawDesc = "" +
 	"\x04note\x18\x03 \x01(\tR\x04note\x12A\n" +
 	"\x05lines\x18\x04 \x03(\v2+.warehouse_iface.v1.CreateTransferLineInputR\x05lines\"W\n" +
 	"\x16CreateTransferResponse\x12=\n" +
-	"\btransfer\x18\x01 \x01(\v2!.warehouse_iface.v1.StockTransferR\btransfer\"\xda\x01\n" +
+	"\btransfer\x18\x01 \x01(\v2!.warehouse_iface.v1.StockTransferR\btransfer\"\xf9\x01\n" +
 	"\x14ListTransfersRequest\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -691,7 +701,9 @@ const file_warehouse_iface_v1_transfer_proto_rawDesc = "" +
 	"\x05query\x18\x04 \x01(\tR\x05query\x12\x1b\n" +
 	"\tfrom_unix\x18\x05 \x01(\x03R\bfromUnix\x12\x17\n" +
 	"\ato_unix\x18\x06 \x01(\x03R\x06toUnix\x12%\n" +
-	"\x0eall_warehouses\x18\a \x01(\bR\rallWarehouses\"n\n" +
+	"\x0eall_warehouses\x18\a \x01(\bR\rallWarehouses\x12\x1d\n" +
+	"\n" +
+	"with_lines\x18\b \x01(\bR\twithLines\"n\n" +
 	"\x15ListTransfersResponse\x12?\n" +
 	"\ttransfers\x18\x01 \x03(\v2!.warehouse_iface.v1.StockTransferR\ttransfers\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"$\n" +

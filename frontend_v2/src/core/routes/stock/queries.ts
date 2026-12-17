@@ -10,6 +10,7 @@ import {
   userClient,
   warehouseClient,
 } from "../../lib/clients";
+import { fetchAll } from "../../lib/fetchAll";
 import { warehouseCall } from "../../lib/warehouse";
 import { type Quick, quickRange, quicks } from "./model/expiry";
 import { filterType, type KindFilter, type Period, periodRange } from "./model/movements";
@@ -147,6 +148,18 @@ export function useMovements(wh: string, f: MovementFilter, page: number, pageSi
       return { rows: res.movements, total: res.total };
     },
     placeholderData: keepPreviousData,
+  });
+}
+
+// fetchMovementsForExport: every movement the list shows under this filter
+// (all pages), for Ekspor CSV.
+export function fetchMovementsForExport(wh: string, f: MovementFilter) {
+  return fetchAll(async (limit, offset) => {
+    const res = await stockClient.listMovements(
+      { warehouseId: wh, query: f.query, type: filterType(f.kind), ...periodRange(f.period), limit, offset },
+      warehouseCall(wh),
+    );
+    return { rows: res.movements, total: res.total };
   });
 }
 

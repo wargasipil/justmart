@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ImportProductsResponse } from "@gen/inventory_iface/v1/product_pb";
 
+import { CodeText } from "../../../app/CodeText";
 import { productClient } from "../../../lib/clients";
 import { downloadCsv } from "../../../lib/csv";
 import { describeError } from "../../../lib/errors";
@@ -50,7 +51,7 @@ export function ImportDialog({ open, onOpenChange, pharmacy }: { open: boolean; 
   const noun = t("glossary.product");
 
   const values = (r: ParsedRow) => ({
-    sku: r.sku || "—",
+    sku: r.sku ? <CodeText value={r.sku} /> : "—",
     name: r.name || "—",
     unit: [r.unit, ...r.units.map((u) => `${u.name} ×${u.factor}`)].filter(Boolean).join(" · ") || "—",
     price: formatMoney(r.unitPrice, lang),

@@ -4,13 +4,16 @@ import type { TFunction } from "i18next";
 import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
+import { day, discountText, unixTime } from "../productDetail/format";
 import { categoryName } from "./categories";
+import { stockIn, stockText, type StockUnitsByBase } from "./model/stockUnit";
 import { NameCell } from "./parts/NameCell";
 import { ProductThumb } from "./parts/ProductThumb";
 import { type RowActions, RowMenu } from "./parts/RowMenu";
 import { StockCell } from "./parts/StockCell";
+import type { OptionalColumn } from "./prefs";
 
-export type ProdColumn = "name" | "category" | "unit" | "stock" | "price" | "actions";
+export type ProdColumn = "name" | OptionalColumn | "actions";
 
 interface ColumnsOptions {
   t: TFunction;
@@ -22,16 +25,33 @@ interface ColumnsOptions {
   pharmacy: boolean;
   // phone: the cards' layout, one card per product.
   phone: boolean;
+  // hidden: the optional columns switched off in "..." > Kolom (desktop).
+  hidden: ReadonlySet<OptionalColumn>;
+  // stockUnits: the pack each base unit's stock is shown in ("Satuan stok").
+  stockUnits: StockUnitsByBase;
+  // supplierName: the last supplier's name by id ("" while unknown).
+  supplierName(id: string): string;
 }
 
 // columnsOf gives the list's columns (kit example): the picture and name with
-// the SKU under it, the category, the base unit, the ready stock (right, with
-// a Low / Out badge), the base unit's price, then the "...". The server pages
-// and searches, so no column sorts (a sort would only order one page). On
-// phones a card shows the name with the category and "price per unit", the
-// stock badge and the "...".
-export function columnsOf({ t, lang, actions, categories, threshold, pharmacy, phone }: ColumnsOptions): Column<Product, ProdColumn>[] {
+// the SKU under it, then the optional columns in the old list's order: the
+// category, the base unit, the ready stock (right, with a Low / Out badge),
+// on order, the base unit's price, the last opname, and the restock group
+// (last price, qty, discount, ordered, arrived, supplier; hidden until picked
+// in "..." > Kolom), then the "...". Stock figures follow "Satuan stok". The
+// server pages and searches, so no column sorts. On phones a card shows the
+// name with the category and "price per unit", the stock badge and the "...".
+export function columnsOf(o: ColumnsOptions): Column<Product, ProdColumn>[] {
+  const { t, lang, actions, categories, threshold, pharmacy, phone, hidden, stockUnits, supplierName } = o;
   const price = (p: Product) => formatMoney(Number(p.unitPrice), lang);
+  const num = (n: bigint) => n.toLocaleString(lang === "en" ? "en-US" : "id-ID");
+  const inUnit = (qty: bigint, p: Product) => {
+    const s = stockIn(qty, p.units, p.unit, stockUnits);
+    // A base count shows as a bare number (the unit has its own column).
+    return s.unit === p.unit && s.rest === 0n ? num(s.qty) : stockText(s, num);
+  };
+  const restocked = (p: Product) => p.lastRestockArrivedAt > 0n;
+  const dash = (s: string) => s || "—";
   const name = (lines: (p: Product) => string[]): Column<Product, ProdColumn> => ({
     key: "name",
     header: t("inventory.products.name"),
@@ -52,7 +72,7 @@ export function columnsOf({ t, lang, actions, categories, threshold, pharmacy, p
     key: "stock",
     header: t("v2.products.col.stock"),
     value: (p) => p.readyStock,
-    cell: (p) => <StockCell stock={p.readyStock} threshold={threshold} />,
+    cell: (p) => <StockCell stock={p.readyStock} threshold={threshold} text={inUnit(p.readyStock, p)} />,
     numeric: true,
     sortable: false,
     card: "badge",
@@ -72,8 +92,7 @@ export function columnsOf({ t, lang, actions, categories, threshold, pharmacy, p
     ];
     return [name(lines), stock, menu];
   }
-  return [
-    name(() => []),
+  const optional: Column<Product, ProdColumn>[] = [
     {
       key: "category",
       header: t("v2.products.col.category"),
@@ -83,7 +102,67 @@ export function columnsOf({ t, lang, actions, categories, threshold, pharmacy, p
     },
     { key: "unit", header: t("inventory.products.unit"), value: (p) => p.unit, sortable: false },
     stock,
+    {
+      key: "onOrder",
+      header: t("inventory.products.onOrder"),
+      value: (p) => p.onOrderStock,
+      cell: (p) => (p.onOrderStock > 0n ? inUnit(p.onOrderStock, p) : "—"),
+      numeric: true,
+      sortable: false,
+    },
     { key: "price", header: t("v2.products.col.price"), value: (p) => p.unitPrice, cell: price, numeric: true, sortable: false },
-    menu,
+    {
+      key: "lastStocktake",
+      header: t("inventory.products.lastStocktake"),
+      value: (p) => p.lastStocktakeDate,
+      cell: (p) => dash(day(p.lastStocktakeDate)),
+      sortable: false,
+    },
+    {
+      key: "lastRestockPrice",
+      header: t("inventory.products.lastRestockPrice"),
+      value: (p) => p.lastRestockPrice,
+      cell: (p) => (restocked(p) ? formatMoney(Number(p.lastRestockPrice), lang) : "—"),
+      numeric: true,
+      sortable: false,
+    },
+    {
+      key: "lastRestockQty",
+      header: t("inventory.products.lastRestockQty"),
+      value: (p) => p.lastRestockQty,
+      cell: (p) => (restocked(p) ? num(p.lastRestockQty) : "—"),
+      numeric: true,
+      sortable: false,
+    },
+    {
+      key: "lastRestockDiscount",
+      header: t("inventory.products.lastRestockDiscount"),
+      value: (p) => p.lastRestockDiscountValue,
+      cell: (p) => (restocked(p) ? dash(discountText(p.lastRestockDiscountType, p.lastRestockDiscountValue)) : "—"),
+      numeric: true,
+      sortable: false,
+    },
+    {
+      key: "lastRestockCreated",
+      header: t("inventory.products.lastRestockCreated"),
+      value: (p) => p.lastRestockCreatedAt,
+      cell: (p) => dash(unixTime(p.lastRestockCreatedAt)),
+      sortable: false,
+    },
+    {
+      key: "lastRestockArrived",
+      header: t("inventory.products.lastRestockArrived"),
+      value: (p) => p.lastRestockArrivedAt,
+      cell: (p) => dash(unixTime(p.lastRestockArrivedAt)),
+      sortable: false,
+    },
+    {
+      key: "lastSupplier",
+      header: t("inventory.products.lastSupplier"),
+      value: (p) => supplierName(p.lastRestockSupplierId),
+      cell: (p) => (p.lastRestockSupplierId ? dash(supplierName(p.lastRestockSupplierId)) : "—"),
+      sortable: false,
+    },
   ];
+  return [name(() => []), ...optional.filter((c) => !hidden.has(c.key as OptionalColumn)), menu];
 }

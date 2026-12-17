@@ -44,7 +44,7 @@ export function FilterButton({
       positioning={{ placement: "bottom-start" }}
     >
       <Popover.Trigger asChild>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="outline" hideBelow="md" data-testid="filter">
           <icons.filter />
           {count > 0 ? t("v2.products.filter.buttonCount", { n: count }) : t("v2.products.filter.button")}
         </Button>

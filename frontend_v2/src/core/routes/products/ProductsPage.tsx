@@ -8,34 +8,48 @@ import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
+import { downloadCsv } from "../../lib/csv";
 import { canManageProducts } from "../../lib/roles";
 import { usePack } from "../../pack/active";
 import { useAppTitle } from "../../queries/settings";
 import { columnsOf, type ProdColumn } from "./columns";
 import { ImportDialog } from "./import/ImportDialog";
+import { productCsvColumns, productCsvRow, productsCsvName } from "./model/exportCsv";
+import { unitGroups } from "./model/stockUnit";
 import { FilterButton } from "./parts/FilterButton";
 import { FilterChips } from "./parts/FilterChips";
 import { NoProducts } from "./parts/NoProducts";
 import { Pager } from "./parts/Pager";
+import { PhoneFilters } from "./parts/PhoneFilters";
 import type { RowActions } from "./parts/RowMenu";
 import { SummaryRow } from "./parts/SummaryRow";
+import { TableMenu } from "./parts/TableMenu";
+import { type OptionalColumn, readHidden, readStockUnits, saveHidden, saveStockUnits, toggled } from "./prefs";
 import {
+  fetchProductsForExport,
   PAGE_SIZE,
+  supplierNames,
   useArchiveProduct,
   useCategories,
   useLowStockThreshold,
   useProductList,
   useProductSummary,
+  useSupplierNames,
   useUnarchiveProduct,
+  useUnitCatalog,
 } from "./queries";
 import { useListState } from "./useListState";
 
 // ProductsPage is /products, the catalog ("Obat" in pharmacy mode), ported
 // from the kit's Products example onto ListProducts: the count, Import
 // (outline) and Add (solid) for managers, the stock tiles, the search by name
-// or SKU, Filter (category, archived, opname) with its chips, the table with
-// the stock badges and the row's "...". Every role reads it; the till sees no
-// write control. Search, filters and pages run on the server.
+// or SKU, Filter (category, archived, opname) with its chips, the "..." with
+// Kolom (the old list's columns, restock group included), Satuan stok (stock
+// read in strip/box per base unit) and Ekspor CSV (every matching product,
+// the old list's twelve columns), the table with the stock badges and the
+// row's "...". On phones one filter button holds the filters, the stock unit
+// and the export. Every role reads it (cost is readable by every role); the
+// till sees no write control. Search, filters and pages run on the server.
 export default function ProductsPage() {
   const { t } = useTranslation();
   const { lang } = useT();
@@ -46,6 +60,8 @@ export default function ProductsPage() {
   const shop = useAppTitle();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
   const [importOpen, setImportOpen] = useState(false);
+  const [hidden, setHidden] = useState<ReadonlySet<OptionalColumn>>(() => readHidden());
+  const [stockUnits, setStockUnits] = useState<Record<string, string>>(() => readStockUnits());
 
   const list = useListState();
   const { filter } = list;
@@ -56,6 +72,12 @@ export default function ProductsPage() {
   const threshold = useLowStockThreshold(manage);
   const archive = useArchiveProduct();
   const unarchive = useUnarchiveProduct();
+  const catalogQ = useUnitCatalog();
+  const rows = listQ.data?.rows;
+  const groups = useMemo(() => unitGroups(catalogQ.data ?? [], rows ?? []), [catalogQ.data, rows]);
+  const showSupplier = !phone && !hidden.has("lastSupplier");
+  const namesQ = useSupplierNames((rows ?? []).map((p) => p.lastRestockSupplierId), showSupplier);
+  const names = namesQ.data;
 
   const actions: RowActions = useMemo(
     () => ({
@@ -86,9 +108,50 @@ export default function ProductsPage() {
   );
 
   const columns = useMemo(
-    () => columnsOf({ t, lang, actions, categories, threshold, pharmacy: rx, phone }),
-    [t, lang, actions, categories, threshold, rx, phone],
+    () =>
+      columnsOf({
+        t,
+        lang,
+        actions,
+        categories,
+        threshold,
+        pharmacy: rx,
+        phone,
+        hidden,
+        stockUnits,
+        supplierName: (id) => names?.get(id) ?? "",
+      }),
+    [t, lang, actions, categories, threshold, rx, phone, hidden, stockUnits, names],
   );
+
+  const toggleColumn = (c: OptionalColumn) =>
+    setHidden((h) => {
+      const next = toggled(h, c);
+      saveHidden(next);
+      return next;
+    });
+  const setStockUnit = (base: string, pack: string) =>
+    setStockUnits((s) => {
+      const next = { ...s, [base]: pack };
+      saveStockUnits(next);
+      return next;
+    });
+
+  const exportCsv = async () => {
+    try {
+      const all = await fetchProductsForExport(filter);
+      const sup = await supplierNames(all.rows.map((p) => p.lastRestockSupplierId));
+      downloadCsv(
+        productsCsvName(t("glossary.product")),
+        all.rows.map((p) => productCsvRow(p, (id) => sup.get(id) ?? "")),
+        productCsvColumns(t),
+      );
+      if (all.capped) notify(t("v2.products.menu.exportedCapped", { n: all.rows.length, total: all.total }), "warning");
+      else notify(t("v2.products.menu.exported", { count: all.rows.length }), "success");
+    } catch (err) {
+      notify.failed({ title: t("v2.products.menu.exportFailed"), error: err });
+    }
+  };
 
   const onAdd = () => navigate("/products/new");
   const add = { value: "add", label: t("inventory.products.addTitle"), icon: <icons.add />, onSelect: onAdd };
@@ -139,11 +202,26 @@ export default function ProductsPage() {
             >
               <DataTable.Toolbar>
                 <DataTable.Search placeholder={t("inventory.products.searchPlaceholder")} />
-                <FilterButton
+                <PhoneFilters
                   filter={filter}
                   categories={categories}
-                  onApply={(f) => list.setFilter(f)}
+                  onChange={(f) => list.setFilter(f)}
+                  groups={groups}
+                  stockUnits={stockUnits}
+                  onStockUnit={setStockUnit}
+                  onExport={() => void exportCsv()}
                 />
+                <FilterButton filter={filter} categories={categories} onApply={(f) => list.setFilter(f)} />
+                <DataTable.Actions hideBelow="md">
+                  <TableMenu
+                    hidden={hidden}
+                    onToggleColumn={toggleColumn}
+                    groups={groups}
+                    stockUnits={stockUnits}
+                    onStockUnit={setStockUnit}
+                    onExport={() => void exportCsv()}
+                  />
+                </DataTable.Actions>
               </DataTable.Toolbar>
               <FilterChips filter={filter} categories={categories} onChange={(f) => list.setFilter(f)} />
               <DataTable.Table
