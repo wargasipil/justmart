@@ -2,7 +2,7 @@
         migrate-up migrate-down migrate-status migrate-create \
         web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
-        portable-windows portable-windows-licensed test-license backup faq-video \
+        portable-windows portable-windows-licensed test-license backup faq-video justdev \
         release-demo release-seed release-video release-encode release-all \
         graph graph-full graph-label graph-viz \
         fly-app fly-volume fly-secrets fly-setup fly-deploy fly-status fly-logs fly-ssh
@@ -116,6 +116,14 @@ embed-web:
 	npm --prefix frontend run build
 	rm -rf backend/internal/web/dist/assets
 	cp -r frontend/dist/. backend/internal/web/dist/
+
+# Developer CLI -> bin/justdev(.exe). `bin/justdev build --commit <ref>` builds a
+# commit's full release set in a temporary git worktree (never this tree) into
+# dist/justdev/<shortsha>[-licensed]/. Works without make too:
+#   go -C backend build -o ../bin/justdev.exe ./cmd/justdev
+justdev:
+	@mkdir -p bin
+	$(GO_BACKEND) build -o ../bin/justdev$(if $(filter Windows_NT,$(OS)),.exe,) ./cmd/justdev
 
 # Native single binary -> dist/justmart (serves UI + /api + auto-migrates).
 build: embed-web
@@ -265,7 +273,7 @@ portable-windows-licensed:
 # same package with -tags license for the enforcing half.
 # Package lists shared with `make acceptance` (scripts/acceptance/run.mjs), so its base step runs exactly
 # what test-unit / test-unit-postgres run.
-GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/...
+GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/...
 GO_UNIT_PG_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/...
 
 test-unit: test-migrations

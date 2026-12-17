@@ -27,6 +27,8 @@ data/
 
 # Go
 /backend/bin/
+# justdev (make justdev); its build output lands in /dist/justdev/, ignored below
+/bin/
 /backend/tmp/
 /backend/backups/
 /backend/event_data/
