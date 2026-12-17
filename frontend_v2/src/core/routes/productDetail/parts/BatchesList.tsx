@@ -1,5 +1,6 @@
-import { chakra, IconButton } from "@chakra-ui/react";
-import { type Column, icons, type SortState, StatusBadge } from "@wargasipil/san-ui-kit";
+import { Button, chakra, HStack, IconButton } from "@chakra-ui/react";
+import { type Column, DetailPage, icons, type SortState, StatusBadge } from "@wargasipil/san-ui-kit";
+import { SlidersHorizontalIcon } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +8,10 @@ import { useTranslation } from "react-i18next";
 import { type Batch, ExpirySource } from "@gen/inventory_iface/v1/batch_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
+import { activeWarehouseId } from "../../../lib/warehouse";
+import { AddBatchDialog, type AddBatchTarget } from "../../stock/parts/AddBatchDialog";
+import { AdjustDialog, type AdjustTarget } from "../../stock/parts/AdjustDialog";
+import { useMyWarehouses } from "../../stock/queries";
 import { baseUnitsIn, costForUnit, costUnitsOf, count, day, daysUntil, expiryLevel, money } from "../format";
 import { useBatches, useSupplierRefs } from "../queries";
 import { ExpiryDialog } from "./ExpiryDialog";
@@ -22,7 +27,45 @@ import { ServerTable } from "./ServerTable";
 const SORT_KEY: Record<string, string> = { batch: "batch_number", supplier: "supplier", expiry: "expiry", qty: "qty" };
 const serverKey = (key: string) => (key.startsWith("cost") ? "cost" : (SORT_KEY[key] ?? ""));
 
-export function BatchesList({ product: p, canManage }: { product: Product; canManage: boolean }) {
+// BatchesPanel is the tab with, for a manager, Tambah batch and Koreksi stok
+// (the product's lots in the active warehouse, empty ones too) in its title
+// row, and Koreksi on each lot.
+export function BatchesPanel({ product: p, canManage }: { product: Product; canManage: boolean }) {
+  const { t } = useTranslation();
+  const whs = useMyWarehouses(canManage).data;
+  const activeId = activeWarehouseId();
+  const wh = whs?.find((w) => w.id === activeId) ?? whs?.find((w) => w.isDefault) ?? whs?.[0];
+  const here = { warehouseId: activeId || wh?.id || "", warehouseName: wh?.name ?? "" };
+  const unit = p.units.find((u) => u.isBase)?.name || p.unit;
+  const [adding, setAdding] = useState<AddBatchTarget | null>(null);
+  const [adjusting, setAdjusting] = useState<AdjustTarget | null>(null);
+  const adjust = (b?: Batch) => setAdjusting({ ...here, productId: p.id, productName: p.name, unit, batch: b });
+  const actions = canManage ? (
+    <HStack gap="2">
+      <Button size="sm" variant="outline" onClick={() => adjust()} data-testid="product-adjust">
+        <SlidersHorizontalIcon />
+        {t("v2.stock.adj.action")}
+      </Button>
+      <Button size="sm" variant="outline" onClick={() => setAdding({ ...here, product: p })} data-testid="product-add-batch">
+        <icons.add />
+        {t("v2.stock.add.action")}
+      </Button>
+    </HStack>
+  ) : undefined;
+  return (
+    <DetailPage.Panel value="batches" actions={actions}>
+      <BatchesList product={p} canManage={canManage} onAdjust={adjust} />
+      {canManage && (
+        <>
+          <AddBatchDialog target={adding} onClose={() => setAdding(null)} />
+          <AdjustDialog target={adjusting} onClose={() => setAdjusting(null)} />
+        </>
+      )}
+    </DetailPage.Panel>
+  );
+}
+
+export function BatchesList({ product: p, canManage, onAdjust }: { product: Product; canManage: boolean; onAdjust?(b: Batch): void }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState | null>(null);
@@ -64,6 +107,28 @@ export function BatchesList({ product: p, canManage }: { product: Product; canMa
     ),
     { key: "qty", header: t("inventory.batches.qty"), value: (b) => b.currentQuantity, cell: (b) => count(b.currentQuantity), numeric: true },
   ];
+  if (canManage && onAdjust) {
+    columns.push({
+      key: "adjust",
+      header: "",
+      sortable: false,
+      cell: (b) => (
+        <Button
+          size="xs"
+          variant="ghost"
+          color="brand.fg"
+          aria-label={t("v2.stock.adj.ofBatch", { no: b.batchNumber || "—" })}
+          onClick={(e) => {
+            e.stopPropagation();
+            onAdjust(b);
+          }}
+        >
+          <SlidersHorizontalIcon />
+          {t("v2.stock.adj.short")}
+        </Button>
+      ),
+    });
+  }
 
   return (
     <>

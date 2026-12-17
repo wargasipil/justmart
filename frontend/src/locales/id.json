@@ -1631,6 +1631,9 @@
     },
     "business": {
       "notInPack": "Fitur ini tidak ada di jenis usaha toko ini."
+    },
+    "movement": {
+      "negativeStock": "Stok batch ini di gudang ini tidak cukup untuk dikurangi sebanyak itu"
     }
   },
   "credit": {

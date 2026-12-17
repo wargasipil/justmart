@@ -146,7 +146,16 @@ export default function ProductsPage() {
                 />
               </DataTable.Toolbar>
               <FilterChips filter={filter} categories={categories} onChange={(f) => list.setFilter(f)} />
-              <DataTable.Table empty={<NoProducts pharmacy={rx} onAdd={manage && !filter.archived ? onAdd : undefined} />} />
+              <DataTable.Table
+                empty={
+                  <NoProducts
+                    pharmacy={rx}
+                    filtered={!!(filter.query || filter.categoryId || filter.opnameBefore || filter.archived)}
+                    onAdd={manage && !filter.archived ? onAdd : undefined}
+                    onImport={manage ? () => setImportOpen(true) : undefined}
+                  />
+                }
+              />
             </DataTable.Root>
             <Pager page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} />
           </>

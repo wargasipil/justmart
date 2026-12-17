@@ -121,3 +121,10 @@ export function isDraftConflict(err: unknown): boolean {
 export function isoDay(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
+
+// lotsToAdd: the lots a search found for "Tambah batch" on an opname, each
+// marked when it is already on the sheet (it cannot be added twice).
+export function lotsToAdd<B extends { id: string }>(found: readonly B[], lines: readonly { batchId: string }[]): { b: B; inSheet: boolean }[] {
+  const have = new Set(lines.map((l) => l.batchId));
+  return found.map((b) => ({ b, inSheet: have.has(b.id) }));
+}

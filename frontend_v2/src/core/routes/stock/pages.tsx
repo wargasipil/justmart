@@ -1,10 +1,15 @@
-import { AppShell, PageHeader } from "@wargasipil/san-ui-kit";
+import { Button, useBreakpointValue } from "@chakra-ui/react";
+import { AppShell, icons, PageHeader } from "@wargasipil/san-ui-kit";
 import { ClipboardCheckIcon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
+import { useAuth } from "../../lib/auth";
+import { canManageProducts } from "../../lib/roles";
 import { BatchesView } from "./BatchesView";
+import { StockImportDialog, type StockImportTarget } from "./import/StockImportDialog";
+import { AddBatchDialog, type AddBatchTarget } from "./parts/AddBatchDialog";
 import { PAGE_SIZE } from "./format";
 import { MovementsView } from "./MovementsView";
 import { StartDialog, type StartTarget } from "./parts/StartDialog";
@@ -29,17 +34,46 @@ function Frame({ title, description, actions, body }: { title: string; descripti
   );
 }
 
+// BatchesPage: Impor stok (outline) and the solid Tambah batch for a
+// manager — stock that comes in without a purchase order lands in the
+// warehouse the page shows. Phones: Tambah batch in the bottom bar, Impor
+// stok in its "...".
 export function BatchesPage() {
   const { t } = useTranslation();
   const wh = useWarehouseChoice();
+  const { user } = useAuth();
+  const manage = canManageProducts(user?.role);
+  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  const [adding, setAdding] = useState<AddBatchTarget | null>(null);
+  const [importing, setImporting] = useState<StockImportTarget | null>(null);
+  const here = { warehouseId: wh.id || wh.shown?.id || "", warehouseName: wh.shown?.name ?? "" };
+  const add = { value: "add", label: t("v2.stock.add.action"), icon: <icons.add />, onSelect: () => setAdding(here) };
+  const imp = { value: "import", label: t("v2.stock.imp.action"), icon: <icons.upload />, onSelect: () => setImporting(here) };
+  const actions = manage ? (
+    phone ? (
+      <AppShell.PageActions main={add} more={[imp]} phoneOnly />
+    ) : (
+      <>
+        <Button size="sm" variant="outline" onClick={imp.onSelect} data-testid="stock-import">
+          <icons.upload />
+          {imp.label}
+        </Button>
+        <AppShell.PageActions main={add} />
+      </>
+    )
+  ) : undefined;
   return (
-    <BatchesView
-      warehouseId={wh.id}
-      warehouseName={wh.shown?.name ?? ""}
-      picker={wh}
-      pageSize={PAGE_SIZE}
-      frame={(_, body) => <Frame title={t("v2.stock.bat.title")} description={t("v2.stock.bat.description")} body={body} />}
-    />
+    <>
+      <BatchesView
+        warehouseId={wh.id}
+        warehouseName={wh.shown?.name ?? ""}
+        picker={wh}
+        pageSize={PAGE_SIZE}
+        frame={(_, body) => <Frame title={t("v2.stock.bat.title")} description={t("v2.stock.bat.description")} actions={actions} body={body} />}
+      />
+      <AddBatchDialog target={adding} onClose={() => setAdding(null)} />
+      <StockImportDialog target={importing} onClose={() => setImporting(null)} />
+    </>
   );
 }
 

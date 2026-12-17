@@ -385,6 +385,10 @@ enum ImportProductStatus {
   IMPORT_PRODUCT_STATUS_CREATED = 1;
   IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE = 2; // a product with that SKU already exists
   IMPORT_PRODUCT_STATUS_ERROR = 3;             // validation / DB error (see message)
+  // Only with update_existing: the SKU exists and the row changed it (see
+  // changes), or the row already matches it (nothing written).
+  IMPORT_PRODUCT_STATUS_UPDATED = 4;
+  IMPORT_PRODUCT_STATUS_UNCHANGED = 5;
 }
 message ImportProductResult {
   int32 row = 1;                 // 0-based index into the request's products
@@ -392,14 +396,33 @@ message ImportProductResult {
   ImportProductStatus status = 3;
   string product_id = 4;         // set when CREATED
   string message = 5;            // reason when ERROR
+  // UPDATED: what the row changes, as stable tokens: "name", "price",
+  // "units", "prescription".
+  repeated string changes = 6;
 }
 // Reuses CreateProductRequest as the row type — the client builds one per CSV row.
-message ImportProductsRequest { repeated CreateProductRequest products = 1; }
+message ImportProductsRequest {
+  repeated CreateProductRequest products = 1;
+  // Check only: every row is judged exactly as a real import would (same
+  // transaction, rolled back), nothing is saved. The import dialog's
+  // "Periksa" step.
+  bool dry_run = 2;
+  // Re-import: a row whose SKU exists updates that product (name, sell
+  // price, pack units by name: added or repriced, never removed) instead of
+  // being skipped. A different base unit is refused for that row.
+  bool update_existing = 3;
+  // The file has a prescription column, so an update may change the flag.
+  // Without it an update keeps the product's flag (a bool cannot say
+  // "not given").
+  bool prescription_column = 4;
+}
 message ImportProductsResponse {
   repeated ImportProductResult results = 1; // one per input row, in order
   int32 created = 2;
   int32 skipped = 3;
   int32 errored = 4;
+  int32 updated = 5;
+  int32 unchanged = 6;
 }
 
 message UpdateProductRequest {

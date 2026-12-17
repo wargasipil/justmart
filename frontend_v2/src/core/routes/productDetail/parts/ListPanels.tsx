@@ -2,7 +2,7 @@ import { DetailPage } from "@wargasipil/san-ui-kit";
 
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
-import { BatchesList } from "./BatchesList";
+import { BatchesPanel } from "./BatchesList";
 import { DiscountsList } from "./DiscountsList";
 import { MovementsList, RestockList, TierPriceList, UnitPriceList } from "./HistoryLists";
 import { TiersList, UnitsTable } from "./PriceLists";
@@ -22,9 +22,7 @@ export function ListPanels({ product: p, canManage }: { product: Product; canMan
       <DetailPage.Panel value="discounts">
         <DiscountsList product={p} canManage={canManage} />
       </DetailPage.Panel>
-      <DetailPage.Panel value="batches">
-        <BatchesList product={p} canManage={canManage} />
-      </DetailPage.Panel>
+      <BatchesPanel product={p} canManage={canManage} />
       <DetailPage.Panel value="movements">
         <MovementsList productId={p.id} />
       </DetailPage.Panel>

@@ -32,8 +32,9 @@ export function CountProgress({ p }: { p: CountProgressData }) {
 }
 
 // ScanBox is where a scanner types: a batch number or a SKU and Enter finds
-// its line (the scanner sends the Enter); an unknown code says so.
-export function ScanBox({ lines, onFound }: { lines: readonly StocktakeLine[]; onFound(l: StocktakeLine): void }) {
+// its line (the scanner sends the Enter). An unknown code says so and, with
+// onMissing (a manager), opens Tambah batch searching that code.
+export function ScanBox({ lines, onFound, onMissing }: { lines: readonly StocktakeLine[]; onFound(l: StocktakeLine): void; onMissing?(code: string): void }) {
   const { t } = useTranslation();
   const [code, setCode] = useState("");
   return (
@@ -42,7 +43,11 @@ export function ScanBox({ lines, onFound }: { lines: readonly StocktakeLine[]; o
         e.preventDefault();
         const found = findLine(lines, code);
         if (!found) {
-          if (code.trim()) notify(t("v2.stock.cnt.notFound", { code: code.trim() }), "warning", t("v2.stock.cnt.notFoundHint"));
+          if (!code.trim()) return;
+          if (onMissing) {
+            onMissing(code.trim());
+            setCode("");
+          } else notify(t("v2.stock.cnt.notFound", { code: code.trim() }), "warning", t("v2.stock.cnt.notFoundHint"));
           return;
         }
         setCode("");

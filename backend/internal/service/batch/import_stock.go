@@ -25,11 +25,17 @@ const maxImportStockRows = 5000
 // reported as SKIPPED (so re-importing a file with batch numbers is safe).
 var errBatchExists = errors.New("a batch with this number already exists for the product")
 
+// errDryRun rolls back a row's transaction once it was judged (dry_run).
+var errDryRun = errors.New("dry run")
+
 // ImportStock bulk-creates opening-stock batches from a parsed CSV (first-time
 // offline inventory migration). SKU-keyed, best-effort: each row is its own
 // transaction so one bad row never blocks the rest. Each created row makes one
 // batch + a PURCHASE movement of the (base-unit) quantity into the active
-// warehouse. Per-row outcomes: CREATED / SKIPPED_EXISTS / ERROR.
+// warehouse. Per-row outcomes: CREATED / SKIPPED_EXISTS / ERROR. dry_run
+// judges every row the same way and rolls it back (the import dialog's check
+// step). The same (SKU, batch number) twice in one request: the second row is
+// SKIPPED_EXISTS, so a check agrees with the real import.
 func (s *BatchService) ImportStock(
 	ctx context.Context,
 	req *connect.Request[inventoryifacev1.ImportStockRequest],
@@ -53,6 +59,7 @@ func (s *BatchService) ImportStock(
 
 	results := make([]*inventoryifacev1.ImportStockResult, 0, len(rows))
 	var created, skipped, errored int32
+	seenBatch := map[string]bool{}
 
 	for i, row := range rows {
 		res := &inventoryifacev1.ImportStockResult{Row: int32(i), Sku: strings.TrimSpace(row.Sku)}
@@ -79,6 +86,17 @@ func (s *BatchService) ImportStock(
 				results = append(results, res)
 				continue
 			}
+		}
+
+		if bn := strings.TrimSpace(row.BatchNumber); bn != "" {
+			key := strings.ToLower(res.Sku) + "|" + bn
+			if seenBatch[key] {
+				res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_SKIPPED_EXISTS
+				skipped++
+				results = append(results, res)
+				continue
+			}
+			seenBatch[key] = true
 		}
 
 		var batchID string
@@ -169,8 +187,15 @@ func (s *BatchService) ImportStock(
 				return fmt.Errorf("create movement: %w", err)
 			}
 			batchID = b.ID
+			if req.Msg.DryRun {
+				batchID = "" // rolled back: there is no lot
+				return errDryRun
+			}
 			return nil
 		})
+		if errors.Is(txErr, errDryRun) {
+			txErr = nil
+		}
 
 		switch {
 		case txErr == nil:

@@ -12,6 +12,7 @@ import { useLang } from "./format";
 import { type Quick, quicks } from "./model/expiry";
 import { type BatchFilter, useBatches, useFilterChoices, useManufacturerRefs, useProductRefs, useQuickCounts, useSupplierRefs } from "./queries";
 import { type BatchActions, type BatchRow, type BatColumn, batchColumns } from "./parts/batchColumns";
+import { AdjustDialog, type AdjustTarget } from "./parts/AdjustDialog";
 import { DisposeDialog, type DisposeTarget } from "./parts/DisposeDialog";
 import { type Chip, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
 import { TableSkeleton } from "./parts/Skeleton";
@@ -50,6 +51,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
   const [quick, setQuick] = useState<Quick>("action");
   const [page, setPage] = useState(1);
   const [disposing, setDisposing] = useState<DisposeTarget | null>(null);
+  const [adjusting, setAdjusting] = useState<AdjustTarget | null>(null);
 
   useEffect(() => {
     const h = setTimeout(() => {
@@ -81,6 +83,15 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
   const actions = useMemo<BatchActions>(
     () => ({
       dispose: (r) => setDisposing({ b: r.b, productName: r.product, warehouseId, warehouseName }),
+      adjust: (r) =>
+        setAdjusting({
+          warehouseId,
+          warehouseName,
+          productId: r.b.productId,
+          productName: r.product,
+          unit: r.b.units.find((u) => u.isBase)?.name ?? "",
+          batch: r.b,
+        }),
       open: (r) => navigate(`/products/${r.b.productId}?tab=batches`),
     }),
     [navigate, warehouseId, warehouseName],
@@ -169,6 +180,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
       </DataTable.Root>
       <ServerPager page={page} pageSize={pageSize} total={listQ.data?.total ?? 0} onPageChange={setPage} />
       <DisposeDialog target={disposing} onClose={() => setDisposing(null)} />
+      <AdjustDialog target={adjusting} onClose={() => setAdjusting(null)} />
     </>
   );
   return <>{frame(counts.all, body)}</>;

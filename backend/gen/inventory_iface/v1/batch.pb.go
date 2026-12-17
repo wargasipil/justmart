@@ -950,8 +950,11 @@ func (x *ImportStockResult) GetMessage() string {
 }
 
 type ImportStockRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Rows          []*ImportStockRow      `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Rows  []*ImportStockRow      `protobuf:"bytes,1,rep,name=rows,proto3" json:"rows,omitempty"`
+	// Check only: each row is judged exactly as a real import would (same
+	// transaction, rolled back); nothing is saved.
+	DryRun        bool `protobuf:"varint,2,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -991,6 +994,13 @@ func (x *ImportStockRequest) GetRows() []*ImportStockRow {
 		return x.Rows
 	}
 	return nil
+}
+
+func (x *ImportStockRequest) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
 }
 
 type ImportStockResponse struct {
@@ -1891,9 +1901,10 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12=\n" +
 	"\x06status\x18\x03 \x01(\x0e2%.inventory_iface.v1.ImportStockStatusR\x06status\x12\x19\n" +
 	"\bbatch_id\x18\x04 \x01(\tR\abatchId\x12\x18\n" +
-	"\amessage\x18\x05 \x01(\tR\amessage\"L\n" +
+	"\amessage\x18\x05 \x01(\tR\amessage\"e\n" +
 	"\x12ImportStockRequest\x126\n" +
-	"\x04rows\x18\x01 \x03(\v2\".inventory_iface.v1.ImportStockRowR\x04rows\"\xa4\x01\n" +
+	"\x04rows\x18\x01 \x03(\v2\".inventory_iface.v1.ImportStockRowR\x04rows\x12\x17\n" +
+	"\adry_run\x18\x02 \x01(\bR\x06dryRun\"\xa4\x01\n" +
 	"\x13ImportStockResponse\x12?\n" +
 	"\aresults\x18\x01 \x03(\v2%.inventory_iface.v1.ImportStockResultR\aresults\x12\x18\n" +
 	"\acreated\x18\x02 \x01(\x05R\acreated\x12\x18\n" +

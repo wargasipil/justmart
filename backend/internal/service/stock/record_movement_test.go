@@ -99,6 +99,7 @@ func TestRecordMovement_AdjustmentHappyPath(t *testing.T) {
 	require.Equal(t, ownerID, m.UserId)
 }
 
+// acceptance: ADJUST-2
 func TestRecordMovement_WriteOffNegativeGuard(t *testing.T) {
 	t.Parallel()
 	gormDB, cfg := servicetest.New(t)
@@ -119,6 +120,9 @@ func TestRecordMovement_WriteOffNegativeGuard(t *testing.T) {
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
+	var ce *connect.Error
+	require.ErrorAs(t, err, &ce)
+	require.Equal(t, "movement.negative_stock", ce.Message())
 
 	// The rolled-back movement must not be persisted: only the seed PURCHASE remains.
 	var count int64

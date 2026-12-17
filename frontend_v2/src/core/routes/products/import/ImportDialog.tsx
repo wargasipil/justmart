@@ -1,179 +1,150 @@
-import { Badge, Box, Button, chakra, HStack, Stack, Table, Text } from "@chakra-ui/react";
-import { FormAlert, FormDialog, formatMoney, icons, notify, useT } from "@wargasipil/san-ui-kit";
-import { FileUpIcon } from "lucide-react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { ImportDialog as KitImportDialog, type ImportColumn, type ImportResult, type ImportRow, formatMoney, useT } from "@wargasipil/san-ui-kit";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ImportProductStatus } from "@gen/inventory_iface/v1/product_pb";
+import type { ImportProductsResponse } from "@gen/inventory_iface/v1/product_pb";
 
-import { useImportProducts } from "../queries";
-import { downloadTemplate, parseProductsCsv, type ParsedRow } from "./parse";
+import { productClient } from "../../../lib/clients";
+import { downloadCsv } from "../../../lib/csv";
+import { describeError } from "../../../lib/errors";
+import { readSheet } from "../../../lib/sheet";
+import { type ProductCheckRow, productCheckRows } from "./check";
+import { downloadTemplate, type ParsedRow, parseProducts } from "./parse";
 
-interface ImportResult {
-  created: number;
-  skipped: number;
-  errored: number;
-  errors: { sku: string; message: string }[];
+// ImportDialog is the product import (design D12, imp_1.png) on the kit's
+// 3-step ImportDialog: Pilih file (CSV or .xlsx, the columns, the template),
+// Periksa (the server checks every row with nothing saved yet: Baru, Ubah —
+// a SKU that exists is UPDATED, matched by SKU — or Salah with the reason;
+// the wrong rows can be downloaded), Hasil (Dibuat / Diubah / Dilewati and a
+// report). Managers only (the page's gate).
+
+const toRequest = (r: ParsedRow) => ({
+  sku: r.sku,
+  name: r.name,
+  unit: r.unit,
+  unitPrice: BigInt(r.unitPrice),
+  prescriptionRequired: r.prescriptionRequired,
+  units: r.units.map((u) => ({
+    name: u.name,
+    factor: BigInt(u.factor),
+    sellPrice: BigInt(u.sellPrice),
+    sellable: true,
+    purchasable: true,
+    active: true,
+  })),
+});
+
+interface Checked {
+  rows: ProductCheckRow[];
+  headers: string[];
+  prescriptionColumn: boolean;
 }
 
-// ImportDialog is the old frontend's CSV import (ImportProductsDialog) in the
-// kit's FormDialog: choose a file, see each row checked (bad rows are skipped),
-// import the good ones in one ImportProducts call (existing SKUs are skipped by
-// the server), then the per-row outcome. With row errors the dialog stays open
-// to show them; otherwise it closes with a toast.
 export function ImportDialog({ open, onOpenChange, pharmacy }: { open: boolean; onOpenChange(open: boolean): void; pharmacy: boolean }) {
   const { t } = useTranslation();
   const { lang } = useT();
-  const input = useRef<HTMLInputElement>(null);
-  const importMut = useImportProducts();
-  const [fileName, setFileName] = useState("");
-  const [rows, setRows] = useState<ParsedRow[]>([]);
-  const [problem, setProblem] = useState("");
-  const [result, setResult] = useState<ImportResult | null>(null);
-  const valid = rows.filter((r) => !r.error);
+  const qc = useQueryClient();
+  const checked = useRef<Checked | null>(null);
+  const last = useRef<{ res: ImportProductsResponse; sent: ParsedRow[] } | null>(null);
+  const noun = t("glossary.product");
 
-  const reset = () => {
-    setFileName("");
-    setRows([]);
-    setProblem("");
-    setResult(null);
-    if (input.current) input.current.value = "";
-  };
+  const values = (r: ParsedRow) => ({
+    sku: r.sku || "—",
+    name: r.name || "—",
+    unit: [r.unit, ...r.units.map((u) => `${u.name} ×${u.factor}`)].filter(Boolean).join(" · ") || "—",
+    price: formatMoney(r.unitPrice, lang),
+  });
 
-  const onFile = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setFileName(file.name);
-    setResult(null);
-    void file.text().then((text) => {
-      const parsed = parseProductsCsv(text, t, pharmacy);
-      setRows(parsed.kind === "rows" ? parsed.rows : []);
-      setProblem(
-        parsed.kind === "missing"
-          ? t("inventory.products.importMissingColumns", { cols: parsed.columns.join(", ") })
-          : parsed.kind === "unreadable"
-            ? t("inventory.products.importParseError")
-            : "",
-      );
-    });
-  };
+  const columns: ImportColumn[] = [
+    { key: "sku", label: t("inventory.products.sku"), mono: true, card: "meta" },
+    { key: "name", label: t("inventory.products.name"), card: "title" },
+    { key: "unit", label: t("inventory.products.unit") },
+    { key: "price", label: t("v2.products.col.price"), numeric: true },
+  ];
 
-  const submit = async () => {
-    if (valid.length === 0) return false;
-    const res = await importMut.mutateAsync({
-      products: valid.map((r) => ({
-        sku: r.sku,
-        name: r.name,
-        unit: r.unit,
-        unitPrice: BigInt(r.unitPrice),
-        prescriptionRequired: r.prescriptionRequired,
-        units: r.units.map((u) => ({
-          name: u.name,
-          factor: BigInt(u.factor),
-          sellPrice: BigInt(u.sellPrice),
-          sellable: true,
-          purchasable: true,
-          active: true,
-        })),
-      })),
-    });
-    const summary = t("inventory.products.importSummary", { created: res.created, skipped: res.skipped, errored: res.errored });
-    const errors = res.results.filter((x) => x.status === ImportProductStatus.ERROR).map((x) => ({ sku: x.sku, message: x.message }));
-    if (errors.length === 0) {
-      notify(summary, "success");
-      reset();
-      return undefined;
+  const onFile = async (file: File) => {
+    let sheet;
+    try {
+      sheet = await readSheet(file);
+    } catch {
+      throw new Error(t("v2.products.imp.unreadable"));
     }
-    setRows([]);
-    setResult({ created: res.created, skipped: res.skipped, errored: res.errored, errors });
-    return false;
+    const parsed = parseProducts(sheet, t, pharmacy);
+    if (parsed.kind === "missing") throw new Error(t("inventory.products.importMissingColumns", { cols: parsed.columns.join(", ") }));
+    const sent = parsed.rows.filter((r) => !r.error);
+    const res = sent.length
+      ? await productClient.importProducts({
+          dryRun: true,
+          updateExisting: true,
+          prescriptionColumn: parsed.prescriptionColumn,
+          products: sent.map(toRequest),
+        })
+      : null;
+    const rows = productCheckRows(parsed.rows, sent, res, t, values, (m) => describeError(new Error(m)));
+    checked.current = { rows, headers: sheet.headers, prescriptionColumn: parsed.prescriptionColumn };
+    return { fileName: file.name, rows };
+  };
+
+  const onImport = async (rows: ImportRow[]): Promise<ImportResult> => {
+    const c = checked.current;
+    if (!c) return { created: 0, updated: 0, skipped: 0 };
+    const lines = new Set(rows.map((r) => r.line));
+    const sent = c.rows.filter((r) => lines.has(r.line)).map((r) => r.parsed);
+    const res = await productClient.importProducts({
+      updateExisting: true,
+      prescriptionColumn: c.prescriptionColumn,
+      products: sent.map(toRequest),
+    });
+    last.current = { res, sent };
+    await qc.invalidateQueries({ queryKey: ["products"] });
+    await qc.invalidateQueries({ queryKey: ["productDetail"] });
+    return { created: res.created, updated: res.updated, skipped: c.rows.length - res.created - res.updated };
+  };
+
+  const onErrorsDownload = (rows: ImportRow[]) => {
+    const c = checked.current;
+    if (!c) return;
+    const byLine = new Map(c.rows.map((r) => [r.line, r]));
+    const out: Record<string, string>[] = rows.map((r) => ({ ...(byLine.get(r.line)?.parsed.raw ?? {}), alasan: byLine.get(r.line)?.reasonText ?? "" }));
+    downloadCsv(t("v2.products.imp.errorsFile"), out, [...c.headers.filter(Boolean), "alasan"].map((h) => ({ key: h, header: h, text: h === "sku" })));
+  };
+
+  const onReportDownload = () => {
+    const l = last.current;
+    if (!l) return;
+    const out = l.res.results.map((r) => ({
+      baris: l.sent[r.row]?.row ?? "",
+      sku: r.sku,
+      hasil: t(`v2.products.imp.status.${r.status}`),
+      keterangan: r.changes.length ? r.changes.join(", ") : r.message,
+    }));
+    downloadCsv(t("v2.products.imp.reportFile"), out, [
+      { key: "baris", header: "baris" },
+      { key: "sku", header: "sku", text: true },
+      { key: "hasil", header: "hasil" },
+      { key: "keterangan", header: "keterangan" },
+    ]);
   };
 
   return (
-    <FormDialog
+    <KitImportDialog
       open={open}
-      onOpenChange={(e) => {
-        if (!e.open) reset();
-        onOpenChange(e.open);
-      }}
-      title={t("inventory.products.importTitle")}
-      size="lg"
-      saveLabel={t("inventory.products.importRun", { count: valid.length })}
-      onSubmit={submit}
-    >
-      <chakra.input ref={input} type="file" accept=".csv,text/csv" display="none" onChange={onFile} />
-      <Stack gap="3">
-        <HStack wrap="wrap" gap="2">
-          <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-            <FileUpIcon size={16} />
-            {t("inventory.products.importChooseFile")}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={downloadTemplate}>
-            <icons.download />
-            {t("inventory.products.importTemplate")}
-          </Button>
-          {fileName && (
-            <Text textStyle="sm" color="ink.muted" truncate>
-              {fileName}
-            </Text>
-          )}
-        </HStack>
-        <Text textStyle="xs" color="ink.muted">
-          {t("inventory.products.importHelp")}
-        </Text>
-        {problem && <FormAlert status="error" title={problem} />}
-        {result && (
-          <FormAlert status="warning" title={t("inventory.products.importSummary", { created: result.created, skipped: result.skipped, errored: result.errored })}>
-            <Stack gap="1" maxH="48" overflowY="auto">
-              {result.errors.map((e, i) => (
-                <Text key={i} textStyle="sm" fontFamily="mono">
-                  {e.sku || "—"}: {e.message}
-                </Text>
-              ))}
-            </Stack>
-          </FormAlert>
-        )}
-        {rows.length > 0 && (
-          <>
-            <HStack gap="4" textStyle="sm">
-              <Text>{t("inventory.products.importValidCount", { count: valid.length })}</Text>
-              {rows.length > valid.length && (
-                <Text color="red.fg">{t("inventory.products.importInvalidCount", { count: rows.length - valid.length })}</Text>
-              )}
-            </HStack>
-            <Box maxH="80" overflowY="auto" borderWidth="1px" rounded="md">
-              <Table.Root size="sm">
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader>#</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t("inventory.products.sku")}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t("inventory.products.name")}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t("inventory.products.unit")}</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end">{t("v2.products.col.price")}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{t("inventory.products.importStatus")}</Table.ColumnHeader>
-                  </Table.Row>
-                </Table.Header>
-                <Table.Body>
-                  {rows.map((r) => (
-                    <Table.Row key={r.row}>
-                      <Table.Cell color="ink.muted">{r.row}</Table.Cell>
-                      <Table.Cell fontFamily="mono">{r.sku || "—"}</Table.Cell>
-                      <Table.Cell>{r.name || "—"}</Table.Cell>
-                      <Table.Cell>{[r.unit, ...r.units.map((u) => `${u.name}×${u.factor}`)].filter(Boolean).join(" · ") || "—"}</Table.Cell>
-                      <Table.Cell textAlign="end">{formatMoney(r.unitPrice, lang)}</Table.Cell>
-                      <Table.Cell>
-                        <Badge colorPalette={r.error ? "red" : "green"} title={r.error}>
-                          {r.error ?? t("inventory.products.importRowValid")}
-                        </Badge>
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table.Root>
-            </Box>
-          </>
-        )}
-      </Stack>
-    </FormDialog>
+      onOpenChange={({ open: o }) => onOpenChange(o)}
+      title={t("v2.products.imp.title")}
+      accept=".csv,.xlsx,text/csv"
+      acceptLabel={t("v2.products.imp.accept")}
+      required={["sku", "nama", "satuan", "harga"]}
+      optional={pharmacy ? ["resep", "satuan_lain"] : ["satuan_lain"]}
+      onTemplate={() => downloadTemplate(pharmacy, t("v2.products.imp.templateFile"))}
+      onFile={onFile}
+      columns={columns}
+      noun={{ one: noun, other: noun }}
+      matchKey="SKU"
+      onImport={onImport}
+      onErrorsDownload={onErrorsDownload}
+      onReportDownload={onReportDownload}
+      doneAction={{ label: t("v2.products.imp.see"), onClick: () => undefined }}
+    />
   );
 }

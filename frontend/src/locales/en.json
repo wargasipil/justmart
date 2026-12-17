@@ -1634,6 +1634,9 @@
     },
     "business": {
       "notInPack": "This feature is not part of this shop's business type."
+    },
+    "movement": {
+      "negativeStock": "This batch does not have that much stock in this warehouse"
     }
   },
   "credit": {

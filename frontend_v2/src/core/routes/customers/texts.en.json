@@ -7,7 +7,8 @@
     "filterTitle": "Filter customers",
     "since": "Added",
     "empty": "No customers yet",
-    "emptyHint": "Change the search or the filter, or add a customer."
+    "emptyHint": "Change the search or filter.",
+    "firstEmptyHint": "Add the first customer: a name and a phone number are enough."
   },
   "row": {
     "menu": "Actions for {{name}}",

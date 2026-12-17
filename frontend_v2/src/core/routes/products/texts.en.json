@@ -6,7 +6,10 @@
     "empty": "No $t(glossary.products) found",
     "emptyHint": "Change the search or the filter, or add a $t(glossary.product).",
     "emptyHintReadOnly": "Change the search or the filter.",
-    "pricePerUnit": "{{price}} per {{unit}}"
+    "pricePerUnit": "{{price}} per {{unit}}",
+    "firstEmpty": "No $t(glossary.product) yet",
+    "firstEmptyHint": "Import them from a CSV or Excel file, or add them one by one.",
+    "firstEmptyReadOnly": "The owner or an admin adds $t(glossary.product) here."
   },
   "col": {
     "category": "Category",
@@ -89,5 +92,42 @@
     "unitTwice": "This unit is already in the list.",
     "factor": "A whole number, at least 2.",
     "priceRequired": "Type the price."
+  },
+  "imp": {
+    "title": "Import $t(glossary.product)",
+    "accept": "CSV or Excel (.xlsx)",
+    "unreadable": "This file cannot be read. Save it as CSV or Excel (.xlsx) and try again.",
+    "update": "Update",
+    "changes": "Update {{what}}",
+    "change": {
+      "name": "name",
+      "price": "price",
+      "units": "units",
+      "prescription": "prescription"
+    },
+    "same": "Already the same",
+    "see": "See $t(glossary.product)",
+    "templateFile": "import-template.csv",
+    "errorsFile": "wrong-rows.csv",
+    "reportFile": "import-report.csv",
+    "status": {
+      "1": "Created",
+      "2": "Skipped",
+      "3": "Wrong",
+      "4": "Updated",
+      "5": "Already the same"
+    },
+    "err": {
+      "sku_repeated": "this SKU is already on an earlier row",
+      "base_unit_differs": "the base unit differs from the existing one (cannot be changed by an import)",
+      "unit_factor_differs": "a pack unit's size differs from the existing one (cannot be changed by an import)",
+      "unit_invalid": "invalid pack unit",
+      "unknown": "could not be checked"
+    },
+    "errRequired": "sku, name and unit are required",
+    "errPrice": "price is not a number",
+    "errUnitFormat": "satuan_lain is written name:size:price, e.g. box:40:128000",
+    "errUnitFactor": "unit \"{{name}}\": size must be above 1",
+    "errUnitPrice": "unit \"{{name}}\": price is not a number"
   }
 }

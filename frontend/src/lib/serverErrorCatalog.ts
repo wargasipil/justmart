@@ -111,6 +111,8 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   // stock movement
   "movement.batch_required": { field: "batchId", i18nKey: "validation.required" },
   "movement.qty_zero": { field: "qty", i18nKey: "validation.qtyNonZero" },
+  // The movement would take the lot below zero in that warehouse.
+  "movement.negative_stock": { field: "qty", i18nKey: "serverErrors.movement.negativeStock" },
 
   // --- Long-tail (field-less; shown as a specific translated toast). The forms
   // for these domains already validate client-side via Zod; these are the rare

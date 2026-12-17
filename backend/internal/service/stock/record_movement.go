@@ -73,11 +73,17 @@ func (s *StockService) RecordMovement(
 			return err
 		}
 		if qty < 0 {
-			return fmt.Errorf("movement would drive stock negative (current=%d)", qty)
+			// A stable token: the screens say "only N on hand" from their
+			// own figure; the server only refuses.
+			return common.TokenError(connect.CodeFailedPrecondition, "movement.negative_stock")
 		}
 		return nil
 	})
 	if err != nil {
+		var ce *connect.Error
+		if errors.As(err, &ce) {
+			return nil, err
+		}
 		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
 	}
 

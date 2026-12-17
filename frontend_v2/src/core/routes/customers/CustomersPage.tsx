@@ -97,8 +97,11 @@ export default function CustomersPage() {
                   <EmptyState.Indicator>
                     <UserIcon />
                   </EmptyState.Indicator>
-                  <EmptyState.Title>{query ? t("common.noResults") : t("v2.customers.list.empty")}</EmptyState.Title>
-                  <EmptyState.Description>{t("v2.customers.list.emptyHint")}</EmptyState.Description>
+                  {/* First day (no search, no filter): how to fill the list; otherwise what to change. */}
+                  <EmptyState.Title>{query || archived ? t("common.noResults") : t("v2.customers.list.empty")}</EmptyState.Title>
+                  <EmptyState.Description>
+                    {query || archived ? t("v2.customers.list.emptyHint") : t("v2.customers.list.firstEmptyHint")}
+                  </EmptyState.Description>
                   <EmptyState.Actions>
                     <Button colorPalette="brand" onClick={add}>
                       <icons.add />

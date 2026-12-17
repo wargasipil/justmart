@@ -6,7 +6,10 @@
     "empty": "$t(glossary.productCap) tidak ditemukan",
     "emptyHint": "Ubah pencarian atau filter, atau tambah $t(glossary.product).",
     "emptyHintReadOnly": "Ubah pencarian atau filter.",
-    "pricePerUnit": "{{price}} per {{unit}}"
+    "pricePerUnit": "{{price}} per {{unit}}",
+    "firstEmpty": "Belum ada $t(glossary.product)",
+    "firstEmptyHint": "Impor dari file CSV atau Excel, atau tambah $t(glossary.product) satu per satu.",
+    "firstEmptyReadOnly": "Pemilik atau Admin menambahkan $t(glossary.product) di sini."
   },
   "col": {
     "category": "Kategori",
@@ -89,5 +92,42 @@
     "unitTwice": "Satuan ini sudah ada di daftar.",
     "factor": "Bilangan bulat, paling sedikit 2.",
     "priceRequired": "Isi harganya."
+  },
+  "imp": {
+    "title": "Impor $t(glossary.product)",
+    "accept": "CSV atau Excel (.xlsx)",
+    "unreadable": "File ini tidak bisa dibaca. Simpan sebagai CSV atau Excel (.xlsx) lalu coba lagi.",
+    "update": "Ubah",
+    "changes": "Ubah {{what}}",
+    "change": {
+      "name": "nama",
+      "price": "harga",
+      "units": "satuan",
+      "prescription": "resep"
+    },
+    "same": "Sudah sama",
+    "see": "Lihat $t(glossary.product)",
+    "templateFile": "templat-impor-$t(glossary.product).csv",
+    "errorsFile": "baris-salah.csv",
+    "reportFile": "laporan-impor.csv",
+    "status": {
+      "1": "Dibuat",
+      "2": "Dilewati",
+      "3": "Salah",
+      "4": "Diubah",
+      "5": "Sudah sama"
+    },
+    "err": {
+      "sku_repeated": "SKU ini sudah ada di baris sebelumnya",
+      "base_unit_differs": "satuan dasar beda dengan $t(glossary.product) yang ada (tidak bisa diubah lewat impor)",
+      "unit_factor_differs": "isi satuan lain beda dengan yang ada (tidak bisa diubah lewat impor)",
+      "unit_invalid": "satuan lain tidak valid",
+      "unknown": "tidak dapat diperiksa"
+    },
+    "errRequired": "sku, nama dan satuan wajib diisi",
+    "errPrice": "harga bukan angka",
+    "errUnitFormat": "satuan_lain ditulis nama:isi:harga, mis. dus:40:128000",
+    "errUnitFactor": "satuan \"{{name}}\": isi harus lebih dari 1",
+    "errUnitPrice": "satuan \"{{name}}\": harga bukan angka"
   }
 }

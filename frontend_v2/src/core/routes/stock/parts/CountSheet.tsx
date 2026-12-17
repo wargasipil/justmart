@@ -1,6 +1,6 @@
-import { Alert, Box, HStack, IconButton, Menu, Portal, useBreakpointValue } from "@chakra-ui/react";
+import { Alert, Box, Button, HStack, IconButton, Menu, Portal, useBreakpointValue } from "@chakra-ui/react";
 import { AppShell, confirm, icons, notify, PageHeader, StatusBadge } from "@wargasipil/san-ui-kit";
-import { CheckIcon, XCircleIcon } from "lucide-react";
+import { CheckIcon, ListPlusIcon, PackagePlusIcon, XCircleIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -10,7 +10,8 @@ import type { StocktakeLine, StocktakeSession } from "@gen/stocktake_iface/v1/st
 import { serverFieldError } from "../../../lib/formErrors";
 import { clock, num, unixDate, useLang } from "../format";
 import { isReadOnly, type LineState, progressOf, statusBadge } from "../model/count";
-import { useCompleteStocktake, useRemoveLine, useVoidStocktake } from "../mutations";
+import { useAddAllToCount, useCompleteStocktake, useRemoveLine, useVoidStocktake } from "../mutations";
+import { AddLotsDialog } from "./AddLotsDialog";
 import { useUserRefs } from "../queries";
 import { inputId } from "./CountInput";
 import type { LineActions } from "./countColumns";
@@ -47,6 +48,9 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
   const complete = useCompleteStocktake();
   const voidIt = useVoidStocktake();
   const remove = useRemoveLine(session.id);
+  const addAll = useAddAllToCount(session.id, session.warehouseId);
+  const [adding, setAdding] = useState<{ query: string } | null>(null);
+  const [pending, setPending] = useState<string[]>([]);
   const byId = useMemo(() => new Map(view.map((l) => [l.id, l])), [view]);
 
   // A scan: the line goes on top (first page), its field gets the focus; on
@@ -65,6 +69,36 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
     // only a new scan moves the focus, not typing
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focus]);
+
+  // Lots just added: their line is opened like a scan once the sheet has it.
+  useEffect(() => {
+    if (pending.length === 0) return;
+    const line = view.find((l) => l.batchId === pending[0]);
+    if (!line) return;
+    setPending([]);
+    setQuick("todo");
+    found(line);
+    // only when new lines arrive
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, pending]);
+
+  const addAllLots = () =>
+    void confirm({
+      title: t("v2.stock.cnt.addAllTitle"),
+      description: t("v2.stock.cnt.addAllText", { warehouse: session.warehouseName }),
+      confirmLabel: t("v2.stock.cnt.addAll"),
+      cancelLabel: t("common.cancel"),
+      onConfirm: async () => {
+        let res;
+        try {
+          res = await addAll.mutateAsync();
+        } catch (err) {
+          throw new Error(serverFieldError(err).message);
+        }
+        notify(t("v2.stock.cnt.added", { count: res.addedCount }), "success", res.skippedCount ? t("v2.stock.cnt.addedSkipped", { count: res.skippedCount }) : undefined);
+      },
+    });
+  const addLots = () => setAdding({ query: "" });
 
   const pause = () => {
     flush();
@@ -137,6 +171,10 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
         </PageHeader.Description>
         {!readOnly && (
           <PageHeader.Actions hideBelow="md">
+            <Button size="sm" variant="outline" onClick={addLots} data-testid="count-add-lots">
+              <PackagePlusIcon />
+              {t("v2.stock.cnt.add")}
+            </Button>
             <Menu.Root positioning={{ placement: "bottom-end" }}>
               <Menu.Trigger asChild>
                 <IconButton variant="outline" size="sm" aria-label={t("v2.stock.more")}>
@@ -146,6 +184,10 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
               <Portal>
                 <Menu.Positioner>
                   <Menu.Content>
+                    <Menu.Item value="addAll" onSelect={addAllLots}>
+                      <ListPlusIcon />
+                      {t("v2.stock.cnt.addAll")}
+                    </Menu.Item>
                     <Menu.Item value="void" color="fg.error" onSelect={cancelCount}>
                       <XCircleIcon />
                       {t("v2.stock.cnt.void")}
@@ -162,7 +204,11 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
           phoneOnly
           main={{ value: "finish", label: t("v2.stock.cnt.finishShort"), icon: <CheckIcon />, onSelect: finish }}
           others={[{ value: "pause", label: t("v2.stock.cnt.pause"), onSelect: pause }]}
-          more={[{ value: "void", label: t("v2.stock.cnt.void"), destructive: true, onSelect: cancelCount }]}
+          more={[
+            { value: "add", label: t("v2.stock.cnt.add"), onSelect: addLots },
+            { value: "addAll", label: t("v2.stock.cnt.addAll"), onSelect: addAllLots },
+            { value: "void", label: t("v2.stock.cnt.void"), destructive: true, onSelect: cancelCount },
+          ]}
         />
       )}
       {readOnly && (
@@ -173,7 +219,7 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
       )}
       <Box bg={phone ? undefined : "bg"} rounded="xl" borderWidth={phone ? undefined : "1px"} p={phone ? "0" : "4"} mb="4">
         <CountProgress p={progress} />
-        {!readOnly && <ScanBox lines={view} onFound={found} />}
+        {!readOnly && <ScanBox lines={view} onFound={found} onMissing={(code) => setAdding({ query: code })} />}
       </Box>
       {phone && !readOnly ? (
         <PhoneCount current={current} recent={recent} edit={edit} />
@@ -199,6 +245,16 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
         />
       )}
       <DispositionDialog sessionId={session.id} line={disposing} onClose={() => setDisposing(null)} />
+      {!readOnly && (
+        <AddLotsDialog
+          session={session}
+          lines={view}
+          open={adding !== null}
+          initialQuery={adding?.query ?? ""}
+          onClose={() => setAdding(null)}
+          onAdded={setPending}
+        />
+      )}
       <FinishDialog
         open={finishing}
         session={session}

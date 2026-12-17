@@ -135,6 +135,11 @@ func (s *BatchService) ListBatches(
 			}
 		}
 	}
+	// The lot's product units (base first), as SearchBatches: the Batch
+	// page's Koreksi stok names the base unit. One query for the page.
+	if err := s.attachUnits(ctx, out); err != nil {
+		return nil, err
+	}
 	redactCost(caller, out)
 	return connect.NewResponse(&inventoryifacev1.ListBatchesResponse{
 		Batches: out,

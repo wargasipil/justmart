@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import type { ExpirySource } from "@gen/inventory_iface/v1/batch_pb";
 import type { GetStocktakeResponse, StocktakeLine } from "@gen/stocktake_iface/v1/stocktake_pb";
 
-import { stockClient, stocktakeClient } from "../../lib/clients";
+import { batchClient, stockClient, stocktakeClient } from "../../lib/clients";
 import { warehouseCall } from "../../lib/warehouse";
+import { adjustRequest } from "./model/adjust";
 import { writeOffRequest } from "./model/dispose";
 
 // The stock screens' writes. A stock change refreshes every stock list and
@@ -113,6 +115,76 @@ export function useVoidStocktake() {
   return useMutation({
     mutationFn: (sessionId: string) => stocktakeClient.voidStocktake({ sessionId }),
     onSuccess: () => invalidate(),
+    meta: { silentError: true },
+  });
+}
+
+export interface CreateBatchInput {
+  warehouseId: string;
+  productId: string;
+  supplierId: string;
+  manufacturerId: string;
+  batchNumber: string;
+  expiryDate: string; // YYYY-MM-DD, "" with source NONE
+  expirySource: ExpirySource;
+  costPrice: number; // per base unit
+  receivedAt: string; // YYYY-MM-DD
+  quantity: number; // base units
+}
+
+// Tambah batch: a lot entered by hand (CreateBatch), its stock arriving in the
+// chosen warehouse as a PURCHASE movement.
+export function useCreateBatch() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (v: CreateBatchInput) =>
+      batchClient.createBatch(
+        {
+          productId: v.productId,
+          supplierId: v.supplierId,
+          manufacturerId: v.manufacturerId,
+          batchNumber: v.batchNumber,
+          expiryDate: v.expiryDate,
+          expirySource: v.expirySource,
+          costPrice: BigInt(v.costPrice),
+          receivedAt: v.receivedAt,
+          initialQuantity: BigInt(v.quantity),
+        },
+        warehouseCall(v.warehouseId),
+      ),
+    onSuccess: () => invalidate(),
+    meta: { silentError: true },
+  });
+}
+
+// Koreksi stok: an ADJUSTMENT (+ or -) on one lot in one warehouse, with the
+// reason on the movement.
+export function useAdjustStock() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (v: { warehouseId: string; batchId: string; qty: number; reason: string }) =>
+      stockClient.recordMovement(adjustRequest(v.batchId, v.qty, v.reason), warehouseCall(v.warehouseId)),
+    onSuccess: () => invalidate(),
+    meta: { silentError: true },
+  });
+}
+
+// Opname: put more lots on a running count (also lots the ledger shows as
+// empty there: found on the shelf), or every lot in stock at once.
+export function useAddLotsToCount(sessionId: string, warehouseId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (batchIds: string[]) => stocktakeClient.addBatchesToSession({ sessionId, batchIds }, warehouseCall(warehouseId)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["stock", "stocktake", sessionId] }),
+    meta: { silentError: true },
+  });
+}
+
+export function useAddAllToCount(sessionId: string, warehouseId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => stocktakeClient.addAllInStockBatches({ sessionId }, warehouseCall(warehouseId)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["stock", "stocktake", sessionId] }),
     meta: { silentError: true },
   });
 }

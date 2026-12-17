@@ -191,7 +191,12 @@ message ImportStockResult {
   string batch_id = 4;           // set when CREATED
   string message = 5;            // reason when ERROR
 }
-message ImportStockRequest { repeated ImportStockRow rows = 1; }
+message ImportStockRequest {
+  repeated ImportStockRow rows = 1;
+  // Check only: each row is judged exactly as a real import would (same
+  // transaction, rolled back); nothing is saved.
+  bool dry_run = 2;
+}
 message ImportStockResponse {
   repeated ImportStockResult results = 1; // one per input row, in order
   int32 created = 2;

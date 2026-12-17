@@ -1,6 +1,6 @@
-// Minimal CSV read/write for the product import, ported from the old
-// frontend's lib/csv.ts (parseCsv + the template download). Candidate for a
-// shared lib: list exports in other v2 screens need the writer too.
+// Minimal CSV read/write (the imports and list exports), ported from the old
+// frontend's lib/csv.ts (parseCsv + downloadCsv). sheet.ts reads .xlsx into
+// the same shape as parseCsv.
 
 function escape(value: unknown): string {
   if (value === null || value === undefined) return "";

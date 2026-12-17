@@ -83,6 +83,10 @@ const (
 	ImportProductStatus_IMPORT_PRODUCT_STATUS_CREATED           ImportProductStatus = 1
 	ImportProductStatus_IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE ImportProductStatus = 2 // a product with that SKU already exists
 	ImportProductStatus_IMPORT_PRODUCT_STATUS_ERROR             ImportProductStatus = 3 // validation / DB error (see message)
+	// Only with update_existing: the SKU exists and the row changed it (see
+	// changes), or the row already matches it (nothing written).
+	ImportProductStatus_IMPORT_PRODUCT_STATUS_UPDATED   ImportProductStatus = 4
+	ImportProductStatus_IMPORT_PRODUCT_STATUS_UNCHANGED ImportProductStatus = 5
 )
 
 // Enum value maps for ImportProductStatus.
@@ -92,12 +96,16 @@ var (
 		1: "IMPORT_PRODUCT_STATUS_CREATED",
 		2: "IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE",
 		3: "IMPORT_PRODUCT_STATUS_ERROR",
+		4: "IMPORT_PRODUCT_STATUS_UPDATED",
+		5: "IMPORT_PRODUCT_STATUS_UNCHANGED",
 	}
 	ImportProductStatus_value = map[string]int32{
 		"IMPORT_PRODUCT_STATUS_UNSPECIFIED":       0,
 		"IMPORT_PRODUCT_STATUS_CREATED":           1,
 		"IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE": 2,
 		"IMPORT_PRODUCT_STATUS_ERROR":             3,
+		"IMPORT_PRODUCT_STATUS_UPDATED":           4,
+		"IMPORT_PRODUCT_STATUS_UNCHANGED":         5,
 	}
 )
 
@@ -1911,12 +1919,15 @@ func (x *CreateProductResponse) GetProduct() *Product {
 }
 
 type ImportProductResult struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Row           int32                  `protobuf:"varint,1,opt,name=row,proto3" json:"row,omitempty"` // 0-based index into the request's products
-	Sku           string                 `protobuf:"bytes,2,opt,name=sku,proto3" json:"sku,omitempty"`
-	Status        ImportProductStatus    `protobuf:"varint,3,opt,name=status,proto3,enum=inventory_iface.v1.ImportProductStatus" json:"status,omitempty"`
-	ProductId     string                 `protobuf:"bytes,4,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // set when CREATED
-	Message       string                 `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`                      // reason when ERROR
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Row       int32                  `protobuf:"varint,1,opt,name=row,proto3" json:"row,omitempty"` // 0-based index into the request's products
+	Sku       string                 `protobuf:"bytes,2,opt,name=sku,proto3" json:"sku,omitempty"`
+	Status    ImportProductStatus    `protobuf:"varint,3,opt,name=status,proto3,enum=inventory_iface.v1.ImportProductStatus" json:"status,omitempty"`
+	ProductId string                 `protobuf:"bytes,4,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // set when CREATED
+	Message   string                 `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`                      // reason when ERROR
+	// UPDATED: what the row changes, as stable tokens: "name", "price",
+	// "units", "prescription".
+	Changes       []string `protobuf:"bytes,6,rep,name=changes,proto3" json:"changes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1986,12 +1997,31 @@ func (x *ImportProductResult) GetMessage() string {
 	return ""
 }
 
+func (x *ImportProductResult) GetChanges() []string {
+	if x != nil {
+		return x.Changes
+	}
+	return nil
+}
+
 // Reuses CreateProductRequest as the row type — the client builds one per CSV row.
 type ImportProductsRequest struct {
-	state         protoimpl.MessageState  `protogen:"open.v1"`
-	Products      []*CreateProductRequest `protobuf:"bytes,1,rep,name=products,proto3" json:"products,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state    protoimpl.MessageState  `protogen:"open.v1"`
+	Products []*CreateProductRequest `protobuf:"bytes,1,rep,name=products,proto3" json:"products,omitempty"`
+	// Check only: every row is judged exactly as a real import would (same
+	// transaction, rolled back), nothing is saved. The import dialog's
+	// "Periksa" step.
+	DryRun bool `protobuf:"varint,2,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
+	// Re-import: a row whose SKU exists updates that product (name, sell
+	// price, pack units by name: added or repriced, never removed) instead of
+	// being skipped. A different base unit is refused for that row.
+	UpdateExisting bool `protobuf:"varint,3,opt,name=update_existing,json=updateExisting,proto3" json:"update_existing,omitempty"`
+	// The file has a prescription column, so an update may change the flag.
+	// Without it an update keeps the product's flag (a bool cannot say
+	// "not given").
+	PrescriptionColumn bool `protobuf:"varint,4,opt,name=prescription_column,json=prescriptionColumn,proto3" json:"prescription_column,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ImportProductsRequest) Reset() {
@@ -2031,12 +2061,35 @@ func (x *ImportProductsRequest) GetProducts() []*CreateProductRequest {
 	return nil
 }
 
+func (x *ImportProductsRequest) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
+}
+
+func (x *ImportProductsRequest) GetUpdateExisting() bool {
+	if x != nil {
+		return x.UpdateExisting
+	}
+	return false
+}
+
+func (x *ImportProductsRequest) GetPrescriptionColumn() bool {
+	if x != nil {
+		return x.PrescriptionColumn
+	}
+	return false
+}
+
 type ImportProductsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Results       []*ImportProductResult `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty"` // one per input row, in order
 	Created       int32                  `protobuf:"varint,2,opt,name=created,proto3" json:"created,omitempty"`
 	Skipped       int32                  `protobuf:"varint,3,opt,name=skipped,proto3" json:"skipped,omitempty"`
 	Errored       int32                  `protobuf:"varint,4,opt,name=errored,proto3" json:"errored,omitempty"`
+	Updated       int32                  `protobuf:"varint,5,opt,name=updated,proto3" json:"updated,omitempty"`
+	Unchanged     int32                  `protobuf:"varint,6,opt,name=unchanged,proto3" json:"unchanged,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2095,6 +2148,20 @@ func (x *ImportProductsResponse) GetSkipped() int32 {
 func (x *ImportProductsResponse) GetErrored() int32 {
 	if x != nil {
 		return x.Errored
+	}
+	return 0
+}
+
+func (x *ImportProductsResponse) GetUpdated() int32 {
+	if x != nil {
+		return x.Updated
+	}
+	return 0
+}
+
+func (x *ImportProductsResponse) GetUnchanged() int32 {
+	if x != nil {
+		return x.Unchanged
 	}
 	return 0
 }
@@ -3860,21 +3927,27 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\vcategory_id\x18\v \x01(\tR\n" +
 	"categoryIdJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15CreateProductResponse\x125\n" +
-	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xb3\x01\n" +
+	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xcd\x01\n" +
 	"\x13ImportProductResult\x12\x10\n" +
 	"\x03row\x18\x01 \x01(\x05R\x03row\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12?\n" +
 	"\x06status\x18\x03 \x01(\x0e2'.inventory_iface.v1.ImportProductStatusR\x06status\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x04 \x01(\tR\tproductId\x12\x18\n" +
-	"\amessage\x18\x05 \x01(\tR\amessage\"]\n" +
+	"\amessage\x18\x05 \x01(\tR\amessage\x12\x18\n" +
+	"\achanges\x18\x06 \x03(\tR\achanges\"\xd0\x01\n" +
 	"\x15ImportProductsRequest\x12D\n" +
-	"\bproducts\x18\x01 \x03(\v2(.inventory_iface.v1.CreateProductRequestR\bproducts\"\xa9\x01\n" +
+	"\bproducts\x18\x01 \x03(\v2(.inventory_iface.v1.CreateProductRequestR\bproducts\x12\x17\n" +
+	"\adry_run\x18\x02 \x01(\bR\x06dryRun\x12'\n" +
+	"\x0fupdate_existing\x18\x03 \x01(\bR\x0eupdateExisting\x12/\n" +
+	"\x13prescription_column\x18\x04 \x01(\bR\x12prescriptionColumn\"\xe1\x01\n" +
 	"\x16ImportProductsResponse\x12A\n" +
 	"\aresults\x18\x01 \x03(\v2'.inventory_iface.v1.ImportProductResultR\aresults\x12\x18\n" +
 	"\acreated\x18\x02 \x01(\x05R\acreated\x12\x18\n" +
 	"\askipped\x18\x03 \x01(\x05R\askipped\x12\x18\n" +
-	"\aerrored\x18\x04 \x01(\x05R\aerrored\"\xe1\x03\n" +
+	"\aerrored\x18\x04 \x01(\x05R\aerrored\x12\x18\n" +
+	"\aupdated\x18\x05 \x01(\x05R\aupdated\x12\x1c\n" +
+	"\tunchanged\x18\x06 \x01(\x05R\tunchanged\"\xe1\x03\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3988,12 +4061,14 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x1aEXPIRY_DEFAULT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15EXPIRY_DEFAULT_MANUAL\x10\x01\x12\x19\n" +
 	"\x15EXPIRY_DEFAULT_MONTHS\x10\x02\x12\x17\n" +
-	"\x13EXPIRY_DEFAULT_NONE\x10\x03*\xad\x01\n" +
+	"\x13EXPIRY_DEFAULT_NONE\x10\x03*\xf5\x01\n" +
 	"\x13ImportProductStatus\x12%\n" +
 	"!IMPORT_PRODUCT_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dIMPORT_PRODUCT_STATUS_CREATED\x10\x01\x12+\n" +
 	"'IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE\x10\x02\x12\x1f\n" +
-	"\x1bIMPORT_PRODUCT_STATUS_ERROR\x10\x03*\x81\x01\n" +
+	"\x1bIMPORT_PRODUCT_STATUS_ERROR\x10\x03\x12!\n" +
+	"\x1dIMPORT_PRODUCT_STATUS_UPDATED\x10\x04\x12#\n" +
+	"\x1fIMPORT_PRODUCT_STATUS_UNCHANGED\x10\x05*\x81\x01\n" +
 	"\x13ProductImageVariant\x12%\n" +
 	"!PRODUCT_IMAGE_VARIANT_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPRODUCT_IMAGE_VARIANT_THUMB\x10\x01\x12\"\n" +

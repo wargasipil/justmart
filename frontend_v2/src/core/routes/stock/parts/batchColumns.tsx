@@ -1,7 +1,7 @@
 import { Button, chakra, HStack, IconButton, Menu, Portal, Stack } from "@chakra-ui/react";
 import { type Column, icons, type Lang } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ExternalLinkIcon, Trash2Icon } from "lucide-react";
+import { ExternalLinkIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
 
 import type { Batch } from "@gen/inventory_iface/v1/batch_pb";
 
@@ -18,6 +18,7 @@ export interface BatchRow {
 
 export interface BatchActions {
   dispose(r: BatchRow): void;
+  adjust(r: BatchRow): void;
   open(r: BatchRow): void;
 }
 
@@ -46,8 +47,8 @@ export function DisposeButton({ r, actions, full = false, t }: { r: BatchRow; ac
   );
 }
 
-// RowMenu ends a row: Musnahkan on expired lots, then "..." with Musnahkan
-// (any lot) and Buka produk.
+// RowMenu ends a row: Musnahkan on expired lots, then "..." with Buka
+// produk, Koreksi stok and Musnahkan (any lot).
 function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActions; t: TFunction; canWrite: boolean }) {
   return (
     <HStack gap="1" justify="flex-end">
@@ -71,6 +72,12 @@ function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActio
                 <ExternalLinkIcon />
                 {t("v2.stock.bat.openProduct")}
               </Menu.Item>
+              {canWrite && (
+                <Menu.Item value="adjust" onSelect={() => actions.adjust(r)}>
+                  <SlidersHorizontalIcon />
+                  {t("v2.stock.adj.action")}
+                </Menu.Item>
+              )}
               {canWrite && (
                 <Menu.Item value="dispose" color="fg.error" onSelect={() => actions.dispose(r)}>
                   <Trash2Icon />
