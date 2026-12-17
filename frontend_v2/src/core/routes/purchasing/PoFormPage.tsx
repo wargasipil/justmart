@@ -33,6 +33,8 @@ import { CostSection, HeadSection } from "./parts/FormHead";
 import { LinesSection } from "./parts/FormLines";
 import { asLike, NO_AGREED, useAgreed, useAllWarehouses, useCreatePo, useLowStock, usePo, useProducts, useSendPo, useUpdatePo } from "./queries";
 import { K, LIST, money, useLang } from "./words";
+import { missingKind } from "../../lib/errors";
+import { MissingState } from "../StatusPages";
 
 // PoFormPage is "Buat PO" / "Ubah PO" on its own page (kit FormPage; the
 // purchases example's FormView): the supplier, the warehouse the goods go to,
@@ -51,6 +53,16 @@ export default function PoFormPage() {
   const whQ = useAllWarehouses();
   const po = poQ.data;
   const productsQ = useProducts(po?.items.map((it) => it.productId) ?? [], po?.warehouseId ?? "");
+  // An order that is not there (or not the caller's): say so, never an empty
+  // form that would save a NEW order.
+  const missing = from && poQ.isError ? missingKind(poQ.error) : undefined;
+  if (missing) {
+    return (
+      <AppShell.Page width="detail" bottomBar={false}>
+        <MissingState kind={missing} />
+      </AppShell.Page>
+    );
+  }
   const loading = (from && (poQ.isPending || productsQ.loading)) || whQ.isPending;
   if (loading) {
     return (

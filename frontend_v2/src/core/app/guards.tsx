@@ -7,6 +7,7 @@ import { NoAccess } from "../routes/StatusPages";
 import { usePack } from "../pack/active";
 import { canOpen } from "./menu";
 import { pagesOf, type PageKey } from "./pages";
+import { SessionWarehouse } from "./WarehouseSwitch";
 
 // RequireAuth guards every signed-in route. While the stored session is
 // checked (Me) it shows a skeleton by the kit's timing; without a user it goes
@@ -27,7 +28,12 @@ export function RequireAuth() {
     ) : null;
   }
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  return <Outlet />;
+  return (
+    <>
+      <SessionWarehouse />
+      <Outlet />
+    </>
+  );
 }
 
 // RequirePage is the role gate of one page, from the same list the menu uses.

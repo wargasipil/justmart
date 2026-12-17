@@ -1,5 +1,5 @@
-// Profil saya's logic: the avatar's initials, the new password's checks and
-// the device's start warehouse. Plain functions, tested in Node.
+// Profil saya's logic: the avatar's initials and the new password's checks.
+// Plain functions, tested in Node. (The session's warehouse: lib/warehouse.)
 
 // initials are the first letters of the first two words ("RK").
 export function initials(name: string): string {
@@ -35,17 +35,4 @@ export function checkPassword(current: string, next: string, repeat: string): Pa
   if (!Object.values(passwordRules(current, next)).every(Boolean)) out.next = "pw.err.rules";
   if (repeat !== next) out.repeat = "pw.err.repeat";
   return out;
-}
-
-export interface MyWarehouse {
-  id: string;
-  name: string;
-  isDefault: boolean;
-}
-
-// startWarehouse is the warehouse this device works in: the one it picked
-// (if the user still has it), else the user's default membership, else the
-// first. "" when the user has none.
-export function startWarehouse(list: readonly MyWarehouse[], picked: string | null): string {
-  return (list.find((w) => w.id === picked) ?? list.find((w) => w.isDefault) ?? list[0])?.id ?? "";
 }

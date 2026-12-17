@@ -10,12 +10,14 @@ import { AccountCard } from "./parts/AccountCard";
 import { PasswordDialog } from "./parts/PasswordDialog";
 import { PreferencesCard } from "./parts/PreferencesCard";
 import { SecurityCard } from "./parts/SecurityCard";
+import { WarehouseCard } from "./parts/WarehouseCard";
 
 // Profil saya (/profile), opened from the account menu and the phone's Akun:
 // one column of white cards, no section menu (design D11, prof_1.png).
 // Akun: the photo with Ganti foto, the name, email and role read-only with a
-// note on who changes them. Preferensi: this device only, applied and saved
-// on change. Keamanan: Ganti kata sandi and the signed-in devices with
+// note on who changes them. Gudang: the user's default warehouse, saved on
+// the server (only with more than one). Preferensi: this device only, applied
+// and saved on change. Keamanan: Ganti kata sandi and the signed-in devices with
 // Keluar dari semua. Phones: the same cards and a red Keluar at the end.
 export default function ProfilePage() {
   const { t } = useTranslation();
@@ -32,6 +34,7 @@ export default function ProfilePage() {
       </PageHeader.Root>
       <Stack gap="4">
         {user && <AccountCard user={user} />}
+        <WarehouseCard />
         <PreferencesCard />
         <SecurityCard onPassword={() => setPassword(true)} />
         <Button

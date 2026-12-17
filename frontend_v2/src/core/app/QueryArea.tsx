@@ -3,7 +3,8 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { LoadingArea, notify, useLoadingState } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
-import { describeError, errorCode } from "../lib/errors";
+import { describeError, errorCode, missingKind } from "../lib/errors";
+import { MissingState } from "../routes/StatusPages";
 
 export interface QueryAreaProps<T> {
   query: UseQueryResult<T>;
@@ -29,14 +30,15 @@ export interface QueryAreaProps<T> {
 //  2. a refresh the user started: the skeleton again;
 //  5. after 30 s it gives up and shows the load error;
 //  6. a failed load: the error toast with "Coba lagi" (raised once by the
-//     query cache, see lib/queryClient) and an EMPTY content area.
+//     query cache, see lib/queryClient) and an EMPTY content area; a record
+//     that is not there or not the caller's shows that state instead.
 export function QueryArea<T>({ query, skeleton, refreshing = false, report = false, children }: QueryAreaProps<T>) {
   const { t } = useTranslation();
   const loading = query.isPending || refreshing;
   const view = useLoadingState(loading && !query.isError);
 
   useEffect(() => {
-    if (!report || !query.isError) return;
+    if (!report || !query.isError || missingKind(query.error)) return;
     notify.loadError({
       title: t("v2.loadFailed"),
       description: describeError(query.error),
@@ -64,6 +66,10 @@ export function QueryArea<T>({ query, skeleton, refreshing = false, report = fal
     });
   }, [view.timedOut, query, t]);
 
+  // Not there / not the caller's: say so in the page, not as an empty area
+  // under a "load failed" toast (the old frontend's blank page).
+  const missing = query.isError ? missingKind(query.error) : undefined;
+  if (missing) return <MissingState kind={missing} />;
   if (query.isError || view.timedOut) return null;
   if (loading) {
     return view.show ? <LoadingArea slow={view.slow}>{skeleton}</LoadingArea> : null;

@@ -75,10 +75,13 @@ export function useTunnel() {
   return useQuery({ queryKey: setKeys.tunnel, queryFn: () => settingsClient.getTunnelSettings({}) });
 }
 
-export function useUpdateInfo() {
+// enabled=false for anyone but the owner (CheckUpdate is the owner's; the
+// top-bar bell asks it on every page).
+export function useUpdateInfo(enabled = true) {
   return useQuery({
     queryKey: setKeys.update,
     queryFn: () => settingsClient.checkUpdate({}),
+    enabled,
     staleTime: 5 * 60_000,
     meta: { silentError: true },
   });

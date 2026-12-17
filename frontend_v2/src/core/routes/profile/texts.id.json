@@ -16,7 +16,7 @@
   "prefs": "Preferensi",
   "prefsText": "Hanya disimpan di perangkat ini, langsung berlaku",
   "warehouse": "Gudang default",
-  "warehouseHelp": "Gudang yang aktif di perangkat ini",
+  "warehouseHelp": "Gudang yang aktif saat Anda masuk. Untuk pindah sebentar, pakai tombol gudang di bagian atas.",
   "language": "Bahasa",
   "theme": "Tampilan",
   "themeLight": "Terang",
@@ -60,5 +60,9 @@
       "repeat": "Tidak sama dengan kata sandi baru"
     },
     "changed": "Kata sandi diganti"
-  }
+  },
+  "warehouseCard": "Gudang",
+  "warehouseCardText": "Tersimpan di akun Anda, berlaku di semua perangkat",
+  "warehouseSaved": "Gudang default disimpan",
+  "warehouseFailed": "Gudang default belum disimpan"
 }

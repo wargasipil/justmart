@@ -35,7 +35,7 @@ export function useMyWarehouses(enabled = true) {
       return res.memberships
         .map((m) => ({ warehouse: byId.get(m.warehouseId), isDefault: m.isDefault }))
         .filter((r) => r.warehouse && r.warehouse.active)
-        .map((r) => ({ id: r.warehouse!.id, name: r.warehouse!.name, isDefault: r.isDefault }));
+        .map((r) => ({ id: r.warehouse!.id, code: r.warehouse!.code, name: r.warehouse!.name, isDefault: r.isDefault }));
     },
     enabled,
     staleTime: REF_STALE,

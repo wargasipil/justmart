@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { HStack } from "@chakra-ui/react";
 import { AppShell, notify } from "@wargasipil/san-ui-kit";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import { usePack } from "../pack/active";
 import { useAppTitle } from "../queries/settings";
 import { AppIcon } from "./AppIcon";
 import { Bell } from "./Bell";
+import { WarehouseSwitch } from "./WarehouseSwitch";
 import { buildMenu } from "./menu";
 import { PAGES, pageFor, pagesOf } from "./pages";
 
@@ -66,7 +68,14 @@ export function Shell() {
             {appTitle}
           </AppShell.Brand>
         }
-        notifications={<Bell />}
+        notifications={
+          // The active warehouse sits beside the bell: on phones too (the
+          // kit's notifications slot is the one phone top-bar spot it keeps).
+          <HStack gap={{ base: "1", md: "2" }}>
+            <WarehouseSwitch />
+            <Bell />
+          </HStack>
+        }
       />
       <AppShell.Sidebar />
       <AppShell.Main>

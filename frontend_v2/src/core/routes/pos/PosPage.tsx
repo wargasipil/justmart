@@ -11,7 +11,7 @@ import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 import { useAuth } from "../../lib/auth";
 import { decodePrinter, savedPrinter, savePrinter } from "../../lib/printer";
 import { loadShowOutOfStock, saveResepRoundTrip, saveShowOutOfStock, takeResepRoundTrip } from "../../lib/posStorage";
-import { WAREHOUSE_KEY } from "../../lib/transport";
+import { setActiveWarehouse, useActiveWarehouse } from "../../lib/warehouse";
 import { usePack } from "../../pack/active";
 import { useBusinessMode } from "../../queries/settings";
 import { isoOf } from "../credit/model";
@@ -66,13 +66,15 @@ export default function PosPage() {
   // ----- warehouse gate -----
   const warehousesQ = useMyWarehouses();
   const warehouses = useMemo(() => warehousesQ.data ?? [], [warehousesQ.data]);
-  const [warehouse, setWarehouse] = useState(() => localStorage.getItem(WAREHOUSE_KEY) ?? "");
-  const gateOpen = !!warehousesQ.data && warehouses.length > 1 && !warehouses.some((w) => w.id === warehouse);
+  // The session's warehouse (lib/warehouse): the top bar's switch and this
+  // till's menu change the same one.
+  const warehouse = useActiveWarehouse();
+  // The session starts in the user's default warehouse (SessionWarehouse), so
+  // the gate only asks a user with several warehouses and no default.
+  const gateOpen =
+    !!warehousesQ.data && warehouses.length > 1 && !warehouses.some((w) => w.id === warehouse) && !warehouses.some((w) => w.isDefault);
   useEffect(() => {
-    if (warehouses.length === 1 && warehouse !== warehouses[0]!.id) {
-      localStorage.setItem(WAREHOUSE_KEY, warehouses[0]!.id);
-      setWarehouse(warehouses[0]!.id);
-    }
+    if (warehouses.length === 1 && warehouse !== warehouses[0]!.id) setActiveWarehouse(warehouses[0]!.id);
   }, [warehouses, warehouse]);
 
   const cart = usePosCart();
@@ -83,8 +85,7 @@ export default function PosPage() {
   const pickWarehouse = async (id: string) => {
     if (id === warehouse) return;
     await cart.discard();
-    localStorage.setItem(WAREHOUSE_KEY, id);
-    setWarehouse(id);
+    setActiveWarehouse(id);
     void qc.invalidateQueries();
   };
 

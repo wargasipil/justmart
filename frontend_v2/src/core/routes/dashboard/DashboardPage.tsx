@@ -6,7 +6,7 @@ import { useSearchParams } from "react-router";
 
 import { useAuth } from "../../lib/auth";
 import { hasRole, MANAGERS, displayName, roleKey } from "../../lib/roles";
-import { activeWarehouseId } from "../../lib/warehouse";
+import { useActiveWarehouse } from "../../lib/warehouse";
 import { usePack } from "../../pack/active";
 import { useAppTitle } from "../../queries/settings";
 import { useMyWarehouses } from "../stock/queries";
@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const pack = usePack();
   const rx = pack.features.prescriptions;
   const warehouses = useMyWarehouses(!!user).data ?? [];
-  const active = activeWarehouseId();
+  const active = useActiveWarehouse();
   const warehouse = (warehouses.find((w) => w.id === active) ?? warehouses.find((w) => w.isDefault) ?? warehouses[0])?.name ?? "";
 
   const onPeriod = (p: Period) =>

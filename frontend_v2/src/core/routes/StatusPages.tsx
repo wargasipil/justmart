@@ -62,3 +62,21 @@ export function NotFound() {
     />
   );
 }
+
+// MissingState is a page's own content when its record is not there or not
+// the caller's to see (QueryArea shows it in place of the data): a typed or
+// old link, a deleted record, a cashier opening another cashier's sale.
+export function MissingState({ kind }: { kind: "notFound" | "noAccess" }) {
+  const { t } = useTranslation();
+  const k = "v2.missing.";
+  return (
+    <EmptyState.Root size="lg" mt={{ base: "8", md: "16" }} data-testid={`missing-${kind}`}>
+      <EmptyState.Indicator>{kind === "noAccess" ? <Lock /> : <Compass />}</EmptyState.Indicator>
+      <EmptyState.Title>{t(`${k}${kind === "noAccess" ? "noAccessTitle" : "notFoundTitle"}`)}</EmptyState.Title>
+      <EmptyState.Description>{t(`${k}${kind === "noAccess" ? "noAccessHint" : "notFoundHint"}`)}</EmptyState.Description>
+      <EmptyState.Actions>
+        <HomeButton label={t(`${k}home`)} />
+      </EmptyState.Actions>
+    </EmptyState.Root>
+  );
+}

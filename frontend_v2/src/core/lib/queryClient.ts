@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient, type Query } from "@tanstack/react-query";
 import { notify } from "@wargasipil/san-ui-kit";
 
-import { describeError, errorCode } from "./errors";
+import { describeError, errorCode, missingKind } from "./errors";
 import i18n from "./i18n";
 
 // Proto int64 fields arrive as BigInt and land in query keys; the default
@@ -16,6 +16,8 @@ export function hashWithBigInt(queryKey: readonly unknown[]): string {
 // with meta.silentError.
 function onQueryError(err: unknown, query: Query<unknown, unknown, unknown, readonly unknown[]>) {
   if (query.meta?.silentError) return;
+  // Not there / not yours: the page shows it (QueryArea), a retry cannot help.
+  if (missingKind(err)) return;
   notify.loadError({
     title: i18n.t("v2.loadFailed"),
     description: describeError(err),
@@ -39,8 +41,9 @@ export function createQueryClient() {
       queries: {
         staleTime: 30_000,
         refetchOnWindowFocus: false,
-        // One automatic retry hides a blip; a real outage shows the toast.
-        retry: 1,
+        // One automatic retry hides a blip; a real outage shows the toast. A
+        // record that is not there or not the caller's is not retried.
+        retry: (count, err) => count < 1 && !missingKind(err),
         queryKeyHashFn: hashWithBigInt,
       },
       mutations: { retry: 0 },

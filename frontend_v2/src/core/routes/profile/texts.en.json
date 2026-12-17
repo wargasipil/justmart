@@ -16,7 +16,7 @@
   "prefs": "Preferences",
   "prefsText": "Saved on this device only, applied at once",
   "warehouse": "Default warehouse",
-  "warehouseHelp": "The warehouse in use on this device",
+  "warehouseHelp": "The warehouse you start in when you sign in. To switch for a while, use the warehouse button at the top.",
   "language": "Language",
   "theme": "Appearance",
   "themeLight": "Light",
@@ -60,5 +60,9 @@
       "repeat": "Does not match the new password"
     },
     "changed": "Password changed"
-  }
+  },
+  "warehouseCard": "Warehouse",
+  "warehouseCardText": "Saved to your account, on every device",
+  "warehouseSaved": "Default warehouse saved",
+  "warehouseFailed": "Default warehouse not saved"
 }

@@ -30,6 +30,23 @@ export function describeError(err: unknown): string {
     return i18n.exists(key) ? i18n.t(key) : i18n.t("errors.generic");
   }
   if (err instanceof ConnectError && err.code === Code.Unavailable) return i18n.t("v2.unreachable");
+  // A record that is not there, or not the caller's to see, answers with an
+  // English sentence ("purchase order not found", "can only view own sale"):
+  // the user gets the shop's words for what happened instead.
+  if (err instanceof ConnectError && err.code === Code.NotFound) return i18n.t("v2.errors.notFound");
+  if (err instanceof ConnectError && err.code === Code.PermissionDenied) return i18n.t("v2.errors.permissionDenied");
   if (!message || RAW_DB.test(message)) return i18n.t("errors.generic");
   return message;
+}
+
+// MissingKind tells a load that failed because the record is not there or not
+// the caller's to see: the page shows that as its state (QueryArea), never as
+// a "load failed, try again" toast, since trying again cannot help.
+export type MissingKind = "notFound" | "noAccess";
+
+export function missingKind(err: unknown): MissingKind | undefined {
+  if (!(err instanceof ConnectError)) return undefined;
+  if (err.code === Code.NotFound) return "notFound";
+  if (err.code === Code.PermissionDenied) return "noAccess";
+  return undefined;
 }

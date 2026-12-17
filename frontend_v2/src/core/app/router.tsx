@@ -28,6 +28,7 @@ import type { Pack } from "../pack/types";
 import { NotificationsScreen } from "./Bell";
 import { DocumentTitle, PackGuard } from "./Bridges";
 import { RequireAuth, RequirePage } from "./guards";
+import { legacyRoutes } from "./legacy";
 import { pageLabel } from "./menu";
 import { pagesOf, type PageDef, type PageKey } from "./pages";
 import { Shell } from "./Shell";
@@ -125,6 +126,8 @@ export function buildRoutes(pack: Pack): RouteObject[] {
                 ...Object.keys(pages)
                   .filter((k) => !(k in pack.workRoutes))
                   .map(routesOf),
+                // The old frontend's moved addresses (app/legacy).
+                ...legacyRoutes,
                 { path: "*", element: <NotFound /> },
               ],
             },

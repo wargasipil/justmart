@@ -35,7 +35,7 @@ export function keepSeen(seen: Set<string>, products: readonly LowStockLike[], s
   storage.setItem(SEEN_KEY, JSON.stringify([...seen].filter((k) => live.has(k))));
 }
 
-type T = (key: string, vars: Record<string, string>) => string;
+type T = (key: string, vars: Record<string, string | number>) => string;
 
 // lowStockNotes turns the low-stock products into the bell's items: empty
 // shelves first (red), then the rest (amber), each opening its product.
@@ -91,4 +91,60 @@ export function requestNotes(requests: readonly RequestLike[], seen: Set<string>
 export function keepSeenKeys(seen: Set<string>, live: readonly string[], storage: Pick<Storage, "setItem"> = localStorage) {
   const keep = new Set(live);
   storage.setItem(SEEN_KEY, JSON.stringify([...seen].filter((k) => keep.has(k))));
+}
+
+// ---- More low stock than the bell lists (the old bell's "1-50 of N") ----
+// ListLowStock is one page; its total counts every match. When more products
+// are low than the bell lists, one extra item says how many more, and the
+// badge counts all of them (the old TopBar's badge was the total too).
+
+export const moreSeenKey = (total: number) => `low-more:${total}`;
+
+export function moreLowStockNotes(total: number, shown: number, seen: Set<string>, t: T): NotificationItem[] {
+  const more = total - shown;
+  if (more <= 0) return [];
+  return [
+    {
+      id: moreSeenKey(total),
+      title: t("v2.bell.more", { count: more }),
+      detail: t("v2.bell.moreDetail", { shown: String(shown), total: String(total) }),
+      source: t("v2.bell.source", {}),
+      status: "warning",
+      unread: !seen.has(moreSeenKey(total)),
+    },
+  ];
+}
+
+// ---- A new version of the app (owner only: CheckUpdate is the owner's) ----
+// The old bell's top row: "Pembaruan tersedia" opening Pengaturan > Pembaruan.
+// Read per device by version, so the next release comes back unread.
+
+export interface UpdateLike {
+  updateAvailable: boolean;
+  latestVersion: string;
+}
+
+export const updateSeenKey = (version: string) => `upd:${version}`;
+
+export function updateNotes(info: UpdateLike | undefined, seen: Set<string>, t: T): NotificationItem[] {
+  if (!info?.updateAvailable || !info.latestVersion) return [];
+  const id = updateSeenKey(info.latestVersion);
+  return [
+    {
+      id,
+      title: t("v2.bell.update", { version: info.latestVersion }),
+      detail: t("v2.bell.updateDetail", {}),
+      source: t("v2.bell.updateSource", {}),
+      status: "info",
+      unread: !seen.has(id),
+      href: "/settings?section=updates",
+    },
+  ];
+}
+
+// bellCount is the badge: the unread items, where the "more low stock" item
+// stands for every product it summarizes.
+export function bellCount(items: readonly NotificationItem[], total: number, shown: number): number {
+  const more = moreSeenKey(total);
+  return items.reduce((n, i) => n + (i.unread ? (i.id === more ? Math.max(total - shown, 1) : 1) : 0), 0);
 }

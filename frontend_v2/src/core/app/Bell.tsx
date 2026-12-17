@@ -5,26 +5,47 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import { Role } from "@gen/auth_iface/v1/policy_pb";
+
 import { useAuth } from "../lib/auth";
 import { productClient, transferRequestClient } from "../lib/clients";
 import { hasRole, MANAGERS } from "../lib/roles";
-import { activeWarehouseId } from "../lib/warehouse";
-import { keepSeenKeys, lowStockNotes, readSeen, requestNotes, requestSeenKey, seenKey } from "./notifications";
+import { useActiveWarehouse } from "../lib/warehouse";
+import { useUpdateInfo } from "../routes/settings/queries";
+import {
+  bellCount,
+  keepSeenKeys,
+  lowStockNotes,
+  moreLowStockNotes,
+  moreSeenKey,
+  readSeen,
+  requestNotes,
+  requestSeenKey,
+  seenKey,
+  updateNotes,
+} from "./notifications";
 
 const LIMIT = 50;
 
 // useLowStockNotes reads the bell's items and marks them read on this device:
-// low stock (managers only, like the old TopBar bell and ListLowStock's roles)
-// and the transfer requests waiting for this viewer's decision (every role:
-// a member of a request's source decides it, owner/admin always).
+// a new version of the app (the owner only, like the old bell and
+// CheckUpdate's role), low stock (managers only, like the old TopBar bell and
+// ListLowStock's roles; past the first 50 one item says how many more), and
+// the transfer requests waiting for this viewer's decision (every role: a
+// member of a request's source decides it, owner/admin always).
 export function useLowStockNotes() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const manager = hasRole(user?.role, MANAGERS);
+  const owner = user?.role === Role.OWNER;
   const signedIn = hasRole(user?.role);
+  const warehouse = useActiveWarehouse();
   const q = useQuery({
-    queryKey: ["bell", "lowStock", activeWarehouseId()],
-    queryFn: async () => (await productClient.listLowStock({ limit: LIMIT })).products,
+    queryKey: ["bell", "lowStock", warehouse],
+    queryFn: async () => {
+      const res = await productClient.listLowStock({ limit: LIMIT });
+      return { products: res.products, total: res.total };
+    },
     enabled: manager,
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
@@ -38,33 +59,47 @@ export function useLowStockNotes() {
     refetchInterval: 5 * 60_000,
     meta: { silentError: true },
   });
+  const update = useUpdateInfo(owner).data;
   const [seen, setSeen] = useState(readSeen);
-  const products = q.data ?? [];
+  const products = q.data?.products ?? [];
+  const total = Math.max(q.data?.total ?? 0, products.length);
   const requests = rq.data ?? [];
-  const items = useMemo(
-    () => [...requestNotes(requests, seen, (k, v) => t(k, v) as string), ...lowStockNotes(products, seen, (k, v) => t(k, v) as string)],
-    [requests, products, seen, t],
-  );
+  const items = useMemo(() => {
+    const tr = (k: string, v: Record<string, string | number>) => t(k, v) as string;
+    return [
+      ...(owner ? updateNotes(update, seen, tr) : []),
+      ...requestNotes(requests, seen, tr),
+      ...lowStockNotes(products, seen, tr),
+      ...moreLowStockNotes(total, products.length, seen, tr),
+    ];
+  }, [owner, update, requests, products, total, seen, t]);
   const mark = useCallback(
     (ids: readonly string[]) => {
       const next = new Set(seen);
       for (const p of products) if (ids.includes(p.id)) next.add(seenKey(p));
-      for (const r of requests) if (ids.includes(requestSeenKey(r))) next.add(requestSeenKey(r));
-      keepSeenKeys(next, [...products.map(seenKey), ...requests.map(requestSeenKey)]);
+      // every other item's id is its read key
+      for (const i of items) if (ids.includes(i.id) && !products.some((p) => p.id === i.id)) next.add(i.id);
+      keepSeenKeys(next, [
+        ...products.map(seenKey),
+        ...requests.map(requestSeenKey),
+        ...items.filter((i) => !products.some((p) => p.id === i.id)).map((i) => i.id),
+        moreSeenKey(total),
+      ]);
       setSeen(next);
     },
-    [seen, products, requests],
+    [seen, products, requests, items, total],
   );
   // The bell shows for managers always, for everyone else once a request waits on them.
   const enabled = manager || requests.length > 0;
-  return { enabled, items, loading: (q.isPending && manager) || (rq.isPending && signedIn), mark };
+  const count = bellCount(items, total, products.length);
+  return { enabled, items, count, loading: (q.isPending && manager) || (rq.isPending && signedIn), mark };
 }
 
 // Bell is the top bar's notification bell: a panel on desktop, the
 // /notifications page on phones (kit NotificationBell 'auto').
 export function Bell() {
   const navigate = useNavigate();
-  const { enabled, items, mark } = useLowStockNotes();
+  const { enabled, items, count, mark } = useLowStockNotes();
   if (!enabled) return null;
   const go = (event: MouseEvent<HTMLElement>, to: string) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) return;
@@ -74,6 +109,7 @@ export function Bell() {
   return (
     <NotificationBell
       items={items}
+      unreadCount={count}
       limit={6}
       seeAllHref="/notifications"
       onSeeAll={({ event }) => go(event, "/notifications")}

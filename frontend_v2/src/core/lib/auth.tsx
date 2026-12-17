@@ -8,6 +8,7 @@ import { effectiveRole, loadedPack } from "../pack/active";
 import { authClient } from "./clients";
 import i18n from "./i18n";
 import { ACCESS_KEY, REFRESH_KEY, SIGNED_OUT_EVENT, clearTokens } from "./transport";
+import { setActiveWarehouse } from "./warehouse";
 
 export type AuthState = {
   user: User | null;
@@ -58,6 +59,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!res.accessToken || !res.refreshToken) throw new Error("no token in response");
     localStorage.setItem(ACCESS_KEY, res.accessToken);
     localStorage.setItem(REFRESH_KEY, res.refreshToken);
+    // A new session starts in the user's default warehouse (saved on the
+    // server); the top bar's switcher only changes it for this session.
+    setActiveWarehouse("");
     setUser(res.user ?? null);
   }, []);
 
@@ -81,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     clearTokens();
+    setActiveWarehouse("");
     setUser(null);
     // Nothing one user loaded may show for the next one on this device.
     queryClient.clear();

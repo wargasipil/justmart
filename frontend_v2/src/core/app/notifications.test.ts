@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { keepSeen, keepSeenKeys, lowStockNotes, readSeen, requestNotes, SEEN_KEY, seenKey } from "./notifications";
+import {
+  bellCount,
+  keepSeen,
+  keepSeenKeys,
+  lowStockNotes,
+  moreLowStockNotes,
+  moreSeenKey,
+  readSeen,
+  requestNotes,
+  SEEN_KEY,
+  seenKey,
+  updateNotes,
+  updateSeenKey,
+} from "./notifications";
 
-const t = (key: string, vars: Record<string, string>) => `${key}|${Object.values(vars).join(",")}`;
+const t = (key: string, vars: Record<string, string | number>) => `${key}|${Object.values(vars).join(",")}`;
 const p = (id: string, name: string, readyStock: number) => ({ id, name, sku: id.toUpperCase(), unit: "tablet", readyStock: BigInt(readyStock) });
 
 function memory(init: Record<string, string> = {}) {
@@ -61,5 +74,29 @@ describe("bell: transfer requests", () => {
     const seen = readSeen(store);
     expect([...seen].sort()).toEqual(["a:4", "trq:r1"]);
     expect(requestNotes([r], seen, t)[0]!.unread).toBe(false);
+  });
+
+  it("tells the owner a new version is out, opening Pengaturan > Pembaruan, unread until read @BELL-3", () => {
+    const info = { updateAvailable: true, latestVersion: "1.8.0" };
+    const [n] = updateNotes(info, new Set(), t);
+    expect(n).toMatchObject({ id: "upd:1.8.0", title: "v2.bell.update|1.8.0", status: "info", unread: true, href: "/settings?section=updates" });
+    expect(updateNotes(info, new Set([updateSeenKey("1.8.0")]), t)[0]!.unread).toBe(false);
+    // the next release comes back unread
+    expect(updateNotes({ updateAvailable: true, latestVersion: "1.9.0" }, new Set([updateSeenKey("1.8.0")]), t)[0]!.unread).toBe(true);
+    expect(updateNotes({ updateAvailable: false, latestVersion: "1.8.0" }, new Set(), t)).toEqual([]);
+    expect(updateNotes(undefined, new Set(), t)).toEqual([]);
+  });
+
+  it("past the listed page, one item says how many more are low and the badge counts them all @BELL-4", () => {
+    const shown = [p("a", "Vitamin C", 0), p("b", "Amoxicillin", 2)];
+    const items = [...lowStockNotes(shown, new Set(), t), ...moreLowStockNotes(130, 2, new Set(), t)];
+    expect(items.at(-1)).toMatchObject({ id: "low-more:130", title: "v2.bell.more|128", unread: true });
+    expect(items.at(-1)!.href).toBeUndefined();
+    expect(bellCount(items, 130, 2)).toBe(130);
+    // read: only the two listed count; everything listed: no extra item
+    const read = [...lowStockNotes(shown, new Set(), t), ...moreLowStockNotes(130, 2, new Set([moreSeenKey(130)]), t)];
+    expect(bellCount(read, 130, 2)).toBe(2);
+    expect(moreLowStockNotes(2, 2, new Set(), t)).toEqual([]);
+    expect(bellCount(lowStockNotes(shown, new Set(), t), 2, 2)).toBe(2);
   });
 });
