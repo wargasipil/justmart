@@ -1,11 +1,13 @@
 import { StatusBadge } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
-import { ExpirySource, type Batch } from "@gen/inventory_iface/v1/batch_pb";
+import type { Batch } from "@gen/inventory_iface/v1/batch_pb";
+
+import { hasNoExpiry } from "../../../lib/expiry";
 
 import { expiryLevel, monthsLeft } from "../model/expiry";
 
-export const levelOf = (b: Pick<Batch, "expiryDate" | "expirySource">) => expiryLevel(b.expiryDate, b.expirySource === ExpirySource.NONE);
+export const levelOf = (b: Pick<Batch, "expiryDate" | "expirySource">) => expiryLevel(b.expiryDate, hasNoExpiry(b));
 
 // ExpiryBadge marks a lot near its end: red "Kedaluwarsa" and "< 1 bln",
 // amber "2 bln" within three months; nothing for the rest (kit stock example).

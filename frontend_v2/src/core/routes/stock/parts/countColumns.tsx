@@ -5,6 +5,7 @@ import { Trash2Icon } from "lucide-react";
 
 import type { StocktakeLine } from "@gen/stocktake_iface/v1/stocktake_pb";
 
+import { isNoExpiryDay } from "../../../lib/expiry";
 import { isoText, num } from "../format";
 import { diffOf } from "../model/count";
 import { type CountEdit, CountInput, DiffText } from "./CountInput";
@@ -72,7 +73,7 @@ export function countColumns(o: {
           </chakra.span>
           <chakra.span textStyle="xs" color="ink.muted">
             <chakra.span fontFamily="mono">{l.batchNumber || "—"}</chakra.span> · {l.productSku} ·{" "}
-            {t("v2.stock.cnt.expires", { date: isoText(l.expiryDate, lang) })}
+            {isNoExpiryDay(l.expiryDate) ? t("v2.stock.bat.noExpiry") : t("v2.stock.cnt.expires", { date: isoText(l.expiryDate, lang) })}
           </chakra.span>
         </Stack>
       ),

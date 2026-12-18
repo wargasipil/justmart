@@ -16,7 +16,7 @@
   },
   "archive": {
     "title": "Arsipkan {{name}}?",
-    "text": "Pelanggan ini keluar dari daftar aktif; penjualan dan resep lamanya tetap ada. Pelanggan yang diarsipkan tidak bisa diaktifkan lagi.",
+    "text": "Pelanggan ini keluar dari daftar aktif; penjualan lamanya tetap ada. Pelanggan yang diarsipkan tidak bisa diaktifkan lagi.",
     "manyTitle": "Arsipkan {{n}} pelanggan?",
     "done": "{{name}} diarsipkan",
     "doneMany": "{{n}} pelanggan diarsipkan"

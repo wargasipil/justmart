@@ -127,7 +127,7 @@ describe("what each pack adds @PACK-8", () => {
 
   it("prescriptions and the expired-lot rule are pharmacy features", () => {
     expect(pharmacy.features).toEqual({ prescriptions: true, expiredLotsUnsellable: true });
-    expect(retail.features).toEqual({ prescriptions: false, expiredLotsUnsellable: false });
+    expect(retail.features).toEqual({ prescriptions: false, expiredLotsUnsellable: true });
   });
 });
 

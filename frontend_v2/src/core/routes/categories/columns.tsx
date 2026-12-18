@@ -15,6 +15,8 @@ interface ColumnsOptions {
   // open are the groups shown open (their folder opens too).
   open: ReadonlySet<string>;
   phone: boolean;
+  // rx: the pack sells on prescription (the "Perlu resep" mark shows).
+  rx: boolean;
 }
 
 // columnsOf gives the tree list's columns (kit guidelines section 6, rule 1
@@ -22,8 +24,8 @@ interface ColumnsOptions {
 // tag, groups in bold), its description ("Perlu resep" first when marked),
 // the product count (right) and the "...". On phones a card shows the name
 // with the description and the count under it, and the "...".
-export function columnsOf({ t, actions, hidden, open, phone }: ColumnsOptions): Column<CategoryRow, CatColumn>[] {
-  const note = (r: CategoryRow) => noteOf(r.c, t("v2.categories.rx"));
+export function columnsOf({ t, actions, hidden, open, phone, rx }: ColumnsOptions): Column<CategoryRow, CatColumn>[] {
+  const note = (r: CategoryRow) => noteOf(r.c, rx ? t("v2.categories.rx") : null);
   const menu: Column<CategoryRow, CatColumn> = {
     key: "actions",
     header: "",

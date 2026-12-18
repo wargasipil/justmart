@@ -1,6 +1,7 @@
 import { formatShortDate, fromIsoDate, type Lang } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
+import { NO_EXPIRY_DAY } from "../../lib/expiry";
 import { appLang } from "../../lib/i18n";
 
 // How the transfer screens word numbers, days and times (shop-local).
@@ -13,7 +14,7 @@ export function useLang(): Lang {
 export const num = (n: number | bigint, lang: Lang) => Number(n).toLocaleString(lang === "id" ? "id-ID" : "en-US");
 
 // Goods that do not expire store 2099-12-31 on the server.
-export const NO_EXPIRY = "2099-12-31";
+export const NO_EXPIRY = NO_EXPIRY_DAY;
 
 export function expiryText(iso: string, lang: Lang, none: string): string {
   const day = iso.slice(0, 10);

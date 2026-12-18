@@ -42,7 +42,7 @@
     "editDescription": "The cost, date and source of money are already booked and cannot change. A new useful life and residual value apply to the months ahead.",
     "save": "Save",
     "name": "Asset name",
-    "namePlaceholder": "For example: Medicine fridge",
+    "namePlaceholder": "For example: Display fridge",
     "category": "Group",
     "categoryPlaceholder": "Equipment, Vehicles, Buildings",
     "day": "Purchase date",

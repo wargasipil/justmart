@@ -21,6 +21,7 @@ import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
 import { canManageProducts } from "../../lib/roles";
+import { usePack } from "../../pack/active";
 import { type RowActions, useCategoryActions } from "./actions";
 import { CategoryDialog } from "./parts/CategoryDialog";
 import { SubsPanel, SummaryPanel } from "./parts/panels";
@@ -92,6 +93,7 @@ function Detail({ list, c }: { list: readonly Category[]; c?: Category }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const rx = usePack().features.prescriptions;
   const [tab, setTab] = useState("summary");
   const [dialog, setDialog] = useState<{ open: boolean; editing?: Category; parent?: string }>({ open: false });
   const actions = useCategoryActions(list, canManageProducts(user?.role), {
@@ -127,10 +129,11 @@ function Detail({ list, c }: { list: readonly Category[]; c?: Category }) {
       navigate(LIST);
     },
   };
+  const marked = rx && c.prescriptionOnly;
   const status =
-    c.prescriptionOnly || !c.active ? (
+    marked || !c.active ? (
       <HStack gap="2">
-        {c.prescriptionOnly && <StatusBadge status="warning" label={t("v2.categories.rx")} />}
+        {marked && <StatusBadge status="warning" label={t("v2.categories.rx")} />}
         {!c.active && <StatusBadge status="skipped" label={t("common.archived")} />}
       </HStack>
     ) : undefined;

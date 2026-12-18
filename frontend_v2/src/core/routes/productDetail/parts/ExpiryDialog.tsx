@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { type Batch, ExpirySource } from "@gen/inventory_iface/v1/batch_pb";
 
+import { hasNoExpiry } from "../../../lib/expiry";
 import { count, day, unixTime } from "../format";
 import { useSetBatchExpiry } from "../mutations";
 import { useExpiryChanges, useUserRefs } from "../queries";
@@ -28,12 +29,12 @@ export function ExpiryDialog(props: ExpiryDialogProps) {
 function ExpiryForm({ batch, productName, onClose }: ExpiryDialogProps) {
   const { t } = useTranslation();
   const save = useSetBatchExpiry();
-  const wasNone = batch?.expirySource === ExpirySource.NONE;
+  const wasNone = !!batch && hasNoExpiry(batch);
   const [noExpiry, setNoExpiry] = useState(wasNone);
   const [date, setDate] = useState(batch && !wasNone ? batch.expiryDate : "");
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const label = (iso: string, source: ExpirySource) => (source === ExpirySource.NONE ? t("inventory.batches.noExpiry") : day(iso));
+  const label = (iso: string, source: ExpirySource) => (hasNoExpiry({ expiryDate: iso, expirySource: source }) ? t("inventory.batches.noExpiry") : day(iso));
 
   const submit = async () => {
     if (!batch) return false;

@@ -1,0 +1,30 @@
+{
+  "v2": {
+    "settings": {
+      "pr": {
+        "headerPlaceholder": "APOTEK SEHAT\nJl. Melati 12",
+        "footerPlaceholder": "Terima kasih, semoga lekas sembuh"
+      }
+    },
+    "orders": {
+      "refundPlaceholder": "Salah obat, kemasan rusak…"
+    },
+    "fixedAssets": {
+      "form": {
+        "namePlaceholder": "Misalnya: Kulkas obat"
+      }
+    },
+    "reports": {
+      "calk": {
+        "general": {
+          "placeholder": "Contoh: Apotek Sehat adalah usaha perorangan milik Budi Santoso yang menjual obat dan alat kesehatan di Bandung sejak 2020."
+        }
+      }
+    },
+    "customers": {
+      "archive": {
+        "text": "Pelanggan ini keluar dari daftar aktif; penjualan dan resep lamanya tetap ada. Pelanggan yang diarsipkan tidak bisa diaktifkan lagi."
+      }
+    }
+  }
+}

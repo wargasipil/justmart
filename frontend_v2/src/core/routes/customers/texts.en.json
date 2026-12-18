@@ -16,7 +16,7 @@
   },
   "archive": {
     "title": "Archive {{name}}?",
-    "text": "The customer leaves the active list; past sales and prescriptions stay. An archived customer cannot be restored.",
+    "text": "The customer leaves the active list; past sales stay. An archived customer cannot be restored.",
     "manyTitle": "Archive {{n}} customers?",
     "done": "{{name}} archived",
     "doneMany": "{{n}} customers archived"

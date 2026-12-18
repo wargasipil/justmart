@@ -23,4 +23,4 @@ export const roles: Pack["roles"] = {
 
 export const brand: Pack["brand"] = { icon: Store, favicon: "/favicon.svg", nameKey: "app.name" };
 
-export const features: Pack["features"] = { prescriptions: false, expiredLotsUnsellable: false };
+export const features: Pack["features"] = { prescriptions: false, expiredLotsUnsellable: true };

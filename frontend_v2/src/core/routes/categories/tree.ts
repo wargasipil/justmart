@@ -47,9 +47,11 @@ export function archiveCheck(list: readonly Category[], c: Category): ArchiveChe
 }
 
 // noteOf is the list's Description: "Perlu resep" first when the category is
-// marked prescription-only, then its own note.
-export function noteOf(c: Pick<Category, "note" | "prescriptionOnly">, rxText: string): string {
-  if (!c.prescriptionOnly) return c.note;
+// marked prescription-only, then its own note. rxText is null where the pack
+// sells nothing on prescription (retail): the mark is not shown there, even on
+// a category marked while the shop was a pharmacy.
+export function noteOf(c: Pick<Category, "note" | "prescriptionOnly">, rxText: string | null): string {
+  if (!c.prescriptionOnly || rxText === null) return c.note;
   return c.note ? `${rxText} · ${c.note}` : rxText;
 }
 

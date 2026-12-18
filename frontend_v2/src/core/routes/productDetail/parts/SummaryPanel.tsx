@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { ExpirySource, type Batch } from "@gen/inventory_iface/v1/batch_pb";
+import type { Batch } from "@gen/inventory_iface/v1/batch_pb";
 import { ExpiryDefault, type Product } from "@gen/inventory_iface/v1/product_pb";
 
+import { hasNoExpiry } from "../../../lib/expiry";
 import { baseUnitsIn, costForUnit, costUnitsOf, count, day, daysUntil, expiryLevel, marginText, money, signed } from "../format";
 import { useCategoryRefs, useManufacturerRefs } from "../queries";
 
@@ -26,7 +27,7 @@ export function SummaryPanel({ product: p, nearest }: { product: Product; neares
   const makers = useManufacturerRefs(p.manufacturerId ? [p.manufacturerId] : []);
   const category = categories.get(p.categoryId);
   const maker = makers.get(p.manufacturerId);
-  const noExpiry = nearest?.expirySource === ExpirySource.NONE;
+  const noExpiry = !!nearest && hasNoExpiry(nearest);
   const level = nearest && !noExpiry ? expiryLevel(daysUntil(nearest.expiryDate)) : null;
 
   const link = (to: string, text: string): ReactNode => (

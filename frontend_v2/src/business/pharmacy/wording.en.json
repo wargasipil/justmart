@@ -1,0 +1,30 @@
+{
+  "v2": {
+    "settings": {
+      "pr": {
+        "headerPlaceholder": "HEALTHY PHARMACY\n12 Jasmine St",
+        "footerPlaceholder": "Thank you, get well soon"
+      }
+    },
+    "orders": {
+      "refundPlaceholder": "Wrong medicine, damaged pack…"
+    },
+    "fixedAssets": {
+      "form": {
+        "namePlaceholder": "For example: Medicine fridge"
+      }
+    },
+    "reports": {
+      "calk": {
+        "general": {
+          "placeholder": "For example: Apotek Sehat is a sole proprietorship owned by Budi Santoso selling medicines and health supplies in Bandung since 2020."
+        }
+      }
+    },
+    "customers": {
+      "archive": {
+        "text": "The customer leaves the active list; past sales and prescriptions stay. An archived customer cannot be restored."
+      }
+    }
+  }
+}

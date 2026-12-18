@@ -1,4 +1,5 @@
 import type { CsvColumn } from "../../../lib/csv";
+import { shownExpiry } from "../../../lib/expiry";
 import { kindOf, type MovementLike } from "./movements";
 
 // The Mutasi stok list's Ekspor CSV: every movement matching the list's
@@ -53,7 +54,7 @@ export function movementCsvRow(m: ExportMovement, kindName: (kind: string) => st
     product: m.productName,
     sku: m.productSku,
     batch: m.batchNumber,
-    expiry: m.expiryDate,
+    expiry: shownExpiry(m.expiryDate),
     warehouse: m.warehouseName,
     kind: kindName(kind),
     qty: m.qty,

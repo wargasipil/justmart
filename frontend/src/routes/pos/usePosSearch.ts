@@ -13,7 +13,6 @@ import { isExpiredOn, localTodayIso } from "../../lib/expiry";
 import { loadShowOutOfStock, saveShowOutOfStock } from "../../lib/posStorage";
 import { useAllProductsQuery } from "../../queries/products";
 import { tiersForUnit } from "../../queries/productPriceTiers";
-import { useBusinessMode } from "../../queries/settings";
 import { useStockLevelsQuery } from "../../queries/stock";
 
 // Each sellable unit of each matching product is its own search row, so one
@@ -40,11 +39,11 @@ export type ProductStock = {
 };
 
 /**
- * Sum GetStockLevels' per-lot rows into per-product stock. In pharmacy mode a
- * lot whose expiry date is before `today` is not sellable — CompleteSale skips
- * it and refuses the sale (sale.stock_expired) when nothing else covers the
- * line — so its quantity counts as `expired` instead. Retail sells every lot,
- * so `sellable` is the plain total there, exactly as before.
+ * Sum GetStockLevels' per-lot rows into per-product stock. A lot whose expiry
+ * date is before `today` is not sellable — CompleteSale skips it and refuses
+ * the sale (sale.stock_expired) when nothing else covers the line, in pharmacy
+ * and retail alike — so its quantity counts as `expired` instead. The till
+ * passes `pharmacy` = true in both modes; false sums every lot.
  */
 export function sumStockByProduct(
   levels: StockLevel[],
@@ -71,12 +70,11 @@ export function usePosSearch({
 }: {
   onAdd: (product: Product, unitId: string, available?: number) => void | Promise<void>;
 }) {
-  const { isPharmacy } = useBusinessMode();
   const productsQ = useAllProductsQuery();
   const stockQ = useStockLevelsQuery();
   const stockByProduct = useMemo(
-    () => sumStockByProduct(stockQ.data ?? [], isPharmacy, localTodayIso()),
-    [stockQ.data, isPharmacy],
+    () => sumStockByProduct(stockQ.data ?? [], true, localTodayIso()),
+    [stockQ.data],
   );
 
   const [query, setQuery] = useState("");

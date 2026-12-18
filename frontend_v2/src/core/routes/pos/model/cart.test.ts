@@ -14,6 +14,8 @@ import {
   discountToWire,
   exactSku,
   finishProblem,
+  hiddenOutOfStock,
+  linePrice,
   type FinishState,
   nudge,
   paidAmount,
@@ -48,7 +50,7 @@ const old = create(ProductSchema, { id: "p3", sku: "OLD-1", name: "Paracetamol s
 const lvl = (productId: string, qty: number, expiryDate = "") => create(StockLevelSchema, { productId, currentQuantity: BigInt(qty), expiryDate });
 
 describe("cashier stock and search", () => {
-  it("pharmacy mode holds back expired lots; retail sells every lot @POS-9", () => {
+  it("a pack that holds back expired lots counts them as expired; one that does not sells every lot @POS-9", () => {
     const levels = [lvl("p1", 30, "2027-01-01"), lvl("p1", 20, "2026-12-01"), lvl("p2", 5, "")];
     const pharmacy = sumStockByProduct(levels, true, "2026-12-15");
     expect(pharmacy.get("p1")).toEqual({ sellable: 30n, expired: 20n });
@@ -136,5 +138,29 @@ describe("till settings", () => {
     expect(encodePrinter("", "x")).toBe("");
     expect(decodePrinter("")).toEqual({ deviceId: "", printerName: "" });
     expect(decodePrinter("dev-2")).toEqual({ deviceId: "dev-2", printerName: "" });
+  });
+});
+
+describe("cashier hints", () => {
+  it("an empty list says how many matching products are hidden for being out of stock @POS-19", () => {
+    const stock = sumStockByProduct([lvl("p1", 25)], true, "2026-12-15");
+    // Amoxicillin matches but has no stock: hidden while out of stock is hidden
+    expect(searchRows([para, amox, old], stock, "amox", false)).toEqual([]);
+    expect(hiddenOutOfStock([para, amox, old], stock, "amox")).toBe(1);
+    // Paracetamol has stock: nothing of it is hidden; the archived sirup never counts
+    expect(hiddenOutOfStock([para, amox, old], stock, "paracetamol")).toBe(0);
+    expect(hiddenOutOfStock([para, amox, old], stock, "")).toBe(1);
+    expect(hiddenOutOfStock([para, amox, old], stock, "zzz")).toBe(0);
+  });
+
+  it("a grosir line strikes through the normal price; the automatic discount shows Promo @POS-20", () => {
+    const line = (o: object) =>
+      create(SaleItemSchema, { tierMinQty: 0, listPriceSnapshot: 9_000n, unitPriceSnapshot: 9_000n, lineDiscount: 0n, discountManual: false, ...o });
+    expect(linePrice(line({ tierMinQty: 5, unitPriceSnapshot: 8_000n }))).toEqual({ struck: 9_000n, promo: false });
+    expect(linePrice(line({}))).toEqual({ struck: null, promo: false });
+    expect(linePrice(line({ lineDiscount: 500n }))).toEqual({ struck: null, promo: true });
+    // the cashier's own discount is not a promo, nor is one on a grosir line
+    expect(linePrice(line({ lineDiscount: 500n, discountManual: true })).promo).toBe(false);
+    expect(linePrice(line({ tierMinQty: 5, unitPriceSnapshot: 8_000n, lineDiscount: 500n })).promo).toBe(false);
   });
 });

@@ -32,7 +32,7 @@
     "refundHelp": "Days after the sale; 0 = no limit",
     "days": "days",
     "scan": "Prescription required",
-    "scanHelp": "Prescription-only medicines need a prescription at the till"
+    "scanHelp": "On: prescription-only medicines sell only with a prescription attached. Off: they sell like any other product, no prescription needed; the cashier can still attach one."
   },
   "br": {
     "text": "The shop's warehouses and branches; each keeps its own stock",
@@ -95,10 +95,10 @@
     "mm": "{{n}} mm",
     "header": "Receipt header",
     "headerHelp": "Shop name, address",
-    "headerPlaceholder": "HEALTHY PHARMACY\n12 Jasmine St",
+    "headerPlaceholder": "YOUR SHOP\n12 Jasmine St",
     "footer": "Text under the total",
     "footerHelp": "Printed at the end of every receipt",
-    "footerPlaceholder": "Thank you, get well soon",
+    "footerPlaceholder": "Thank you!",
     "online": "Online"
   },
   "bk": {

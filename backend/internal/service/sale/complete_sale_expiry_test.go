@@ -16,11 +16,11 @@ import (
 	salesvc "github.com/justmart/backend/internal/service/sale"
 )
 
-// These pin the pharmacy expiry rule at checkout: CompleteSale's FEFO never
-// takes from a lot whose expiry date is BEFORE today (shop-local day), a lot is
-// still sellable ON its expiry date, and a line that cannot be covered without
-// expired stock refuses the whole sale with sale.stock_expired. Retail keeps
-// selling FEFO exactly as before.
+// These pin the expiry rule at checkout: CompleteSale's FEFO never takes from a
+// lot whose expiry date is BEFORE today (shop-local day), a lot is still
+// sellable ON its expiry date, and a line that cannot be covered without
+// expired stock refuses the whole sale with sale.stock_expired. Pharmacy and
+// retail alike (retail used to sell expired lots FEFO; San 2026-12-15).
 
 // Expiry dates mean "relative to today", so they are COMPUTED (CLAUDE.md HARD
 // RULE), with the same names the prescription tests and frontend fixtures use.
@@ -200,20 +200,49 @@ func TestCompleteSale_Pharmacy_NoExpiryLotIsSold(t *testing.T) {
 	require.Equal(t, map[string]int32{lot: -2}, saleMovements(t, db, saleID))
 }
 
-// Retail: unchanged — FEFO still sells the expired lot first.
-func TestCompleteSale_Retail_StillSellsExpiredLotFirst(t *testing.T) {
+// Retail: the expired lot sorts first by FEFO but is skipped, like pharmacy.
+// acceptance: POS-22
+func TestCompleteSale_Retail_SkipsExpiredLot(t *testing.T) {
 	t.Parallel()
 	svc, ctx, db, ownerID := newSaleSvc(t)
 	setRetailMode(t, db)
 	prodID := seedProduct(t, db, "EXP-6", "Sabun", 1000)
-	expiredLot := seedLot(t, db, prodID, ownerID, "OLD", daysAgo(1), 10)
-	seedLot(t, db, prodID, ownerID, "NEW", dateIn(30), 10)
+	seedLot(t, db, prodID, ownerID, "OLD", daysAgo(1), 10)
+	fresh := seedLot(t, db, prodID, ownerID, "NEW", dateIn(30), 10)
 	saleID := draftWith(t, svc, ctx, prodID, 4)
 
 	res, err := checkout(svc, ctx, saleID)
 	require.NoError(t, err)
 	require.Equal(t, posifacev1.SaleStatus_SALE_STATUS_COMPLETED, res.Msg.Sale.Status)
-	require.Equal(t, map[string]int32{expiredLot: -4}, saleMovements(t, db, saleID))
+	require.Equal(t, map[string]int32{fresh: -4}, saleMovements(t, db, saleID))
+}
+
+// Retail: only expired stock on hand -> sale.stock_expired, nothing written; a
+// lot expiring today and a no-expiry lot still sell.
+// acceptance: POS-23
+func TestCompleteSale_Retail_OnlyExpiredStockRefused(t *testing.T) {
+	t.Parallel()
+	svc, ctx, db, ownerID := newSaleSvc(t)
+	setRetailMode(t, db)
+	prodID := seedProduct(t, db, "EXP-9", "Roti", 1000)
+	seedLot(t, db, prodID, ownerID, "OLD", daysAgo(2), 10)
+	saleID := draftWith(t, svc, ctx, prodID, 1)
+	_, err := checkout(svc, ctx, saleID)
+	requireRefused(t, svc, ctx, db, saleID, err, "sale.stock_expired")
+
+	today := seedProduct(t, db, "EXP-10", "Susu", 1000)
+	lotToday := seedLot(t, db, today, ownerID, "TODAY", dateIn(0), 3)
+	saleToday := draftWith(t, svc, ctx, today, 2)
+	_, err = checkout(svc, ctx, saleToday)
+	require.NoError(t, err)
+	require.Equal(t, map[string]int32{lotToday: -2}, saleMovements(t, db, saleToday))
+
+	none := seedProduct(t, db, "EXP-11", "Sapu", 1000)
+	lotNone := seedLot(t, db, none, ownerID, "NONE", common.NoExpiryDate.Format(common.DateLayout), 3)
+	saleNone := draftWith(t, svc, ctx, none, 1)
+	_, err = checkout(svc, ctx, saleNone)
+	require.NoError(t, err)
+	require.Equal(t, map[string]int32{lotNone: -1}, saleMovements(t, db, saleNone))
 }
 
 // No stock at all -> sale.insufficient_stock in both modes (the token replaced

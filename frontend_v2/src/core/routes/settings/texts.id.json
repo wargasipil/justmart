@@ -32,7 +32,7 @@
     "refundHelp": "Hari setelah transaksi; 0 = tanpa batas",
     "days": "hari",
     "scan": "Wajib scan resep",
-    "scanHelp": "Obat keras butuh resep di kasir"
+    "scanHelp": "Aktif: obat keras hanya bisa dijual dengan resep terlampir. Mati: obat keras dijual seperti produk biasa tanpa resep; kasir tetap bisa melampirkan resep."
   },
   "br": {
     "text": "Gudang dan cabang toko; masing-masing punya stok sendiri",
@@ -95,10 +95,10 @@
     "mm": "{{n}} mm",
     "header": "Kepala struk",
     "headerHelp": "Nama toko, alamat",
-    "headerPlaceholder": "APOTEK SEHAT\nJl. Melati 12",
+    "headerPlaceholder": "TOKO ANDA\nJl. Melati 12",
     "footer": "Teks di bawah total",
     "footerHelp": "Dicetak di akhir setiap struk",
-    "footerPlaceholder": "Terima kasih, semoga lekas sembuh",
+    "footerPlaceholder": "Terima kasih!",
     "online": "Online"
   },
   "bk": {

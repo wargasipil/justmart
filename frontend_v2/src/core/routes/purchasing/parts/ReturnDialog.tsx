@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 
 import { errorCode } from "../../../lib/errors";
+import { isNoExpiryDay } from "../../../lib/expiry";
 import { serverFieldError } from "../../../lib/formErrors";
 import { checkReturn, hasReturnErrors, type ReturnErrors, type ReturnForm, returnRequestOf, returnValue, startReturn } from "../model/returns";
 import { useReceipts, useReturnGoods } from "../queries";
@@ -111,7 +112,7 @@ function ReturnForm_({ o, open, onOpenChange, start }: ReturnDialogProps & { sta
                 <Box minW="0">
                   <Text truncate>{names.get(l.productId) ?? "—"}</Text>
                   <Text textStyle="xs" color="ink.muted">
-                    {t(`${K}ret.lot`, { batch: l.batchNumber || "—", expiry: dayText(l.expiry, lang), receipt: l.receiptNo })}
+                    {t(isNoExpiryDay(l.expiry) ? `${K}ret.lotNoExpiry` : `${K}ret.lot`, { batch: l.batchNumber || "—", expiry: dayText(l.expiry, lang), receipt: l.receiptNo })}
                   </Text>
                   <Text textStyle="xs" color="ink.muted">
                     {t(`${K}ret.max`, { n: `${num(l.max, lang)} ${l.unitName}` })}

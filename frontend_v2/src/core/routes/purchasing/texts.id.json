@@ -7,7 +7,8 @@
   "exported": "{{n}} PO diekspor",
   "exportFailed": "Ekspor gagal",
   "quick": {
-    "action": "Perlu tindakan"
+    "action": "Perlu tindakan",
+    "all": "Semua"
   },
   "filter": {
     "button": "Filter",
@@ -20,7 +21,16 @@
     },
     "reset": "Atur ulang",
     "chipSupplier": "Pemasok: {{name}}",
-    "remove": "Hapus {{name}}"
+    "remove": "Hapus {{name}}",
+    "dateField": "Tanggal",
+    "d": {
+      "created": "Dibuat",
+      "received": "Diterima"
+    },
+    "maker": "Pabrik",
+    "makerSearch": "Cari nama atau kode pabrik",
+    "makerNone": "Pabrik tidak ditemukan",
+    "chipMaker": "Pabrik: {{name}}"
   },
   "empty": "Belum ada PO di sini",
   "emptyAction": "Tidak ada PO yang perlu tindakan",
@@ -67,12 +77,29 @@
   "dueNone": "Belum diisi",
   "draftHint": "Draf belum dikirim ke pemasok. Ubah lewat menu ⋯, lalu Kirim.",
   "receiptWho": "{{date}} · {{who}}",
-  "receiptLine": "{{n}} item · faktur {{invoice}}",
+  "receiptInvoice": "Faktur {{invoice}}",
+  "doc": {
+    "batch": "Batch {{batch}}",
+    "noBatch": "Tanpa no. batch",
+    "expiry": "ED {{date}}",
+    "noExpiry": "Tidak kedaluwarsa",
+    "note": "Catatan: {{note}}",
+    "by": "oleh {{who}}"
+  },
+  "kept": {
+    "title": "Lanjutkan input sebelumnya?",
+    "items_one": "{{count}} $t(glossary.product)",
+    "items_other": "{{count}} $t(glossary.product)",
+    "savedAt": "disimpan {{when}}",
+    "resume": "Lanjutkan",
+    "discard": "Buang"
+  },
   "line": {
     "price": "Harga / satuan",
     "each": "/ item",
     "of": "{{got}} / {{count}} diterima",
-    "maker": "Pabrik"
+    "maker": "Pabrik",
+    "perBase": "= {{amount}} / satuan dasar"
   },
   "lineLabel": "{{what}} {{name}}",
   "form": {
@@ -122,15 +149,18 @@
     "expiryFormat": "Tulis seperti 0327 atau 05/03/2027",
     "expiryPastWarn": "Lot ini sudah kedaluwarsa",
     "dayFuture": "Tanggal tidak boleh di masa depan",
-    "none": "Isi jumlah yang datang untuk minimal satu baris"
+    "none": "Isi jumlah yang datang untuk minimal satu baris",
+    "notePlaceholder": "mis. 2 dus penyok, sisa menyusul"
   },
   "ret": {
     "help": "Barang dari {{no}} keluar dari {{warehouse}}. Nilainya mengurangi tagihan.",
     "save": "Retur barang",
     "lot": "Batch {{batch}} · ED {{expiry}} · {{receipt}}",
+    "lotNoExpiry": "Batch {{batch}} · tidak kedaluwarsa · {{receipt}}",
     "max": "Bisa diretur {{n}}",
     "none": "Isi jumlah retur untuk minimal satu baris",
     "done": "Retur {{amount}} dari {{no}} dicatat"
   },
-  "saved": "{{no}} disimpan"
+  "saved": "{{no}} disimpan",
+  "searchEverywhere": "Cari di semua status & waktu"
 }

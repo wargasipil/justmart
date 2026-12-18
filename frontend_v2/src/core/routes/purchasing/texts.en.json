@@ -7,7 +7,8 @@
   "exported": "{{n}} POs exported",
   "exportFailed": "Export failed",
   "quick": {
-    "action": "Needs action"
+    "action": "Needs action",
+    "all": "All"
   },
   "filter": {
     "button": "Filter",
@@ -20,7 +21,16 @@
     },
     "reset": "Reset",
     "chipSupplier": "Supplier: {{name}}",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "dateField": "Date",
+    "d": {
+      "created": "Created",
+      "received": "Received"
+    },
+    "maker": "Manufacturer",
+    "makerSearch": "Search manufacturer name or code",
+    "makerNone": "No manufacturer found",
+    "chipMaker": "Manufacturer: {{name}}"
   },
   "empty": "No POs here yet",
   "emptyAction": "No PO needs action",
@@ -67,12 +77,29 @@
   "dueNone": "Not set",
   "draftHint": "A draft is not sent to the supplier yet. Edit it in the ⋯ menu, then Send.",
   "receiptWho": "{{date}} · {{who}}",
-  "receiptLine": "{{n}} items · invoice {{invoice}}",
+  "receiptInvoice": "Invoice {{invoice}}",
+  "doc": {
+    "batch": "Batch {{batch}}",
+    "noBatch": "No batch no.",
+    "expiry": "Exp {{date}}",
+    "noExpiry": "Does not expire",
+    "note": "Note: {{note}}",
+    "by": "by {{who}}"
+  },
+  "kept": {
+    "title": "Continue where you left off?",
+    "items_one": "{{count}} $t(glossary.product)",
+    "items_other": "{{count}} $t(glossary.products)",
+    "savedAt": "kept {{when}}",
+    "resume": "Continue",
+    "discard": "Discard"
+  },
   "line": {
     "price": "Price / unit",
     "each": "/ item",
     "of": "{{got}} / {{count}} received",
-    "maker": "Manufacturer"
+    "maker": "Manufacturer",
+    "perBase": "= {{amount}} / base unit"
   },
   "lineLabel": "{{what}} {{name}}",
   "form": {
@@ -122,15 +149,18 @@
     "expiryFormat": "Write it like 0327 or 05/03/2027",
     "expiryPastWarn": "This lot has already expired",
     "dayFuture": "The date cannot be in the future",
-    "none": "Enter how many came for at least one line"
+    "none": "Enter how many came for at least one line",
+    "notePlaceholder": "e.g. 2 boxes dented, the rest to follow"
   },
   "ret": {
     "help": "Goods from {{no}} leave {{warehouse}}. Their value comes off the bill.",
     "save": "Return goods",
     "lot": "Batch {{batch}} · exp {{expiry}} · {{receipt}}",
+    "lotNoExpiry": "Batch {{batch}} · does not expire · {{receipt}}",
     "max": "Returnable {{n}}",
     "none": "Enter a return quantity for at least one line",
     "done": "Return of {{amount}} from {{no}} recorded"
   },
-  "saved": "{{no}} saved"
+  "saved": "{{no}} saved",
+  "searchEverywhere": "Search every status & all time"
 }

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { type Batch, ExpirySource } from "@gen/inventory_iface/v1/batch_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
+import { hasNoExpiry } from "../../../lib/expiry";
 import { activeWarehouseId } from "../../../lib/warehouse";
 import { AddBatchDialog, type AddBatchTarget } from "../../stock/parts/AddBatchDialog";
 import { AdjustDialog, type AdjustTarget } from "../../stock/parts/AdjustDialog";
@@ -156,7 +157,7 @@ export function BatchesList({ product: p, canManage, onAdjust }: { product: Prod
 // when the date is still the product's estimate, not read off the pack.
 function ExpiryCell({ batch: b, onEdit }: { batch: Batch; onEdit?: () => void }) {
   const { t } = useTranslation();
-  const none = b.expirySource === ExpirySource.NONE;
+  const none = hasNoExpiry(b);
   const days = none ? 0 : daysUntil(b.expiryDate);
   const level = none ? null : expiryLevel(days);
   return (

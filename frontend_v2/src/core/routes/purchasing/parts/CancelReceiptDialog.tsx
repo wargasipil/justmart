@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 
 import { errorCode } from "../../../lib/errors";
+import { isNoExpiryDay } from "../../../lib/expiry";
 import { serverFieldError } from "../../../lib/formErrors";
 import { useCancelReceipt, useReceipts } from "../queries";
 import { dayText, K, num, useLang } from "../words";
@@ -67,7 +68,7 @@ export function CancelReceiptDialog({ o, receiptId, receiptNo, open, onOpenChang
                 </Text>
               </Flex>
               <Text textStyle="xs" color="ink.muted">
-                {t(`${K}ret.lot`, { batch: it.batchNumber || "—", expiry: dayText(it.expiryDate, lang), receipt: receipt.receiptNo })}
+                {t(isNoExpiryDay(it.expiryDate) ? `${K}ret.lotNoExpiry` : `${K}ret.lot`, { batch: it.batchNumber || "—", expiry: dayText(it.expiryDate, lang), receipt: receipt.receiptNo })}
               </Text>
             </chakra.li>
           ))}

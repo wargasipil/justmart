@@ -9,6 +9,7 @@ import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
 import { canManageProducts } from "../../lib/roles";
+import { usePack } from "../../pack/active";
 import { useCategoryActions } from "./actions";
 import { type CatColumn, columnsOf, groupKeys } from "./columns";
 import { CategoryDialog } from "./parts/CategoryDialog";
@@ -59,7 +60,8 @@ export default function CategoriesList() {
     onEdit: (c) => setDialog({ open: true, editing: c }),
     onAddSub: (g) => setDialog({ open: true, parent: g.id }),
   });
-  const columns = useMemo(() => columnsOf({ t, actions, hidden, open, phone }), [t, actions, hidden, open, phone]);
+  const rx = usePack().features.prescriptions;
+  const columns = useMemo(() => columnsOf({ t, actions, hidden, open, phone, rx }), [t, actions, hidden, open, phone, rx]);
   const onAdd = canManage ? () => setDialog({ open: true }) : undefined;
 
   const toggleColumn = (c: OptionalColumn) =>
