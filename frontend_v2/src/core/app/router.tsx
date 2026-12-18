@@ -23,6 +23,7 @@ import { routes as transfersRoutes } from "../routes/transfers";
 import { routes as usersRoutes } from "../routes/users";
 import { routes as warehousesRoutes } from "../routes/warehouses";
 import Login from "../routes/Login";
+import ResetPage from "../routes/reset/ResetPage";
 import { NotBuilt, NotFound } from "../routes/StatusPages";
 import type { Pack } from "../pack/types";
 import { NotificationsScreen } from "./Bell";
@@ -114,6 +115,8 @@ export function buildRoutes(pack: Pack): RouteObject[] {
       element: <Root />,
       children: [
         { path: "login", element: <Login /> },
+        // Signed in or not: a token from the owner sets a new password.
+        { path: "reset", element: <ResetPage /> },
         {
           element: <RequireAuth />,
           children: [

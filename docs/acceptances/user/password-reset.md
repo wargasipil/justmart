@@ -1,0 +1,15 @@
+# Atur ulang kata sandi
+
+Someone who cannot sign in makes a new password with a one-time token the owner made for them (Pengguna › Kata
+sandi › Buat token, valid 24 hours). There is no reset by email. frontend_v2's /reset page (a kit sign-in page,
+linked as "Lupa kata sandi?" from the sign-in page) redeems it; the owner's token dialog also shows a link that
+opens /reset with the token filled in. The server answers a refused token with a stable token
+(`password_reset.token_invalid` / `token_used` / `token_expired`), FailedPrecondition.
+
+|Id|Scenario Name|Test Type|Given|When|Then|Status|Fail Reason|
+|-----|-----|-----|-----|-----|-----|-----|-----|
+|RESET-1|A reset token sets a new password|🟦 unit_test|<ul><li>a cashier and a token the owner made for them</li></ul>|<ul><li>the token (pasted with spaces around it) is redeemed with a new password, signed out</li></ul>|<ul><li>the new password works and the old one no longer does</li></ul>|🟢 verified||
+|RESET-2|A token that is not known, already used or expired is refused and changes nothing|🟦 unit_test|<ul><li>a token already used, one past its 24 hours, one the shop never made</li></ul>|<ul><li>each is redeemed; also a short password and an empty token</li></ul>|<ul><li>refused with token_used / token_expired / token_invalid (FailedPrecondition), password_too_short / token_required (InvalidArgument)</li><li>the password stays what it was</li></ul>|🟢 verified||
+|RESET-3|The reset form checks its fields and names a refused token|🟦 unit_test|<ul><li>the /reset form</li></ul>|<ul><li>no token, a short password, one without numbers, a repeat that differs; the server refuses the token</li></ul>|<ul><li>each field says what is wrong before anything is sent</li><li>a refused token shows on the token field as not known, used or expired</li><li>the owner's link carries the token to /reset and back</li></ul>|🟢 verified||
+|RESET-4|The owner's Buat token leads to a new password through Lupa kata sandi?|🟫 e2e_test|<ul><li>role Pemilik; a cashier</li><li>desktop 1280 px; the token dialog also on a phone 390 px</li></ul>|<ul><li>the owner makes a token on the cashier's Kata sandi tab</li><li>signed out, the cashier opens Lupa kata sandi? on the sign-in page, pastes the token and a new password</li></ul>|<ul><li>the dialog shows the link (/reset?token=…) and the token with Salin token and Salin tautan</li><li>"Kata sandi diganti"; Masuk opens the sign-in page, where the new password signs in and the old one does not</li></ul>|🟢 verified||
+|RESET-5|The link opens on a phone and a refused token says what to do|🟫 e2e_test|<ul><li>a token already used, one expired, a fresh one</li><li>phone 390 px, signed out</li></ul>|<ul><li>open the used token's link, then try the expired one, one never made, then the fresh one</li></ul>|<ul><li>the link fills the token in; the page never scrolls sideways</li><li>short / different passwords are named before sending</li><li>"sudah dipakai", "lewat 24 jam", "tidak dikenal" above the form with "minta token baru kepada pemilik toko"; the password is unchanged</li><li>the fresh token sets the new password</li></ul>|🟢 verified||

@@ -1,6 +1,6 @@
 import { Button, chakra, Dialog, HStack, Portal, Stack, Text } from "@chakra-ui/react";
 import { FormDialog, formatShortDate, notify, PasswordInput, todayOf, useT } from "@wargasipil/san-ui-kit";
-import { CopyIcon } from "lucide-react";
+import { CopyIcon, LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import type { User } from "@gen/user_iface/v1/users_pb";
 
 import { describeError, errorCode } from "../../../lib/errors";
 import { serverFieldError } from "../../../lib/formErrors";
+import { resetLink } from "../../reset/model";
 import { useSetPassword } from "../queries";
 import { dateOf, nameOf } from "../words";
 import { FormField } from "./FormField";
@@ -70,17 +71,19 @@ export interface IssuedToken {
   expiresAt: bigint;
 }
 
-// TokenDialog shows a just-issued reset token once: the owner copies it and
-// hands it to the person (chat, paper). It cannot be shown again.
+// TokenDialog shows a just-issued reset token once: the owner copies the link
+// (/reset with the token filled in) or the token itself and hands it to the
+// person (chat, paper). It cannot be shown again.
 export function TokenDialog({ issued, onClose }: { issued?: IssuedToken; onClose(): void }) {
   const { t } = useTranslation();
   const { lang } = useT();
   const expires = issued ? dateOf(issued.expiresAt) : undefined;
-  const copy = async () => {
+  const link = issued ? resetLink(window.location.origin, issued.token) : "";
+  const copy = async (text: string, done: string) => {
     if (!issued) return;
     try {
-      await navigator.clipboard.writeText(issued.token);
-      notify(t("v2.users.token.copied"), "success");
+      await navigator.clipboard.writeText(text);
+      notify(t(done), "success");
     } catch {
       notify(t("v2.users.token.copyFailed"), "warning");
     }
@@ -97,6 +100,24 @@ export function TokenDialog({ issued, onClose }: { issued?: IssuedToken; onClose
             <Dialog.Body>
               <Stack gap="3">
                 <Text color="ink.muted">{t("v2.users.token.text")}</Text>
+                <Text textStyle="sm" fontWeight="semibold">
+                  {t("v2.users.token.link")}
+                </Text>
+                <chakra.code
+                  display="block"
+                  p="3"
+                  rounded="md"
+                  bg="bg.muted"
+                  fontFamily="mono"
+                  textStyle="sm"
+                  wordBreak="break-all"
+                  data-testid="reset-link"
+                >
+                  {link}
+                </chakra.code>
+                <Text textStyle="sm" fontWeight="semibold">
+                  {t("v2.users.token.tokenLabel")}
+                </Text>
                 <chakra.code
                   display="block"
                   p="3"
@@ -120,10 +141,14 @@ export function TokenDialog({ issued, onClose }: { issued?: IssuedToken; onClose
               </Stack>
             </Dialog.Body>
             <Dialog.Footer>
-              <HStack gap="2">
-                <Button variant="outline" onClick={() => void copy()}>
+              <HStack gap="2" wrap="wrap" justify="flex-end">
+                <Button variant="outline" onClick={() => void copy(issued?.token ?? "", "v2.users.token.copied")}>
                   <CopyIcon />
                   {t("v2.users.token.copy")}
+                </Button>
+                <Button variant="outline" onClick={() => void copy(link, "v2.users.token.linkCopied")}>
+                  <LinkIcon />
+                  {t("v2.users.token.copyLink")}
                 </Button>
                 <Button colorPalette="brand" onClick={onClose}>
                   {t("common.close")}

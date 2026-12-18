@@ -104,10 +104,14 @@
     "confirmText": "The one-time token is valid for 24 hours and shown only once. The old password keeps working until the token is used.",
     "confirm": "Make token",
     "title": "Token for {{name}}",
-    "text": "Copy this token and hand it to the person directly. It cannot be shown again.",
+    "text": "Hand this link or token to the person directly. They open the link (or Forgot password? on the sign-in page) and make a new password. It cannot be shown again.",
+    "link": "Link",
+    "tokenLabel": "Token",
     "expires": "Valid until {{date}} at {{time}}",
-    "copy": "Copy",
+    "copy": "Copy token",
     "copied": "Token copied",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
     "copyFailed": "Could not copy; select the text and copy it by hand."
   },
   "wh": {

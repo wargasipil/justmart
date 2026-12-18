@@ -104,10 +104,14 @@
     "confirmText": "Token sekali pakai berlaku 24 jam dan hanya ditampilkan sekali. Kata sandi lama tetap berlaku sampai token dipakai.",
     "confirm": "Buat token",
     "title": "Token untuk {{name}}",
-    "text": "Salin token ini dan berikan langsung kepada orangnya. Token tidak bisa ditampilkan lagi.",
+    "text": "Berikan tautan atau token ini langsung kepada orangnya. Ia membuka tautannya (atau Lupa kata sandi? di halaman masuk) lalu membuat kata sandi baru. Token tidak bisa ditampilkan lagi.",
+    "link": "Tautan",
+    "tokenLabel": "Token",
     "expires": "Berlaku sampai {{date}} pukul {{time}}",
-    "copy": "Salin",
+    "copy": "Salin token",
     "copied": "Token disalin",
+    "copyLink": "Salin tautan",
+    "linkCopied": "Tautan disalin",
     "copyFailed": "Tidak bisa menyalin; pilih teksnya dan salin manual."
   },
   "wh": {

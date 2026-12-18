@@ -1,0 +1,35 @@
+{
+  "title": "Reset password",
+  "subtitle": "Enter the token from the shop owner, then make a new password.",
+  "token": "Token",
+  "tokenHint": "The shop owner makes it in Users › Password › Create token. It lasts 24 hours and works once.",
+  "next": "New password",
+  "repeat": "Repeat the new password",
+  "rules": "The new password needs",
+  "rule": {
+    "length": "At least 8 characters",
+    "mix": "Letters and numbers"
+  },
+  "ok": "done",
+  "missing": "not yet",
+  "save": "Save password",
+  "saving": "Saving",
+  "err": {
+    "token": "Enter the token from the shop owner",
+    "rules": "The new password does not meet every rule yet",
+    "repeat": "Not the same as the new password",
+    "invalid": "Token not known",
+    "used": "Token already used",
+    "expired": "Token expired"
+  },
+  "problem": {
+    "invalid": "This token is not known. Check it again (copy all of it), or ask the shop owner for a new one.",
+    "used": "This token was already used to make a password. If you still cannot sign in, ask the shop owner for a new one.",
+    "expired": "This token is older than 24 hours. Ask the shop owner for a new one."
+  },
+  "failed": "Password not saved",
+  "doneTitle": "Password changed",
+  "doneText": "Sign in with your email and the new password.",
+  "toSignIn": "Sign in",
+  "back": "Back to sign in"
+}

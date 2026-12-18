@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Field, Input, InputGroup } from "@chakra-ui/react";
+import { Field, Flex, Input, InputGroup, Link } from "@chakra-ui/react";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { AuthLayout, BusyButton, FormAlert, icons, notify, PasswordInput, SanForm, SanIcon } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, Link as RouterLink, useLocation, useNavigate } from "react-router";
 
 import { AppIcon } from "../app/AppIcon";
 import { useAuth } from "../lib/auth";
@@ -13,8 +13,10 @@ import { useAppTitle } from "../queries/settings";
 // Login is the kit's sign-in page (AuthLayout: no shell, a centred card on
 // desktop, full width on phones, theme + language switches top right) with
 // Justmart's own fields: email and password only. Justmart has no
-// self-registration, no "forgot password" by email (the owner issues resets)
-// and no Google sign-in, so those parts of the kit page are left out.
+// self-registration and no Google sign-in, so those parts of the kit page are
+// left out. "Lupa kata sandi?" opens /reset, where a one-time token the owner
+// made (Pengguna › Kata sandi › Buat token) sets a new password; there is no
+// reset by email.
 //
 // Wrong credentials, a locked-out email and a turned-off account are answers,
 // shown in the form; anything else is a failed request, shown as a toast.
@@ -62,6 +64,13 @@ export default function Login() {
           <Field.Label>{t("auth.password")}</Field.Label>
           <PasswordInput name="password" autoComplete="current-password" />
         </Field.Root>
+        <Flex justify="flex-end">
+          <Link asChild color="brand.fg" fontWeight="semibold" textStyle="sm" minH="11">
+            <RouterLink to="/reset" data-testid="login-forgot">
+              {t("v2.auth.forgot")}
+            </RouterLink>
+          </Link>
+        </Flex>
         <BusyButton type="submit" colorPalette="brand" size="lg" busyLabel={t("auth.signIn")}>
           <icons.signIn /> {t("auth.signIn")}
         </BusyButton>

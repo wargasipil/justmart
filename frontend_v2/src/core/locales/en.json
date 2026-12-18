@@ -46,7 +46,8 @@
       "subtitle": "Sign in to continue.",
       "tooManyTries": "Too many tries. Wait a moment, then try again.",
       "disabled": "This account is turned off. Ask the shop owner.",
-      "failed": "Could not sign in"
+      "failed": "Could not sign in",
+      "forgot": "Forgot password?"
     },
     "bell": {
       "title": "Notifications",
@@ -93,6 +94,12 @@
       "noAccessTitle": "You don't have access",
       "noAccessHint": "This is only for certain roles or users. Ask the shop owner if you need it.",
       "home": "Back to dashboard"
+    },
+    "period": {
+      "custom": "Custom range",
+      "pick": "Pick dates",
+      "pickDots": "Pick dates…",
+      "anyDate": "Any date"
     }
   }
 }

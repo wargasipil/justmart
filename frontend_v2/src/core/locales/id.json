@@ -46,7 +46,8 @@
       "subtitle": "Masuk untuk melanjutkan.",
       "tooManyTries": "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.",
       "disabled": "Akun ini dinonaktifkan. Hubungi pemilik toko.",
-      "failed": "Tidak dapat masuk"
+      "failed": "Tidak dapat masuk",
+      "forgot": "Lupa kata sandi?"
     },
     "bell": {
       "title": "Notifikasi",
@@ -93,6 +94,12 @@
       "noAccessTitle": "Anda tidak punya akses",
       "noAccessHint": "Data ini hanya untuk peran atau pengguna tertentu. Minta pemilik toko bila perlu.",
       "home": "Kembali ke dasbor"
+    },
+    "period": {
+      "custom": "Rentang sendiri",
+      "pick": "Pilih tanggal",
+      "pickDots": "Pilih tanggal…",
+      "anyDate": "Semua tanggal"
     }
   }
 }

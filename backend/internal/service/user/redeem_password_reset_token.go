@@ -15,28 +15,44 @@ import (
 	"github.com/justmart/backend/internal/service/common"
 )
 
+// Reset-token refusals are stable tokens (common.TokenError) so the sign-in
+// side's /reset page can tell the person what happened: a token it does not
+// know, one already used, one past its 24 hours. They are FailedPrecondition,
+// not Unauthenticated: the RPC is public, and Unauthenticated would make a
+// signed-in browser's transport refresh its own session and retry.
+const (
+	ResetTokenRequired = "password_reset.token_required"
+	ResetPasswordShort = "password_reset.password_too_short"
+	ResetTokenInvalid  = "password_reset.token_invalid"
+	ResetTokenUsed     = "password_reset.token_used"
+	ResetTokenExpired  = "password_reset.token_expired"
+)
+
 func (s *UserService) RedeemPasswordResetToken(
 	ctx context.Context,
 	req *connect.Request[userifacev1.RedeemPasswordResetTokenRequest],
 ) (*connect.Response[userifacev1.RedeemPasswordResetTokenResponse], error) {
-	if strings.TrimSpace(req.Msg.Token) == "" || len(req.Msg.NewPassword) < 8 {
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			errors.New("token and new_password (min 8 chars) required"))
+	token := strings.TrimSpace(req.Msg.Token)
+	if token == "" {
+		return nil, common.TokenError(connect.CodeInvalidArgument, ResetTokenRequired)
 	}
-	hash := hashResetToken(req.Msg.Token)
+	if len(req.Msg.NewPassword) < 8 {
+		return nil, common.TokenError(connect.CodeInvalidArgument, ResetPasswordShort)
+	}
+	hash := hashResetToken(token)
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var row model.PasswordResetToken
 		if err := tx.Where("token_hash = ?", hash).First(&row).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeUnauthenticated, errors.New("invalid token"))
+				return common.TokenError(connect.CodeFailedPrecondition, ResetTokenInvalid)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if row.UsedAt != nil {
-			return connect.NewError(connect.CodeUnauthenticated, errors.New("token already used"))
+			return common.TokenError(connect.CodeFailedPrecondition, ResetTokenUsed)
 		}
 		if time.Now().After(row.ExpiresAt) {
-			return connect.NewError(connect.CodeUnauthenticated, errors.New("token expired"))
+			return common.TokenError(connect.CodeFailedPrecondition, ResetTokenExpired)
 		}
 		newHash, err := auth.HashPassword(req.Msg.NewPassword)
 		if err != nil {

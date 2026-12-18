@@ -1,0 +1,35 @@
+{
+  "title": "Atur ulang kata sandi",
+  "subtitle": "Masukkan token dari pemilik toko, lalu buat kata sandi baru.",
+  "token": "Token",
+  "tokenHint": "Pemilik toko membuatnya di Pengguna › Kata sandi › Buat token. Berlaku 24 jam, sekali pakai.",
+  "next": "Kata sandi baru",
+  "repeat": "Ulangi kata sandi baru",
+  "rules": "Kata sandi baru perlu",
+  "rule": {
+    "length": "Minimal 8 karakter",
+    "mix": "Huruf dan angka"
+  },
+  "ok": "sudah",
+  "missing": "belum",
+  "save": "Simpan kata sandi",
+  "saving": "Menyimpan",
+  "err": {
+    "token": "Isi token dari pemilik toko",
+    "rules": "Kata sandi baru belum memenuhi semua syarat",
+    "repeat": "Tidak sama dengan kata sandi baru",
+    "invalid": "Token tidak dikenal",
+    "used": "Token sudah dipakai",
+    "expired": "Token sudah kedaluwarsa"
+  },
+  "problem": {
+    "invalid": "Token ini tidak dikenal. Periksa lagi (salin seluruhnya), atau minta token baru kepada pemilik toko.",
+    "used": "Token ini sudah dipakai untuk membuat kata sandi. Kalau Anda belum bisa masuk, minta token baru kepada pemilik toko.",
+    "expired": "Token ini sudah lewat 24 jam. Minta token baru kepada pemilik toko."
+  },
+  "failed": "Kata sandi belum disimpan",
+  "doneTitle": "Kata sandi diganti",
+  "doneText": "Masuk dengan email Anda dan kata sandi yang baru.",
+  "toSignIn": "Masuk",
+  "back": "Kembali ke Masuk"
+}
