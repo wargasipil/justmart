@@ -22,7 +22,8 @@ import {
 } from "../../lib/clients";
 import { warehouseCall } from "../../lib/warehouse";
 import { type Agreed, agreedKey, type ProductLike } from "./model/lines";
-import { listWindow, type Period } from "./model/period";
+import type { DayRange } from "../../lib/period";
+import { type DateField, listWindow, type PeriodSel } from "./model/period";
 import type { ExpiryRule } from "./model/receive";
 import { type Quick, requestOfQuick } from "./model/status";
 
@@ -35,8 +36,14 @@ const ALL_LIMIT = 1000;
 
 export interface ListOpts {
   quick: Quick;
-  period: Period;
+  period: PeriodSel;
+  // range: the days of a custom period (null otherwise).
+  range: DayRange | null;
+  // dateField: which date the period reads (made / goods in).
+  dateField: DateField;
   supplierId: string;
+  // manufacturerId: orders with at least one line from this pabrik.
+  manufacturerId: string;
   query: string;
   page: number;
 }
@@ -61,9 +68,18 @@ export const poKeys = {
   warehouses: ["warehouses", "all"] as const,
 };
 
-function filterOf(o: Omit<ListOpts, "page">) {
+// filterOf: the ListPurchaseOrders filter of the list (Ekspor CSV sends the same).
+export function filterOf(o: Omit<ListOpts, "page">) {
   const { status, needsAction } = requestOfQuick(o.quick);
-  return { status, needsAction, supplierId: o.supplierId, query: o.query, dateField: "created", ...listWindow(o.period, needsAction) };
+  return {
+    status,
+    needsAction,
+    supplierId: o.supplierId,
+    manufacturerId: o.manufacturerId,
+    query: o.query,
+    dateField: o.dateField,
+    ...listWindow(o.period, needsAction, undefined, o.range),
+  };
 }
 
 export function usePoList(o: ListOpts) {
@@ -83,9 +99,9 @@ export function useChipCounts(o: Omit<ListOpts, "quick" | "page">) {
   return useQuery({
     queryKey: poKeys.counts(o),
     queryFn: async () => {
-      const base = { supplierId: o.supplierId, query: o.query, dateField: "created" };
+      const base = { supplierId: o.supplierId, manufacturerId: o.manufacturerId, query: o.query, dateField: o.dateField };
       const [inPeriod, allTime] = await Promise.all([
-        purchaseOrderClient.getPurchaseOrdersSummary({ ...base, ...listWindow(o.period, false) }),
+        purchaseOrderClient.getPurchaseOrdersSummary({ ...base, ...listWindow(o.period, false, undefined, o.range) }),
         purchaseOrderClient.getPurchaseOrdersSummary({ ...base, ...listWindow(o.period, true) }),
       ]);
       return { statusCounts: inPeriod.statusCounts, needsActionCount: allTime.needsActionCount };

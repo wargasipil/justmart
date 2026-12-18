@@ -137,6 +137,11 @@ message ListBatchesRequest {
   // Sort column: "" (default = expiry ascending) | "batch_number" | "supplier" | "expiry" | "cost" | "qty".
   string sort_by = 12;
   bool sort_desc = 13;  // descending; ignored when sort_by is ""
+  // A second range, always on received_at, applied together with the one
+  // above: the Batch page's expiry chips use from/to on the expiry while
+  // the user also narrows to the lots received in some days (0 = open).
+  int64 received_from_unix = 14;
+  int64 received_to_unix = 15; // exclusive
 }
 message ListBatchesResponse {
   repeated Batch batches = 1;

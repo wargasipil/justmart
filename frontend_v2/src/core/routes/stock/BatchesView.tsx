@@ -1,14 +1,18 @@
 import { Box, useBreakpointValue } from "@chakra-ui/react";
-import { DataTable, EmptyState, QuickFilter, SearchInput } from "@wargasipil/san-ui-kit";
+import { DataTable, EmptyState, QuickFilter, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
 import { BoxesIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
+import { type PeriodPickerProps, PeriodMenu, PeriodSheetSections } from "../../app/period/PeriodPicker";
 import { QueryArea } from "../../app/QueryArea";
+import { appLang } from "../../lib/i18n";
+import { CUSTOM, rangeText } from "../../lib/period";
 import { useAuth } from "../../lib/auth";
 import { canManageProducts } from "../../lib/roles";
 import { useLang } from "./format";
+import { ANY_DATE, BATCH_DATE_FIELDS, type BatchDateField, datesOn, noDates } from "./model/batchDates";
 import { type Quick, quicks } from "./model/expiry";
 import { type BatchFilter, useBatches, useFilterChoices, useManufacturerRefs, useProductRefs, useQuickCounts, useSupplierRefs } from "./queries";
 import { type BatchActions, type BatchRow, type BatColumn, batchColumns } from "./parts/batchColumns";
@@ -31,16 +35,18 @@ export interface StockViewProps {
   frame(total: number | undefined, body: ReactNode): ReactNode;
 }
 
-const noFilter: BatchFilter = { query: "", supplierId: "", manufacturerId: "" };
+export const noFilter: BatchFilter = { query: "", supplierId: "", manufacturerId: "", dates: noDates };
 
 // BatchesView is the Batch list (kit stock example BatchesView): the search,
+// the date filter (Semua tanggal, or a from-to range on the day a lot came
+// in or on its expiry, beside the expiry chips),
 // the warehouse, Filter (supplier, pabrik), the chips of what needs action
 // with their counts and the open table, the nearest expiry first, paged by
 // the server. Expired lots get the fast Musnahkan. A row opens the product's
 // Batch tab. Phones: the chips become one status button, the filters one
 // filter button, rows become cards.
 export function BatchesView({ warehouseId, warehouseName, picker, pageSize, panel, frame }: StockViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -116,7 +122,31 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
     const value = nameOf(choices?.manufacturers, filter.manufacturerId);
     chips.push({ key: "m", label: t("v2.stock.bat.chipManufacturer", { value }), onRemove: () => set({ manufacturerId: "" }) });
   }
-  const clear = () => set({ supplierId: "", manufacturerId: "" });
+  const dates = filter.dates;
+  const fieldName = (f: BatchDateField) => t(`v2.stock.bat.date.${f}`);
+  if (datesOn(dates)) {
+    const value = rangeText(dates.range!, appLang(i18n.language));
+    chips.push({ key: "d", label: `${fieldName(dates.field)}: ${value}`, onRemove: () => set({ dates: { ...dates, on: ANY_DATE, range: null } }) });
+  }
+  const periodProps: PeriodPickerProps = {
+    label: t("v2.stock.bat.date.label"),
+    presets: [{ value: ANY_DATE, label: t("v2.period.anyDate") }],
+    value: datesOn(dates) ? CUSTOM : ANY_DATE,
+    range: dates.range,
+    onPreset: () => set({ dates: { ...dates, on: ANY_DATE, range: null } }),
+    onRange: (r) => set({ dates: { ...dates, on: CUSTOM, range: r } }),
+    field: {
+      label: t("v2.stock.bat.date.field"),
+      options: BATCH_DATE_FIELDS.map((f) => ({ value: f, label: fieldName(f) })),
+      value: dates.field,
+      onChange: (v) => set({ dates: { ...dates, field: v as BatchDateField } }),
+    },
+    // a lot comes in today at the latest; an expiry lies ahead.
+    max: dates.field === "received" ? todayOf() : null,
+    offValue: ANY_DATE,
+    testId: "batch-date",
+  };
+  const clear = () => set({ supplierId: "", manufacturerId: "", dates: { ...dates, on: ANY_DATE, range: null } });
   const sheetGroups = picker?.many ? [picker.group, ...groups] : groups;
 
   const body = (
@@ -143,9 +173,12 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
               aria-label={t("v2.stock.bat.search")}
             />
           </Box>
-          <PhoneFilters groups={sheetGroups} count={chips.length} onReset={clear} />
+          <PhoneFilters groups={sheetGroups} count={chips.length} onReset={clear}>
+            <PeriodSheetSections {...periodProps} testId="sheet-batch-date" />
+          </PhoneFilters>
           {picker && <WarehousePicker group={picker.group} many={picker.many} />}
-          <FilterMenu groups={groups} on={chips.length} />
+          <PeriodMenu {...periodProps} />
+          <FilterMenu groups={groups} on={chips.length - (datesOn(dates) ? 1 : 0)} />
         </DataTable.Toolbar>
         <FilterChips chips={chips} onClear={clear} />
         <QuickFilter

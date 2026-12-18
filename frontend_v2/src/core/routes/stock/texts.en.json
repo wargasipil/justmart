@@ -42,7 +42,13 @@
     "rowMenu": "Actions for batch {{no}}",
     "openProduct": "Open $t(glossary.product)",
     "empty": "No batches here",
-    "emptyHint": "Try another chip, change the search or clear the filters."
+    "emptyHint": "Try another chip, change the search or clear the filters.",
+    "date": {
+      "label": "Date",
+      "field": "Which date",
+      "received": "Received",
+      "expiry": "Expiry"
+    }
   },
   "exp": {
     "expired": "Expired",

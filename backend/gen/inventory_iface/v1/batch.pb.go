@@ -353,10 +353,15 @@ type ListBatchesRequest struct {
 	// shelf-check worklist -- dates nobody has read off the pack yet.
 	ExpirySource ExpirySource `protobuf:"varint,11,opt,name=expiry_source,json=expirySource,proto3,enum=inventory_iface.v1.ExpirySource" json:"expiry_source,omitempty"`
 	// Sort column: "" (default = expiry ascending) | "batch_number" | "supplier" | "expiry" | "cost" | "qty".
-	SortBy        string `protobuf:"bytes,12,opt,name=sort_by,json=sortBy,proto3" json:"sort_by,omitempty"`
-	SortDesc      bool   `protobuf:"varint,13,opt,name=sort_desc,json=sortDesc,proto3" json:"sort_desc,omitempty"` // descending; ignored when sort_by is ""
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SortBy   string `protobuf:"bytes,12,opt,name=sort_by,json=sortBy,proto3" json:"sort_by,omitempty"`
+	SortDesc bool   `protobuf:"varint,13,opt,name=sort_desc,json=sortDesc,proto3" json:"sort_desc,omitempty"` // descending; ignored when sort_by is ""
+	// A second range, always on received_at, applied together with the one
+	// above: the Batch page's expiry chips use from/to on the expiry while
+	// the user also narrows to the lots received in some days (0 = open).
+	ReceivedFromUnix int64 `protobuf:"varint,14,opt,name=received_from_unix,json=receivedFromUnix,proto3" json:"received_from_unix,omitempty"`
+	ReceivedToUnix   int64 `protobuf:"varint,15,opt,name=received_to_unix,json=receivedToUnix,proto3" json:"received_to_unix,omitempty"` // exclusive
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListBatchesRequest) Reset() {
@@ -478,6 +483,20 @@ func (x *ListBatchesRequest) GetSortDesc() bool {
 		return x.SortDesc
 	}
 	return false
+}
+
+func (x *ListBatchesRequest) GetReceivedFromUnix() int64 {
+	if x != nil {
+		return x.ReceivedFromUnix
+	}
+	return 0
+}
+
+func (x *ListBatchesRequest) GetReceivedToUnix() int64 {
+	if x != nil {
+		return x.ReceivedToUnix
+	}
+	return 0
 }
 
 type ListBatchesResponse struct {
@@ -1843,7 +1862,7 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\x0fmanufacturer_id\x18\x0f \x01(\tR\x0emanufacturerId\x12E\n" +
 	"\rexpiry_source\x18\x10 \x01(\x0e2 .inventory_iface.v1.ExpirySourceR\fexpirySource\x12&\n" +
 	"\x0fcost_pack_price\x18\x11 \x01(\x03R\rcostPackPrice\x12(\n" +
-	"\x10cost_pack_factor\x18\x12 \x01(\x03R\x0ecostPackFactor\"\xb7\x03\n" +
+	"\x10cost_pack_factor\x18\x12 \x01(\x03R\x0ecostPackFactor\"\x8f\x04\n" +
 	"\x12ListBatchesRequest\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\"\n" +
@@ -1861,7 +1880,9 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	" \x01(\tR\x0emanufacturerId\x12E\n" +
 	"\rexpiry_source\x18\v \x01(\x0e2 .inventory_iface.v1.ExpirySourceR\fexpirySource\x12\x17\n" +
 	"\asort_by\x18\f \x01(\tR\x06sortBy\x12\x1b\n" +
-	"\tsort_desc\x18\r \x01(\bR\bsortDesc\"`\n" +
+	"\tsort_desc\x18\r \x01(\bR\bsortDesc\x12,\n" +
+	"\x12received_from_unix\x18\x0e \x01(\x03R\x10receivedFromUnix\x12(\n" +
+	"\x10received_to_unix\x18\x0f \x01(\x03R\x0ereceivedToUnix\"`\n" +
 	"\x13ListBatchesResponse\x123\n" +
 	"\abatches\x18\x01 \x03(\v2\x19.inventory_iface.v1.BatchR\abatches\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"!\n" +

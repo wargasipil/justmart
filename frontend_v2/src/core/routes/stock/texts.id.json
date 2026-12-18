@@ -42,7 +42,13 @@
     "rowMenu": "Aksi untuk batch {{no}}",
     "openProduct": "Buka $t(glossary.product)",
     "empty": "Tidak ada batch di sini",
-    "emptyHint": "Coba chip lain, ubah pencarian atau hapus filter."
+    "emptyHint": "Coba chip lain, ubah pencarian atau hapus filter.",
+    "date": {
+      "label": "Tanggal",
+      "field": "Tanggal apa",
+      "received": "Diterima",
+      "expiry": "Kedaluwarsa"
+    }
   },
   "exp": {
     "expired": "Kedaluwarsa",

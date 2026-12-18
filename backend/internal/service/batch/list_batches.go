@@ -79,6 +79,14 @@ func (s *BatchService) ListBatches(
 				q = q.Where(col+" < ?", time.Unix(req.Msg.ToUnix, 0))
 			}
 		}
+		// The received range rides alongside: the Batch page's expiry chips
+		// hold from/to while the user narrows to lots received in some days.
+		if req.Msg.ReceivedFromUnix > 0 {
+			q = q.Where("b.received_at >= ?", time.Unix(req.Msg.ReceivedFromUnix, 0))
+		}
+		if req.Msg.ReceivedToUnix > 0 {
+			q = q.Where("b.received_at < ?", time.Unix(req.Msg.ReceivedToUnix, 0))
+		}
 		return q
 	}
 

@@ -1,77 +1,71 @@
-import { Button, HStack, IconButton, Menu, NativeSelect, Popover, Portal, Stack, Tag, Text } from "@chakra-ui/react";
+import { Button, HStack, IconButton, Menu, Popover, Portal, Stack, Tag, Text } from "@chakra-ui/react";
 import { DataTable, icons } from "@wargasipil/san-ui-kit";
-import { CalendarIcon, ChevronDownIcon, DownloadIcon } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { type PeriodPickerProps, PeriodSheetSections } from "../../../app/period/PeriodPicker";
 import { SupplierSearch } from "../../priceAgreements/parts/SupplierSearch";
-import { type Period, PERIODS } from "../model/period";
-import { useSupplierNames } from "../queries";
+import { useMakerNames, useSupplierNames } from "../queries";
 import { K } from "../words";
+import { MakerSearch } from "./MakerSearch";
 
 const F = `${K}filter.`;
 
-// PeriodMenu picks the months the list covers (this month first). It
-// narrows the history: "Perlu tindakan" shows every period.
-export function PeriodMenu({ period, onPeriod }: { period: Period; onPeriod(p: Period): void }) {
-  const { t } = useTranslation();
-  return (
-    <Menu.Root positioning={{ placement: "bottom-start" }}>
-      <Menu.Trigger asChild>
-        <Button size="sm" variant="outline" hideBelow="md" aria-label={`${t(`${F}period`)}: ${t(`${F}p.${period}`)}`} data-testid="period">
-          <CalendarIcon />
-          {t(`${F}p.${period}`)}
-          <ChevronDownIcon />
-        </Button>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content minW="44">
-            <Menu.RadioItemGroup value={period} onValueChange={({ value }) => onPeriod(value as Period)}>
-              {PERIODS.map((p) => (
-                <Menu.RadioItem key={p} value={p}>
-                  {t(`${F}p.${p}`)}
-                  <Menu.ItemIndicator />
-                </Menu.RadioItem>
-              ))}
-            </Menu.RadioItemGroup>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
-  );
-}
-
-export interface SupplierFilterProps {
+// The list's who-filters: the supplier who sold the order and the pabrik a
+// line is sourced from (an order matches when ANY of its lines is from it,
+// which is what a recall asks).
+export interface WhoFilterProps {
   supplierId: string;
   onSupplier(id: string): void;
+  manufacturerId: string;
+  onManufacturer(id: string): void;
 }
 
-// SupplierFilter is the toolbar's Filter: one supplier (searched on the
-// server) or any; "· 1" on the button while it filters.
-export function SupplierFilter({ supplierId, onSupplier }: SupplierFilterProps) {
+const onCount = (p: WhoFilterProps) => (p.supplierId ? 1 : 0) + (p.manufacturerId ? 1 : 0);
+
+// SupplierFilter is the toolbar's Filter (md and up): one supplier and one
+// pabrik, each searched on the server; "· n" on the button while any is on.
+export function SupplierFilter(props: WhoFilterProps) {
   const { t } = useTranslation();
+  const { supplierId, onSupplier, manufacturerId, onManufacturer } = props;
+  const n = onCount(props);
   return (
     <Popover.Root positioning={{ placement: "bottom-start" }}>
       <Popover.Trigger asChild>
         <Button size="sm" variant="outline" hideBelow="md" data-testid="filter">
           <icons.filter />
           {t(`${F}button`)}
-          {supplierId && " · 1"}
+          {n > 0 && ` · ${n}`}
         </Button>
       </Popover.Trigger>
       <Portal>
         <Popover.Positioner>
           <Popover.Content w="80">
             <Popover.Body>
-              <Stack gap="1">
-                <Text textStyle="sm" fontWeight="medium">
-                  {t("purchasing.supplier")}
-                </Text>
-                <SupplierSearch value={supplierId} onChange={onSupplier} testId="filter-supplier" />
+              <Stack gap="4">
+                <Stack gap="1">
+                  <Text textStyle="sm" fontWeight="medium">
+                    {t("purchasing.supplier")}
+                  </Text>
+                  <SupplierSearch value={supplierId} onChange={onSupplier} testId="filter-supplier" />
+                </Stack>
+                <Stack gap="1">
+                  <Text textStyle="sm" fontWeight="medium">
+                    {t(`${F}maker`)}
+                  </Text>
+                  <MakerSearch value={manufacturerId} onChange={onManufacturer} testId="filter-maker" />
+                </Stack>
               </Stack>
             </Popover.Body>
             <Popover.Footer>
-              <Button size="sm" variant="ghost" onClick={() => onSupplier("")}>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  onSupplier("");
+                  onManufacturer("");
+                }}
+              >
                 {t(`${F}reset`)}
               </Button>
             </Popover.Footer>
@@ -82,39 +76,35 @@ export function SupplierFilter({ supplierId, onSupplier }: SupplierFilterProps) 
   );
 }
 
-export interface PhoneFiltersProps extends SupplierFilterProps {
-  period: Period;
-  onPeriod(p: Period): void;
+export interface PhoneFiltersProps extends WhoFilterProps {
+  period: PeriodPickerProps;
+  // periodOn: the period differs from the page's start (counts on the badge).
+  periodOn: boolean;
+  onResetPeriod(): void;
   onExport(): void;
 }
 
-// PhoneFilters is the phone toolbar's one filter button and its sheet: the
-// period and the supplier (they apply at once), and Export CSV.
-export function PhoneFilters({ period, onPeriod, supplierId, onSupplier, onExport }: PhoneFiltersProps) {
+// PhoneFilters is the phone toolbar's one filter button and its sheet: which
+// date, the period (quick choices + Pilih tanggal), the supplier and the
+// pabrik (they apply at once), and Export CSV.
+export function PhoneFilters({ period, periodOn, onResetPeriod, onExport, ...who }: PhoneFiltersProps) {
   const { t } = useTranslation();
   return (
     <DataTable.FilterSheet
-      count={(period !== "month" ? 1 : 0) + (supplierId ? 1 : 0)}
+      count={(periodOn ? 1 : 0) + onCount(who)}
       onReset={() => {
-        onPeriod("month");
-        onSupplier("");
+        onResetPeriod();
+        who.onSupplier("");
+        who.onManufacturer("");
       }}
       actions={[{ value: "export", label: t(`${K}export`), icon: <DownloadIcon />, onSelect: onExport }]}
     >
-      <DataTable.FilterSheetSection title={t(`${F}period`)}>
-        <NativeSelect.Root size="sm">
-          <NativeSelect.Field value={period} onChange={(e) => onPeriod(e.target.value as Period)} data-testid="sheet-period">
-            {PERIODS.map((p) => (
-              <option key={p} value={p}>
-                {t(`${F}p.${p}`)}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-      </DataTable.FilterSheetSection>
+      <PeriodSheetSections {...period} />
       <DataTable.FilterSheetSection title={t("purchasing.supplier")}>
-        <SupplierSearch value={supplierId} onChange={onSupplier} testId="sheet-supplier" />
+        <SupplierSearch value={who.supplierId} onChange={who.onSupplier} testId="sheet-supplier" />
+      </DataTable.FilterSheetSection>
+      <DataTable.FilterSheetSection title={t(`${F}maker`)}>
+        <MakerSearch value={who.manufacturerId} onChange={who.onManufacturer} testId="sheet-maker" />
       </DataTable.FilterSheetSection>
     </DataTable.FilterSheet>
   );
@@ -144,20 +134,29 @@ export function TableMenu({ onExport }: { onExport(): void }) {
   );
 }
 
-// SupplierChip shows the supplier filter while it is on, removable.
-export function SupplierChip({ supplierId, onSupplier }: SupplierFilterProps) {
+function FilterTag({ label, onRemove }: { label: string; onRemove(): void }) {
+  const { t } = useTranslation();
+  return (
+    <Tag.Root size="lg" colorPalette="brand" variant="subtle" rounded="md">
+      <Tag.Label>{label}</Tag.Label>
+      <Tag.EndElement>
+        <Tag.CloseTrigger aria-label={t(`${F}remove`, { name: label })} onClick={onRemove} />
+      </Tag.EndElement>
+    </Tag.Root>
+  );
+}
+
+// SupplierChip shows the supplier and pabrik filters while they are on,
+// each removable (md and up).
+export function SupplierChip({ supplierId, onSupplier, manufacturerId, onManufacturer }: WhoFilterProps) {
   const { t } = useTranslation();
   const s = useSupplierNames(supplierId ? [supplierId] : []).data?.get(supplierId);
-  if (!supplierId) return null;
-  const label = t(`${F}chipSupplier`, { name: s?.name ?? "…" });
+  const m = useMakerNames(manufacturerId ? [manufacturerId] : []).data?.get(manufacturerId);
+  if (!supplierId && !manufacturerId) return null;
   return (
     <HStack gap="2" mb="3" wrap="wrap" hideBelow="md" data-testid="filter-chips">
-      <Tag.Root size="lg" colorPalette="brand" variant="subtle" rounded="md">
-        <Tag.Label>{label}</Tag.Label>
-        <Tag.EndElement>
-          <Tag.CloseTrigger aria-label={t(`${F}remove`, { name: label })} onClick={() => onSupplier("")} />
-        </Tag.EndElement>
-      </Tag.Root>
+      {supplierId && <FilterTag label={t(`${F}chipSupplier`, { name: s?.name ?? "…" })} onRemove={() => onSupplier("")} />}
+      {manufacturerId && <FilterTag label={t(`${F}chipMaker`, { name: m?.name ?? "…" })} onRemove={() => onManufacturer("")} />}
     </HStack>
   );
 }

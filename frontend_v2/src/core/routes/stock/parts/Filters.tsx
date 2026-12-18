@@ -160,15 +160,18 @@ export function PhoneFilters({
   count,
   onReset,
   actions,
+  children,
 }: {
   groups: readonly FilterGroup[];
   count: number;
   onReset(): void;
   // actions: the desktop "..." items (Ekspor CSV), at the sheet's end.
   actions?: readonly DataTableFilterSheetAction[];
+  // children: more sections after the groups (the shared period part).
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
-  if (groups.length === 0) return null;
+  if (groups.length === 0 && !children) return null;
   return (
     <DataTable.FilterSheet count={count} onReset={onReset} sort={false} actions={actions}>
       {groups.map((g) => (
@@ -180,6 +183,7 @@ export function PhoneFilters({
           />
         </DataTable.FilterSheetSection>
       ))}
+      {children}
     </DataTable.FilterSheet>
   );
 }

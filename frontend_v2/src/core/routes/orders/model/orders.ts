@@ -1,5 +1,7 @@
 import { PaymentSource, SalePaymentStatus, SaleStatus } from "@gen/pos_iface/v1/sale_pb";
 
+import { CUSTOM, type DayRange, localWindow, type UnixWindow } from "../../../lib/period";
+
 // Pesanan: the list's quick chips and periods, how a sale's payment and
 // items are worded, the refund window, the receipt text sent on WhatsApp.
 // Pure functions over plain values, unit-tested.
@@ -53,6 +55,26 @@ export function periodWindow(p: Period, now: Date = new Date()): { fromUnix: big
     default:
       return { fromUnix: 0n, toUnix: 0n };
   }
+}
+
+// PeriodSel is the period on: a quick choice or a range of the user's own.
+export type PeriodSel = Period | typeof CUSTOM;
+
+export const isPeriodSel = (v: string | null): v is PeriodSel => v === CUSTOM || (!!v && (PERIODS as readonly string[]).includes(v));
+
+// windowOf: the [from, to) a period covers; a custom range without its days
+// (a hand-edited URL) covers everything rather than nothing.
+export function windowOf(p: PeriodSel, range: DayRange | null, now: Date = new Date()): UnixWindow {
+  if (p === CUSTOM) return range ? localWindow(range) : periodWindow("all");
+  return periodWindow(p, now);
+}
+
+// quickWindow: the window a chip lists and counts under. "Belum lunas" is
+// every sale still owed whenever it was made: a customer's debt from last
+// month must not read 0 because the list opens on today (same rule as
+// Restok's "Perlu tindakan").
+export function quickWindow(q: Quick, p: PeriodSel, range: DayRange | null, now?: Date): UnixWindow {
+  return q === "unpaid" ? periodWindow("all") : windowOf(p, range, now);
 }
 
 // ----- status, payment, items -----

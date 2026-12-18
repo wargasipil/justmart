@@ -1,26 +1,29 @@
 import { Box, useBreakpointValue } from "@chakra-ui/react";
-import { DataTable, EmptyState, icons, notify, SearchInput } from "@wargasipil/san-ui-kit";
-import { ArrowLeftRightIcon, CalendarIcon } from "lucide-react";
+import { DataTable, EmptyState, icons, notify, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
+import { ArrowLeftRightIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import type { StockMovement } from "@gen/inventory_iface/v1/stock_pb";
 
+import { type PeriodPickerProps, PeriodMenu, PeriodSheetSections } from "../../app/period/PeriodPicker";
 import { QueryArea } from "../../app/QueryArea";
+import { CUSTOM } from "../../lib/period";
 import { downloadCsv } from "../../lib/csv";
 import type { StockViewProps } from "./BatchesView";
 import { dayMonth, num, useLang } from "./format";
 import { dayKey, isToday, type KindFilter, kindFilters, type Period, periods } from "./model/movements";
 import { movementCsvColumns, movementCsvRow, movementsCsvName } from "./model/movementsCsv";
 import { fetchMovementsForExport, type MovementFilter, useMovements } from "./queries";
-import { type Chip, ChoiceMenu, ExportMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
+import { type Chip, ExportMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
 import { type MovColumn, movementColumns } from "./parts/movementColumns";
 import { TableSkeleton } from "./parts/Skeleton";
 import { ServerPager, WarehousePicker } from "./parts/Toolbar";
 
 // MovementsView is the Mutasi stok list (kit stock example MovementsView):
-// the search, the warehouse, the period, Filter (type), the chips of the
+// the search, the warehouse, the period (quick choices or Pilih tanggal: a
+// from–to range on the shared PeriodMenu), Filter (type), the chips of the
 // filters on and the open table, newest first, paged by the server (the
 // warehouse is sent explicitly). A row opens the product's movements. Phones:
 // cards under a heading per day; period, type and warehouse fold into one
@@ -31,7 +34,7 @@ export function MovementsView({ warehouseId, picker, pageSize, panel, frame, sta
   const navigate = useNavigate();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<MovementFilter>({ query: "", kind: null, period: startPeriod });
+  const [filter, setFilter] = useState<MovementFilter>({ query: "", kind: null, period: startPeriod, range: null });
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -71,17 +74,19 @@ export function MovementsView({ warehouseId, picker, pageSize, panel, frame, sta
     options: kindFilters.map((k) => ({ value: k, label: kindName(k) })),
     onChange: (v) => set({ kind: (v as KindFilter | null) ?? null }),
   };
-  const periodGroup: FilterGroup = {
-    name: t("v2.stock.mov.period"),
+  const periodProps: PeriodPickerProps = {
+    label: t("v2.stock.mov.period"),
+    presets: periods.map((p) => ({ value: p, label: t(`v2.stock.period.${p}`) })),
     value: filter.period,
-    options: periods.map((p) => ({ value: p, label: t(`v2.stock.period.${p}`) })),
-    noAny: true,
-    onChange: (v) => v && set({ period: v as Period }),
+    range: filter.range,
+    onPreset: (v) => set({ period: v as Period, range: null }),
+    onRange: (r) => set({ period: CUSTOM, range: r }),
+    max: todayOf(),
   };
   const chips: Chip[] = filter.kind
     ? [{ key: "k", label: t("v2.stock.mov.chipKind", { value: kindName(filter.kind) }), onRemove: () => set({ kind: null }) }]
     : [];
-  const sheetGroups = [...(picker?.many ? [picker.group] : []), periodGroup, kindGroup];
+  const sheetGroups = [...(picker?.many ? [picker.group] : []), kindGroup];
 
   // Ekspor CSV: every movement under the filters on (all pages, not the page).
   const exportCsv = async () => {
@@ -127,11 +132,13 @@ export function MovementsView({ warehouseId, picker, pageSize, panel, frame, sta
           <PhoneFilters
             groups={sheetGroups}
             count={chips.length + (filter.period === startPeriod ? 0 : 1)}
-            onReset={() => set({ kind: null, period: startPeriod })}
+            onReset={() => set({ kind: null, period: startPeriod, range: null })}
             actions={[{ value: "export", label: t("v2.stock.mov.export"), icon: <icons.download aria-hidden />, onSelect: () => void exportCsv() }]}
-          />
+          >
+            <PeriodSheetSections {...periodProps} />
+          </PhoneFilters>
           {picker && <WarehousePicker group={picker.group} many={picker.many} />}
-          <ChoiceMenu group={periodGroup} icon={<CalendarIcon />} testId="period" />
+          <PeriodMenu {...periodProps} />
           <FilterMenu groups={[kindGroup]} on={chips.length} />
           <DataTable.Actions hideBelow="md">
             <ExportMenu onExport={() => void exportCsv()} label={t("v2.stock.mov.more")} exportLabel={t("v2.stock.mov.export")} />

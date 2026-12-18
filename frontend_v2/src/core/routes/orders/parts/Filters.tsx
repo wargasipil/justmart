@@ -1,44 +1,14 @@
 import { Button, HStack, IconButton, Menu, NativeSelect, Portal, Tag } from "@chakra-ui/react";
 import { DataTable, icons } from "@wargasipil/san-ui-kit";
-import { CalendarIcon, ChevronDownIcon, DownloadIcon, UserIcon } from "lucide-react";
+import { ChevronDownIcon, DownloadIcon, UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { type Period, PERIODS } from "../model/orders";
+import { type PeriodPickerProps, PeriodSheetSections } from "../../../app/period/PeriodPicker";
 import { K } from "../words";
 
 export interface Cashier {
   id: string;
   name: string;
-}
-
-// PeriodMenu: which days the list, the tiles and the chips cover (today first).
-export function PeriodMenu({ period, onPeriod }: { period: Period; onPeriod(p: Period): void }) {
-  const { t } = useTranslation();
-  return (
-    <Menu.Root positioning={{ placement: "bottom-start" }}>
-      <Menu.Trigger asChild>
-        <Button size="sm" variant="outline" hideBelow="md" aria-label={`${t(`${K}period`)}: ${t(`${K}periods.${period}`)}`} data-testid="period">
-          <CalendarIcon />
-          {t(`${K}periods.${period}`)}
-          <ChevronDownIcon />
-        </Button>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content minW="44">
-            <Menu.RadioItemGroup value={period} onValueChange={({ value }) => onPeriod(value as Period)}>
-              {PERIODS.map((p) => (
-                <Menu.RadioItem key={p} value={p}>
-                  {t(`${K}periods.${p}`)}
-                  <Menu.ItemIndicator />
-                </Menu.RadioItem>
-              ))}
-            </Menu.RadioItemGroup>
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
-  );
 }
 
 export interface CashierFilterProps {
@@ -83,37 +53,28 @@ export function CashierFilter({ cashiers, cashierId, onCashier }: CashierFilterP
 }
 
 export interface PhoneFiltersProps extends CashierFilterProps {
-  period: Period;
-  onPeriod(p: Period): void;
+  // period: the shared period control (quick choices + Pilih tanggal).
+  period: PeriodPickerProps;
+  periodOn: boolean;
+  onResetPeriod(): void;
   onExport(): void;
   canFilterCashier: boolean;
 }
 
 // PhoneFilters: the phone toolbar's one filter button and its sheet (period,
 // cashier for managers) with Export CSV.
-export function PhoneFilters({ period, onPeriod, cashiers, cashierId, onCashier, onExport, canFilterCashier }: PhoneFiltersProps) {
+export function PhoneFilters({ period, periodOn, onResetPeriod, cashiers, cashierId, onCashier, onExport, canFilterCashier }: PhoneFiltersProps) {
   const { t } = useTranslation();
   return (
     <DataTable.FilterSheet
-      count={(period !== "today" ? 1 : 0) + (cashierId ? 1 : 0)}
+      count={(periodOn ? 1 : 0) + (cashierId ? 1 : 0)}
       onReset={() => {
-        onPeriod("today");
+        onResetPeriod();
         onCashier("");
       }}
       actions={[{ value: "export", label: t(`${K}export`), icon: <DownloadIcon />, onSelect: onExport }]}
     >
-      <DataTable.FilterSheetSection title={t(`${K}period`)}>
-        <NativeSelect.Root size="sm">
-          <NativeSelect.Field value={period} onChange={(e) => onPeriod(e.target.value as Period)} data-testid="sheet-period">
-            {PERIODS.map((p) => (
-              <option key={p} value={p}>
-                {t(`${K}periods.${p}`)}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
-      </DataTable.FilterSheetSection>
+      <PeriodSheetSections {...period} />
       {canFilterCashier && (
         <DataTable.FilterSheetSection title={t(`${K}filterCashier`)}>
           <NativeSelect.Root size="sm">

@@ -48,13 +48,15 @@ const TONES = {
 } as const;
 export const statusTone = (k: StatusKey) => TONES[k];
 
-// Quick is a list chip: "Perlu tindakan" first, then one per state.
-export type Quick = "action" | StatusKey;
-export const QUICKS: readonly Quick[] = ["action", "draft", "sent", "partial", "received", "closed", "voided"];
+// Quick is a list chip: "Perlu tindakan" first, "Semua" (every state, so a
+// search finds an order whatever its state), then one per state.
+export type Quick = "action" | "all" | StatusKey;
+export const QUICKS: readonly Quick[] = ["action", "all", "draft", "sent", "partial", "received", "closed", "voided"];
 
 // requestOfQuick is the ListPurchaseOrders / summary filter a chip asks for.
 export function requestOfQuick(q: Quick): { status: POStatus; needsAction: boolean } {
   if (q === "action") return { status: POStatus.PO_STATUS_UNSPECIFIED, needsAction: true };
+  if (q === "all") return { status: POStatus.PO_STATUS_UNSPECIFIED, needsAction: false };
   return { status: STATUS_OF[q], needsAction: false };
 }
 
@@ -67,7 +69,10 @@ export interface ChipCounts {
 export function chipCounts(c: ChipCounts | undefined): Record<Quick, number> {
   const out = Object.fromEntries(QUICKS.map((q) => [q, 0])) as Record<Quick, number>;
   if (!c) return out;
-  for (const s of c.statusCounts) out[statusKey(s.status)] += Number(s.count);
+  for (const s of c.statusCounts) {
+    out[statusKey(s.status)] += Number(s.count);
+    out.all += Number(s.count);
+  }
   out.action = Number(c.needsActionCount);
   return out;
 }

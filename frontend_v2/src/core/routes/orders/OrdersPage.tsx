@@ -1,9 +1,9 @@
 import { Box, Button, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, DataTable, EmptyState, notify, PageHeader, QuickFilter, SearchInput, SummaryTiles } from "@wargasipil/san-ui-kit";
+import { AppShell, DataTable, EmptyState, notify, PageHeader, QuickFilter, SearchInput, SummaryTiles, todayOf } from "@wargasipil/san-ui-kit";
 import { ReceiptTextIcon, ShoppingCartIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 
 import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 
@@ -15,15 +15,17 @@ import { downloadCsv } from "../reports/csv";
 import { useLang } from "../suppliers/format";
 import { TableSkeleton } from "../suppliers/parts/Skeletons";
 import { Pager } from "../transfers/parts/Pager";
-import { canRefund, itemsText, type Period, PERIODS, periodWindow, QUICKS, type Quick, requestOfQuick, salesCsv } from "./model/orders";
-import { CashierChip, CashierFilter, PeriodMenu, PhoneFilters, TableMenu } from "./parts/Filters";
+import { type PeriodPickerProps, PeriodMenu } from "../../app/period/PeriodPicker";
+import { CUSTOM, type DayRange, parseRange, setPeriodParams } from "../../lib/period";
+import { useUrlParams } from "../../lib/useUrlParams";
+import { canRefund, isPeriodSel, itemsText, PERIODS, type PeriodSel, QUICKS, type Quick, requestOfQuick, salesCsv } from "./model/orders";
+import { CashierChip, CashierFilter, PhoneFilters, TableMenu } from "./parts/Filters";
 import { columnsOf, customerText, type OrderColumn, payText, statusText } from "./parts/rows";
-import { PAGE_SIZE, useCashiers, useChipCounts, useOrderList, useRefundWindow, useTiles, useUserNames } from "./queries";
+import { base, PAGE_SIZE, useCashiers, useChipCounts, useOrderList, useRefundWindow, useTiles, useUserNames } from "./queries";
 import { useOrderActions } from "./useOrderActions";
 import { K, money } from "./words";
 
 const isQuick = (v: string | null): v is Quick => !!v && (QUICKS as readonly string[]).includes(v);
-const isPeriod = (v: string | null): v is Period => !!v && (PERIODS as readonly string[]).includes(v);
 
 // OrdersPage is Pesanan (every role; a cashier sees their own sales, the
 // server scopes it): the header with "Buka kasir", four tiles for the
@@ -31,17 +33,21 @@ const isPeriod = (v: string | null): v is Period => !!v && (PERIODS as readonly 
 // period (today first), the cashier filter (managers), "..." with Export
 // CSV, the status chips with counts, the sales newest first. A row opens
 // the sale; its printer icon prints the receipt on this till's printer.
-// The chip, period and cashier live in the URL (?q= &p= &cashier=).
+// The chip, period and cashier live in the URL (?q= &p= &cashier=; a range
+// of one's own is ?p=custom&from=&to=). "Belum lunas" lists every sale still
+// owed whatever the period; an empty list under a period offers "Lihat
+// semua waktu", so older sales never hide behind zero chips.
 export default function OrdersPage() {
   const { t } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
   const { user } = useAuth();
   const manager = hasRole(user?.role, MANAGERS);
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useUrlParams();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
   const quick: Quick = isQuick(params.get("q")) ? (params.get("q") as Quick) : "all";
-  const period: Period = isPeriod(params.get("p")) ? (params.get("p") as Period) : "today";
+  const period: PeriodSel = isPeriodSel(params.get("p")) ? (params.get("p") as PeriodSel) : "today";
+  const range: DayRange | null = period === CUSTOM ? parseRange(params.get("from"), params.get("to")) : null;
   const cashierId = manager ? (params.get("cashier") ?? "") : "";
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -61,6 +67,10 @@ export default function OrdersPage() {
     );
     setPage(0);
   };
+  const setPeriod = (value: string, r?: DayRange | null) => {
+    setParams((p) => setPeriodParams(p, "p", value, "today", r), { replace: true });
+    setPage(0);
+  };
 
   useEffect(() => {
     const h = setTimeout(() => {
@@ -70,7 +80,7 @@ export default function OrdersPage() {
     return () => clearTimeout(h);
   }, [search]);
 
-  const filter = { period, query, cashierId };
+  const filter = { period, range, query, cashierId };
   const listQ = useOrderList(filter, quick, page);
   const tiles = useTiles(filter).data;
   const counts = useChipCounts(filter).data;
@@ -83,7 +93,7 @@ export default function OrdersPage() {
 
   const exportCsv = async () => {
     try {
-      const res = await saleClient.listSales({ ...periodWindow(period), query, cashierUserId: cashierId, ...requestOfQuick(quick), limit: 1000 });
+      const res = await saleClient.listSales({ ...base(filter, quick), ...requestOfQuick(quick), limit: 1000 });
       const ids = [...new Set(res.sales.map((s) => s.cashierUserId))];
       const who = ids.length ? await userClient.resolveUsers({ ids }) : { users: [] };
       const nameOf = new Map(who.users.map((u) => [u.id, u.name || u.email]));
@@ -111,6 +121,17 @@ export default function OrdersPage() {
   const openPos = { value: "pos", label: t(`${K}openPos`), icon: <ShoppingCartIcon />, onSelect: () => navigate("/pos") };
   const filtered = !!query || !!cashierId || quick !== "all";
   const today = period === "today";
+  const periodProps: PeriodPickerProps = {
+    label: t(`${K}period`),
+    presets: PERIODS.map((p) => ({ value: p, label: t(`${K}periods.${p}`) })),
+    value: period,
+    range,
+    onPreset: (v) => setPeriod(v),
+    onRange: (r) => setPeriod(CUSTOM, r),
+    max: todayOf(),
+  };
+  // seeAll: the list is empty under a period that may hide older sales.
+  const seeAll = period !== "all" && quick !== "unpaid" && rows.length === 0;
   const count = Number(tiles?.saleCount ?? 0n);
   const revenue = tiles?.revenue ?? 0n;
 
@@ -151,15 +172,16 @@ export default function OrdersPage() {
             />
           </Box>
           <PhoneFilters
-            period={period}
-            onPeriod={(p) => setParam("p", p, "today")}
+            period={periodProps}
+            periodOn={period !== "today"}
+            onResetPeriod={() => setPeriod("today")}
             cashiers={cashiers}
             cashierId={cashierId}
             onCashier={(id) => setParam("cashier", id, "")}
             canFilterCashier={manager}
             onExport={() => void exportCsv()}
           />
-          <PeriodMenu period={period} onPeriod={(p) => setParam("p", p, "today")} />
+          <PeriodMenu {...periodProps} />
           {manager && <CashierFilter cashiers={cashiers} cashierId={cashierId} onCashier={(id) => setParam("cashier", id, "")} />}
           <DataTable.Actions hideBelow="md">
             <TableMenu onExport={() => void exportCsv()} />
@@ -185,14 +207,21 @@ export default function OrdersPage() {
                   <EmptyState.Indicator>
                     <ReceiptTextIcon />
                   </EmptyState.Indicator>
-                  <EmptyState.Title>{filtered ? t(`${K}noMatch`) : t(`${K}empty`)}</EmptyState.Title>
+                  <EmptyState.Title>{filtered ? t(`${K}noMatch`) : today ? t(`${K}emptyToday`) : t(`${K}empty`)}</EmptyState.Title>
                   <EmptyState.Description>{t(`${K}emptyHint`)}</EmptyState.Description>
-                  {!filtered && (
+                  {(seeAll || !filtered) && (
                     <EmptyState.Actions>
-                      <Button colorPalette="brand" onClick={openPos.onSelect}>
-                        <ShoppingCartIcon />
-                        {openPos.label}
-                      </Button>
+                      {seeAll && (
+                        <Button variant="outline" onClick={() => setPeriod("all")} data-testid="see-all-time">
+                          {t(`${K}seeAll`)}
+                        </Button>
+                      )}
+                      {!filtered && (
+                        <Button colorPalette="brand" onClick={openPos.onSelect}>
+                          <ShoppingCartIcon />
+                          {openPos.label}
+                        </Button>
+                      )}
                     </EmptyState.Actions>
                   )}
                 </EmptyState.Root>

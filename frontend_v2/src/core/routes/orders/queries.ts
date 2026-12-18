@@ -2,7 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { customerClient, saleClient, settingsClient, userClient } from "../../lib/clients";
 import { printRequest } from "../../lib/printer";
-import { periodWindow, type Period, QUICKS, type Quick, requestOfQuick } from "./model/orders";
+import type { DayRange } from "../../lib/period";
+import { type PeriodSel, QUICKS, type Quick, quickWindow, requestOfQuick } from "./model/orders";
 
 // The Pesanan screens' server state; keys start with "orders". A refund or a
 // payment also refreshes money (Kas & bank), stock and the customer pages.
@@ -10,7 +11,9 @@ import { periodWindow, type Period, QUICKS, type Quick, requestOfQuick } from ".
 export const PAGE_SIZE = 40;
 
 export interface Filter {
-  period: Period;
+  period: PeriodSel;
+  // range: the days of a custom period (null otherwise).
+  range: DayRange | null;
   query: string;
   cashierId: string;
 }
@@ -27,13 +30,14 @@ export const orderKeys = {
   cashiers: ["orders", "cashiers"] as const,
 };
 
-const base = (f: Filter) => ({ ...periodWindow(f.period), query: f.query, cashierUserId: f.cashierId });
+// base: the request a chip lists / counts under ("Belum lunas" over all time).
+export const base = (f: Filter, q: Quick) => ({ ...quickWindow(q, f.period, f.range), query: f.query, cashierUserId: f.cashierId });
 
 export function useOrderList(f: Filter, quick: Quick, page: number) {
   return useQuery({
     queryKey: orderKeys.list(f, quick, page),
     queryFn: async () => {
-      const res = await saleClient.listSales({ ...base(f), ...requestOfQuick(quick), limit: PAGE_SIZE, offset: page * PAGE_SIZE });
+      const res = await saleClient.listSales({ ...base(f, quick), ...requestOfQuick(quick), limit: PAGE_SIZE, offset: page * PAGE_SIZE });
       return { rows: res.sales, total: res.total };
     },
     placeholderData: keepPreviousData,
@@ -45,7 +49,7 @@ export function useOrderList(f: Filter, quick: Quick, page: number) {
 export function useTiles(f: Filter) {
   return useQuery({
     queryKey: orderKeys.tiles(f),
-    queryFn: () => saleClient.getSalesSummary({ ...base(f), ...requestOfQuick("done") }),
+    queryFn: () => saleClient.getSalesSummary({ ...base(f, "done"), ...requestOfQuick("done") }),
     placeholderData: keepPreviousData,
   });
 }
@@ -56,7 +60,7 @@ export function useChipCounts(f: Filter) {
     queryKey: orderKeys.counts(f),
     queryFn: async () => {
       const entries = await Promise.all(
-        QUICKS.map(async (q) => [q, Number((await saleClient.getSalesSummary({ ...base(f), ...requestOfQuick(q) })).saleCount)] as const),
+        QUICKS.map(async (q) => [q, Number((await saleClient.getSalesSummary({ ...base(f, q), ...requestOfQuick(q) })).saleCount)] as const),
       );
       return Object.fromEntries(entries) as Record<Quick, number>;
     },

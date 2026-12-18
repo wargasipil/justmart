@@ -12,8 +12,10 @@ import {
 } from "../../lib/clients";
 import { fetchAll } from "../../lib/fetchAll";
 import { warehouseCall } from "../../lib/warehouse";
-import { type Quick, quickRange, quicks } from "./model/expiry";
-import { filterType, type KindFilter, type Period, periodRange } from "./model/movements";
+import { type Quick, quicks } from "./model/expiry";
+import type { DayRange } from "../../lib/period";
+import { type BatchDates, batchDateRequest } from "./model/batchDates";
+import { filterType, type KindFilter, type PeriodSel, periodRange } from "./model/movements";
 
 // The stock screens' server state. Every key starts with "stock" and carries
 // the warehouse id ("" = the active one): the reads go out with that
@@ -46,6 +48,8 @@ export interface BatchFilter {
   query: string;
   supplierId: string;
   manufacturerId: string;
+  // dates: the date filter beside the expiry chips (received / expiry range).
+  dates: BatchDates;
 }
 
 const batchReq = (f: BatchFilter, q: Quick) => ({
@@ -53,8 +57,7 @@ const batchReq = (f: BatchFilter, q: Quick) => ({
   supplierId: f.supplierId,
   manufacturerId: f.manufacturerId,
   onlyInStock: true,
-  dateField: "expiry",
-  ...quickRange(q),
+  ...batchDateRequest(q, f.dates),
 });
 
 export function useBatches(wh: string, f: BatchFilter, quick: Quick, page: number, pageSize: number) {
@@ -127,7 +130,9 @@ export function useFilterChoices(enabled: boolean) {
 export interface MovementFilter {
   query: string;
   kind: KindFilter | null;
-  period: Period;
+  period: PeriodSel;
+  // range: the days of a custom period (null otherwise).
+  range: DayRange | null;
 }
 
 export function useMovements(wh: string, f: MovementFilter, page: number, pageSize: number) {
@@ -139,7 +144,7 @@ export function useMovements(wh: string, f: MovementFilter, page: number, pageSi
           warehouseId: wh,
           query: f.query,
           type: filterType(f.kind),
-          ...periodRange(f.period),
+          ...periodRange(f.period, undefined, f.range),
           limit: pageSize,
           offset: (page - 1) * pageSize,
         },
@@ -156,7 +161,7 @@ export function useMovements(wh: string, f: MovementFilter, page: number, pageSi
 export function fetchMovementsForExport(wh: string, f: MovementFilter) {
   return fetchAll(async (limit, offset) => {
     const res = await stockClient.listMovements(
-      { warehouseId: wh, query: f.query, type: filterType(f.kind), ...periodRange(f.period), limit, offset },
+      { warehouseId: wh, query: f.query, type: filterType(f.kind), ...periodRange(f.period, undefined, f.range), limit, offset },
       warehouseCall(wh),
     );
     return { rows: res.movements, total: res.total };

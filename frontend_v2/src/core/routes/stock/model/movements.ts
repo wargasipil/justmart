@@ -1,5 +1,7 @@
 import { MovementType } from "@gen/inventory_iface/v1/stock_pb";
 
+import { CUSTOM, type DayRange, localWindow } from "../../../lib/period";
+
 // The Mutasi stok page as pure functions: what kind a movement is (its label
 // and colour), the type filter as the server's MovementType, the period as a
 // created_at range and the day a phone card is grouped under.
@@ -89,11 +91,17 @@ export const qtyColor = (qty: number) => (qty > 0 ? "green.fg" : qty < 0 ? "red.
 export type Period = "today" | "week" | "month" | "all";
 export const periods: readonly Period[] = ["today", "week", "month", "all"];
 
+// PeriodSel: a quick choice or a range of the user's own (CUSTOM).
+export type PeriodSel = Period | typeof CUSTOM;
+
 const midnight = (now: Date, back: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
 
 // periodRange is the created_at range of a period in the shop's local days:
 // today, the last 7 days, the last 30 days (today included), or everything.
-export function periodRange(p: Period, now: Date = new Date()): { fromUnix: bigint; toUnix: bigint } {
+// A custom range covers its days, both ends included (everything when its
+// days are missing).
+export function periodRange(p: PeriodSel, now: Date = new Date(), range: DayRange | null = null): { fromUnix: bigint; toUnix: bigint } {
+  if (p === CUSTOM) return range ? localWindow(range) : { fromUnix: 0n, toUnix: 0n };
   if (p === "all") return { fromUnix: 0n, toUnix: 0n };
   const back = p === "today" ? 0 : p === "week" ? 6 : 29;
   const from = midnight(now, back).getTime() / 1000;

@@ -8,6 +8,7 @@ import type { Warehouse } from "@gen/warehouse_iface/v1/warehouse_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { BatchesPanel, MovementsPanel, StocktakePanel } from "../stock";
+import { noDates } from "../stock/model/batchDates";
 import { type BatchFilter, useQuickCounts } from "../stock/queries";
 import { num, useLang } from "../transfers/format";
 import { WarehouseMark } from "../transfers/parts/WarehouseSelect";
@@ -20,7 +21,7 @@ import { useWarehouse, useWarehouseStats, useWarehouseTransfers } from "./querie
 import { useWarehouseActions } from "./useWarehouseActions";
 
 const LIST = "/warehouses";
-const NO_BATCH_FILTER: BatchFilter = { query: "", supplierId: "", manufacturerId: "" };
+const NO_BATCH_FILTER: BatchFilter = { query: "", supplierId: "", manufacturerId: "", dates: noDates };
 
 // WarehouseDetailPage is one warehouse (/warehouses/:id; the kit example's
 // DetailView): the header (icon, name with "Utama", "code · address · n jenis

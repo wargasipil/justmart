@@ -214,6 +214,9 @@ func TestV2Exports_MovementsAndTransfersCsv(t *testing.T) {
 	ph.TestID("filter-sheet-button").Click()
 	time.Sleep(500 * time.Millisecond) // let the sheet / segment animation settle for the shot
 	stinShot(ph, "movements-filter-sheet-390")
+	// The sheet body scrolls; the actions section is last, under the sticky
+	// footer once Periode grew a Pilih tanggal field (P4).
+	ph.Evaluate(`document.querySelector('[data-testid=sheet-action-export]').scrollIntoView({block: "center"})`, nil)
 	ph.TestID("sheet-action-export").Click()
 	if _, text := expFile(t, ph, 1); !strings.Contains(text, prod.GetName()) {
 		t.Fatalf("phone movements export:\n%s", text)
