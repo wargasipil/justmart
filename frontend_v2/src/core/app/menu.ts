@@ -36,7 +36,10 @@ function itemOf(page: PageDef, t: T): MenuItem {
 // open are left out, and a parent left with no pages goes too.
 export function buildMenu(t: T, ctx: MenuContext): MenuTree {
   const pages = pagesOf(ctx.pack);
-  const shown = (key: PageKey) => !!pages[key] && canOpen(pages[key], ctx.role, ctx.pack);
+  const shown = (key: PageKey) =>
+    !!pages[key] &&
+    canOpen(pages[key], ctx.role, ctx.pack) &&
+    (pages[key].menuRoles === undefined || hasRole(ctx.role, rolesOf(ctx.pack, pages[key].menuRoles)));
   const groups = ctx.pack.menuLayout.map((nodes) => {
     const items: MenuItem[] = [];
     for (const node of nodes) {

@@ -6,4 +6,5 @@ import type { PackLoaders } from "./core/pack/types";
 export const packLoaders: PackLoaders = {
   pharmacy: () => import("./business/pharmacy/pharmacyPack").then((m) => m.default),
   retail: () => import("./business/retail/retailPack").then((m) => m.default),
+  restaurant: () => import("./business/restaurant/restaurantPack").then((m) => m.default),
 };

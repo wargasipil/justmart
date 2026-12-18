@@ -65,12 +65,17 @@ service WarehouseService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Restaurant roles: their session warehouse and Profil's default (R1).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
   }
   rpc SetDefaultWarehouse(SetDefaultWarehouseRequest) returns (SetDefaultWarehouseResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
   }
   rpc SetGlobalDefaultWarehouse(SetGlobalDefaultWarehouseRequest) returns (SetGlobalDefaultWarehouseResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;

@@ -11,7 +11,7 @@ import { usePack } from "../../pack/active";
 // roles (a pharmacy: Pemilik, Admin, Apoteker, Kasir; a shop: no Apoteker, the
 // server refuses it there, roles.go rolesByMode), except that `include` keeps
 // a person's current out-of-pack role visible instead of a blank.
-const ORDER = [Role.OWNER, Role.PHARMACIST, Role.APOTEKER, Role.CASHIER] as const;
+const ORDER = [Role.OWNER, Role.PHARMACIST, Role.APOTEKER, Role.CASHIER, Role.WAITER, Role.KITCHEN] as const;
 
 export function useRoleOptions(include?: Role): { value: Role; label: string }[] {
   const { t } = useTranslation();

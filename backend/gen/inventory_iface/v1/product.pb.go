@@ -22,6 +22,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// What a product is for (products.product_kind). Core, not a restaurant
+// switch: every pack's products are ITEMs; the restaurant pack is the one
+// that shows INGREDIENTs (Bahan baku).
+type ProductKind int32
+
+const (
+	ProductKind_PRODUCT_KIND_UNSPECIFIED ProductKind = 0 // on a write: ITEM; on a filter: every kind
+	// Sold at the till: a retail product, a medicine, a restaurant's menu item.
+	ProductKind_PRODUCT_KIND_ITEM ProductKind = 1
+	// Bahan baku: bought, stocked, counted and moved like any product, but never
+	// sold (SaleService.AddItem refuses it; the till never lists it).
+	ProductKind_PRODUCT_KIND_INGREDIENT ProductKind = 2
+)
+
+// Enum value maps for ProductKind.
+var (
+	ProductKind_name = map[int32]string{
+		0: "PRODUCT_KIND_UNSPECIFIED",
+		1: "PRODUCT_KIND_ITEM",
+		2: "PRODUCT_KIND_INGREDIENT",
+	}
+	ProductKind_value = map[string]int32{
+		"PRODUCT_KIND_UNSPECIFIED": 0,
+		"PRODUCT_KIND_ITEM":        1,
+		"PRODUCT_KIND_INGREDIENT":  2,
+	}
+)
+
+func (x ProductKind) Enum() *ProductKind {
+	p := new(ProductKind)
+	*p = x
+	return p
+}
+
+func (x ProductKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ProductKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_inventory_iface_v1_product_proto_enumTypes[0].Descriptor()
+}
+
+func (ProductKind) Type() protoreflect.EnumType {
+	return &file_inventory_iface_v1_product_proto_enumTypes[0]
+}
+
+func (x ProductKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ProductKind.Descriptor instead.
+func (ProductKind) EnumDescriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{0}
+}
+
 // How a product's new lots get their expiry pre-filled at receive.
 type ExpiryDefault int32
 
@@ -59,11 +114,11 @@ func (x ExpiryDefault) String() string {
 }
 
 func (ExpiryDefault) Descriptor() protoreflect.EnumDescriptor {
-	return file_inventory_iface_v1_product_proto_enumTypes[0].Descriptor()
+	return file_inventory_iface_v1_product_proto_enumTypes[1].Descriptor()
 }
 
 func (ExpiryDefault) Type() protoreflect.EnumType {
-	return &file_inventory_iface_v1_product_proto_enumTypes[0]
+	return &file_inventory_iface_v1_product_proto_enumTypes[1]
 }
 
 func (x ExpiryDefault) Number() protoreflect.EnumNumber {
@@ -72,7 +127,7 @@ func (x ExpiryDefault) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExpiryDefault.Descriptor instead.
 func (ExpiryDefault) EnumDescriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{0}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{1}
 }
 
 // Per-row outcome of a CSV import.
@@ -120,11 +175,11 @@ func (x ImportProductStatus) String() string {
 }
 
 func (ImportProductStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_inventory_iface_v1_product_proto_enumTypes[1].Descriptor()
+	return file_inventory_iface_v1_product_proto_enumTypes[2].Descriptor()
 }
 
 func (ImportProductStatus) Type() protoreflect.EnumType {
-	return &file_inventory_iface_v1_product_proto_enumTypes[1]
+	return &file_inventory_iface_v1_product_proto_enumTypes[2]
 }
 
 func (x ImportProductStatus) Number() protoreflect.EnumNumber {
@@ -133,7 +188,7 @@ func (x ImportProductStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ImportProductStatus.Descriptor instead.
 func (ImportProductStatus) EnumDescriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{1}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{2}
 }
 
 // Every uploaded image is stored in TWO renditions (see the two-rendition HARD
@@ -176,11 +231,11 @@ func (x ProductImageVariant) String() string {
 }
 
 func (ProductImageVariant) Descriptor() protoreflect.EnumDescriptor {
-	return file_inventory_iface_v1_product_proto_enumTypes[2].Descriptor()
+	return file_inventory_iface_v1_product_proto_enumTypes[3].Descriptor()
 }
 
 func (ProductImageVariant) Type() protoreflect.EnumType {
-	return &file_inventory_iface_v1_product_proto_enumTypes[2]
+	return &file_inventory_iface_v1_product_proto_enumTypes[3]
 }
 
 func (x ProductImageVariant) Number() protoreflect.EnumNumber {
@@ -189,7 +244,7 @@ func (x ProductImageVariant) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProductImageVariant.Descriptor instead.
 func (ProductImageVariant) EnumDescriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{2}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{3}
 }
 
 type Product struct {
@@ -262,7 +317,10 @@ type Product struct {
 	ReferenceCostPackFactor int64 `protobuf:"varint,37,opt,name=reference_cost_pack_factor,json=referenceCostPackFactor,proto3" json:"reference_cost_pack_factor,omitempty"`
 	// The category (a group or a sub-category) this product sits in. Resolve to
 	// a name via CategoryService.ResolveCategories. Empty = not categorized.
-	CategoryId    string `protobuf:"bytes,38,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	CategoryId string `protobuf:"bytes,38,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	// What the product is for: sold at the till (ITEM) or an ingredient that is
+	// stocked but never sold (INGREDIENT, a restaurant's bahan baku).
+	Kind          ProductKind `protobuf:"varint,39,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -554,6 +612,13 @@ func (x *Product) GetCategoryId() string {
 		return x.CategoryId
 	}
 	return ""
+}
+
+func (x *Product) GetKind() ProductKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
 }
 
 // A product's expiry setting, as GetProductExpiryDefaults returns it -- just
@@ -1384,7 +1449,9 @@ type ListProductsRequest struct {
 	OnlyArchived bool `protobuf:"varint,6,opt,name=only_archived,json=onlyArchived,proto3" json:"only_archived,omitempty"` // when true: return ONLY archived (active=false); overrides include_inactive.
 	// When set: only products in this category OR (for a group) in any of its
 	// sub-categories.
-	CategoryId    string `protobuf:"bytes,7,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	CategoryId string `protobuf:"bytes,7,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	// UNSPECIFIED = every kind; otherwise only that kind (the till asks ITEM).
+	Kind          ProductKind `protobuf:"varint,8,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1468,6 +1535,13 @@ func (x *ListProductsRequest) GetCategoryId() string {
 	return ""
 }
 
+func (x *ListProductsRequest) GetKind() ProductKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
+}
+
 type ListProductsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Products      []*Product             `protobuf:"bytes,1,rep,name=products,proto3" json:"products,omitempty"`
@@ -1529,7 +1603,8 @@ type GetProductsSummaryRequest struct {
 	Query           string                 `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	OpnameBefore    string                 `protobuf:"bytes,3,opt,name=opname_before,json=opnameBefore,proto3" json:"opname_before,omitempty"`
 	OnlyArchived    bool                   `protobuf:"varint,4,opt,name=only_archived,json=onlyArchived,proto3" json:"only_archived,omitempty"`
-	CategoryId      string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"` // same meaning as ListProductsRequest.category_id
+	CategoryId      string                 `protobuf:"bytes,5,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`        // same meaning as ListProductsRequest.category_id
+	Kind            ProductKind            `protobuf:"varint,6,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"` // same meaning as ListProductsRequest.kind
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1597,6 +1672,13 @@ func (x *GetProductsSummaryRequest) GetCategoryId() string {
 		return x.CategoryId
 	}
 	return ""
+}
+
+func (x *GetProductsSummaryRequest) GetKind() ProductKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
 }
 
 type GetProductsSummaryResponse struct {
@@ -1770,6 +1852,7 @@ type CreateProductRequest struct {
 	ExpiryDefault        ExpiryDefault          `protobuf:"varint,9,opt,name=expiry_default,json=expiryDefault,proto3,enum=inventory_iface.v1.ExpiryDefault" json:"expiry_default,omitempty"` // UNSPECIFIED = MANUAL
 	ExpiryDefaultMonths  int32                  `protobuf:"varint,10,opt,name=expiry_default_months,json=expiryDefaultMonths,proto3" json:"expiry_default_months,omitempty"`                  // required (1..120) when expiry_default = MONTHS
 	CategoryId           string                 `protobuf:"bytes,11,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`                                                // optional; "" = none. Must be an ACTIVE category.
+	Kind                 ProductKind            `protobuf:"varint,12,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"`                                         // UNSPECIFIED = ITEM
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -1872,6 +1955,13 @@ func (x *CreateProductRequest) GetCategoryId() string {
 		return x.CategoryId
 	}
 	return ""
+}
+
+func (x *CreateProductRequest) GetKind() ProductKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
 }
 
 type CreateProductResponse struct {
@@ -2183,7 +2273,10 @@ type UpdateProductRequest struct {
 	// predates categories (the old frontend) never sends it, and a plain string
 	// would then CLEAR every product's category on each edit. Absent = leave it
 	// unchanged; "" = clear it; an id = move it (must be an ACTIVE category).
-	CategoryId    *string `protobuf:"bytes,12,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
+	CategoryId *string `protobuf:"bytes,12,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
+	// OPTIONAL for the same reason: absent = leave the kind unchanged (the old
+	// frontend never sends it); UNSPECIFIED = ITEM.
+	Kind          *ProductKind `protobuf:"varint,13,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind,oneof" json:"kind,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2293,6 +2386,13 @@ func (x *UpdateProductRequest) GetCategoryId() string {
 		return *x.CategoryId
 	}
 	return ""
+}
+
+func (x *UpdateProductRequest) GetKind() ProductKind {
+	if x != nil && x.Kind != nil {
+		return *x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
 }
 
 type UpdateProductResponse struct {
@@ -3072,6 +3172,7 @@ type SearchProductsRequest struct {
 	Query           string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
 	Limit           int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	IncludeInactive bool                   `protobuf:"varint,3,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	Kind            ProductKind            `protobuf:"varint,4,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"` // UNSPECIFIED = every kind
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -3125,6 +3226,13 @@ func (x *SearchProductsRequest) GetIncludeInactive() bool {
 		return x.IncludeInactive
 	}
 	return false
+}
+
+func (x *SearchProductsRequest) GetKind() ProductKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ProductKind_PRODUCT_KIND_UNSPECIFIED
 }
 
 type SearchProductsResponse struct {
@@ -3755,7 +3863,7 @@ var File_inventory_iface_v1_product_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
-	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xeb\f\n" +
+	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xa0\r\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -3801,7 +3909,8 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x13reference_cost_pack\x18$ \x01(\x03R\x11referenceCostPack\x12;\n" +
 	"\x1areference_cost_pack_factor\x18% \x01(\x03R\x17referenceCostPackFactor\x12\x1f\n" +
 	"\vcategory_id\x18& \x01(\tR\n" +
-	"categoryIdJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
+	"categoryId\x123\n" +
+	"\x04kind\x18' \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kindJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
 	"\x14ProductExpiryDefault\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12H\n" +
@@ -3882,7 +3991,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x19PrintProductLabelResponse\x12\x1d\n" +
 	"\n" +
 	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent\x12\x16\n" +
-	"\x06copies\x18\x02 \x01(\x05R\x06copies\"\xef\x01\n" +
+	"\x06copies\x18\x02 \x01(\x05R\x06copies\"\xa4\x02\n" +
 	"\x13ListProductsRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -3891,17 +4000,19 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\ropname_before\x18\x05 \x01(\tR\fopnameBefore\x12#\n" +
 	"\ronly_archived\x18\x06 \x01(\bR\fonlyArchived\x12\x1f\n" +
 	"\vcategory_id\x18\a \x01(\tR\n" +
-	"categoryId\"e\n" +
+	"categoryId\x123\n" +
+	"\x04kind\x18\b \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kind\"e\n" +
 	"\x14ListProductsResponse\x127\n" +
 	"\bproducts\x18\x01 \x03(\v2\x1b.inventory_iface.v1.ProductR\bproducts\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc7\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xfc\x01\n" +
 	"\x19GetProductsSummaryRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05query\x18\x02 \x01(\tR\x05query\x12#\n" +
 	"\ropname_before\x18\x03 \x01(\tR\fopnameBefore\x12#\n" +
 	"\ronly_archived\x18\x04 \x01(\bR\fonlyArchived\x12\x1f\n" +
 	"\vcategory_id\x18\x05 \x01(\tR\n" +
-	"categoryId\"\xba\x01\n" +
+	"categoryId\x123\n" +
+	"\x04kind\x18\x06 \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kind\"\xba\x01\n" +
 	"\x1aGetProductsSummaryResponse\x12\x1f\n" +
 	"\vready_stock\x18\x01 \x01(\x03R\n" +
 	"readyStock\x12'\n" +
@@ -3911,7 +4022,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x11GetProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"K\n" +
 	"\x12GetProductResponse\x125\n" +
-	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xbc\x03\n" +
+	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xf1\x03\n" +
 	"\x14CreateProductRequest\x12\x10\n" +
 	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3925,7 +4036,8 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x15expiry_default_months\x18\n" +
 	" \x01(\x05R\x13expiryDefaultMonths\x12\x1f\n" +
 	"\vcategory_id\x18\v \x01(\tR\n" +
-	"categoryIdJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
+	"categoryId\x123\n" +
+	"\x04kind\x18\f \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kindJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15CreateProductResponse\x125\n" +
 	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xcd\x01\n" +
 	"\x13ImportProductResult\x12\x10\n" +
@@ -3947,7 +4059,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\askipped\x18\x03 \x01(\x05R\askipped\x12\x18\n" +
 	"\aerrored\x18\x04 \x01(\x05R\aerrored\x12\x18\n" +
 	"\aupdated\x18\x05 \x01(\x05R\aupdated\x12\x1c\n" +
-	"\tunchanged\x18\x06 \x01(\x05R\tunchanged\"\xe1\x03\n" +
+	"\tunchanged\x18\x06 \x01(\x05R\tunchanged\"\xa4\x04\n" +
 	"\x14UpdateProductRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3962,8 +4074,10 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	" \x01(\x0e2!.inventory_iface.v1.ExpiryDefaultR\rexpiryDefault\x122\n" +
 	"\x15expiry_default_months\x18\v \x01(\x05R\x13expiryDefaultMonths\x12$\n" +
 	"\vcategory_id\x18\f \x01(\tH\x00R\n" +
-	"categoryId\x88\x01\x01B\x0e\n" +
-	"\f_category_idJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
+	"categoryId\x88\x01\x01\x128\n" +
+	"\x04kind\x18\r \x01(\x0e2\x1f.inventory_iface.v1.ProductKindH\x01R\x04kind\x88\x01\x01B\x0e\n" +
+	"\f_category_idB\a\n" +
+	"\x05_kindJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15UpdateProductResponse\x125\n" +
 	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"g\n" +
 	"\x1dAddProductManufacturerRequest\x12\x1d\n" +
@@ -4010,11 +4124,12 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"q\n" +
 	"\x1eListProductRestockLogsResponse\x129\n" +
 	"\x04logs\x18\x01 \x03(\v2%.inventory_iface.v1.ProductRestockLogR\x04logs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"n\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa3\x01\n" +
 	"\x15SearchProductsRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12)\n" +
-	"\x10include_inactive\x18\x03 \x01(\bR\x0fincludeInactive\"Q\n" +
+	"\x10include_inactive\x18\x03 \x01(\bR\x0fincludeInactive\x123\n" +
+	"\x04kind\x18\x04 \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kind\"Q\n" +
 	"\x16SearchProductsResponse\x127\n" +
 	"\bproducts\x18\x01 \x03(\v2\x1b.inventory_iface.v1.ProductR\bproducts\"B\n" +
 	"\n" +
@@ -4056,7 +4171,11 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x14ListLowStockResponse\x127\n" +
 	"\bproducts\x18\x01 \x03(\v2\x1b.inventory_iface.v1.ProductR\bproducts\x12\x1c\n" +
 	"\tthreshold\x18\x02 \x01(\x05R\tthreshold\x12\x14\n" +
-	"\x05total\x18\x03 \x01(\x05R\x05total*~\n" +
+	"\x05total\x18\x03 \x01(\x05R\x05total*_\n" +
+	"\vProductKind\x12\x1c\n" +
+	"\x18PRODUCT_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11PRODUCT_KIND_ITEM\x10\x01\x12\x1b\n" +
+	"\x17PRODUCT_KIND_INGREDIENT\x10\x02*~\n" +
 	"\rExpiryDefault\x12\x1e\n" +
 	"\x1aEXPIRY_DEFAULT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15EXPIRY_DEFAULT_MANUAL\x10\x01\x12\x19\n" +
@@ -4109,141 +4228,148 @@ func file_inventory_iface_v1_product_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_product_proto_rawDescData
 }
 
-var file_inventory_iface_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_inventory_iface_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_inventory_iface_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_inventory_iface_v1_product_proto_goTypes = []any{
-	(ExpiryDefault)(0),                       // 0: inventory_iface.v1.ExpiryDefault
-	(ImportProductStatus)(0),                 // 1: inventory_iface.v1.ImportProductStatus
-	(ProductImageVariant)(0),                 // 2: inventory_iface.v1.ProductImageVariant
-	(*Product)(nil),                          // 3: inventory_iface.v1.Product
-	(*ProductExpiryDefault)(nil),             // 4: inventory_iface.v1.ProductExpiryDefault
-	(*GetProductExpiryDefaultsRequest)(nil),  // 5: inventory_iface.v1.GetProductExpiryDefaultsRequest
-	(*GetProductExpiryDefaultsResponse)(nil), // 6: inventory_iface.v1.GetProductExpiryDefaultsResponse
-	(*ProductUnit)(nil),                      // 7: inventory_iface.v1.ProductUnit
-	(*ProductUnitInput)(nil),                 // 8: inventory_iface.v1.ProductUnitInput
-	(*ProductPrice)(nil),                     // 9: inventory_iface.v1.ProductPrice
-	(*ProductUnitPrice)(nil),                 // 10: inventory_iface.v1.ProductUnitPrice
-	(*ProductRestockLog)(nil),                // 11: inventory_iface.v1.ProductRestockLog
-	(*PrintProductLabelRequest)(nil),         // 12: inventory_iface.v1.PrintProductLabelRequest
-	(*PrintProductLabelResponse)(nil),        // 13: inventory_iface.v1.PrintProductLabelResponse
-	(*ListProductsRequest)(nil),              // 14: inventory_iface.v1.ListProductsRequest
-	(*ListProductsResponse)(nil),             // 15: inventory_iface.v1.ListProductsResponse
-	(*GetProductsSummaryRequest)(nil),        // 16: inventory_iface.v1.GetProductsSummaryRequest
-	(*GetProductsSummaryResponse)(nil),       // 17: inventory_iface.v1.GetProductsSummaryResponse
-	(*GetProductRequest)(nil),                // 18: inventory_iface.v1.GetProductRequest
-	(*GetProductResponse)(nil),               // 19: inventory_iface.v1.GetProductResponse
-	(*CreateProductRequest)(nil),             // 20: inventory_iface.v1.CreateProductRequest
-	(*CreateProductResponse)(nil),            // 21: inventory_iface.v1.CreateProductResponse
-	(*ImportProductResult)(nil),              // 22: inventory_iface.v1.ImportProductResult
-	(*ImportProductsRequest)(nil),            // 23: inventory_iface.v1.ImportProductsRequest
-	(*ImportProductsResponse)(nil),           // 24: inventory_iface.v1.ImportProductsResponse
-	(*UpdateProductRequest)(nil),             // 25: inventory_iface.v1.UpdateProductRequest
-	(*UpdateProductResponse)(nil),            // 26: inventory_iface.v1.UpdateProductResponse
-	(*AddProductManufacturerRequest)(nil),    // 27: inventory_iface.v1.AddProductManufacturerRequest
-	(*AddProductManufacturerResponse)(nil),   // 28: inventory_iface.v1.AddProductManufacturerResponse
-	(*SetProductManufacturersRequest)(nil),   // 29: inventory_iface.v1.SetProductManufacturersRequest
-	(*SetProductManufacturersResponse)(nil),  // 30: inventory_iface.v1.SetProductManufacturersResponse
-	(*ArchiveProductRequest)(nil),            // 31: inventory_iface.v1.ArchiveProductRequest
-	(*ArchiveProductResponse)(nil),           // 32: inventory_iface.v1.ArchiveProductResponse
-	(*UnarchiveProductRequest)(nil),          // 33: inventory_iface.v1.UnarchiveProductRequest
-	(*UnarchiveProductResponse)(nil),         // 34: inventory_iface.v1.UnarchiveProductResponse
-	(*ListProductPricesRequest)(nil),         // 35: inventory_iface.v1.ListProductPricesRequest
-	(*ListProductPricesResponse)(nil),        // 36: inventory_iface.v1.ListProductPricesResponse
-	(*ListProductUnitPricesRequest)(nil),     // 37: inventory_iface.v1.ListProductUnitPricesRequest
-	(*ListProductUnitPricesResponse)(nil),    // 38: inventory_iface.v1.ListProductUnitPricesResponse
-	(*ListProductRestockLogsRequest)(nil),    // 39: inventory_iface.v1.ListProductRestockLogsRequest
-	(*ListProductRestockLogsResponse)(nil),   // 40: inventory_iface.v1.ListProductRestockLogsResponse
-	(*SearchProductsRequest)(nil),            // 41: inventory_iface.v1.SearchProductsRequest
-	(*SearchProductsResponse)(nil),           // 42: inventory_iface.v1.SearchProductsResponse
-	(*ProductRef)(nil),                       // 43: inventory_iface.v1.ProductRef
-	(*ResolveProductsRequest)(nil),           // 44: inventory_iface.v1.ResolveProductsRequest
-	(*ResolveProductsResponse)(nil),          // 45: inventory_iface.v1.ResolveProductsResponse
-	(*UploadProductImageRequest)(nil),        // 46: inventory_iface.v1.UploadProductImageRequest
-	(*UploadProductImageResponse)(nil),       // 47: inventory_iface.v1.UploadProductImageResponse
-	(*GetProductImageRequest)(nil),           // 48: inventory_iface.v1.GetProductImageRequest
-	(*GetProductImageResponse)(nil),          // 49: inventory_iface.v1.GetProductImageResponse
-	(*DeleteProductImageRequest)(nil),        // 50: inventory_iface.v1.DeleteProductImageRequest
-	(*DeleteProductImageResponse)(nil),       // 51: inventory_iface.v1.DeleteProductImageResponse
-	(*ListLowStockRequest)(nil),              // 52: inventory_iface.v1.ListLowStockRequest
-	(*ListLowStockResponse)(nil),             // 53: inventory_iface.v1.ListLowStockResponse
-	(*ProductPriceTier)(nil),                 // 54: inventory_iface.v1.ProductPriceTier
+	(ProductKind)(0),                         // 0: inventory_iface.v1.ProductKind
+	(ExpiryDefault)(0),                       // 1: inventory_iface.v1.ExpiryDefault
+	(ImportProductStatus)(0),                 // 2: inventory_iface.v1.ImportProductStatus
+	(ProductImageVariant)(0),                 // 3: inventory_iface.v1.ProductImageVariant
+	(*Product)(nil),                          // 4: inventory_iface.v1.Product
+	(*ProductExpiryDefault)(nil),             // 5: inventory_iface.v1.ProductExpiryDefault
+	(*GetProductExpiryDefaultsRequest)(nil),  // 6: inventory_iface.v1.GetProductExpiryDefaultsRequest
+	(*GetProductExpiryDefaultsResponse)(nil), // 7: inventory_iface.v1.GetProductExpiryDefaultsResponse
+	(*ProductUnit)(nil),                      // 8: inventory_iface.v1.ProductUnit
+	(*ProductUnitInput)(nil),                 // 9: inventory_iface.v1.ProductUnitInput
+	(*ProductPrice)(nil),                     // 10: inventory_iface.v1.ProductPrice
+	(*ProductUnitPrice)(nil),                 // 11: inventory_iface.v1.ProductUnitPrice
+	(*ProductRestockLog)(nil),                // 12: inventory_iface.v1.ProductRestockLog
+	(*PrintProductLabelRequest)(nil),         // 13: inventory_iface.v1.PrintProductLabelRequest
+	(*PrintProductLabelResponse)(nil),        // 14: inventory_iface.v1.PrintProductLabelResponse
+	(*ListProductsRequest)(nil),              // 15: inventory_iface.v1.ListProductsRequest
+	(*ListProductsResponse)(nil),             // 16: inventory_iface.v1.ListProductsResponse
+	(*GetProductsSummaryRequest)(nil),        // 17: inventory_iface.v1.GetProductsSummaryRequest
+	(*GetProductsSummaryResponse)(nil),       // 18: inventory_iface.v1.GetProductsSummaryResponse
+	(*GetProductRequest)(nil),                // 19: inventory_iface.v1.GetProductRequest
+	(*GetProductResponse)(nil),               // 20: inventory_iface.v1.GetProductResponse
+	(*CreateProductRequest)(nil),             // 21: inventory_iface.v1.CreateProductRequest
+	(*CreateProductResponse)(nil),            // 22: inventory_iface.v1.CreateProductResponse
+	(*ImportProductResult)(nil),              // 23: inventory_iface.v1.ImportProductResult
+	(*ImportProductsRequest)(nil),            // 24: inventory_iface.v1.ImportProductsRequest
+	(*ImportProductsResponse)(nil),           // 25: inventory_iface.v1.ImportProductsResponse
+	(*UpdateProductRequest)(nil),             // 26: inventory_iface.v1.UpdateProductRequest
+	(*UpdateProductResponse)(nil),            // 27: inventory_iface.v1.UpdateProductResponse
+	(*AddProductManufacturerRequest)(nil),    // 28: inventory_iface.v1.AddProductManufacturerRequest
+	(*AddProductManufacturerResponse)(nil),   // 29: inventory_iface.v1.AddProductManufacturerResponse
+	(*SetProductManufacturersRequest)(nil),   // 30: inventory_iface.v1.SetProductManufacturersRequest
+	(*SetProductManufacturersResponse)(nil),  // 31: inventory_iface.v1.SetProductManufacturersResponse
+	(*ArchiveProductRequest)(nil),            // 32: inventory_iface.v1.ArchiveProductRequest
+	(*ArchiveProductResponse)(nil),           // 33: inventory_iface.v1.ArchiveProductResponse
+	(*UnarchiveProductRequest)(nil),          // 34: inventory_iface.v1.UnarchiveProductRequest
+	(*UnarchiveProductResponse)(nil),         // 35: inventory_iface.v1.UnarchiveProductResponse
+	(*ListProductPricesRequest)(nil),         // 36: inventory_iface.v1.ListProductPricesRequest
+	(*ListProductPricesResponse)(nil),        // 37: inventory_iface.v1.ListProductPricesResponse
+	(*ListProductUnitPricesRequest)(nil),     // 38: inventory_iface.v1.ListProductUnitPricesRequest
+	(*ListProductUnitPricesResponse)(nil),    // 39: inventory_iface.v1.ListProductUnitPricesResponse
+	(*ListProductRestockLogsRequest)(nil),    // 40: inventory_iface.v1.ListProductRestockLogsRequest
+	(*ListProductRestockLogsResponse)(nil),   // 41: inventory_iface.v1.ListProductRestockLogsResponse
+	(*SearchProductsRequest)(nil),            // 42: inventory_iface.v1.SearchProductsRequest
+	(*SearchProductsResponse)(nil),           // 43: inventory_iface.v1.SearchProductsResponse
+	(*ProductRef)(nil),                       // 44: inventory_iface.v1.ProductRef
+	(*ResolveProductsRequest)(nil),           // 45: inventory_iface.v1.ResolveProductsRequest
+	(*ResolveProductsResponse)(nil),          // 46: inventory_iface.v1.ResolveProductsResponse
+	(*UploadProductImageRequest)(nil),        // 47: inventory_iface.v1.UploadProductImageRequest
+	(*UploadProductImageResponse)(nil),       // 48: inventory_iface.v1.UploadProductImageResponse
+	(*GetProductImageRequest)(nil),           // 49: inventory_iface.v1.GetProductImageRequest
+	(*GetProductImageResponse)(nil),          // 50: inventory_iface.v1.GetProductImageResponse
+	(*DeleteProductImageRequest)(nil),        // 51: inventory_iface.v1.DeleteProductImageRequest
+	(*DeleteProductImageResponse)(nil),       // 52: inventory_iface.v1.DeleteProductImageResponse
+	(*ListLowStockRequest)(nil),              // 53: inventory_iface.v1.ListLowStockRequest
+	(*ListLowStockResponse)(nil),             // 54: inventory_iface.v1.ListLowStockResponse
+	(*ProductPriceTier)(nil),                 // 55: inventory_iface.v1.ProductPriceTier
 }
 var file_inventory_iface_v1_product_proto_depIdxs = []int32{
-	7,  // 0: inventory_iface.v1.Product.units:type_name -> inventory_iface.v1.ProductUnit
-	54, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
-	0,  // 2: inventory_iface.v1.Product.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	0,  // 3: inventory_iface.v1.ProductExpiryDefault.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	4,  // 4: inventory_iface.v1.GetProductExpiryDefaultsResponse.defaults:type_name -> inventory_iface.v1.ProductExpiryDefault
-	3,  // 5: inventory_iface.v1.ListProductsResponse.products:type_name -> inventory_iface.v1.Product
-	3,  // 6: inventory_iface.v1.GetProductResponse.product:type_name -> inventory_iface.v1.Product
-	8,  // 7: inventory_iface.v1.CreateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
-	0,  // 8: inventory_iface.v1.CreateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	3,  // 9: inventory_iface.v1.CreateProductResponse.product:type_name -> inventory_iface.v1.Product
-	1,  // 10: inventory_iface.v1.ImportProductResult.status:type_name -> inventory_iface.v1.ImportProductStatus
-	20, // 11: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
-	22, // 12: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
-	8,  // 13: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
-	0,  // 14: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	3,  // 15: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
-	3,  // 16: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
-	3,  // 17: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
-	3,  // 18: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	3,  // 19: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	9,  // 20: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
-	10, // 21: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
-	11, // 22: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
-	3,  // 23: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
-	43, // 24: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
-	2,  // 25: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	2,  // 26: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	3,  // 27: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
-	14, // 28: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
-	16, // 29: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
-	18, // 30: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
-	20, // 31: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
-	23, // 32: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
-	25, // 33: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
-	27, // 34: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
-	29, // 35: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
-	31, // 36: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
-	33, // 37: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
-	35, // 38: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
-	37, // 39: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
-	39, // 40: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
-	41, // 41: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
-	44, // 42: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
-	5,  // 43: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
-	52, // 44: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
-	46, // 45: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
-	48, // 46: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
-	50, // 47: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
-	12, // 48: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
-	15, // 49: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
-	17, // 50: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
-	19, // 51: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
-	21, // 52: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
-	24, // 53: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
-	26, // 54: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
-	28, // 55: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
-	30, // 56: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
-	32, // 57: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
-	34, // 58: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
-	36, // 59: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
-	38, // 60: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
-	40, // 61: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
-	42, // 62: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
-	45, // 63: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
-	6,  // 64: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
-	53, // 65: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
-	47, // 66: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
-	49, // 67: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
-	51, // 68: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
-	13, // 69: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
-	49, // [49:70] is the sub-list for method output_type
-	28, // [28:49] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	8,  // 0: inventory_iface.v1.Product.units:type_name -> inventory_iface.v1.ProductUnit
+	55, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
+	1,  // 2: inventory_iface.v1.Product.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 3: inventory_iface.v1.Product.kind:type_name -> inventory_iface.v1.ProductKind
+	1,  // 4: inventory_iface.v1.ProductExpiryDefault.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	5,  // 5: inventory_iface.v1.GetProductExpiryDefaultsResponse.defaults:type_name -> inventory_iface.v1.ProductExpiryDefault
+	0,  // 6: inventory_iface.v1.ListProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	4,  // 7: inventory_iface.v1.ListProductsResponse.products:type_name -> inventory_iface.v1.Product
+	0,  // 8: inventory_iface.v1.GetProductsSummaryRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	4,  // 9: inventory_iface.v1.GetProductResponse.product:type_name -> inventory_iface.v1.Product
+	9,  // 10: inventory_iface.v1.CreateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
+	1,  // 11: inventory_iface.v1.CreateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 12: inventory_iface.v1.CreateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	4,  // 13: inventory_iface.v1.CreateProductResponse.product:type_name -> inventory_iface.v1.Product
+	2,  // 14: inventory_iface.v1.ImportProductResult.status:type_name -> inventory_iface.v1.ImportProductStatus
+	21, // 15: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
+	23, // 16: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
+	9,  // 17: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
+	1,  // 18: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 19: inventory_iface.v1.UpdateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	4,  // 20: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
+	4,  // 21: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
+	4,  // 22: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
+	4,  // 23: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	4,  // 24: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	10, // 25: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
+	11, // 26: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
+	12, // 27: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
+	0,  // 28: inventory_iface.v1.SearchProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	4,  // 29: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
+	44, // 30: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
+	3,  // 31: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	3,  // 32: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	4,  // 33: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
+	15, // 34: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
+	17, // 35: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
+	19, // 36: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
+	21, // 37: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
+	24, // 38: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
+	26, // 39: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
+	28, // 40: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
+	30, // 41: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
+	32, // 42: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
+	34, // 43: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
+	36, // 44: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
+	38, // 45: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
+	40, // 46: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
+	42, // 47: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
+	45, // 48: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
+	6,  // 49: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
+	53, // 50: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
+	47, // 51: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
+	49, // 52: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
+	51, // 53: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
+	13, // 54: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
+	16, // 55: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
+	18, // 56: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
+	20, // 57: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
+	22, // 58: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
+	25, // 59: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
+	27, // 60: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
+	29, // 61: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
+	31, // 62: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
+	33, // 63: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
+	35, // 64: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
+	37, // 65: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
+	39, // 66: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
+	41, // 67: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
+	43, // 68: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
+	46, // 69: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
+	7,  // 70: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
+	54, // 71: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
+	48, // 72: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
+	50, // 73: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
+	52, // 74: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
+	14, // 75: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
+	55, // [55:76] is the sub-list for method output_type
+	34, // [34:55] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_product_proto_init() }
@@ -4258,7 +4384,7 @@ func file_inventory_iface_v1_product_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_product_proto_rawDesc), len(file_inventory_iface_v1_product_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,

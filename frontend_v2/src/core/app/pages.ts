@@ -53,6 +53,10 @@ export interface PageDef {
   // A role group (resolved by the active pack) or a list; none = every
   // signed-in role.
   roles?: RoleGroup | readonly Role[];
+  // Who sees it in the menu, when fewer than may open it (none = `roles`).
+  // A restaurant's Pelayan and Dapur may open "/" (it sends them to their own
+  // screen) but have no Dasbor in their menu.
+  menuRoles?: RoleGroup | readonly Role[];
   card: Card;
 }
 

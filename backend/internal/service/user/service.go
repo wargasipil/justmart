@@ -16,6 +16,8 @@ const (
 	rolePharmacist = "PHARMACIST"
 	roleCashier    = "CASHIER"
 	roleApoteker   = "APOTEKER"
+	roleWaiter     = "WAITER"
+	roleKitchen    = "KITCHEN"
 )
 
 type UserService struct {

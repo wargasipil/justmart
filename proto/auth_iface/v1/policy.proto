@@ -16,6 +16,13 @@ enum Role {
   // prescription (resep) authority. Distinct from ROLE_PHARMACIST, which this
   // app uses as a "manager" tier.
   ROLE_APOTEKER = 4;
+  // Pelayan (waiter) — a restaurant role: takes orders and serves tables (on
+  // a phone), sends them to the kitchen, and NEVER takes money: no till,
+  // payment, refund or Keuangan RPC lists it. Assignable only in a restaurant.
+  ROLE_WAITER = 5;
+  // Dapur (kitchen) — a restaurant role: the kitchen screen (KDS) only.
+  // Assignable only in a restaurant.
+  ROLE_KITCHEN = 6;
 }
 
 // Method-level auth policy. Per rpc, declare ONE of:

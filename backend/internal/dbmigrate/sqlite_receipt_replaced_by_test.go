@@ -37,7 +37,9 @@ func TestSQLite_UpgradeTo00065_ReceiptReplacedBy(t *testing.T) {
 		VALUES ('r-old','RCV-2026-0001','po-1','2026-01-02','u-1')`)
 	require.NoError(t, err)
 
-	require.NoError(t, goose.Up(db, "."))
+	// Up to the migration under test only: a later table rebuild (00075)
+	// turns foreign_keys back ON, and this fixture's rows have no parents.
+	require.NoError(t, goose.UpTo(db, ".", 65))
 	require.True(t, columnExists(t, db, "purchase_receipts", "replaced_by_id"))
 
 	var replacedBy sql.NullString

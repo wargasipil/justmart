@@ -1,0 +1,66 @@
+import en from "@locales/en.json";
+import id from "@locales/id.json";
+
+import type { Pack } from "../../core/pack/types";
+import { brand, features, menuLayout, pages, roles } from "./menu";
+import { routes, workRoutes } from "./routes";
+import textsEn from "./texts.en.json";
+import textsId from "./texts.id.json";
+
+// The restaurant pack (rumah makan, kedai kopi): core plus Menu and Bahan
+// baku (product kinds ITEM / INGREDIENT), the Pelayan and Dapur roles and the
+// utensils brand. Loaded only in a shop whose config.yaml says
+// business.type: restaurant. Card R1 is its skeleton; recipes, options,
+// tables, the kitchen and the rest follow card by card (build order in the
+// skill reference restaurant-pack.md).
+const restaurantPack: Pack = {
+  type: "restaurant",
+  pages,
+  routes,
+  workRoutes,
+  menuLayout,
+  // The pack's own texts live under pack.restaurant.* (core never reads them).
+  // Plus what Pengguna says each restaurant role does (core's roleText has the
+  // shop roles only).
+  locales: {
+    en: {
+      pack: { restaurant: textsEn },
+      v2: { users: { roleText: { waiter: "takes orders at the tables, never takes money", kitchen: "the kitchen screen only" } } },
+    },
+    id: {
+      pack: { restaurant: textsId },
+      v2: { users: { roleText: { waiter: "catat pesanan di meja, tidak menerima uang", kitchen: "hanya layar dapur" } } },
+    },
+  },
+  // The catalog is "Menu"; the pack's own nouns (Bahan baku, Pesanan) sit
+  // beside core's.
+  glossary: {
+    en: {
+      ...en.glossary,
+      product: "menu item",
+      products: "menu items",
+      productCap: "Menu item",
+      productsCap: "Menu",
+      ingredient: "ingredient",
+      ingredientCap: "Ingredient",
+      order: "order",
+      orderCap: "Order",
+    },
+    id: {
+      ...id.glossary,
+      product: "menu",
+      products: "menu",
+      productCap: "Menu",
+      productsCap: "Menu",
+      ingredient: "bahan baku",
+      ingredientCap: "Bahan baku",
+      order: "pesanan",
+      orderCap: "Pesanan",
+    },
+  },
+  roles,
+  brand,
+  features,
+};
+
+export default restaurantPack;

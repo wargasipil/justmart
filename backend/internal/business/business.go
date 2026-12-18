@@ -1,5 +1,5 @@
 // Package business decides which business pack this server runs (pharmacy,
-// retail, later restaurant) and keeps the other packs' APIs closed.
+// retail or restaurant) and keeps the other packs' APIs closed.
 //
 // The type is set ONLY in config.yaml (business.type) or $JUSTMART_BUSINESS_TYPE:
 // Pengaturan has no switch. An install that predates the key gets the type its
@@ -9,7 +9,7 @@ package business
 
 import (
 	"context"
-	"errors"
+
 	"fmt"
 	"log/slog"
 
@@ -27,12 +27,6 @@ const (
 	Retail     Type = config.BusinessRetail
 	Restaurant Type = config.BusinessRestaurant
 )
-
-// ErrRestaurantNotAvailable stops the start of a shop configured as a
-// restaurant until the restaurant pack (card R1) ships.
-var ErrRestaurantNotAvailable = errors.New(
-	"business.type is \"restaurant\", but the restaurant pack is not available in this build yet: " +
-		"set business.type to pharmacy or retail in config.yaml")
 
 // Code is the settings_iface.BussinessType value of the type (int32 to keep
 // this package free of a gen import).
@@ -65,8 +59,7 @@ func fromCode(n int32) Type {
 // common.GetBussinessType answers with it. With business.type set it is used
 // as is. Without it the type the database stored is taken and written into the
 // config file (a warning when that is impossible: the type is still used, and
-// the next start tries again). A restaurant type is refused until its pack
-// exists.
+// the next start tries again).
 func Resolve(ctx context.Context, db *gorm.DB, cfg *config.Config) (Type, error) {
 	t := Type(cfg.Business.Type)
 	if t == "" {
@@ -95,9 +88,6 @@ func Resolve(ctx context.Context, db *gorm.DB, cfg *config.Config) (Type, error)
 			}
 		}
 		cfg.Business.Type = string(t)
-	}
-	if t == Restaurant {
-		return "", ErrRestaurantNotAvailable
 	}
 	common.BindBusinessType(db, t.Code())
 	slog.Info("business pack", "type", string(t))

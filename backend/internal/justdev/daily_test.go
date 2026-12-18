@@ -124,13 +124,16 @@ func TestScrubEnv(t *testing.T) {
 }
 
 func TestValidTypeAndDriver(t *testing.T) {
-	for in, want := range map[string]string{"pharmacy": TypePharmacy, "Apotek": TypePharmacy, "retail": TypeRetail, "toko": TypeRetail} {
+	for in, want := range map[string]string{
+		"pharmacy": TypePharmacy, "Apotek": TypePharmacy, "retail": TypeRetail, "toko": TypeRetail,
+		"restaurant": TypeRestaurant, "Resto": TypeRestaurant,
+	} {
 		if got, err := ValidType(in); err != nil || got != want {
 			t.Errorf("ValidType(%q) = %q, %v", in, got, err)
 		}
 	}
-	if _, err := ValidType("restaurant"); err == nil {
-		t.Error("restaurant accepted before its pack exists")
+	if _, err := ValidType("bakery"); err == nil {
+		t.Error("an unknown business type was accepted")
 	}
 	for in, want := range map[string]string{"pg": DriverPostgres, "postgres": DriverPostgres, "sqlite": DriverSQLite} {
 		if got, err := ValidDriver(in); err != nil || got != want {

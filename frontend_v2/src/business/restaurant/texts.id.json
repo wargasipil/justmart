@@ -1,0 +1,212 @@
+{
+  "nav": {
+    "orders": "Pesanan",
+    "menu": "Menu",
+    "ingredients": "Bahan baku",
+    "buying": "Pembelian",
+    "tables": "Meja",
+    "kitchen": "Dapur"
+  },
+  "ingredients": {
+    "title": "Bahan baku",
+    "description_one": "{{count}} bahan baku di {{shop}}",
+    "description_other": "{{count}} bahan baku di {{shop}}",
+    "add": "Tambah bahan",
+    "firstEmpty": "Belum ada bahan baku",
+    "firstEmptyHint": "Tambah bahan yang dibeli dan disimpan dapur (beras, telur, kopi biji ...). Bahan baku tidak pernah dijual di Kasir.",
+    "firstEmptyReadOnly": "Pemilik atau Admin menambahkan bahan baku di sini.",
+    "empty": "Bahan baku tidak ditemukan",
+    "listDescription": "Yang dibeli dan disimpan dapur. Stok dalam satuan resep; yang perlu dibeli tampil paling atas.",
+    "buyLow": "Buat PO dari yang hampir habis",
+    "count": "Opname",
+    "search": "Cari bahan...",
+    "quick": "Saring bahan baku",
+    "chip": {
+      "all": "Semua",
+      "toBuy": "Perlu dibeli",
+      "minus": "Minus",
+      "unused": "Tidak dipakai menu",
+      "archived": "Diarsipkan"
+    },
+    "col": {
+      "name": "Bahan",
+      "stock": "Stok",
+      "min": "Stok minimum",
+      "price": "Harga beli terakhir",
+      "used": "Dipakai di",
+      "status": "Status"
+    },
+    "usedIn_one": "{{count}} menu",
+    "usedIn_other": "{{count}} menu",
+    "minShort": "min {{qty}}",
+    "status": {
+      "minus": "Minus",
+      "low": "Hampir habis"
+    },
+    "footnote": "Urut dari yang perlu tindakan. Stok dalam satuan resep (kg, l, butir, pcs); satuan beli (karung, dus) dikonversi seperti satuan produk. Minus = menu tetap terjual walau stok habis; Restok atau opname berikutnya membereskannya."
+  },
+  "tables": {
+    "title": "Meja",
+    "upcoming": "Di sini Anda akan melihat meja per area dan mencatat pesanan tamu untuk dikirim ke dapur. Layar meja sedang disiapkan."
+  },
+  "kitchen": {
+    "title": "Dapur",
+    "upcoming": "Di sini dapur akan melihat pesanan yang masuk dan menandai yang sudah selesai. Layar dapur sedang disiapkan."
+  },
+  "ingredient": {
+    "buy": "Buat PO",
+    "setMin": "Atur stok minimum",
+    "unitLine": "satuan resep {{unit}}",
+    "seeBatches": "Lihat batch",
+    "minusText": "Stok minus {{qty}}: menu tetap terjual, bahannya belum tercatat masuk. Restok atau opname berikutnya membereskannya.",
+    "tab": {
+      "uses": "Dipakai di",
+      "movements": "Mutasi",
+      "suppliers": "Pemasok"
+    },
+    "tile": {
+      "stock": "Stok",
+      "min": "Minimum",
+      "noMin": "Belum diatur: pakai batas stok toko",
+      "price": "Harga beli terakhir",
+      "priceContext": "dari Restok terakhir",
+      "avg": "Pakai rata-rata",
+      "avgContext": "{{qty}} dalam 30 hari"
+    },
+    "perDay": "{{qty}}/hari",
+    "col": {
+      "menu": "Menu",
+      "qty": "Takaran per porsi"
+    },
+    "noUses": "Belum dipakai di resep menu mana pun",
+    "minLabel": "Stok minimum",
+    "minDescription": "Di bawah angka ini bahan masuk \"Perlu dibeli\" dan saran restok. Kosongkan untuk memakai batas stok toko.",
+    "minHint": "1 {{pack}} = {{factor}} {{unit}}",
+    "minSaved": "Stok minimum disimpan"
+  },
+  "menuItem": {
+    "available": "Tersedia",
+    "soldOut": "Habis",
+    "notNow": "Di luar jam jual",
+    "markSoldOut": "Tandai habis",
+    "markAvailable": "Tandai tersedia",
+    "markedSoldOut": "{{name}} ditandai habis",
+    "markedAvailable": "{{name}} tersedia lagi",
+    "copyRecipe": "Salin resep",
+    "fromRecipe": "dari resep",
+    "noRecipe": "belum ada resep",
+    "priceHistory": "Riwayat harga jual",
+    "tab": {
+      "recipe": "Resep",
+      "options": "Pilihan",
+      "channels": "Harga per saluran",
+      "availability": "Ketersediaan",
+      "history": "Riwayat"
+    },
+    "tile": {
+      "price": "Harga jual",
+      "priceContext": "harga di Kasir",
+      "hpp": "HPP (perkiraan)",
+      "hppContext": "dari resep, harga beli terakhir",
+      "hppMissing": "ada bahan tanpa harga beli",
+      "foodCost": "Food cost",
+      "target": "target ≤ {{target}}",
+      "noTarget": "atur target di kategori",
+      "sold": "Terjual 30 hari",
+      "soldDelta": "{{delta}}% vs 30 hari sebelumnya",
+      "soldNoCompare": "belum ada pembanding"
+    },
+    "upcoming": {
+      "options": "Grup pilihan (level pedas, topping, ukuran) dan bahan tiap pilihan menyusul di pembaruan berikutnya.",
+      "channels": "Harga untuk GoFood, GrabFood dan ShopeeFood beserta komisinya menyusul di pembaruan berikutnya."
+    }
+  },
+  "recipe": {
+    "title": "Resep",
+    "perPortion": "Resep · per 1 {{unit}}",
+    "lines_one": "{{count}} bahan",
+    "lines_other": "{{count}} bahan",
+    "addLine": "Tambah bahan",
+    "addTitle": "Tambah bahan ke resep",
+    "addDescription": "Takaran untuk satu porsi, dalam satuan resep bahannya.",
+    "editTitle": "Ubah takaran",
+    "ingredient": "Bahan",
+    "searchIngredient": "Cari bahan baku...",
+    "noIngredient": "Bahan baku tidak ditemukan",
+    "pickRequired": "Pilih bahannya",
+    "qty": "Takaran",
+    "qtyHint": "per porsi, dalam satuan resep",
+    "added": "Bahan ditambahkan ke resep",
+    "saved": "Takaran disimpan",
+    "remove": "Hapus dari resep",
+    "removeTitle": "Hapus {{name}} dari resep?",
+    "removeText": "Penjualan berikutnya tidak lagi mengurangi stok bahan ini. Penjualan yang sudah terjadi tidak berubah.",
+    "removed": "{{name}} dihapus dari resep",
+    "edit": "Ubah takaran {{name}}",
+    "more": "Lainnya untuk {{name}}",
+    "col": {
+      "ingredient": "Bahan",
+      "qty": "Takaran",
+      "price": "Harga",
+      "cost": "Biaya",
+      "stock": "Stok sekarang"
+    },
+    "stockNow": "stok {{qty}}",
+    "empty": "Resep masih kosong. Tambah bahan agar stoknya berkurang saat menu ini terjual.",
+    "hppPerPortion": "HPP per porsi",
+    "foodCost": "Food cost",
+    "costMissing": "Ada bahan yang belum pernah dibeli lewat Restok: biayanya dihitung Rp 0.",
+    "note": "Saat terjual, bahan keluar dari stok gudang (batch paling dulu kedaluwarsa). Stok habis tetap boleh jual: jadi minus dan tampil sebagai peringatan di Bahan baku. Bahan setengah jadi (mis. ayam suwir olahan) bisa jadi bahan; resep hanya satu tingkat."
+  },
+  "copy": {
+    "title": "Salin resep",
+    "description": "Salin resep {{name}} ke menu lain yang belum punya resep, lalu sesuaikan di sana.",
+    "to": "Ke menu",
+    "search": "Cari menu...",
+    "none": "Tidak ada menu tanpa resep yang cocok",
+    "pickRequired": "Pilih menunya",
+    "save": "Salin",
+    "done": "Resep disalin ke {{name}}"
+  },
+  "availability": {
+    "soldOut": "Habis sekarang",
+    "soldOutHint": "Kasir menolak menu ini sampai ditandai tersedia lagi.",
+    "nowYes": "Sekarang bisa dipesan.",
+    "nowNo": "Sekarang tidak bisa dipesan.",
+    "window": "Hari dan jam jual",
+    "windowHint": "Di luar hari dan jam ini Kasir menolak menu ini (mis. menu sarapan 06:00–10:00). Kosong = sepanjang jam buka.",
+    "days": "Hari",
+    "from": "Mulai",
+    "until": "Sampai",
+    "fromHint": "kosong = sejak buka",
+    "untilHint": "kosong = sampai tutup; boleh lewat tengah malam",
+    "noDay": "Pilih minimal satu hari",
+    "saved": "Hari dan jam jual disimpan",
+    "day": {
+      "mon": "Sen",
+      "tue": "Sel",
+      "wed": "Rab",
+      "thu": "Kam",
+      "fri": "Jum",
+      "sat": "Sab",
+      "sun": "Min"
+    }
+  },
+  "checkout": {
+    "title": "Servis & pembayaran",
+    "serviceTitle": "Servis",
+    "serviceText": "Biaya servis ditambahkan ke setiap tagihan sesudah diskon. Ini pendapatan toko sendiri (Pendapatan servis), bukan pajak.",
+    "rate": "Servis",
+    "rateHelp": "0 = tanpa servis.",
+    "rateSample": "Tagihan Rp 100.000 kena servis {{amount}}.",
+    "rateInvalid": "Isi angka 0 sampai 100, paling banyak dua angka desimal.",
+    "flowTitle": "Alur kasir",
+    "flowText": "Kapan pesanan dibayar: sebelum atau sesudah dikirim ke dapur.",
+    "payFirst": "Bayar dulu",
+    "payLater": "Bayar nanti",
+    "payFirstLong": "Bayar dulu · bayar lalu tiket ke dapur (kedai kopi)",
+    "payLaterLong": "Bayar nanti · kirim ke dapur dulu, bayar dari tab \"Belum bayar\"",
+    "saved": "Servis & pembayaran disimpan",
+    "saveFailed": "Servis & pembayaran gagal disimpan"
+  }
+}

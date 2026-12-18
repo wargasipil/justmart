@@ -1,0 +1,212 @@
+{
+  "nav": {
+    "orders": "Orders",
+    "menu": "Menu",
+    "ingredients": "Ingredients",
+    "buying": "Purchasing",
+    "tables": "Tables",
+    "kitchen": "Kitchen"
+  },
+  "ingredients": {
+    "title": "Ingredients",
+    "description_one": "{{count}} ingredient at {{shop}}",
+    "description_other": "{{count}} ingredients at {{shop}}",
+    "add": "Add ingredient",
+    "firstEmpty": "No ingredients yet",
+    "firstEmptyHint": "Add what the kitchen buys and keeps (rice, eggs, coffee beans ...). Ingredients are never sold at the till.",
+    "firstEmptyReadOnly": "The owner or an admin adds ingredients here.",
+    "empty": "No ingredient found",
+    "listDescription": "What the kitchen buys and keeps. Stock in recipe units; what needs buying comes first.",
+    "buyLow": "Order what is running low",
+    "count": "Stocktake",
+    "search": "Search ingredients...",
+    "quick": "Filter ingredients",
+    "chip": {
+      "all": "All",
+      "toBuy": "To buy",
+      "minus": "Minus",
+      "unused": "Not on the menu",
+      "archived": "Archived"
+    },
+    "col": {
+      "name": "Ingredient",
+      "stock": "Stock",
+      "min": "Stock minimum",
+      "price": "Last purchase price",
+      "used": "Used in",
+      "status": "Status"
+    },
+    "usedIn_one": "{{count}} menu item",
+    "usedIn_other": "{{count}} menu items",
+    "minShort": "min {{qty}}",
+    "status": {
+      "minus": "Minus",
+      "low": "Running low"
+    },
+    "footnote": "Sorted by what needs action. Stock in recipe units (kg, l, pcs); purchase units (sacks, boxes) convert like product units. Minus = dishes still sell when stock runs out; the next restock or stocktake settles it."
+  },
+  "tables": {
+    "title": "Tables",
+    "upcoming": "This is where you will see the tables per area and take guests' orders for the kitchen. The tables screen is on its way."
+  },
+  "kitchen": {
+    "title": "Kitchen",
+    "upcoming": "This is where the kitchen will see incoming orders and mark them done. The kitchen screen is on its way."
+  },
+  "ingredient": {
+    "buy": "Order",
+    "setMin": "Set stock minimum",
+    "unitLine": "recipe unit {{unit}}",
+    "seeBatches": "See batches",
+    "minusText": "Stock is minus {{qty}}: dishes still sell, the ingredient has not been booked in. The next restock or stocktake settles it.",
+    "tab": {
+      "uses": "Used in",
+      "movements": "Movements",
+      "suppliers": "Suppliers"
+    },
+    "tile": {
+      "stock": "Stock",
+      "min": "Minimum",
+      "noMin": "Not set: the shop's stock threshold applies",
+      "price": "Last purchase price",
+      "priceContext": "from the latest restock",
+      "avg": "Average use",
+      "avgContext": "{{qty}} in 30 days"
+    },
+    "perDay": "{{qty}}/day",
+    "col": {
+      "menu": "Menu item",
+      "qty": "Amount per portion"
+    },
+    "noUses": "Not in any menu item's recipe yet",
+    "minLabel": "Stock minimum",
+    "minDescription": "Below this the ingredient shows under \"To buy\" and in the restock suggestion. Leave empty to use the shop's stock threshold.",
+    "minHint": "1 {{pack}} = {{factor}} {{unit}}",
+    "minSaved": "Stock minimum saved"
+  },
+  "menuItem": {
+    "available": "Available",
+    "soldOut": "Sold out",
+    "notNow": "Outside selling hours",
+    "markSoldOut": "Mark sold out",
+    "markAvailable": "Mark available",
+    "markedSoldOut": "{{name}} marked sold out",
+    "markedAvailable": "{{name}} is available again",
+    "copyRecipe": "Copy recipe",
+    "fromRecipe": "from recipe",
+    "noRecipe": "no recipe yet",
+    "priceHistory": "Selling price history",
+    "tab": {
+      "recipe": "Recipe",
+      "options": "Options",
+      "channels": "Price per channel",
+      "availability": "Availability",
+      "history": "History"
+    },
+    "tile": {
+      "price": "Selling price",
+      "priceContext": "price at the till",
+      "hpp": "Cost (estimate)",
+      "hppContext": "from the recipe, latest purchase prices",
+      "hppMissing": "an ingredient has no purchase price",
+      "foodCost": "Food cost",
+      "target": "target ≤ {{target}}",
+      "noTarget": "set a target on the category",
+      "sold": "Sold in 30 days",
+      "soldDelta": "{{delta}}% vs the 30 days before",
+      "soldNoCompare": "nothing to compare with yet"
+    },
+    "upcoming": {
+      "options": "Option groups (spice level, toppings, sizes) and each option's ingredients come in a later update.",
+      "channels": "Prices for GoFood, GrabFood and ShopeeFood with their commission come in a later update."
+    }
+  },
+  "recipe": {
+    "title": "Recipe",
+    "perPortion": "Recipe · per 1 {{unit}}",
+    "lines_one": "{{count}} ingredient",
+    "lines_other": "{{count}} ingredients",
+    "addLine": "Add ingredient",
+    "addTitle": "Add an ingredient to the recipe",
+    "addDescription": "The amount for one portion, in the ingredient's recipe unit.",
+    "editTitle": "Change the amount",
+    "ingredient": "Ingredient",
+    "searchIngredient": "Search ingredients...",
+    "noIngredient": "No ingredient found",
+    "pickRequired": "Pick the ingredient",
+    "qty": "Amount",
+    "qtyHint": "per portion, in the recipe unit",
+    "added": "Ingredient added to the recipe",
+    "saved": "Amount saved",
+    "remove": "Remove from recipe",
+    "removeTitle": "Remove {{name}} from the recipe?",
+    "removeText": "Later sales no longer draw this ingredient. Past sales do not change.",
+    "removed": "{{name}} removed from the recipe",
+    "edit": "Change the amount of {{name}}",
+    "more": "More for {{name}}",
+    "col": {
+      "ingredient": "Ingredient",
+      "qty": "Amount",
+      "price": "Price",
+      "cost": "Cost",
+      "stock": "Stock now"
+    },
+    "stockNow": "stock {{qty}}",
+    "empty": "The recipe is empty. Add ingredients so their stock goes down when this item sells.",
+    "hppPerPortion": "Cost per portion",
+    "foodCost": "Food cost",
+    "costMissing": "An ingredient was never bought through a restock: its cost counts as Rp 0.",
+    "note": "When sold, the ingredients leave the warehouse stock (earliest expiry first). An item still sells when stock runs out: it goes minus and shows as a warning under Ingredients. Prep items (e.g. shredded chicken) can be ingredients; recipes are one level deep."
+  },
+  "copy": {
+    "title": "Copy recipe",
+    "description": "Copy {{name}}'s recipe to another menu item without one, then adjust it there.",
+    "to": "To menu item",
+    "search": "Search menu items...",
+    "none": "No matching menu item without a recipe",
+    "pickRequired": "Pick the menu item",
+    "save": "Copy",
+    "done": "Recipe copied to {{name}}"
+  },
+  "availability": {
+    "soldOut": "Sold out now",
+    "soldOutHint": "The till refuses this item until it is marked available again.",
+    "nowYes": "It can be ordered now.",
+    "nowNo": "It cannot be ordered now.",
+    "window": "Selling days and hours",
+    "windowHint": "Outside these days and hours the till refuses the item (e.g. breakfast 06:00–10:00). Empty = all opening hours.",
+    "days": "Days",
+    "from": "From",
+    "until": "Until",
+    "fromHint": "empty = from opening",
+    "untilHint": "empty = until closing; may pass midnight",
+    "noDay": "Pick at least one day",
+    "saved": "Selling days and hours saved",
+    "day": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "checkout": {
+    "title": "Service & payment",
+    "serviceTitle": "Service charge",
+    "serviceText": "A service charge added to every bill after discounts. It is the shop's own income (Service charge income), not a tax.",
+    "rate": "Service charge",
+    "rateHelp": "0 = no service charge.",
+    "rateSample": "A Rp 100,000 bill gets {{amount}} service.",
+    "rateInvalid": "Enter 0 to 100 with at most two decimals.",
+    "flowTitle": "Counter flow",
+    "flowText": "When an order is paid: before or after it goes to the kitchen.",
+    "payFirst": "Pay first",
+    "payLater": "Pay later",
+    "payFirstLong": "Pay first · pay, then the ticket goes to the kitchen (coffee shop)",
+    "payLaterLong": "Pay later · send to the kitchen first, pay from the \"Unpaid\" tab",
+    "saved": "Service & payment saved",
+    "saveFailed": "Service & payment could not be saved"
+  }
+}

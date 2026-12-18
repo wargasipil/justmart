@@ -55,7 +55,9 @@ export const can = (role: Role, right: Right) => right.roles.includes(role);
 // matrixRoles are the matrix's columns: the pack's roles, plus the role the
 // person shown still holds from an earlier business type (a leftover Apoteker).
 export function matrixRoles(pack: Pack, current: Role): Role[] {
-  return ALL_ROLES.filter((r) => pack.roles.assignable.includes(r) || r === current);
+  // Every role a pack may assign (a restaurant adds Pelayan and Dapur, whose
+  // rows are all no until their screens land: they never take money).
+  return [...ALL_ROLES, Role.WAITER, Role.KITCHEN].filter((r) => pack.roles.assignable.includes(r) || r === current);
 }
 
 // matrixRights drops the resep row when the pack has no prescriptions (unless

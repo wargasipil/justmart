@@ -3,6 +3,7 @@ import type { MessageInitShape } from "@bufbuild/protobuf";
 import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import {
   ExpiryDefault,
+  ProductKind,
   type Product,
   CreateProductRequestSchema,
   ProductUnitInputSchema,
@@ -44,6 +45,9 @@ export interface ProductForm {
   // the approved pabrik list; primaryMaker is one of them ("" when empty).
   makers: string[];
   primaryMaker: string;
+  // ITEM (sold at the till) or INGREDIENT (bahan baku: never sold, so its
+  // sell price may stay empty). Kept from the product on an edit.
+  kind: ProductKind;
 }
 
 // The picture is kept beside the form (a File does not compare or copy).
@@ -60,7 +64,7 @@ export const noPhoto: PhotoState = { file: null, preview: "", removed: false };
 export const sections = ["info", "units", "makers", "expiry"] as const;
 export type SectionId = (typeof sections)[number];
 
-export function emptyForm(): ProductForm {
+export function emptyForm(kind: ProductKind = ProductKind.ITEM): ProductForm {
   return {
     name: "",
     sku: "",
@@ -74,6 +78,7 @@ export function emptyForm(): ProductForm {
     expiryMonths: "",
     makers: [],
     primaryMaker: "",
+    kind,
   };
 }
 
@@ -103,6 +108,7 @@ export function formOf(p: Product, categories: readonly Category[]): ProductForm
     expiryMonths: p.expiryDefaultMonths > 0 ? String(p.expiryDefaultMonths) : "",
     makers: [...p.manufacturerIds],
     primaryMaker: p.manufacturerId,
+    kind: p.kind === ProductKind.INGREDIENT ? ProductKind.INGREDIENT : ProductKind.ITEM,
   };
 }
 
@@ -163,6 +169,7 @@ function productFields(f: ProductForm) {
     expiryDefault: f.expiryDefault,
     expiryDefaultMonths: months(f),
     categoryId: f.categoryId,
+    kind: f.kind,
   };
 }
 

@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { ProductKind } from "@gen/inventory_iface/v1/product_pb";
+
 import { noFilter, type ProductListFilter } from "./queries";
 
 // The list's search, filters and page live in the URL (?q=&cat=&opname=
 // &archived=1&page=), so coming back from a product's page or the form shows
 // the same list. The search box is debounced into the query the server gets.
-export function useListState() {
+export function useListState(kind: ProductKind = ProductKind.UNSPECIFIED) {
   const [params, setParams] = useSearchParams();
   const filter: ProductListFilter = useMemo(
     () => ({
@@ -14,8 +16,9 @@ export function useListState() {
       categoryId: params.get("cat") ?? "",
       opnameBefore: params.get("opname") ?? "",
       archived: params.get("archived") === "1",
+      kind,
     }),
-    [params],
+    [params, kind],
   );
   const page = Math.max(1, Number(params.get("page")) || 1);
   const [search, setSearch] = useState(filter.query);
@@ -45,10 +48,10 @@ export function useListState() {
     search,
     setSearch,
     setPage: (p: number) => write(filter, p),
-    setFilter: (f: Omit<ProductListFilter, "query">) => write({ ...f, query: filter.query }),
+    setFilter: (f: Omit<ProductListFilter, "query" | "kind">) => write({ ...f, query: filter.query, kind }),
     reset: () => {
       setSearch("");
-      write(noFilter);
+      write({ ...noFilter, kind });
     },
   };
 }

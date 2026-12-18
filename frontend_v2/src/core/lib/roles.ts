@@ -18,6 +18,11 @@ export function roleKey(role: Role | undefined): string {
       return "cashier";
     case Role.APOTEKER:
       return "apoteker";
+    // The restaurant's roles (only a restaurant assigns them).
+    case Role.WAITER:
+      return "waiter";
+    case Role.KITCHEN:
+      return "kitchen";
     default:
       return "unknown";
   }

@@ -1673,7 +1673,7 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	" SetGlobalDefaultWarehouseRequest\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\"`\n" +
 	"!SetGlobalDefaultWarehouseResponse\x12;\n" +
-	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse2\xe4\v\n" +
+	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse2\xe8\v\n" +
 	"\x10WarehouseService\x12q\n" +
 	"\x0eListWarehouses\x12).warehouse_iface.v1.ListWarehousesRequest\x1a*.warehouse_iface.v1.ListWarehousesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12k\n" +
 	"\fGetWarehouse\x12'.warehouse_iface.v1.GetWarehouseRequest\x1a(.warehouse_iface.v1.GetWarehouseResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12z\n" +
@@ -1682,9 +1682,11 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	"\x0fUpdateWarehouse\x12*.warehouse_iface.v1.UpdateWarehouseRequest\x1a+.warehouse_iface.v1.UpdateWarehouseResponse\"\x05\x8a\xb5\x18\x01\x01\x12t\n" +
 	"\x10ArchiveWarehouse\x12+.warehouse_iface.v1.ArchiveWarehouseRequest\x1a,.warehouse_iface.v1.ArchiveWarehouseResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x80\x01\n" +
 	"\x14GrantWarehouseAccess\x12/.warehouse_iface.v1.GrantWarehouseAccessRequest\x1a0.warehouse_iface.v1.GrantWarehouseAccessResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x83\x01\n" +
-	"\x15RevokeWarehouseAccess\x120.warehouse_iface.v1.RevokeWarehouseAccessRequest\x1a1.warehouse_iface.v1.RevokeWarehouseAccessResponse\"\x05\x8a\xb5\x18\x01\x01\x12}\n" +
-	"\x12ListUserWarehouses\x12-.warehouse_iface.v1.ListUserWarehousesRequest\x1a..warehouse_iface.v1.ListUserWarehousesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x80\x01\n" +
-	"\x13SetDefaultWarehouse\x12..warehouse_iface.v1.SetDefaultWarehouseRequest\x1a/.warehouse_iface.v1.SetDefaultWarehouseResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x8f\x01\n" +
+	"\x15RevokeWarehouseAccess\x120.warehouse_iface.v1.RevokeWarehouseAccessRequest\x1a1.warehouse_iface.v1.RevokeWarehouseAccessResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x7f\n" +
+	"\x12ListUserWarehouses\x12-.warehouse_iface.v1.ListUserWarehousesRequest\x1a..warehouse_iface.v1.ListUserWarehousesResponse\"\n" +
+	"\x8a\xb5\x18\x06\x01\x02\x03\x04\x05\x06\x12\x82\x01\n" +
+	"\x13SetDefaultWarehouse\x12..warehouse_iface.v1.SetDefaultWarehouseRequest\x1a/.warehouse_iface.v1.SetDefaultWarehouseResponse\"\n" +
+	"\x8a\xb5\x18\x06\x01\x02\x03\x04\x05\x06\x12\x8f\x01\n" +
 	"\x19SetGlobalDefaultWarehouse\x124.warehouse_iface.v1.SetGlobalDefaultWarehouseRequest\x1a5.warehouse_iface.v1.SetGlobalDefaultWarehouseResponse\"\x05\x8a\xb5\x18\x01\x01\x12{\n" +
 	"\x12ListWarehouseStats\x12-.warehouse_iface.v1.ListWarehouseStatsRequest\x1a..warehouse_iface.v1.ListWarehouseStatsResponse\"\x06\x8a\xb5\x18\x02\x01\x02BEZCgithub.com/justmart/backend/gen/warehouse_iface/v1;warehouseifacev1b\x06proto3"
 

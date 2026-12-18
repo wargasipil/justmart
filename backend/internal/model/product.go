@@ -27,8 +27,11 @@ type Product struct {
 	// date. ExpiryDefaultMonths is > 0 only for MONTHS.
 	ExpiryDefault       string `gorm:"not null;default:MANUAL;column:expiry_default"`
 	ExpiryDefaultMonths int32  `gorm:"not null;default:0;column:expiry_default_months"`
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	// What the product is for: ITEM (sold at the till) or INGREDIENT (bahan
+	// baku: stocked, never sold). common.ProductKind*; migration 00075.
+	ProductKind string `gorm:"not null;default:ITEM;column:product_kind"`
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 func (Product) TableName() string { return "products" }

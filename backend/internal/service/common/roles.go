@@ -7,6 +7,10 @@ const (
 	RolePharmacist = "PHARMACIST"
 	RoleCashier    = "CASHIER"
 	RoleApoteker   = "APOTEKER"
+	// Restaurant roles (card R1): Pelayan takes orders and serves tables but
+	// never takes money; Dapur works the kitchen screen only.
+	RoleWaiter  = "WAITER"
+	RoleKitchen = "KITCHEN"
 )
 
 // CanSeeCost reports whether a caller may receive purchase-cost data: what the

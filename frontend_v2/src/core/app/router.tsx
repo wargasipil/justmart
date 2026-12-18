@@ -107,7 +107,7 @@ export function buildRoutes(pack: Pack): RouteObject[] {
     };
   };
   const work = Object.entries(pack.workRoutes).map(
-    ([key, children]): RouteObject => ({ element: <RequirePage page={key} />, children }),
+    ([key, children]): RouteObject => ({ element: <RequirePage page={key} work />, children }),
   );
   return [
     {

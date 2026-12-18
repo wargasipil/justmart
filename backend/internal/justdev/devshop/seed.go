@@ -160,6 +160,23 @@ func Seed(ctx context.Context, o Options) (sum *Summary, err error) {
 		rnd: rand.New(rand.NewSource(seedOr(o.Seed))), now: time.Now(),
 		sum: &Summary{Type: typ, Size: o.Size, PurchaseOrders: map[string]int{}},
 	}
+	// A restaurant is an EMPTY first-run shop (no history, nothing to move
+	// into the past): its own path, then the same drain + stop.
+	if typ == justdev.TypeRestaurant {
+		if perr := s.restaurant(e); perr != nil {
+			_ = stopServer()
+			return nil, perr
+		}
+		if err := waitOutbox(ctx, app.DB, 3*time.Minute); err != nil {
+			_ = stopServer()
+			return nil, err
+		}
+		if err := stopServer(); err != nil {
+			return nil, err
+		}
+		s.sum.FirstDay = s.day(0)
+		return s.sum, nil
+	}
 	s.spec = retailShop
 	if typ == justdev.TypePharmacy {
 		s.spec = pharmacyShop

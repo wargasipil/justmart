@@ -16,7 +16,7 @@ const k = "v2.warehouses.users.";
 const nameOf = (u: WarehouseUser) => u.name || u.email;
 // WarehouseUser.role is the role's name ("OWNER", ...); dashboard.roles.* keys.
 const roleKeyOf = (role: string) =>
-  ({ OWNER: "owner", PHARMACIST: "pharmacist", APOTEKER: "apoteker", CASHIER: "cashier" })[role.replace(/^ROLE_/, "")] ?? "unknown";
+  ({ OWNER: "owner", PHARMACIST: "pharmacist", APOTEKER: "apoteker", CASHIER: "cashier", WAITER: "waiter", KITCHEN: "kitchen" })[role.replace(/^ROLE_/, "")] ?? "unknown";
 
 // UsersCard lists who may work in this warehouse (ListWarehouseUsers, OWNER):
 // name, role, whether it is their default. The owner gives access (GrantDialog),

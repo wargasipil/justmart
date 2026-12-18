@@ -44,7 +44,9 @@ func TestSQLite_UpgradeTo00064_ExactPackCost(t *testing.T) {
 		VALUES ('b-old','p-1','2030-01-31',2167)`)
 	require.NoError(t, err)
 
-	require.NoError(t, goose.Up(db, "."))
+	// Up to the migration under test only: a later table rebuild (00075)
+	// turns foreign_keys back ON, and this fixture's rows have no parents.
+	require.NoError(t, goose.UpTo(db, ".", 64))
 	require.True(t, columnExists(t, db, "purchase_order_items", "pack_cost_price"))
 	require.True(t, columnExists(t, db, "batches", "cost_pack_price"))
 	require.True(t, columnExists(t, db, "batches", "cost_pack_factor"))

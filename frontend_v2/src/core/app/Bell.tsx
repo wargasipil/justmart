@@ -11,6 +11,7 @@ import { useAuth } from "../lib/auth";
 import { productClient, transferRequestClient } from "../lib/clients";
 import { hasRole, MANAGERS } from "../lib/roles";
 import { useActiveWarehouse } from "../lib/warehouse";
+import { rolesOf, usePack } from "../pack/active";
 import { useUpdateInfo } from "../routes/settings/queries";
 import {
   bellCount,
@@ -36,9 +37,12 @@ const LIMIT = 50;
 export function useLowStockNotes() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const pack = usePack();
   const manager = hasRole(user?.role, MANAGERS);
   const owner = user?.role === Role.OWNER;
-  const signedIn = hasRole(user?.role);
+  // Transfer requests reach the pack's staff (a restaurant's Pelayan and
+  // Dapur never move stock: no request is ever theirs to decide).
+  const staff = hasRole(user?.role, rolesOf(pack, "staff"));
   const warehouse = useActiveWarehouse();
   const q = useQuery({
     queryKey: ["bell", "lowStock", warehouse],
@@ -54,7 +58,7 @@ export function useLowStockNotes() {
   const rq = useQuery({
     queryKey: ["transfers", "requests", "bell"],
     queryFn: async () => (await transferRequestClient.listTransferRequests({ allWarehouses: true, awaitingMyApproval: true, limit: LIMIT })).requests,
-    enabled: signedIn,
+    enabled: staff,
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
     meta: { silentError: true },
@@ -92,7 +96,7 @@ export function useLowStockNotes() {
   // The bell shows for managers always, for everyone else once a request waits on them.
   const enabled = manager || requests.length > 0;
   const count = bellCount(items, total, products.length);
-  return { enabled, items, count, loading: (q.isPending && manager) || (rq.isPending && signedIn), mark };
+  return { enabled, items, count, loading: (q.isPending && manager) || (rq.isPending && staff), mark };
 }
 
 // Bell is the top bar's notification bell: a panel on desktop, the

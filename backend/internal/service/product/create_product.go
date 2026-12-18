@@ -94,6 +94,7 @@ func createProductTx(tx *gorm.DB, msg *inventoryifacev1.CreateProductRequest, us
 		CategoryID:           categoryRef(msg.CategoryId),
 		ExpiryDefault:        expiryDefault,
 		ExpiryDefaultMonths:  expiryMonths,
+		ProductKind:          kindFromProto(msg.Kind),
 		Active:               true,
 	}
 	if med.CategoryID != nil {

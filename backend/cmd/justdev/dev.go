@@ -83,7 +83,7 @@ Seed it with ` + "`justdev seed`" + `.`,
 
 var seedFlags = []cli.Flag{
 	homeFlag, verboseFlag,
-	&cli.StringFlag{Name: "type", Value: "pharmacy", Usage: "pharmacy | retail"},
+	&cli.StringFlag{Name: "type", Value: "pharmacy", Usage: "pharmacy | retail | restaurant (restaurant: Kedai Senja, an empty first-run shop)"},
 	&cli.StringFlag{Name: "size", Value: devshop.SizeSmall, Usage: "small | demo"},
 	&cli.StringFlag{Name: "db", Usage: "sqlite | pg (default: what the dev env last used, sqlite at first)"},
 }

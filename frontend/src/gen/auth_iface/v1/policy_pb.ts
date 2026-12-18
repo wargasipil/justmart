@@ -11,7 +11,7 @@ import { file_google_protobuf_descriptor } from "@bufbuild/protobuf/wkt";
  * Describes the file auth_iface/v1/policy.proto.
  */
 export const file_auth_iface_v1_policy: GenFile = /*@__PURE__*/
-  fileDesc("ChphdXRoX2lmYWNlL3YxL3BvbGljeS5wcm90bxINYXV0aF9pZmFjZS52MSpmCgRSb2xlEhQKEFJPTEVfVU5TUEVDSUZJRUQQABIOCgpST0xFX09XTkVSEAESEwoPUk9MRV9QSEFSTUFDSVNUEAISEAoMUk9MRV9DQVNISUVSEAMSEQoNUk9MRV9BUE9URUtFUhAEOjgKBnB1YmxpYxIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNCGAyABKAhSBnB1YmxpYzpaCg1hbGxvd2VkX3JvbGVzEh4uZ29vZ2xlLnByb3RvYnVmLk1ldGhvZE9wdGlvbnMY0YYDIAMoDjITLmF1dGhfaWZhY2UudjEuUm9sZVIMYWxsb3dlZFJvbGVzQjtaOWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vYXV0aF9pZmFjZS92MTthdXRoaWZhY2V2MWIGcHJvdG8z", [file_google_protobuf_descriptor]);
+  fileDesc("ChphdXRoX2lmYWNlL3YxL3BvbGljeS5wcm90bxINYXV0aF9pZmFjZS52MSqJAQoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASDgoKUk9MRV9PV05FUhABEhMKD1JPTEVfUEhBUk1BQ0lTVBACEhAKDFJPTEVfQ0FTSElFUhADEhEKDVJPTEVfQVBPVEVLRVIQBBIPCgtST0xFX1dBSVRFUhAFEhAKDFJPTEVfS0lUQ0hFThAGOjgKBnB1YmxpYxIeLmdvb2dsZS5wcm90b2J1Zi5NZXRob2RPcHRpb25zGNCGAyABKAhSBnB1YmxpYzpaCg1hbGxvd2VkX3JvbGVzEh4uZ29vZ2xlLnByb3RvYnVmLk1ldGhvZE9wdGlvbnMY0YYDIAMoDjITLmF1dGhfaWZhY2UudjEuUm9sZVIMYWxsb3dlZFJvbGVzQjtaOWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vYXV0aF9pZmFjZS92MTthdXRoaWZhY2V2MWIGcHJvdG8z", [file_google_protobuf_descriptor]);
 
 /**
  * Role is the fixed authorization tier of a caller.
@@ -47,6 +47,23 @@ export enum Role {
    * @generated from enum value: ROLE_APOTEKER = 4;
    */
   APOTEKER = 4,
+
+  /**
+   * Pelayan (waiter) — a restaurant role: takes orders and serves tables (on
+   * a phone), sends them to the kitchen, and NEVER takes money: no till,
+   * payment, refund or Keuangan RPC lists it. Assignable only in a restaurant.
+   *
+   * @generated from enum value: ROLE_WAITER = 5;
+   */
+  WAITER = 5,
+
+  /**
+   * Dapur (kitchen) — a restaurant role: the kitchen screen (KDS) only.
+   * Assignable only in a restaurant.
+   *
+   * @generated from enum value: ROLE_KITCHEN = 6;
+   */
+  KITCHEN = 6,
 }
 
 /**

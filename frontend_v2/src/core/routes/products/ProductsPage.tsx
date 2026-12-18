@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import type { Product } from "@gen/inventory_iface/v1/product_pb";
+import { ProductKind, type Product } from "@gen/inventory_iface/v1/product_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
@@ -39,6 +39,7 @@ import {
   useUnitCatalog,
 } from "./queries";
 import { useListState } from "./useListState";
+import { newProductPath, PRODUCTS_VIEW, type AddState, type CatalogView } from "./view";
 
 // ProductsPage is /products, the catalog ("Obat" in pharmacy mode), ported
 // from the kit's Products example onto ListProducts: the count, Import
@@ -50,7 +51,9 @@ import { useListState } from "./useListState";
 // row's "...". On phones one filter button holds the filters, the stock unit
 // and the export. Every role reads it (cost is readable by every role); the
 // till sees no write control. Search, filters and pages run on the server.
-export default function ProductsPage() {
+// `view` narrows it to one kind of product with its own words (a pack page:
+// the restaurant's Menu and Bahan baku); the default is the whole catalog.
+export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogView }) {
   const { t } = useTranslation();
   const { lang } = useT();
   const navigate = useNavigate();
@@ -63,7 +66,7 @@ export default function ProductsPage() {
   const [hidden, setHidden] = useState<ReadonlySet<OptionalColumn>>(() => readHidden());
   const [stockUnits, setStockUnits] = useState<Record<string, string>>(() => readStockUnits());
 
-  const list = useListState();
+  const list = useListState(view.kind);
   const { filter } = list;
   const listQ = useProductList(filter, list.page);
   const summaryQ = useProductSummary(filter);
@@ -153,28 +156,33 @@ export default function ProductsPage() {
     }
   };
 
-  const onAdd = () => navigate("/products/new");
-  const add = { value: "add", label: t("inventory.products.addTitle"), icon: <icons.add />, onSelect: onAdd };
+  const onAdd = () => navigate(newProductPath(view), { state: { back: view.path, backLabel: view.title, title: view.add } satisfies AddState });
+  const add = { value: "add", label: t(view.add), icon: <icons.add />, onSelect: onAdd };
   const importAction = { value: "import", label: t("v2.products.list.import"), icon: <icons.upload />, onSelect: () => setImportOpen(true) };
   const total = listQ.data?.total ?? 0;
+  // The import file makes items sold at the till: not offered on a list of
+  // ingredients (they are added one by one until an ingredient import exists).
+  const canImport = manage && view.kind !== ProductKind.INGREDIENT;
 
   return (
     <AppShell.Page>
       <PageHeader.Root>
-        <PageHeader.Title>{t("inventory.products.title")}</PageHeader.Title>
+        <PageHeader.Title>{t(view.title)}</PageHeader.Title>
         <PageHeader.Description>
-          {listQ.data ? t("v2.products.list.description", { count: total, shop }) : t("inventory.products.description")}
+          {listQ.data || view !== PRODUCTS_VIEW ? t(view.description, { count: total, shop }) : t("inventory.products.description")}
         </PageHeader.Description>
         {manage && (
           <PageHeader.Actions>
             {phone ? (
-              <AppShell.PageActions main={add} more={[importAction]} phoneOnly />
+              <AppShell.PageActions main={add} more={canImport ? [importAction] : []} phoneOnly />
             ) : (
               <>
-                <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
-                  <icons.upload />
-                  {t("v2.products.list.import")}
-                </Button>
+                {canImport && (
+                  <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+                    <icons.upload />
+                    {t("v2.products.list.import")}
+                  </Button>
+                )}
                 <AppShell.PageActions main={add} />
               </>
             )}
@@ -198,7 +206,7 @@ export default function ProductsPage() {
               pageSize={PAGE_SIZE}
               loading={listQ.isPlaceholderData && listQ.isFetching}
               onRowClick={actions.open}
-              label={t("inventory.products.title")}
+              label={t(view.title)}
             >
               <DataTable.Toolbar>
                 <DataTable.Search placeholder={t("inventory.products.searchPlaceholder")} />
@@ -227,10 +235,11 @@ export default function ProductsPage() {
               <DataTable.Table
                 empty={
                   <NoProducts
+                    view={view}
                     pharmacy={rx}
                     filtered={!!(filter.query || filter.categoryId || filter.opnameBefore || filter.archived)}
                     onAdd={manage && !filter.archived ? onAdd : undefined}
-                    onImport={manage ? () => setImportOpen(true) : undefined}
+                    onImport={canImport ? () => setImportOpen(true) : undefined}
                   />
                 }
               />
@@ -240,7 +249,7 @@ export default function ProductsPage() {
         )}
       </QueryArea>
 
-      {manage && <ImportDialog open={importOpen} onOpenChange={setImportOpen} pharmacy={rx} />}
+      {canImport && <ImportDialog open={importOpen} onOpenChange={setImportOpen} pharmacy={rx} />}
     </AppShell.Page>
   );
 }

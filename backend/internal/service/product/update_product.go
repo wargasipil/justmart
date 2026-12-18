@@ -100,6 +100,12 @@ func (s *ProductService) UpdateProduct(
 				updates["category_id"] = categoryRef(newCat)
 			}
 		}
+		// kind is OPTIONAL on the wire for the same reason: absent = unchanged.
+		if req.Msg.Kind != nil {
+			if k := kindFromProto(*req.Msg.Kind); k != common.NormalizeProductKind(med.ProductKind) {
+				updates["product_kind"] = k
+			}
+		}
 		if err := tx.Model(med).Updates(updates).Error; err != nil {
 			return err
 		}

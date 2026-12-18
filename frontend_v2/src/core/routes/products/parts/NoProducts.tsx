@@ -1,7 +1,9 @@
 import { Button } from "@chakra-ui/react";
 import { EmptyState, icons } from "@wargasipil/san-ui-kit";
-import { Package, Pill } from "lucide-react";
+import { Pill } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+import { PRODUCTS_VIEW, type CatalogView } from "../view";
 
 // NoProducts shows when the list has nothing to show. With a search or a
 // filter on, what to change; on a shop with no products yet (the first day),
@@ -11,24 +13,26 @@ export function NoProducts({
   filtered,
   onAdd,
   onImport,
+  view = PRODUCTS_VIEW,
 }: {
   pharmacy: boolean;
   filtered: boolean;
   onAdd?: () => void;
   onImport?: () => void;
+  view?: CatalogView;
 }) {
   const { t } = useTranslation();
-  const Icon = pharmacy ? Pill : Package;
+  const Icon = pharmacy && view === PRODUCTS_VIEW ? Pill : view.icon;
   const first = !filtered;
   return (
     <EmptyState.Root size="md" data-testid={first ? "products-first-empty" : "products-empty"}>
       <EmptyState.Indicator>
         <Icon />
       </EmptyState.Indicator>
-      <EmptyState.Title>{t(first ? "v2.products.list.firstEmpty" : "v2.products.list.empty")}</EmptyState.Title>
+      <EmptyState.Title>{t(first ? view.firstEmpty : view.empty)}</EmptyState.Title>
       <EmptyState.Description>
         {first
-          ? t(onAdd ? "v2.products.list.firstEmptyHint" : "v2.products.list.firstEmptyReadOnly")
+          ? t(onAdd ? view.firstEmptyHint : view.firstEmptyReadOnly)
           : t(onAdd ? "v2.products.list.emptyHint" : "v2.products.list.emptyHintReadOnly")}
       </EmptyState.Description>
       {onAdd && (
@@ -41,7 +45,7 @@ export function NoProducts({
           )}
           <Button colorPalette="brand" onClick={onAdd}>
             <icons.add />
-            {t("inventory.products.addTitle")}
+            {t(view.add)}
           </Button>
         </EmptyState.Actions>
       )}

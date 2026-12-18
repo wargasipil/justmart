@@ -41,6 +41,7 @@ type productFilters struct {
 	query           string
 	opnameBefore    string // YYYY-MM-DD, already validated
 	categoryID      string // a category; matches it AND its sub-categories
+	kind            string // a stored product kind; "" = every kind
 	warehouseID     string
 }
 
@@ -52,6 +53,7 @@ func parseProductFilters(
 	caller auth.Principal,
 	includeInactive, onlyArchived bool,
 	query, opnameBefore, categoryID string,
+	kind inventoryifacev1.ProductKind,
 ) (productFilters, error) {
 	f := productFilters{
 		includeInactive: includeInactive,
@@ -59,6 +61,7 @@ func parseProductFilters(
 		query:           strings.TrimSpace(query),
 		opnameBefore:    strings.TrimSpace(opnameBefore),
 		categoryID:      strings.TrimSpace(categoryID),
+		kind:            kindFilter(kind),
 	}
 	if f.opnameBefore != "" {
 		if _, err := time.Parse(common.DateLayout, f.opnameBefore); err != nil {
@@ -93,6 +96,9 @@ func (f productFilters) apply(q *gorm.DB) *gorm.DB {
 		// (two levels only, so one sub-select reaches every descendant).
 		q = q.Where("(category_id = ? OR category_id IN (SELECT id FROM categories WHERE parent_id = ?))",
 			f.categoryID, f.categoryID)
+	}
+	if f.kind != "" {
+		q = q.Where("product_kind = ?", f.kind)
 	}
 	if f.opnameBefore != "" {
 		// "Last opname < before OR never counted" = "no completed opname
@@ -146,6 +152,7 @@ func productToProto(m *model.Product) *inventoryifacev1.Product {
 		CategoryId:           derefString(m.CategoryID),
 		ExpiryDefault:        expiryDefaultToProto(m.ExpiryDefault),
 		ExpiryDefaultMonths:  m.ExpiryDefaultMonths,
+		Kind:                 kindToProto(m.ProductKind),
 	}
 }
 

@@ -79,6 +79,21 @@ message Product {
   // The category (a group or a sub-category) this product sits in. Resolve to
   // a name via CategoryService.ResolveCategories. Empty = not categorized.
   string category_id = 38;
+  // What the product is for: sold at the till (ITEM) or an ingredient that is
+  // stocked but never sold (INGREDIENT, a restaurant's bahan baku).
+  ProductKind kind = 39;
+}
+
+// What a product is for (products.product_kind). Core, not a restaurant
+// switch: every pack's products are ITEMs; the restaurant pack is the one
+// that shows INGREDIENTs (Bahan baku).
+enum ProductKind {
+  PRODUCT_KIND_UNSPECIFIED = 0; // on a write: ITEM; on a filter: every kind
+  // Sold at the till: a retail product, a medicine, a restaurant's menu item.
+  PRODUCT_KIND_ITEM = 1;
+  // Bahan baku: bought, stocked, counted and moved like any product, but never
+  // sold (SaleService.AddItem refuses it; the till never lists it).
+  PRODUCT_KIND_INGREDIENT = 2;
 }
 
 // How a product's new lots get their expiry pre-filled at receive.
@@ -334,6 +349,8 @@ message ListProductsRequest {
   // When set: only products in this category OR (for a group) in any of its
   // sub-categories.
   string category_id = 7;
+  // UNSPECIFIED = every kind; otherwise only that kind (the till asks ITEM).
+  ProductKind kind = 8;
 }
 message ListProductsResponse {
   repeated Product products = 1;
@@ -349,6 +366,7 @@ message GetProductsSummaryRequest {
   string opname_before = 3;
   bool only_archived = 4;
   string category_id = 5;    // same meaning as ListProductsRequest.category_id
+  ProductKind kind = 6;      // same meaning as ListProductsRequest.kind
 }
 message GetProductsSummaryResponse {
   // Counts are BASE units summed across products, so a catalog holding both
@@ -376,6 +394,7 @@ message CreateProductRequest {
   ExpiryDefault expiry_default = 9;     // UNSPECIFIED = MANUAL
   int32 expiry_default_months = 10;     // required (1..120) when expiry_default = MONTHS
   string category_id = 11;              // optional; "" = none. Must be an ACTIVE category.
+  ProductKind kind = 12;                // UNSPECIFIED = ITEM
 }
 message CreateProductResponse { Product product = 1; }
 
@@ -444,6 +463,9 @@ message UpdateProductRequest {
   // would then CLEAR every product's category on each edit. Absent = leave it
   // unchanged; "" = clear it; an id = move it (must be an ACTIVE category).
   optional string category_id = 12;
+  // OPTIONAL for the same reason: absent = leave the kind unchanged (the old
+  // frontend never sends it); UNSPECIFIED = ITEM.
+  optional ProductKind kind = 13;
 }
 message UpdateProductResponse { Product product = 1; }
 
@@ -516,6 +538,7 @@ message SearchProductsRequest {
   string query = 1;
   int32 limit = 2;
   bool include_inactive = 3;
+  ProductKind kind = 4; // UNSPECIFIED = every kind
 }
 message SearchProductsResponse {
   repeated Product products = 1;

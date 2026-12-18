@@ -3,6 +3,7 @@ import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import {
   ProductImageVariant,
+  ProductKind,
   CreateProductRequestSchema,
   ImportProductsRequestSchema,
   SetProductManufacturersRequestSchema,
@@ -28,9 +29,19 @@ export interface ProductListFilter {
   // YYYY-MM-DD or "": only products not counted (opname) since that day.
   opnameBefore: string;
   archived: boolean;
+  // Which kind of product the page lists (core: every kind; a pack page may
+  // list one, e.g. the restaurant's Menu = ITEM, Bahan baku = INGREDIENT).
+  // Set by the page, never by the URL.
+  kind: ProductKind;
 }
 
-export const noFilter: ProductListFilter = { query: "", categoryId: "", opnameBefore: "", archived: false };
+export const noFilter: ProductListFilter = {
+  query: "",
+  categoryId: "",
+  opnameBefore: "",
+  archived: false,
+  kind: ProductKind.UNSPECIFIED,
+};
 
 export const productKeys = {
   all: ["products"] as const,
@@ -54,6 +65,7 @@ function listRequest(f: ProductListFilter) {
     categoryId: f.categoryId,
     opnameBefore: f.opnameBefore,
     onlyArchived: f.archived,
+    kind: f.kind,
   };
 }
 

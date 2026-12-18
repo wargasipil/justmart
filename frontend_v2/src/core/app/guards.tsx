@@ -37,9 +37,13 @@ export function RequireAuth() {
 }
 
 // RequirePage is the role gate of one page, from the same list the menu uses.
-// The backend's proto role rules stay the real enforcement.
-export function RequirePage({ page }: { page: PageKey }) {
+// The backend's proto role rules stay the real enforcement. A full-screen work
+// route (the Kasir) sits outside the Shell, where the "no access" page cannot
+// draw: a role that may not open it goes home instead (a restaurant's Pelayan
+// typing /pos lands on Meja).
+export function RequirePage({ page, work = false }: { page: PageKey; work?: boolean }) {
   const { user } = useAuth();
   const pack = usePack();
-  return canOpen(pagesOf(pack)[page], user?.role, pack) ? <Outlet /> : <NoAccess />;
+  if (canOpen(pagesOf(pack)[page], user?.role, pack)) return <Outlet />;
+  return work ? <Navigate to="/" replace /> : <NoAccess />;
 }

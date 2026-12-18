@@ -38,6 +38,10 @@ func (s *SaleService) AddItem(
 		if !med.Active {
 			return connect.NewError(connect.CodeFailedPrecondition, errors.New("product is archived"))
 		}
+		// An ingredient (bahan baku) is stocked but never sold at the till.
+		if !common.IsSellableKind(med.ProductKind) {
+			return common.TokenError(connect.CodeFailedPrecondition, ProductNotSellableToken)
+		}
 
 		// Resolve the selling unit (box/strip/tablet, …) — default base.
 		unit, err := resolveSellUnit(tx, med.ID, req.Msg.ProductUnitId)
@@ -122,3 +126,7 @@ func (s *SaleService) AddItem(
 	}
 	return connect.NewResponse(&posifacev1.AddItemResponse{Sale: saleToProto(sale)}), nil
 }
+
+// ProductNotSellableToken refuses adding an INGREDIENT (bahan baku) to a sale:
+// it is stocked and bought, never sold (products.product_kind, 00075).
+const ProductNotSellableToken = "sale.product_not_sellable"

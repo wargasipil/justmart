@@ -21,7 +21,7 @@ func (s *ProductService) ListProducts(
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 	filters, err := parseProductFilters(ctx, s.db, caller,
-		req.Msg.IncludeInactive, req.Msg.OnlyArchived, req.Msg.Query, req.Msg.OpnameBefore, req.Msg.CategoryId)
+		req.Msg.IncludeInactive, req.Msg.OnlyArchived, req.Msg.Query, req.Msg.OpnameBefore, req.Msg.CategoryId, req.Msg.Kind)
 	if err != nil {
 		return nil, err
 	}

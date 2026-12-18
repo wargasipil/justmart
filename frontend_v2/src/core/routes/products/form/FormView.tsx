@@ -1,12 +1,13 @@
 import { AppShell, confirm, FormPage, notify, PageHeader } from "@wargasipil/san-ui-kit";
 import { useMemo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 
 import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
 import { describeError, errorCode } from "../../../lib/errors";
+import { kindFromSearch, type AddState } from "../view";
 import { checkForm, type FormErrors } from "./checks";
 import { ExpirySection } from "./ExpirySection";
 import { emptyForm, formOf, noPhoto, type PhotoState, type ProductForm, sameForm } from "./form";
@@ -34,8 +35,13 @@ export interface FormViewProps {
 export function FormView({ editing, categories, pharmacy }: FormViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [search] = useSearchParams();
+  // A pack's list (e.g. Bahan baku) opens the add page with its own way back
+  // and title; ?kind=ingredient creates an ingredient.
+  const from = useLocation().state as Partial<AddState> | null;
+  const kind = kindFromSearch(search);
   const save = useSaveProduct();
-  const start = useMemo(() => (editing ? formOf(editing, categories) : emptyForm()), [editing, categories]);
+  const start = useMemo(() => (editing ? formOf(editing, categories) : emptyForm(kind)), [editing, categories, kind]);
   const [form, setForm] = useState<ProductForm>(start);
   const [photo, setPhoto] = useState<PhotoState>(noPhoto);
   const [tried, setTried] = useState(false);
@@ -43,9 +49,9 @@ export function FormView({ editing, categories, pharmacy }: FormViewProps) {
   const [round, setRound] = useState(0);
   const errors: FormErrors = { ...(tried ? checkForm(form) : {}), ...serverErrors };
   const dirty = !sameForm(form, start) || photo.file !== null || photo.removed;
-  const title = t(editing ? "inventory.products.editTitle" : "inventory.products.addTitle");
+  const title = t(editing ? "inventory.products.editTitle" : (from?.title ?? "inventory.products.addTitle"));
   const props = { form, errors, categories, pharmacy, cost: Number(editing?.referenceCost ?? 0n) };
-  const back = editing ? `/products/${editing.id}` : "/products";
+  const back = editing ? `/products/${editing.id}` : (from?.back ?? "/products");
 
   const change = (next: ProductForm) => {
     setForm(next);
@@ -68,7 +74,7 @@ export function FormView({ editing, categories, pharmacy }: FormViewProps) {
   };
 
   const clear = () => {
-    setForm(emptyForm());
+    setForm(emptyForm(kind));
     setPhoto(noPhoto);
     setTried(false);
     setServerErrors({});
@@ -79,7 +85,7 @@ export function FormView({ editing, categories, pharmacy }: FormViewProps) {
     <AppShell.Page width="detail" back={{ onClick: () => void cancel() }} bottomBar={false}>
       <PageHeader.Root>
         <PageHeader.Back href={back} onClick={(e) => void cancel(e)}>
-          {editing ? editing.name : t("inventory.products.title")}
+          {editing ? editing.name : t(from?.backLabel ?? "inventory.products.title")}
         </PageHeader.Back>
         <PageHeader.Title>{title}</PageHeader.Title>
       </PageHeader.Root>

@@ -44,6 +44,8 @@ const (
 const (
 	TypePharmacy = "pharmacy"
 	TypeRetail   = "retail"
+	// TypeRestaurant seeds Kedai Senja: an empty first-run restaurant (card R1).
+	TypeRestaurant = "restaurant"
 )
 
 // DevState is what justdev remembers between commands (Home/justdev.json). The
@@ -233,8 +235,10 @@ func ValidType(t string) (string, error) {
 		return TypePharmacy, nil
 	case TypeRetail, "toko":
 		return TypeRetail, nil
+	case TypeRestaurant, "resto", "restoran":
+		return TypeRestaurant, nil
 	}
-	return "", fmt.Errorf("unknown business type %q (pharmacy|retail)", t)
+	return "", fmt.Errorf("unknown business type %q (pharmacy|retail|restaurant)", t)
 }
 
 // ValidDriver normalises a --db value.

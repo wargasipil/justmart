@@ -24,6 +24,9 @@ func (s *ProductService) SearchProducts(
 	if !req.Msg.IncludeInactive {
 		q = q.Where("active = ?", true)
 	}
+	if kind := kindFilter(req.Msg.Kind); kind != "" {
+		q = q.Where("product_kind = ?", kind)
+	}
 	if query != "" {
 		pattern := "%" + query + "%"
 		q = q.Where("name "+common.LikeOp(q)+" ? OR sku "+common.LikeOp(q)+" ?", pattern, pattern)

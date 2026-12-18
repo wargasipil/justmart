@@ -1,4 +1,4 @@
-import { ExpiryDefault } from "@gen/inventory_iface/v1/product_pb";
+import { ExpiryDefault, ProductKind } from "@gen/inventory_iface/v1/product_pb";
 
 import { type ProductForm, type SectionId, wholeNumber } from "./form";
 
@@ -38,7 +38,9 @@ export function checkForm(f: ProductForm): FormErrors {
   if (f.name.trim() === "") errors.name = err("nameRequired");
   if (f.sku.trim() === "") errors.sku = err("skuRequired");
   if (f.baseUnit.trim() === "") errors["base.name"] = err("unitRequired");
-  if (f.basePrice === null) errors["base.price"] = err("priceRequired");
+  // An ingredient is never sold: no sell price is asked for.
+  const priced = f.kind !== ProductKind.INGREDIENT;
+  if (priced && f.basePrice === null) errors["base.price"] = err("priceRequired");
   f.units.forEach((u, i) => {
     const at = `unit.${u.key}`;
     const before = [f.baseUnit, ...f.units.slice(0, i).map((v) => v.name)];
@@ -46,7 +48,7 @@ export function checkForm(f: ProductForm): FormErrors {
     else if (before.some((n) => n.trim() !== "" && same(n, u.name))) errors[`${at}.name`] = err("unitTwice");
     const n = wholeNumber(u.factor);
     if (n === null || n < 2) errors[`${at}.factor`] = err("factor");
-    if (u.price === null) errors[`${at}.price`] = err("priceRequired");
+    if (priced && u.price === null) errors[`${at}.price`] = err("priceRequired");
   });
   if (f.expiryDefault === ExpiryDefault.MONTHS) {
     const m = wholeNumber(f.expiryMonths);

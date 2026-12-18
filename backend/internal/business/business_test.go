@@ -2,7 +2,6 @@ package business_test
 
 import (
 	"context"
-	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -147,19 +146,23 @@ func TestResolve_ConfiguredTypeWins(t *testing.T) {
 	require.Equal(t, "business:\n  type: retail\n", string(raw))
 }
 
-// restaurant is accepted by the parser and refused at start with a message
-// that says what to do; an unknown word is refused by the parser.
+// restaurant is accepted by the parser and starts the restaurant pack (R1:
+// the refusal P0 put there is gone); an unknown word is refused by the parser.
 // acceptance: PACK-3
-func TestResolve_RestaurantIsRefusedUntilThePackExists(t *testing.T) {
+func TestResolve_RestaurantStartsTheRestaurantPack(t *testing.T) {
 	t.Parallel()
 	db, _ := servicetest.New(t)
+	ctx := context.Background()
 	cfg, err := config.Load(writeConfig(t, "business:\n  type: Restaurant\n"))
 	require.NoError(t, err)
 	require.Equal(t, "restaurant", cfg.Business.Type)
 
-	_, err = business.Resolve(context.Background(), db, cfg)
-	require.True(t, errors.Is(err, business.ErrRestaurantNotAvailable))
-	require.Contains(t, err.Error(), "restaurant pack is not available in this build yet")
+	bt, err := business.Resolve(ctx, db, cfg)
+	require.NoError(t, err)
+	require.Equal(t, business.Restaurant, bt)
+	stored, err := common.GetBussinessType(ctx, db)
+	require.NoError(t, err)
+	require.Equal(t, common.BussinessTypeRestaurant, stored)
 
 	_, err = config.Load(writeConfig(t, "business:\n  type: bakery\n"))
 	require.ErrorContains(t, err, "not one of pharmacy, retail, restaurant")
@@ -225,5 +228,12 @@ func TestRoleAliases(t *testing.T) {
 	t.Parallel()
 	require.Nil(t, business.RoleAliases(business.Pharmacy))
 	require.Equal(t, map[string]string{"APOTEKER": "CASHIER"}, business.RoleAliases(business.Retail))
+	require.Equal(t, map[string]string{"APOTEKER": "CASHIER"}, business.RoleAliases(business.Restaurant))
+	// A leftover Pelayan / Dapur is never turned into a Kasir (they never take
+	// money): no pack aliases them.
+	for _, bt := range []business.Type{business.Pharmacy, business.Retail, business.Restaurant} {
+		require.NotContains(t, business.RoleAliases(bt), "WAITER")
+		require.NotContains(t, business.RoleAliases(bt), "KITCHEN")
+	}
 	require.Equal(t, "business.not_in_pack", business.GateToken)
 }

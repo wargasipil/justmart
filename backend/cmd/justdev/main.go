@@ -6,7 +6,7 @@
 //	justdev build --commit HEAD --only server
 //	justdev build --commit accounting --licensed
 //	justdev up [--sqlite]                  # Postgres + backend + frontend_v2 on 127.0.0.1
-//	justdev seed --type pharmacy|retail [--size small|demo] [--db sqlite|pg]
+//	justdev seed --type pharmacy|retail|restaurant [--size small|demo] [--db sqlite|pg]
 //	justdev reset                          # wipe the DEV database and seed again
 //	justdev gen                            # buf generate + wire, autocrlf churn put back
 //	justdev test unit|pg|e2e|acceptance|all
