@@ -2,6 +2,7 @@ import { Box, Button, chakra, Field, Flex, Grid, HStack, IconButton, Input, Nati
 import { FormPage, icons, MoneyInput, notify, SearchInput } from "@wargasipil/san-ui-kit";
 import { SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { type TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
@@ -11,6 +12,7 @@ import {
   DISCOUNT_MODES,
   type DiscountMode,
   type FormLine,
+  lineBaseCost,
   lineNet,
   type LineErrors,
   overAgreed,
@@ -191,7 +193,7 @@ function MakerPicker({ line, onChange }: { line: FormLine; onChange(change: Part
 
 export const lineCols = {
   base: "1fr 1fr",
-  md: "minmax(0, 2.6fr) minmax(5.5rem, 1fr) minmax(4.5rem, 0.8fr) minmax(7.5rem, 1.4fr) minmax(7rem, 1.3fr) auto",
+  md: "minmax(0, 2.4fr) minmax(5.5rem, 1fr) minmax(4.5rem, 0.8fr) minmax(7.5rem, 1.4fr) minmax(6.5rem, 1.1fr) minmax(7rem, 1.3fr) auto",
 };
 
 const MODE_WORD: Record<DiscountMode, string> = {
@@ -206,20 +208,30 @@ export interface LineRowProps {
   line: FormLine;
   errors: LineErrors;
   agreed: Agreed;
+  // ppnRate: the order's PPN in percent, 0 when it is off (it is part of the
+  // cost per base unit).
+  ppnRate: number;
   onChange(change: Partial<FormLine>): void;
   onUnit(unitId: string): void;
   onRemove(): void;
 }
 
+// baseHead is the "Harga / satuan dasar" heading (with the PPN it includes).
+export const baseHead = (t: TFunction, ppnRate: number) =>
+  ppnRate > 0 ? t("purchasing.unitCostDerivedPpn", { rate: ppnRate }) : t("purchasing.unitCostDerived");
+
 // LineRow is one product of the order (kit LineRow): its name with a hint
 // under it (stock in the warehouse and what is already on order; red when the
 // price is above the price agreed with this supplier, the price field red
-// too), the unit, the quantity, the price per unit, the line's total and a
-// remove button; under it the pabrik and the line's discount.
-export function LineRow({ n, line, errors, agreed, onChange, onUnit, onRemove }: LineRowProps) {
+// too), the unit, the quantity, the price per unit, what one base unit works
+// out to (after the discount, PPN included when on: the cost the lot will
+// carry), the line's total and a remove button; under it the pabrik and the
+// line's discount.
+export function LineRow({ n, line, errors, agreed, ppnRate, onChange, onUnit, onRemove }: LineRowProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const over = overAgreed(agreed, line);
+  const base = lineBaseCost(line, ppnRate);
   const what = (k: string) => t(`${K}lineLabel`, { what: t(k), name: line.name });
   const pct = line.discountMode === "PERCENT" || line.discountMode === "PERCENT_ITEM";
   const hint = over !== null
@@ -263,6 +275,19 @@ export function LineRow({ n, line, errors, agreed, onChange, onUnit, onRemove }:
           <MoneyInput size="sm" value={line.price} aria-label={what(`${K}line.price`)} onValueChange={({ value }) => onChange({ price: value })} data-testid={`po-line-${n}-price`} />
           {errors.price && <Field.ErrorText>{t(`${K}form.priceError`)}</Field.ErrorText>}
         </Field.Root>
+        <Box textAlign={{ md: "end" }} minW="0" data-testid={`po-line-${n}-base`}>
+          <Text hideFrom="md" textStyle="xs" color="ink.muted">
+            {baseHead(t, ppnRate)}
+          </Text>
+          <Text textStyle="sm" color="ink.muted" fontVariantNumeric="tabular-nums">
+            <chakra.span whiteSpace="nowrap">{base === null ? "—" : money(base, lang)}</chakra.span>
+            {base !== null && line.baseUnit && (
+              <chakra.span textStyle="xs" whiteSpace="nowrap">
+                {" "}/ {line.baseUnit}
+              </chakra.span>
+            )}
+          </Text>
+        </Box>
         <Text textAlign="end" fontWeight="semibold" fontVariantNumeric="tabular-nums" whiteSpace="nowrap">
           {money(lineNet(line), lang)}
         </Text>
@@ -326,6 +351,7 @@ export interface LinesSectionProps {
   errors: PoErrors;
   agreed: Agreed;
   warehouseId: string;
+  ppnRate: number; // the order's PPN in percent, 0 when off
   suggestions: number; // products the restock suggestion would add
   onAdd(p: Product): void;
   onFill(): void;
@@ -334,7 +360,14 @@ export interface LinesSectionProps {
   onRemove(key: number): void;
 }
 
-const heads = ["purchasing.item", "purchasing.unit", "purchasing.qty", `${K}line.price`, "purchasing.lineTotal"];
+const heads = (t: TFunction, ppnRate: number) => [
+  t("purchasing.item"),
+  t("purchasing.unit"),
+  t("purchasing.qty"),
+  t(`${K}line.price`),
+  baseHead(t, ppnRate),
+  t("purchasing.lineTotal"),
+];
 
 // LinesSection is "Produk · n" of the form: the search / scan box, "Isi dari
 // saran restok" beside it, the lines, the subtotal under them.
@@ -354,9 +387,9 @@ export function LinesSection(p: LinesSectionProps) {
       </Flex>
       {p.lines.length > 0 && (
         <Grid templateColumns={lineCols} gap="3" hideBelow="md" mt="4" pb="2" borderBottomWidth="1px" borderColor="border">
-          {heads.map((k, i) => (
-            <Text key={k} textStyle="xs" fontWeight="semibold" color="ink.muted" textTransform="uppercase" textAlign={i === heads.length - 1 ? "end" : "start"}>
-              {t(k)}
+          {heads(t, p.ppnRate).map((h, i, all) => (
+            <Text key={i} textStyle="xs" fontWeight="semibold" color="ink.muted" textTransform="uppercase" textAlign={i >= all.length - 2 ? "end" : "start"}>
+              {h}
             </Text>
           ))}
         </Grid>
@@ -368,6 +401,7 @@ export function LinesSection(p: LinesSectionProps) {
           line={l}
           errors={p.errors.lines[l.key] ?? {}}
           agreed={p.agreed}
+          ppnRate={p.ppnRate}
           onChange={(c) => p.onLine(l.key, c)}
           onUnit={(u) => p.onUnit(l.key, u)}
           onRemove={() => p.onRemove(l.key)}

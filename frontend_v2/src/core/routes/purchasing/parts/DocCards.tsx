@@ -1,20 +1,22 @@
-import { Box, Button, chakra, Flex, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
+import { Box, chakra, Flex, Stack, Table, Text, useBreakpointValue } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { PurchaseOrder, PurchaseOrderItem } from "@gen/purchasing_iface/v1/order_pb";
-import type { PurchaseReceipt } from "@gen/purchasing_iface/v1/receipt_pb";
-import type { PurchaseReturn } from "@gen/purchasing_iface/v1/return_pb";
-import type { SupplierPayment } from "@gen/purchasing_iface/v1/payment_pb";
 
-import { describeError } from "../../../lib/errors";
+import { netUnitCost } from "../model/doc";
 import { lateDays, owedOf, statusKey } from "../model/status";
 import { todayIso } from "../model/period";
-import { useAccountNames, useMakerNames, useUserNames } from "../queries";
-import { dayText, K, money, num, unixDay, useLang } from "../words";
+import { useMakerNames } from "../queries";
+import { dayText, K, money, num, useLang } from "../words";
 
 const tone = (it: PurchaseOrderItem) => (it.receivedQty >= it.orderedQty ? "green.fg" : it.receivedQty > 0 ? "orange.fg" : undefined);
 const edge = (it: PurchaseOrderItem) => (it.receivedQty >= it.orderedQty ? "green.solid" : it.receivedQty > 0 ? "orange.solid" : "transparent");
+
+// baseCostOf is what one base unit of a line costs, after its discount and
+// with the order's PPN (the cost its lots carry).
+const baseCostOf = (o: PurchaseOrder, it: PurchaseOrderItem) =>
+  netUnitCost(Number(it.subtotal), it.orderedQty, o.ppnEnabled ? o.ppnRate : 0, Number(it.unitCostPrice));
 
 // inUnit is a base-unit amount in the line's unit ("3 box").
 function inUnit(base: number, it: PurchaseOrderItem, lang: ReturnType<typeof useLang>) {
@@ -34,8 +36,9 @@ function discountText(it: PurchaseOrderItem, lang: ReturnType<typeof useLang>, e
 
 // LinesCard is the order's products: the pabrik each comes from, what was
 // ordered, what came in (green in full, amber in part), the price per unit,
-// the line's discount and its total. On phones each line is a row with a
-// green or amber edge.
+// the line's discount, what one base unit works out to (when it differs from
+// the price) and the line's total. On phones each line is a row with a green
+// or amber edge.
 export function LinesCard({ o }: { o: PurchaseOrder }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -107,6 +110,11 @@ export function LinesCard({ o }: { o: PurchaseOrder }) {
                   {discountText(it, lang, each)}
                 </Text>
               )}
+              {(Number(it.unitFactor) > 1 || it.discountValue > 0n || (o.ppnEnabled && o.ppnRate > 0)) && (
+                <Text textStyle="xs" color="ink.muted" data-testid="po-line-base">
+                  {t(`${K}line.perBase`, { amount: money(baseCostOf(o, it), lang) })}
+                </Text>
+              )}
             </Table.Cell>
             <Table.Cell textAlign="end" fontVariantNumeric="tabular-nums" fontWeight="semibold" whiteSpace="nowrap">
               {money(it.subtotal, lang)}
@@ -159,117 +167,6 @@ export function TotalsCard({ o }: { o: PurchaseOrder }) {
           o.dueAt ? (late > 0 ? t(`${K}dueLate`, { date: dayText(o.dueAt, lang), n: late }) : dayText(o.dueAt, lang)) : t(`${K}dueNone`),
           { color: late > 0 ? "red.fg" : undefined, testId: "po-due" },
         )}
-    </Stack>
-  );
-}
-
-// ReceiptsCard is "Penerimaan": each delivery with its day, who took it in,
-// the invoice and how many products. A delivery recorded by mistake can be
-// cancelled while its stock is untouched ("Batalkan"); otherwise the reason
-// it cannot shows. A cancelled one is struck through with its reason.
-export function ReceiptsCard({ receipts, onCancel }: { receipts: readonly PurchaseReceipt[]; onCancel?(r: PurchaseReceipt): void }) {
-  const { t } = useTranslation();
-  const lang = useLang();
-  const users = useUserNames(receipts.map((r) => r.receivedBy)).data;
-  if (receipts.length === 0) {
-    return (
-      <Text textStyle="sm" color="ink.muted">
-        {t("purchasing.noReceipts")}
-      </Text>
-    );
-  }
-  return (
-    <Stack gap="3" data-testid="po-receipts">
-      {receipts.map((r) => {
-        const voided = r.voidedAt > 0n;
-        return (
-          <Box key={r.id} opacity={voided ? 0.7 : 1}>
-            <Flex justify="space-between" align="baseline" gap="3" wrap="wrap">
-              <Text textStyle="sm" fontFamily="mono" textDecoration={voided ? "line-through" : undefined}>
-                {r.receiptNo}
-              </Text>
-              <Text textStyle="xs" color="ink.muted">
-                {t(`${K}receiptWho`, { date: dayText(r.receivedAt, lang), who: users?.get(r.receivedBy) ?? "—" })}
-              </Text>
-            </Flex>
-            <Text textStyle="sm">
-              {t(`${K}receiptLine`, { n: r.items.length, invoice: r.invoiceNo || "—" })}
-            </Text>
-            {voided ? (
-              <Text textStyle="xs" color="red.fg">
-                {t("purchasing.cancel.voided")}: {r.voidReason}
-                {r.replacedByNo && ` → ${r.replacedByNo}`}
-              </Text>
-            ) : r.cancellable && onCancel ? (
-              <Button size="xs" variant="ghost" color="red.fg" px="0" onClick={() => onCancel(r)} data-testid={`cancel-receipt-${r.receiptNo}`}>
-                {t("purchasing.cancel.action")}
-              </Button>
-            ) : r.cancelBlockedReason ? (
-              <Text textStyle="xs" color="ink.muted">
-                {describeError(new Error(r.cancelBlockedReason))}
-              </Text>
-            ) : null}
-          </Box>
-        );
-      })}
-    </Stack>
-  );
-}
-
-// ReturnsCard is "Retur": goods sent back, with their value (it came off what
-// is owed).
-export function ReturnsCard({ returns }: { returns: readonly PurchaseReturn[] }) {
-  const lang = useLang();
-  return (
-    <Stack gap="2.5" data-testid="po-returns">
-      {returns.map((r) => (
-        <Box key={r.id}>
-          <Flex justify="space-between" align="baseline" gap="3">
-            <Text textStyle="sm" fontFamily="mono">
-              {r.returnNo}
-            </Text>
-            <Text textStyle="sm" fontWeight="semibold" fontVariantNumeric="tabular-nums">
-              {money(r.refundAmount, lang)}
-            </Text>
-          </Flex>
-          <Text textStyle="xs" color="ink.muted">
-            {dayText(r.returnedAt, lang)} · {r.reason}
-          </Text>
-        </Box>
-      ))}
-    </Stack>
-  );
-}
-
-// PaymentsCard is "Pembayaran": what was paid, when and from which Kas & bank
-// account ("di luar akun" when none).
-export function PaymentsCard({ payments }: { payments: readonly SupplierPayment[] }) {
-  const { t } = useTranslation();
-  const lang = useLang();
-  const accounts = useAccountNames(payments.map((p) => p.accountId)).data;
-  if (payments.length === 0) {
-    return (
-      <Text textStyle="sm" color="ink.muted">
-        {t("purchasing.noPayments")}
-      </Text>
-    );
-  }
-  return (
-    <Stack gap="2.5" data-testid="po-payments">
-      {payments.map((p) => (
-        <Flex key={p.id} justify="space-between" align="baseline" gap="3">
-          <Box minW="0">
-            <Text textStyle="sm">{unixDay(p.paidAt || p.createdAt, lang)}</Text>
-            <Text textStyle="xs" color="ink.muted" truncate>
-              {p.accountId ? (accounts?.get(p.accountId) ?? "…") : t("purchasing.pay.outside")}
-              {p.note && ` · ${p.note}`}
-            </Text>
-          </Box>
-          <Text textStyle="sm" fontWeight="semibold" fontVariantNumeric="tabular-nums" flexShrink={0}>
-            {money(p.amount, lang)}
-          </Text>
-        </Flex>
-      ))}
     </Stack>
   );
 }

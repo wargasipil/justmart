@@ -77,6 +77,9 @@
     "fromAccount": "From account",
     "fromAccountHint": "The money leaves this account in Cash & bank.",
     "accountRequired": "Choose the account the money comes from.",
+    "outside": "Outside the accounts",
+    "outsideHint": "personal money, etc.",
+    "outsideChosen": "The bill is paid by this much, but no account balance goes down.",
     "noAccounts": "There is no active account in Cash & bank yet.",
     "paidAt": "Payment date",
     "dateRequired": "Choose the payment date."

@@ -67,6 +67,20 @@ func (p *PurchasePayments) PayPurchase(
 		if req.Msg.Amount > po.OrderedTotal-po.PaidAmount-po.ReturnedAmount {
 			return common.TokenError(connect.CodeFailedPrecondition, "purchasing.overpay")
 		}
+		// "Di luar akun" (San, 2026-12-15): once the shop keeps any active
+		// Kas & bank account, a payment names the account it leaves, and only
+		// the OWNER may record one paid outside them (personal money). It still
+		// settles the order's debt; Keuangan books nothing for it. A shop with
+		// no account yet pays without one, whoever pays.
+		if accountID == "" && caller.Role != common.RoleOwner {
+			var active int64
+			if err := tx.Model(&model.FinancialAccount{}).Where("status = ?", "ACTIVE").Count(&active).Error; err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if active > 0 {
+				return common.TokenError(connect.CodeFailedPrecondition, "purchasing.account_required")
+			}
+		}
 		if accountID != "" {
 			var acc model.FinancialAccount
 			if err := tx.Select("id, status").Where("id = ?", accountID).First(&acc).Error; err != nil {

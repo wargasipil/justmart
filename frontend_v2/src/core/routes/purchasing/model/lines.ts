@@ -9,6 +9,8 @@
 // left. Quantities on the wire are in the chosen unit; the server keeps base
 // units (qty x factor).
 
+import { netUnitCost } from "./doc";
+
 export interface UnitOption {
   id: string;
   name: string;
@@ -418,4 +420,13 @@ export function fillSuggestions(f: PoForm, s: readonly Suggestion[], agreed: Agr
   return s
     .filter((x) => !f.lines.some((l) => l.productId === x.product.id))
     .reduce((acc, x) => addProduct(acc, x.product, agreed, x.baseQty), f);
+}
+
+// lineBaseCost is the "Harga / satuan dasar" of a form line: what one base
+// unit costs after the line's discount, PPN included when it is on (the cost
+// the received lot will carry; see netUnitCost). Null until it has a price.
+export function lineBaseCost(l: FormLine, ppnRate: number): number | null {
+  if (l.price === null) return null;
+  const f = factorOf(l);
+  return netUnitCost(lineNet(l), qtyOf(l) * f, ppnRate, Math.round(l.price / f));
 }

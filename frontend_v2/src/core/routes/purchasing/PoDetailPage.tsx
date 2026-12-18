@@ -9,7 +9,8 @@ import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { canCancel, canEdit, canPay, canReturn, nextAction, statusKey, statusTone } from "./model/status";
-import { LinesCard, PaymentsCard, ReceiptsCard, ReturnsCard, TotalsCard } from "./parts/DocCards";
+import { LinesCard, TotalsCard } from "./parts/DocCards";
+import { PaymentsCard, ReceiptsCard, ReturnsCard } from "./parts/HistoryCards";
 import { actionIcons, runAction } from "./parts/rows";
 import { StatusTrack } from "./parts/StatusTrack";
 import { usePayments, usePo, useReceipts, useReturns, useSupplierNames, useUserNames } from "./queries";
@@ -127,16 +128,16 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
               <FactList items={facts} />
             </DetailPage.Card>
             <DetailPage.Card title={t("purchasing.receipts")} count={receipts.length || undefined} data-testid="card-receipts">
-              <ReceiptsCard receipts={receipts} onCancel={(r) => actions.cancelReceipt(o, r.id, r.receiptNo)} />
+              <ReceiptsCard o={o} receipts={receipts} onCancel={(r) => actions.cancelReceipt(o, r.id, r.receiptNo)} />
             </DetailPage.Card>
             {returns.length > 0 && (
               <DetailPage.Card title={t("purchasing.return.section")} count={returns.length} data-testid="card-returns">
-                <ReturnsCard returns={returns} />
+                <ReturnsCard o={o} receipts={receipts} returns={returns} />
               </DetailPage.Card>
             )}
             {k !== "draft" && (
               <DetailPage.Card title={t("purchasing.payments")} count={payments.length || undefined} data-testid="card-payments">
-                <PaymentsCard payments={payments} />
+                <PaymentsCard o={o} payments={payments} />
               </DetailPage.Card>
             )}
           </>

@@ -104,7 +104,7 @@ function SupplierView({ s }: { s: Supplier }) {
           subtitle={[s.code, s.phone].filter(Boolean).join(" · ")}
           actions={headerActions(t, s, bills.length > 0, {
             pay: () => actions.pay(s),
-            newPo: () => navigate("/purchasing/new"),
+            newPo: () => navigate(`/purchasing/new?supplier=${s.id}`),
             edit: () => actions.edit(s),
             archive: () => actions.archive(s),
             restore: () => actions.restore(s),

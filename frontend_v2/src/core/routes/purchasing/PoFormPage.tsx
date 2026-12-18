@@ -31,6 +31,9 @@ import {
 } from "./model/lines";
 import { CostSection, HeadSection } from "./parts/FormHead";
 import { LinesSection } from "./parts/FormLines";
+import { KeptOffer } from "./parts/KeptOffer";
+import { dropPo, type KeptPo, keepPo, keptPo } from "./model/draft";
+import { useAuth } from "../../lib/auth";
 import { asLike, NO_AGREED, useAgreed, useAllWarehouses, useCreatePo, useLowStock, usePo, useProducts, useSendPo, useUpdatePo } from "./queries";
 import { K, LIST, money, useLang } from "./words";
 import { missingKind } from "../../lib/errors";
@@ -51,6 +54,7 @@ export default function PoFormPage() {
   const from = id || params.get("from") || "";
   const poQ = usePo(from);
   const whQ = useAllWarehouses();
+  const userId = useAuth().user?.id ?? "";
   const po = poQ.data;
   const productsQ = useProducts(po?.items.map((it) => it.productId) ?? [], po?.warehouseId ?? "");
   // An order that is not there (or not the caller's): say so, never an empty
@@ -88,6 +92,7 @@ export default function PoFormPage() {
       editing={id ? { id, no: po?.poNo ?? "", sent: po?.status !== POStatus.PO_STATUS_DRAFT } : undefined}
       warehouses={warehouses}
       suggest={params.get("suggest") === "1"}
+      keepFor={id ? "" : userId}
     />
   );
 }
@@ -99,9 +104,12 @@ interface FormViewProps {
   editing?: { id: string; no: string; sent: boolean };
   warehouses: readonly Warehouse[];
   suggest: boolean;
+  // keepFor: the user whose unfinished new order is kept in this browser as
+  // it is typed ("" = none: editing an existing order).
+  keepFor: string;
 }
 
-function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
+function FormView({ start, editing, warehouses, suggest, keepFor }: FormViewProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
@@ -109,6 +117,14 @@ function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
   const [tried, setTried] = useState(false);
   const [serverSupplier, setServerSupplier] = useState<string>();
   const [dirty, setDirty] = useState(suggest);
+  // A form kept from an earlier visit is OFFERED (Lanjutkan / Buang), never
+  // applied unasked; while the offer is open nothing is kept, so ignoring it
+  // cannot overwrite it.
+  const [offer, setOffer] = useState<KeptPo | null>(() => (keepFor ? keptPo(localStorage, keepFor) : null));
+  useEffect(() => {
+    if (keepFor && !offer && dirty) keepPo(localStorage, keepFor, form);
+  }, [keepFor, offer, dirty, form]);
+  const forget = () => keepFor && dropPo(localStorage, keepFor);
   const agreedQ = useAgreed(form.supplierId);
   const agreed: Agreed = agreedQ.data ?? NO_AGREED;
   const lowQ = useLowStock(form.warehouseId, !editing);
@@ -164,6 +180,7 @@ function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
       });
       if (!leave) return;
     }
+    forget();
     navigate(back);
   };
 
@@ -177,6 +194,20 @@ function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
         <PageHeader.Title>{title}</PageHeader.Title>
         {editing?.sent && <PageHeader.Description color="orange.fg">{t("purchasing.editSentWarning")}</PageHeader.Description>}
       </PageHeader.Root>
+      {offer && (
+        <KeptOffer
+          kept={offer}
+          onResume={() => {
+            setForm(offer.form);
+            setOffer(null);
+            setDirty(true);
+          }}
+          onDiscard={() => {
+            forget();
+            setOffer(null);
+          }}
+        />
+      )}
       <FormPage.Root
         title={title}
         dirty={dirty}
@@ -199,6 +230,7 @@ function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
               no = o.poNo;
             }
             if (sendNow) await send.mutateAsync(id);
+            if (!editing) forget();
             notify(sendNow ? t(`${K}sent`, { no }) : editing?.sent ? t(`${K}saved`, { no }) : t(`${K}savedDraft`, { no }), "success");
             setDirty(false);
             navigate(`${LIST}/${id}`);
@@ -227,6 +259,7 @@ function FormView({ start, editing, warehouses, suggest }: FormViewProps) {
           errors={errors}
           agreed={agreed}
           warehouseId={form.warehouseId}
+          ppnRate={form.ppnEnabled ? form.ppnRate : 0}
           suggestions={fresh}
           onAdd={(p) => change(addProduct(form, asLike(p), agreed))}
           onFill={() => change(fillSuggestions(form, suggestions, agreed))}

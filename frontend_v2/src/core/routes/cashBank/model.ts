@@ -191,3 +191,8 @@ export function reconcileDue(a: Pick<MoneyAccount, "type" | "active" | "reconcil
   const last = Number(a.reconciledAt || since || a.createdAt);
   return last > 0 && nowSec - last > checkDays(a.type) * DAY;
 }
+
+// OUTSIDE_ACCOUNT is the value of AccountSelect's "outside the accounts"
+// choice (paid with money that is in no Kas & bank account, e.g. the owner's
+// own; the Pay dialog offers it to the owner).
+export const OUTSIDE_ACCOUNT = "__outside";

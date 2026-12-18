@@ -10,12 +10,15 @@ import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 import { AccountType } from "@gen/finance_iface/v1/finance_pb";
 
 import { errorCode } from "../../../lib/errors";
+import { useAuth } from "../../../lib/auth";
 import { WAREHOUSE_KEY } from "../../../lib/transport";
 import { serverFieldError } from "../../../lib/formErrors";
-import { AccountSelect } from "../../cashBank/parts/AccountSelect";
+import { Role } from "@gen/auth_iface/v1/policy_pb";
+import { AccountSelect, OUTSIDE_ACCOUNT } from "../../cashBank/parts/AccountSelect";
 import { moneyKeys, useMoneyAccounts, useWarehouseAccounts } from "../../cashBank/queries";
 import { momentOfDay, todayYmd } from "../../cashBank/time";
 import { dayText, dueOf, money, useLang } from "../format";
+import { accountIdOf, accountMissing, payAccountRule } from "../model/payAccount";
 import { usePayPurchase, useSupplierBills } from "../queries";
 import { FormField } from "./FormField";
 
@@ -43,8 +46,10 @@ export interface PayDialogProps {
 // Keuangan then books it into the account's statement (the
 // supplier_payment_recorded event, a moment later). A payment is on one PO
 // (no spreading over several bills). PayPurchase does not check the
-// account's balance. The account is required while the shop has one; a
-// shop with no money account yet pays without (Keuangan then books nothing).
+// account's balance. The account is required while the shop has one; only
+// the owner may pick "Di luar akun" then (money in no account: the bill is
+// settled, no account moves; San, 2026-12-15). A shop with no money account
+// yet pays without (Keuangan then books nothing).
 // The page gives it a new key each time it opens.
 export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
   const { t } = useTranslation();
@@ -62,6 +67,12 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
   const accountsQ = useMoneyAccounts(false, open);
   const takingsQ = useWarehouseAccounts(open);
   const accounts = accountsQ.data ?? [];
+  const owner = useAuth().user?.role === Role.OWNER;
+  const rule = payAccountRule(accounts.length, owner);
+  const outside = useMemo(
+    () => (rule.outside ? { label: t("v2.suppliers.pay.outside"), hint: t("v2.suppliers.pay.outsideHint") } : undefined),
+    [rule.outside, t],
+  );
   const [accountId, setAccountId] = useState<string | null>(null);
   const today = todayYmd();
   const [day, setDay] = useState<Ymd | null>(today);
@@ -101,7 +112,7 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
         if (!bill) e.bill = t("v2.suppliers.pay.billRequired");
         if (!amount || amount <= 0) e.amount = t("v2.suppliers.pay.amountRequired");
         else if (bill && amount > Number(bill.outstanding)) e.amount = t("v2.suppliers.pay.amountOver", { left: money(bill.outstanding, lang) });
-        if (!accountId && accounts.length > 0) e.account = t("v2.suppliers.pay.accountRequired");
+        if (accountMissing(rule, accountId)) e.account = t("v2.suppliers.pay.accountRequired");
         if (!day) e.date = t("v2.suppliers.pay.dateRequired");
         setErrors(e);
         if (e.bill || e.amount || e.account || !bill || !amount || !day) return false;
@@ -109,7 +120,7 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
           purchaseOrderId: bill.id,
           amount: BigInt(amount),
           note: note.trim(),
-          accountId: accountId ?? "",
+          accountId: accountIdOf(accountId),
           paidOn: BigInt(momentOfDay(day)),
         });
         // The payment is a row in the account's statement too.
@@ -120,7 +131,7 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
         // purchasing.paid_on_future -> the date, purchasing.overpay -> the
         // amount; anything else (finance.account_archived...) is the toast.
         const fe = serverFieldError(err);
-        const field = fe.field === "paidOn" ? "date" : fe.field === "amount" ? "amount" : undefined;
+        const field = fe.field === "paidOn" ? "date" : fe.field === "amount" ? "amount" : fe.field === "accountId" ? "account" : undefined;
         if (field) {
           setErrors({ [field]: fe.message });
           return;
@@ -174,10 +185,16 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
           <FormField
             label={t("v2.suppliers.pay.fromAccount")}
             required
-            hint={accounts.length === 0 && !accountsQ.isPending ? t("v2.suppliers.pay.noAccounts") : t("v2.suppliers.pay.fromAccountHint")}
+            hint={
+              accounts.length === 0 && !accountsQ.isPending
+                ? t("v2.suppliers.pay.noAccounts")
+                : accountId === OUTSIDE_ACCOUNT
+                  ? t("v2.suppliers.pay.outsideChosen")
+                  : t("v2.suppliers.pay.fromAccountHint")
+            }
             error={errors.account}
           >
-            <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
+            <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} outside={outside} />
           </FormField>
           <FormField label={t("v2.suppliers.pay.paidAt")} required error={errors.date}>
             <DatePicker

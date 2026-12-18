@@ -150,7 +150,7 @@ export function AgreementsPanel({ s }: { s: Supplier }) {
     <DetailPage.Panel
       value="agreements"
       actions={
-        <Button size="sm" variant="outline" onClick={() => navigate("/inventory/price-agreements")}>
+        <Button size="sm" variant="outline" onClick={() => navigate(`/inventory/price-agreements?supplier=${s.id}`)} data-testid="manage-agreements">
           <HandshakeIcon />
           {t("v2.suppliers.agreements.manage")}
         </Button>

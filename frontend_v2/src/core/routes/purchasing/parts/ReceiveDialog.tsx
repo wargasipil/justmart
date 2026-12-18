@@ -1,6 +1,6 @@
 import { Box, Field, Grid, Input, Text } from "@chakra-ui/react";
 import { DatePicker, FormDialog, fromIsoDate, isoDate, notify, SanSkeleton, toDateValue, todayOf } from "@wargasipil/san-ui-kit";
-import { useEffect, useState } from "react";
+import { type KeyboardEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
@@ -112,6 +112,15 @@ function ReceiveForm_({
           <Field.ErrorText>{t(`${K}recv.dayFuture`)}</Field.ErrorText>
         </Field.Root>
       </Grid>
+      <Field.Root>
+        <Field.Label>{t("purchasing.note")}</Field.Label>
+        <Input
+          value={form.note}
+          onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+          placeholder={t(`${K}recv.notePlaceholder`)}
+          data-testid="recv-note"
+        />
+      </Field.Root>
       <Box>
         <Grid templateColumns={cols} gap="3" hideBelow="md" pb="2" borderBottomWidth="1px" borderColor="border">
           {["purchasing.item", `${K}recv.qty`, "purchasing.batchNumber", "purchasing.expiryDate"].map((k) => (
@@ -120,9 +129,10 @@ function ReceiveForm_({
             </Text>
           ))}
         </Grid>
-        {form.lines.map((l) => (
+        {form.lines.map((l, i) => (
           <ReceiveRow
             key={l.itemId}
+            row={i}
             line={l}
             errors={errors.lines[l.itemId] ?? {}}
             warnPast={!pharmacy && pastExpiry(l, today)}
@@ -143,19 +153,39 @@ function ReceiveForm_({
 }
 
 interface RowProps {
+  row: number;
   line: ReceiveLine;
   errors: { qty?: boolean; expiry?: "required" | "format" | "past" };
   warnPast: boolean;
   onChange(change: Partial<ReceiveLine>): void;
 }
 
+// toNextRow is Enter in a line's field: the same field of the next line takes
+// the focus (its text selected), as on the old screen where Enter in an expiry
+// jumped to the next line's. The last line's Enter does nothing: it never
+// saves the dialog by accident.
+function toNextRow(e: KeyboardEvent<HTMLInputElement>) {
+  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+  e.preventDefault();
+  const el = e.currentTarget;
+  const field = el.dataset.recvField;
+  const row = Number(el.dataset.recvRow);
+  const next = el.closest("[role=dialog]")?.querySelector<HTMLInputElement>(`input[data-recv-field="${field}"][data-recv-row="${row + 1}"]`);
+  if (next) {
+    next.focus();
+    next.select();
+  }
+}
+
 // ReceiveRow is one line still to come: its name with "dipesan 5 box · 2
 // sudah masuk", how many came now, the batch and the expiry. On phones the
-// fields sit under the name, each with its label.
-function ReceiveRow({ line, errors, warnPast, onChange }: RowProps) {
+// fields sit under the name, each with its label. Enter moves to the same
+// field of the next line.
+function ReceiveRow({ row, line, errors, warnPast, onChange }: RowProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const what = (k: string) => t(`${K}lineLabel`, { what: t(k), name: line.name });
+  const nav = (field: string) => ({ "data-recv-field": field, "data-recv-row": row, onKeyDown: toNextRow });
   const expiryError =
     errors.expiry === "required" ? t(`${K}recv.expiryRequired`) : errors.expiry === "format" ? t(`${K}recv.expiryFormat`) : t("serverErrors.purchasing.expiryPast");
   return (
@@ -170,14 +200,14 @@ function ReceiveRow({ line, errors, warnPast, onChange }: RowProps) {
         <Field.Label hideFrom="md" textStyle="xs" color="ink.muted">
           {t(`${K}recv.qty`)} ({line.unitName})
         </Field.Label>
-        <Input inputMode="numeric" value={line.qty} aria-label={what(`${K}recv.qty`)} onChange={(e) => onChange({ qty: e.target.value.replace(/\D/g, "") })} />
+        <Input inputMode="numeric" value={line.qty} aria-label={what(`${K}recv.qty`)} onChange={(e) => onChange({ qty: e.target.value.replace(/\D/g, "") })} {...nav("qty")} />
         <Field.ErrorText>{t(`${K}recv.qtyMax`, { n: num(line.left, lang) })}</Field.ErrorText>
       </Field.Root>
       <Field.Root>
         <Field.Label hideFrom="md" textStyle="xs" color="ink.muted">
           {t("purchasing.batchNumber")}
         </Field.Label>
-        <Input value={line.batch} aria-label={what("purchasing.batchNumber")} onChange={(e) => onChange({ batch: e.target.value })} />
+        <Input value={line.batch} aria-label={what("purchasing.batchNumber")} onChange={(e) => onChange({ batch: e.target.value })} {...nav("batch")} />
       </Field.Root>
       <Field.Root invalid={!!errors.expiry}>
         <Field.Label hideFrom="md" textStyle="xs" color="ink.muted">
@@ -195,6 +225,7 @@ function ReceiveRow({ line, errors, warnPast, onChange }: RowProps) {
               placeholder={t(`${K}recv.expiryHolder`)}
               aria-label={what("purchasing.expiryDate")}
               onChange={(e) => onChange({ expiry: e.target.value, kind: "typed" })}
+              {...nav("expiry")}
             />
             {line.kind === "default" && !errors.expiry && (
               <Field.HelperText textStyle="xs">{t(`${K}recv.expiryDefault`)}</Field.HelperText>
