@@ -187,7 +187,12 @@ func (s *SaleService) CompleteSale(
 		}
 
 		// Pharmacy: accrue dispensed_qty against the attached Rx (no-op if none).
-		if err := s.incrementRxDispensed(tx, sale, items); err != nil {
+		// With the gate off the Rx records what it covered and the rest sells plain.
+		strictRx, err := rxGateOn(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if err := s.incrementRxDispensed(tx, sale, items, strictRx); err != nil {
 			return err
 		}
 

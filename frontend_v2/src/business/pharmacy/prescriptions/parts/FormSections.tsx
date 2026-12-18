@@ -1,10 +1,14 @@
 import { Box, Button, Field, Grid, IconButton, Input, InputGroup, SimpleGrid, Text, Textarea } from "@chakra-ui/react";
-import { DatePicker, FormPage, fromIsoDate, icons, MoneyInput, toDateValue } from "@wargasipil/san-ui-kit";
+import { DatePicker, FormPage, fromIsoDate, icons, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
+import { UserPlusIcon } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Customer } from "@gen/customer_iface/v1/customer_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 
+import { type CustForm, CustomerDialog } from "../../../../core/routes/customers/parts/CustomerDialog";
+import { useCreateCustomer } from "../../../../core/routes/customers/queries";
 import { addProduct, emptyLine, type FormLine, lineErrors, patientErrors, type RxErrors, type RxForm, withIssued } from "../../../../core/lib/rx";
 import { searchCustomers, searchProducts } from "../queries";
 import { PickSearch } from "./PickSearch";
@@ -26,6 +30,16 @@ const dateOf = (iso: string | null | undefined) => (iso ? fromIsoDate(iso) : nul
 export function PatientSection({ form, errors, onChange, patientFixed }: SectionProps) {
   const { t } = useTranslation();
   const set = (c: Partial<RxForm>) => onChange({ ...form, ...c });
+  // "Pasien baru": a patient not yet a customer is added right here (the
+  // dialog the Pelanggan page uses) and becomes this prescription's patient,
+  // so the form, and the cashier's round trip behind it, is never left.
+  const create = useCreateCustomer();
+  const [adding, setAdding] = useState<{ open: boolean; name: string }>({ open: false, name: "" });
+  const addPatient = async (c: CustForm) => {
+    const made = await create.mutateAsync(c);
+    set({ customerId: made.id, customerName: made.name });
+    notify(t(`${K}patientAdded`, { name: made.name }), "success");
+  };
   return (
     <FormPage.Section id="patient" title={t(`${K}secPatient`)} errors={patientErrors(errors)}>
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
@@ -45,11 +59,22 @@ export function PatientSection({ form, errors, onChange, patientFixed }: Section
             ariaLabel={t(`${K}patient`)}
             empty={t(`${K}patientNone`)}
             changeLabel={t(`${K}patientChange`)}
-            footer={t(`${K}patientNew`)}
+            footer={(q) => (
+              <Button size="xs" variant="plain" color="brand.fg" px="0" onClick={() => setAdding({ open: true, name: q })} data-testid="rx-patient-new-from">
+                <UserPlusIcon />
+                {t(`${K}patientNewFrom`, { q })}
+              </Button>
+            )}
             invalid={errors.customer}
             testId="rx-patient"
           />
           <Field.ErrorText>{t(`${K}required`)}</Field.ErrorText>
+          {!form.customerId && !patientFixed && (
+            <Button mt="1.5" size="xs" variant="ghost" alignSelf="start" onClick={() => setAdding({ open: true, name: "" })} data-testid="rx-patient-new">
+              <UserPlusIcon />
+              {t(`${K}patientNew`)}
+            </Button>
+          )}
         </Field.Root>
         <Field.Root required invalid={errors.doctor}>
           <Field.Label>
@@ -105,6 +130,18 @@ export function PatientSection({ form, errors, onChange, patientFixed }: Section
           {errors.until ? <Field.ErrorText>{t(`${K}validError`)}</Field.ErrorText> : <Field.HelperText>{t(`${K}validHint`)}</Field.HelperText>}
         </Field.Root>
       </SimpleGrid>
+      {/* The dialog renders in a portal, but React still bubbles its submit
+          through this tree into the prescription form: stop it here. */}
+      <Box display="contents" onSubmit={(e) => e.stopPropagation()}>
+        <CustomerDialog
+          open={adding.open}
+          onOpenChange={({ open }) => setAdding((a) => ({ ...a, open }))}
+          initialName={adding.name}
+          title={t(`${K}patientNewTitle`)}
+          description={t(`${K}patientNewText`)}
+          onSave={addPatient}
+        />
+      </Box>
     </FormPage.Section>
   );
 }

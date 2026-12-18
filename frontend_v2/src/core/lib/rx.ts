@@ -52,6 +52,15 @@ export function givenOf(items: readonly RxItemLike[]): { given: number; total: n
 export const leftOf = (items: readonly RxItemLike[]) =>
   items.filter((i) => i.dispensedQty < i.prescribedQty).map((i) => ({ productId: i.productId, left: i.prescribedQty - i.dispensedQty }));
 
+// canEditRx: a prescription can be changed (Ubah) only while it is active and
+// nothing of it was given yet; once a medicine went out at the till its lines
+// are a record (UpdatePrescription refuses with prescription.already_dispensed).
+// "given" is the reason Ubah is not offered.
+export function canEditRx(r: { status: string; items: readonly RxItemLike[] }): { ok: boolean; given: boolean } {
+  const given = r.items.some((i) => i.dispensedQty > 0);
+  return { ok: r.status === "ACTIVE" && !given, given };
+}
+
 // ----- dates -----
 
 export const DEFAULT_VALID_DAYS = 90;

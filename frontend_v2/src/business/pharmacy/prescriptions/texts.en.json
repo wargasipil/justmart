@@ -51,7 +51,11 @@
   "patientSearch": "Search a customer by name or phone",
   "patientChange": "Change",
   "patientNone": "No customer matches",
-  "patientNew": "Not listed? Add them on the Customers page.",
+  "patientNew": "New patient",
+  "patientNewFrom": "Add “{{q}}” as a new patient",
+  "patientNewTitle": "New patient",
+  "patientNewText": "The patient is saved as a customer and used on this prescription right away.",
+  "patientAdded": "{{name}} added as a patient",
   "doctor": "Doctor / issuer",
   "age": "Age",
   "ageUnit": "yr",
@@ -92,6 +96,8 @@
   "info": "Prescription",
   "rxNo": "Prescription no.",
   "readOnly": "This prescription is {{status}}; view only.",
+  "editLocked": "Some medicines on this prescription were already given, so it can no longer be edited. If something is wrong, cancel it and write a new prescription for the rest.",
+  "editLockedShort": "Partly given already",
   "notFound": "Prescription not found",
   "pharmacyOnly": "Prescriptions are used in pharmacy mode only."
 }

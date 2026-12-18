@@ -51,7 +51,11 @@
   "patientSearch": "Cari nama atau no. HP pelanggan",
   "patientChange": "Ganti",
   "patientNone": "Tidak ada pelanggan yang cocok",
-  "patientNew": "Belum terdaftar? Tambahkan di halaman Pelanggan.",
+  "patientNew": "Pasien baru",
+  "patientNewFrom": "Tambah “{{q}}” sebagai pasien baru",
+  "patientNewTitle": "Pasien baru",
+  "patientNewText": "Pasien disimpan sebagai pelanggan dan langsung dipakai di resep ini.",
+  "patientAdded": "{{name}} ditambahkan sebagai pasien",
   "doctor": "Dokter / penerbit",
   "age": "Usia",
   "ageUnit": "th",
@@ -92,6 +96,8 @@
   "info": "Resep",
   "rxNo": "No. resep",
   "readOnly": "Resep ini sudah {{status}}; hanya bisa dilihat.",
+  "editLocked": "Sebagian obat di resep ini sudah diberikan, jadi resep tidak bisa diubah lagi. Kalau ada yang salah, batalkan resep ini lalu buat resep baru untuk sisanya.",
+  "editLockedShort": "Sebagian sudah diberikan",
   "notFound": "Resep tidak ditemukan",
   "pharmacyOnly": "Resep hanya dipakai di mode apotek."
 }

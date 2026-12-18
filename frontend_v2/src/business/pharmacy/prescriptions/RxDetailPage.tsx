@@ -9,7 +9,7 @@ import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
 
 import { QueryArea } from "../../../core/app/QueryArea";
 import { useLang } from "../../../core/routes/suppliers/format";
-import { givenOf, quickOfStatus } from "../../../core/lib/rx";
+import { canEditRx, givenOf, quickOfStatus } from "../../../core/lib/rx";
 import { dayOf, K, RxStatus, statusText } from "./parts/rows";
 import { useCustomerPhone, useProductUnits, useRx } from "./queries";
 import { LIST, useRxActions } from "./useRxActions";
@@ -49,12 +49,16 @@ function RxView({ r }: { r: Prescription }) {
   const customer = useCustomerPhone(r.customerId).data;
   const active = r.status === "ACTIVE";
   const g = givenOf(r.items);
+  const editable = canEditRx(r);
+  // Partly given: Ubah is not offered (the lines are a record now); the note
+  // under the header says why and what to do instead.
+  const lockedByGiven = active && actions.canWrite && editable.given;
 
   const main: DetailAction | undefined = active
     ? { value: "fill", label: t(`${K}fillAtCashier`), icon: <ShoppingCartIcon />, onSelect: () => actions.fill(r) }
     : undefined;
   const others: DetailAction[] =
-    active && actions.canWrite ? [{ value: "edit", label: t(`${K}edit`), icon: <icons.edit />, onSelect: () => actions.edit(r) }] : [];
+    editable.ok && actions.canWrite ? [{ value: "edit", label: t(`${K}edit`), icon: <icons.edit />, onSelect: () => actions.edit(r) }] : [];
   const more: DetailAction[] =
     active && actions.canWrite
       ? [{ value: "cancel", label: t(`${K}cancel`), icon: <XCircleIcon />, destructive: true, onSelect: () => void actions.cancel(r) }]
@@ -97,6 +101,12 @@ function RxView({ r }: { r: Prescription }) {
         <Alert.Root status="info" size="sm" mb="4">
           <Alert.Indicator />
           <Alert.Title fontWeight="normal">{t(`${K}readOnly`, { status: statusText(t, r).toLowerCase() })}</Alert.Title>
+        </Alert.Root>
+      )}
+      {lockedByGiven && (
+        <Alert.Root status="info" size="sm" mb="4" data-testid="rx-edit-locked">
+          <Alert.Indicator />
+          <Alert.Title fontWeight="normal">{t(`${K}editLocked`)}</Alert.Title>
         </Alert.Root>
       )}
       {r.patientAllergy && active && (

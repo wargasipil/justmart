@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addProduct, checkRx, formOf, givenOf, leftOf, lineErrors, newForm, patientErrors, quickOfStatus, requestOf, statusOfQuick, withIssued } from "./rx";
+import { addProduct, canEditRx, checkRx, formOf, givenOf, leftOf, lineErrors, newForm, patientErrors, quickOfStatus, requestOf, statusOfQuick, withIssued } from "./rx";
 
 const today = { year: 2026, month: 12, day: 15 };
 
@@ -61,5 +61,19 @@ describe("prescription form", () => {
     const back = formOf({ ...req, customerName: "Siti", items: req.items }, new Map([["p1", { name: "Amoxicillin", unit: "tablet" }]]), today);
     expect(back).toMatchObject({ customerId: "c1", doctor: "dr. Andi", issued: today, untilSet: false, fee: 15_000, age: "34" });
     expect(back.lines[0]).toMatchObject({ productId: "p1", productName: "Amoxicillin", qty: "15", use: "3 × sehari" });
+  });
+});
+
+describe("editing a prescription", () => {
+  it("Ubah only while active and nothing given; partly given says why @RX-8", () => {
+    const none = [{ productId: "a", prescribedQty: 10, dispensedQty: 0 }];
+    const part = [
+      { productId: "a", prescribedQty: 10, dispensedQty: 4 },
+      { productId: "b", prescribedQty: 5, dispensedQty: 0 },
+    ];
+    expect(canEditRx({ status: "ACTIVE", items: none })).toEqual({ ok: true, given: false });
+    expect(canEditRx({ status: "ACTIVE", items: part })).toEqual({ ok: false, given: true });
+    expect(canEditRx({ status: "EXPIRED", items: none }).ok).toBe(false);
+    expect(canEditRx({ status: "VOIDED", items: none }).ok).toBe(false);
   });
 });

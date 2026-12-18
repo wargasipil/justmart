@@ -23,7 +23,9 @@ export interface PickSearchProps<T> {
   ariaLabel: string;
   empty: string;
   changeLabel: string;
-  footer?: ReactNode;
+  // footer closes the match list (a function gets the typed text, e.g. to
+  // offer "add it as new").
+  footer?: ReactNode | ((query: string) => ReactNode);
   invalid?: boolean;
   testId: string;
 }
@@ -128,7 +130,7 @@ export function PickSearch<T>(p: PickSearchProps<T>) {
           })}
           {p.footer && (
             <chakra.li px="2" py="1.5" textStyle="xs" color="ink.muted">
-              {p.footer}
+              {typeof p.footer === "function" ? p.footer(text.trim()) : p.footer}
             </chakra.li>
           )}
         </Box>

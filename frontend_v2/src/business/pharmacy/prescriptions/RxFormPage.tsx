@@ -1,14 +1,16 @@
-import { Stack } from "@chakra-ui/react";
+import { Alert, Stack } from "@chakra-ui/react";
 import { AppShell, confirm, FormPage, notify, PageHeader, SanSkeleton, todayOf } from "@wargasipil/san-ui-kit";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
+import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
+
 import { describeError, errorCode } from "../../../core/lib/errors";
 import { serverFieldError } from "../../../core/lib/formErrors";
-import { checkRx, formOf, lineErrors, newForm, patientErrors, requestOf, type RxErrors, type RxForm } from "../../../core/lib/rx";
+import { canEditRx, checkRx, formOf, lineErrors, newForm, patientErrors, requestOf, type RxErrors, type RxForm } from "../../../core/lib/rx";
 import { LinesSection, MoreSection, PatientSection } from "./parts/FormSections";
-import { K } from "./parts/rows";
+import { K, statusText } from "./parts/rows";
 import { useCreateRx, useCustomerPhone, useProductUnits, useRx, useUpdateRx } from "./queries";
 import { fillHref, LIST } from "./useRxActions";
 
@@ -34,7 +36,38 @@ export default function RxFormPage() {
       </AppShell.Page>
     );
   }
+  if (rxQ.data && !canEditRx(rxQ.data).ok) return <EditLocked r={rxQ.data} />;
   return <RxFormView editing={rxQ.data ? { id: rxQ.data.id, no: rxQ.data.rxNo, form: formOf(rxQ.data, products.map, todayOf()) } : null} />;
+}
+
+// EditLocked is /prescriptions/:id/edit for a prescription that can no longer
+// change (partly given, or no longer active): the reason and the way back,
+// never a form whose save the server would refuse.
+function EditLocked({ r }: { r: Prescription }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const back = `${LIST}/${r.id}`;
+  const given = r.status === "ACTIVE" && canEditRx(r).given;
+  return (
+    <AppShell.Page width="detail" back={{ href: back, onClick: () => navigate(back) }}>
+      <PageHeader.Root>
+        <PageHeader.Back
+          href={back}
+          onClick={(e: MouseEvent) => {
+            e.preventDefault();
+            navigate(back);
+          }}
+        >
+          {r.rxNo}
+        </PageHeader.Back>
+        <PageHeader.Title>{t(`${K}editTitle`, { no: r.rxNo })}</PageHeader.Title>
+      </PageHeader.Root>
+      <Alert.Root status="info" data-testid="rx-edit-locked">
+        <Alert.Indicator />
+        <Alert.Title fontWeight="normal">{given ? t(`${K}editLocked`) : t(`${K}readOnly`, { status: statusText(t, r).toLowerCase() })}</Alert.Title>
+      </Alert.Root>
+    </AppShell.Page>
+  );
 }
 
 function RxFormView({ editing }: { editing: { id: string; no: string; form: RxForm } | null }) {

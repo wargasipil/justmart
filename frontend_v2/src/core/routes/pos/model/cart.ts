@@ -1,7 +1,7 @@
 import type { Product, ProductUnit } from "@gen/inventory_iface/v1/product_pb";
 import type { ProductPriceTier } from "@gen/inventory_iface/v1/product_price_tier_pb";
 import type { StockLevel } from "@gen/inventory_iface/v1/stock_pb";
-import { PaymentSource, type Sale } from "@gen/pos_iface/v1/sale_pb";
+import { PaymentSource, type Sale, type SaleItem } from "@gen/pos_iface/v1/sale_pb";
 
 // The cashier's rules as pure functions: the stock a product can sell, the
 // search rows, bulk (grosir) hints, the quick cash amounts, the discount
@@ -90,6 +90,33 @@ export function searchRows(
     }
   }
   return out;
+}
+
+// hiddenOutOfStock counts the products that match the query but are left out
+// because none of their units has stock here (the list hides them while
+// "Tampilkan stok habis" is off), so an empty list can say why.
+export function hiddenOutOfStock(products: readonly Product[], stock: ReadonlyMap<string, ProductStock>, query: string): number {
+  const ids = new Set<string>();
+  for (const r of searchRows(products, stock, query, true, Number.POSITIVE_INFINITY)) {
+    if (r.available < 1) ids.add(r.product.id);
+  }
+  for (const r of searchRows(products, stock, query, false, Number.POSITIVE_INFINITY)) ids.delete(r.product.id);
+  return ids.size;
+}
+
+// linePrice says how a cart line's price is shown: the normal price struck
+// through when a bulk (grosir) rung lowered it, and "Promo" when the
+// product's automatic discount applies (grosir and the automatic discount
+// never stack, so a grosir line's discount is the cashier's own).
+export function linePrice(item: Pick<SaleItem, "tierMinQty" | "listPriceSnapshot" | "unitPriceSnapshot" | "lineDiscount" | "discountManual">): {
+  struck: bigint | null;
+  promo: boolean;
+} {
+  const grosir = item.tierMinQty > 0;
+  return {
+    struck: grosir && item.listPriceSnapshot > item.unitPriceSnapshot ? item.listPriceSnapshot : null,
+    promo: !grosir && !item.discountManual && item.lineDiscount > 0n,
+  };
 }
 
 // exactSku: a scanner types the SKU (the barcode in this shop) and Enter;

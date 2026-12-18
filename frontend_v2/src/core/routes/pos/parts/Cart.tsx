@@ -1,4 +1,4 @@
-import { Alert, Badge, Box, Button, Flex, Group, IconButton, Input, Kbd, Menu, Popover, Portal, Stack, Text } from "@chakra-ui/react";
+import { Alert, Badge, Box, Button, chakra, Flex, Group, IconButton, Input, Kbd, Menu, Popover, Portal, Stack, Text } from "@chakra-ui/react";
 import { Avatar, icons, MINUS, MoneyInput } from "@wargasipil/san-ui-kit";
 import { ChevronDownIcon, FileTextIcon, MinusIcon, PercentIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
 import type { SaleItem } from "@gen/pos_iface/v1/sale_pb";
 
 import { useLang } from "../../suppliers/format";
-import { type DiscountType, discountFromWire, nudge } from "../model/cart";
+import { type DiscountType, discountFromWire, linePrice, nudge } from "../model/cart";
 import { cap, K, money } from "../words";
 
 const initials = (name: string) =>
@@ -64,10 +64,28 @@ export interface CartAlertsProps {
 // CartAlerts are the bars over the lines (pharmacy): red with the patient's
 // allergy from the attached prescription, amber while a prescription-only
 // medicine has no prescription (Lampirkan resep, F5), the attached one in
-// blue with Lepas.
+// blue with Lepas. With none needed and none attached, a quiet "Lampirkan
+// resep" still lets the cashier attach one (a resep brought along, or any
+// sale while "Wajib scan resep" is off).
 export function CartAlerts({ pharmacy, rx, rxAttached, rxMissing, onAttach, onDetach }: CartAlertsProps) {
   const { t } = useTranslation();
-  if (!pharmacy || (!rxAttached && rxMissing === 0)) return null;
+  if (!pharmacy) return null;
+  if (!rxAttached && rxMissing === 0) {
+    return (
+      <Flex align="center" gap="2" color="ink.muted" data-testid="pos-rx-optional">
+        <FileTextIcon size={16} />
+        <Text textStyle="sm" flex="1">
+          {t(`${K}rxNone`)}
+        </Text>
+        <Button size="xs" variant="outline" onClick={onAttach} data-testid="pos-attach-rx-optional">
+          {t(`${K}pickRx`)}
+          <Kbd size="sm" hideBelow="md">
+            F5
+          </Kbd>
+        </Button>
+      </Flex>
+    );
+  }
   return (
     <Stack gap="2" data-testid="pos-alerts">
       {rx?.patientAllergy && (
@@ -246,6 +264,7 @@ export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscoun
   const lang = useLang();
   const units = product?.units.filter((u) => u.sellable && u.active) ?? [];
   const hint = product ? nudge(item, product.priceTiers) : null;
+  const price = linePrice(item);
   const sku = product?.sku ?? item.productId;
   // cart changes answer without names (the server fills them on reads); the
   // catalog has them
@@ -285,11 +304,21 @@ export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscoun
           </Menu.Root>
         ) : null}
         <Text textStyle="xs" color="ink.muted" fontVariantNumeric="tabular-nums">
+          {price.struck !== null && (
+            <chakra.s me="1" color="ink.muted" data-testid={`line-struck-${sku}`}>
+              {money(price.struck, lang)}
+            </chakra.s>
+          )}
           {t(`${K}each`, { unit: cap(item.unitName), price: money(item.unitPriceSnapshot, lang) })}
         </Text>
         {item.tierMinQty > 0 && (
           <Badge colorPalette="green" variant="subtle" size="sm">
             {t(`${K}bulkApplied`)}
+          </Badge>
+        )}
+        {price.promo && (
+          <Badge colorPalette="purple" variant="subtle" size="sm" data-testid={`line-promo-${sku}`}>
+            {t(`${K}promo`)}
           </Badge>
         )}
         {item.lineDiscount > 0n && (

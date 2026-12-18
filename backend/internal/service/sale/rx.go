@@ -14,6 +14,26 @@ import (
 	prescriptionsvc "github.com/justmart/backend/internal/service/prescription"
 )
 
+// rxGateOn reports whether the till's prescription gate applies: pharmacy mode
+// with "Wajib scan resep" on. Off (retail, or the owner switched it off), a
+// prescription-only medicine sells like any other product (San, 2026-12-15);
+// a prescription may still be attached, and then records what it covered.
+func rxGateOn(ctx context.Context, tx *gorm.DB) (bool, error) {
+	pharmacy, err := common.IsPharmacyMode(ctx, tx)
+	if err != nil {
+		return false, connect.NewError(connect.CodeInternal, err)
+	}
+	if !pharmacy {
+		return false, nil // retail mode — no Rx gate
+	}
+	// The owner may switch the gate off (Settings ▸ General, "Wajib scan resep").
+	required, err := common.GetRequirePrescription(ctx, tx)
+	if err != nil {
+		return false, connect.NewError(connect.CodeInternal, err)
+	}
+	return required, nil
+}
+
 // assertRxCovers enforces the prescription gate for a single product in a DRAFT
 // cart. For a product whose `prescription_required` is false it is a no-op. For
 // an Rx-required product it requires the sale to have an ACTIVE prescription
@@ -28,19 +48,11 @@ import (
 // no-op (a product's prescription_required flag is meaningless there), so a
 // retail POS is never blocked even if a product carries the flag.
 func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *model.Sale, productID string) error {
-	pharmacy, err := common.IsPharmacyMode(ctx, tx)
+	gate, err := rxGateOn(ctx, tx)
 	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
+		return err
 	}
-	if !pharmacy {
-		return nil // retail mode — no Rx gate
-	}
-	// The owner may switch the gate off (Settings ▸ General, "Wajib scan resep").
-	required, err := common.GetRequirePrescription(ctx, tx)
-	if err != nil {
-		return connect.NewError(connect.CodeInternal, err)
-	}
-	if !required {
+	if !gate {
 		return nil
 	}
 
@@ -102,7 +114,11 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 // It locks the prescription row FOR UPDATE first and re-validates remaining qty
 // (the cart was last checked at add-time; a concurrent sale could have dispensed
 // against the same Rx in between) — a shortfall fails the whole CompleteSale.
-func (s *SaleService) incrementRxDispensed(tx *gorm.DB, sale *model.Sale, items []model.SaleItem) error {
+//
+// With the gate off (strict = false) the medicine sells without a prescription
+// anyway, so a cart larger than what the attached Rx still covers is not an
+// error: the Rx is filled up to what it prescribed and the rest is a plain sale.
+func (s *SaleService) incrementRxDispensed(tx *gorm.DB, sale *model.Sale, items []model.SaleItem, strict bool) error {
 	if sale.PrescriptionID == nil || *sale.PrescriptionID == "" {
 		return nil
 	}
@@ -129,6 +145,12 @@ func (s *SaleService) incrementRxDispensed(tx *gorm.DB, sale *model.Sale, items 
 		want, ok := perProduct[it.ProductID]
 		if !ok || want == 0 {
 			continue
+		}
+		if !strict && it.DispensedQty+want > it.PrescribedQty {
+			want = it.PrescribedQty - it.DispensedQty
+			if want <= 0 {
+				continue
+			}
 		}
 		if it.DispensedQty+want > it.PrescribedQty {
 			return connect.NewError(connect.CodeFailedPrecondition,

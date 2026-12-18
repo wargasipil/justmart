@@ -23,12 +23,18 @@ export interface CustomerDialogProps {
   open: boolean;
   onOpenChange(details: { open: boolean }): void;
   editing?: Customer;
+  // initialName fills the name of a NEW customer (e.g. what was typed in a
+  // search that found no one); title/description replace the dialog's words
+  // (the prescription form calls it "Pasien baru").
+  initialName?: string;
+  title?: string;
+  description?: string;
   onSave(form: CustForm): Promise<unknown>;
 }
 
 // CustomerDialog adds or edits a customer: four fields in a dialog, full
 // screen on phones. Only the name is required.
-export function CustomerDialog({ open, onOpenChange, editing, onSave }: CustomerDialogProps) {
+export function CustomerDialog({ open, onOpenChange, editing, initialName, title, description, onSave }: CustomerDialogProps) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<Errors>({});
 
@@ -40,8 +46,8 @@ export function CustomerDialog({ open, onOpenChange, editing, onSave }: Customer
         if (!d.open) setErrors({});
         onOpenChange(d);
       }}
-      title={editing ? t("customers.editTitle") : t("customers.addTitle")}
-      description={editing ? undefined : t("v2.customers.form.addDescription")}
+      title={title ?? (editing ? t("customers.editTitle") : t("customers.addTitle"))}
+      description={description ?? (editing ? undefined : t("v2.customers.form.addDescription"))}
       saveLabel={t("common.save")}
       cancelLabel={t("common.cancel")}
       onSubmit={async ({ data, form: el }) => {
@@ -67,7 +73,7 @@ export function CustomerDialog({ open, onOpenChange, editing, onSave }: Customer
       }}
     >
       <FormField label={t("customers.name")} required error={errors.name}>
-        <Input name="name" defaultValue={editing?.name} />
+        <Input name="name" defaultValue={editing?.name ?? initialName} />
       </FormField>
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
         <FormField label={t("customers.phone")} error={errors.phone}>

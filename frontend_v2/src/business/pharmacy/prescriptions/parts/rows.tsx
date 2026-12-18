@@ -1,4 +1,4 @@
-import { Button, chakra, HStack, IconButton, Menu, Portal, Progress, Text } from "@chakra-ui/react";
+import { Button, chakra, HStack, IconButton, Menu, Portal, Progress, Stack, Text } from "@chakra-ui/react";
 import { type Column, formatShortDate, icons, type Lang, StatusBadge } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
 import { ChevronRightIcon, PencilIcon, ShoppingCartIcon, XCircleIcon } from "lucide-react";
@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
 
-import { givenOf, quickOfStatus, rxTone, ymdOfIso } from "../../../../core/lib/rx";
+import { canEditRx, givenOf, quickOfStatus, rxTone, ymdOfIso } from "../../../../core/lib/rx";
 
 export const K = "pack.pharmacy.prescriptions.";
 
@@ -106,10 +106,22 @@ export function RowMenu({ r, actions }: { r: Prescription; actions: RxActions })
             )}
             {active && actions.canWrite && (
               <>
-                <Menu.Item value="edit" onSelect={() => actions.edit(r)}>
-                  <PencilIcon />
-                  {t(`${K}edit`)}
-                </Menu.Item>
+                {canEditRx(r).ok ? (
+                  <Menu.Item value="edit" onSelect={() => actions.edit(r)}>
+                    <PencilIcon />
+                    {t(`${K}edit`)}
+                  </Menu.Item>
+                ) : (
+                  <Menu.Item value="edit" disabled alignItems="start" data-testid={`row-edit-locked-${r.rxNo}`}>
+                    <PencilIcon />
+                    <Stack gap="0">
+                      <Text>{t(`${K}edit`)}</Text>
+                      <Text textStyle="xs" color="ink.muted" whiteSpace="normal">
+                        {t(`${K}editLockedShort`)}
+                      </Text>
+                    </Stack>
+                  </Menu.Item>
+                )}
                 <Menu.Separator />
                 <Menu.Item value="cancel" color="red.fg" onSelect={() => actions.cancel(r)}>
                   <XCircleIcon />
