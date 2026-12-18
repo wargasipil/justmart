@@ -281,6 +281,12 @@ func createReceiptTx(
 			return nil, connect.NewError(connect.CodeInternal,
 				fmt.Errorf("create stock movement: %w", err))
 		}
+		// A recipe drew this product past zero here (a deficit lot, card R2):
+		// the delivery closes that minus first (decision 2: "the next Restok
+		// settles it").
+		if _, err := common.SettleDeficits(tx, poItem.ProductID, warehouseID, batch.ID, int64(baseQty), caller.UserID); err != nil {
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("settle deficit: %w", err))
+		}
 
 		// Receipt item row linking back to the batch we just created.
 		batchID := batch.ID

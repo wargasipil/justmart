@@ -81,7 +81,7 @@ func (s *SaleService) RefundSale(
 		}
 
 		if req.Msg.Restock {
-			if err := s.restockSaleItems(tx, &sale, items, caller.UserID); err != nil {
+			if err := s.restockSaleItems(tx, &sale, items, caller.UserID, req.Msg.RestockIngredients); err != nil {
 				return err
 			}
 			// Reverse Rx dispensing only when the goods came back (money-only
@@ -123,7 +123,11 @@ func (s *SaleService) RefundSale(
 // movement the sale consumed (same batch + warehouse + linked sale_item), so the
 // exact lots the FEFO allocation took are put back. Additive, so no availability
 // check; locks the affected batches for consistency with the rest of the ledger.
-func (s *SaleService) restockSaleItems(tx *gorm.DB, sale *model.Sale, items []model.SaleItem, userID string) error {
+//
+// A recipe item (card R2) drew its INGREDIENTS, not itself: those movements
+// are put back only with withIngredients, since a cooked dish does not go back
+// on the shelf. A line sold as itself is restocked as before.
+func (s *SaleService) restockSaleItems(tx *gorm.DB, sale *model.Sale, items []model.SaleItem, userID string, withIngredients bool) error {
 	if len(items) == 0 {
 		return nil
 	}
@@ -136,6 +140,33 @@ func (s *SaleService) restockSaleItems(tx *gorm.DB, sale *model.Sale, items []mo
 	if err := tx.Where("sale_item_id IN ? AND type = ?", itemIDs, movementTypeSale).
 		Find(&saleMovements).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
+	}
+
+	if !withIngredients && len(saleMovements) > 0 {
+		lineProduct := make(map[string]string, len(items))
+		for i := range items {
+			lineProduct[items[i].ID] = items[i].ProductID
+		}
+		ids := make([]string, 0, len(saleMovements))
+		for i := range saleMovements {
+			ids = append(ids, saleMovements[i].BatchID)
+		}
+		var lots []model.Batch
+		if err := tx.Select("id", "product_id").Where("id IN ?", ids).Find(&lots).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		lotProduct := make(map[string]string, len(lots))
+		for _, b := range lots {
+			lotProduct[b.ID] = b.ProductID
+		}
+		kept := saleMovements[:0]
+		for _, mv := range saleMovements {
+			if mv.SaleItemID != nil && lotProduct[mv.BatchID] != lineProduct[*mv.SaleItemID] {
+				continue // an ingredient a recipe drew
+			}
+			kept = append(kept, mv)
+		}
+		saleMovements = kept
 	}
 
 	batchIDs := make([]string, 0, len(saleMovements))

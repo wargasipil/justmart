@@ -13,6 +13,8 @@ type Category struct {
 	Note             string  `gorm:"not null;default:''"`
 	PrescriptionOnly bool    `gorm:"not null;default:false;column:prescription_only"`
 	Active           bool    `gorm:"not null;default:true"`
+	// Food cost target, basis points of the selling price (00076); 0 = none.
+	FoodCostTargetBP int32 `gorm:"not null;default:0;column:food_cost_target_bp"`
 	CreatedBy        *string `gorm:"column:created_by"`
 	CreatedAt        time.Time
 	UpdatedAt        time.Time

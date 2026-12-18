@@ -9,7 +9,7 @@ import { subsOf } from "./tree";
 // group, and a group that has sub-categories stays a group. The server checks
 // the same again (category.* tokens land on the same fields).
 
-export const fields = ["name", "parent", "note"] as const;
+export const fields = ["name", "parent", "note", "foodCostTarget"] as const;
 export type Field = (typeof fields)[number];
 
 export interface CatForm {
@@ -18,6 +18,9 @@ export interface CatForm {
   parent: string;
   note: string;
   rx: boolean;
+  // foodCostTarget: the food cost target in percent as typed ("35", "" =
+  // none); only asked where the pack has recipes (features.recipes).
+  foodCostTarget: string;
 }
 
 export type FormErrors = Partial<Record<Field, string>>;
@@ -27,10 +30,25 @@ export const NOTE_MAX = 200;
 
 export function readForm(data: FormData): CatForm {
   const get = (f: string) => String(data.get(f) ?? "").trim();
-  return { name: get("name"), parent: get("parent"), note: get("note"), rx: data.get("rx") !== null };
+  return { name: get("name"), parent: get("parent"), note: get("note"), rx: data.get("rx") !== null, foodCostTarget: get("foodCostTarget").replace(",", ".") };
 }
 
-export const formOf = (c: Category): CatForm => ({ name: c.name, parent: c.parentId, note: c.note, rx: c.prescriptionOnly });
+export const formOf = (c: Category): CatForm => ({
+  name: c.name,
+  parent: c.parentId,
+  note: c.note,
+  rx: c.prescriptionOnly,
+  foodCostTarget: c.foodCostTargetBp > 0 ? String(c.foodCostTargetBp / 100) : "",
+});
+
+// targetBp reads the typed percent as basis points (0 = none); NaN when it
+// is not a number from 0 to 100.
+export function targetBp(typed: string): number {
+  if (typed.trim() === "") return 0;
+  const n = Number(typed);
+  if (!Number.isFinite(n) || n < 0 || n > 100) return Number.NaN;
+  return Math.round(n * 100);
+}
 
 const same = (a: string, b: string) => a.localeCompare(b, "id", { sensitivity: "base" }) === 0;
 
@@ -46,6 +64,7 @@ export function checkForm(form: CatForm, list: readonly Category[], t: T, editin
     errors.name = t("serverErrors.category.nameTaken");
   }
   if (form.note.length > NOTE_MAX) errors.note = t("serverErrors.category.noteTooLong");
+  if (Number.isNaN(targetBp(form.foodCostTarget))) errors.foodCostTarget = t("serverErrors.category.foodCostTargetInvalid");
   if (form.parent !== "") {
     const p = list.find((c) => c.id === form.parent && c.active);
     if (!p || p.parentId !== "" || p.id === editing?.id) errors.parent = t("serverErrors.category.parentNotGroup");

@@ -82,6 +82,14 @@ type form struct {
 	prescriptionOnly bool
 }
 
+// checkFoodCostTarget: basis points of the selling price, 0..10000 (card R2).
+func checkFoodCostTarget(bp int32) error {
+	if bp < 0 || bp > 10000 {
+		return common.TokenError(connect.CodeInvalidArgument, "category.food_cost_target_invalid")
+	}
+	return nil
+}
+
 func readForm(name, parentID, note string, rx bool) (form, error) {
 	f := form{
 		name:             strings.TrimSpace(name),
@@ -179,6 +187,7 @@ func categoryToProto(c *model.Category) *inventoryifacev1.Category {
 		ParentId:         deref(c.ParentID),
 		Note:             c.Note,
 		PrescriptionOnly: c.PrescriptionOnly,
+		FoodCostTargetBp: c.FoodCostTargetBP,
 		Active:           c.Active,
 		CreatedAt:        c.CreatedAt.Unix(),
 		CreatedBy:        deref(c.CreatedBy),

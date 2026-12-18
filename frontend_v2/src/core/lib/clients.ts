@@ -13,6 +13,7 @@ import { PriceAgreementService } from "@gen/inventory_iface/v1/price_agreement_p
 import { ProductService } from "@gen/inventory_iface/v1/product_pb";
 import { ProductDiscountService } from "@gen/inventory_iface/v1/product_discount_pb";
 import { ProductPriceTierService } from "@gen/inventory_iface/v1/product_price_tier_pb";
+import { RecipeService } from "@gen/inventory_iface/v1/recipe_pb";
 import { StockMovementService } from "@gen/inventory_iface/v1/stock_pb";
 import { SupplierService } from "@gen/inventory_iface/v1/supplier_pb";
 import { SaleService } from "@gen/pos_iface/v1/sale_pb";
@@ -44,6 +45,7 @@ export const categoryClient = createClient(CategoryService, transport);
 export const priceAgreementClient = createClient(PriceAgreementService, transport);
 export const productDiscountClient = createClient(ProductDiscountService, transport);
 export const productPriceTierClient = createClient(ProductPriceTierService, transport);
+export const recipeClient = createClient(RecipeService, transport);
 export const productClient = createClient(ProductService, transport);
 export const batchClient = createClient(BatchService, transport);
 export const stockClient = createClient(StockMovementService, transport);

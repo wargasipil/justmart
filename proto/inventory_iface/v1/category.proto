@@ -31,6 +31,10 @@ message Category {
   string created_by_name = 9;    // denormalized display name of created_by
   int32 product_count = 10;      // ACTIVE products directly in this category (not its subs)
   int32 subcategory_count = 11;  // ACTIVE sub-categories (0 for a sub-category)
+  // Food cost target (card R2): the highest share of the selling price the
+  // recipe cost should take, basis points (3500 = 35%); 0 = none. A
+  // sub-category without one uses its group's.
+  int32 food_cost_target_bp = 12;
 }
 
 service CategoryService {
@@ -106,6 +110,7 @@ message CreateCategoryRequest {
   string parent_id = 2;      // a group's id; empty = a new group
   string note = 3;
   bool prescription_only = 4;
+  int32 food_cost_target_bp = 5; // 0..10000
 }
 message CreateCategoryResponse { Category category = 1; }
 
@@ -116,6 +121,8 @@ message UpdateCategoryRequest {
   string parent_id = 3;
   string note = 4;
   bool prescription_only = 5;
+  // Absent = unchanged (older callers do not know the field).
+  optional int32 food_cost_target_bp = 6;
 }
 message UpdateCategoryResponse { Category category = 1; }
 

@@ -18,7 +18,7 @@ import { isoOf } from "../credit/model";
 import { useOrderActions } from "../orders/useOrderActions";
 import { useMyWarehouses } from "../stock/queries";
 import { useLang } from "../suppliers/format";
-import { exactSku, baseUnitOf, finishProblem, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
+import { exactSku, baseUnitOf, finishProblem, hiddenOutOfStock, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
 import { CashierBar, KeyHints, PrinterMenu, WarehouseGate, WarehouseMenu } from "./parts/Bar";
 import { CartPanel, PhoneCart } from "./parts/CartPanel";
 import { CustomerDialog, DoneDialog, RxDialog } from "./parts/Dialogs";
@@ -114,6 +114,7 @@ export default function PosPage() {
   const [query, setQuery] = useState("");
   const [showOOS, setShowOOS] = useState(loadShowOutOfStock);
   const rows = useMemo(() => searchRows(products, stock, query, showOOS), [products, stock, query, showOOS]);
+  const hiddenOOS = useMemo(() => (showOOS || rows.length > 0 ? 0 : hiddenOutOfStock(products, stock, query)), [products, stock, query, showOOS, rows.length]);
   const searchRef = useRef<HTMLInputElement>(null);
   const rxRequired = useCallback((id: string) => rxGate && !!productById.get(id)?.prescriptionRequired, [rxGate, productById]);
   const rxMissing = useMemo(() => new Set(rxMissingLines(sale, rxRequired)), [sale, rxRequired]);
@@ -145,7 +146,8 @@ export default function PosPage() {
         setPicking("rx");
         return false;
       }
-      const enough = available !== undefined ? available >= 1 : Number(stock.get(productId)?.sellable ?? 0n) > 0;
+      // A recipe item never runs out itself (its ingredients may go minus).
+      const enough = p.hasRecipe || (available !== undefined ? available >= 1 : Number(stock.get(productId)?.sellable ?? 0n) > 0);
       if (!enough) {
         notify(t(`${K}outOfStock`, { name: p.name }), "warning");
         return false;
@@ -254,6 +256,10 @@ export default function PosPage() {
     const onKey = (e: KeyboardEvent) => {
       const k = keys.current;
       if (k.picking || k.done || document.querySelector("[role=alertdialog]")) return;
+      // A key pressed inside a window (Escape closing the prescription or
+      // customer picker) belongs to that window: the picker may already have
+      // closed by the time it reaches here, and Escape would leave the till.
+      if (e.target instanceof Element && e.target.closest("[role=dialog],[role=alertdialog]")) return;
       const act: Record<string, (() => void) | undefined> = {
         F2: () => searchRef.current?.focus(),
         F4: () => setPicking("customer"),
@@ -300,6 +306,7 @@ export default function PosPage() {
       saveShowOutOfStock(v);
     },
     needsRx: (r: UnitRow) => rxGate && r.product.prescriptionRequired && !sale?.prescriptionId,
+    hiddenOutOfStock: hiddenOOS,
     loading: catalogQ.isPending,
   };
   const panel = (

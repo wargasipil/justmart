@@ -258,6 +258,7 @@ export function asLike(p: Product): ProductLike {
     lastRestockPrice: p.lastRestockPrice,
     manufacturerId: p.manufacturerId,
     manufacturerIds: p.manufacturerIds,
+    minStock: p.minStock,
   };
 }
 

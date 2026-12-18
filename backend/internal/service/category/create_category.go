@@ -24,6 +24,9 @@ func (s *CategoryService) CreateCategory(
 	if err != nil {
 		return nil, err
 	}
+	if err := checkFoodCostTarget(req.Msg.FoodCostTargetBp); err != nil {
+		return nil, err
+	}
 	db := s.db.WithContext(ctx)
 	if err := assertParent(db, f.parentID, ""); err != nil {
 		return nil, err
@@ -36,6 +39,7 @@ func (s *CategoryService) CreateCategory(
 		ParentID:         ref(f.parentID),
 		Note:             f.note,
 		PrescriptionOnly: f.prescriptionOnly,
+		FoodCostTargetBP: req.Msg.FoodCostTargetBp,
 		Active:           true,
 		CreatedBy:        ref(caller.UserID),
 	}

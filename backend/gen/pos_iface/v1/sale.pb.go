@@ -2476,12 +2476,16 @@ func (*DiscardSaleResponse) Descriptor() ([]byte, []int) {
 }
 
 type RefundSaleRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
-	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`    // optional free-text reason recorded on the sale
-	Restock       bool                   `protobuf:"varint,3,opt,name=restock,proto3" json:"restock,omitempty"` // true = return goods to stock (RETURN movements) + reverse Rx; false = money-only
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	SaleId  string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	Reason  string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`    // optional free-text reason recorded on the sale
+	Restock bool                   `protobuf:"varint,3,opt,name=restock,proto3" json:"restock,omitempty"` // true = return goods to stock (RETURN movements) + reverse Rx; false = money-only
+	// With restock: also put back the INGREDIENTS a recipe item drew (card R2).
+	// Off by default: a cooked dish does not go back on the shelf, so a refund
+	// restocks only items sold as themselves.
+	RestockIngredients bool `protobuf:"varint,4,opt,name=restock_ingredients,json=restockIngredients,proto3" json:"restock_ingredients,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *RefundSaleRequest) Reset() {
@@ -2531,6 +2535,13 @@ func (x *RefundSaleRequest) GetReason() string {
 func (x *RefundSaleRequest) GetRestock() bool {
 	if x != nil {
 		return x.Restock
+	}
+	return false
+}
+
+func (x *RefundSaleRequest) GetRestockIngredients() bool {
+	if x != nil {
+		return x.RestockIngredients
 	}
 	return false
 }
@@ -3802,11 +3813,12 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"-\n" +
 	"\x12DiscardSaleRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\"\x15\n" +
-	"\x13DiscardSaleResponse\"^\n" +
+	"\x13DiscardSaleResponse\"\x8f\x01\n" +
 	"\x11RefundSaleRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x18\n" +
-	"\arestock\x18\x03 \x01(\bR\arestock\"<\n" +
+	"\arestock\x18\x03 \x01(\bR\arestock\x12/\n" +
+	"\x13restock_ingredients\x18\x04 \x01(\bR\x12restockIngredients\"<\n" +
 	"\x12RefundSaleResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xdc\x01\n" +
 	"\x19ReceiveSalePaymentRequest\x12\x17\n" +

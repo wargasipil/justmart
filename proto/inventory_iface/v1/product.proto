@@ -82,6 +82,17 @@ message Product {
   // What the product is for: sold at the till (ITEM) or an ingredient that is
   // stocked but never sold (INGREDIENT, a restaurant's bahan baku).
   ProductKind kind = 39;
+  // The recipe engine (card R2, RecipeService): has_recipe = the item is made
+  // of recipe lines, so selling it draws the components (and it is never
+  // "out of stock" itself). min_stock = the stock minimum, base units (0 =
+  // none). sold_out / sell_days / sell_from / sell_until = Ketersediaan
+  // (see MenuAvailability in recipe.proto).
+  bool has_recipe = 40;
+  int64 min_stock = 41;
+  bool sold_out = 42;
+  int32 sell_days = 43;
+  string sell_from = 44;
+  string sell_until = 45;
 }
 
 // What a product is for (products.product_kind). Core, not a restaurant

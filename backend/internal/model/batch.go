@@ -25,6 +25,10 @@ type Batch struct {
 	// and readers then derive per-unit cost from CostPrice.
 	CostPackPrice  int64 `gorm:"not null;default:0;column:cost_pack_price"`
 	CostPackFactor int64 `gorm:"not null;default:0;column:cost_pack_factor"`
+	// A deficit lot (00076, decision 2): what a recipe drew that the books did
+	// not have. It goes minus; the next delivery settles it
+	// (common.SettleDeficits). Never the "latest purchase price".
+	IsDeficit bool `gorm:"not null;default:false;column:is_deficit"`
 	CreatedAt    time.Time
 	UpdatedAt    time.Time
 }

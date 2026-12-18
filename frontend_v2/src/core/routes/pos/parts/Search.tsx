@@ -1,10 +1,11 @@
-import { Badge, Box, chakra, Flex, HStack, IconButton, Input, InputGroup, Kbd, Switch, Text } from "@chakra-ui/react";
+import { Badge, Box, Button, chakra, Flex, HStack, IconButton, Input, InputGroup, Kbd, Switch, Text } from "@chakra-ui/react";
 import { SearchInput } from "@wargasipil/san-ui-kit";
-import { LockIcon, PackageIcon, PlusIcon, ScanBarcodeIcon, XIcon } from "lucide-react";
+import { LockIcon, PlusIcon, ScanBarcodeIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, type ReactNode, type Ref, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePack } from "../../../pack/active";
+import { ProductThumb } from "../../products/parts/ProductThumb";
 import { useLang } from "../../suppliers/format";
 import type { UnitRow } from "../model/cart";
 import { cap, K, money } from "../words";
@@ -20,16 +21,71 @@ export interface SearchProps {
   onShowOutOfStock(v: boolean): void;
   // needsRx: the row is prescription-only and no prescription is attached.
   needsRx(row: UnitRow): boolean;
+  // hiddenOutOfStock: matching products left out because they have no stock
+  // here (only while out-of-stock rows are hidden).
+  hiddenOutOfStock: number;
   loading: boolean;
 }
 
-// rowMeta: "SKU · Strip · stok 40" (plus expired stock held back).
+// NoRows is the empty list: no match, nothing to sell yet, or (the usual
+// surprise) the product exists but is hidden because it is out of stock
+// here, with the switch that shows it.
+function NoRows(p: Pick<SearchProps, "query" | "showOutOfStock" | "onShowOutOfStock" | "hiddenOutOfStock">) {
+  const { t } = useTranslation();
+  const q = p.query.trim();
+  if (!p.showOutOfStock && p.hiddenOutOfStock > 0) {
+    return (
+      <Box mt="4" data-testid="pos-hidden-oos">
+        <Text color="ink.muted">{t(`${K}hiddenOos`, { count: p.hiddenOutOfStock })}</Text>
+        <Button mt="2" size="sm" variant="outline" onClick={() => p.onShowOutOfStock(true)} data-testid="pos-show-oos">
+          {t(`${K}showOutOfStock`)}
+        </Button>
+      </Box>
+    );
+  }
+  return (
+    <Text mt="4" color="ink.muted" data-testid="pos-no-match">
+      {q ? t(`${K}noMatch`, { q }) : t(`${K}noProducts`)}
+    </Text>
+  );
+}
+
+// RowThumb is the product's picture (THUMB rendition; none = no request), the
+// fastest thing a cashier matches a list row by.
+function RowThumb({ r }: { r: UnitRow }) {
+  const pharmacy = usePack().features.prescriptions;
+  return <ProductThumb productId={r.product.id} version={Number(r.product.imageUpdatedAt)} pharmacy={pharmacy} size="10" />;
+}
+
+// BulkHint: the unit's first cheaper bulk rung ("≥ 24 botol: Rp 3.700").
+function BulkHint({ r }: { r: UnitRow }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  if (!r.bulk) return null;
+  return (
+    <Text textStyle="xs" color="green.fg" fontVariantNumeric="tabular-nums" whiteSpace="nowrap" data-testid={`bulk-${r.product.sku}-${r.unit.name}`}>
+      {t(`${K}bulk`, { min: r.bulk.minQty, unit: r.unit.name, price: money(r.bulk.price, lang) })}
+    </Text>
+  );
+}
+
+// rowMeta: "SKU · Strip · stok 40".
 function useRowMeta() {
   const { t } = useTranslation();
   return (r: UnitRow) =>
-    [r.product.sku, cap(r.unit.name), t(`${K}stock`, { n: r.available }), r.expired > 0 ? t(`${K}expiredStock`, { n: r.expired }) : ""]
-      .filter(Boolean)
-      .join(" · ");
+    [r.product.sku, cap(r.unit.name), r.recipe ? t(`${K}fromRecipe`) : t(`${K}stock`, { n: r.available })].filter(Boolean).join(" · ");
+}
+
+// ExpiredHint: the stock held back because its lots expired ("4 kedaluwarsa"),
+// on a line of its own so a narrow row never cuts it off.
+function ExpiredHint({ r }: { r: UnitRow }) {
+  const { t } = useTranslation();
+  if (r.expired <= 0) return null;
+  return (
+    <Text textStyle="xs" color="red.fg" whiteSpace="nowrap" data-testid={`expired-${r.product.sku}-${r.unit.name}`}>
+      {t(`${K}expiredStock`, { n: r.expired })}
+    </Text>
+  );
 }
 
 // RxBadge marks a prescription-only product, only where the pack sells on
@@ -111,9 +167,7 @@ export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref
         </Switch.Root>
       </Flex>
       {!p.loading && p.rows.length === 0 ? (
-        <Text mt="4" color="ink.muted" data-testid="pos-no-match">
-          {p.query.trim() ? t(`${K}noMatch`, { q: p.query.trim() }) : t(`${K}noProducts`)}
-        </Text>
+        <NoRows {...p} />
       ) : (
         <chakra.ul
           id={`${base}-list`}
@@ -154,9 +208,7 @@ export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref
                 onMouseEnter={() => setAt(i)}
                 data-testid={`result-${r.product.sku}-${r.unit.name}`}
               >
-                <chakra.span display="flex" alignItems="center" justifyContent="center" boxSize="10" rounded="md" bg="brand.subtle" color="brand.fg" flexShrink={0}>
-                  <PackageIcon size={18} />
-                </chakra.span>
+                <RowThumb r={r} />
                 <chakra.span flex="1" minW="0">
                   <HStack gap="2">
                     <Text fontWeight="semibold" truncate>
@@ -167,16 +219,13 @@ export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref
                   <Text textStyle="xs" color={empty ? "red.fg" : "ink.muted"} truncate>
                     {meta(r)}
                   </Text>
+                  <ExpiredHint r={r} />
                 </chakra.span>
                 <chakra.span textAlign="end" flexShrink={0}>
                   <Text fontWeight="bold" fontVariantNumeric="tabular-nums">
                     {money(r.unit.sellPrice, lang)}
                   </Text>
-                  {r.bulk && (
-                    <Text textStyle="xs" color="green.fg" fontVariantNumeric="tabular-nums">
-                      {t(`${K}bulk`, { min: r.bulk.minQty, unit: r.unit.name, price: money(r.bulk.price, lang) })}
-                    </Text>
-                  )}
+                  <BulkHint r={r} />
                 </chakra.span>
               </chakra.li>
             );
@@ -226,17 +275,14 @@ export function PhoneSearch({ warehouse, onExit, ...p }: SearchProps & { warehou
           aria-label={t(`${K}searchLabel`)}
           data-testid="pos-search"
         />
-        {p.query.trim() && p.rows.length === 0 && !p.loading && (
-          <Text mt="4" color="ink.muted">
-            {t(`${K}noMatch`, { q: p.query.trim() })}
-          </Text>
-        )}
-        <chakra.ul mt="3" bg="surface" borderWidth="1px" borderColor="border" rounded="lg" overflow="hidden" data-testid="pos-results">
+        {!p.loading && p.rows.length === 0 && (p.query.trim() || p.hiddenOutOfStock > 0) && <NoRows {...p} />}
+        <chakra.ul mt="3" bg="surface" borderWidth="1px" borderColor="border" rounded="lg" overflow="hidden" data-testid="pos-results" hidden={p.rows.length === 0}>
           {p.rows.map((r) => {
             const empty = r.available < 1;
             const locked = p.needsRx(r);
             return (
               <Flex as="li" key={r.unit.id} align="center" gap="3" px="3" py="2.5" borderBottomWidth="1px" borderColor="border" _last={{ borderBottomWidth: "0" }} opacity={empty || locked ? 0.6 : 1}>
+                <RowThumb r={r} />
                 <Box flex="1" minW="0">
                   <HStack gap="2">
                     <Text fontWeight="semibold" textStyle="sm" truncate>
@@ -247,8 +293,10 @@ export function PhoneSearch({ warehouse, onExit, ...p }: SearchProps & { warehou
                   <Text textStyle="xs" color={empty ? "red.fg" : "ink.muted"} truncate>
                     {meta(r)}
                   </Text>
+                  <ExpiredHint r={r} />
+                  <BulkHint r={r} />
                 </Box>
-                <Text fontWeight="bold" textStyle="sm" fontVariantNumeric="tabular-nums">
+                <Text fontWeight="bold" textStyle="sm" fontVariantNumeric="tabular-nums" flexShrink={0}>
                   {money(r.unit.sellPrice, lang)}
                 </Text>
                 <IconButton

@@ -320,7 +320,18 @@ type Product struct {
 	CategoryId string `protobuf:"bytes,38,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	// What the product is for: sold at the till (ITEM) or an ingredient that is
 	// stocked but never sold (INGREDIENT, a restaurant's bahan baku).
-	Kind          ProductKind `protobuf:"varint,39,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"`
+	Kind ProductKind `protobuf:"varint,39,opt,name=kind,proto3,enum=inventory_iface.v1.ProductKind" json:"kind,omitempty"`
+	// The recipe engine (card R2, RecipeService): has_recipe = the item is made
+	// of recipe lines, so selling it draws the components (and it is never
+	// "out of stock" itself). min_stock = the stock minimum, base units (0 =
+	// none). sold_out / sell_days / sell_from / sell_until = Ketersediaan
+	// (see MenuAvailability in recipe.proto).
+	HasRecipe     bool   `protobuf:"varint,40,opt,name=has_recipe,json=hasRecipe,proto3" json:"has_recipe,omitempty"`
+	MinStock      int64  `protobuf:"varint,41,opt,name=min_stock,json=minStock,proto3" json:"min_stock,omitempty"`
+	SoldOut       bool   `protobuf:"varint,42,opt,name=sold_out,json=soldOut,proto3" json:"sold_out,omitempty"`
+	SellDays      int32  `protobuf:"varint,43,opt,name=sell_days,json=sellDays,proto3" json:"sell_days,omitempty"`
+	SellFrom      string `protobuf:"bytes,44,opt,name=sell_from,json=sellFrom,proto3" json:"sell_from,omitempty"`
+	SellUntil     string `protobuf:"bytes,45,opt,name=sell_until,json=sellUntil,proto3" json:"sell_until,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -619,6 +630,48 @@ func (x *Product) GetKind() ProductKind {
 		return x.Kind
 	}
 	return ProductKind_PRODUCT_KIND_UNSPECIFIED
+}
+
+func (x *Product) GetHasRecipe() bool {
+	if x != nil {
+		return x.HasRecipe
+	}
+	return false
+}
+
+func (x *Product) GetMinStock() int64 {
+	if x != nil {
+		return x.MinStock
+	}
+	return 0
+}
+
+func (x *Product) GetSoldOut() bool {
+	if x != nil {
+		return x.SoldOut
+	}
+	return false
+}
+
+func (x *Product) GetSellDays() int32 {
+	if x != nil {
+		return x.SellDays
+	}
+	return 0
+}
+
+func (x *Product) GetSellFrom() string {
+	if x != nil {
+		return x.SellFrom
+	}
+	return ""
+}
+
+func (x *Product) GetSellUntil() string {
+	if x != nil {
+		return x.SellUntil
+	}
+	return ""
 }
 
 // A product's expiry setting, as GetProductExpiryDefaults returns it -- just
@@ -3863,7 +3916,7 @@ var File_inventory_iface_v1_product_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
-	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xa0\r\n" +
+	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xd0\x0e\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -3910,7 +3963,15 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x1areference_cost_pack_factor\x18% \x01(\x03R\x17referenceCostPackFactor\x12\x1f\n" +
 	"\vcategory_id\x18& \x01(\tR\n" +
 	"categoryId\x123\n" +
-	"\x04kind\x18' \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kindJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
+	"\x04kind\x18' \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kind\x12\x1d\n" +
+	"\n" +
+	"has_recipe\x18( \x01(\bR\thasRecipe\x12\x1b\n" +
+	"\tmin_stock\x18) \x01(\x03R\bminStock\x12\x19\n" +
+	"\bsold_out\x18* \x01(\bR\asoldOut\x12\x1b\n" +
+	"\tsell_days\x18+ \x01(\x05R\bsellDays\x12\x1b\n" +
+	"\tsell_from\x18, \x01(\tR\bsellFrom\x12\x1d\n" +
+	"\n" +
+	"sell_until\x18- \x01(\tR\tsellUntilJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
 	"\x14ProductExpiryDefault\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12H\n" +

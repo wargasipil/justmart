@@ -49,6 +49,21 @@ func (s *ProductService) enrichStock(
 		ready[r.ProductID] = r.Qty
 	}
 
+	// has_recipe (card R2): an item made of recipe lines draws its
+	// ingredients, so the till never treats it as out of stock.
+	var withRecipe []string
+	if err := s.db.WithContext(ctx).Model(&model.ProductRecipeItem{}).
+		Where("product_id IN ?", ids).Distinct().Pluck("product_id", &withRecipe).Error; err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	hasRecipe := make(map[string]bool, len(withRecipe))
+	for _, id := range withRecipe {
+		hasRecipe[id] = true
+	}
+	for _, md := range meds {
+		md.HasRecipe = hasRecipe[md.Id]
+	}
+
 	// On-order: outstanding qty + its value at cost, per product on open POs.
 	// Fetched per LINE rather than pre-summed in SQL because the valuation rate
 	// is the line's NET per-base cost — discount- and PPN-inclusive — whose

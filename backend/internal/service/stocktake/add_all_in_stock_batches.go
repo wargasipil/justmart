@@ -26,7 +26,8 @@ func (s *StocktakeService) AddAllInStockBatches(
 	}
 	whID := common.Deref(session.WarehouseID)
 
-	// Find every batch with current qty > 0 in this warehouse.
+	// Find every batch with current qty > 0 in this warehouse, and every
+	// deficit lot that is minus there (card R2: counting it at 0 settles it).
 	type batchRow struct {
 		BatchID string `gorm:"column:batch_id"`
 	}
@@ -36,7 +37,7 @@ func (s *StocktakeService) AddAllInStockBatches(
 		Select("b.id AS batch_id").
 		Joins("LEFT JOIN stock_movements m ON m.batch_id = b.id AND m.warehouse_id = ?", whID).
 		Group("b.id").
-		Having("COALESCE(SUM(m.qty), 0) > 0").
+		Having("COALESCE(SUM(m.qty), 0) <> 0").
 		Scan(&rows).Error
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

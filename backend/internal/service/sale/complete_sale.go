@@ -89,19 +89,19 @@ func (s *SaleService) CompleteSale(
 		// FEFO consumes stock from the sale's warehouse only.
 		saleWh := common.Deref(sale.WarehouseID)
 
-		// Lock every lot of the cart's products FOR UPDATE (deterministic id
+		// Expand the cart into what it takes out of stock (the recipe engine,
+		// card R2): an item with a recipe draws its ingredients, any other
+		// line draws itself. Every movement keeps the SALE LINE's id, so COGS
+		// (SALE movements by sale_item_id) needs no change.
+		cons, err := resolveConsumption(tx, items)
+		if err != nil {
+			return err
+		}
+
+		// Lock every lot of the CONSUMED products FOR UPDATE (deterministic id
 		// order) BEFORE reading availability, so concurrent CompleteSale /
 		// transfer / adjustment for the same lot serialize and can't oversell.
-		medSet := make(map[string]struct{}, len(items))
-		medIDs := make([]string, 0, len(items))
-		for i := range items {
-			if _, ok := medSet[items[i].ProductID]; ok {
-				continue
-			}
-			medSet[items[i].ProductID] = struct{}{}
-			medIDs = append(medIDs, items[i].ProductID)
-		}
-		if err := common.LockBatchesByProduct(tx, medIDs); err != nil {
+		if err := common.LockBatchesByProduct(tx, consumedProductIDs(cons)); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 
@@ -111,75 +111,13 @@ func (s *SaleService) CompleteSale(
 		// ON its expiry date (common.ExpiryPassed compares shop-local calendar
 		// days), and a "does not expire" lot carries common.NoExpiryDate, so it
 		// never trips this.
-
-		// For each line: consume its BASE-unit quantity across FEFO batches in the
-		// sale's warehouse.
-		for i := range items {
-			item := items[i]
-			needed := item.BaseQty
-			if needed <= 0 {
-				needed = item.Qty // back-compat for any rows created before UOM
-			}
-
-			var batches []model.Batch
-			if err := tx.Where("product_id = ?", item.ProductID).
-				Order("expiry_date ASC").
-				Find(&batches).Error; err != nil {
-				return connect.NewError(connect.CodeInternal, err)
-			}
-
-			// Stock of this line's product, in the sale's warehouse, that FEFO
-			// skipped because its lot had expired. Expired lots
-			// sort first, so every one of them is seen before the line is covered.
-			var expired int64
-			for _, b := range batches {
-				if needed <= 0 {
-					break
-				}
-				var avail int64
-				if err := tx.Model(&model.StockMovement{}).
-					Where("batch_id = ? AND warehouse_id = ?", b.ID, saleWh).
-					Select("COALESCE(SUM(qty), 0)").
-					Scan(&avail).Error; err != nil {
-					return connect.NewError(connect.CodeInternal, err)
-				}
-				if avail <= 0 {
-					continue
-				}
-				if common.ExpiryPassed(b.ExpiryDate, now) {
-					expired += avail
-					continue
-				}
-				take := int64(needed)
-				if take > avail {
-					take = avail
-				}
-
-				saleItemID := item.ID
-				mv := model.StockMovement{
-					BatchID:     b.ID,
-					Qty:         -int32(take),
-					Type:        movementTypeSale,
-					Reason:      "POS sale",
-					UserID:      caller.UserID,
-					SaleItemID:  &saleItemID,
-					WarehouseID: saleWh,
-				}
-				if err := tx.Create(&mv).Error; err != nil {
-					return connect.NewError(connect.CodeInternal, err)
-				}
-
-				needed -= int32(take)
-			}
-
-			// Short: refuse the whole sale (the tx rolls back every movement
-			// written so far). There is no override for expired stock: the fix
-			// is a write-off, or SetBatchExpiry when the date was typed wrong.
-			if needed > 0 {
-				if expired > 0 {
-					return common.TokenError(connect.CodeFailedPrecondition, "sale.stock_expired")
-				}
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.insufficient_stock")
+		//
+		// Each instruction consumes its BASE-unit quantity across FEFO lots in
+		// the sale's warehouse; a short plain line refuses the sale, a short
+		// recipe ingredient goes minus (decision 2, see consume).
+		for _, c := range cons {
+			if err := consume(tx, c, saleWh, caller.UserID, now); err != nil {
+				return err
 			}
 		}
 

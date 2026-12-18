@@ -49,6 +49,52 @@ var restaurantFloor = struct {
 
 var restaurantCategories = []string{"Kopi", "Non-kopi", "Makanan", "Camilan", "Paket"}
 
+// Food cost target per menu category (card R2), basis points.
+var restaurantFoodCostTargets = map[string]int32{"Kopi": 2500, "Non-kopi": 2500, "Makanan": 3500, "Camilan": 3000, "Paket": 3500}
+
+// What each dish is made of (card R2): ingredient SKU -> base units per
+// portion. Every dish has a recipe, so the Kasir sells them all from the
+// ingredients' stock.
+var restaurantRecipes = map[string][]struct {
+	SKU string
+	Qty int64
+}{
+	"MN-001": {{"BB-001", 18}},
+	"MN-002": {{"BB-001", 18}, {"BB-039", 1}},
+	"MN-003": {{"BB-001", 18}, {"BB-003", 150}, {"BB-005", 20}, {"BB-012", 100}, {"BB-039", 1}},
+	"MN-004": {{"BB-001", 18}, {"BB-003", 150}},
+	"MN-005": {{"BB-001", 18}, {"BB-003", 200}},
+	"MN-006": {{"BB-001", 18}, {"BB-003", 120}, {"BB-005", 30}, {"BB-012", 100}},
+	"MN-007": {{"BB-001", 15}},
+	"MN-008": {{"BB-002", 15}, {"BB-006", 15}},
+	"MN-009": {{"BB-007", 10}, {"BB-003", 200}, {"BB-006", 10}},
+	"MN-010": {{"BB-008", 25}, {"BB-003", 200}, {"BB-006", 10}},
+	"MN-011": {{"BB-009", 8}, {"BB-004", 30}},
+	"MN-012": {{"BB-009", 5}, {"BB-006", 20}, {"BB-012", 150}},
+	"MN-013": {{"BB-009", 5}, {"BB-010", 1}, {"BB-006", 15}, {"BB-012", 150}},
+	"MN-014": {{"BB-011", 1}, {"BB-004", 30}, {"BB-012", 100}},
+	"MN-015": {{"BB-013", 150}, {"BB-014", 1}, {"BB-019", 15}, {"BB-023", 20}, {"BB-015", 50}, {"BB-024", 15}, {"BB-038", 1}},
+	"MN-016": {{"BB-017", 120}, {"BB-014", 1}, {"BB-020", 10}, {"BB-023", 20}, {"BB-024", 15}},
+	"MN-017": {{"BB-015", 150}, {"BB-034", 30}, {"BB-021", 15}, {"BB-024", 30}, {"BB-013", 150}},
+	"MN-018": {{"BB-015", 200}, {"BB-023", 30}, {"BB-013", 150}},
+	"MN-019": {{"BB-015", 100}, {"BB-026", 50}, {"BB-037", 5}, {"BB-013", 150}},
+	"MN-020": {{"BB-016", 120}, {"BB-027", 30}, {"BB-026", 50}, {"BB-013", 150}},
+	"MN-021": {{"BB-018", 120}, {"BB-020", 10}, {"BB-022", 5}, {"BB-036", 10}},
+	"MN-022": {{"BB-028", 150}, {"BB-024", 30}, {"BB-025", 2}},
+	"MN-023": {{"BB-029", 2}, {"BB-034", 30}, {"BB-030", 20}, {"BB-024", 30}},
+	"MN-024": {{"BB-031", 2}, {"BB-032", 30}, {"BB-036", 10}},
+	"MN-025": {{"BB-033", 3}, {"BB-021", 10}, {"BB-025", 2}, {"BB-024", 30}},
+	"MN-026": {{"BB-034", 80}, {"BB-022", 10}, {"BB-024", 30}},
+	"MN-027": {{"BB-035", 1}},
+	"MN-028": {{"BB-013", 150}, {"BB-014", 1}, {"BB-019", 15}, {"BB-023", 20}, {"BB-024", 15}, {"BB-009", 5}, {"BB-006", 20}, {"BB-012", 150}, {"BB-040", 1}},
+	"MN-029": {{"BB-001", 36}, {"BB-003", 300}, {"BB-005", 40}, {"BB-031", 2}, {"BB-032", 30}},
+	"MN-030": {{"BB-031", 2}, {"BB-014", 2}, {"BB-036", 10}, {"BB-001", 18}, {"BB-003", 150}},
+}
+
+// Stock minimums (card R2): a quarter of the opening stock, except a few set
+// above what is in stock, so Bahan baku opens with something to buy.
+var restaurantMinStock = map[string]int64{"BB-019": 3000, "BB-038": 200, "BB-005": 2500}
+
 var restaurantSuppliers = []supplierSpec{
 	{"SUP-PASAR", "Pasar Induk Caringin (Bu Euis)", "0812-2233-4455", "Pasar Induk Caringin Blok C, Bandung", "BRI", "0011223344"},
 	{"SUP-KOPI", "Roastery Priangan", "022-7301122", "Jl. Cikutra No. 88, Bandung", "BCA", "4370099112"},
@@ -181,14 +227,16 @@ func (s *seeder) restaurant(e *justdev.DevEnv) (err error) {
 	s.logf("[4/6] menu: %d categories, %d dishes", len(restaurantCategories), len(restaurantMenu))
 	cats := map[string]string{}
 	for _, name := range restaurantCategories {
-		r := must(s.owner.Categories.CreateCategory(s.ctx, req(&inventoryv1.CreateCategoryRequest{Name: name})))("CreateCategory " + name)
+		r := must(s.owner.Categories.CreateCategory(s.ctx, req(&inventoryv1.CreateCategoryRequest{Name: name, FoodCostTargetBp: restaurantFoodCostTargets[name]})))("CreateCategory " + name)
 		cats[name] = r.GetCategory().GetId()
 	}
+	menuIDs := map[string]string{}
 	for _, m := range restaurantMenu {
-		must(s.owner.Products.CreateProduct(s.ctx, req(&inventoryv1.CreateProductRequest{
+		mr := must(s.owner.Products.CreateProduct(s.ctx, req(&inventoryv1.CreateProductRequest{
 			Sku: m.SKU, Name: m.Name, Unit: m.Unit, UnitPrice: m.Price, CategoryId: cats[m.Category],
 			Kind: inventoryv1.ProductKind_PRODUCT_KIND_ITEM, ExpiryDefault: inventoryv1.ExpiryDefault_EXPIRY_DEFAULT_NONE,
 		})))("CreateProduct " + m.SKU)
+		menuIDs[m.SKU] = mr.GetProduct().GetId()
 		s.sum.Products++
 	}
 
@@ -232,6 +280,26 @@ func (s *seeder) restaurant(e *justdev.DevEnv) (err error) {
 		}
 		s.order(s.owner, sup, lines, "Stok awal bahan baku", fmt.Sprintf("FKT-AWAL-%d", sup+1), true, recv, s.now)
 		s.sum.PurchaseOrders["RECEIVED"]++
+	}
+
+	ingredientIDs := map[string]string{}
+	for _, p := range s.products {
+		ingredientIDs[p.spec.SKU] = p.id
+	}
+	s.logf("  recipes for %d dishes, stock minimums for %d ingredients", len(restaurantRecipes), len(restaurantIngredients))
+	for _, m := range restaurantMenu {
+		for _, l := range restaurantRecipes[m.SKU] {
+			must(s.owner.Recipes.AddRecipeLine(s.ctx, req(&inventoryv1.AddRecipeLineRequest{
+				ProductId: menuIDs[m.SKU], ComponentId: ingredientIDs[l.SKU], QtyBase: l.Qty,
+			})))("AddRecipeLine " + m.SKU + " " + l.SKU)
+		}
+	}
+	for _, in := range restaurantIngredients {
+		min, ok := restaurantMinStock[in.SKU]
+		if !ok {
+			min = in.Stock / 4
+		}
+		must(s.owner.Recipes.SetMinStock(s.ctx, req(&inventoryv1.SetMinStockRequest{ProductId: ingredientIDs[in.SKU], MinStock: min})))("SetMinStock " + in.SKU)
 	}
 
 	s.logf("[6/6] Kas & bank: Kas Kasir and QRIS as the takings accounts")

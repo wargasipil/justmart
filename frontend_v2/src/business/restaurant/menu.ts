@@ -90,4 +90,5 @@ export const brand: Pack["brand"] = { icon: Utensils, favicon: "/favicon-restaur
 export const features: Pack["features"] = {
   prescriptions: false,
   expiredLotsUnsellable: true,
+  recipes: true,
 };

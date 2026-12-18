@@ -61,7 +61,10 @@ func (s *WarehouseService) ListWarehouseStats(
 	}
 
 	var activeProducts int64
-	if err := db.Model(&model.Product{}).Where("active = ?", true).Count(&activeProducts).Error; err != nil {
+	// A recipe item (card R2) keeps no stock of its own: never "low".
+	if err := db.Model(&model.Product{}).Where("active = ?", true).
+		Where("NOT EXISTS (SELECT 1 FROM product_recipe_items r WHERE r.product_id = products.id)").
+		Count(&activeProducts).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 

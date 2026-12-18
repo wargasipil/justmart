@@ -102,6 +102,9 @@ export interface ProductLike {
   lastRestockPrice: bigint; // net, per base unit
   manufacturerId: string;
   manufacturerIds: readonly string[];
+  // The product's own stock minimum (base units, 0/absent = none): it
+  // replaces the shop-wide threshold for the restock suggestion.
+  minStock?: bigint;
 }
 
 export const factorOf = (l: Pick<FormLine, "units" | "unitId">) => l.units.find((u) => u.id === l.unitId)?.factor ?? 1;
@@ -405,9 +408,10 @@ export interface Suggestion {
 }
 
 export function suggestionsOf(products: readonly ProductLike[], threshold: number): Suggestion[] {
-  const target = Math.max(1, threshold) * 2;
   const out: Suggestion[] = [];
   for (const p of products) {
+    const min = Number(p.minStock ?? 0n);
+    const target = Math.max(1, min > 0 ? min : threshold) * 2;
     const have = Number(p.readyStock) + Number(p.onOrderStock);
     if (have >= target) continue;
     out.push({ product: p, baseQty: Math.max(1, target - have) });

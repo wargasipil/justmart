@@ -153,6 +153,11 @@ func productToProto(m *model.Product) *inventoryifacev1.Product {
 		ExpiryDefault:        expiryDefaultToProto(m.ExpiryDefault),
 		ExpiryDefaultMonths:  m.ExpiryDefaultMonths,
 		Kind:                 kindToProto(m.ProductKind),
+		MinStock:             m.MinStock,
+		SoldOut:              m.SoldOut,
+		SellDays:             m.SellDays,
+		SellFrom:             m.SellFrom,
+		SellUntil:            m.SellUntil,
 	}
 }
 

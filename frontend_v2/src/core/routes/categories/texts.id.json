@@ -11,7 +11,7 @@
     "viewActive": "Kategori aktif",
     "viewArchived": "Kategori diarsipkan",
     "empty": "Belum ada kategori",
-    "emptyHint": "Tambah golongan dulu, lalu sub-kategorinya.",
+    "emptyHint": "Tambah $t(glossary.group) dulu, lalu sub-kategorinya.",
     "emptyArchived": "Tidak ada kategori yang diarsipkan"
   },
   "col": {
@@ -41,31 +41,33 @@
     "productsText": "{{name}} masih berisi $t(glossary.products) tersebut. Pindahkan ke kategori lain, lalu arsipkan.",
     "subs_one": "Pindahkan dulu {{count}} sub-kategori",
     "subs_other": "Pindahkan dulu {{count}} sub-kategori",
-    "subsText": "{{name}} masih punya sub-kategori tersebut. Pindahkan atau arsipkan dulu, lalu arsipkan golongannya."
+    "subsText": "{{name}} masih punya sub-kategori tersebut. Pindahkan atau arsipkan dulu, lalu arsipkan $t(glossary.group)nya."
   },
   "form": {
     "addTitle": "Tambah kategori",
     "addSubTitle": "Tambah sub-kategori",
     "editTitle": "Ubah kategori",
-    "addDescription": "Golongan berisi sub-kategori; $t(glossary.product) bisa masuk ke keduanya.",
+    "addDescription": "$t(glossary.groupCap) berisi sub-kategori; $t(glossary.product) bisa masuk ke keduanya.",
     "name": "Nama",
     "namePlaceholder": "mis. Perawatan mata",
     "parent": "Induk",
-    "noParent": "— Tanpa induk (golongan)",
+    "noParent": "— Tanpa induk ($t(glossary.group))",
     "parentHint": "Hanya dua tingkat: sub-kategori tidak bisa menjadi induk.",
-    "parentLocked": "{{name}} punya sub-kategori, jadi tetap golongan.",
+    "parentLocked": "{{name}} punya sub-kategori, jadi tetap $t(glossary.group).",
     "note": "Keterangan",
     "optional": " (opsional)",
     "notePlaceholder": "mis. Logo lingkaran biru",
     "rx": "Perlu resep",
     "rxHint": "Penanda saja: tampil di daftar dan halaman kategori. Aturan resep tiap $t(glossary.product) tetap diatur di $t(glossary.product) itu.",
     "added": "{{name}} ditambahkan",
-    "saved": "{{name}} disimpan"
+    "saved": "{{name}} disimpan",
+    "foodCostTarget": "Target food cost (%)",
+    "foodCostTargetHint": "Biaya bahan per porsi dibanding harga jual, paling tinggi. Sub-kategori tanpa target memakai target $t(glossary.group)-nya."
   },
   "detail": {
     "subOf": "Sub-kategori dari {{parent}}",
-    "groupLine_one": "Golongan · {{count}} sub-kategori",
-    "groupLine_other": "Golongan · {{count}} sub-kategori",
+    "groupLine_one": "$t(glossary.groupCap) · {{count}} sub-kategori",
+    "groupLine_other": "$t(glossary.groupCap) · {{count}} sub-kategori",
     "summary": "Ringkasan",
     "contents": "Isi",
     "products": "$t(glossary.productsCap)",
@@ -74,14 +76,16 @@
     "tileProductsGroup": "{{own}} langsung · {{inSubs}} di sub-kategori",
     "tileProductsSub": "Di kategori ini",
     "tileSubs": "Sub-kategori",
-    "tileSubsContext": "Sub-kategori aktif di golongan ini",
+    "tileSubsContext": "Sub-kategori aktif di $t(glossary.group) ini",
     "factName": "Nama",
     "factParent": "Induk",
-    "factNoParent": "— (golongan)",
+    "factNoParent": "— ($t(glossary.group))",
     "factNote": "Keterangan",
     "factRule": "Resep",
     "rxYes": "Perlu resep",
     "rxNo": "Tanpa resep",
+    "factFoodCost": "Target food cost",
+    "factNoFoodCost": "Belum ada target",
     "factAdded": "Ditambahkan",
     "addedBy": "{{date}} oleh {{who}}",
     "notFound": "Kategori ini tidak ditemukan",
@@ -101,6 +105,6 @@
   "subs": {
     "label": "Sub-kategori {{name}}",
     "empty": "Belum ada sub-kategori",
-    "emptyHint": "Tambah sub-kategori untuk memecah golongan ini."
+    "emptyHint": "Tambah sub-kategori untuk memecah $t(glossary.group) ini."
   }
 }

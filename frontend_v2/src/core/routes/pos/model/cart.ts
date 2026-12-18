@@ -14,19 +14,20 @@ import { PaymentSource, type Sale, type SaleItem } from "@gen/pos_iface/v1/sale_
 export interface ProductStock {
   // sellable: base units checkout can take from (the active warehouse).
   sellable: bigint;
-  // expired: base units in lots past their date (pharmacy: never sold).
+  // expired: base units in lots past their date (never sold).
   expired: bigint;
 }
 
 // sumStockByProduct adds GetStockLevels' per-lot rows into per-product
-// stock. In pharmacy mode a lot whose expiry date is before today is not
-// sellable (CompleteSale refuses it), so it counts as expired; retail sells
-// every lot. Same rule as the old cashier.
-export function sumStockByProduct(levels: readonly StockLevel[], pharmacy: boolean, todayIso: string): Map<string, ProductStock> {
+// stock. Where the pack holds expired lots back (pharmacy and retail both,
+// features.expiredLotsUnsellable) a lot whose expiry date is before today is
+// not sellable (CompleteSale skips it and refuses a line only expired stock
+// could cover), so it counts as expired. Same rule as the old cashier.
+export function sumStockByProduct(levels: readonly StockLevel[], holdExpired: boolean, todayIso: string): Map<string, ProductStock> {
   const out = new Map<string, ProductStock>();
   for (const l of levels) {
     const cur = out.get(l.productId) ?? { sellable: 0n, expired: 0n };
-    if (pharmacy && l.expiryDate !== "" && l.expiryDate < todayIso) {
+    if (holdExpired && l.expiryDate !== "" && l.expiryDate < todayIso) {
       if (l.currentQuantity > 0n) cur.expired += l.currentQuantity;
     } else {
       cur.sellable += l.currentQuantity;
@@ -46,6 +47,10 @@ export interface UnitRow {
   unit: ProductUnit;
   available: number;
   expired: number;
+  // recipe: the product is made of recipe lines (the recipe engine, card R2).
+  // It draws its ingredients, which may go minus, so it is never out of
+  // stock itself: available is Infinity.
+  recipe: boolean;
   // bulk: the cheapest bulk price below the unit's own price (a hint only; a
   // line's applied price always comes from the server).
   bulk: ProductPriceTier | null;
@@ -79,13 +84,13 @@ export function searchRows(
     if (!p.active) continue;
     if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) continue;
     const s = stock.get(p.id);
-    const base = Number(s?.sellable ?? 0n);
+    const base = p.hasRecipe ? Number.POSITIVE_INFINITY : Number(s?.sellable ?? 0n);
     const expiredBase = Number(s?.expired ?? 0n);
     for (const unit of p.units.filter((u) => u.sellable && u.active)) {
       const factor = Number(unit.factor) || 1;
       const available = Math.floor(base / factor);
       if (!showOutOfStock && available < 1) continue;
-      out.push({ product: p, unit, available, expired: Math.floor(expiredBase / factor), bulk: bulkHint(p.priceTiers, unit) });
+      out.push({ product: p, unit, available, expired: Math.floor(expiredBase / factor), bulk: bulkHint(p.priceTiers, unit), recipe: p.hasRecipe });
       if (out.length >= max) return out;
     }
   }

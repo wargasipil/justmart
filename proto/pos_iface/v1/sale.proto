@@ -410,6 +410,10 @@ message RefundSaleRequest {
   string sale_id = 1;
   string reason = 2;   // optional free-text reason recorded on the sale
   bool restock = 3;    // true = return goods to stock (RETURN movements) + reverse Rx; false = money-only
+  // With restock: also put back the INGREDIENTS a recipe item drew (card R2).
+  // Off by default: a cooked dish does not go back on the shelf, so a refund
+  // restocks only items sold as themselves.
+  bool restock_ingredients = 4;
 }
 message RefundSaleResponse { Sale sale = 1; }
 

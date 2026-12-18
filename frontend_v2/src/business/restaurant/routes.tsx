@@ -14,6 +14,9 @@ import { routes as productsRoutes } from "../../core/routes/products";
 import ProductsPage from "../../core/routes/products/ProductsPage";
 import { PRODUCTS_VIEW, type CatalogView } from "../../core/routes/products/view";
 import PosPage from "../../core/routes/pos/PosPage";
+import IngredientPage from "./recipes/IngredientPage";
+import IngredientsPage from "./recipes/IngredientsPage";
+import MenuItemPage from "./recipes/MenuItemPage";
 
 // The restaurant pack's screens. R1 is the skeleton: Menu and Bahan baku are
 // core's catalog list narrowed to one product kind with the pack's words; the
@@ -63,12 +66,17 @@ function Home({ children }: { children: ReactNode }) {
 
 export const routes: Record<string, RouteObject[]> = {
   dashboard: dashboardRoutes.map((r) => ({ ...r, element: <Home>{r.element}</Home> }) as RouteObject),
-  // Core's catalog routes with the list narrowed to menu items.
+  // Core's catalog routes with the list narrowed to menu items; a menu
+  // item opens the recipe page (card R2), an ingredient its Bahan baku page.
   products: [
     { path: "products", element: <ProductsPage view={MENU_VIEW} /> },
     ...productsRoutes.filter((r) => r.path !== "products"),
+    { path: "products/:id", element: <MenuItemPage /> },
   ],
-  ingredients: [{ path: "ingredients", element: <ProductsPage view={INGREDIENTS_VIEW} /> }],
+  ingredients: [
+    { path: "ingredients", element: <IngredientsPage /> },
+    { path: "ingredients/:id", element: <IngredientPage /> },
+  ],
   tables: [{ path: "tables/*", element: <Upcoming which="tables" icon={<LayoutGrid />} /> }],
   kitchen: [{ path: "kitchen/*", element: <Upcoming which="kitchen" icon={<ChefHat />} /> }],
 };

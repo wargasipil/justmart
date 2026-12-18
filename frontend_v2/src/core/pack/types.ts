@@ -51,8 +51,12 @@ export interface PackFeatures {
   // Resep: prescription-only products, the POS prescription gate and F5,
   // "Wajib scan resep", the customer's Resep tab, the Rx counts on dashboards.
   prescriptions: boolean;
-  // Expired lots are held back from the sellable stock at the till.
+  // Expired lots are held back from the sellable stock at the till (pharmacy
+  // and retail both: CompleteSale never takes an expired lot, San 2026-12-15).
   expiredLotsUnsellable: boolean;
+  // Recipes (the core recipe engine, card R2): HPP and food cost on the
+  // catalog, the food cost target on a category. The restaurant pack.
+  recipes?: boolean;
 }
 
 // A section a pack adds to Pengaturan (the settings page is a registry).
@@ -88,7 +92,9 @@ export interface Pack {
   workRoutes: Record<string, RouteObject[]>;
   // The sidebar / phone drawer, in order.
   menuLayout: readonly (readonly MenuNode[])[];
-  // The pack's own texts, merged into the app's translations when it loads.
+  // The pack's own texts, merged into the app's translations when it loads
+  // (deep, over core's): mostly its own keys (pack.<type>.*), plus core
+  // texts the pack words its own way (core's are shop-neutral).
   locales: { en: Tree; id: Tree };
   // The nouns every `$t(glossary.*)` text nests (Produk / Obat ...).
   glossary: { en: Tree; id: Tree };

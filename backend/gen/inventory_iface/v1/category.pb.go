@@ -48,6 +48,10 @@ type Category struct {
 	CreatedByName    string `protobuf:"bytes,9,opt,name=created_by_name,json=createdByName,proto3" json:"created_by_name,omitempty"`          // denormalized display name of created_by
 	ProductCount     int32  `protobuf:"varint,10,opt,name=product_count,json=productCount,proto3" json:"product_count,omitempty"`             // ACTIVE products directly in this category (not its subs)
 	SubcategoryCount int32  `protobuf:"varint,11,opt,name=subcategory_count,json=subcategoryCount,proto3" json:"subcategory_count,omitempty"` // ACTIVE sub-categories (0 for a sub-category)
+	// Food cost target (card R2): the highest share of the selling price the
+	// recipe cost should take, basis points (3500 = 35%); 0 = none. A
+	// sub-category without one uses its group's.
+	FoodCostTargetBp int32 `protobuf:"varint,12,opt,name=food_cost_target_bp,json=foodCostTargetBp,proto3" json:"food_cost_target_bp,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -155,6 +159,13 @@ func (x *Category) GetProductCount() int32 {
 func (x *Category) GetSubcategoryCount() int32 {
 	if x != nil {
 		return x.SubcategoryCount
+	}
+	return 0
+}
+
+func (x *Category) GetFoodCostTargetBp() int32 {
+	if x != nil {
+		return x.FoodCostTargetBp
 	}
 	return 0
 }
@@ -381,6 +392,7 @@ type CreateCategoryRequest struct {
 	ParentId         string                 `protobuf:"bytes,2,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"` // a group's id; empty = a new group
 	Note             string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
 	PrescriptionOnly bool                   `protobuf:"varint,4,opt,name=prescription_only,json=prescriptionOnly,proto3" json:"prescription_only,omitempty"`
+	FoodCostTargetBp int32                  `protobuf:"varint,5,opt,name=food_cost_target_bp,json=foodCostTargetBp,proto3" json:"food_cost_target_bp,omitempty"` // 0..10000
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -443,6 +455,13 @@ func (x *CreateCategoryRequest) GetPrescriptionOnly() bool {
 	return false
 }
 
+func (x *CreateCategoryRequest) GetFoodCostTargetBp() int32 {
+	if x != nil {
+		return x.FoodCostTargetBp
+	}
+	return 0
+}
+
 type CreateCategoryResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Category      *Category              `protobuf:"bytes,1,opt,name=category,proto3" json:"category,omitempty"`
@@ -495,6 +514,8 @@ type UpdateCategoryRequest struct {
 	ParentId         string                 `protobuf:"bytes,3,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
 	Note             string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
 	PrescriptionOnly bool                   `protobuf:"varint,5,opt,name=prescription_only,json=prescriptionOnly,proto3" json:"prescription_only,omitempty"`
+	// Absent = unchanged (older callers do not know the field).
+	FoodCostTargetBp *int32 `protobuf:"varint,6,opt,name=food_cost_target_bp,json=foodCostTargetBp,proto3,oneof" json:"food_cost_target_bp,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -562,6 +583,13 @@ func (x *UpdateCategoryRequest) GetPrescriptionOnly() bool {
 		return x.PrescriptionOnly
 	}
 	return false
+}
+
+func (x *UpdateCategoryRequest) GetFoodCostTargetBp() int32 {
+	if x != nil && x.FoodCostTargetBp != nil {
+		return *x.FoodCostTargetBp
+	}
+	return 0
 }
 
 type UpdateCategoryResponse struct {
@@ -1033,7 +1061,7 @@ var File_inventory_iface_v1_category_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_category_proto_rawDesc = "" +
 	"\n" +
-	"!inventory_iface/v1/category.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xdc\x02\n" +
+	"!inventory_iface/v1/category.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\x8b\x03\n" +
 	"\bCategory\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
@@ -1048,7 +1076,8 @@ const file_inventory_iface_v1_category_proto_rawDesc = "" +
 	"\x0fcreated_by_name\x18\t \x01(\tR\rcreatedByName\x12#\n" +
 	"\rproduct_count\x18\n" +
 	" \x01(\x05R\fproductCount\x12+\n" +
-	"\x11subcategory_count\x18\v \x01(\x05R\x10subcategoryCount\"\xab\x01\n" +
+	"\x11subcategory_count\x18\v \x01(\x05R\x10subcategoryCount\x12-\n" +
+	"\x13food_cost_target_bp\x18\f \x01(\x05R\x10foodCostTargetBp\"\xab\x01\n" +
 	"\x15ListCategoriesRequest\x12)\n" +
 	"\x10include_inactive\x18\x01 \x01(\bR\x0fincludeInactive\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -1063,20 +1092,23 @@ const file_inventory_iface_v1_category_proto_rawDesc = "" +
 	"\x12GetCategoryRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"O\n" +
 	"\x13GetCategoryResponse\x128\n" +
-	"\bcategory\x18\x01 \x01(\v2\x1c.inventory_iface.v1.CategoryR\bcategory\"\x89\x01\n" +
+	"\bcategory\x18\x01 \x01(\v2\x1c.inventory_iface.v1.CategoryR\bcategory\"\xb8\x01\n" +
 	"\x15CreateCategoryRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tparent_id\x18\x02 \x01(\tR\bparentId\x12\x12\n" +
 	"\x04note\x18\x03 \x01(\tR\x04note\x12+\n" +
-	"\x11prescription_only\x18\x04 \x01(\bR\x10prescriptionOnly\"R\n" +
+	"\x11prescription_only\x18\x04 \x01(\bR\x10prescriptionOnly\x12-\n" +
+	"\x13food_cost_target_bp\x18\x05 \x01(\x05R\x10foodCostTargetBp\"R\n" +
 	"\x16CreateCategoryResponse\x128\n" +
-	"\bcategory\x18\x01 \x01(\v2\x1c.inventory_iface.v1.CategoryR\bcategory\"\x99\x01\n" +
+	"\bcategory\x18\x01 \x01(\v2\x1c.inventory_iface.v1.CategoryR\bcategory\"\xe5\x01\n" +
 	"\x15UpdateCategoryRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\tparent_id\x18\x03 \x01(\tR\bparentId\x12\x12\n" +
 	"\x04note\x18\x04 \x01(\tR\x04note\x12+\n" +
-	"\x11prescription_only\x18\x05 \x01(\bR\x10prescriptionOnly\"R\n" +
+	"\x11prescription_only\x18\x05 \x01(\bR\x10prescriptionOnly\x122\n" +
+	"\x13food_cost_target_bp\x18\x06 \x01(\x05H\x00R\x10foodCostTargetBp\x88\x01\x01B\x16\n" +
+	"\x14_food_cost_target_bp\"R\n" +
 	"\x16UpdateCategoryResponse\x128\n" +
 	"\bcategory\x18\x01 \x01(\v2\x1c.inventory_iface.v1.CategoryR\bcategory\"(\n" +
 	"\x16ArchiveCategoryRequest\x12\x0e\n" +
@@ -1184,6 +1216,7 @@ func file_inventory_iface_v1_category_proto_init() {
 	if File_inventory_iface_v1_category_proto != nil {
 		return
 	}
+	file_inventory_iface_v1_category_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

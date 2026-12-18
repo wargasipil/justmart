@@ -30,6 +30,15 @@ type Product struct {
 	// What the product is for: ITEM (sold at the till) or INGREDIENT (bahan
 	// baku: stocked, never sold). common.ProductKind*; migration 00075.
 	ProductKind string `gorm:"not null;default:ITEM;column:product_kind"`
+	// Stock minimum, base units (0 = none); migration 00076.
+	MinStock int64 `gorm:"not null;default:0;column:min_stock"`
+	// Ketersediaan (00076): marked sold out by hand, and the days (bitmask,
+	// bit 0 = Monday, 0 = every day) and local hours ("HH:MM", "" = open) the
+	// item is sold. common.SellableNow reads them.
+	SoldOut   bool   `gorm:"not null;default:false;column:sold_out"`
+	SellDays  int32  `gorm:"not null;default:0;column:sell_days"`
+	SellFrom  string `gorm:"not null;default:'';column:sell_from"`
+	SellUntil string `gorm:"not null;default:'';column:sell_until"`
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }

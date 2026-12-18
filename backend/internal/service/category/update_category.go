@@ -44,6 +44,12 @@ func (s *CategoryService) UpdateCategory(
 		"note":              f.note,
 		"prescription_only": f.prescriptionOnly,
 	}
+	if req.Msg.FoodCostTargetBp != nil {
+		if err := checkFoodCostTarget(*req.Msg.FoodCostTargetBp); err != nil {
+			return nil, err
+		}
+		updates["food_cost_target_bp"] = *req.Msg.FoodCostTargetBp
+	}
 	if err := db.Model(c).Updates(updates).Error; err != nil {
 		if c.Active {
 			if e := assertUniqueName(db, f.name, f.parentID, c.ID); e != nil {

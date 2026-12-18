@@ -60,7 +60,9 @@
     "rx": "Prescription only",
     "rxHint": "A label only: shown in the list and on the category's page. Each $t(glossary.product)'s prescription rule is still set on the $t(glossary.product) itself.",
     "added": "{{name}} added",
-    "saved": "{{name}} saved"
+    "saved": "{{name}} saved",
+    "foodCostTarget": "Food cost target (%)",
+    "foodCostTargetHint": "The ingredient cost per portion as a share of the selling price, at most. A sub-category without one uses its $t(glossary.group)'s."
   },
   "detail": {
     "subOf": "Sub-category of {{parent}}",
@@ -82,6 +84,8 @@
     "factRule": "Prescription",
     "rxYes": "Prescription only",
     "rxNo": "No prescription needed",
+    "factFoodCost": "Food cost target",
+    "factNoFoodCost": "No target",
     "factAdded": "Added",
     "addedBy": "{{date}} by {{who}}",
     "notFound": "This category was not found",

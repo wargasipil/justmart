@@ -31,6 +31,7 @@ type api struct {
 	Suppliers     inventoryifacev1connect.SupplierServiceClient
 	Tiers         inventoryifacev1connect.ProductPriceTierServiceClient
 	Categories    inventoryifacev1connect.CategoryServiceClient
+	Recipes       inventoryifacev1connect.RecipeServiceClient
 	Customers     customerifacev1connect.CustomerServiceClient
 	Sales         posifacev1connect.SaleServiceClient
 	POs           purchasingifacev1connect.PurchaseOrderServiceClient
@@ -56,6 +57,7 @@ func newAPI(base, token, warehouseID string) *api {
 		Suppliers:     inventoryifacev1connect.NewSupplierServiceClient(hc, u, opt),
 		Tiers:         inventoryifacev1connect.NewProductPriceTierServiceClient(hc, u, opt),
 		Categories:    inventoryifacev1connect.NewCategoryServiceClient(hc, u, opt),
+		Recipes:       inventoryifacev1connect.NewRecipeServiceClient(hc, u, opt),
 		Customers:     customerifacev1connect.NewCustomerServiceClient(hc, u, opt),
 		Sales:         posifacev1connect.NewSaleServiceClient(hc, u, opt),
 		POs:           purchasingifacev1connect.NewPurchaseOrderServiceClient(hc, u, opt),

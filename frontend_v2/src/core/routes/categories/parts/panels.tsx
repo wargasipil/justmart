@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import type { Category } from "@gen/inventory_iface/v1/category_pb";
 
 import { countText, ymdOfUnix } from "../shared";
+import { usePack } from "../../../pack/active";
 import { type CategoryRow, isGroup, noteOf } from "../tree";
 import { CategoryCell } from "./cells";
 
@@ -37,6 +38,7 @@ export interface SummaryPanelProps {
 export function SummaryPanel({ c, parent, count, subs, onOpenParent }: SummaryPanelProps) {
   const { t } = useTranslation();
   const { lang } = useT();
+  const { prescriptions: rx, recipes } = usePack().features;
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
   const d = (k: string) => t(`v2.categories.detail.${k}`);
   const group = isGroup(c);
@@ -81,7 +83,10 @@ export function SummaryPanel({ c, parent, count, subs, onOpenParent }: SummaryPa
             ),
           },
           { id: "note", label: d("factNote"), value: c.note || none },
-          { id: "rule", label: d("factRule"), value: c.prescriptionOnly ? d("rxYes") : d("rxNo") },
+          ...(rx ? [{ id: "rule", label: d("factRule"), value: c.prescriptionOnly ? d("rxYes") : d("rxNo") }] : []),
+          ...(recipes
+            ? [{ id: "foodCost", label: d("factFoodCost"), value: c.foodCostTargetBp > 0 ? `≤ ${c.foodCostTargetBp / 100}%` : d("factNoFoodCost") }]
+            : []),
           { id: "added", label: d("factAdded"), value: addedText },
         ]}
       />
@@ -105,13 +110,14 @@ export interface SubsPanelProps {
 // beside the tab's title.
 export function SubsPanel({ group, subs, onOpen, onAddSub }: SubsPanelProps) {
   const { t } = useTranslation();
+  const rx = usePack().features.prescriptions;
   const columns = useMemo<Column<CategoryRow, SubColumn>[]>(
     () => [
       { key: "name", header: t("v2.categories.col.name"), value: (r) => r.c.name, cell: (r) => <CategoryCell c={r.c} open={false} />, card: "title" },
-      { key: "note", header: t("v2.categories.col.note"), value: (r) => noteOf(r.c, t("v2.categories.rx")) },
+      { key: "note", header: t("v2.categories.col.note"), value: (r) => noteOf(r.c, rx ? t("v2.categories.rx") : null) },
       { key: "count", header: t("v2.categories.col.count"), value: (r) => r.count, numeric: true },
     ],
-    [t],
+    [t, rx],
   );
 
   return (

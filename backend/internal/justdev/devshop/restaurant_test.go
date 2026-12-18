@@ -68,6 +68,10 @@ func TestSeed_RestaurantOnSQLite(t *testing.T) {
 		"SELECT count(*) FROM products WHERE product_kind = 'INGREDIENT'": 40,
 		"SELECT count(*) FROM categories":                                 5,
 		"SELECT count(*) FROM sales":                                      0,
+		// Every dish has a recipe (card R2); three ingredients start below their minimum.
+		"SELECT count(DISTINCT product_id) FROM product_recipe_items":    30,
+		"SELECT count(*) FROM categories WHERE food_cost_target_bp > 0":  5,
+		"SELECT count(*) FROM products WHERE product_kind = 'INGREDIENT' AND min_stock > 0": 40,
 		"SELECT count(*) FROM users WHERE role IN ('WAITER','KITCHEN')":   3,
 		// Every ingredient arrived (one lot each); no dish has stock.
 		"SELECT count(DISTINCT b.product_id) FROM batches b JOIN products p ON p.id = b.product_id WHERE p.product_kind = 'INGREDIENT'": 40,

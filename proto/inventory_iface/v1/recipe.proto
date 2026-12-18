@@ -1,0 +1,285 @@
+syntax = "proto3";
+
+package inventory_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "inventory_iface/v1/product.proto";
+
+option go_package = "github.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1";
+
+// The recipe engine (card R2; core, decision 14 — the restaurant's UI first,
+// retail bundles later). A product sold at the till (an ITEM) may list what it
+// is made of: recipe lines, each a component product and how many of its BASE
+// units (the recipe unit: g, ml, butir, pcs) ONE base unit of the item takes.
+// CompleteSale then draws the COMPONENTS from stock (FEFO, stamped with the
+// sale line's id, so COGS = the ingredients' lot cost) instead of the item.
+//
+// Rules the server enforces:
+//   - one level deep: a component never has a recipe of its own, and a product
+//     used as a component cannot get one (recipe.component_has_recipe /
+//     recipe.used_as_component); a product is never its own component;
+//   - the item is an ITEM; a component is any active product (bahan baku, a
+//     prep item = setengah jadi, or a stocked item such as bottled water);
+//   - a recipe never blocks a sale: an ingredient the books do not have goes
+//     MINUS (a deficit lot) and shows on the Bahan baku list (decision 2);
+//     the next delivery of that ingredient settles the deficit.
+//
+// HPP (perkiraan) = Σ qty × each component's LATEST purchase price (the newest
+// lot with a cost), never an average. Food cost % = HPP / selling price,
+// against the target set on the item's category (or its group).
+//
+// Every role that may read the catalog reads recipes (cost is readable by
+// every role, common.CanSeeCost); only managers write them. Lots stay hidden
+// from the Kasir and Pelayan: nothing here returns a lot.
+message RecipeLine {
+  string id = 1;
+  string product_id = 2;           // the item the line belongs to
+  string component_id = 3;
+  string component_sku = 4;
+  string component_name = 5;
+  ProductKind component_kind = 6;
+  string component_category_id = 7;
+  string unit = 8;                 // the component's base unit (the recipe unit)
+  int64 qty_base = 9;              // per ONE base unit of the item, in the component's base units
+  // The component's latest purchase price per base unit, as a fraction
+  // (cost_num / cost_den rupiah): 14.000 per kg of 1000 g is 14000/1000.
+  // 0/1 when the component has never been bought with a cost.
+  int64 cost_num = 10;
+  int64 cost_den = 11;
+  int64 line_cost = 12;            // qty_base × cost, rounded half up
+  int64 stock = 13;                // on hand in the active warehouse, base units (negative = minus)
+  int64 min_stock = 14;            // the component's stock minimum (0 = none)
+  string pack_unit = 15;           // the component's largest active unit ("kg"), "" = base only
+  int64 pack_factor = 16;          // base units per pack_unit
+  int32 sort_order = 17;
+}
+
+message RecipeCosting {
+  string product_id = 1;
+  repeated RecipeLine lines = 2;
+  int64 price = 3;                 // the item's base-unit selling price
+  int64 hpp = 4;                   // Σ line_cost: estimated cost of one base unit sold
+  int32 food_cost_bp = 5;          // hpp / price in basis points; 0 when there is no price
+  int32 target_bp = 6;             // the category's food cost target (or its group's); 0 = none
+  bool cost_missing = 7;           // a component has no known purchase price
+  string target_category_id = 8;   // the category the target came from ("" = none)
+}
+
+// Ketersediaan: when the item is sold at the till.
+message MenuAvailability {
+  bool sold_out = 1;               // marked "Habis" by hand
+  int32 sell_days = 2;             // bitmask, bit 0 = Monday .. bit 6 = Sunday; 0 = every day
+  string sell_from = 3;            // "HH:MM" shop-local; "" = from opening
+  string sell_until = 4;           // "HH:MM" shop-local; "" = until closing
+  bool available_now = 5;          // not sold out, and today + now fall in the window
+}
+
+// A menu item's figures for its detail page.
+message MenuItemInfo {
+  string product_id = 1;
+  int64 sold_30d = 2;              // base units sold in the last 30 days (completed sales)
+  int64 sold_prev_30d = 3;         // the 30 days before that
+  MenuAvailability availability = 4;
+  int32 recipe_lines = 5;
+}
+
+enum IngredientStatus {
+  INGREDIENT_STATUS_UNSPECIFIED = 0;
+  INGREDIENT_STATUS_OK = 1;
+  INGREDIENT_STATUS_LOW = 2;       // stock <= its minimum ("Hampir habis")
+  INGREDIENT_STATUS_MINUS = 3;     // stock below zero ("Minus")
+}
+
+// Which ingredients a list shows (the chips of the Bahan baku page).
+enum IngredientFilter {
+  INGREDIENT_FILTER_ALL = 0;       // every active ingredient
+  INGREDIENT_FILTER_TO_BUY = 1;    // minus, or at/below a set minimum ("Perlu dibeli")
+  INGREDIENT_FILTER_MINUS = 2;
+  INGREDIENT_FILTER_UNUSED = 3;    // in no active item's recipe ("Tidak dipakai menu")
+  INGREDIENT_FILTER_ARCHIVED = 4;
+}
+
+message IngredientRow {
+  string id = 1;
+  string sku = 2;
+  string name = 3;
+  string category_id = 4;
+  string unit = 5;                 // base unit (the recipe unit)
+  string pack_unit = 6;            // largest active unit, "" = base only
+  int64 pack_factor = 7;
+  int64 stock = 8;                 // on hand in the active warehouse, base units
+  int64 min_stock = 9;
+  int64 cost_num = 10;             // latest purchase price per base unit = cost_num / cost_den
+  int64 cost_den = 11;
+  int32 used_in = 12;              // active items whose recipe uses it
+  IngredientStatus status = 13;
+  bool active = 14;
+  int64 image_updated_at = 15;
+  int64 used_30d = 16;             // base units consumed by sales in the last 30 days (GetIngredient only)
+}
+
+message IngredientCounts {
+  int32 all = 1;
+  int32 to_buy = 2;
+  int32 minus = 3;
+  int32 unused = 4;
+  int32 archived = 5;
+}
+
+// A product whose recipe uses a component.
+message RecipeUse {
+  string product_id = 1;
+  string sku = 2;
+  string name = 3;
+  int64 qty_base = 4;
+  bool active = 5;
+}
+
+service RecipeService {
+  // GetRecipe: an item's recipe with today's costing (HPP, food cost).
+  rpc GetRecipe(GetRecipeRequest) returns (GetRecipeResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc AddRecipeLine(AddRecipeLineRequest) returns (AddRecipeLineResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateRecipeLine(UpdateRecipeLineRequest) returns (UpdateRecipeLineResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc RemoveRecipeLine(RemoveRecipeLineRequest) returns (RemoveRecipeLineResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // CopyRecipe copies every line of one item onto another whose recipe is
+  // still empty (Duplikat). recipe.target_not_empty otherwise.
+  rpc CopyRecipe(CopyRecipeRequest) returns (CopyRecipeResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // ListRecipeUses: the items whose recipe uses a component ("Dipakai di").
+  rpc ListRecipeUses(ListRecipeUsesRequest) returns (ListRecipeUsesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // GetMenuItem: an item's sales figures and availability.
+  rpc GetMenuItem(GetMenuItemRequest) returns (GetMenuItemResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // SetSoldOut marks an item "Habis" (or available again). The front of
+  // house does this mid-service, so the till's roles may too.
+  rpc SetSoldOut(SetSoldOutRequest) returns (SetSoldOutResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // SetSellWindow sets the days and hours an item is sold (catalog setup).
+  rpc SetSellWindow(SetSellWindowRequest) returns (SetSellWindowResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // ListIngredients pages the INGREDIENT products with their stock in the
+  // active warehouse, minimum, latest purchase price and use count, what
+  // needs action first (minus, then at/below the minimum), then by name.
+  rpc ListIngredients(ListIngredientsRequest) returns (ListIngredientsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // GetIngredientCounts: the chip counts, for the same search as the list.
+  rpc GetIngredientCounts(GetIngredientCountsRequest) returns (GetIngredientCountsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetIngredient(GetIngredientRequest) returns (GetIngredientResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // SetMinStock sets a product's stock minimum (base units; 0 = none).
+  rpc SetMinStock(SetMinStockRequest) returns (SetMinStockResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+message GetRecipeRequest { string product_id = 1; }
+message GetRecipeResponse { RecipeCosting recipe = 1; }
+
+message AddRecipeLineRequest {
+  string product_id = 1;
+  string component_id = 2;
+  int64 qty_base = 3;              // > 0, in the component's base units
+}
+message AddRecipeLineResponse { RecipeCosting recipe = 1; }
+
+message UpdateRecipeLineRequest {
+  string id = 1;
+  int64 qty_base = 2;
+}
+message UpdateRecipeLineResponse { RecipeCosting recipe = 1; }
+
+message RemoveRecipeLineRequest { string id = 1; }
+message RemoveRecipeLineResponse { RecipeCosting recipe = 1; }
+
+message CopyRecipeRequest {
+  string from_product_id = 1;
+  string to_product_id = 2;
+}
+message CopyRecipeResponse { RecipeCosting recipe = 1; }
+
+message ListRecipeUsesRequest {
+  string component_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListRecipeUsesResponse {
+  repeated RecipeUse uses = 1;
+  int32 total = 2;
+}
+
+message GetMenuItemRequest { string product_id = 1; }
+message GetMenuItemResponse { MenuItemInfo item = 1; }
+
+message SetSoldOutRequest {
+  string product_id = 1;
+  bool sold_out = 2;
+}
+message SetSoldOutResponse { MenuAvailability availability = 1; }
+
+message SetSellWindowRequest {
+  string product_id = 1;
+  int32 sell_days = 2;
+  string sell_from = 3;
+  string sell_until = 4;
+}
+message SetSellWindowResponse { MenuAvailability availability = 1; }
+
+message ListIngredientsRequest {
+  string query = 1;                // name or SKU contains
+  IngredientFilter filter = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListIngredientsResponse {
+  repeated IngredientRow ingredients = 1;
+  int32 total = 2;
+}
+
+message GetIngredientCountsRequest { string query = 1; }
+message GetIngredientCountsResponse { IngredientCounts counts = 1; }
+
+message GetIngredientRequest { string product_id = 1; }
+message GetIngredientResponse { IngredientRow ingredient = 1; }
+
+message SetMinStockRequest {
+  string product_id = 1;
+  int64 min_stock = 2;             // base units, >= 0
+}
+message SetMinStockResponse { IngredientRow ingredient = 1; }

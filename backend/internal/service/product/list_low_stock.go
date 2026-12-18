@@ -43,8 +43,13 @@ func (s *ProductService) ListLowStock(
 			Joins("LEFT JOIN batches AS b ON b.product_id = m.id").
 			Joins("LEFT JOIN stock_movements AS sm ON sm.batch_id = b.id AND sm.warehouse_id = ?", warehouseID).
 			Where("m.active = ?", true).
+			// A recipe item (card R2) keeps no stock of its own: its
+			// ingredients are what runs low.
+			Where("NOT EXISTS (SELECT 1 FROM product_recipe_items r WHERE r.product_id = m.id)").
 			Group("m.id").
-			Having("COALESCE(SUM(sm.qty), 0) <= ?", threshold)
+			// A product's own stock minimum (00076) wins over the shop-wide
+			// threshold.
+			Having("COALESCE(SUM(sm.qty), 0) <= CASE WHEN m.min_stock > 0 THEN m.min_stock ELSE ? END", threshold)
 	}
 	// GROUP BY + HAVING can't be counted directly — Count would return one row
 	// per group. Wrap it as a derived table and count the groups.

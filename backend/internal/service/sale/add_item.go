@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -41,6 +42,13 @@ func (s *SaleService) AddItem(
 		// An ingredient (bahan baku) is stocked but never sold at the till.
 		if !common.IsSellableKind(med.ProductKind) {
 			return common.TokenError(connect.CodeFailedPrecondition, ProductNotSellableToken)
+		}
+		// Ketersediaan (card R2): marked "Habis", or outside its days/hours.
+		if med.SoldOut {
+			return common.TokenError(connect.CodeFailedPrecondition, ProductSoldOutToken)
+		}
+		if !common.InSellWindow(&med, time.Now()) {
+			return common.TokenError(connect.CodeFailedPrecondition, ProductNotSoldNowToken)
 		}
 
 		// Resolve the selling unit (box/strip/tablet, …) — default base.
@@ -130,3 +138,11 @@ func (s *SaleService) AddItem(
 // ProductNotSellableToken refuses adding an INGREDIENT (bahan baku) to a sale:
 // it is stocked and bought, never sold (products.product_kind, 00075).
 const ProductNotSellableToken = "sale.product_not_sellable"
+
+// ProductSoldOutToken / ProductNotSoldNowToken refuse an item marked "Habis",
+// or outside the days and hours it is sold (RecipeService.SetSoldOut /
+// SetSellWindow, card R2).
+const (
+	ProductSoldOutToken    = "sale.product_sold_out"
+	ProductNotSoldNowToken = "sale.product_not_sold_now"
+)
