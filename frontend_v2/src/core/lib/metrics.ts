@@ -24,13 +24,28 @@ export type Body = Record<string, number>;
 export const METRIC = {
   sales: "metrics/sales",
   items: "metrics/sales/items",
+  refunds: "metrics/sales/refunds",
   stock: "metrics/stock/ready",
 } as const;
 
 const SERVICE_OF: Record<string, Service> = {
   [METRIC.sales]: "sale",
   [METRIC.items]: "sale",
+  [METRIC.refunds]: "sale",
   [METRIC.stock]: "stock",
+};
+
+// The entity filters each metric can be narrowed by (its supported_filters
+// in the proto; the date range is every metric's). Sending a filter a metric
+// does not support is refused by the server, so a request carries only what
+// its metrics take (scopeFor): Sales and Refunds by cashier and customer,
+// Product sales by product and cashier, Ready stock by product.
+export type FilterKey = "user" | "product" | "customer";
+export const SUPPORTED: Readonly<Record<string, readonly FilterKey[]>> = {
+  [METRIC.sales]: ["user", "customer"],
+  [METRIC.items]: ["product", "user"],
+  [METRIC.refunds]: ["user", "customer"],
+  [METRIC.stock]: ["product"],
 };
 
 const GROUP: Record<Group, GroupType> = {
@@ -77,18 +92,40 @@ function liveClients(): Clients {
 }
 
 // A range of local days, both ends included (YYYY-MM-DD), plus an optional
-// cashier (the USER filter).
+// cashier (the USER filter), product and customer.
 export interface Scope {
   from: string;
   to: string;
   user?: string;
+  product?: string;
+  customer?: string;
 }
 
 export function wireFilters(s: Scope): Filter[] {
   const out: Filter[] = [{ f: { case: "dateRangeFilter", value: { dateMin: s.from, dateMax: s.to } } }];
+  if (s.product) out.push({ f: { case: "productFilter", value: { productId: s.product } } });
   if (s.user) out.push({ f: { case: "userFilter", value: { userId: s.user } } });
+  if (s.customer) out.push({ f: { case: "customerFilter", value: { customerId: s.customer } } });
   return out;
 }
+
+const FILTER_KEYS: readonly FilterKey[] = ["user", "product", "customer"];
+
+// scopeFor is the scope a metric can take: the filters it does not support
+// are left out (its figures then answer for everyone; see narrows).
+export function scopeFor(metricId: string, s: Scope): Scope {
+  const ok = SUPPORTED[metricId] ?? [];
+  const out: Scope = { from: s.from, to: s.to };
+  for (const k of FILTER_KEYS) if (s[k] && ok.includes(k)) out[k] = s[k];
+  return out;
+}
+
+// narrows: every filter set on the scope applies to the metric, so its
+// figures answer the question asked. A screen shows "—" (or nothing) for a
+// metric that does not.
+export const narrows = (metricId: string, s: Scope) => FILTER_KEYS.every((k) => !s[k] || (SUPPORTED[metricId] ?? []).includes(k));
+
+const scopeKey = (s: Scope) => JSON.stringify([s.user ?? "", s.product ?? "", s.customer ?? ""]);
 
 const isTime = (g: Group) => g === "daily" || g === "weekly" || g === "monthly";
 
@@ -133,15 +170,19 @@ export interface Headline {
 // loadSummary is every asked metric's headline over the scope, one call per
 // service, all at once.
 export async function loadSummary(metricIds: readonly string[], scope: Scope, clients: Clients = liveClients()): Promise<Headline> {
-  const groups = new Map<Service, string[]>();
+  // One call per service and per set of filters its metrics take.
+  const groups = new Map<string, { service: Service; scope: Scope; ids: string[] }>();
   for (const id of metricIds) {
-    const s = serviceOf([id]);
-    groups.set(s, [...(groups.get(s) ?? []), id]);
+    const service = serviceOf([id]);
+    const scoped = scopeFor(id, scope);
+    const key = `${service}|${scopeKey(scoped)}`;
+    const g = groups.get(key) ?? { service, scope: scoped, ids: [] };
+    g.ids.push(id);
+    groups.set(key, g);
   }
-  const filters = wireFilters(scope);
   const parts = await Promise.all(
-    [...groups].map(async ([service, ids]) => {
-      const res = await clients[service].metricData({ groupBy: GroupType.SUMMARY, filters, metricIds: ids });
+    [...groups.values()].map(async ({ service, scope: scoped, ids }) => {
+      const res = await clients[service].metricData({ groupBy: GroupType.SUMMARY, filters: wireFilters(scoped), metricIds: ids });
       return { ids, res };
     }),
   );
@@ -168,17 +209,29 @@ export async function loadRows(
   const cells: Rows["cells"] = Object.fromEntries(metricIds.map((id) => [id, {}]));
   if (keys.length === 0) return { cells };
   const client = clients[serviceOf(metricIds)];
-  const filters = wireFilters(scope);
+  // One call per chunk of keys and per set of filters the metrics take.
+  const sets = new Map<string, { scope: Scope; ids: string[] }>();
+  for (const id of metricIds) {
+    const scoped = scopeFor(id, scope);
+    const key = scopeKey(scoped);
+    const g = sets.get(key) ?? { scope: scoped, ids: [] };
+    g.ids.push(id);
+    sets.set(key, g);
+  }
   const chunks: string[][] = [];
   for (let i = 0; i < keys.length; i += MAX_PAGE) chunks.push(keys.slice(i, i + MAX_PAGE));
+  const calls = [...sets.values()].flatMap((set) => chunks.map((chunk) => ({ set, chunk })));
   const answers = await Promise.all(
-    chunks.map((chunk) => client.metricData({ groupBy: GROUP[group], filters, keys: wireKeys(group, chunk), metricIds: [...metricIds] })),
+    calls.map(({ set, chunk }) =>
+      client.metricData({ groupBy: GROUP[group], filters: wireFilters(set.scope), keys: wireKeys(group, chunk), metricIds: [...set.ids] }),
+    ),
   );
   answers.forEach((res, c) => {
-    metricIds.forEach((id, i) => {
+    const { set, chunk } = calls[c]!;
+    set.ids.forEach((id, i) => {
       const value = res.metricDatas[i]?.m.value as { items?: Record<string, unknown> } | undefined;
       const items = value?.items ?? {};
-      for (const key of chunks[c]!) cells[id]![key] = items[key] === undefined ? {} : bodyOf(items[key]);
+      for (const key of chunk) cells[id]![key] = items[key] === undefined ? {} : bodyOf(items[key]);
     });
   });
   return { cells, asOfUnix: oldest(answers.map((a) => a.asOfUnix)) };
@@ -201,7 +254,7 @@ export async function searchKeys(
   clients: Clients = liveClients(),
 ): Promise<Ranked> {
   const client = clients[serviceOf([metricId])];
-  const filters = wireFilters(scope);
+  const filters = wireFilters(scopeFor(metricId, scope));
   const keys: string[] = [];
   for (;;) {
     const limit = Math.min(MAX_PAGE, max - keys.length);

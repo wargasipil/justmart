@@ -1,6 +1,6 @@
 import { Button, HStack, Stack } from '@chakra-ui/react';
 import { AppShell} from '@wargasipil/san-ui-kit';
-import { ArrowDownWideNarrowIcon, ArrowUpNarrowWideIcon, CalendarIcon, DownloadIcon } from 'lucide-react';
+import { ArrowDownWideNarrowIcon, ArrowUpNarrowWideIcon, CalendarIcon, DownloadIcon, FilterIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ChartProps } from '../model/chartData';
 import { todayOf } from '@wargasipil/san-ui-kit';
@@ -9,6 +9,9 @@ import { quickPeriod } from '../model/period';
 import { type Tables, withSpec } from '../tables';
 import type { AnalyticsState } from '../useAnalytics';
 import { ChartCard } from './ChartCard';
+import { FilterChips, FilterSheet } from './FilterControls';
+import { ProductsUnavailable } from './ProductsUnavailable';
+import { filtersOn } from '../model/filters';
 import { PeriodSheet } from './PeriodSheet';
 import { SortSheet } from './SortSheet';
 import { Tiles } from './Tiles';
@@ -29,10 +32,11 @@ export interface PhoneViewProps {
 // view the rows as cards. Export CSV sits in the top bar's "...".
 export function PhoneView({ s, tables, chart, onExport }: PhoneViewProps) {
   const { t } = useWords();
-  const [sheet, setSheet] = useState<'period' | 'sort' | null>(null);
+  const [sheet, setSheet] = useState<'period' | 'sort' | 'filter' | null>(null);
   const periodText = usePeriodText(s.period, true);
   const daily = s.view === 'daily';
-  const onOpen = (which: 'period' | 'sort') => (o: boolean) => setSheet(o ? which : null);
+  const onOpen = (which: 'period' | 'sort' | 'filter') => (o: boolean) => setSheet(o ? which : null);
+  const nOn = filtersOn(s.filters);
 
   return (
     <Stack gap="3">
@@ -46,6 +50,16 @@ export function PhoneView({ s, tables, chart, onExport }: PhoneViewProps) {
           <CalendarIcon />
           {periodText}
         </Button>
+        <Button
+          variant="outline"
+          bg="surface"
+          onClick={() => setSheet('filter')}
+          aria-label={nOn > 0 ? `${t('ana.filter.button')} · ${nOn}` : t('ana.filter.button')}
+          data-testid="phone-filter"
+        >
+          <FilterIcon />
+          {nOn > 0 ? String(nOn) : null}
+        </Button>
         {withSpec(tables, s.view, (spec) => {
           const col = spec.columns.find((c) => c.key === spec.sort?.key);
           const Icon = spec.sort && !spec.sort.desc ? ArrowUpNarrowWideIcon : ArrowDownWideNarrowIcon;
@@ -57,11 +71,22 @@ export function PhoneView({ s, tables, chart, onExport }: PhoneViewProps) {
           );
         })}
       </HStack>
-      <Tiles compared={s.compared} period={s.period} short only={daily ? undefined : ['sales', 'profit']} />
+      <FilterChips filters={s.filters} onFilter={s.setFilter} />
+      <Tiles compared={s.compared} period={s.period} short only={daily ? undefined : ['sales', 'profit']} basis={s.basis} />
       {daily && <ChartCard {...chart} height={150} />}
-      {withSpec(tables, s.view, (spec) => (
-        <ViewTable spec={spec} hidden={s.hidden} phone />
-      ))}
+      {s.productsUnavailable ? (
+        <ProductsUnavailable onClear={() => s.setFilter('customer', '')} />
+      ) : (
+        withSpec(tables, s.view, (spec) => <ViewTable spec={spec} hidden={s.hidden} phone />)
+      )}
+      <FilterSheet
+        open={sheet === 'filter'}
+        onOpenChange={onOpen('filter')}
+        filters={s.filters}
+        onFilter={s.setFilter}
+        onClear={() => s.setFilters({ user: '', product: '', customer: '' })}
+      />
+
       <PeriodSheet
         open={sheet === 'period'}
         onOpenChange={onOpen('period')}

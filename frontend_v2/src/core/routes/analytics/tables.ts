@@ -59,7 +59,7 @@ export function tablesOf(s: AnalyticsState, w: Words, phone: boolean, links: Lin
   const loading = s.viewQ.isPending || s.viewQ.isPlaceholderData;
   return {
     daily: {
-      columns: dailyColumns({ ...w, grain: s.grain, phone }),
+      columns: dailyColumns({ ...w, grain: s.grain, phone, basis: s.basis }),
       rows: s.days,
       shown: s.shown.daily,
       rowKey: (b) => b.key,
@@ -86,7 +86,8 @@ export function tablesOf(s: AnalyticsState, w: Words, phone: boolean, links: Lin
       loading,
     },
     users: {
-      columns: userColumns({ ...w, phone }),
+      columns: userColumns({ ...w, phone, basis: s.basis }),
+
       rows: s.users,
       shown: s.shown.users,
       rowKey: (r) => r.id,

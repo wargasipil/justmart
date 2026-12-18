@@ -15,6 +15,7 @@ import { useArchiveAccount, useMoneyAccounts, useUnarchiveAccount } from "./quer
 
 export const LIST = "/cash-bank";
 export const CATEGORIES = `${LIST}/categories`;
+export const RECAP = `${LIST}/recap`;
 export const accountPath = (id: string) => `${LIST}/${id}`;
 
 // n gives a dialog a new key each time it opens, so it starts afresh.

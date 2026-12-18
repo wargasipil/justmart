@@ -1,5 +1,5 @@
 import { Stack } from "@chakra-ui/react";
-import { AppShell, DetailPage, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { AppShell, DetailPage, SanSkeleton, StatusBadge, todayOf } from "@wargasipil/san-ui-kit";
 import { type MouseEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -12,17 +12,19 @@ import { maskNumber, typeOf } from "./ledger";
 import { CountPanel } from "./parts/CountPanel";
 import { typeIcon } from "./parts/AccountIcon";
 import { ReconcilePanel } from "./parts/ReconcilePanel";
-import { StatementPanel } from "./parts/StatementPanel";
+import { RecapView } from "./parts/RecapView";
+import { firstStatementFilter, type StatementFilter, StatementPanel } from "./parts/StatementPanel";
 import { SummaryPanel } from "./parts/SummaryPanel";
 import { type AccountData, useMoneyAccount, useStatement } from "./queries";
-import { type Month, monthOf, monthsBetween, monthWindow, todayYmd, ymdOfUnix } from "./time";
+import { kindsOf, statementWindow } from "./statementFilter";
 import { LIST, useAccountActions } from "./useAccountActions";
 
 // AccountDetailPage is one money account (/cash-bank/:id): the header (type
 // icon, name and status, "type · number · holder", Pindahkan, Catat
 // transaksi, "..."), the warning while a check is due, and the rail tabs:
-// Ringkasan, then Uang with Mutasi and Cocokkan saldo (Hitung kas for a cash
-// account). The tab is in the address (?tab=statement).
+// Ringkasan, then Uang with Mutasi, Rekap (per day or month over a range) and
+// Cocokkan saldo (Hitung kas for a cash account). The tab is in the address
+// (?tab=statement).
 export default function AccountDetailPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
@@ -56,16 +58,13 @@ function AccountView({ data }: { data: AccountData }) {
   const a = data.account;
   const type = typeOf(a.type);
   const Icon = typeIcon[type];
-  // The Mutasi month lives here so the rail count reads the same month as the
-  // list (the count's query is the list's first page, shared in the cache).
-  const months = useMemo(() => {
-    const today = todayYmd();
-    const first = ymdOfUnix(data.openingAt) ?? ymdOfUnix(a.createdAt) ?? today;
-    return monthsBetween(monthOf(first), monthOf(today));
-  }, [data.openingAt, a.createdAt]);
-  const [month, setMonth] = useState<Month>(months[0]!);
-  const span = monthWindow(month);
-  const statementCount = useStatement(a.id, { from: span.from, to: span.to, page: 0 }).data?.total;
+  // The Mutasi filter (period and kind) lives here so the rail count reads
+  // the same movements as the list (the count's query is the list's first
+  // page, shared in the cache).
+  const [filter, setFilter] = useState<StatementFilter>(firstStatementFilter);
+  const span = statementWindow(filter.period, todayOf());
+  const kinds = useMemo(() => kindsOf(filter.kind), [filter.kind]);
+  const statementCount = useStatement(a.id, { from: span.from, to: span.to, page: 0, kinds }).data?.total;
   const tabs = useMemo(() => tabsOf(t, data, statementCount), [t, data, statementCount]);
   const warnings = useMemo(() => warningsOf(t, lang, data), [t, lang, data]);
   const subtitle = [t(`${K}type.${type}`), a.accountNumber ? maskNumber(a.accountNumber) : "", a.holder ? t(`${K}holder`, { holder: a.holder }) : ""]
@@ -105,7 +104,8 @@ function AccountView({ data }: { data: AccountData }) {
         <DetailPage.Warnings items={warnings} />
         <DetailPage.Tabs>
           <SummaryPanel data={data} />
-          <StatementPanel data={data} months={months} month={month} onMonthChange={setMonth} />
+          <StatementPanel data={data} filter={filter} onFilterChange={setFilter} window={span} kinds={kinds} />
+          <RecapView accountId={a.id} frame={(body) => <DetailPage.Panel value="recap">{body}</DetailPage.Panel>} />
           {type === "cash" ? <CountPanel account={a} /> : <ReconcilePanel account={a} />}
         </DetailPage.Tabs>
       </DetailPage.Root>

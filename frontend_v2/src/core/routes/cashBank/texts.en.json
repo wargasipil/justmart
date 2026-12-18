@@ -82,7 +82,8 @@
     "money": "Money",
     "statement": "Statement",
     "reconcile": "Reconcile balance",
-    "count": "Count cash"
+    "count": "Count cash",
+    "recap": "Summary"
   },
   "warn": {
     "bank": "The balance has not been reconciled since {{date}}",
@@ -124,7 +125,12 @@
     "month": "Month: {{month}}",
     "label": "Statement of {{name}}",
     "empty": "No movements",
-    "emptyHint": "Choose another month."
+    "emptyHint": "Pick another period.",
+    "kind": "Type",
+    "period": "Period",
+    "chipKind": "Type: {{value}}",
+    "emptyHintKind": "Pick another type or clear the Type filter.",
+    "emptyHintAll": "This account has no movements yet."
   },
   "txn": {
     "menu": "Actions for {{what}}",
@@ -137,7 +143,14 @@
     "deleted": "Movement deleted",
     "cancel": "Cancel transaction",
     "cancelled": "Cancelled",
-    "originalDate": "Original date {{date}}"
+    "originalDate": "Original date {{date}}",
+    "open": {
+      "sale": "Open sale {{name}}",
+      "po": "Open PO {{name}}",
+      "account": "Open {{name}}",
+      "asset": "Open Fixed assets",
+      "tax": "Open Tax"
+    }
   },
   "tx": {
     "opening": "Opening balance",
@@ -354,5 +367,77 @@
     "archived": "{{name}} archived",
     "restored": "{{name}} is active again",
     "empty": "No categories yet"
+  },
+  "recapMenu": "Daily summary",
+  "period": {
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "last3Months": "Last 3 months",
+    "thisYear": "This year",
+    "all": "All time"
+  },
+  "kindFilter": {
+    "sale": "Sales",
+    "saleRefund": "Sale refunds",
+    "receivable": "Receivable payments",
+    "supplierPayment": "Supplier payments",
+    "transfer": "Transfers",
+    "capital": "Capital & drawings",
+    "income": "Other income",
+    "expense": "Expenses",
+    "adjustment": "Reconciliation differences",
+    "opening": "Opening balance",
+    "fixedAsset": "Fixed assets",
+    "tax": "Tax payments"
+  },
+  "recap": {
+    "title": "Cash & bank summary",
+    "description": "Money in and out per day or per month, for every account or one",
+    "period": "Period",
+    "grain": "Group by",
+    "by": {
+      "day": "Daily",
+      "month": "Monthly"
+    },
+    "account": "Account",
+    "allAccounts": "All accounts",
+    "allFile": "all accounts",
+    "more": "More",
+    "export": "Export CSV",
+    "exported": "{{n}} rows exported",
+    "capped": "The longest range is {{n}} days; showing the last {{n}} days.",
+    "label": "Money per period",
+    "total": "Total",
+    "perAccount": "Per account",
+    "tile": {
+      "opening": "Opening balance",
+      "in": "In",
+      "out": "Out",
+      "closing": "Closing balance"
+    },
+    "col": {
+      "day": "Date",
+      "month": "Month",
+      "account": "Account",
+      "opening": "Opening",
+      "openingEntries": "Opening entries",
+      "sales": "Sales",
+      "receivables": "Receivable payments",
+      "saleRefunds": "Refunds",
+      "supplierPayments": "Supplier payments",
+      "transfers": "Transfers",
+      "capital": "Capital & drawings",
+      "income": "Other income",
+      "expenses": "Expenses",
+      "adjustments": "Reconciliation differences",
+      "fixedAssets": "Fixed assets",
+      "taxPayments": "Tax",
+      "change": "Change",
+      "closing": "Closing"
+    },
+    "quiet": {
+      "day": "{{n}} days with no movement are not shown.",
+      "month": "{{n}} months with no movement are not shown."
+    }
   }
 }

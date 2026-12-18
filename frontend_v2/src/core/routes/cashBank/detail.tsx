@@ -1,6 +1,6 @@
 import { type DetailActions, type DetailTabTree, icons, type Lang, type WarningItem } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, CalculatorIcon, LayoutGridIcon, ListChecksIcon, ListIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, CalculatorIcon, CalendarRangeIcon, LayoutGridIcon, ListChecksIcon, ListIcon } from "lucide-react";
 
 import type { MoneyAccount } from "./model";
 
@@ -12,8 +12,10 @@ import type { AccountData } from "./queries";
 // "Detail pages", rules 1, 2, 3 and 6).
 
 // tabsOf: the summary, then the Money group with the statement (its count is
-// the movements of the month the Mutasi list shows, so the two agree) and the
-// check tab, whose count of 1 turns amber while the check is due.
+// the movements the Mutasi list shows under its period and kind, so the two
+// agree), Rekap (money in and out per day or month over a range: the old
+// Laporan keuangan for this account) and the check tab, whose count of 1
+// turns amber while the check is due.
 export function tabsOf(t: TFunction, data: AccountData, statementCount?: number): DetailTabTree {
   const a = data.account;
   const check =
@@ -26,6 +28,7 @@ export function tabsOf(t: TFunction, data: AccountData, statementCount?: number)
       label: t(`${K}tab.money`),
       tabs: [
         { value: "statement", label: t(`${K}tab.statement`), icon: <ListIcon />, ...(statementCount === undefined ? {} : { count: statementCount }) },
+        { value: "recap", label: t(`${K}tab.recap`), icon: <CalendarRangeIcon /> },
         { ...check, ...(data.reconcileDue ? { count: 1, needsAction: true } : {}) },
       ],
     },

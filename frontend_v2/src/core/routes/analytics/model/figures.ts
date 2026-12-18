@@ -23,20 +23,29 @@ export interface Totals {
   items: number;
   // perDay is the sales on an average day of the period.
   perDay: number;
+  // refunds: the money refunded in the period (booked on the refund's day)
+  // and how many sales.
+  refunds: number;
+  refundCount: number;
 }
 
-// totalsOf reads a period's headline: Sales (revenue, cogs, profit, count)
-// and Product sales (units sold).
-export function totalsOf(sales: Body | undefined, items: Body | undefined, days: number): Totals {
+// totalsOf reads a period's headline: Sales (revenue, cogs, profit, count),
+// Product sales (units sold) and Refunds. With `lines` (a product filter)
+// sold / cost / profit come from the product's lines instead (Product sales:
+// item revenue, cogs, gross profit), and there is no transaction count.
+export function totalsOf(sales: Body | undefined, items: Body | undefined, days: number, refunds?: Body, lines = false): Totals {
   const s = sales ?? {};
-  const revenue = s.revenue ?? 0;
+  const i = items ?? {};
+  const revenue = lines ? (i.itemRevenue ?? 0) : (s.revenue ?? 0);
   return {
     sales: revenue,
-    cost: s.cogs ?? 0,
-    profit: s.profit ?? 0,
-    tx: s.salesCount ?? 0,
-    items: items?.qtySold ?? 0,
+    cost: lines ? (i.cogs ?? 0) : (s.cogs ?? 0),
+    profit: lines ? (i.grossProfit ?? 0) : (s.profit ?? 0),
+    tx: lines ? 0 : (s.salesCount ?? 0),
+    items: i.qtySold ?? 0,
     perDay: days > 0 ? Math.round(revenue / days) : 0,
+    refunds: refunds?.refundAmount ?? 0,
+    refundCount: refunds?.refundCount ?? 0,
   };
 }
 
@@ -60,6 +69,7 @@ export interface Bucket extends Range {
   profit: number;
   tx: number;
   items: number;
+  refunds: number;
 }
 
 // bucketStart is the first day of the day's day, week (Monday) or month.
@@ -84,20 +94,24 @@ export function bucketsOf(
   r: Range,
   sales: Readonly<Record<string, Body>>,
   items: Readonly<Record<string, Body>>,
+  refunds: Readonly<Record<string, Body>> = {},
+  lines = false,
 ): Bucket[] {
   return spine.map((key) => {
     const first = fromIsoDate(key)!;
     const last = addDays(nextStart(first, grain), -1);
     const s = sales[key] ?? {};
+    const i = items[key] ?? {};
     return {
       key,
       start: compareYmd(first, r.start) < 0 ? r.start : first,
       end: compareYmd(last, r.end) > 0 ? r.end : last,
-      sales: s.revenue ?? 0,
-      cost: s.cogs ?? 0,
-      profit: s.profit ?? 0,
-      tx: s.salesCount ?? 0,
-      items: items[key]?.qtySold ?? 0,
+      sales: lines ? (i.itemRevenue ?? 0) : (s.revenue ?? 0),
+      cost: lines ? (i.cogs ?? 0) : (s.cogs ?? 0),
+      profit: lines ? (i.grossProfit ?? 0) : (s.profit ?? 0),
+      tx: lines ? 0 : (s.salesCount ?? 0),
+      items: i.qtySold ?? 0,
+      refunds: refunds[key]?.refundAmount ?? 0,
     };
   });
 }
@@ -113,7 +127,8 @@ export function spineOf(r: Range, grain: Grain): string[] {
   return out;
 }
 
-export type DailyKey = "date" | "sales" | "cost" | "profit" | "margin" | "tx" | "items";
+export type DailyKey = "date" | "sales" | "cost" | "profit" | "margin" | "tx" | "items" | "refunds";
+
 
 // dailyValue is what a Harian table column sorts by.
 export function dailyValue(b: Bucket, key: DailyKey): number {

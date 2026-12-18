@@ -14,6 +14,7 @@ import {
   type SetWarehouseAccountsRequestSchema,
   type TransferFundsRequestSchema,
   type UpdateAccountRequestSchema,
+  ReportGranularity,
   type WarehouseAccounts,
 } from "@gen/finance_iface/v1/finance_pb";
 
@@ -47,9 +48,12 @@ const ALL_LIMIT = 1000;
 const LEDGER_LIMIT = 500;
 
 export interface StatementOpts {
+  // [from, to) in unix seconds; 0 = an open end.
   from: number;
   to: number;
   page: number;
+  // kinds: the Jenis filter's entry kinds (none = every kind).
+  kinds?: readonly EntryKind[];
 }
 
 export const moneyKeys = {
@@ -61,6 +65,7 @@ export const moneyKeys = {
   ledger: (id: string, from: number, to: number) => ["money", "ledger", id, from, to] as const,
   balanceAt: (id: string, at: number) => ["money", "balanceAt", id, at] as const,
   recons: (id: string, page: number) => ["money", "recons", id, page] as const,
+  recap: (accountId: string, from: number, to: number, monthly: boolean) => ["money", "recap", accountId, from, to, monthly] as const,
   categories: (archived: boolean) => ["money", "categories", archived] as const,
   warehouseAccounts: ["money", "warehouseAccounts"] as const,
 };
@@ -159,8 +164,8 @@ async function statementRows(entries: readonly AccountEntry[]): Promise<MoneyTxn
   return entries.map((e) => txnOf(e, names));
 }
 
-// useStatement: one server page of a month's movements, newest first, each
-// with the balance right after it.
+// useStatement: one server page of the movements of a period (and one kind),
+// newest first, each with the balance right after it.
 export function useStatement(accountId: string, o: StatementOpts) {
   return useQuery({
     queryKey: moneyKeys.statement(accountId, o),
@@ -169,6 +174,7 @@ export function useStatement(accountId: string, o: StatementOpts) {
         accountId,
         fromUnix: BigInt(o.from),
         toUnix: BigInt(o.to),
+        kinds: [...(o.kinds ?? [])],
         limit: PAGE_SIZE,
         offset: o.page * PAGE_SIZE,
       });
@@ -215,6 +221,23 @@ export function useBalanceAt(accountId: string, at: number, enabled = true) {
       return Number(row?.closingBalance ?? res.total?.closingBalance ?? 0n);
     },
     enabled: enabled && !!accountId,
+  });
+}
+
+// useRecap: money in and out per day (or per month) over [from, to), for one
+// account or (accountId "") every account, archived ones included
+// (GetFinanceReport, Rekap).
+export function useRecap(accountId: string, from: number, to: number, monthly: boolean) {
+  return useQuery({
+    queryKey: moneyKeys.recap(accountId, from, to, monthly),
+    queryFn: () =>
+      financeClient.getFinanceReport({
+        fromUnix: BigInt(from),
+        toUnix: BigInt(to),
+        accountIds: accountId ? [accountId] : [],
+        granularity: monthly ? ReportGranularity.MONTH : ReportGranularity.DAY,
+      }),
+    placeholderData: keepPreviousData,
   });
 }
 

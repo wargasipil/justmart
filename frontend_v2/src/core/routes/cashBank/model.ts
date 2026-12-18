@@ -52,6 +52,13 @@ export interface MoneyTxn {
   note: string;
   saleNo: string;
   poNo: string;
+  // The documents the row came from ("" = none): the sale (a sale, its
+  // refund, a credit payment), the restock order (a supplier payment), the
+  // fixed asset and the tax payment. The statement links them.
+  saleId: string;
+  purchaseOrderId: string;
+  fixedAssetId: string;
+  taxPaymentId: string;
   // otherAccountId is the other side of a transfer ("" otherwise).
   otherAccountId: string;
   otherAccountName: string;
@@ -114,6 +121,10 @@ export function txnOf(e: AccountEntry, names: ReadonlyMap<string, string> = new 
     note: e.note,
     saleNo: e.saleNo,
     poNo: e.poNo,
+    saleId: e.saleId,
+    purchaseOrderId: e.purchaseOrderId,
+    fixedAssetId: e.fixedAssetId,
+    taxPaymentId: e.taxPaymentId,
     otherAccountId: e.counterAccountId,
     otherAccountName: names.get(e.counterAccountId) ?? "",
     groupId: e.groupId,

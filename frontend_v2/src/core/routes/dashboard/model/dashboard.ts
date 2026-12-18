@@ -6,10 +6,20 @@ import { addDays, spanDays } from "../../../lib/metrics";
 // the chart points and the recent activity. Days are local calendar days as
 // "YYYY-MM-DD", both ends of a range included (the metrics' rule).
 
-export type Period = "today" | "week" | "month";
+export type Period = "today" | "week" | "month" | "lastMonth" | "last90" | "year";
+// PERIODS are the owner's and the admin's; a cashier's own performance (the
+// old Kinerja saya) also looks back further: last month, 90 days, this year.
 export const PERIODS: readonly Period[] = ["today", "week", "month"];
+export const CASHIER_PERIODS: readonly Period[] = ["today", "week", "month", "lastMonth", "last90", "year"];
 
-export const readPeriod = (v: string | null): Period => (PERIODS.includes(v as Period) ? (v as Period) : "today");
+// readPeriod reads ?period= among the choices the role has (today when unknown).
+export const readPeriod = (v: string | null, allowed: readonly Period[] = PERIODS): Period =>
+  allowed.includes(v as Period) ? (v as Period) : "today";
+
+// Grain is how a cashier's chart cuts the period: hours today, days up to a
+// month, weeks over 90 days, months over the year.
+export type Grain = "hour" | "day" | "week" | "month";
+export const grainOf = (p: Period): Grain => (p === "today" ? "hour" : p === "last90" ? "week" : p === "year" ? "month" : "day");
 
 export interface Range {
   from: string;
@@ -35,6 +45,24 @@ export function windowsOf(period: Period, today: string): Windows {
   const pm = m === 1 ? 12 : m - 1;
   const pad = (n: number) => String(n).padStart(2, "0");
   const prevFirst = `${py}-${pad(pm)}-01`;
+  // The cashier's longer looks: last month whole (against the month before),
+  // the last 90 days (against the 90 before), this year so far (against the
+  // same days of last year).
+  if (period === "lastMonth") {
+    const ppy = pm === 1 ? py - 1 : py;
+    const ppm = pm === 1 ? 12 : pm - 1;
+    return {
+      now: { from: prevFirst, to: `${py}-${pad(pm)}-${pad(daysInMonth(py, pm))}` },
+      before: { from: `${ppy}-${pad(ppm)}-01`, to: `${ppy}-${pad(ppm)}-${pad(daysInMonth(ppy, ppm))}` },
+    };
+  }
+  if (period === "last90") return { now: { from: addDays(today, -89), to: today }, before: { from: addDays(today, -179), to: addDays(today, -90) } };
+  if (period === "year") {
+    return {
+      now: { from: `${y}-01-01`, to: today },
+      before: { from: `${y - 1}-01-01`, to: `${y - 1}-${pad(m)}-${pad(Math.min(d, daysInMonth(y - 1, m)))}` },
+    };
+  }
   return {
     now: { from: `${y}-${pad(m)}-01`, to: today },
     before: { from: prevFirst, to: `${py}-${pad(pm)}-${pad(Math.min(d, daysInMonth(py, pm)))}` },
@@ -182,7 +210,23 @@ export function dayPoints(range: Range, byDay: Readonly<Record<string, number>>,
   });
 }
 
+// seriesPoints are a cashier's chart over a longer period, from the server's
+// buckets in order (GetMyPerformance zero-fills them): a week by its ISO
+// number ("Mg 50" / "W50"), a month by its short name ("Des").
+export function seriesPoints(series: readonly { key: string; value: number }[], grain: Grain, lang: string, weekWord: string): Point[] {
+  return series.map(({ key, value }) => {
+    if (grain === "month") {
+      const [yy, mm] = key.split("-").map(Number) as [number, number];
+      const label = new Date(yy, mm - 1, 1).toLocaleDateString(lang === "en" ? "en-US" : "id-ID", { month: "short" }).replace(/\.$/, "");
+      return { label, value };
+    }
+    if (grain === "week") return { label: `${weekWord}${Number(key.split("-W")[1] ?? 0)}`, value };
+    return { label: String(Number(key.slice(8))), value };
+  });
+}
+
 // hourPoints are today's hours for the cashier: from the first hour with a
+
 // sale (08 at the latest) to the current hour, each with the same hour a
 // week ago as the dashed line. Keys are "YYYY-MM-DDTHH".
 export function hourPoints(

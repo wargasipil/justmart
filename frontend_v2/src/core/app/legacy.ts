@@ -25,11 +25,12 @@ export const LEGACY_LINKS: readonly { from: string; to: string }[] = [
   { from: "purchasing/closed", to: "/purchasing?q=closed" },
   { from: "purchasing/voided", to: "/purchasing?q=voided" },
   { from: "purchasing/suppliers", to: "/inventory/suppliers" },
-  // Keuangan became Kas & bank; its report became Laporan > Arus kas (D9).
+  // Keuangan became Kas & bank. Its per-day report is Kas & bank > Rekap
+  // (P7); the formal statements are under Laporan (D9).
   { from: "finance", to: "/cash-bank" },
   { from: "finance/accounts", to: "/cash-bank" },
   { from: "finance/accounts/:id", to: "/cash-bank/:id" },
-  { from: "finance/report", to: "/reports/cash-flow" },
+  { from: "finance/report", to: "/cash-bank/recap" },
 ];
 
 // legacyTarget fills `to`'s params from the old address's.

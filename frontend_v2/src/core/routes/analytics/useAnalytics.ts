@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { type DailyKey, dailyValue, type Grain } from "./model/figures";
+import { type AnaFilters, basisOf, type FilterName, readFilters, setFilterParams, withFilter } from "./model/filters";
 import { type Period, quickPeriod } from "./model/period";
 import { type ProductKey, productValue, searchProduct, searchUser, sortedRows, type UserKey, userValue } from "./model/rows";
 import { defaultModes, type Mode, type View, viewOf } from "./model/view";
@@ -50,10 +51,16 @@ export function useAnalytics() {
   const [sorts, setSorts] = useState<Sorts>(firstSorts);
   const [queries, setQueries] = useState<Record<View, string>>({ daily: "", products: "", users: "" });
 
-  const comparedQ = useCompared(period);
-  const dailyQ = useDaily(period, grain, view === "daily");
-  const productsQ = useProducts(period, view === "products");
-  const usersQ = useUsers(period, view === "users");
+  // The filters live in the address (?user= &product= &customer=).
+  const filters = readFilters((k) => params.get(k));
+  const setFilters = (f: AnaFilters) => setParams((p) => setFilterParams(p, f), { replace: true });
+  const setFilter = (name: FilterName, id: string) => setFilters(withFilter(filters, name, id));
+  const basis = basisOf(filters);
+
+  const comparedQ = useCompared(period, filters);
+  const dailyQ = useDaily(period, grain, view === "daily", filters);
+  const productsQ = useProducts(period, view === "products", filters);
+  const usersQ = useUsers(period, view === "users", filters);
   const days = useMemo(() => dailyQ.data ?? [], [dailyQ.data]);
   const products = useMemo(() => productsQ.data?.rows ?? [], [productsQ.data]);
   const users = useMemo(() => usersQ.data?.rows ?? [], [usersQ.data]);
@@ -82,7 +89,13 @@ export function useAnalytics() {
     setSort: <V extends View>(v: V, s: Sorts[V]) => setSorts((all) => ({ ...all, [v]: s })),
     queries,
     setQuery: (v: View, q: string) => setQueries((all) => ({ ...all, [v]: q })),
+    filters,
+    setFilter,
+    setFilters,
+    basis,
+    productsUnavailable: view === "products" && !!productsQ.data?.unavailable,
     compared: comparedQ.data,
+
     comparedQ,
     viewQ,
     truncated: view === "products" ? productsQ.data?.truncated : view === "users" ? usersQ.data?.truncated : false,

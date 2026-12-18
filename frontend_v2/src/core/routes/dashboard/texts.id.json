@@ -14,12 +14,18 @@
     "label": "Periode",
     "today": "Hari ini",
     "week": "7 hari terakhir",
-    "month": "Bulan ini"
+    "month": "Bulan ini",
+    "lastMonth": "Bulan lalu",
+    "last90": "90 hari terakhir",
+    "year": "Tahun ini"
   },
   "when": {
     "today": "hari ini",
     "week": "7 hari terakhir",
-    "month": "bulan ini"
+    "month": "bulan ini",
+    "lastMonth": "bulan lalu",
+    "last90": "90 hari terakhir",
+    "year": "tahun ini"
   },
   "vs": {
     "today": "vs {{day}} lalu",
@@ -57,7 +63,10 @@
     "rxWaiting": "Resep menunggu ditebus",
     "myUnpaid": "Penjualan tempo saya belum lunas"
   },
-  "best": { "title": "$t(glossary.productCap) terlaris {{when}}", "none": "Belum ada penjualan." },
+  "best": {
+    "title": "$t(glossary.productCap) terlaris {{when}}",
+    "none": "Belum ada penjualan."
+  },
   "cashiers": {
     "title": "Per kasir {{when}}",
     "row": "{{money}} · {{n}}",
@@ -80,9 +89,14 @@
     "last": "Transaksi terakhir",
     "lastNone": "Belum ada",
     "hourly": "Penjualan saya per jam",
-    "daily": "Penjualan saya per hari"
+    "daily": "Penjualan saya per hari",
+    "weekly": "Penjualan saya per minggu",
+    "monthly": "Penjualan saya per bulan",
+    "weekShort": "Mg "
   },
-  "shift": { "title": "Untuk shift ini" },
+  "shift": {
+    "title": "Untuk shift ini"
+  },
   "million": "{{n}} jt",
   "thousand": "{{n}} rb",
   "moneyShort": "Rp {{n}}"

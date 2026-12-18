@@ -82,7 +82,8 @@
     "money": "Uang",
     "statement": "Mutasi",
     "reconcile": "Cocokkan saldo",
-    "count": "Hitung kas"
+    "count": "Hitung kas",
+    "recap": "Rekap"
   },
   "warn": {
     "bank": "Saldo belum dicocokkan sejak {{date}}",
@@ -124,7 +125,12 @@
     "month": "Bulan: {{month}}",
     "label": "Mutasi {{name}}",
     "empty": "Tidak ada mutasi",
-    "emptyHint": "Pilih bulan lain."
+    "emptyHint": "Pilih periode lain.",
+    "kind": "Jenis",
+    "period": "Periode",
+    "chipKind": "Jenis: {{value}}",
+    "emptyHintKind": "Pilih jenis lain atau hapus filter Jenis.",
+    "emptyHintAll": "Akun ini belum punya mutasi."
   },
   "txn": {
     "menu": "Aksi untuk {{what}}",
@@ -137,7 +143,14 @@
     "deleted": "Mutasi dihapus",
     "cancel": "Batalkan transaksi",
     "cancelled": "Dibatalkan",
-    "originalDate": "Tanggal asli {{date}}"
+    "originalDate": "Tanggal asli {{date}}",
+    "open": {
+      "sale": "Buka penjualan {{name}}",
+      "po": "Buka PO {{name}}",
+      "account": "Buka {{name}}",
+      "asset": "Buka Aset tetap",
+      "tax": "Buka Pajak"
+    }
   },
   "tx": {
     "opening": "Saldo awal",
@@ -354,5 +367,77 @@
     "archived": "{{name}} diarsipkan",
     "restored": "{{name}} aktif lagi",
     "empty": "Belum ada kategori"
+  },
+  "recapMenu": "Rekap per hari",
+  "period": {
+    "thisMonth": "Bulan ini",
+    "lastMonth": "Bulan lalu",
+    "last3Months": "3 bulan terakhir",
+    "thisYear": "Tahun ini",
+    "all": "Semua waktu"
+  },
+  "kindFilter": {
+    "sale": "Penjualan",
+    "saleRefund": "Refund penjualan",
+    "receivable": "Pelunasan piutang",
+    "supplierPayment": "Bayar pemasok",
+    "transfer": "Pindah dana",
+    "capital": "Modal & prive",
+    "income": "Pemasukan lain",
+    "expense": "Pengeluaran",
+    "adjustment": "Selisih pencocokan",
+    "opening": "Saldo awal",
+    "fixedAsset": "Aset tetap",
+    "tax": "Setoran pajak"
+  },
+  "recap": {
+    "title": "Rekap kas & bank",
+    "description": "Uang masuk dan keluar per hari atau per bulan, untuk semua akun atau satu akun",
+    "period": "Periode",
+    "grain": "Kelompokkan per",
+    "by": {
+      "day": "Harian",
+      "month": "Bulanan"
+    },
+    "account": "Akun",
+    "allAccounts": "Semua akun",
+    "allFile": "semua akun",
+    "more": "Lainnya",
+    "export": "Ekspor CSV",
+    "exported": "{{n}} baris diekspor",
+    "capped": "Rentang paling panjang {{n}} hari; yang tampil {{n}} hari terakhir.",
+    "label": "Rekap uang per periode",
+    "total": "Total",
+    "perAccount": "Per akun",
+    "tile": {
+      "opening": "Saldo awal",
+      "in": "Masuk",
+      "out": "Keluar",
+      "closing": "Saldo akhir"
+    },
+    "col": {
+      "day": "Tanggal",
+      "month": "Bulan",
+      "account": "Akun",
+      "opening": "Saldo awal",
+      "openingEntries": "Saldo awal dicatat",
+      "sales": "Penjualan",
+      "receivables": "Pelunasan piutang",
+      "saleRefunds": "Refund",
+      "supplierPayments": "Bayar pemasok",
+      "transfers": "Pindah dana",
+      "capital": "Modal & prive",
+      "income": "Pemasukan lain",
+      "expenses": "Pengeluaran",
+      "adjustments": "Selisih pencocokan",
+      "fixedAssets": "Aset tetap",
+      "taxPayments": "Pajak",
+      "change": "Perubahan",
+      "closing": "Saldo akhir"
+    },
+    "quiet": {
+      "day": "{{n}} hari tanpa mutasi tidak ditampilkan.",
+      "month": "{{n}} bulan tanpa mutasi tidak ditampilkan."
+    }
   }
 }

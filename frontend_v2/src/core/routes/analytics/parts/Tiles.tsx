@@ -1,11 +1,12 @@
-import { Stat, SummaryTiles, type Trend} from '@wargasipil/san-ui-kit';
+import { Stat, SummaryTiles, type Trend } from '@wargasipil/san-ui-kit';
 import { type Compared, change, type Totals } from '../model/figures';
+import type { Basis } from '../model/filters';
 import { money, number, shortMoney } from '../model/format';
 import { useWords } from '../words';
 import { dayCount, type Range } from '../model/period';
 
-type TileKey = 'sales' | 'cost' | 'profit' | 'perDay';
-const all: readonly TileKey[] = ['sales', 'cost', 'profit', 'perDay'];
+export type TileKey = 'sales' | 'cost' | 'profit' | 'perDay' | 'refunds';
+const all: readonly TileKey[] = ['sales', 'cost', 'profit', 'perDay', 'refunds'];
 
 export interface TilesProps {
   // compared is unset while it loads (the tiles show their skeleton).
@@ -13,23 +14,33 @@ export interface TilesProps {
   period: Range;
   // short writes the money short and leaves out the comparison line (phones).
   short?: boolean;
-  // only lists the tiles to show (default all four).
+  // only lists the tiles to show (default all five).
   only?: readonly TileKey[];
+  // basis says which numbers the filters on cannot narrow ("—").
+  basis?: Basis;
 }
 
-// Tiles are the four numbers of the period (sold, cost of goods, profit,
-// average per day), each with its change against the period of the same
-// length before it ("▲ 9% vs 14 hari sebelumnya"). Rising costs read red.
-export function Tiles({ compared, period, short = false, only = all }: TilesProps) {
+// Tiles are the numbers of the period (sold, cost of goods, profit, average
+// per day, refunds), each with its change against the period of the same
+// length before it ("▲ 9% vs 14 hari sebelumnya"). Rising costs and refunds
+// read red. Refunds are booked on the refund's day; with a product filter
+// they cannot be narrowed and show "—".
+export function Tiles({ compared, period, short = false, only = all, basis }: TilesProps) {
   const i18n = useWords();
   const { t, lang } = i18n;
   const n = dayCount(period);
   const vs = n === 1 ? t('ana.vsDay') : t('ana.vs', { n: number(n, lang) });
   const tile = (key: TileKey) => {
-    if (!compared) return <Stat key={key} label={t(`ana.tile.${key}`)} loading size={short ? 'sm' : 'md'} data-testid={`tile-${key}`} />;
+    const size = short ? 'sm' : 'md';
+    if (!compared) return <Stat key={key} label={t(`ana.tile.${key}`)} loading size={size} data-testid={`tile-${key}`} />;
+    if (key === 'refunds' && basis && !basis.refunds) {
+      return <Stat key={key} label={t('ana.tile.refunds')} value="—" help={short ? undefined : t('ana.notNarrowed')} size={size} data-testid={`tile-${key}`} />;
+    }
     const { now, before } = compared;
     const pct = change(now[key], before ? before[key as keyof Totals] : null);
     const trend: Trend = pct === null || pct === 0 ? 'flat' : pct > 0 ? 'up' : 'down';
+    const help =
+      key === 'refunds' ? t('ana.refundCount', { n: number(now.refundCount, lang) }) : pct === null ? t('ana.noBefore') : vs;
     return (
       <Stat
         key={key}
@@ -37,9 +48,9 @@ export function Tiles({ compared, period, short = false, only = all }: TilesProp
         value={short ? shortMoney(i18n, now[key]) : money(now[key], lang)}
         delta={pct === null ? undefined : `${Math.abs(pct)}%`}
         trend={trend}
-        goodWhen={key === 'cost' ? 'down' : 'up'}
-        help={short ? undefined : pct === null ? t('ana.noBefore') : vs}
-        size={short ? 'sm' : 'md'}
+        goodWhen={key === 'cost' || key === 'refunds' ? 'down' : 'up'}
+        help={short ? undefined : help}
+        size={size}
         data-testid={`tile-${key}`}
       />
     );

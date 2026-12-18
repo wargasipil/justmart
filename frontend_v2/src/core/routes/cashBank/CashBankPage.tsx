@@ -1,6 +1,6 @@
 import { Button, Stack, useBreakpointValue } from "@chakra-ui/react";
 import { AppShell, DataTable, type DataTableGroups, EmptyState, icons, PageHeader, SanSkeleton } from "@wargasipil/san-ui-kit";
-import { ArchiveIcon, ArrowLeftRightIcon, ListIcon, ReceiptIcon, TagsIcon, WalletIcon } from "lucide-react";
+import { ArchiveIcon, ArrowLeftRightIcon, CalendarRangeIcon, ListIcon, ReceiptIcon, TagsIcon, WalletIcon } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
@@ -12,12 +12,13 @@ import { K, useLang } from "./format";
 import { accountTypes, typeOf } from "./ledger";
 import { TotalsBar } from "./parts/TotalsBar";
 import { useMoneyAccounts, useMoneySummary } from "./queries";
-import { CATEGORIES, useAccountActions } from "./useAccountActions";
+import { CATEGORIES, RECAP, useAccountActions } from "./useAccountActions";
 import { lastLine, subLine } from "./words";
 
 // CashBankPage is "Kas & bank" (/cash-bank, OWNER + PHARMACIST): the header
 // with Pindahkan uang (outline), Tambah akun (the solid main action) and a
-// "..." (Akun untuk penjualan, Kategori transaksi, Lihat arsip); the totals;
+// "..." (Rekap per hari, Akun untuk penjualan, Kategori transaksi, Lihat
+// arsip); the totals;
 // then the open table of accounts under a heading per type (DataTable's
 // groups). A row opens the account. On phones: cards per type, Tambah in the
 // top bar and the rest in its "...". `?archived=1` shows the archived
@@ -50,11 +51,12 @@ export default function CashBankPage() {
   const move = { value: "move", label: t(`${K}move`), icon: <ArrowLeftRightIcon />, onSelect: () => moveFrom() };
   const sales = { value: "sales", label: t(`${K}salesAccounts`), icon: <ReceiptIcon />, onSelect: salesAccounts };
   const categories = { value: "categories", label: t(`${K}categoriesMenu`), icon: <TagsIcon />, onSelect: () => navigate(CATEGORIES) };
+  const recap = { value: "recap", label: t(`${K}recapMenu`), icon: <CalendarRangeIcon />, onSelect: () => navigate(RECAP) };
   const view = archived
     ? { value: "active", label: t(`${K}showActive`), icon: <ListIcon />, onSelect: () => showArchive(false) }
     : { value: "archive", label: t(`${K}showArchive`), icon: <ArchiveIcon />, onSelect: () => showArchive(true) };
   // Admin reads: no add, move or sales accounts.
-  const more = canWrite ? [sales, categories, view] : [categories, view];
+  const more = canWrite ? [recap, sales, categories, view] : [recap, categories, view];
 
   return (
     <AppShell.Page>

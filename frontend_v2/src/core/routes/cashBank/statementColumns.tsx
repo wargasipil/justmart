@@ -1,11 +1,13 @@
 import { chakra, Stack } from "@chakra-ui/react";
 import { type Column, dateNames, type Lang, StatusBadge } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
+import { Link } from "react-router";
 
 import type { MoneyTxn } from "./model";
 
 import { K, plain, signed, unixDayText } from "./format";
 import { type TxnActions, TxnMenu } from "./parts/TxnMenu";
+import type { DocLink } from "./statementFilter";
 import { timeText, ymdOfUnix } from "./time";
 import type { Wording } from "./words";
 
@@ -14,6 +16,8 @@ import type { Wording } from "./words";
 export interface StatementRow extends Wording {
   txn: MoneyTxn;
   text: string;
+  // link is the row's document (statementFilter docLinkOf); null = none.
+  link: DocLink | null;
 }
 
 export type StatementColumn = "time" | "description" | "amount" | "balance" | "actions";
@@ -36,13 +40,22 @@ const amountCell = (r: StatementRow, lang: Lang) => (
   </chakra.span>
 );
 
-// descriptionCell: the description with a "Dibatalkan" badge on a cancelled
-// row, the line under it, and the real date of a row moved out of a closed
+// descriptionCell: the description (a link to the row's document: the sale,
+// the restock order, the other account...) with a "Dibatalkan" badge on a
+// cancelled row, the line under it, and the real date of a row moved out of a closed
 // period ("Tanggal asli 30 Nov 2026").
 const descriptionCell = (r: StatementRow, t: TFunction, lang: Lang) => (
   <Stack as="span" gap="0" minW="0">
     <chakra.span color="ink" display="inline-flex" alignItems="center" gap="2" flexWrap="wrap">
-      {r.main}
+      {r.link ? (
+        <chakra.span color="brand.fg" fontWeight="medium" textDecoration="underline" textUnderlineOffset="2px" _hover={{ color: "brand.emphasized" }}>
+          <Link to={r.link.href} onClick={(e) => e.stopPropagation()} data-testid="txn-link">
+            {r.main}
+          </Link>
+        </chakra.span>
+      ) : (
+        r.main
+      )}
       {r.txn.reversedById && <StatusBadge status="skipped" size="sm" label={t(`${K}txn.cancelled`)} />}
     </chakra.span>
     {r.sub && (
@@ -95,7 +108,7 @@ export function statementColumnsOf(t: TFunction, lang: Lang, actions: TxnActions
     {
       key: "actions",
       header: "",
-      cell: (r) => <TxnMenu txn={r.txn} what={r.main} text={r.text} actions={actions} />,
+      cell: (r) => <TxnMenu txn={r.txn} what={r.main} text={r.text} link={r.link} actions={actions} />,
       sortable: false,
       width: "3rem",
       card: "badge",

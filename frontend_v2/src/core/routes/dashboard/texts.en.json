@@ -14,12 +14,18 @@
     "label": "Period",
     "today": "Today",
     "week": "Last 7 days",
-    "month": "This month"
+    "month": "This month",
+    "lastMonth": "Last month",
+    "last90": "Last 90 days",
+    "year": "This year"
   },
   "when": {
     "today": "today",
     "week": "last 7 days",
-    "month": "this month"
+    "month": "this month",
+    "lastMonth": "last month",
+    "last90": "the last 90 days",
+    "year": "this year"
   },
   "vs": {
     "today": "vs last {{day}}",
@@ -57,7 +63,10 @@
     "rxWaiting": "Prescriptions waiting to be filled",
     "myUnpaid": "My credit sales still owed"
   },
-  "best": { "title": "Best sellers {{when}}", "none": "No sales yet." },
+  "best": {
+    "title": "Best sellers {{when}}",
+    "none": "No sales yet."
+  },
   "cashiers": {
     "title": "Per cashier {{when}}",
     "row": "{{money}} · {{n}}",
@@ -80,9 +89,14 @@
     "last": "Last sale",
     "lastNone": "None yet",
     "hourly": "My sales per hour",
-    "daily": "My sales per day"
+    "daily": "My sales per day",
+    "weekly": "My sales per week",
+    "monthly": "My sales per month",
+    "weekShort": "W"
   },
-  "shift": { "title": "For this shift" },
+  "shift": {
+    "title": "For this shift"
+  },
   "million": "{{n}}M",
   "thousand": "{{n}}K",
   "moneyShort": "Rp {{n}}"

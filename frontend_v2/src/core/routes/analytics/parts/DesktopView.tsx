@@ -4,6 +4,8 @@ import { type Tables, withSpec } from '../tables';
 import type { AnalyticsState } from '../useAnalytics';
 import type { ChartProps } from '../model/chartData';
 import { ChartCard } from './ChartCard';
+import { FilterButton, FilterChips } from './FilterControls';
+import { ProductsUnavailable } from './ProductsUnavailable';
 import type { MoreMenuProps } from './MoreMenu';
 import { PeriodControls } from './PeriodControls';
 import { Tiles } from './Tiles';
@@ -27,7 +29,13 @@ export interface DesktopViewProps {
 //     Chart / Table, "...") and the sortable table (or the chart).
 export function DesktopView({ s, tables, chart, more }: DesktopViewProps) {
   const [picking, setPicking] = useState(false);
-  const period = <PeriodControls s={s} picking={picking} onPicking={setPicking} />;
+  const period = (
+    <>
+      <PeriodControls s={s} picking={picking} onPicking={setPicking} />
+      <FilterButton filters={s.filters} onFilter={s.setFilter} onClear={() => s.setFilters({ user: '', product: '', customer: '' })} />
+    </>
+  );
+  const chips = <FilterChips filters={s.filters} onFilter={s.setFilter} />;
   const actions = <ViewActions s={s} more={more} />;
   const table = (inCard: boolean) =>
     withSpec(tables, s.view, (spec) => (
@@ -43,23 +51,38 @@ export function DesktopView({ s, tables, chart, more }: DesktopViewProps) {
             {period}
             {actions}
           </HStack>
-          <Tiles compared={s.compared} period={s.period} />
+          {chips}
+          <Tiles compared={s.compared} period={s.period} basis={s.basis} />
           {s.mode === 'chart' ? <ChartCard {...chart} /> : table(false)}
         </Stack>
-      ) : s.mode === 'table' ? (
-        table(true)
+      ) : s.productsUnavailable ? (
+        <Stack gap="4">
+          <HStack gap="2" wrap="wrap" data-testid="toolbar">
+            {period}
+          </HStack>
+          {chips}
+          <ProductsUnavailable onClear={() => s.setFilter('customer', '')} />
+        </Stack>
       ) : (
-        <ChartCard
-          {...chart}
-          height={260}
-          toolbar={
-            <>
-              {period}
-              {actions}
-            </>
-          }
-        />
+        <Stack gap="3">
+          {chips}
+          {s.mode === 'table' ? (
+            table(true)
+          ) : (
+            <ChartCard
+              {...chart}
+              height={260}
+              toolbar={
+                <>
+                  {period}
+                  {actions}
+                </>
+              }
+            />
+          )}
+        </Stack>
       )}
+
     </>
   );
 }

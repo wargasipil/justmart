@@ -28,7 +28,7 @@ function statementTab(statementCount?: number): Tab | undefined {
 }
 
 describe("account detail tabs", () => {
-  it("the Mutasi count is the shown month's, never the all-time total, and absent while loading @FIN-30", () => {
+  it("the Mutasi count is what the list shows under its period and kind, never the all-time total, and absent while loading @FIN-30", () => {
     expect(statementTab(6)?.count).toBe(6);
     expect(statementTab(0)?.count).toBe(0);
     expect(statementTab(undefined)?.count).toBeUndefined();

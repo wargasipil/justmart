@@ -12,7 +12,7 @@ describe("old links", () => {
     expect(legacyFor("/finance")).toBe("/cash-bank");
     expect(legacyFor("/finance/accounts")).toBe("/cash-bank");
     expect(legacyFor("/finance/accounts/acc-7")).toBe("/cash-bank/acc-7");
-    expect(legacyFor("/finance/report")).toBe("/reports/cash-flow");
+    expect(legacyFor("/finance/report")).toBe("/cash-bank/recap");
     // addresses that kept their place are not touched
     expect(legacyFor("/purchasing/0b8d-po-id")).toBeUndefined();
     expect(legacyFor("/products")).toBeUndefined();

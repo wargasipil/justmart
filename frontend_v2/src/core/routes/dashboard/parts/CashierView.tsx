@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import { localDay } from "../../../lib/metrics";
 import { useLang } from "../../suppliers/format";
 import { count, K, money, shortMoney } from "../format";
-import { averageOf, dayPoints, hourPoints, type Period, shiftTodos, timeText, windowsOf } from "../model/dashboard";
+import { averageOf, CASHIER_PERIODS, grainOf, hourPoints, type Period, seriesPoints, shiftTodos, timeText } from "../model/dashboard";
 import { useMyFigures, useMyLastSale, useShiftTodos } from "../myQueries";
 import { OpenPosBar } from "./OpenPosBar";
 import { Panel } from "./Panel";
@@ -40,14 +40,16 @@ export function CashierView({ userId, name, role, warehouse, period, onPeriod, p
   const todos = useShiftTodos(userId, pharmacy);
   const m = mine.data;
   const size = phone ? "sm" : "md";
-  const hourly = period === "today";
+  const grain = grainOf(period);
+  const hourly = grain === "hour";
+  const chartTitle = t(`${K}my.${grain === "hour" ? "hourly" : grain === "day" ? "daily" : grain === "week" ? "weekly" : "monthly"}`);
   const weekday = new Date().toLocaleDateString(lang === "en" ? "en-US" : "id-ID", { weekday: "long" });
 
   const data = !m
     ? []
     : hourly
       ? hourPoints(m.buckets, m.lastWeek, new Date().getHours())
-      : dayPoints(windowsOf(period, today).now, m.buckets, lang);
+      : seriesPoints(m.series, grain, lang, t(`${K}my.weekShort`));
 
   return (
     <>
@@ -55,7 +57,7 @@ export function CashierView({ userId, name, role, warehouse, period, onPeriod, p
         <PageHeader.Title>{t(`${K}hello`, { name })}</PageHeader.Title>
         <PageHeader.Description>{t(`${K}cashierLine`, { role, warehouse })}</PageHeader.Description>
         <PageHeader.Actions>
-          <PeriodMenu value={period} onChange={onPeriod} />
+          <PeriodMenu value={period} onChange={onPeriod} periods={CASHIER_PERIODS} />
           {!phone && (
             <Button asChild colorPalette="brand" size="lg" data-testid="open-pos">
               <Link to="/pos">
@@ -93,9 +95,10 @@ export function CashierView({ userId, name, role, warehouse, period, onPeriod, p
       </SimpleGrid>
 
       <Grid templateColumns={{ base: "1fr", lg: "3fr 2fr" }} gap="4" mt="4">
-        <Panel title={t(hourly ? `${K}my.hourly` : `${K}my.daily`)} order={{ base: 2, lg: 1 }}>
+        <Panel title={chartTitle} order={{ base: 2, lg: 1 }}>
           <BarChart
-            label={t(hourly ? `${K}my.hourly` : `${K}my.daily`)}
+            label={chartTitle}
+
             data={data}
             loading={mine.isPending}
             highlight={data.length - 1}

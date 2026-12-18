@@ -10,20 +10,21 @@ import { useActiveWarehouse } from "../../lib/warehouse";
 import { usePack } from "../../pack/active";
 import { useAppTitle } from "../../queries/settings";
 import { useMyWarehouses } from "../stock/queries";
-import { type Period, readPeriod } from "./model/dashboard";
+import { CASHIER_PERIODS, type Period, PERIODS, readPeriod } from "./model/dashboard";
 import { CashierView } from "./parts/CashierView";
 import { OwnerView } from "./parts/OwnerView";
 
 // DashboardPage is Dasbor, one per role (design D8, kit example
 // shop-dashboard): the owner and the admin see the shop's health, a cashier
 // and an apoteker their own sales. The period lives in the URL (?period=
-// today|week|month), so the old "Kinerja saya" link opens this page with a
-// longer period.
+// today|week|month; a cashier also lastMonth|last90|year), so the old
+// "Kinerja saya" link opens this page with a longer period.
 export default function DashboardPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const period = readPeriod(params.get("period"));
+  const manager = hasRole(user?.role, MANAGERS);
+  const period = readPeriod(params.get("period"), manager ? PERIODS : CASHIER_PERIODS);
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
   const shop = useAppTitle();
   const pack = usePack();
@@ -46,7 +47,8 @@ export default function DashboardPage() {
   const name = user ? displayName(user) : "";
   return (
     <AppShell.Page>
-      {hasRole(user?.role, MANAGERS) ? (
+      {manager ? (
+
         <OwnerView name={name} shop={shop} warehouse={warehouse} period={period} onPeriod={onPeriod} phone={phone} pharmacy={rx} />
       ) : (
         <CashierView

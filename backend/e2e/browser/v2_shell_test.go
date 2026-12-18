@@ -76,14 +76,14 @@ func TestV2Shell_OldLinks(t *testing.T) {
 		p.Goto("/inventory/products")
 		p.ExpectURL(`/products$`)
 
-		// Keuangan became Kas & bank and Laporan > Arus kas.
+		// Keuangan became Kas & bank; its per-day report is Kas & bank > Rekap.
 		p.Goto("/finance")
 		p.ExpectURL(`/cash-bank$`)
 		p.Goto("/finance/accounts/" + acc.GetId())
 		p.ExpectURL(`/cash-bank/` + acc.GetId() + `$`)
 		san_e2e.Expect(p.Role("heading", acc.GetName()).First()).ToBeVisible()
 		p.Goto("/finance/report")
-		p.ExpectURL(`/reports/cash-flow$`)
+		p.ExpectURL(`/cash-bank/recap$`)
 		san_e2e.Expect(p.Text("Halaman tidak ditemukan")).ToHaveCount(0)
 		if phone {
 			NoSideScroll(t, p)

@@ -70,28 +70,36 @@ export interface UserRow {
   // avg is the sales of an average transaction.
   avg: number;
   profit: number;
+  // refunds is the money refunded on the cashier's sales in the period.
+  refunds: number;
 }
 
 // userRowsOf: one row per ranked cashier (Sales by USER) with the units they
-// sold (Product sales by USER).
+// sold (Product sales by USER) and their refunds (Refunds by USER). With
+// `lines` (a product filter) the sales and profit come from the product's
+// lines and there is no transaction count (nor an average).
 export function userRowsOf(
   keys: readonly string[],
   sales: Readonly<Record<string, Body>>,
   items: Readonly<Record<string, Body>>,
   names: ReadonlyMap<string, string>,
+  refunds: Readonly<Record<string, Body>> = {},
+  lines = false,
 ): UserRow[] {
   return keys.map((id) => {
     const s = sales[id] ?? {};
-    const tx = s.salesCount ?? 0;
-    const revenue = s.revenue ?? 0;
+    const i = items[id] ?? {};
+    const tx = lines ? 0 : (s.salesCount ?? 0);
+    const revenue = lines ? (i.itemRevenue ?? 0) : (s.revenue ?? 0);
     return {
       id,
       name: names.get(id) ?? "—",
       tx,
       sales: revenue,
-      items: items[id]?.qtySold ?? 0,
+      items: i.qtySold ?? 0,
       avg: tx === 0 ? 0 : Math.round(revenue / tx),
-      profit: s.profit ?? 0,
+      profit: lines ? (i.grossProfit ?? 0) : (s.profit ?? 0),
+      refunds: refunds[id]?.refundAmount ?? 0,
     };
   });
 }
@@ -107,7 +115,8 @@ export function productValue(r: ProductRow, key: ProductKey): SortValue {
   return r[key];
 }
 
-export type UserKey = "name" | "tx" | "sales" | "items" | "avg" | "profit";
+export type UserKey = "name" | "tx" | "sales" | "items" | "avg" | "profit" | "refunds";
+
 
 export const userValue = (r: UserRow, key: UserKey): SortValue => r[key];
 
