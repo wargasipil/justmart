@@ -10,6 +10,35 @@ enum PaymentSource {
   PAYMENT_SOURCE_UNSPECIFIED = 0;
   PAYMENT_SOURCE_CASH = 1;
   PAYMENT_SOURCE_NON_CASH = 2;  // card / QRIS / transfer
+  // Several tenders on one bill (split payment, restaurant only): the money
+  // is on Sale.tenders, each tender with its own source.
+  PAYMENT_SOURCE_SPLIT = 3;
+}
+
+// How one tender of a bill was paid (restaurant: Tunai / QRIS / Kartu).
+// CASH goes to the warehouse's cash takings account, QRIS and CARD to its
+// non-cash one.
+enum TenderMethod {
+  TENDER_METHOD_UNSPECIFIED = 0;
+  TENDER_METHOD_CASH = 1;
+  TENDER_METHOD_QRIS = 2;
+  TENDER_METHOD_CARD = 3;
+}
+
+// One tender of a bill paid with several methods.
+message SaleTender {
+  string id = 1;
+  TenderMethod method = 2;
+  int64 amount = 3;    // what this tender paid of the bill
+  int64 received = 4;  // cash handed over (CASH; change = received - amount), else = amount
+  string account_id = 5; // the Keuangan account it went to ("" = none set up)
+}
+
+// A tender as the till sends it with CompleteSale.
+message TenderInput {
+  TenderMethod method = 1;
+  int64 amount = 2;
+  int64 received = 3;  // CASH only: the cash handed over (>= amount); 0 = exactly amount
 }
 
 enum SaleStatus {
@@ -84,6 +113,19 @@ message Sale {
   int64 outstanding = 30;
   SalePaymentStatus payment_status = 31;
   repeated SalePayment payments = 32; // GetSale / ReceiveSalePayment only; oldest first
+  // Service charge ("Servis", restaurant): service_charge_bp of the bill
+  // after discounts (500 = 5%), resolved into service_charge and included in
+  // total. Follows the setting while the sale is a DRAFT, frozen at completion.
+  int64 service_charge = 33;
+  int32 service_charge_bp = 34;
+  // Split payment (restaurant): the tenders, in the order given. Empty for a
+  // sale paid with payment_source alone.
+  repeated SaleTender tenders = 35;
+  // Open order ("Bayar nanti"): when the DRAFT was sent to the kitchen
+  // (0 = never), its queue number for the day (A-027 = 27) and its name.
+  int64 sent_at = 36;
+  int32 queue_no = 37;
+  string order_name = 38;
 }
 
 message SaleItem {
@@ -283,6 +325,38 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // SendSale sends a DRAFT to the kitchen unpaid ("Kirim ke dapur", the
+  // restaurant's "Bayar nanti" flow): it becomes an open order with a queue
+  // number, listed by ListOpenOrders until it is paid. Restaurant only.
+  rpc SendSale(SendSaleRequest) returns (SendSaleResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // ListOpenOrders lists the open orders of the caller's warehouse ("Belum
+  // bayar"), the one waiting longest first. Restaurant only.
+  rpc ListOpenOrders(ListOpenOrdersRequest) returns (ListOpenOrdersResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+}
+
+message SendSaleRequest {
+  string sale_id = 1;
+  string order_name = 2; // optional; kept when empty on a second send
+}
+message SendSaleResponse { Sale sale = 1; }
+
+message ListOpenOrdersRequest {
+  int32 limit = 1;
+  int32 offset = 2;
+}
+message ListOpenOrdersResponse {
+  repeated Sale orders = 1; // with items
+  int32 total = 2;
 }
 
 message StartSaleRequest {}
@@ -393,6 +467,10 @@ message CompleteSaleRequest {
   bool is_credit = 4;
   string due_date = 5;      // "YYYY-MM-DD", shop-local
   int64 down_payment = 6;
+  // Split payment (restaurant only, decision 9): the tenders, summing to the
+  // total; at most one CASH tender (it gives the change). When set,
+  // payment_source and paid_amount are ignored. Not with is_credit.
+  repeated TenderInput tenders = 7;
 }
 message CompleteSaleResponse { Sale sale = 1; }
 

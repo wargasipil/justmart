@@ -11,18 +11,18 @@ import (
 
 func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out := &posifacev1.Sale{
-		Id:            s.ID,
-		CashierUserId: s.CashierUserID,
+		Id:                s.ID,
+		CashierUserId:     s.CashierUserID,
 		Subtotal:          s.Subtotal,
 		CartDiscount:      s.CartDiscount,
 		CartDiscountType:  s.CartDiscountType,
 		CartDiscountValue: s.CartDiscountValue,
 		Total:             s.Total,
-		PaidAmount:    s.PaidAmount,
-		BiayaJasa:     s.BiayaJasa,
-		Status:        saleStatusToProto(s.Status),
-		CreatedAt:     s.CreatedAt.Unix(),
-		PaymentSource: paymentSourceFromString(common.Deref(s.PaymentSource)),
+		PaidAmount:        s.PaidAmount,
+		BiayaJasa:         s.BiayaJasa,
+		Status:            saleStatusToProto(s.Status),
+		CreatedAt:         s.CreatedAt.Unix(),
+		PaymentSource:     paymentSourceFromString(common.Deref(s.PaymentSource)),
 	}
 	if s.SaleNo != nil {
 		out.SaleNo = *s.SaleNo
@@ -54,8 +54,18 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out.SettledAmount = s.SettledAmount
 	out.Outstanding = saleOutstanding(s)
 	out.PaymentStatus = salePaymentStatus(s, localToday(time.Now()))
+	out.ServiceCharge = s.ServiceCharge
+	out.ServiceChargeBp = s.ServiceChargeBP
+	if s.SentAt != nil {
+		out.SentAt = s.SentAt.Unix()
+	}
+	out.QueueNo = s.QueueNo
+	out.OrderName = s.OrderName
 	for i := range s.Items {
 		out.Items = append(out.Items, saleItemToProto(&s.Items[i]))
+	}
+	for i := range s.Tenders {
+		out.Tenders = append(out.Tenders, tenderToProto(&s.Tenders[i]))
 	}
 	return out
 }
@@ -135,6 +145,8 @@ func paymentSourceFromString(s string) posifacev1.PaymentSource {
 		return posifacev1.PaymentSource_PAYMENT_SOURCE_CASH
 	case paymentNonCash:
 		return posifacev1.PaymentSource_PAYMENT_SOURCE_NON_CASH
+	case paymentSplit:
+		return posifacev1.PaymentSource_PAYMENT_SOURCE_SPLIT
 	default:
 		return posifacev1.PaymentSource_PAYMENT_SOURCE_UNSPECIFIED
 	}

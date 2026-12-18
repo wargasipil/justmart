@@ -5,8 +5,8 @@ import { money, number, shortMoney } from '../model/format';
 import { useWords } from '../words';
 import { dayCount, type Range } from '../model/period';
 
-export type TileKey = 'sales' | 'cost' | 'profit' | 'perDay' | 'refunds';
-const all: readonly TileKey[] = ['sales', 'cost', 'profit', 'perDay', 'refunds'];
+export type TileKey = 'sales' | 'cost' | 'profit' | 'perDay' | 'refunds' | 'service';
+const all: readonly TileKey[] = ['sales', 'cost', 'profit', 'perDay', 'refunds', 'service'];
 
 export interface TilesProps {
   // compared is unset while it loads (the tiles show their skeleton).
@@ -55,5 +55,8 @@ export function Tiles({ compared, period, short = false, only = all, basis }: Ti
       />
     );
   };
-  return <SummaryTiles.Root>{only.map(tile)}</SummaryTiles.Root>;
+  // Pendapatan servis (a restaurant's service charge) shows only when the
+  // period or the one before holds some: no other shop ever charges one.
+  const shown = only.filter((k) => k !== 'service' || (!!compared && (compared.now.service > 0 || (compared.before?.service ?? 0) > 0)));
+  return <SummaryTiles.Root>{shown.map(tile)}</SummaryTiles.Root>;
 }

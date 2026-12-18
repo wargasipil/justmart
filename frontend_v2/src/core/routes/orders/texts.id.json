@@ -49,7 +49,8 @@
     "cash": "Tunai",
     "nonCash": "Non-tunai",
     "credit": "Tempo",
-    "none": "—"
+    "none": "—",
+    "split": "Bagi bayar"
   },
   "col": {
     "no": "No. / waktu",
@@ -114,7 +115,7 @@
   "refundText": "Transaksi ditandai dikembalikan dan {{total}} kembali ke pelanggan.",
   "refundTextCredit": "Transaksi ditandai dikembalikan. Uang yang sudah diterima ({{paid}}) kembali ke pelanggan; sisa tagihan dihapus.",
   "refundReason": "Alasan",
-  "refundPlaceholder": "Salah obat, kemasan rusak…",
+  "refundPlaceholder": "Salah barang, kemasan rusak…",
   "refundRequired": "Tulis alasannya",
   "restock": "Kembalikan barang ke stok",
   "restockHint": "Matikan untuk kemasan rusak atau sudah dibuka.",
@@ -125,5 +126,14 @@
   "csv": {
     "no": "No.",
     "time": "Waktu"
+  },
+  "emptyToday": "Belum ada transaksi hari ini",
+  "seeAll": "Lihat semua waktu",
+  "service": "Servis {{rate}}",
+  "tender": "Bayar ({{method}})",
+  "tenderKind": {
+    "cash": "Tunai",
+    "qris": "QRIS",
+    "card": "Kartu"
   }
 }

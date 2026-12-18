@@ -167,7 +167,9 @@ func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, err
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("sale_id required"))
 	}
 	var sale model.Sale
-	err := s.db.WithContext(ctx).Preload("Items").Where("id = ?", id).First(&sale).Error
+	err := s.db.WithContext(ctx).Preload("Items").
+		Preload("Tenders", func(q *gorm.DB) *gorm.DB { return q.Order("sort_order") }).
+		Where("id = ?", id).First(&sale).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, common.TokenError(connect.CodeNotFound, "sale.not_found")
 	}
@@ -259,14 +261,26 @@ func recomputeSaleTotals(tx *gorm.DB, saleID string) error {
 	}
 	// total = items subtotal − cart discount + biaya jasa (service fee). The fee
 	// is a sale-level charge snapshotted from the attached resep (editable at POS).
-	total := subtotal - cartDiscount + current.BiayaJasa
+	//
+	// Restaurant service charge ("Servis", card R3): the current setting's
+	// rate over the bill after discounts, the biaya jasa left out. Re-read on
+	// every recompute, so a DRAFT follows the setting and CompleteSale (which
+	// recomputes last) freezes the rate it was paid at. 0 outside a restaurant.
+	bp, err := common.EffectiveServiceChargeBP(tx.Statement.Context, tx)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	serviceCharge := common.ServiceChargeOf(subtotal-cartDiscount, bp)
+	total := subtotal - cartDiscount + serviceCharge + current.BiayaJasa
 	if total < 0 {
 		total = 0
 	}
 	return tx.Model(&current).Updates(map[string]any{
-		"subtotal":      subtotal,
-		"cart_discount": cartDiscount,
-		"total":         total,
+		"subtotal":          subtotal,
+		"cart_discount":     cartDiscount,
+		"service_charge_bp": bp,
+		"service_charge":    serviceCharge,
+		"total":             total,
 	}).Error
 }
 

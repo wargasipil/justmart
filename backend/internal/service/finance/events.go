@@ -30,6 +30,20 @@ func (s *FinanceService) onSaleCompleted(ctx context.Context, tx *gorm.DB, ev ev
 	if err := ev.Decode(&p); err != nil {
 		return err
 	}
+	// A split bill (restaurant) posts one SALE entry per account its
+	// tenders went to (cash to the cash account, QRIS + card summed into the
+	// non-cash one).
+	if len(p.Postings) > 0 {
+		for _, pp := range p.Postings {
+			if err := postFromEvent(tx, pp.AccountID, entryArgs{
+				Kind: kindSale, Amount: pp.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
+				SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	return postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSale, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
 		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
@@ -46,6 +60,14 @@ func (s *FinanceService) onSaleRefunded(ctx context.Context, tx *gorm.DB, ev eve
 		return err
 	}
 	at := time.Unix(p.OccurredAt, 0)
+	for _, pp := range p.Postings {
+		if err := postFromEvent(tx, pp.AccountID, entryArgs{
+			Kind: kindSaleRefund, Amount: -pp.Amount, OccurredAt: at,
+			SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+		}); err != nil {
+			return err
+		}
+	}
 	if err := postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSaleRefund, Amount: -p.Amount, OccurredAt: at,
 		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
@@ -105,7 +127,10 @@ func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 	case a.SalePaymentID != "":
 		q = q.Where("sale_payment_id = ?", a.SalePaymentID)
 	case a.SaleID != "":
-		q = q.Where("sale_id = ? AND sale_payment_id IS NULL", a.SaleID)
+		// Per account: a split bill posts one entry per account it was
+		// paid into; any other sale has one account, so this is the same
+		// "once per sale" it always was.
+		q = q.Where("sale_id = ? AND sale_payment_id IS NULL AND account_id = ?", a.SaleID, accountID)
 	case a.SupplierPaymentID != "":
 		q = q.Where("supplier_payment_id = ?", a.SupplierPaymentID)
 	}

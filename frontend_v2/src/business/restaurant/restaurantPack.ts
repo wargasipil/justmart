@@ -2,6 +2,7 @@ import en from "@locales/en.json";
 import id from "@locales/id.json";
 
 import type { Pack } from "../../core/pack/types";
+import { settingsSections } from "./checkout";
 import { brand, features, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 import textsEn from "./texts.en.json";
@@ -61,6 +62,7 @@ const restaurantPack: Pack = {
   roles,
   brand,
   features,
+  settingsSections,
 };
 
 export default restaurantPack;

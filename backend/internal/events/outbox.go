@@ -94,6 +94,16 @@ type SaleCompleted struct {
 	AccountID     string `json:"account_id"`
 	Amount        int64  `json:"amount"`      // sale total, whole rupiah
 	OccurredAt    int64  `json:"occurred_at"` // completed_at, unix seconds
+	// Split payment (restaurant, card R3): the money per Keuangan account
+	// (payment_source SPLIT). When set, AccountID/Amount are not posted.
+	Postings []AccountAmount `json:"postings,omitempty"`
+}
+
+// AccountAmount is money for one Keuangan account (a split bill's tenders
+// summed per account).
+type AccountAmount struct {
+	AccountID string `json:"account_id"`
+	Amount    int64  `json:"amount"`
 }
 
 // SaleRefunded is published by RefundSale. Same account rule as SaleCompleted,
@@ -109,6 +119,9 @@ type SaleRefunded struct {
 	Amount        int64                 `json:"amount"`      // paid back from AccountID (positive)
 	OccurredAt    int64                 `json:"occurred_at"` // refunded_at
 	Payments      []SalePaymentRefunded `json:"payments,omitempty"`
+	// Split payment: paid back out of the accounts the tenders went into
+	// (positive amounts). When set, AccountID/Amount are not posted.
+	Postings []AccountAmount `json:"postings,omitempty"`
 }
 
 // SalePaymentRefunded is one received credit-sale payment paid back by a refund.

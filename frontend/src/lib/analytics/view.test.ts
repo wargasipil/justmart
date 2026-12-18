@@ -70,13 +70,15 @@ describe("the graph plan", () => {
     const plan = chartPlan([SALES, ITEMS]);
     const money = plan.filter((c) => c.kind === "money");
 
-    // Sales has five money fields and Product sales three: eight, in two charts of four.
-    expect(money.map((c) => c.series.length)).toEqual([MAX_SERIES, MAX_SERIES]);
+    // Sales has six money fields (service_charge since card R3) and Product
+    // sales three: nine, in charts of four, four and one.
+    expect(money.map((c) => c.series.length)).toEqual([MAX_SERIES, MAX_SERIES, 1]);
     expect(money.map((c) => [c.part, c.parts])).toEqual([
-      [1, 2],
-      [2, 2],
+      [1, 3],
+      [2, 3],
+      [3, 3],
     ]);
-    expect(money.map((c) => c.id)).toEqual(["money-1", "money-2"]);
+    expect(money.map((c) => c.id)).toEqual(["money-1", "money-2", "money-3"]);
     for (const chart of plan) expect(chart.series.map((s) => s.colorIndex)).toEqual(chart.series.map((_, i) => i));
   });
 

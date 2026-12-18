@@ -7,13 +7,17 @@
     "product": "produk",
     "products": "produk",
     "productCap": "Produk",
-    "productsCap": "Produk"
+    "productsCap": "Produk",
+    "group": "kelompok",
+    "groupCap": "Kelompok"
   },
   "glossaryPharmacy": {
     "product": "obat",
     "products": "obat",
     "productCap": "Obat",
-    "productsCap": "Obat"
+    "productsCap": "Obat",
+    "group": "golongan",
+    "groupCap": "Golongan"
   },
   "datepicker": {
     "open": "Buka kalender",
@@ -462,6 +466,8 @@
       "pharmacist": "Admin",
       "apoteker": "Apoteker",
       "cashier": "Kasir",
+      "waiter": "Pelayan",
+      "kitchen": "Dapur",
       "unknown": "Tidak diketahui"
     },
     "section": {
@@ -559,6 +565,7 @@
       "profit": "Laba",
       "sales_count": "Transaksi",
       "service_fee": "Biaya jasa",
+      "service_charge": "Pendapatan servis",
       "discount": "Diskon",
       "item_revenue": "Pendapatan item",
       "gross_profit": "Laba kotor",
@@ -1513,6 +1520,11 @@
     "auth": {
       "currentPasswordWrong": "Kata sandi saat ini salah"
     },
+    "passwordReset": {
+      "tokenInvalid": "Token tidak dikenal. Periksa lagi, atau minta token baru kepada pemilik toko.",
+      "tokenUsed": "Token ini sudah dipakai. Minta token baru kepada pemilik toko.",
+      "tokenExpired": "Token ini sudah kedaluwarsa (berlaku 24 jam). Minta token baru kepada pemilik toko."
+    },
     "prescription": {
       "expiresBeforeIssued": "Tanggal kedaluwarsa harus sama atau setelah tanggal terbit",
       "alreadyDispensed": "Resep ini sudah pernah dilayani dan tidak bisa diubah"
@@ -1525,6 +1537,7 @@
       "reasonRequired": "Alasan wajib diisi",
       "duplicateLine": "Baris penerimaan muncul lebih dari sekali pada retur ini",
       "noBatch": "Baris penerimaan tidak punya batch untuk diretur",
+      "accountRequired": "Pilih akun asal uang. Hanya Pemilik yang bisa mencatat pembayaran di luar akun.",
       "receiptLotConsumed": "Stok ini sudah terpakai, jadi penerimaan tidak bisa dibatalkan lagi. Buat retur pembelian saja.",
       "receiptLotInStocktake": "Stok ini sedang dipakai di stok opname yang masih terbuka. Hapus dulu dari opname.",
       "receiptCancelPoClosed": "Order restock ini sudah lunas. Buat retur pembelian saja.",
@@ -1578,7 +1591,17 @@
       "insufficientStock": "Stok tidak cukup untuk menyelesaikan penjualan.",
       "stockExpired": "Stok yang tersisa sudah kedaluwarsa dan tidak bisa dijual. Hapus dari keranjang, lalu catat penghapusan stok atau perbaiki tanggal kedaluwarsanya.",
       "notFound": "Keranjang ini sudah tidak ada. Buka ulang halaman kasir.",
-      "notDraft": "Transaksi ini sudah selesai atau dibatalkan, jadi tidak bisa diubah lagi."
+      "notDraft": "Transaksi ini sudah selesai atau dibatalkan, jadi tidak bisa diubah lagi.",
+      "productNotSellable": "Bahan baku tidak dijual di kasir",
+      "productSoldOut": "$t(glossary.productCap) ini sedang habis",
+      "productNotSoldNow": "$t(glossary.productCap) ini tidak dijual pada hari atau jam ini",
+      "splitNotAvailable": "Bagi bayar hanya untuk restoran",
+      "splitWithCredit": "Bagi bayar tidak bisa dipakai untuk penjualan tempo",
+      "tenderInvalid": "Setiap bagian pembayaran perlu cara bayar dan jumlah",
+      "splitOneCash": "Hanya satu bagian yang boleh tunai",
+      "splitSumMismatch": "Jumlah semua bagian harus sama dengan total tagihan",
+      "orderNameTooLong": "Nama pesanan paling banyak 60 huruf",
+      "orderSent": "Pesanan ini sudah dikirim ke dapur dan belum dibayar, jadi tidak bisa dibuang"
     },
     "avatar": {
       "imageRequired": "Pilih gambar untuk diunggah.",
@@ -1599,14 +1622,15 @@
       "nameTaken": "Kategori dengan nama ini sudah ada di tempat yang sama",
       "nameTooLong": "Nama kategori paling banyak 80 huruf",
       "noteTooLong": "Keterangan paling banyak 200 huruf",
-      "parentInvalid": "Pilih golongan yang ada sebagai induk",
-      "parentNotGroup": "Sub-kategori tidak bisa menjadi induk. Pilih golongan.",
-      "parentArchived": "Golongan itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
-      "groupHasSubcategories": "Golongan ini punya sub-kategori, jadi tetap golongan",
+      "parentInvalid": "Pilih $t(glossary.group) yang ada sebagai induk",
+      "parentNotGroup": "Sub-kategori tidak bisa menjadi induk. Pilih $t(glossary.group).",
+      "parentArchived": "$t(glossary.groupCap) itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
+      "groupHasSubcategories": "$t(glossary.groupCap) ini punya sub-kategori, jadi tetap $t(glossary.group)",
       "hasProducts": "Pindahkan dulu $t(glossary.products) di kategori ini",
       "hasSubcategories": "Pindahkan atau arsipkan dulu sub-kategorinya",
       "archived": "Kategori itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
-      "notFound": "Kategori itu tidak ditemukan"
+      "notFound": "Kategori itu tidak ditemukan",
+      "foodCostTargetInvalid": "Target food cost antara 0 dan 100%"
     },
     "backup": {
       "notFound": "Cadangan ini tidak ada lagi.",
@@ -1627,13 +1651,33 @@
       "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya."
     },
     "settings": {
-      "businessTypeInConfig": "Jenis usaha diatur di config.yaml (business.type), bukan di Pengaturan."
+      "businessTypeInConfig": "Jenis usaha diatur di config.yaml (business.type), bukan di Pengaturan.",
+      "serviceChargeInvalid": "Servis harus antara 0% dan 100%",
+      "counterFlowInvalid": "Pilih Bayar dulu atau Bayar nanti"
     },
     "business": {
       "notInPack": "Fitur ini tidak ada di jenis usaha toko ini."
     },
     "movement": {
       "negativeStock": "Stok batch ini di gudang ini tidak cukup untuk dikurangi sebanyak itu"
+    },
+    "recipe": {
+      "productNotFound": "$t(glossary.productCap) itu tidak ditemukan",
+      "notItem": "Hanya yang dijual di kasir yang punya resep",
+      "componentNotFound": "Bahan itu tidak ditemukan",
+      "componentArchived": "Bahan itu sudah diarsipkan",
+      "self": "Sebuah $t(glossary.product) tidak bisa menjadi bahannya sendiri",
+      "componentHasRecipe": "Bahan itu punya resep sendiri; resep hanya satu tingkat",
+      "usedAsComponent": "$t(glossary.productCap) ini dipakai sebagai bahan di resep lain, jadi tidak bisa punya resep",
+      "qtyInvalid": "Takaran harus lebih dari 0",
+      "componentTaken": "Bahan ini sudah ada di resep",
+      "lineNotFound": "Baris resep itu sudah tidak ada",
+      "targetNotEmpty": "Resep tujuan sudah berisi",
+      "sourceEmpty": "Resepnya masih kosong",
+      "sellDaysInvalid": "Hari jual tidak valid",
+      "sellTimeInvalid": "Jam jual tidak valid (JJ:MM, jam mulai dan selesai berbeda)",
+      "minStockInvalid": "Stok minimum tidak boleh minus",
+      "notIngredient": "Hanya bahan baku yang punya stok minimum di sini"
     }
   },
   "credit": {

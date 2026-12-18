@@ -28,7 +28,12 @@
   "showOutOfStock": "Tampilkan stok habis",
   "noMatch": "Tidak ada yang cocok dengan \"{{q}}\"",
   "noProducts": "Belum ada $t(glossary.product) yang dijual",
+  "hiddenOos_one": "1 $t(glossary.product) cocok tapi disembunyikan karena stoknya habis di gudang ini.",
+  "hiddenOos_other": "{{count}} $t(glossary.product) cocok tapi disembunyikan karena stoknya habis di gudang ini.",
+  "promo": "Promo",
+  "rxNone": "Tanpa resep",
   "stock": "stok {{n}}",
+  "fromRecipe": "dari resep",
   "expiredStock": "{{n}} kedaluwarsa",
   "bulk": "≥ {{min}} {{unit}}: {{price}}",
   "rxNeeded": "perlu resep",
@@ -111,5 +116,54 @@
   "doneWa": "Kirim WA",
   "doneNext": "Transaksi baru",
   "changeDue": "Kembalian",
-  "rxSearch": "Cari no. / pasien / dokter"
+  "rxSearch": "Cari no. / pasien / dokter",
+  "service": "Servis {{rate}}",
+  "split": {
+    "open": "Bagi bayar (tunai + QRIS + kartu)",
+    "title": "Bagi bayar",
+    "total": "Total {{total}}",
+    "part": "Bagian {{n}}",
+    "method": "Cara bayar bagian {{n}}",
+    "amount": "Jumlah",
+    "received": "Uang diterima",
+    "add": "Tambah bagian",
+    "remove": "Hapus bagian {{n}}",
+    "left": "Belum tertutup",
+    "over": "Lebih",
+    "change": "Kembalian",
+    "pay": "Bayar {{total}}",
+    "cancel": "Batal",
+    "kind": {
+      "cash": "Tunai",
+      "qris": "QRIS",
+      "card": "Kartu"
+    },
+    "problem": {
+      "empty": "Belum ada yang dibayar",
+      "missing": "Isi jumlah setiap bagian",
+      "twoCash": "Hanya satu bagian yang boleh tunai",
+      "short": "Uang diterima kurang dari bagian tunai",
+      "over": "Jumlah bagian melebihi total",
+      "under": "Jumlah bagian belum sama dengan total"
+    }
+  },
+  "open": {
+    "newTab": "Pesanan baru",
+    "waitingTab": "Belum bayar",
+    "send": "Kirim ke dapur",
+    "sendMore": "Kirim tambahan ke dapur",
+    "sendNote": "dibayar nanti, dari tab \"Belum bayar\"",
+    "sent": "{{no}} dikirim ke dapur",
+    "name": "Nama di pesanan",
+    "namePlaceholder": "nama pemesan (opsional)",
+    "queue": "A-{{n}}",
+    "meta": "{{n}} item · {{min}} mnt",
+    "inKitchen": "Di dapur",
+    "hint": "Ketuk pesanan untuk menambah menu atau membayar.",
+    "empty": "Tidak ada pesanan yang belum dibayar",
+    "busy": "Selesaikan atau kosongkan keranjang dulu sebelum membuka pesanan lain.",
+    "back": "Kembali ke pesanan baru",
+    "openOrder": "Pesanan {{no}} dibuka",
+    "title": "Pesanan {{no}}"
+  }
 }

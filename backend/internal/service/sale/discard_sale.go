@@ -32,6 +32,12 @@ func (s *SaleService) DiscardSale(
 			return connect.NewError(connect.CodeFailedPrecondition,
 				fmt.Errorf("only draft sales can be discarded; this one is %s", sale.Status))
 		}
+		// An open order ("Bayar nanti") was sent to the kitchen and is owed:
+		// it is not an abandoned cart. Cancelling one after it was fired
+		// (with a void log) comes with the kitchen tickets (card R8).
+		if sale.SentAt != nil {
+			return common.TokenError(connect.CodeFailedPrecondition, "sale.order_sent")
+		}
 		if err := tx.Where("sale_id = ?", sale.ID).Delete(&model.SaleItem{}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}

@@ -85,6 +85,7 @@ describe("the catalogue, read off the descriptors", () => {
       { name: "sales_count", localName: "salesCount", kind: "count", canSort: true },
       { name: "service_fee", localName: "serviceFee", kind: "money", canSort: true },
       { name: "discount", localName: "discount", kind: "money", canSort: true },
+      { name: "service_charge", localName: "serviceCharge", kind: "money", canSort: true },
     ]);
     expect(metricById(READY)!.fields.map((f) => [f.name, f.kind])).toEqual([
       ["units", "unitsPosition"],

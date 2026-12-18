@@ -102,12 +102,14 @@ const TONES: Record<StatusKey, "passed" | "warning" | "failed" | "pending"> = {
 };
 export const statusTone = (k: StatusKey) => TONES[k];
 
-export type PayKey = "cash" | "nonCash" | "credit" | "none";
+export type PayKey = "cash" | "nonCash" | "split" | "credit" | "none";
 
 export function payKey(s: { isCredit: boolean; paymentSource: PaymentSource }): PayKey {
   if (s.isCredit) return "credit";
   if (s.paymentSource === PaymentSource.CASH) return "cash";
   if (s.paymentSource === PaymentSource.NON_CASH) return "nonCash";
+  // Bagi bayar (restaurant, card R3): paid in parts, see Sale.tenders.
+  if (s.paymentSource === PaymentSource.SPLIT) return "split";
   return "none";
 }
 

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Customer } from "@gen/customer_iface/v1/customer_pb";
-import { PaymentSource, type Sale } from "@gen/pos_iface/v1/sale_pb";
+import { PaymentSource, type Sale, TenderMethod } from "@gen/pos_iface/v1/sale_pb";
 
 import { ymdOfIso } from "../../credit/model";
 import { leftOf } from "../../../lib/rx";
@@ -188,7 +188,8 @@ export function DoneDialog({ sale, customer, printing, onPrint, onWa, onNext }: 
   const nextRef = useRef<HTMLButtonElement>(null);
   const when = sale ? new Date(Number(sale.completedAt || sale.createdAt) * 1000) : null;
   const time = when ? `${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}` : "";
-  const cash = sale?.paymentSource === PaymentSource.CASH;
+  // A split bill (Bagi bayar) with a cash part gives change like a cash sale.
+  const cash = sale?.paymentSource === PaymentSource.CASH || (sale?.paymentSource === PaymentSource.SPLIT && sale.tenders.some((x) => x.method === TenderMethod.CASH));
   const change = sale && cash ? sale.paidAmount - (sale.isCredit ? sale.downPayment : sale.total) : 0n;
   const due = sale?.isCredit ? ymdOfIso(sale.dueDate) : null;
   const stats = sale

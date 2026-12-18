@@ -163,7 +163,7 @@ type IncomeStatement struct {
 	GoodsSales             int64                  `protobuf:"varint,1,opt,name=goods_sales,json=goodsSales,proto3" json:"goods_sales,omitempty"`       // sales completed in the period (incl. later-refunded), without service fees
 	ServiceFees            int64                  `protobuf:"varint,2,opt,name=service_fees,json=serviceFees,proto3" json:"service_fees,omitempty"`    // biaya jasa (pharmacy)
 	SalesReturns           int64                  `protobuf:"varint,3,opt,name=sales_returns,json=salesReturns,proto3" json:"sales_returns,omitempty"` // refunds made in the period (the sale total)
-	NetRevenue             int64                  `protobuf:"varint,4,opt,name=net_revenue,json=netRevenue,proto3" json:"net_revenue,omitempty"`       // goods + fees - returns
+	NetRevenue             int64                  `protobuf:"varint,4,opt,name=net_revenue,json=netRevenue,proto3" json:"net_revenue,omitempty"`       // goods + fees + service charges - returns
 	Cogs                   int64                  `protobuf:"varint,5,opt,name=cogs,proto3" json:"cogs,omitempty"`                                     // beban pokok penjualan, net of goods put back by refunds
 	GrossProfit            int64                  `protobuf:"varint,6,opt,name=gross_profit,json=grossProfit,proto3" json:"gross_profit,omitempty"`
 	Expenses               []*CategoryAmount      `protobuf:"bytes,7,rep,name=expenses,proto3" json:"expenses,omitempty"` // per expense category, net of reversals
@@ -180,6 +180,7 @@ type IncomeStatement struct {
 	ProfitBeforeTax        int64                  `protobuf:"varint,18,opt,name=profit_before_tax,json=profitBeforeTax,proto3" json:"profit_before_tax,omitempty"`       // signed
 	IncomeTax              int64                  `protobuf:"varint,19,opt,name=income_tax,json=incomeTax,proto3" json:"income_tax,omitempty"`                           // PPh Final accrued for the period
 	NetProfit              int64                  `protobuf:"varint,20,opt,name=net_profit,json=netProfit,proto3" json:"net_profit,omitempty"`                           // signed
+	ServiceCharges         int64                  `protobuf:"varint,21,opt,name=service_charges,json=serviceCharges,proto3" json:"service_charges,omitempty"`            // pendapatan servis (restaurant service charge), not in goods_sales
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -350,6 +351,13 @@ func (x *IncomeStatement) GetIncomeTax() int64 {
 func (x *IncomeStatement) GetNetProfit() int64 {
 	if x != nil {
 		return x.NetProfit
+	}
+	return 0
+}
+
+func (x *IncomeStatement) GetServiceCharges() int64 {
+	if x != nil {
+		return x.ServiceCharges
 	}
 	return 0
 }
@@ -1772,7 +1780,7 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x1d.finance_iface.v1.AccountTypeR\x04type\x127\n" +
 	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\x12\x18\n" +
-	"\abalance\x18\x05 \x01(\x03R\abalance\"\xb5\x06\n" +
+	"\abalance\x18\x05 \x01(\x03R\abalance\"\xde\x06\n" +
 	"\x0fIncomeStatement\x12\x1f\n" +
 	"\vgoods_sales\x18\x01 \x01(\x03R\n" +
 	"goodsSales\x12!\n" +
@@ -1799,7 +1807,8 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\n" +
 	"income_tax\x18\x13 \x01(\x03R\tincomeTax\x12\x1d\n" +
 	"\n" +
-	"net_profit\x18\x14 \x01(\x03R\tnetProfit\"\xca\x06\n" +
+	"net_profit\x18\x14 \x01(\x03R\tnetProfit\x12'\n" +
+	"\x0fservice_charges\x18\x15 \x01(\x03R\x0eserviceCharges\"\xca\x06\n" +
 	"\fBalanceSheet\x124\n" +
 	"\x04cash\x18\x01 \x03(\v2 .finance_iface.v1.AccountBalanceR\x04cash\x12!\n" +
 	"\fcash_outside\x18\x02 \x01(\x03R\vcashOutside\x12\x1d\n" +

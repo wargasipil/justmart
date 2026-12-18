@@ -222,7 +222,7 @@ const inRange = (day: string, q: Query) => day >= q.from && day <= q.to;
 
 // ── bodies ──────────────────────────────────────────────────────────────────────────────────────
 
-const ZERO_SALES: Body = { revenue: 0, cogs: 0, profit: 0, sales_count: 0, service_fee: 0, discount: 0 };
+const ZERO_SALES: Body = { revenue: 0, cogs: 0, profit: 0, sales_count: 0, service_fee: 0, discount: 0, service_charge: 0 };
 const ZERO_ITEMS: Body = { item_revenue: 0, cogs: 0, gross_profit: 0, qty_sold: 0 };
 const ZERO_REFUNDS: Body = { refund_count: 0, refund_amount: 0, restocked_count: 0 };
 const ZERO_STOCK: Body = { units: 0, value: 0, ongoing: 0, expiring_units: 0, expiring_value: 0 };

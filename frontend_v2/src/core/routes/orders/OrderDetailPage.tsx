@@ -5,11 +5,12 @@ import type { MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
-import { PaymentSource, type Sale, SaleStatus } from "@gen/pos_iface/v1/sale_pb";
+import { PaymentSource, type Sale, SaleStatus, TenderMethod } from "@gen/pos_iface/v1/sale_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
 import { hasRole, MANAGERS } from "../../lib/roles";
+import { usePack } from "../../pack/active";
 import { ymdOfIso } from "../credit/model";
 import { useMyWarehouses } from "../stock/queries";
 import { useLang } from "../suppliers/format";
@@ -64,6 +65,9 @@ function SaleView({ s }: { s: Sale }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const manager = hasRole(user?.role, MANAGERS);
+  // A sale from pharmacy days keeps its prescription; only a pharmacy shows it
+  // (the Resep page is not there in another shop).
+  const rx = usePack().features.prescriptions;
   const { actions, dialogs } = useOrderActions();
   const windowDays = useRefundWindow(manager).data;
   const names = useUserNames([s.cashierUserId, ...s.payments.map((p) => p.userId)]).data;
@@ -91,7 +95,7 @@ function SaleView({ s }: { s: Sale }) {
 
   const info = [
     { id: "customer", label: t(`${K}customer`), value: s.customerId ? <Link to={`/customers/${s.customerId}`}>{customerText(t, s)}</Link> : customerText(t, s) },
-    ...(s.prescriptionId ? [{ id: "rx", label: t(`${K}rx`), value: <Link to={`/prescriptions/${s.prescriptionId}`}>{t(`${K}rx`)}</Link> }] : []),
+    ...(rx && s.prescriptionId ? [{ id: "rx", label: t(`${K}rx`), value: <Link to={`/prescriptions/${s.prescriptionId}`}>{t(`${K}rx`)}</Link> }] : []),
     { id: "cashier", label: t(`${K}cashier`), value: cashier },
     { id: "warehouse", label: t(`${K}warehouse`), value: warehouse },
     { id: "pay", label: t(`${K}col.pay`), value: payText(t, s) },
@@ -161,6 +165,9 @@ function SaleView({ s }: { s: Sale }) {
             <Row label={t(`${K}subtotal`)} value={money(s.subtotal, lang)} />
             {s.cartDiscount > 0n && <Row label={t(`${K}discount`)} value={`− ${money(s.cartDiscount, lang)}`} />}
             {s.biayaJasa > 0n && <Row label={t(`${K}fee`)} value={money(s.biayaJasa, lang)} />}
+            {s.serviceCharge > 0n && (
+              <Row label={t(`${K}service`, { rate: `${(s.serviceChargeBp / 100).toLocaleString(lang === "en" ? "en-GB" : "id-ID", { maximumFractionDigits: 2 })}%` })} value={money(s.serviceCharge, lang)} />
+            )}
             <Row label={t(`${K}total`)} value={money(s.total, lang)} strong />
             {s.isCredit ? (
               <>
@@ -168,6 +175,18 @@ function SaleView({ s }: { s: Sale }) {
                 <Row label={t(`${K}due`)} value={day(s.dueDate)} />
                 <Row label={t(`${K}paidSoFar`)} value={money(s.settledAmount, lang)} />
                 {done && <Row label={t(`${K}owed`)} value={money(s.outstanding, lang)} strong tone={s.outstanding > 0n ? "orange.fg" : undefined} />}
+              </>
+            ) : s.tenders.length > 0 ? (
+              // Bagi bayar: one row per part, then the cash part's change.
+              <>
+                {s.tenders.map((x) => (
+                  <Row
+                    key={x.id}
+                    label={t(`${K}tender`, { method: t(`${K}tenderKind.${x.method === TenderMethod.CASH ? "cash" : x.method === TenderMethod.QRIS ? "qris" : "card"}`) })}
+                    value={money(x.method === TenderMethod.CASH && x.received > x.amount ? x.received : x.amount, lang)}
+                  />
+                ))}
+                {s.paidAmount > s.total && <Row label={t(`${K}change`)} value={money(s.paidAmount - s.total, lang)} />}
               </>
             ) : (
               paidAtTill > 0n && (

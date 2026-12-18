@@ -22,7 +22,19 @@ func (s *SaleService) CompleteSale(
 		return nil, err
 	}
 	credit := req.Msg.IsCredit
+	// Split payment (restaurant only): the tenders replace payment_source
+	// and paid_amount.
+	var tenders []model.SaleTender
+	split := len(req.Msg.Tenders) > 0
+	if split {
+		if tenders, err = parseTenders(ctx, s.db, req.Msg.Tenders, credit); err != nil {
+			return nil, err
+		}
+	}
 	paymentStr, err := paymentSourceToString(req.Msg.PaymentSource)
+	if split {
+		paymentStr, err = paymentSplit, nil
+	}
 	if err != nil {
 		// A credit sale with no down payment takes no money now, so it
 		// needs no payment source.
@@ -81,7 +93,7 @@ func (s *SaleService) CompleteSale(
 			if paymentStr == paymentCash && req.Msg.PaidAmount < req.Msg.DownPayment {
 				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
 			}
-		} else if paymentStr == paymentCash && req.Msg.PaidAmount < sale.Total {
+		} else if !split && paymentStr == paymentCash && req.Msg.PaidAmount < sale.Total {
 			// Cash requires paid_amount >= total. Non-cash settles externally.
 			return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
 		}
@@ -136,6 +148,24 @@ func (s *SaleService) CompleteSale(
 			return err
 		}
 
+		// Split payment: the tenders must add up to the recomputed total; the
+		// money handed over in all is the sale's paid_amount.
+		paidAmount := req.Msg.PaidAmount
+		if split {
+			if paidAmount, err = saveTenders(tx, sale, tenders); err != nil {
+				return err
+			}
+		}
+
+		// Restaurant: a counter order gets the day's queue number when it
+		// is paid, unless it was sent to the kitchen with one already.
+		queueNo := sale.QueueNo
+		if queueNo == 0 && common.IsRestaurant(ctx, s.db) {
+			if queueNo, err = common.NextQueueNo(tx, saleWh, now); err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+		}
+
 		// Assign per-year sale_no.
 		saleNo, err := assignSaleNo(tx, now)
 		if err != nil {
@@ -144,9 +174,10 @@ func (s *SaleService) CompleteSale(
 
 		updates := map[string]any{
 			"sale_no":      saleNo,
-			"paid_amount":  req.Msg.PaidAmount,
+			"paid_amount":  paidAmount,
 			"status":       saleStatusCompleted,
 			"completed_at": now,
+			"queue_no":     queueNo,
 		}
 		if paymentStr != "" {
 			updates["payment_source"] = paymentStr
@@ -169,7 +200,8 @@ func (s *SaleService) CompleteSale(
 		if paymentStr != "" {
 			sale.PaymentSource = &paymentStr
 		}
-		sale.PaidAmount = req.Msg.PaidAmount
+		sale.PaidAmount = paidAmount
+		sale.QueueNo = queueNo
 		sale.IsCredit = credit
 		sale.DownPayment = req.Msg.DownPayment
 

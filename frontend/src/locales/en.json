@@ -7,13 +7,17 @@
     "product": "product",
     "products": "products",
     "productCap": "Product",
-    "productsCap": "Products"
+    "productsCap": "Products",
+    "group": "group",
+    "groupCap": "Group"
   },
   "glossaryPharmacy": {
     "product": "medicine",
     "products": "medicines",
     "productCap": "Medicine",
-    "productsCap": "Medicines"
+    "productsCap": "Medicines",
+    "group": "group",
+    "groupCap": "Group"
   },
   "datepicker": {
     "open": "Open calendar",
@@ -462,6 +466,8 @@
       "pharmacist": "Admin",
       "apoteker": "Apoteker",
       "cashier": "Cashier",
+      "waiter": "Waiter",
+      "kitchen": "Kitchen",
       "unknown": "Unknown"
     },
     "section": {
@@ -560,6 +566,7 @@
       "sales_count": "Sales",
       "service_fee": "Service fee",
       "discount": "Discount",
+      "service_charge": "Service charge",
       "item_revenue": "Item revenue",
       "gross_profit": "Gross profit",
       "qty_sold": "Units sold",
@@ -1516,6 +1523,11 @@
     "auth": {
       "currentPasswordWrong": "Current password is incorrect"
     },
+    "passwordReset": {
+      "tokenInvalid": "This token is not known. Check it again, or ask the shop owner for a new one.",
+      "tokenUsed": "This token has already been used. Ask the shop owner for a new one.",
+      "tokenExpired": "This token has expired (it lasts 24 hours). Ask the shop owner for a new one."
+    },
     "prescription": {
       "expiresBeforeIssued": "Expiry must be on or after the issue date",
       "alreadyDispensed": "This prescription has already been dispensed and can't be edited"
@@ -1528,6 +1540,7 @@
       "reasonRequired": "A reason is required",
       "duplicateLine": "A receipt line appears more than once in this return",
       "noBatch": "That receipt line has no batch to return",
+      "accountRequired": "Choose the account the money comes from. Only the Owner can record a payment outside the accounts.",
       "receiptLotConsumed": "This stock has already been used, so the receipt can no longer be cancelled. Record a purchase return instead.",
       "receiptLotInStocktake": "This stock is part of an open stocktake. Remove it from the count first.",
       "receiptCancelPoClosed": "This restock order is already settled. Record a purchase return instead.",
@@ -1581,7 +1594,17 @@
       "insufficientStock": "Not enough stock to complete the sale.",
       "stockExpired": "The remaining stock has expired and cannot be sold. Remove it from the cart, then write it off or correct its expiry date.",
       "notFound": "This cart no longer exists. Reopen the cashier page.",
-      "notDraft": "This sale is already completed or cancelled and can't be changed."
+      "notDraft": "This sale is already completed or cancelled and can't be changed.",
+      "productNotSellable": "An ingredient is not sold at the till",
+      "productSoldOut": "This $t(glossary.product) is sold out",
+      "productNotSoldNow": "This $t(glossary.product) is not sold on this day or at this hour",
+      "splitNotAvailable": "Split payment is for restaurants only",
+      "splitWithCredit": "A credit sale cannot be split",
+      "tenderInvalid": "Every part of the payment needs a method and an amount",
+      "splitOneCash": "Only one part may be cash",
+      "splitSumMismatch": "The parts must add up to the bill total",
+      "orderNameTooLong": "An order name is at most 60 characters",
+      "orderSent": "This order was sent to the kitchen and is not paid yet, so it cannot be discarded"
     },
     "avatar": {
       "imageRequired": "Pick an image to upload.",
@@ -1609,7 +1632,8 @@
       "hasProducts": "Move the $t(glossary.products) in this category first",
       "hasSubcategories": "Move or archive its sub-categories first",
       "archived": "That category is archived. Restore it first, or pick another one.",
-      "notFound": "That category was not found"
+      "notFound": "That category was not found",
+      "foodCostTargetInvalid": "The food cost target is between 0 and 100%"
     },
     "backup": {
       "notFound": "This backup no longer exists.",
@@ -1630,13 +1654,33 @@
       "restoreOldPgTools": "The PostgreSQL tools (pg_dump) on this server are older than the database."
     },
     "settings": {
-      "businessTypeInConfig": "The business type is set in config.yaml (business.type), not in Settings."
+      "businessTypeInConfig": "The business type is set in config.yaml (business.type), not in Settings.",
+      "serviceChargeInvalid": "The service charge must be between 0% and 100%",
+      "counterFlowInvalid": "Pick Pay first or Pay later"
     },
     "business": {
       "notInPack": "This feature is not part of this shop's business type."
     },
     "movement": {
       "negativeStock": "This batch does not have that much stock in this warehouse"
+    },
+    "recipe": {
+      "productNotFound": "That $t(glossary.product) was not found",
+      "notItem": "Only what is sold at the till has a recipe",
+      "componentNotFound": "That ingredient was not found",
+      "componentArchived": "That ingredient is archived",
+      "self": "A $t(glossary.product) cannot be its own ingredient",
+      "componentHasRecipe": "That ingredient has a recipe of its own; recipes are one level deep",
+      "usedAsComponent": "This $t(glossary.product) is an ingredient in another recipe, so it cannot have one",
+      "qtyInvalid": "The amount must be more than 0",
+      "componentTaken": "This ingredient is already in the recipe",
+      "lineNotFound": "That recipe line is gone",
+      "targetNotEmpty": "The target recipe is not empty",
+      "sourceEmpty": "The recipe is still empty",
+      "sellDaysInvalid": "Invalid selling days",
+      "sellTimeInvalid": "Invalid selling hours (HH:MM, start and end differ)",
+      "minStockInvalid": "The stock minimum cannot be negative",
+      "notIngredient": "Only an ingredient has a stock minimum here"
     }
   },
   "credit": {

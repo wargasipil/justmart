@@ -94,6 +94,11 @@ const (
 	// SaleServicePrintReceiptProcedure is the fully-qualified name of the SaleService's PrintReceipt
 	// RPC.
 	SaleServicePrintReceiptProcedure = "/pos_iface.v1.SaleService/PrintReceipt"
+	// SaleServiceSendSaleProcedure is the fully-qualified name of the SaleService's SendSale RPC.
+	SaleServiceSendSaleProcedure = "/pos_iface.v1.SaleService/SendSale"
+	// SaleServiceListOpenOrdersProcedure is the fully-qualified name of the SaleService's
+	// ListOpenOrders RPC.
+	SaleServiceListOpenOrdersProcedure = "/pos_iface.v1.SaleService/ListOpenOrders"
 )
 
 // SaleServiceClient is a client for the pos_iface.v1.SaleService service.
@@ -152,6 +157,13 @@ type SaleServiceClient interface {
 	// so it can never leak cost basis or another cashier's data. Cashier-facing.
 	GetMyPerformance(context.Context, *connect.Request[v1.GetMyPerformanceRequest]) (*connect.Response[v1.GetMyPerformanceResponse], error)
 	PrintReceipt(context.Context, *connect.Request[v1.PrintReceiptRequest]) (*connect.Response[v1.PrintReceiptResponse], error)
+	// SendSale sends a DRAFT to the kitchen unpaid ("Kirim ke dapur", the
+	// restaurant's "Bayar nanti" flow): it becomes an open order with a queue
+	// number, listed by ListOpenOrders until it is paid. Restaurant only.
+	SendSale(context.Context, *connect.Request[v1.SendSaleRequest]) (*connect.Response[v1.SendSaleResponse], error)
+	// ListOpenOrders lists the open orders of the caller's warehouse ("Belum
+	// bayar"), the one waiting longest first. Restaurant only.
+	ListOpenOrders(context.Context, *connect.Request[v1.ListOpenOrdersRequest]) (*connect.Response[v1.ListOpenOrdersResponse], error)
 }
 
 // NewSaleServiceClient constructs a client for the pos_iface.v1.SaleService service. By default, it
@@ -303,6 +315,18 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(saleServiceMethods.ByName("PrintReceipt")),
 			connect.WithClientOptions(opts...),
 		),
+		sendSale: connect.NewClient[v1.SendSaleRequest, v1.SendSaleResponse](
+			httpClient,
+			baseURL+SaleServiceSendSaleProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("SendSale")),
+			connect.WithClientOptions(opts...),
+		),
+		listOpenOrders: connect.NewClient[v1.ListOpenOrdersRequest, v1.ListOpenOrdersResponse](
+			httpClient,
+			baseURL+SaleServiceListOpenOrdersProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("ListOpenOrders")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -331,6 +355,8 @@ type saleServiceClient struct {
 	getSalesSummary       *connect.Client[v1.GetSalesSummaryRequest, v1.GetSalesSummaryResponse]
 	getMyPerformance      *connect.Client[v1.GetMyPerformanceRequest, v1.GetMyPerformanceResponse]
 	printReceipt          *connect.Client[v1.PrintReceiptRequest, v1.PrintReceiptResponse]
+	sendSale              *connect.Client[v1.SendSaleRequest, v1.SendSaleResponse]
+	listOpenOrders        *connect.Client[v1.ListOpenOrdersRequest, v1.ListOpenOrdersResponse]
 }
 
 // StartSale calls pos_iface.v1.SaleService.StartSale.
@@ -448,6 +474,16 @@ func (c *saleServiceClient) PrintReceipt(ctx context.Context, req *connect.Reque
 	return c.printReceipt.CallUnary(ctx, req)
 }
 
+// SendSale calls pos_iface.v1.SaleService.SendSale.
+func (c *saleServiceClient) SendSale(ctx context.Context, req *connect.Request[v1.SendSaleRequest]) (*connect.Response[v1.SendSaleResponse], error) {
+	return c.sendSale.CallUnary(ctx, req)
+}
+
+// ListOpenOrders calls pos_iface.v1.SaleService.ListOpenOrders.
+func (c *saleServiceClient) ListOpenOrders(ctx context.Context, req *connect.Request[v1.ListOpenOrdersRequest]) (*connect.Response[v1.ListOpenOrdersResponse], error) {
+	return c.listOpenOrders.CallUnary(ctx, req)
+}
+
 // SaleServiceHandler is an implementation of the pos_iface.v1.SaleService service.
 type SaleServiceHandler interface {
 	StartSale(context.Context, *connect.Request[v1.StartSaleRequest]) (*connect.Response[v1.StartSaleResponse], error)
@@ -504,6 +540,13 @@ type SaleServiceHandler interface {
 	// so it can never leak cost basis or another cashier's data. Cashier-facing.
 	GetMyPerformance(context.Context, *connect.Request[v1.GetMyPerformanceRequest]) (*connect.Response[v1.GetMyPerformanceResponse], error)
 	PrintReceipt(context.Context, *connect.Request[v1.PrintReceiptRequest]) (*connect.Response[v1.PrintReceiptResponse], error)
+	// SendSale sends a DRAFT to the kitchen unpaid ("Kirim ke dapur", the
+	// restaurant's "Bayar nanti" flow): it becomes an open order with a queue
+	// number, listed by ListOpenOrders until it is paid. Restaurant only.
+	SendSale(context.Context, *connect.Request[v1.SendSaleRequest]) (*connect.Response[v1.SendSaleResponse], error)
+	// ListOpenOrders lists the open orders of the caller's warehouse ("Belum
+	// bayar"), the one waiting longest first. Restaurant only.
+	ListOpenOrders(context.Context, *connect.Request[v1.ListOpenOrdersRequest]) (*connect.Response[v1.ListOpenOrdersResponse], error)
 }
 
 // NewSaleServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -651,6 +694,18 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(saleServiceMethods.ByName("PrintReceipt")),
 		connect.WithHandlerOptions(opts...),
 	)
+	saleServiceSendSaleHandler := connect.NewUnaryHandler(
+		SaleServiceSendSaleProcedure,
+		svc.SendSale,
+		connect.WithSchema(saleServiceMethods.ByName("SendSale")),
+		connect.WithHandlerOptions(opts...),
+	)
+	saleServiceListOpenOrdersHandler := connect.NewUnaryHandler(
+		SaleServiceListOpenOrdersProcedure,
+		svc.ListOpenOrders,
+		connect.WithSchema(saleServiceMethods.ByName("ListOpenOrders")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/pos_iface.v1.SaleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SaleServiceStartSaleProcedure:
@@ -699,6 +754,10 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 			saleServiceGetMyPerformanceHandler.ServeHTTP(w, r)
 		case SaleServicePrintReceiptProcedure:
 			saleServicePrintReceiptHandler.ServeHTTP(w, r)
+		case SaleServiceSendSaleProcedure:
+			saleServiceSendSaleHandler.ServeHTTP(w, r)
+		case SaleServiceListOpenOrdersProcedure:
+			saleServiceListOpenOrdersHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -798,4 +857,12 @@ func (UnimplementedSaleServiceHandler) GetMyPerformance(context.Context, *connec
 
 func (UnimplementedSaleServiceHandler) PrintReceipt(context.Context, *connect.Request[v1.PrintReceiptRequest]) (*connect.Response[v1.PrintReceiptResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.PrintReceipt is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) SendSale(context.Context, *connect.Request[v1.SendSaleRequest]) (*connect.Response[v1.SendSaleResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.SendSale is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) ListOpenOrders(context.Context, *connect.Request[v1.ListOpenOrdersRequest]) (*connect.Response[v1.ListOpenOrdersResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.ListOpenOrders is not implemented"))
 }

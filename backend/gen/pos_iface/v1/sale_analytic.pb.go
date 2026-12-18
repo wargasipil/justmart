@@ -37,7 +37,9 @@ type SalesMetric struct {
 	// Σ the service fee (biaya jasa). Part of revenue.
 	ServiceFee int64 `protobuf:"varint,5,opt,name=service_fee,json=serviceFee,proto3" json:"service_fee,omitempty"`
 	// Σ the discounts given: every line discount plus the cart discount, as resolved at the sale.
-	Discount      int64 `protobuf:"varint,6,opt,name=discount,proto3" json:"discount,omitempty"`
+	Discount int64 `protobuf:"varint,6,opt,name=discount,proto3" json:"discount,omitempty"`
+	// Σ the service charge (servis, restaurant): the shop's income, part of revenue.
+	ServiceCharge int64 `protobuf:"varint,7,opt,name=service_charge,json=serviceCharge,proto3" json:"service_charge,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -110,6 +112,13 @@ func (x *SalesMetric) GetServiceFee() int64 {
 func (x *SalesMetric) GetDiscount() int64 {
 	if x != nil {
 		return x.Discount
+	}
+	return 0
+}
+
+func (x *SalesMetric) GetServiceCharge() int64 {
+	if x != nil {
+		return x.ServiceCharge
 	}
 	return 0
 }
@@ -791,7 +800,7 @@ var File_pos_iface_v1_sale_analytic_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_sale_analytic_proto_rawDesc = "" +
 	"\n" +
-	" pos_iface/v1/sale_analytic.proto\x12\fpos_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1cmetric_iface/v1/metric.proto\"\x9f\x02\n" +
+	" pos_iface/v1/sale_analytic.proto\x12\fpos_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1cmetric_iface/v1/metric.proto\"\xd2\x02\n" +
 	"\vSalesMetric\x12$\n" +
 	"\arevenue\x18\x01 \x01(\x03B\n" +
 	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\arevenue\x12\x1e\n" +
@@ -806,7 +815,9 @@ const file_pos_iface_v1_sale_analytic_proto_rawDesc = "" +
 	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\n" +
 	"serviceFee\x12&\n" +
 	"\bdiscount\x18\x06 \x01(\x03B\n" +
-	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\bdiscount:$\xa2\xbb\x18 \n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\bdiscount\x121\n" +
+	"\x0eservice_charge\x18\a \x01(\x03B\n" +
+	"\xa2\xbb\x18\x02\b\x01\xa8\xbb\x18\x03R\rserviceCharge:$\xa2\xbb\x18 \n" +
 	"\rmetrics/sales\x12\x03\x01\x03\x04\x1a\x01\x01\"\a\x01\x02\x03\x04\x05\a\b\"\xa8\x01\n" +
 	"\x10SalesMetricByKey\x12?\n" +
 	"\x05items\x18\x01 \x03(\v2).pos_iface.v1.SalesMetricByKey.ItemsEntryR\x05items\x1aS\n" +

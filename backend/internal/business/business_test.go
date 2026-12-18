@@ -221,6 +221,25 @@ func TestAllowed_PerPack(t *testing.T) {
 	}
 }
 
+// Card R3: open orders and the Servis & pembayaran settings are the
+// restaurant's own (split payment rides on core CompleteSale, which refuses
+// tenders outside a restaurant).
+// acceptance: RESTO-40
+func TestAllowed_RestaurantCheckout(t *testing.T) {
+	t.Parallel()
+	resto := []string{
+		"/pos_iface.v1.SaleService/SendSale",
+		"/pos_iface.v1.SaleService/ListOpenOrders",
+		"/settings_iface.v1.SettingsService/GetCheckoutSettings",
+		"/settings_iface.v1.SettingsService/SetCheckoutSettings",
+	}
+	for _, p := range resto {
+		require.True(t, business.Allowed(business.Restaurant, p), p)
+		require.False(t, business.Allowed(business.Retail, p), p)
+		require.False(t, business.Allowed(business.Pharmacy, p), p)
+	}
+}
+
 // The role a pack does not have: a leftover Apoteker is a Kasir outside a
 // pharmacy, and himself in a pharmacy.
 // acceptance: PACK-5

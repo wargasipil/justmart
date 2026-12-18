@@ -22,9 +22,11 @@ import { exactSku, baseUnitOf, finishProblem, hiddenOutOfStock, rxMissingLines, 
 import { CashierBar, KeyHints, PrinterMenu, WarehouseGate, WarehouseMenu } from "./parts/Bar";
 import { CartPanel, PhoneCart } from "./parts/CartPanel";
 import { CustomerDialog, DoneDialog, RxDialog } from "./parts/Dialogs";
+import { SplitDialog } from "./parts/SplitDialog";
 import { PhoneSearch, ProductSearch } from "./parts/Search";
 import { useCatalog, useConnectors, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
 import { usePosCart } from "./usePosCart";
+import { usePosOrders } from "./usePosOrders";
 import { usePosPayment } from "./usePosPayment";
 import { K, money } from "./words";
 
@@ -80,6 +82,7 @@ export default function PosPage() {
   const cart = usePosCart();
   const { sale } = cart;
   const pay = usePosPayment(sale, cart);
+
   const { actions: orderActions, dialogs: orderDialogs } = useOrderActions();
 
   const pickWarehouse = async (id: string) => {
@@ -202,7 +205,25 @@ export default function PosPage() {
     creditOk: pay.creditOk,
     downPayment: pay.downPayment ?? 0,
   });
+  // ----- Bagi bayar + Bayar nanti (card R3; packs with these features) -----
+  const orders = usePosOrders(cart, pay, features, {
+    onSent: () => {
+      setSheet(false);
+      requestAnimationFrame(() => searchRef.current?.focus());
+    },
+    onPaid: (finished) => {
+      setDone(finished);
+      setSheet(false);
+      setQuery("");
+    },
+  });
+
   const finish = async () => {
+    // Bayar nanti: a new order goes to the kitchen instead (F8 too).
+    if (orders.sendsFirst) {
+      await orders.send();
+      return;
+    }
     if (problem === "rx") {
       setPicking("rx");
       return;
@@ -323,6 +344,8 @@ export default function PosPage() {
       onPickCustomer={() => setPicking("customer")}
       onAttachRx={() => setPicking("rx")}
       onFinish={() => void finish()}
+      onSplit={orders.split}
+      open={orders.panel}
     />
   );
   const items = sale?.items.reduce((n, i) => n + i.qty, 0) ?? 0;
@@ -382,6 +405,7 @@ export default function PosPage() {
         onPick={(id) => void pickRx(id)}
         onCreate={createRx}
       />
+      <SplitDialog {...orders.splitDialog} total={Number(sale?.total ?? 0n)} />
       <DoneDialog
         sale={done}
         customer={doneCustomer?.name ?? ""}

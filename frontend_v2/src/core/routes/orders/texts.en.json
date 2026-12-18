@@ -49,7 +49,8 @@
     "cash": "Cash",
     "nonCash": "Non-cash",
     "credit": "Credit",
-    "none": "—"
+    "none": "—",
+    "split": "Split"
   },
   "col": {
     "no": "No. / time",
@@ -114,7 +115,7 @@
   "refundText": "The sale is marked refunded and {{total}} goes back to the customer.",
   "refundTextCredit": "The sale is marked refunded. Money already received ({{paid}}) goes back to the customer; the rest owed is cancelled.",
   "refundReason": "Reason",
-  "refundPlaceholder": "Wrong medicine, damaged pack…",
+  "refundPlaceholder": "Wrong item, damaged pack…",
   "refundRequired": "Write the reason",
   "restock": "Return the goods to stock",
   "restockHint": "Turn off for damaged or opened packs.",
@@ -125,5 +126,14 @@
   "csv": {
     "no": "No.",
     "time": "Time"
+  },
+  "emptyToday": "No sales today yet",
+  "seeAll": "Show all time",
+  "service": "Service {{rate}}",
+  "tender": "Paid ({{method}})",
+  "tenderKind": {
+    "cash": "Cash",
+    "qris": "QRIS",
+    "card": "Card"
   }
 }

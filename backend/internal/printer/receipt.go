@@ -10,18 +10,33 @@ import (
 // expected to denormalize product names / cashier name / customer name
 // before handing it in (the printer package does NOT touch the DB).
 type Receipt struct {
-	SaleNo      string
-	CompletedAt time.Time
-	Cashier     string
-	Customer    string // optional; empty = walk-in
+	SaleNo       string
+	CompletedAt  time.Time
+	Cashier      string
+	Customer     string // optional; empty = walk-in
 	Items        []ReceiptLine
 	Subtotal     int64
 	CartDiscount int64 // subtotal-level discount (resolved amount); 0 = none
 	BiayaJasa    int64 // service fee (pharmacy resep); 0 = not applicable
 	Total        int64
-	Paid        int64
-	Payment     string // "CASH" | "NON_CASH"
-	Change      int64
+	Paid         int64
+	Payment      string // "CASH" | "NON_CASH" | "SPLIT"
+	Change       int64
+	// Restaurant (card R3): the service charge ("Servis 5%"; 0 = none) and,
+	// for a bill paid with several methods, its tenders (Payment = "SPLIT").
+	ServiceCharge   int64
+	ServiceChargeBP int32
+	Tenders         []ReceiptTender
+	// The order's queue number (A-027) and name; 0 / "" = none.
+	QueueNo   int32
+	OrderName string
+}
+
+// ReceiptTender is one tender of a split payment.
+type ReceiptTender struct {
+	Method   string // "CASH" | "QRIS" | "CARD"
+	Amount   int64
+	Received int64 // CASH: what was handed over
 }
 
 type ReceiptLine struct {
@@ -79,6 +94,13 @@ func Render(r Receipt, s Settings) []byte {
 	if r.Customer != "" {
 		b.Line("Pelanggan: " + r.Customer)
 	}
+	if r.QueueNo > 0 {
+		q := fmt.Sprintf("Antrian: A-%03d", r.QueueNo)
+		if r.OrderName != "" {
+			q += " " + r.OrderName
+		}
+		b.Line(q)
+	}
 	b.Line(rule(s.Width, '-'))
 
 	// Items.
@@ -100,11 +122,27 @@ func Render(r Receipt, s Settings) []byte {
 	if r.BiayaJasa > 0 {
 		b.Line(twoCol(s.Width, "Biaya jasa", formatIDR(r.BiayaJasa)))
 	}
+	if r.ServiceCharge > 0 {
+		b.Line(twoCol(s.Width, "Servis "+formatPercentBP(r.ServiceChargeBP), formatIDR(r.ServiceCharge)))
+	}
 	b.Bold(true).Line(twoCol(s.Width, "TOTAL", formatIDR(r.Total))).Bold(false)
-	payLabel := paymentLabel(r.Payment)
-	b.Line(twoCol(s.Width, "Bayar ("+payLabel+")", formatIDR(r.Paid)))
-	if r.Payment == "CASH" {
-		b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
+	if len(r.Tenders) > 0 {
+		for _, t := range r.Tenders {
+			paid := t.Amount
+			if t.Method == "CASH" && t.Received > t.Amount {
+				paid = t.Received
+			}
+			b.Line(twoCol(s.Width, "Bayar ("+tenderLabel(t.Method)+")", formatIDR(paid)))
+		}
+		if r.Change > 0 {
+			b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
+		}
+	} else {
+		payLabel := paymentLabel(r.Payment)
+		b.Line(twoCol(s.Width, "Bayar ("+payLabel+")", formatIDR(r.Paid)))
+		if r.Payment == "CASH" {
+			b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
+		}
 	}
 	b.Line(rule(s.Width, '='))
 
@@ -166,6 +204,33 @@ func formatIDR(n int64) string {
 		b.WriteRune(r)
 	}
 	return "Rp " + neg + b.String()
+}
+
+// tenderLabel is a split-payment tender's printed name.
+func tenderLabel(m string) string {
+	switch m {
+	case "CASH":
+		return "Tunai"
+	case "QRIS":
+		return "QRIS"
+	case "CARD":
+		return "Kartu"
+	default:
+		return "?"
+	}
+}
+
+// formatPercentBP prints basis points as a percentage ("5%", "7,5%").
+func formatPercentBP(bp int32) string {
+	whole, frac := bp/100, bp%100
+	if frac == 0 {
+		return fmt.Sprintf("%d%%", whole)
+	}
+	f := fmt.Sprintf("%02d", frac)
+	if f[1] == '0' {
+		f = f[:1]
+	}
+	return fmt.Sprintf("%d,%s%%", whole, f)
 }
 
 func paymentLabel(p string) string {

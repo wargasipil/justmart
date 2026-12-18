@@ -7,7 +7,8 @@ import { amt, type Column, keyed, type Labels, line, nonZero } from "./shared";
 
 // profitLossModel is the Laporan Laba Rugi (SAK EMKM), with the change column
 // when two columns are given:
-//   Pendapatan: Penjualan barang, Pendapatan jasa (only when non-zero), Retur
+//   Pendapatan: Penjualan barang, Pendapatan jasa and Pendapatan servis (each
+//   only when non-zero), Retur
 //   penjualan (-) -> Pendapatan bersih; Beban pokok penjualan (-) -> Laba
 //   kotor; Beban usaha: one line per expense category, Biaya transfer,
 //   Kerugian persediaan, Beban penyusutan (all -) -> Jumlah beban usaha ->
@@ -19,6 +20,8 @@ import { amt, type Column, keyed, type Labels, line, nonZero } from "./shared";
 export function profitLossModel(l: Labels, cols: readonly Column<IncomeStatement>[]): StatementModel {
   const v = (f: (s: IncomeStatement) => bigint, sign = 1) => cols.map((c) => amt(f(c.data), sign));
   const fees = v((s) => s.serviceFees);
+  // Pendapatan servis: a restaurant's service charge (only when non-zero).
+  const service = v((s) => s.serviceCharges);
   const keyOf = (c: { categoryId: string; name: string }) => c.categoryId || c.name;
   const expenses = keyed(cols, (s) => s.expenses, keyOf, (e) => amt(e.amount, -1));
   const income = keyed(cols, (s) => s.otherIncome, keyOf, (e) => amt(e.amount));
@@ -26,6 +29,7 @@ export function profitLossModel(l: Labels, cols: readonly Column<IncomeStatement
   const revenue: StatementRow[] = [
     line("goodsSales", l.text("pl.goodsSales"), v((s) => s.goodsSales)),
     ...(nonZero(fees) ? [line("serviceFees", l.text("pl.serviceFees"), fees)] : []),
+    ...(nonZero(service) ? [line("serviceCharges", l.text("pl.serviceCharges"), service)] : []),
     line("salesReturns", l.text("pl.salesReturns"), v((s) => s.salesReturns, -1)),
   ];
   const opex: StatementRow[] = [

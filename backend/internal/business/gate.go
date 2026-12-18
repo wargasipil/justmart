@@ -24,6 +24,14 @@ var (
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.
 		"/pos_iface.v1.SaleService/AttachPrescription": {Pharmacy},
 		"/pos_iface.v1.SaleService/DetachPrescription": {Pharmacy},
+		// Open orders ("Bayar nanti": Kirim ke dapur, Belum bayar) and the
+		// "Servis & pembayaran" settings: restaurant only (card R3). The
+		// split payment itself rides on CompleteSale, which refuses tenders
+		// outside a restaurant (sale.split_not_available).
+		"/pos_iface.v1.SaleService/SendSale":                     {Restaurant},
+		"/pos_iface.v1.SaleService/ListOpenOrders":               {Restaurant},
+		"/settings_iface.v1.SettingsService/GetCheckoutSettings": {Restaurant},
+		"/settings_iface.v1.SettingsService/SetCheckoutSettings": {Restaurant},
 	}
 )
 
@@ -72,6 +80,12 @@ func NewGate(t Type) connect.UnaryInterceptorFunc {
 // as: a user still marked APOTEKER in a shop that is not a pharmacy (left over
 // from before a type change) is treated as a Kasir until the owner changes
 // them. nil when nothing is aliased.
+//
+// A leftover restaurant role (WAITER, KITCHEN) in a pharmacy or a shop is NOT
+// aliased: a Pelayan never takes money and Dapur only sees the kitchen, so
+// turning either into a Kasir would hand them the till. They keep their role,
+// which that pack's APIs and pages do not list, so they can sign in and see
+// their profile until the owner gives them a role of this pack.
 func RoleAliases(t Type) map[string]string {
 	if t == Pharmacy {
 		return nil

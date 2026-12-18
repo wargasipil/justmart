@@ -36,7 +36,7 @@ describe("Analitik periods", () => {
 describe("Harian", () => {
   it("reads the tiles from the headline and compares with the period before @ANA-3", () => {
     const now = totalsOf({ revenue: 59_400_000, cogs: 44_500_000, profit: 14_900_000, salesCount: 640 }, { qtySold: 1200 }, 14);
-    expect(now).toEqual({ sales: 59_400_000, cost: 44_500_000, profit: 14_900_000, tx: 640, items: 1200, perDay: 4_242_857 });
+    expect(now).toEqual({ sales: 59_400_000, cost: 44_500_000, profit: 14_900_000, tx: 640, items: 1200, perDay: 4_242_857, refunds: 0, refundCount: 0, service: 0 });
     expect(change(109, 100)).toBe(9);
     expect(change(5, 0)).toBeNull();
     expect(totalsOf(undefined, undefined, 1).sales).toBe(0);
@@ -90,7 +90,7 @@ describe("Produk and Pengguna", () => {
       { u1: { qtySold: 96 } },
       new Map([["u1", "Dewi"]]),
     );
-    expect(rows[0]).toEqual({ id: "u1", name: "Dewi", tx: 28, sales: 2_600_000, items: 96, avg: 92_857, profit: 600_000 });
+    expect(rows[0]).toEqual({ id: "u1", name: "Dewi", tx: 28, sales: 2_600_000, items: 96, avg: 92_857, profit: 600_000, refunds: 0 });
     expect(rows[1]).toMatchObject({ name: "—", tx: 0, avg: 0 });
   });
 

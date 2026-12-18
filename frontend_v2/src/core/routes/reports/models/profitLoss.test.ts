@@ -76,6 +76,9 @@ describe("profitLossModel", () => {
   it("shows service revenue only when a column has it, and the change column only when comparing", () => {
     expect(lineIds(profitLossModel(labels, cols([sampleIncome()])))).not.toContain("serviceFees");
     expect(lineIds(profitLossModel(labels, cols([sampleIncome({ serviceFees: 5_000n })])))).toContain("serviceFees");
+    // Pendapatan servis (a restaurant's service charge, card R3) likewise.
+    expect(lineIds(profitLossModel(labels, cols([sampleIncome()])))).not.toContain("serviceCharges");
+    expect(lineIds(profitLossModel(labels, cols([sampleIncome({ serviceCharges: 4_000n })])))).toContain("serviceCharges");
     expect(profitLossModel(labels, cols([sampleIncome()])).change).toBe(false);
     expect(profitLossModel(labels, cols([sampleIncome(), sampleIncome()])).change).toBe(true);
   });

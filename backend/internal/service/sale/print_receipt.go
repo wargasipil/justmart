@@ -88,6 +88,15 @@ func (s *SaleService) PrintReceipt(
 	if paymentStr == paymentCash && sale.PaidAmount > sale.Total {
 		change = sale.PaidAmount - sale.Total
 	}
+	// Split payment (restaurant): one "Bayar" line per tender, the change
+	// from its cash tender.
+	tenders := make([]printer.ReceiptTender, 0, len(sale.Tenders))
+	for _, t := range sale.Tenders {
+		tenders = append(tenders, printer.ReceiptTender{Method: t.Method, Amount: t.Amount, Received: t.Received})
+		if t.Method == tenderCash && t.Received > t.Amount {
+			change = t.Received - t.Amount
+		}
+	}
 
 	receipt := printer.Receipt{
 		SaleNo:       saleNo,
@@ -102,6 +111,12 @@ func (s *SaleService) PrintReceipt(
 		Paid:         sale.PaidAmount,
 		Payment:      paymentStr,
 		Change:       change,
+
+		ServiceCharge:   sale.ServiceCharge,
+		ServiceChargeBP: sale.ServiceChargeBP,
+		Tenders:         tenders,
+		QueueNo:         sale.QueueNo,
+		OrderName:       sale.OrderName,
 	}
 	// Header/footer/width come from app_settings (seeded at boot from config.yaml,
 	// editable in Settings ▸ Printing); fall back to the config only if the

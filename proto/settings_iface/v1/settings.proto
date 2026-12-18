@@ -117,7 +117,39 @@ service SettingsService {
   rpc RevertUpdate(RevertUpdateRequest) returns (RevertUpdateResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+
+  // GetCheckoutSettings / SetCheckoutSettings: the restaurant's "Servis &
+  // pembayaran" (service charge rate and Bayar dulu / Bayar nanti). Get is read
+  // by the till (every till role); Set is owner-only. Restaurant only.
+  rpc GetCheckoutSettings(GetCheckoutSettingsRequest) returns (GetCheckoutSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc SetCheckoutSettings(SetCheckoutSettingsRequest) returns (SetCheckoutSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
 }
+
+// The counter flow ("Alur kasir"): pay first, then the ticket goes to the
+// kitchen (a coffee shop), or send the order first and pay later ("Belum bayar").
+enum CounterFlow {
+  COUNTER_FLOW_UNSPECIFIED = 0; // = PAY_FIRST
+  COUNTER_FLOW_PAY_FIRST = 1;
+  COUNTER_FLOW_PAY_LATER = 2;
+}
+
+message CheckoutSettings {
+  // Service charge, basis points of the bill after discounts (500 = 5%;
+  // 0 = none, max 10000). The shop's income ("Pendapatan servis"), not a tax.
+  int32 service_charge_bp = 1;
+  CounterFlow counter_flow = 2;
+}
+message GetCheckoutSettingsRequest {}
+message GetCheckoutSettingsResponse { CheckoutSettings settings = 1; }
+message SetCheckoutSettingsRequest { CheckoutSettings settings = 1; }
+message SetCheckoutSettingsResponse { CheckoutSettings settings = 1; }
 
 enum BussinessType {
   BUSSINESS_TYPE_UNSPECIFIED = 0;

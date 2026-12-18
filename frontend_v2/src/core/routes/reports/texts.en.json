@@ -37,6 +37,7 @@
     "revenue": "Revenue",
     "goodsSales": "Sales of goods",
     "serviceFees": "Service revenue",
+    "serviceCharges": "Service charge income",
     "salesReturns": "Sales returns",
     "netRevenue": "Net revenue",
     "cogs": "Cost of goods sold",
@@ -127,7 +128,7 @@
       "editTitle": "Note 1: General",
       "editDescription": "Describe your business (legal form, activity, address, tax ID). Leave it empty to use the built-in text.",
       "field": "General note text",
-      "placeholder": "For example: Apotek Sehat is a sole proprietorship owned by Budi Santoso selling medicines and health supplies in Bandung since 2020.",
+      "placeholder": "For example: Toko Maju is a sole proprietorship owned by Budi Santoso selling everyday goods in Bandung since 2020.",
       "saved": "General note saved"
     },
     "policies": {

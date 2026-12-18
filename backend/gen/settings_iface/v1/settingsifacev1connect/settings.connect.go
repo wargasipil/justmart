@@ -75,6 +75,12 @@ const (
 	// SettingsServiceRevertUpdateProcedure is the fully-qualified name of the SettingsService's
 	// RevertUpdate RPC.
 	SettingsServiceRevertUpdateProcedure = "/settings_iface.v1.SettingsService/RevertUpdate"
+	// SettingsServiceGetCheckoutSettingsProcedure is the fully-qualified name of the SettingsService's
+	// GetCheckoutSettings RPC.
+	SettingsServiceGetCheckoutSettingsProcedure = "/settings_iface.v1.SettingsService/GetCheckoutSettings"
+	// SettingsServiceSetCheckoutSettingsProcedure is the fully-qualified name of the SettingsService's
+	// SetCheckoutSettings RPC.
+	SettingsServiceSetCheckoutSettingsProcedure = "/settings_iface.v1.SettingsService/SetCheckoutSettings"
 )
 
 // SettingsServiceClient is a client for the settings_iface.v1.SettingsService service.
@@ -126,6 +132,11 @@ type SettingsServiceClient interface {
 	// launcher rolls back on next start. Windows + portable only, local (no
 	// network). OWNER-only.
 	RevertUpdate(context.Context, *connect.Request[v1.RevertUpdateRequest]) (*connect.Response[v1.RevertUpdateResponse], error)
+	// GetCheckoutSettings / SetCheckoutSettings: the restaurant's "Servis &
+	// pembayaran" (service charge rate and Bayar dulu / Bayar nanti). Get is read
+	// by the till (every till role); Set is owner-only. Restaurant only.
+	GetCheckoutSettings(context.Context, *connect.Request[v1.GetCheckoutSettingsRequest]) (*connect.Response[v1.GetCheckoutSettingsResponse], error)
+	SetCheckoutSettings(context.Context, *connect.Request[v1.SetCheckoutSettingsRequest]) (*connect.Response[v1.SetCheckoutSettingsResponse], error)
 }
 
 // NewSettingsServiceClient constructs a client for the settings_iface.v1.SettingsService service.
@@ -223,6 +234,18 @@ func NewSettingsServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(settingsServiceMethods.ByName("RevertUpdate")),
 			connect.WithClientOptions(opts...),
 		),
+		getCheckoutSettings: connect.NewClient[v1.GetCheckoutSettingsRequest, v1.GetCheckoutSettingsResponse](
+			httpClient,
+			baseURL+SettingsServiceGetCheckoutSettingsProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("GetCheckoutSettings")),
+			connect.WithClientOptions(opts...),
+		),
+		setCheckoutSettings: connect.NewClient[v1.SetCheckoutSettingsRequest, v1.SetCheckoutSettingsResponse](
+			httpClient,
+			baseURL+SettingsServiceSetCheckoutSettingsProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("SetCheckoutSettings")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -242,6 +265,8 @@ type settingsServiceClient struct {
 	checkUpdate          *connect.Client[v1.CheckUpdateRequest, v1.CheckUpdateResponse]
 	applyUpdate          *connect.Client[v1.ApplyUpdateRequest, v1.ApplyUpdateResponse]
 	revertUpdate         *connect.Client[v1.RevertUpdateRequest, v1.RevertUpdateResponse]
+	getCheckoutSettings  *connect.Client[v1.GetCheckoutSettingsRequest, v1.GetCheckoutSettingsResponse]
+	setCheckoutSettings  *connect.Client[v1.SetCheckoutSettingsRequest, v1.SetCheckoutSettingsResponse]
 }
 
 // GetSettings calls settings_iface.v1.SettingsService.GetSettings.
@@ -314,6 +339,16 @@ func (c *settingsServiceClient) RevertUpdate(ctx context.Context, req *connect.R
 	return c.revertUpdate.CallUnary(ctx, req)
 }
 
+// GetCheckoutSettings calls settings_iface.v1.SettingsService.GetCheckoutSettings.
+func (c *settingsServiceClient) GetCheckoutSettings(ctx context.Context, req *connect.Request[v1.GetCheckoutSettingsRequest]) (*connect.Response[v1.GetCheckoutSettingsResponse], error) {
+	return c.getCheckoutSettings.CallUnary(ctx, req)
+}
+
+// SetCheckoutSettings calls settings_iface.v1.SettingsService.SetCheckoutSettings.
+func (c *settingsServiceClient) SetCheckoutSettings(ctx context.Context, req *connect.Request[v1.SetCheckoutSettingsRequest]) (*connect.Response[v1.SetCheckoutSettingsResponse], error) {
+	return c.setCheckoutSettings.CallUnary(ctx, req)
+}
+
 // SettingsServiceHandler is an implementation of the settings_iface.v1.SettingsService service.
 type SettingsServiceHandler interface {
 	GetSettings(context.Context, *connect.Request[v1.GetSettingsRequest]) (*connect.Response[v1.GetSettingsResponse], error)
@@ -363,6 +398,11 @@ type SettingsServiceHandler interface {
 	// launcher rolls back on next start. Windows + portable only, local (no
 	// network). OWNER-only.
 	RevertUpdate(context.Context, *connect.Request[v1.RevertUpdateRequest]) (*connect.Response[v1.RevertUpdateResponse], error)
+	// GetCheckoutSettings / SetCheckoutSettings: the restaurant's "Servis &
+	// pembayaran" (service charge rate and Bayar dulu / Bayar nanti). Get is read
+	// by the till (every till role); Set is owner-only. Restaurant only.
+	GetCheckoutSettings(context.Context, *connect.Request[v1.GetCheckoutSettingsRequest]) (*connect.Response[v1.GetCheckoutSettingsResponse], error)
+	SetCheckoutSettings(context.Context, *connect.Request[v1.SetCheckoutSettingsRequest]) (*connect.Response[v1.SetCheckoutSettingsResponse], error)
 }
 
 // NewSettingsServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -456,6 +496,18 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 		connect.WithSchema(settingsServiceMethods.ByName("RevertUpdate")),
 		connect.WithHandlerOptions(opts...),
 	)
+	settingsServiceGetCheckoutSettingsHandler := connect.NewUnaryHandler(
+		SettingsServiceGetCheckoutSettingsProcedure,
+		svc.GetCheckoutSettings,
+		connect.WithSchema(settingsServiceMethods.ByName("GetCheckoutSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	settingsServiceSetCheckoutSettingsHandler := connect.NewUnaryHandler(
+		SettingsServiceSetCheckoutSettingsProcedure,
+		svc.SetCheckoutSettings,
+		connect.WithSchema(settingsServiceMethods.ByName("SetCheckoutSettings")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/settings_iface.v1.SettingsService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SettingsServiceGetSettingsProcedure:
@@ -486,6 +538,10 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 			settingsServiceApplyUpdateHandler.ServeHTTP(w, r)
 		case SettingsServiceRevertUpdateProcedure:
 			settingsServiceRevertUpdateHandler.ServeHTTP(w, r)
+		case SettingsServiceGetCheckoutSettingsProcedure:
+			settingsServiceGetCheckoutSettingsHandler.ServeHTTP(w, r)
+		case SettingsServiceSetCheckoutSettingsProcedure:
+			settingsServiceSetCheckoutSettingsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -549,4 +605,12 @@ func (UnimplementedSettingsServiceHandler) ApplyUpdate(context.Context, *connect
 
 func (UnimplementedSettingsServiceHandler) RevertUpdate(context.Context, *connect.Request[v1.RevertUpdateRequest]) (*connect.Response[v1.RevertUpdateResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.RevertUpdate is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) GetCheckoutSettings(context.Context, *connect.Request[v1.GetCheckoutSettingsRequest]) (*connect.Response[v1.GetCheckoutSettingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.GetCheckoutSettings is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) SetCheckoutSettings(context.Context, *connect.Request[v1.SetCheckoutSettingsRequest]) (*connect.Response[v1.SetCheckoutSettingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.SetCheckoutSettings is not implemented"))
 }

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { ProductKind } from "@gen/inventory_iface/v1/product_pb";
+
 import { activeWarehouseId } from "../../lib/warehouse";
-import { connectorClient, customerClient, prescriptionClient, productClient, saleClient, stockClient } from "../../lib/clients";
+import { connectorClient, customerClient, prescriptionClient, productClient, saleClient, settingsClient, stockClient } from "../../lib/clients";
 
 // The cashier's server reads; keys start with "pos" and carry the active
 // warehouse, so a switch reads that warehouse's stock without a reload.
@@ -14,7 +16,8 @@ const ALL_LIMIT = 1000;
 export function useCatalog() {
   return useQuery({
     queryKey: ["pos", "catalog"],
-    queryFn: async () => (await productClient.listProducts({ limit: ALL_LIMIT })).products,
+    // Only what the till sells: an ingredient (bahan baku) is never listed.
+    queryFn: async () => (await productClient.listProducts({ limit: ALL_LIMIT, kind: ProductKind.ITEM })).products,
     staleTime: 60_000,
   });
 }
@@ -76,5 +79,31 @@ export function useRxOf(id: string) {
     queryKey: ["pos", "rxOne", id],
     queryFn: async () => (await prescriptionClient.getPrescription({ id })).prescription ?? null,
     enabled: !!id,
+  });
+}
+
+// useCheckoutSettings: the shop's service charge and counter flow (Bayar dulu
+// / Bayar nanti). Only a pack with open orders asks (the restaurant's own
+// RPC: the server refuses it elsewhere).
+export function useCheckoutSettings(enabled: boolean) {
+  return useQuery({
+    queryKey: ["pos", "checkout"],
+    queryFn: async () => (await settingsClient.getCheckoutSettings({})).settings,
+    enabled,
+    staleTime: 60_000,
+  });
+}
+
+// useOpenOrders: the warehouse's orders sent to the kitchen and not paid
+// yet ("Belum bayar"), the one waiting longest first.
+export function useOpenOrders(enabled: boolean) {
+  return useQuery({
+    queryKey: ["pos", "open", activeWarehouseId()],
+    queryFn: async () => {
+      const res = await saleClient.listOpenOrders({ limit: ALL_LIMIT });
+      return { rows: res.orders, total: res.total };
+    },
+    enabled,
+    refetchInterval: 30_000,
   });
 }

@@ -118,10 +118,10 @@ func profitOf(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, cats map[str
 
 	// Revenue: sales completed in the range (refunded later or not), and the
 	// refunds made in it.
-	var sold struct{ Total, Fees int64 }
+	var sold struct{ Total, Fees, ServiceCharge int64 }
 	if err := rangeQ(db.Model(&model.Sale{}), "completed_at", a, b).
 		Where("status IN ?", []string{"COMPLETED", "REFUNDED"}).
-		Select("COALESCE(SUM(total), 0) AS total, COALESCE(SUM(biaya_jasa), 0) AS fees").Scan(&sold).Error; err != nil {
+		Select("COALESCE(SUM(total), 0) AS total, COALESCE(SUM(biaya_jasa), 0) AS fees, COALESCE(SUM(service_charge), 0) AS service_charge").Scan(&sold).Error; err != nil {
 		return nil, err
 	}
 	var refunded int64
@@ -129,10 +129,13 @@ func profitOf(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, cats map[str
 		Select("COALESCE(SUM(total), 0)").Scan(&refunded).Error; err != nil {
 		return nil, err
 	}
-	is.GoodsSales = sold.Total - sold.Fees
+	// The restaurant service charge ("Pendapatan servis", card R3) is the
+	// shop's own income on its own line, not part of goods sales.
+	is.GoodsSales = sold.Total - sold.Fees - sold.ServiceCharge
 	is.ServiceFees = sold.Fees
+	is.ServiceCharges = sold.ServiceCharge
 	is.SalesReturns = refunded
-	is.NetRevenue = is.GoodsSales + is.ServiceFees - is.SalesReturns
+	is.NetRevenue = is.GoodsSales + is.ServiceFees + is.ServiceCharges - is.SalesReturns
 
 	stock, err := stockSums(db, a, b)
 	if err != nil {

@@ -42,7 +42,7 @@ message IncomeStatement {
   int64 goods_sales = 1;          // sales completed in the period (incl. later-refunded), without service fees
   int64 service_fees = 2;         // biaya jasa (pharmacy)
   int64 sales_returns = 3;        // refunds made in the period (the sale total)
-  int64 net_revenue = 4;          // goods + fees - returns
+  int64 net_revenue = 4;          // goods + fees + service charges - returns
   int64 cogs = 5;                 // beban pokok penjualan, net of goods put back by refunds
   int64 gross_profit = 6;
   repeated CategoryAmount expenses = 7;  // per expense category, net of reversals
@@ -59,6 +59,7 @@ message IncomeStatement {
   int64 profit_before_tax = 18;   // signed
   int64 income_tax = 19;          // PPh Final accrued for the period
   int64 net_profit = 20;          // signed
+  int64 service_charges = 21;     // pendapatan servis (restaurant service charge), not in goods_sales
 }
 
 message BalanceSheet {

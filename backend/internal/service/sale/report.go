@@ -236,10 +236,10 @@ func saleContribSQL(db *gorm.DB, completedWhere, refundedWhere string) string {
 		return fmt.Sprintf(`SELECT %s AS day, s.warehouse_id AS warehouse_id, s.cashier_user_id AS user_id,
 		       COALESCE(CAST(s.customer_id AS TEXT), '') AS customer_id,
 		       %s s.total AS revenue, %s %s AS cogs, %s 1 AS sales_count, %s s.biaya_jasa AS service_fee,
-		       %s %s AS discount
+		       %s %s AS discount, %s s.service_charge AS service_charge
 		  FROM sales s
 		 WHERE s.%s IS NOT NULL AND s.warehouse_id IS NOT NULL AND %s`,
-			common.LocalDayKeyExpr(db, "s."+at), sign, sign, cogs, sign, sign, sign, discount, at, where)
+			common.LocalDayKeyExpr(db, "s."+at), sign, sign, cogs, sign, sign, sign, discount, sign, at, where)
 	}
 	return part("completed_at", "", "s.status IN ("+statusList(saleStatusCompleted, saleStatusRefunded)+")"+completedWhere) +
 		"\nUNION ALL\n" +
@@ -267,11 +267,12 @@ func itemContribSQL(db *gorm.DB, completedWhere, refundedWhere string) string {
 }
 
 type saleSums struct {
-	Revenue    int64
-	Cogs       int64
-	SalesCount int64
-	ServiceFee int64
-	Discount   int64
+	Revenue       int64
+	Cogs          int64
+	SalesCount    int64
+	ServiceFee    int64
+	Discount      int64
+	ServiceCharge int64
 }
 
 func (s saleSums) zero() bool { return s == saleSums{} }
@@ -283,7 +284,7 @@ func recomputeSaleCell(tx *gorm.DB, c saleCell) error {
 	var sums saleSums
 	err := tx.Raw(`SELECT COALESCE(SUM(revenue), 0) AS revenue, COALESCE(SUM(cogs), 0) AS cogs,
 	       COALESCE(SUM(sales_count), 0) AS sales_count, COALESCE(SUM(service_fee), 0) AS service_fee,
-	       COALESCE(SUM(discount), 0) AS discount
+	       COALESCE(SUM(discount), 0) AS discount, COALESCE(SUM(service_charge), 0) AS service_charge
 	  FROM (`+saleContribSQL(tx,
 		scope+` AND s.completed_at >= @start AND s.completed_at < @end`,
 		scope+` AND s.refunded_at >= @start AND s.refunded_at < @end`)+`) c`,
@@ -302,10 +303,10 @@ func recomputeSaleCell(tx *gorm.DB, c saleCell) error {
 		return nil
 	}
 	return tx.Exec(`INSERT INTO sale_daily_reports
-	       (day, warehouse_id, user_id, customer_id, revenue, cogs, sales_count, service_fee, discount)
-	VALUES (`+day+`, ?, ?, ?, ?, ?, ?, ?, ?)`,
+	       (day, warehouse_id, user_id, customer_id, revenue, cogs, sales_count, service_fee, discount, service_charge)
+	VALUES (`+day+`, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		c.day, c.warehouseID, c.userID, c.customerID,
-		sums.Revenue, sums.Cogs, sums.SalesCount, sums.ServiceFee, sums.Discount).Error
+		sums.Revenue, sums.Cogs, sums.SalesCount, sums.ServiceFee, sums.Discount, sums.ServiceCharge).Error
 }
 
 type itemSums struct {
@@ -407,13 +408,13 @@ func RebuildReports(tx *gorm.DB) error {
 		}
 	}
 	err := tx.Exec(`INSERT INTO sale_daily_reports
-	       (day, warehouse_id, user_id, customer_id, revenue, cogs, sales_count, service_fee, discount)
+	       (day, warehouse_id, user_id, customer_id, revenue, cogs, sales_count, service_fee, discount, service_charge)
 	SELECT ` + metric.DayValue(tx, "c.day") + `, c.warehouse_id, c.user_id, c.customer_id,
-	       SUM(c.revenue), SUM(c.cogs), SUM(c.sales_count), SUM(c.service_fee), SUM(c.discount)
+	       SUM(c.revenue), SUM(c.cogs), SUM(c.sales_count), SUM(c.service_fee), SUM(c.discount), SUM(c.service_charge)
 	  FROM (` + saleContribSQL(tx, "", "") + `) c
 	 GROUP BY c.day, c.warehouse_id, c.user_id, c.customer_id
 	HAVING SUM(c.revenue) <> 0 OR SUM(c.cogs) <> 0 OR SUM(c.sales_count) <> 0
-	    OR SUM(c.service_fee) <> 0 OR SUM(c.discount) <> 0`).Error
+	    OR SUM(c.service_fee) <> 0 OR SUM(c.discount) <> 0 OR SUM(c.service_charge) <> 0`).Error
 	if err != nil {
 		return fmt.Errorf("rebuild sale_daily_reports: %w", err)
 	}

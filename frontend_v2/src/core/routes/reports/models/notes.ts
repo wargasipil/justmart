@@ -36,6 +36,7 @@ const ROWS: Record<string, number> = {
   drawings: NOTE.capital,
   goodsSales: NOTE.revenue,
   serviceFees: NOTE.revenue,
+  serviceCharges: NOTE.revenue,
   salesReturns: NOTE.revenue,
   cogs: NOTE.cogs,
   transferFees: NOTE.opex,

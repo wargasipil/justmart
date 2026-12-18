@@ -57,13 +57,22 @@ export interface PackFeatures {
   // Recipes (the core recipe engine, card R2): HPP and food cost on the
   // catalog, the food cost target on a category. The restaurant pack.
   recipes?: boolean;
+  // Bagi bayar (card R3): one bill paid in parts, Tunai + QRIS + Kartu
+  // (CompleteSale's tenders; the server refuses them outside a restaurant).
+  splitPayment?: boolean;
+  // Open orders (card R3): with the shop's counter flow on "Bayar nanti" the
+  // Kasir sends an order to the kitchen unpaid ("Kirim ke dapur") and keeps it
+  // in a "Belum bayar" tab until it is paid; the Servis line follows the
+  // service charge setting. Both settings sit in the pack's own Pengaturan
+  // section. The restaurant pack.
+  openOrders?: boolean;
 }
 
 // A section a pack adds to Pengaturan (the settings page is a registry).
 // Core's sections are Umum, Cabang, Satuan, Pencetakan, Cadangan, Akses jarak
 // jauh, Pembaruan; a pack's sections are appended to the group it names and
-// open at ?section=<id>. The restaurant pack will add Meja & area, Dapur &
-// printer, Pajak & servis, Saluran penjualan.
+// open at ?section=<id>. The restaurant pack adds Servis & pembayaran (R3),
+// later Meja & area, Dapur & printer, Saluran penjualan.
 export interface PackSettingsSection {
   id: string;
   group: "shop" | "devices" | "system";

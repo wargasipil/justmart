@@ -37,23 +37,25 @@ var salesSource = reportSource{
 	},
 	sums: `COALESCE(SUM(r.revenue), 0) AS revenue, COALESCE(SUM(r.cogs), 0) AS cogs,
 	       COALESCE(SUM(r.sales_count), 0) AS sales_count, COALESCE(SUM(r.service_fee), 0) AS service_fee,
-	       COALESCE(SUM(r.discount), 0) AS discount`,
+	       COALESCE(SUM(r.discount), 0) AS discount, COALESCE(SUM(r.service_charge), 0) AS service_charge`,
 	sortBy: map[string]string{
-		"revenue":     "SUM(r.revenue)",
-		"cogs":        "SUM(r.cogs)",
-		"profit":      "SUM(r.revenue) - SUM(r.cogs)",
-		"sales_count": "SUM(r.sales_count)",
-		"service_fee": "SUM(r.service_fee)",
-		"discount":    "SUM(r.discount)",
+		"revenue":        "SUM(r.revenue)",
+		"cogs":           "SUM(r.cogs)",
+		"profit":         "SUM(r.revenue) - SUM(r.cogs)",
+		"sales_count":    "SUM(r.sales_count)",
+		"service_fee":    "SUM(r.service_fee)",
+		"discount":       "SUM(r.discount)",
+		"service_charge": "SUM(r.service_charge)",
 	},
 	scan: func(db *gorm.DB) (map[string]proto.Message, error) {
 		var rows []struct {
-			RowKey     string
-			Revenue    int64
-			Cogs       int64
-			SalesCount int64
-			ServiceFee int64
-			Discount   int64
+			RowKey        string
+			Revenue       int64
+			Cogs          int64
+			SalesCount    int64
+			ServiceFee    int64
+			Discount      int64
+			ServiceCharge int64
 		}
 		if err := db.Scan(&rows).Error; err != nil {
 			return nil, err
@@ -62,7 +64,7 @@ var salesSource = reportSource{
 		for _, r := range rows {
 			out[r.RowKey] = &posifacev1.SalesMetric{
 				Revenue: r.Revenue, Cogs: r.Cogs, Profit: r.Revenue - r.Cogs,
-				SalesCount: r.SalesCount, ServiceFee: r.ServiceFee, Discount: r.Discount,
+				SalesCount: r.SalesCount, ServiceFee: r.ServiceFee, Discount: r.Discount, ServiceCharge: r.ServiceCharge,
 			}
 		}
 		return out, nil

@@ -48,6 +48,7 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
     i18nKey: "serverErrors.category.groupHasSubcategories",
   },
   "category.has_products": { i18nKey: "serverErrors.category.hasProducts" },
+  "category.food_cost_target_invalid": { field: "foodCostTarget", i18nKey: "serverErrors.category.foodCostTargetInvalid" },
   "category.has_subcategories": { i18nKey: "serverErrors.category.hasSubcategories" },
   "category.archived": { field: "categoryId", i18nKey: "serverErrors.category.archived" },
   "category.not_found": { field: "categoryId", i18nKey: "serverErrors.category.notFound" },
@@ -95,6 +96,12 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "user.email_required": { field: "email", i18nKey: "validation.required" },
   "user.password_too_short": { field: "password", i18nKey: "validation.passwordMin" },
   "user.email_taken": { field: "email", i18nKey: "serverErrors.user.emailTaken" },
+  // password reset (the /reset page: RedeemPasswordResetToken)
+  "password_reset.token_required": { field: "token", i18nKey: "validation.required" },
+  "password_reset.password_too_short": { field: "next", i18nKey: "validation.passwordMin" },
+  "password_reset.token_invalid": { field: "token", i18nKey: "serverErrors.passwordReset.tokenInvalid" },
+  "password_reset.token_used": { field: "token", i18nKey: "serverErrors.passwordReset.tokenUsed" },
+  "password_reset.token_expired": { field: "token", i18nKey: "serverErrors.passwordReset.tokenExpired" },
   // auth (change password) — field names match ChangePasswordDialog's form
   "auth.password_too_short": { field: "next", i18nKey: "validation.passwordMin" },
   "auth.current_password_wrong": { field: "current", i18nKey: "serverErrors.auth.currentPasswordWrong" },
@@ -168,6 +175,9 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "purchasing.paid_on_future": { field: "paidOn", i18nKey: "validation.dateInFuture" },
   // ...and never more than is still owed (owner decision 2026-12-08).
   "purchasing.overpay": { field: "amount", i18nKey: "validation.overpay" },
+  // ...and, once the shop keeps a Kas & bank account, names the account it
+  // leaves; only the Owner may pay outside them (San, 2026-12-15).
+  "purchasing.account_required": { field: "accountId", i18nKey: "serverErrors.purchasing.accountRequired" },
   // finance (Keuangan). The finance forms share field names on purpose so one
   // token lands on the right field in each of them: every "when" field is
   // `date`, every money field `amount`, a transfer's target `toAccountId`.
@@ -263,6 +273,36 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "sale.cart_empty": { i18nKey: "serverErrors.sale.cartEmpty" },
   "sale.paid_too_low": { i18nKey: "serverErrors.sale.paidTooLow" },
   "sale.insufficient_stock": { i18nKey: "serverErrors.sale.insufficientStock" },
+  "sale.product_not_sellable": { i18nKey: "serverErrors.sale.productNotSellable" },
+  "sale.product_sold_out": { i18nKey: "serverErrors.sale.productSoldOut" },
+  "sale.product_not_sold_now": { i18nKey: "serverErrors.sale.productNotSoldNow" },
+  // Split payment and open orders (restaurant, card R3).
+  "sale.split_not_available": { i18nKey: "serverErrors.sale.splitNotAvailable" },
+  "sale.split_with_credit": { i18nKey: "serverErrors.sale.splitWithCredit" },
+  "sale.tender_invalid": { i18nKey: "serverErrors.sale.tenderInvalid" },
+  "sale.split_one_cash": { i18nKey: "serverErrors.sale.splitOneCash" },
+  "sale.split_sum_mismatch": { i18nKey: "serverErrors.sale.splitSumMismatch" },
+  "sale.order_name_too_long": { i18nKey: "serverErrors.sale.orderNameTooLong" },
+  "sale.order_sent": { i18nKey: "serverErrors.sale.orderSent" },
+  "settings.service_charge_invalid": { field: "serviceCharge", i18nKey: "serverErrors.settings.serviceChargeInvalid" },
+  "settings.counter_flow_invalid": { i18nKey: "serverErrors.settings.counterFlowInvalid" },
+  // Recipe engine (card R2, RecipeService).
+  "recipe.product_not_found": { i18nKey: "serverErrors.recipe.productNotFound" },
+  "recipe.product_not_item": { i18nKey: "serverErrors.recipe.notItem" },
+  "recipe.component_not_found": { field: "component", i18nKey: "serverErrors.recipe.componentNotFound" },
+  "recipe.component_archived": { field: "component", i18nKey: "serverErrors.recipe.componentArchived" },
+  "recipe.self": { field: "component", i18nKey: "serverErrors.recipe.self" },
+  "recipe.component_has_recipe": { field: "component", i18nKey: "serverErrors.recipe.componentHasRecipe" },
+  "recipe.used_as_component": { i18nKey: "serverErrors.recipe.usedAsComponent" },
+  "recipe.qty_invalid": { field: "qty", i18nKey: "serverErrors.recipe.qtyInvalid" },
+  "recipe.component_taken": { field: "component", i18nKey: "serverErrors.recipe.componentTaken" },
+  "recipe.line_not_found": { i18nKey: "serverErrors.recipe.lineNotFound" },
+  "recipe.target_not_empty": { i18nKey: "serverErrors.recipe.targetNotEmpty" },
+  "recipe.source_empty": { i18nKey: "serverErrors.recipe.sourceEmpty" },
+  "recipe.sell_days_invalid": { i18nKey: "serverErrors.recipe.sellDaysInvalid" },
+  "recipe.sell_time_invalid": { i18nKey: "serverErrors.recipe.sellTimeInvalid" },
+  "recipe.min_stock_invalid": { field: "minStock", i18nKey: "serverErrors.recipe.minStockInvalid" },
+  "recipe.product_not_ingredient": { i18nKey: "serverErrors.recipe.notIngredient" },
   "sale.stock_expired": { i18nKey: "serverErrors.sale.stockExpired" },
   "sale.discount_negative": { i18nKey: "serverErrors.common.discountInvalid" },
   "sale.discount_percent_range": { i18nKey: "serverErrors.common.discountInvalid" },

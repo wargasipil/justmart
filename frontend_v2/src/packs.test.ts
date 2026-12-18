@@ -7,6 +7,7 @@ import type { MenuItem, MenuTree } from "@wargasipil/san-ui-kit";
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import * as pharmacy from "./business/pharmacy/menu";
+import * as restaurant from "./business/restaurant/menu";
 import * as retail from "./business/retail/menu";
 import { buildMenu } from "./core/app/menu";
 import { pageFor, pagesOf } from "./core/app/pages";
@@ -75,16 +76,20 @@ describe("pack isolation @PACK-7", () => {
     expect(bad).toEqual([]);
   });
 
-  it("the restaurant pack is a placeholder: no code, so no chunk", () => {
-    expect(readdirSync(join(SRC, "business", "restaurant"))).toEqual(["README.md"]);
+  it("every pack has a loader at the app root, restaurant included", () => {
+    const root = readFileSync(join(SRC, "packs.ts"), "utf8");
+    for (const type of readdirSync(join(SRC, "business"))) {
+      expect(root).toContain(`./business/${type}/${type}Pack`);
+    }
   });
 });
 
 const t = (k: string) => k;
-const asPack = (m: typeof pharmacy | typeof retail, type: Pack["type"]) =>
+const asPack = (m: typeof pharmacy | typeof retail | typeof restaurant, type: Pack["type"]) =>
   ({ type, pages: m.pages, menuLayout: m.menuLayout, roles: m.roles, features: m.features }) as unknown as Pack;
 const pharmacyPack = asPack(pharmacy, "pharmacy");
 const retailPack = asPack(retail, "retail");
+const restaurantPack = asPack(restaurant, "restaurant");
 
 function values(tree: MenuTree): string[] {
   const out: string[] = [];
@@ -137,5 +142,70 @@ describe("after a business type change @PACK-15", () => {
     expect(typeChange("retail", "retail")).toBeUndefined();
     expect(typeChange("pharmacy", "retail")).toEqual({ from: "pharmacy", to: "retail" });
     expect(typeChange("junk", "retail")).toBeUndefined();
+  });
+});
+
+describe("the restaurant pack @RESTO-1", () => {
+  const menu = (role: Role) => values(buildMenu(t, { role, pack: restaurantPack }));
+  const REPORTS = [
+    "/reports/balance-sheet",
+    "/reports/profit-loss",
+    "/reports/cash-flow",
+    "/reports/equity",
+    "/reports/notes",
+    "/reports/fixed-assets",
+    "/reports/tax",
+  ];
+
+  it("gives the owner the sidebar of the resto mockups", () => {
+    expect(menu(Role.OWNER)).toEqual([
+      "/",
+      "/pos",
+      "/orders",
+      "/products",
+      "/ingredients",
+      "/inventory/batches",
+      "/inventory/movements",
+      "/inventory/stocktake",
+      "/inventory/transfers",
+      "/inventory/categories",
+      "/warehouses",
+      "/purchasing",
+      "/inventory/suppliers",
+      "/inventory/price-agreements",
+      "/inventory/manufacturers",
+      "/customers",
+      "/analytics",
+      ...REPORTS,
+      "/cash-bank",
+      "/users",
+      "/settings",
+    ]);
+    const tree = buildMenu(t, { role: Role.OWNER, pack: restaurantPack });
+    expect(label(tree, "/products")).toBe("pack.restaurant.nav.menu");
+    expect(label(tree, "/ingredients")).toBe("pack.restaurant.nav.ingredients");
+    expect(label(tree, "buying")).toBe("pack.restaurant.nav.buying");
+    expect(menu(Role.OWNER)).not.toContain("/prescriptions");
+  });
+
+  it("gives the Kasir the till, no Bahan baku and no money pages", () => {
+    expect(menu(Role.CASHIER)).toEqual(["/", "/pos", "/orders", "/products", "/inventory/transfers", "/customers"]);
+  });
+
+  it("gives the Pelayan only Meja and the kitchen only Dapur; neither gets the Kasir", () => {
+    expect(menu(Role.WAITER)).toEqual(["/tables"]);
+    expect(menu(Role.KITCHEN)).toEqual(["/kitchen"]);
+    expect(pageFor(pagesOf(restaurantPack), "/ingredients")).toBe("ingredients");
+    expect(pageFor(pagesOf(retailPack), "/ingredients")).toBeUndefined();
+    expect(pageFor(pagesOf(retailPack), "/tables")).toBeUndefined();
+  });
+
+  it("assigns Pelayan and Dapur, never Apoteker (a leftover one is a Kasir)", () => {
+    expect(restaurant.roles.assignable).toEqual([Role.OWNER, Role.PHARMACIST, Role.CASHIER, Role.WAITER, Role.KITCHEN]);
+    expect(pharmacy.roles.assignable).not.toContain(Role.WAITER);
+    expect(retail.roles.assignable).not.toContain(Role.KITCHEN);
+    expect(effectiveRole(restaurantPack, Role.APOTEKER)).toBe(Role.CASHIER);
+    expect(effectiveRole(restaurantPack, Role.WAITER)).toBe(Role.WAITER);
+    expect(restaurant.features).toEqual({ prescriptions: false, expiredLotsUnsellable: true, recipes: true, splitPayment: true, openOrders: true });
   });
 });

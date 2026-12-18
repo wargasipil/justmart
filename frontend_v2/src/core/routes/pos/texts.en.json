@@ -28,7 +28,12 @@
   "showOutOfStock": "Show out of stock",
   "noMatch": "Nothing matches \"{{q}}\"",
   "noProducts": "No $t(glossary.products) for sale yet",
+  "hiddenOos_one": "1 $t(glossary.product) matches but is hidden because it is out of stock in this warehouse.",
+  "hiddenOos_other": "{{count}} $t(glossary.products) match but are hidden because they are out of stock in this warehouse.",
+  "promo": "Promo",
+  "rxNone": "No prescription",
   "stock": "stock {{n}}",
+  "fromRecipe": "from recipe",
   "expiredStock": "{{n}} expired",
   "bulk": "≥ {{min}} {{unit}}: {{price}}",
   "rxNeeded": "needs Rx",
@@ -111,5 +116,54 @@
   "doneWa": "Send on WhatsApp",
   "doneNext": "New sale",
   "changeDue": "Change",
-  "rxSearch": "Search no. / patient / doctor"
+  "rxSearch": "Search no. / patient / doctor",
+  "service": "Service {{rate}}",
+  "split": {
+    "open": "Split payment (cash + QRIS + card)",
+    "title": "Split payment",
+    "total": "Total {{total}}",
+    "part": "Part {{n}}",
+    "method": "Payment method of part {{n}}",
+    "amount": "Amount",
+    "received": "Cash received",
+    "add": "Add part",
+    "remove": "Remove part {{n}}",
+    "left": "Not covered",
+    "over": "Over",
+    "change": "Change",
+    "pay": "Pay {{total}}",
+    "cancel": "Cancel",
+    "kind": {
+      "cash": "Cash",
+      "qris": "QRIS",
+      "card": "Card"
+    },
+    "problem": {
+      "empty": "Nothing to pay yet",
+      "missing": "Fill in every part's amount",
+      "twoCash": "Only one part may be cash",
+      "short": "Cash received is less than the cash part",
+      "over": "The parts add up to more than the total",
+      "under": "The parts do not add up to the total yet"
+    }
+  },
+  "open": {
+    "newTab": "New order",
+    "waitingTab": "Unpaid",
+    "send": "Send to kitchen",
+    "sendMore": "Send additions to kitchen",
+    "sendNote": "paid later, from the \"Unpaid\" tab",
+    "sent": "{{no}} sent to the kitchen",
+    "name": "Name on the order",
+    "namePlaceholder": "customer name (optional)",
+    "queue": "A-{{n}}",
+    "meta": "{{n}} items · {{min}} min",
+    "inKitchen": "In kitchen",
+    "hint": "Tap an order to add dishes or to pay.",
+    "empty": "No unpaid orders",
+    "busy": "Finish or empty the cart before opening another order.",
+    "back": "Back to new order",
+    "openOrder": "Order {{no}} opened",
+    "title": "Order {{no}}"
+  }
 }

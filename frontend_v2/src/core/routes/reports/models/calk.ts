@@ -190,6 +190,7 @@ export function calkModel(l: Labels, input: CalkInput): CalkNote[] {
   const revenueRows: CalkRow[] = [
     { id: "goodsSales", label: l.text("pl.goodsSales"), values: [amt(income?.goodsSales ?? 0n)] },
     ...(income && income.serviceFees !== 0n ? [{ id: "serviceFees", label: l.text("pl.serviceFees"), values: [amt(income.serviceFees)] }] : []),
+    ...(income && income.serviceCharges !== 0n ? [{ id: "serviceCharges", label: l.text("pl.serviceCharges"), values: [amt(income.serviceCharges)] }] : []),
     { id: "salesReturns", label: l.text("pl.salesReturns"), values: [amt(income?.salesReturns ?? 0n, -1)] },
   ];
   const revenue: CalkNote = {

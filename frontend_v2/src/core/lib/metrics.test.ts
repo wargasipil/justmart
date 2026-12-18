@@ -44,7 +44,7 @@ describe("lib/metrics", () => {
     const res = await loadRows(["metrics/sales"], "product", keys, scope, clients);
     expect(calls.data.map((c) => c.keys)).toEqual([MAX_PAGE, MAX_PAGE, 50]);
     expect(Object.keys(res.cells["metrics/sales"]!)).toHaveLength(450);
-    expect(res.cells["metrics/sales"]!.k12).toEqual({ revenue: 3, cogs: 0, profit: 0, salesCount: 0, serviceFee: 0, discount: 0 });
+    expect(res.cells["metrics/sales"]!.k12).toEqual({ revenue: 3, cogs: 0, profit: 0, salesCount: 0, serviceFee: 0, discount: 0, serviceCharge: 0 });
     // A key the answer left out has no figures, not zeros.
     expect(res.cells["metrics/sales"]!.k3).toEqual({});
     expect(res.asOfUnix).toBe(1000);

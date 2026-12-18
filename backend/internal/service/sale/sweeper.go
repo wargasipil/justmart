@@ -28,7 +28,9 @@ func SweepStaleDrafts(ctx context.Context, db *gorm.DB, maxIdle time.Duration) (
 	err := db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var ids []string
 		if err := tx.Model(&model.Sale{}).
-			Where("status = ? AND updated_at < ?", saleStatusDraft, cutoff).
+			// An open order ("Bayar nanti", sent_at set) is food already sent to
+			// the kitchen and still owed: never an abandoned cart.
+			Where("status = ? AND updated_at < ? AND sent_at IS NULL", saleStatusDraft, cutoff).
 			Pluck("id", &ids).Error; err != nil {
 			return err
 		}

@@ -37,6 +37,7 @@
     "revenue": "Pendapatan",
     "goodsSales": "Penjualan barang",
     "serviceFees": "Pendapatan jasa",
+    "serviceCharges": "Pendapatan servis",
     "salesReturns": "Retur penjualan",
     "netRevenue": "Pendapatan bersih",
     "cogs": "Beban pokok penjualan",
@@ -127,7 +128,7 @@
       "editTitle": "Catatan 1: Umum",
       "editDescription": "Tulis keterangan tentang usaha Anda (bentuk usaha, kegiatan, alamat, NPWP). Kosongkan untuk memakai teks bawaan.",
       "field": "Teks catatan umum",
-      "placeholder": "Contoh: Apotek Sehat adalah usaha perorangan milik Budi Santoso yang menjual obat dan alat kesehatan di Bandung sejak 2020.",
+      "placeholder": "Contoh: Toko Maju adalah usaha perorangan milik Budi Santoso yang menjual kebutuhan sehari-hari di Bandung sejak 2020.",
       "saved": "Catatan umum disimpan"
     },
     "policies": {

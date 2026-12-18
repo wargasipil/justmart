@@ -91,4 +91,7 @@ export const features: Pack["features"] = {
   prescriptions: false,
   expiredLotsUnsellable: true,
   recipes: true,
+  // Card R3: Bagi bayar and the Bayar nanti flow (Kirim ke dapur, Belum bayar).
+  splitPayment: true,
+  openOrders: true,
 };

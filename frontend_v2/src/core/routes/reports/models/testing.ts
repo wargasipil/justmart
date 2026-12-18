@@ -104,6 +104,7 @@ export function sampleIncome(patch: MessageInitShape<typeof IncomeStatementSchem
   return create(IncomeStatementSchema, {
     goodsSales: 10_000_000n,
     serviceFees: 0n,
+    serviceCharges: 0n,
     salesReturns: 200_000n,
     netRevenue: 9_800_000n,
     cogs: 6_000_000n,

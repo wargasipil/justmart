@@ -36,6 +36,12 @@ type RunOpts = {
 };
 export type AddLine = { productId: string; productUnitId: string; qty: number };
 export type CreditPart = { isCredit: true; dueDate: string; downPayment: bigint };
+// TenderPart: a split bill's parts (Bagi bayar, restaurant).
+export type TenderPart = { method: number; amount: bigint; received: bigint }[];
+
+// sent: an open order ("Bayar nanti") already in the kitchen and owed. The
+// till never discards one (the server refuses: sale.order_sent).
+const sent = (s: Sale | null) => !!s && s.sentAt > 0n;
 
 export function usePosCart() {
   const { t } = useTranslation();
@@ -168,20 +174,20 @@ export function usePosCart() {
   const clearLineDiscount = useCallback((itemId: string) => run((s) => saleClient.clearLineDiscount({ saleId: s.id, itemId })), [run]);
 
   const afterSale = useCallback(() => {
-    for (const key of [["orders"], ["stock"], ["products"], ["money"], ["customers"], ["credit"], ["reports"], ["pos", "today"], ["pos", "stock"], ["bell"]]) {
+    for (const key of [["orders"], ["stock"], ["products"], ["money"], ["customers"], ["credit"], ["reports"], ["pos", "today"], ["pos", "stock"], ["pos", "open"], ["bell"]]) {
       void qc.invalidateQueries({ queryKey: key });
     }
   }, [qc]);
 
   // complete resolves to the finished sale, or null when nothing finished.
   const complete = useCallback(
-    (paymentSource: PaymentSource, paidAmount: bigint, credit?: CreditPart): Promise<Sale | null> =>
+    (paymentSource: PaymentSource, paidAmount: bigint, credit?: CreditPart, tenders?: TenderPart): Promise<Sale | null> =>
       enqueue(async () => {
         const s = saleRef.current;
         if (!s || !aliveRef.current) return null;
         setCompleting(true);
         try {
-          const res = await saleClient.completeSale({ saleId: s.id, paymentSource, paidAmount, ...(credit ?? {}) });
+          const res = await saleClient.completeSale({ saleId: s.id, paymentSource, paidAmount, ...(credit ?? {}), ...(tenders ? { tenders } : {}) });
           apply(null);
           afterSale();
           return res.sale ?? null;
@@ -213,8 +219,64 @@ export function usePosCart() {
         if (startingRef.current) await startingRef.current;
         const s = saleRef.current;
         if (!s) return;
-        await saleClient.discardSale({ saleId: s.id }).catch(() => {});
+        if (!sent(s)) await saleClient.discardSale({ saleId: s.id }).catch(() => {});
         apply(null);
+      }),
+    [enqueue, apply],
+  );
+
+  // send: "Kirim ke dapur" (Bayar nanti). The order goes to the kitchen
+  // unpaid with its name and waits in Belum bayar; the till moves on to a
+  // fresh cart. Resolves to the sent order (its queue number), or null.
+  const send = useCallback(
+    (orderName: string): Promise<Sale | null> =>
+      enqueue(async () => {
+        const s = saleRef.current;
+        if (!s || !aliveRef.current) return null;
+        try {
+          const res = await saleClient.sendSale({ saleId: s.id, orderName });
+          apply(null);
+          void qc.invalidateQueries({ queryKey: ["pos", "open"] });
+          return res.sale ?? null;
+        } catch (err) {
+          const token = tokenOf(err);
+          if (token === NOT_FOUND || token === NOT_DRAFT) await recover();
+          else fail(err);
+          return null;
+        }
+      }),
+    [enqueue, apply, recover, fail, qc],
+  );
+
+  // open: take an open order from Belum bayar into the till (to add dishes or
+  // to pay). An empty unsent cart in the till is dropped; one with lines is
+  // kept by refusing (false), so nothing typed is lost.
+  const open = useCallback(
+    (saleId: string): Promise<boolean> =>
+      enqueue(async () => {
+        const cur = saleRef.current;
+        if (cur?.id === saleId) return true;
+        if (cur && !sent(cur) && cur.items.length > 0) return false;
+        const got = await saleClient.getSale({ id: saleId }).catch((err) => {
+          fail(err);
+          return null;
+        });
+        if (!got?.sale || got.sale.status !== SaleStatus.DRAFT) {
+          void qc.invalidateQueries({ queryKey: ["pos", "open"] });
+          return false;
+        }
+        if (cur && !sent(cur)) void saleClient.discardSale({ saleId: cur.id }).catch(() => {});
+        apply(got.sale);
+        return true;
+      }),
+    [enqueue, apply, fail, qc],
+  );
+
+  // putBack: leave an open order in Belum bayar and go back to a new cart.
+  const putBack = useCallback(
+    () =>
+      enqueue(async () => {
+        if (sent(saleRef.current)) apply(null);
       }),
     [enqueue, apply],
   );
@@ -274,7 +336,7 @@ export function usePosCart() {
       aliveRef.current = false;
       if (keepDraftRef.current) return;
       const s = saleRef.current;
-      if (s && s.status === SaleStatus.DRAFT) void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+      if (s && s.status === SaleStatus.DRAFT && !sent(s)) void saleClient.discardSale({ saleId: s.id }).catch(() => {});
     };
   }, []);
 
@@ -296,6 +358,9 @@ export function usePosCart() {
     complete,
     completing,
     discard,
+    send,
+    open,
+    putBack,
     restore,
     copyFrom,
     keepDraftOnLeave: useCallback(() => {

@@ -27,6 +27,9 @@ export interface Totals {
   // and how many sales.
   refunds: number;
   refundCount: number;
+  // service: the service charge in the sales (a restaurant's "Pendapatan
+  // servis", part of sales; 0 everywhere else).
+  service: number;
 }
 
 // totalsOf reads a period's headline: Sales (revenue, cogs, profit, count),
@@ -46,6 +49,7 @@ export function totalsOf(sales: Body | undefined, items: Body | undefined, days:
     perDay: days > 0 ? Math.round(revenue / days) : 0,
     refunds: refunds?.refundAmount ?? 0,
     refundCount: refunds?.refundCount ?? 0,
+    service: lines ? 0 : (s.serviceCharge ?? 0),
   };
 }
 

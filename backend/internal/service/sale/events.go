@@ -28,14 +28,18 @@ func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, c
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
-	if _, err := events.Enqueue(tx, events.TopicSaleCompleted, events.SaleCompleted{
+	ev := events.SaleCompleted{
 		SaleID:        sale.ID,
 		WarehouseID:   warehouseID,
 		PaymentSource: paymentSource,
 		AccountID:     accountID,
 		Amount:        total,
 		OccurredAt:    completedAt.Unix(),
-	}); err != nil {
+	}
+	if paymentSource == paymentSplit {
+		ev.Postings = tenderPostings(sale.Tenders)
+	}
+	if _, err := events.Enqueue(tx, events.TopicSaleCompleted, ev); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	return nil
@@ -68,7 +72,7 @@ func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time) er
 			})
 		}
 	}
-	if _, err := events.Enqueue(tx, events.TopicSaleRefunded, events.SaleRefunded{
+	ev := events.SaleRefunded{
 		SaleID:        sale.ID,
 		WarehouseID:   warehouseID,
 		PaymentSource: source,
@@ -76,7 +80,17 @@ func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time) er
 		Amount:        amount,
 		OccurredAt:    refundedAt.Unix(),
 		Payments:      payments,
-	}); err != nil {
+	}
+	// A split bill is paid back out of the accounts its tenders went into.
+	if source == paymentSplit {
+		tenders, err := loadTenders(tx, sale.ID)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		ev.AccountID, ev.Amount = "", 0
+		ev.Postings = tenderPostings(tenders)
+	}
+	if _, err := events.Enqueue(tx, events.TopicSaleRefunded, ev); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	return nil
