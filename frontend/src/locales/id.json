@@ -1750,6 +1750,26 @@
       "tooManyBills": "Bill di meja ini terlalu banyak",
       "partsInvalid": "Bagi 2 sampai 20",
       "notEmpty": "Meja masih ada pesanan: bayar bill-nya dulu"
+    },
+    "kitchen": {
+      "nameRequired": "Isi nama stasiun",
+      "nameTooLong": "Nama stasiun maksimal 30 karakter",
+      "nameTaken": "Sudah ada stasiun dengan nama itu",
+      "printerRequired": "Isi printer stasiun ini",
+      "printerInvalid": "Data printer terlalu panjang",
+      "addressInvalid": "Alamat printer tidak sah (contoh 192.168.1.40:9100)",
+      "categoryInvalid": "Kategori tidak ditemukan",
+      "tooManyStations": "Maksimal 20 stasiun",
+      "stationNotFound": "Stasiun tidak ditemukan",
+      "stationBusy": "Masih ada tiket di layar dapur stasiun ini: selesaikan dulu",
+      "productNotFound": "Menu tidak ditemukan",
+      "minutesInvalid": "Kuning 1 sampai 240 menit, dan lebih cepat dari merah",
+      "ticketNotFound": "Tiket tidak ditemukan",
+      "notOnScreen": "Tiket ini tidak tampil di layar dapur",
+      "noPrinter": "Stasiun ini tidak punya printer",
+      "printFailed": "Printer dapur tidak menjawab: cek printernya lalu cetak ulang",
+      "notReady": "Pesanan ini belum siap",
+      "reasonTooLong": "Alasan maksimal 140 karakter"
     }
   },
   "credit": {

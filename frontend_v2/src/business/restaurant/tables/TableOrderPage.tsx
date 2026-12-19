@@ -11,6 +11,7 @@ import { MainButton } from "../kasir/parts/PayBlock";
 import { PhoneKasir } from "../kasir/parts/Phone";
 import { useKasir } from "../kasir/useKasir";
 import { MT, useTable } from "./queries";
+import { useBatalQty } from "../kitchen/useBatalQty";
 
 // TableOrderPage adds dishes to a table's bill (Meja, card R7): the Kasir
 // resto's menu grid and bill (its phone screens on a phone: Menu ->
@@ -61,7 +62,9 @@ export default function TableOrderPage() {
     onAdd: (id: string) => void k.add(id),
     loading: k.loading,
   };
-  const lines = <BillLines sale={sale} products={k.productById} onQty={(it, q) => void cart.changeQty(it.id, q)} onEdit={k.options.edit} />;
+  // Card R8: lowering a dish the kitchen already has asks for BATAL first.
+  const batal = useBatalQty(cart);
+  const lines = <BillLines sale={sale} products={k.productById} onQty={batal.onQty} onEdit={k.options.edit} />;
   const head = (
     <Flex align="center" gap="2" data-testid="table-order-head">
       <Badge colorPalette="brand" variant="subtle" size="lg">
@@ -110,6 +113,7 @@ export default function TableOrderPage() {
         </>
       )}
       {k.options.dialog}
+      {batal.dialog}
     </Box>
   );
 }

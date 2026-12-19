@@ -1753,6 +1753,26 @@
       "tooManyBills": "The table has too many bills",
       "partsInvalid": "Split into 2 to 20",
       "notEmpty": "The table has dishes: pay its bill first"
+    },
+    "kitchen": {
+      "nameRequired": "Enter the station's name",
+      "nameTooLong": "Station names are at most 30 characters",
+      "nameTaken": "A station with that name already exists",
+      "printerRequired": "Enter this station's printer",
+      "printerInvalid": "The printer details are too long",
+      "addressInvalid": "Not a printer address (e.g. 192.168.1.40:9100)",
+      "categoryInvalid": "Category not found",
+      "tooManyStations": "At most 20 stations",
+      "stationNotFound": "Station not found",
+      "stationBusy": "This station still has tickets on the kitchen screen: finish them first",
+      "productNotFound": "Menu item not found",
+      "minutesInvalid": "Amber 1 to 240 minutes, and before red",
+      "ticketNotFound": "Ticket not found",
+      "notOnScreen": "This ticket is not on the kitchen screen",
+      "noPrinter": "This station has no printer",
+      "printFailed": "The kitchen printer did not answer: check it, then reprint",
+      "notReady": "This order is not ready yet",
+      "reasonTooLong": "The reason is at most 140 characters"
     }
   },
   "credit": {

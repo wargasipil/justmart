@@ -59,6 +59,9 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	if s.SentAt != nil {
 		out.SentAt = s.SentAt.Unix()
 	}
+	if s.ServedAt != nil {
+		out.ServedAt = s.ServedAt.Unix()
+	}
 	out.QueueNo = s.QueueNo
 	out.OrderName = s.OrderName
 	out.OrderType = orderTypeFromString(s.OrderType)

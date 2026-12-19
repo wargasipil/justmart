@@ -1,7 +1,7 @@
 import { Badge, Box, Button, Flex, Grid, IconButton, Menu, Portal, SimpleGrid, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
 import { confirm, EmptyState, notify, QuickFilter } from "@wargasipil/san-ui-kit";
 import { useQueryClient } from "@tanstack/react-query";
-import { BikeIcon, EllipsisVerticalIcon, LayoutGridIcon, LogOutIcon, ShoppingBagIcon, ShoppingCartIcon, UserIcon } from "lucide-react";
+import { BanIcon, BikeIcon, EllipsisVerticalIcon, LayoutGridIcon, LogOutIcon, ShoppingBagIcon, ShoppingCartIcon, UserIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
@@ -10,6 +10,8 @@ import { Role } from "@gen/auth_iface/v1/policy_pb";
 import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 import type { DiningTable } from "@gen/pos_iface/v1/table_pb";
 
+import { MK } from "../kitchen/model";
+import { ReadyButton } from "../kitchen/ReadyButton";
 import { useAuth } from "../../../core/lib/auth";
 import { money } from "../../../core/routes/pos/words";
 import { useLang } from "../../../core/routes/suppliers/format";
@@ -319,9 +321,15 @@ export default function MejaPage() {
           back="close"
           onBack={() => navigate(waiter ? "/profile" : "/")}
           end={
-            <IconButton variant="ghost" size="sm" aria-label={t(`${MT}account`)} onClick={() => navigate("/profile")} data-testid="meja-account">
-              <UserIcon />
-            </IconButton>
+            <Flex gap="1" align="center">
+              <ReadyButton size="xs" onOpen={(o) => o.tableId && select(o.tableId)} />
+              <IconButton variant="ghost" size="sm" aria-label={t(`${MK}voidLog`)} onClick={() => navigate("/voids")} data-testid="meja-voids">
+                <BanIcon />
+              </IconButton>
+              <IconButton variant="ghost" size="sm" aria-label={t(`${MT}account`)} onClick={() => navigate("/profile")} data-testid="meja-account">
+                <UserIcon />
+              </IconButton>
+            </Flex>
           }
         />
         <Stack gap="3" p="3" pb="24">
@@ -351,6 +359,11 @@ export default function MejaPage() {
           {user?.name || user?.email}
         </Badge>
         <Flex ms="auto" gap="2">
+          <ReadyButton onOpen={(o) => o.tableId && select(o.tableId)} />
+          {/* Card R8: the void log, every role (the Pelayan's way to it). */}
+          <IconButton size="sm" variant="outline" aria-label={t(`${MK}voidLog`)} onClick={() => navigate("/voids")} data-testid="meja-voids">
+            <BanIcon />
+          </IconButton>
           {canPay && (
             <Button size="sm" variant="outline" onClick={() => navigate("/pos")} data-testid="meja-kasir">
               <ShoppingCartIcon />

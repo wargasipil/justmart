@@ -143,7 +143,7 @@ func TestV2Resto_TillNeverOffersAnIngredient(t *testing.T) {
 	p := s.OwnerPage(t)
 	p.Goto("/pos")
 	p.TestID("pos-search").Fill(m)
-	san_e2e.Expect(p.TestID("result-" + dish.GetSku() + "-gelas")).ToBeVisible()
+	san_e2e.Expect(p.TestID("tile-" + dish.GetSku())).ToBeVisible()
 	san_e2e.Expect(p.Text(milk.GetName())).ToHaveCount(0)
 
 	// The server refuses it too, whoever asks.
@@ -172,11 +172,13 @@ func TestV2Resto_WaiterAndKitchenGetTheirOwnScreen(t *testing.T) {
 
 	for _, c := range []struct {
 		u                  User
-		home, title, which string
+		home, title, screen string
 		other, shot        string
 	}{
-		{waiter, "/tables", "Meja", "tables", "/kitchen", "resto-waiter"},
-		{cook, "/kitchen", "Dapur", "kitchen", "/tables", "resto-kitchen"},
+		// Meja is the Pelayan's work screen (card R7), the kitchen screen
+		// the Dapur's (card R8).
+		{waiter, "/tables", "Meja", "meja", "/kitchen", "resto-waiter"},
+		{cook, "/kitchen", "Layar dapur", "kds", "/tables", "resto-kitchen"},
 	} {
 		tok := s.Login(t, c.u.Email, c.u.Password)
 		for _, phone := range []bool{false, true} {
@@ -187,7 +189,7 @@ func TestV2Resto_WaiterAndKitchenGetTheirOwnScreen(t *testing.T) {
 				p = s.Page(t, tok, s.MainWarehouse)
 			}
 			p.Goto("/")
-			san_e2e.Expect(p.TestID("resto-" + c.which + "-upcoming")).ToContainText(c.title)
+			san_e2e.Expect(p.TestID(c.screen)).ToContainText(c.title)
 			var path string
 			p.Evaluate(`location.pathname`, &path)
 			if path != c.home {
@@ -207,9 +209,11 @@ func TestV2Resto_WaiterAndKitchenGetTheirOwnScreen(t *testing.T) {
 			}
 			// The till sends them home; the other role's screen is closed.
 			p.Goto("/pos")
-			san_e2e.Expect(p.TestID("resto-" + c.which + "-upcoming")).ToBeVisible()
+			san_e2e.Expect(p.TestID(c.screen)).ToBeVisible()
+			// Meja and the kitchen screen are work screens: a role without
+			// the other one goes home.
 			p.Goto(c.other)
-			san_e2e.Expect(p.Text("/Anda tidak punya akses/").First()).ToBeVisible()
+			san_e2e.Expect(p.TestID(c.screen)).ToBeVisible()
 		}
 		// And the server: no till, no money.
 		_, err := s.Clients(tok).Sales.StartSale(context.Background(), connect.NewRequest(&posv1.StartSaleRequest{}))

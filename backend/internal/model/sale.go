@@ -65,6 +65,8 @@ type Sale struct {
 	WaiterUserID    *string    `gorm:"type:uuid;column:waiter_user_id"`
 	BillRequestedAt *time.Time `gorm:"column:bill_requested_at"`
 	SplitParts      int32      `gorm:"not null;default:0;column:split_parts"`
+	// Dapur (card R8): when a Siap order was taken to the guest ("Diantar").
+	ServedAt *time.Time `gorm:"column:served_at"`
 
 	Items   []SaleItem   `gorm:"foreignKey:SaleID"`
 	Tenders []SaleTender `gorm:"foreignKey:SaleID"`

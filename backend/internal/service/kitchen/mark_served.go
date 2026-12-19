@@ -1,0 +1,46 @@
+package kitchen
+
+import (
+	"context"
+	"time"
+
+	"connectrpc.com/connect"
+	"gorm.io/gorm"
+
+	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	kit "github.com/justmart/backend/internal/kitchen"
+	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/service/sale"
+)
+
+// MarkServed: the waiter took a Siap order to the guest ("Antar" -> Diantar).
+// Only a Siap order (kitchen.not_ready): Di dapur is still cooking, and a
+// later round makes it Di dapur again until that one is done too.
+func (s *KitchenService) MarkServed(
+	ctx context.Context,
+	req *connect.Request[posifacev1.MarkServedRequest],
+) (*connect.Response[posifacev1.MarkServedResponse], error) {
+	_, wh, err := s.scope(ctx)
+	if err != nil {
+		return nil, err
+	}
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var sl model.Sale
+		if err := common.RowLock(tx).Where("id = ? AND warehouse_id = ?", req.Msg.SaleId, wh).First(&sl).Error; err != nil {
+			return common.TokenError(connect.CodeNotFound, "sale.not_found")
+		}
+		st, err := kit.Statuses(tx, []model.Sale{sl})
+		if err != nil {
+			return internal(err)
+		}
+		if st[sl.ID] != kit.OrderReady {
+			return common.TokenError(connect.CodeFailedPrecondition, "kitchen.not_ready")
+		}
+		return tx.Model(&model.Sale{}).Where("id = ?", sl.ID).Update("served_at", time.Now()).Error
+	})
+	if err != nil {
+		return nil, common.AsConnectErr(err)
+	}
+	return connect.NewResponse(&posifacev1.MarkServedResponse{Status: sale.KitchenStatusToProto(kit.OrderServed)}), nil
+}

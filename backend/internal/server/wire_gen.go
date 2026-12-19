@@ -91,6 +91,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 	recipeService := recipe.NewRecipeService(db)
 	modifierService := modifier.NewModifierService(db)
 	tableService := table.NewTableService(db, saleService)
+	kitchenService := provideKitchenService(db, config, connectorService)
 	shiftService := shift.NewShiftService(db)
 	transferService := transfer.NewTransferService(db)
 	requestService := transfer.NewRequestService(db)
@@ -128,6 +129,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 		Recipes:           recipeService,
 		Modifiers:         modifierService,
 		Tables:            tableService,
+		Kitchen:           kitchenService,
 		Shifts:            shiftService,
 		Transfers:         transferService,
 		TransferRequests:  requestService,
@@ -155,6 +157,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 		Tunnel:   tunnelRunner,
 		Events:   bus,
 		Backups:  backups,
+		Kitchen:  kitchenService,
 	}
 	return app, func() {
 		cleanup2()

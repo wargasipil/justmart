@@ -53,6 +53,12 @@ export function TableCard({ table, state, nowSec, selected, onClick }: { table: 
           {table.name}
         </Text>
         <Flex gap="1" wrap="wrap" justify="end">
+          {/* Card R8: dishes the kitchen finished, waiting to be carried out. */}
+          {table.readyCount > 0 && (
+            <Badge colorPalette="green" variant="solid" size="sm" data-testid="table-ready">
+              {t(`${MT}ready`, { n: table.readyCount })}
+            </Badge>
+          )}
           {table.billRequested && (
             <Badge colorPalette="orange" variant="solid" size="sm" data-testid="table-bill-asked">
               {t(`${MT}billAsked`)}

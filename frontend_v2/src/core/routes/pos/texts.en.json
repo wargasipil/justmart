@@ -163,6 +163,8 @@
     "queue": "A-{{n}}",
     "meta": "{{n}} items · {{min}} min",
     "inKitchen": "In kitchen",
+    "ready": "Ready",
+    "served": "Served",
     "hint": "Tap an order to add dishes or to pay.",
     "empty": "No unpaid orders",
     "busy": "Finish or empty the cart before opening another order.",

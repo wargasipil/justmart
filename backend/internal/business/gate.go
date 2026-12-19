@@ -24,6 +24,9 @@ var (
 		"inventory_iface.v1.ModifierService": {Restaurant},
 		// Meja (card R7): areas, tables, open bills on them.
 		"pos_iface.v1.TableService": {Restaurant},
+		// Dapur (card R8): stations, kitchen tickets, the kitchen screen, the
+		// void log.
+		"pos_iface.v1.KitchenService": {Restaurant},
 	}
 	packMethods = map[string][]Type{
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.

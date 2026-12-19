@@ -12,6 +12,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	kit "github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -167,6 +168,7 @@ type occ struct {
 	items     int32
 	unsent    int32
 	requested bool
+	ready     int32 // bills the kitchen finished, not taken out yet (R8)
 }
 
 // occupancy reads every taken table of the outlet (or only tableIDs).
@@ -214,6 +216,12 @@ func occupancy(tx *gorm.DB, wh string, tableIDs ...string) (map[string]*occ, map
 	for _, p := range paid {
 		paidBy[p.SaleID] = p.Amount
 	}
+	// Dapur (card R8): "Siap N" = bills whose kitchen tickets are all done
+	// and not taken out yet.
+	tracks, err := kit.Tracks(tx, ids)
+	if err != nil {
+		return nil, nil, connect.NewError(connect.CodeInternal, err)
+	}
 	waiters := map[string]struct{}{}
 	for _, b := range bills {
 		tid := common.Deref(b.TableID)
@@ -233,6 +241,9 @@ func occupancy(tx *gorm.DB, wh string, tableIDs ...string) (map[string]*occ, map
 		o.unsent += int32(it.Qty - it.Fired)
 		if b.BillRequestedAt != nil {
 			o.requested = true
+		}
+		if kit.StatusFrom(tracks[b.ID], b.ServedAt) == kit.OrderReady {
+			o.ready++
 		}
 	}
 	names := map[string]string{}
@@ -269,6 +280,7 @@ func tableToProto(t *model.DiningTable, o *occ, names map[string]string) *posifa
 		out.ItemCount = o.items
 		out.UnsentCount = o.unsent
 		out.BillRequested = o.requested
+		out.ReadyCount = o.ready
 	}
 	return out
 }

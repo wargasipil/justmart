@@ -12,6 +12,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -151,6 +152,23 @@ func (s *SaleService) enrichSaleNames(ctx context.Context, sales []*posifacev1.S
 	waiterNames, err := nameByID("users", waiterIDSet)
 	if err != nil {
 		return err
+	}
+	// Dapur (card R8): Di dapur / Siap / Diantar, from the orders' tickets.
+	saleIDs := make([]string, 0, len(sales))
+	for _, sl := range sales {
+		saleIDs = append(saleIDs, sl.Id)
+	}
+	tracks, err := kitchen.Tracks(s.db.WithContext(ctx), saleIDs)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	for _, sl := range sales {
+		var served *time.Time
+		if sl.ServedAt > 0 {
+			t := time.Unix(sl.ServedAt, 0)
+			served = &t
+		}
+		sl.KitchenStatus = KitchenStatusToProto(kitchen.StatusFrom(tracks[sl.Id], served))
 	}
 	for _, sl := range sales {
 		sl.CustomerName = custNames[sl.CustomerId]

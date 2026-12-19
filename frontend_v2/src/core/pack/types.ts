@@ -6,8 +6,9 @@ import type { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import type { MenuNode, PageDef } from "../app/pages";
 import type { ComponentType } from "react";
+import type { NotificationItem } from "@wargasipil/san-ui-kit";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
-import type { SaleItem } from "@gen/pos_iface/v1/sale_pb";
+import type { Sale, SaleItem } from "@gen/pos_iface/v1/sale_pb";
 
 // The business pack contract (CLAUDE.md "Business packs"). The app is core
 // (src/core: the shell and every shared page) plus EXACTLY ONE pack
@@ -92,6 +93,22 @@ export interface PackSlot {
   render: () => ReactNode;
 }
 
+// A source of the bell's notifications a pack adds (card R8: the kitchen's
+// "Siap" orders for the till and the managers). useNotes is a React hook: the
+// bell calls every provider's hook on every render, in the pack's order.
+// Each item's id is its read key (read per device, like core's items).
+export interface PackBellProvider {
+  id: string;
+  useNotes(): { items: NotificationItem[]; loading?: boolean };
+}
+
+// A section a pack adds to the order detail page (card R8: the kitchen's
+// tickets of the order, "Cetak ulang", Siap -> Diantar).
+export interface PackOrderSection {
+  id: string;
+  render(sale: Sale): ReactNode;
+}
+
 // What a guest picked for a dish in the Kasir's options dialog (card R6).
 export interface PosOptionsPick {
   optionIds: string[];
@@ -142,6 +159,16 @@ export interface Pack {
   settingsSections?: readonly PackSettingsSection[];
   // Appended below the dashboard (owner and cashier views alike).
   dashboardSections?: readonly PackSlot[];
+  // The bell's extra notification sources (wired in core/app/Bell.tsx, card
+  // R8: the restaurant's Siap orders).
+  bellProviders?: readonly PackBellProvider[];
+  // Sections below the order detail page's cards (wired in
+  // core/routes/orders/OrderDetailPage.tsx, card R8: the kitchen tickets).
+  orderDetailSections?: readonly PackOrderSection[];
+  // Extra chips beside the order list's quick filters (wired in
+  // core/routes/orders/OrdersPage.tsx, card R8: "Batal setelah ke dapur N",
+  // which opens the restaurant's void log).
+  orderListLinks?: readonly PackSlot[];
   // Declared so the contract is complete; core wires each one the first time a
   // pack fills it (R1): product form sections, product detail tabs.
   productFormSections?: readonly PackSlot[];

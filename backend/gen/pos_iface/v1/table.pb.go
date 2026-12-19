@@ -107,6 +107,9 @@ type DiningTable struct {
 	ItemCount     int32  `protobuf:"varint,11,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`       // portions on its bills
 	UnsentCount   int32  `protobuf:"varint,12,opt,name=unsent_count,json=unsentCount,proto3" json:"unsent_count,omitempty"` // portions not sent to the kitchen yet
 	BillRequested bool   `protobuf:"varint,13,opt,name=bill_requested,json=billRequested,proto3" json:"bill_requested,omitempty"`
+	// Dapur (card R8): its bills' orders the kitchen finished and nobody took
+	// out yet ("Siap N" on the card).
+	ReadyCount    int32 `protobuf:"varint,14,opt,name=ready_count,json=readyCount,proto3" json:"ready_count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -230,6 +233,13 @@ func (x *DiningTable) GetBillRequested() bool {
 		return x.BillRequested
 	}
 	return false
+}
+
+func (x *DiningTable) GetReadyCount() int32 {
+	if x != nil {
+		return x.ReadyCount
+	}
+	return 0
 }
 
 type GetFloorRequest struct {
@@ -1935,7 +1945,7 @@ const file_pos_iface_v1_table_proto_rawDesc = "" +
 	"\n" +
 	"sort_order\x18\x03 \x01(\x05R\tsortOrder\x12\x1f\n" +
 	"\vtable_count\x18\x04 \x01(\x05R\n" +
-	"tableCount\"\xfc\x02\n" +
+	"tableCount\"\x9d\x03\n" +
 	"\vDiningTable\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\aarea_id\x18\x02 \x01(\tR\x06areaId\x12\x12\n" +
@@ -1955,7 +1965,9 @@ const file_pos_iface_v1_table_proto_rawDesc = "" +
 	"\n" +
 	"item_count\x18\v \x01(\x05R\titemCount\x12!\n" +
 	"\funsent_count\x18\f \x01(\x05R\vunsentCount\x12%\n" +
-	"\x0ebill_requested\x18\r \x01(\bR\rbillRequested\"\x11\n" +
+	"\x0ebill_requested\x18\r \x01(\bR\rbillRequested\x12\x1f\n" +
+	"\vready_count\x18\x0e \x01(\x05R\n" +
+	"readyCount\"\x11\n" +
 	"\x0fGetFloorRequest\"\xe9\x01\n" +
 	"\x10GetFloorResponse\x12-\n" +
 	"\x05areas\x18\x01 \x03(\v2\x17.pos_iface.v1.TableAreaR\x05areas\x121\n" +

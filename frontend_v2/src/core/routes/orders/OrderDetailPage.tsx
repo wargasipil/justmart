@@ -1,7 +1,7 @@
 import { Alert, Box, Flex, Stack, Text } from "@chakra-ui/react";
 import { AppShell, type DetailAction, DetailPage, FactList, formatShortDate, SanSkeleton } from "@wargasipil/san-ui-kit";
 import { BanknoteIcon, CopyIcon, MessageCircleIcon, PrinterIcon, ReceiptTextIcon, Undo2Icon } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -67,7 +67,9 @@ function SaleView({ s }: { s: Sale }) {
   const manager = hasRole(user?.role, MANAGERS);
   // A sale from pharmacy days keeps its prescription; only a pharmacy shows it
   // (the Resep page is not there in another shop).
-  const rx = usePack().features.prescriptions;
+  const pack = usePack();
+  const rx = pack.features.prescriptions;
+  const sections = pack.orderDetailSections ?? [];
   const { actions, dialogs } = useOrderActions();
   const windowDays = useRefundWindow(manager).data;
   const names = useUserNames([s.cashierUserId, ...s.payments.map((p) => p.userId)]).data;
@@ -219,6 +221,10 @@ function SaleView({ s }: { s: Sale }) {
             })}
           </DetailPage.Card>
         )}
+        {/* A pack's own sections of an order (card R8: the restaurant's kitchen tickets). */}
+        {sections.map((sec) => (
+          <Fragment key={sec.id}>{sec.render(s)}</Fragment>
+        ))}
       </DetailPage.Document>
       {dialogs}
     </DetailPage.Root>

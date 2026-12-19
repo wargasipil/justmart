@@ -88,6 +88,11 @@ export function useLowStockNotes() {
   const lang = useLang();
   const shifts = sq.data ?? [];
   const update = useUpdateInfo(owner).data;
+  // A pack's own notification sources (card R8: the kitchen's Siap orders).
+  // The pack is fixed for the page's life, so the hooks run in a fixed order.
+  const packNotes = (pack.bellProviders ?? []).map((p) => p.useNotes());
+  const packItems = packNotes.flatMap((n) => n.items);
+  const packLoading = packNotes.some((n) => n.loading);
   const [seen, setSeen] = useState(readSeen);
   const products = q.data?.products ?? [];
   const total = Math.max(q.data?.total ?? 0, products.length);
@@ -95,13 +100,15 @@ export function useLowStockNotes() {
   const items = useMemo(() => {
     const tr = (k: string, v: Record<string, string | number>) => t(k, v) as string;
     return [
+      ...packItems.map((i) => ({ ...i, unread: !seen.has(i.id) })),
       ...(owner ? updateNotes(update, seen, tr) : []),
       ...shiftNotes(shifts, seen, tr, (v) => signed(v, lang)),
       ...requestNotes(requests, seen, tr),
       ...lowStockNotes(products, seen, tr),
       ...moreLowStockNotes(total, products.length, seen, tr),
     ];
-  }, [owner, update, shifts, lang, requests, products, total, seen, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner, update, shifts, lang, requests, products, total, seen, t, JSON.stringify(packItems.map((i) => [i.id, i.title, i.detail]))]);
   const mark = useCallback(
     (ids: readonly string[]) => {
       const next = new Set(seen);
@@ -119,10 +126,11 @@ export function useLowStockNotes() {
     },
     [seen, products, requests, shifts, items, total],
   );
-  // The bell shows for managers always, for everyone else once a request waits on them.
-  const enabled = manager || requests.length > 0;
+  // The bell shows for managers always, for everyone else once a request (or
+  // a pack's item) waits on them.
+  const enabled = manager || requests.length > 0 || packItems.length > 0;
   const count = bellCount(items, total, products.length);
-  return { enabled, items, count, loading: (q.isPending && manager) || (rq.isPending && staff), mark };
+  return { enabled, items, count, loading: (q.isPending && manager) || (rq.isPending && staff) || packLoading, mark };
 }
 
 // Bell is the top bar's notification bell: a panel on desktop, the

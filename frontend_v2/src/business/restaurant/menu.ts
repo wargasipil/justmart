@@ -1,4 +1,4 @@
-import { Boxes, ChefHat, FileText, LayoutGrid, Truck, Utensils, Wheat } from "lucide-react";
+import { Ban, Boxes, ChefHat, FileText, LayoutGrid, Truck, Utensils, Wheat } from "lucide-react";
 
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
@@ -38,7 +38,22 @@ export const pages: Pack["pages"] = {
   // Meja (card R7): a work mode beside the Kasir for the till and managers,
   // the Pelayan's home.
   tables: { path: "/tables", labelKey: "pack.restaurant.nav.tables", icon: LayoutGrid, roles: [...STAFF, Role.WAITER], card: "F5" },
-  kitchen: { path: "/kitchen", labelKey: "pack.restaurant.nav.kitchen", icon: ChefHat, roles: [Role.KITCHEN], card: "F5" },
+  // The kitchen screen (card R8): the Dapur role's home, and the staff may
+  // open it too (a manager checking the pass, the till on a small kedai).
+  // In the menu for the Dapur only (the mockups' sidebar has no Dapur); the
+  // staff open it from Pengaturan > Dapur & printer.
+  kitchen: {
+    path: "/kitchen",
+    labelKey: "pack.restaurant.nav.kitchen",
+    icon: ChefHat,
+    roles: [...STAFF, Role.KITCHEN],
+    menuRoles: [Role.KITCHEN],
+    card: "F5",
+  },
+  // "Batal setelah ke dapur" (card R8): EVERY role sees the void log. Not a
+  // menu item: Pesanan's chip and the kitchen screen's "..." open it
+  // (mockup resto_orders_1).
+  voids: { path: "/voids", labelKey: "pack.restaurant.nav.voids", icon: Ban, roles: [...STAFF, Role.WAITER, Role.KITCHEN], menuRoles: [], card: "F5" },
 };
 
 // The sidebar of the resto mockups: Dasbor, Kasir, Pesanan, Menu, Bahan baku,

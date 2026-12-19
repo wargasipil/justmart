@@ -3,11 +3,13 @@ package sale
 import (
 	"context"
 	"errors"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -19,7 +21,14 @@ func (s *SaleService) SetItemQuantity(
 	if req.Msg.Qty <= 0 {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.qty_invalid")
 	}
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	if err := checkReason(req.Msg.Reason); err != nil {
+		return nil, err
+	}
+	caller, err := auth.MustPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForWrite(ctx, tx, req.Msg.SaleId)
 		if err != nil {
 			return err
@@ -30,6 +39,14 @@ func (s *SaleService) SetItemQuantity(
 				return connect.NewError(connect.CodeNotFound, errors.New("item not found"))
 			}
 			return connect.NewError(connect.CodeInternal, err)
+		}
+		// Dapur (card R8): lowered below what the kitchen already had = the
+		// difference is cancelled there (BATAL ticket, the void log).
+		if req.Msg.Qty < item.FiredQty {
+			if err := voidFired(tx, sale, caller.UserID, req.Msg.Reason, []fired{{item: item, qty: item.FiredQty - req.Msg.Qty}}, time.Now()); err != nil {
+				return err
+			}
+			item.FiredQty = req.Msg.Qty
 		}
 		factor := item.UnitFactor
 		if factor < 1 {

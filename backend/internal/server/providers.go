@@ -46,6 +46,7 @@ import (
 	"github.com/justmart/backend/internal/service/manufacturer"
 	"github.com/justmart/backend/internal/service/modifier"
 	"github.com/justmart/backend/internal/service/table"
+	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
 	"github.com/justmart/backend/internal/service/prescription"
 	"github.com/justmart/backend/internal/service/priceagreement"
 	"github.com/justmart/backend/internal/service/product"
@@ -116,6 +117,7 @@ type Handlers struct {
 	Recipes           *recipe.RecipeService
 	Modifiers         *modifier.ModifierService
 	Tables            *table.TableService
+	Kitchen           *kitchensvc.KitchenService
 	Shifts            *shift.ShiftService
 	Transfers         *transfer.TransferService
 	TransferRequests  *transfer.RequestService
@@ -195,6 +197,7 @@ var serviceSet = wire.NewSet(
 	provideConnectorService,
 	provideProductService,
 	provideSaleService,
+	provideKitchenService,
 	sale.NewSaleAnalytic,
 	provideSettingsService,
 	wire.Struct(new(Handlers), "*"),
@@ -381,6 +384,14 @@ func provideSaleService(gormDB *gorm.DB, cfg *config.Config, pusher *connector.C
 	return svc
 }
 
+// provideKitchenService builds Dapur (card R8): its ticket printer prints
+// through the same connector/usb/tcp dispatch receipts use.
+func provideKitchenService(gormDB *gorm.DB, cfg *config.Config, pusher *connector.ConnectorService) *kitchensvc.KitchenService {
+	svc := kitchensvc.NewKitchenService(gormDB, cfg.Printer)
+	svc.SetConnector(cfg.Connector, pusher)
+	return svc
+}
+
 func provideSettingsService(
 	gormDB *gorm.DB, cfg *config.Config, version BuildVersion, tunnel tunnelToken,
 ) *settings.SettingsService {
@@ -409,6 +420,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 	apiMux.Handle(inventoryifacev1connect.NewModifierServiceHandler(h.Modifiers, interceptors))
 	apiMux.Handle(posifacev1connect.NewShiftServiceHandler(h.Shifts, interceptors))
 	apiMux.Handle(posifacev1connect.NewTableServiceHandler(h.Tables, interceptors))
+	apiMux.Handle(posifacev1connect.NewKitchenServiceHandler(h.Kitchen, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewPriceAgreementServiceHandler(h.PriceAgreements, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewProductDiscountServiceHandler(h.ProductDiscounts, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewProductPriceTierServiceHandler(h.ProductPriceTiers, interceptors))

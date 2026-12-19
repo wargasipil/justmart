@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -17,7 +19,14 @@ func (s *SaleService) VoidSale(
 	ctx context.Context,
 	req *connect.Request[posifacev1.VoidSaleRequest],
 ) (*connect.Response[posifacev1.VoidSaleResponse], error) {
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	if err := checkReason(req.Msg.Reason); err != nil {
+		return nil, err
+	}
+	caller, err := auth.MustPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var sale model.Sale
 		if err := common.RowLock(tx).
 			Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
@@ -40,6 +49,19 @@ func (s *SaleService) VoidSale(
 			if n > 0 {
 				return common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
 			}
+		}
+		// Dapur (card R8): cancelling an order the kitchen already had
+		// cancels its dishes there (BATAL tickets, the void log).
+		var items []model.SaleItem
+		if err := tx.Where("sale_id = ? AND fired_qty > 0", sale.ID).Order("created_at, id").Find(&items).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		offs := make([]fired, 0, len(items))
+		for _, it := range items {
+			offs = append(offs, fired{item: it, qty: it.FiredQty})
+		}
+		if err := voidFired(tx, &sale, caller.UserID, req.Msg.Reason, offs, time.Now()); err != nil {
+			return err
 		}
 		return tx.Model(&sale).Update("status", saleStatusVoided).Error
 	})

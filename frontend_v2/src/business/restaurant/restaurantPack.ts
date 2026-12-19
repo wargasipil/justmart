@@ -8,6 +8,7 @@ import { brand, features, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 import textsEn from "./texts.en.json";
 import textsId from "./texts.id.json";
+import { bellProviders } from "./kitchen";
 
 // The restaurant pack (rumah makan, kedai kopi): core plus Menu and Bahan
 // baku (product kinds ITEM / INGREDIENT), the Pelayan and Dapur roles and the
@@ -28,10 +29,12 @@ const restaurantPack: Pack = {
     en: {
       pack: { restaurant: textsEn },
       v2: { users: { roleText: { waiter: "takes orders at the tables, never takes money", kitchen: "the kitchen screen only" } } },
+        users: { roleText: { waiter: "takes orders at the tables, never takes money", kitchen: "the kitchen screen only" } },
     },
     id: {
       pack: { restaurant: textsId },
       v2: { users: { roleText: { waiter: "catat pesanan di meja, tidak menerima uang", kitchen: "hanya layar dapur" } } },
+        users: { roleText: { waiter: "catat pesanan di meja, tidak menerima uang", kitchen: "hanya layar dapur" } },
     },
   },
   // The catalog is "Menu"; the pack's own nouns (Bahan baku, Pesanan) sit
@@ -66,6 +69,9 @@ const restaurantPack: Pack = {
   settingsSections,
   // The Kasir asks for a dish's options before adding it (card R6).
   posOptionsDialog: OptionsDialog,
+  // Card R8: the kitchen's Siap orders on the bell, the order page's kitchen
+  // tickets (Di dapur / Siap / Diantar, Cetak ulang).
+  bellProviders,
 };
 
 export default restaurantPack;

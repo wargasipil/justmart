@@ -11,6 +11,7 @@ import { FieldBox } from "../../../../core/routes/productDetail/parts/FieldBox";
 import { MovementsList, UnitPriceList } from "../../../../core/routes/productDetail/parts/HistoryLists";
 import { clockOk, DAY_KEYS, daysOf, maskOf } from "../lang";
 import { useSetSellWindow, useSetSoldOut } from "../queries";
+import { StationPicker } from "../../kitchen/StationPicker";
 
 // UpcomingPanel: a tab whose content a later card builds (Pilihan: R6,
 // Harga per saluran: R9) says so instead of showing an empty list.
@@ -133,6 +134,8 @@ export function AvailabilityPanel({ product: p, availableNow, canManage }: { pro
             </HStack>
           )}
         </Stack>
+        {/* Card R8: where the dish is cooked (its category's station, or its own). */}
+        <StationPicker product={p} canManage={canManage} />
       </Stack>
     </DetailPage.Panel>
   );

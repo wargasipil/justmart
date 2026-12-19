@@ -164,6 +164,9 @@ message DiningTable {
   int32 item_count = 11;   // portions on its bills
   int32 unsent_count = 12; // portions not sent to the kitchen yet
   bool bill_requested = 13;
+  // Dapur (card R8): its bills' orders the kitchen finished and nobody took
+  // out yet ("Siap N" on the card).
+  int32 ready_count = 14;
 }
 
 message GetFloorRequest {}

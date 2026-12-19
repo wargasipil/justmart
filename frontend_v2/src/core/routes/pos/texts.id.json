@@ -163,6 +163,8 @@
     "queue": "A-{{n}}",
     "meta": "{{n}} item · {{min}} mnt",
     "inKitchen": "Di dapur",
+    "ready": "Siap",
+    "served": "Diantar",
     "hint": "Ketuk pesanan untuk menambah menu atau membayar.",
     "empty": "Tidak ada pesanan yang belum dibayar",
     "busy": "Selesaikan atau kosongkan keranjang dulu sebelum membuka pesanan lain.",

@@ -5,7 +5,8 @@
     "ingredients": "Ingredients",
     "buying": "Purchasing",
     "tables": "Tables",
-    "kitchen": "Kitchen"
+    "kitchen": "Kitchen",
+    "voids": "Voids"
   },
   "ingredients": {
     "title": "Ingredients",
@@ -79,8 +80,61 @@
   },
   "kitchen": {
     "title": "Kitchen",
+    "reason": "reason: {{reason}}",
+    "minutes": "{{n}} min",
+    "printFailed": "Ticket did not print",
+    "type": {
+      "dineIn": "Dine in",
+      "takeaway": "Take away",
+      "ojol": "Delivery app"
+    },
     "setup": {
-      "title": "Kitchen & printers"
+      "title": "Kitchen & printers",
+      "text": "Each station gets the dishes of its categories. A single dish can be set differently on its menu page.",
+      "add": "Add station",
+      "addTitle": "Add station",
+      "editTitle": "Edit {{name}}",
+      "edit": "Edit {{name}}",
+      "empty": "No stations yet. Every order goes on one \"Kitchen\" ticket.",
+      "name": "Station name",
+      "namePlaceholder": "e.g. Kitchen, Bar",
+      "categories": "Menu categories",
+      "categoriesHelp": "A category picked here moves to this station.",
+      "noCategories": "No categories yet",
+      "restHere": "Dishes without a station come here",
+      "printer": "Ticket printer",
+      "kind": {
+        "none": "No printer",
+        "receipt": "Receipt printer",
+        "device": "Printer on a computer",
+        "lan": "LAN printer"
+      },
+      "receiptHelp": "Tickets print on the till's receipt printer.",
+      "noConnector": "No till computer is connected. Type the printer's name.",
+      "printerName": "Printer name",
+      "address": "Printer address",
+      "lanText": "LAN {{address}}",
+      "screen": "Kitchen screen",
+      "screenHelp": "This station's tickets show on the kitchen screen.",
+      "delete": "Delete station",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteText": "Its categories move to the first station. A station with unfinished tickets cannot be deleted.",
+      "saved": "{{name}} saved",
+      "failed": "Could not save",
+      "settingsSaved": "Kitchen settings saved",
+      "ticketsTitle": "Kitchen tickets",
+      "ticketsText": "When tickets print and when kitchen screen cards change colour.",
+      "printOnSend": "Print a ticket when an order is sent",
+      "printVoid": "Print VOID tickets",
+      "colours": "Order age colours",
+      "coloursHelp": "A card turns amber, then red, when it waits too long.",
+      "amberAfter": "Amber after",
+      "redAfter": "red after",
+      "min": "minutes",
+      "openScreen": "Open kitchen screen"
+    },
+    "voids": {
+      "title": "Voided after the kitchen"
     },
     "upcoming": "This is where the kitchen will see incoming orders and mark them done. The kitchen screen is on its way."
   },
@@ -347,6 +401,11 @@
     "markedSoldOut": "Marked sold out",
     "markedAvailable": "Available again",
     "soldOutFailed": "Could not change availability",
+    "type": {
+      "dineIn": "Dine in",
+      "takeaway": "Takeaway",
+      "ojol": "Ojol"
+    },
     "key": {
       "search": "Search",
       "back": "Back"

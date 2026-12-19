@@ -293,6 +293,59 @@ func (SalePaymentStatus) EnumDescriptor() ([]byte, []int) {
 	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{4}
 }
 
+// Dapur (card R8): where an order is in the kitchen.
+type KitchenStatus int32
+
+const (
+	KitchenStatus_KITCHEN_STATUS_UNSPECIFIED KitchenStatus = 0 // not sent to a kitchen screen
+	KitchenStatus_KITCHEN_STATUS_IN_KITCHEN  KitchenStatus = 1 // "Di dapur": a ticket is still open
+	KitchenStatus_KITCHEN_STATUS_READY       KitchenStatus = 2 // "Siap": every ticket done, not taken out yet
+	KitchenStatus_KITCHEN_STATUS_SERVED      KitchenStatus = 3 // "Diantar"
+)
+
+// Enum value maps for KitchenStatus.
+var (
+	KitchenStatus_name = map[int32]string{
+		0: "KITCHEN_STATUS_UNSPECIFIED",
+		1: "KITCHEN_STATUS_IN_KITCHEN",
+		2: "KITCHEN_STATUS_READY",
+		3: "KITCHEN_STATUS_SERVED",
+	}
+	KitchenStatus_value = map[string]int32{
+		"KITCHEN_STATUS_UNSPECIFIED": 0,
+		"KITCHEN_STATUS_IN_KITCHEN":  1,
+		"KITCHEN_STATUS_READY":       2,
+		"KITCHEN_STATUS_SERVED":      3,
+	}
+)
+
+func (x KitchenStatus) Enum() *KitchenStatus {
+	p := new(KitchenStatus)
+	*p = x
+	return p
+}
+
+func (x KitchenStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (KitchenStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_pos_iface_v1_sale_proto_enumTypes[5].Descriptor()
+}
+
+func (KitchenStatus) Type() protoreflect.EnumType {
+	return &file_pos_iface_v1_sale_proto_enumTypes[5]
+}
+
+func (x KitchenStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use KitchenStatus.Descriptor instead.
+func (KitchenStatus) EnumDescriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{5}
+}
+
 type PerformanceGranularity int32
 
 const (
@@ -334,11 +387,11 @@ func (x PerformanceGranularity) String() string {
 }
 
 func (PerformanceGranularity) Descriptor() protoreflect.EnumDescriptor {
-	return file_pos_iface_v1_sale_proto_enumTypes[5].Descriptor()
+	return file_pos_iface_v1_sale_proto_enumTypes[6].Descriptor()
 }
 
 func (PerformanceGranularity) Type() protoreflect.EnumType {
-	return &file_pos_iface_v1_sale_proto_enumTypes[5]
+	return &file_pos_iface_v1_sale_proto_enumTypes[6]
 }
 
 func (x PerformanceGranularity) Number() protoreflect.EnumNumber {
@@ -347,7 +400,7 @@ func (x PerformanceGranularity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PerformanceGranularity.Descriptor instead.
 func (PerformanceGranularity) EnumDescriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{5}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{6}
 }
 
 // One tender of a bill paid with several methods.
@@ -685,8 +738,14 @@ type Sale struct {
 	SplitParts     int32 `protobuf:"varint,49,opt,name=split_parts,json=splitParts,proto3" json:"split_parts,omitempty"`
 	PartsPaid      int32 `protobuf:"varint,50,opt,name=parts_paid,json=partsPaid,proto3" json:"parts_paid,omitempty"`
 	NextPartAmount int64 `protobuf:"varint,51,opt,name=next_part_amount,json=nextPartAmount,proto3" json:"next_part_amount,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Dapur (card R8): Di dapur / Siap / Diantar, read from the order's kitchen
+	// tickets (UNSPECIFIED = never sent to a kitchen screen), and when it was
+	// taken to the guest (unix, 0 = not yet). Filled on order reads (GetSale,
+	// ListSales, ListOpenOrders), not on a cart edit's reply.
+	KitchenStatus KitchenStatus `protobuf:"varint,52,opt,name=kitchen_status,json=kitchenStatus,proto3,enum=pos_iface.v1.KitchenStatus" json:"kitchen_status,omitempty"`
+	ServedAt      int64         `protobuf:"varint,53,opt,name=served_at,json=servedAt,proto3" json:"served_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Sale) Reset() {
@@ -1065,6 +1124,20 @@ func (x *Sale) GetPartsPaid() int32 {
 func (x *Sale) GetNextPartAmount() int64 {
 	if x != nil {
 		return x.NextPartAmount
+	}
+	return 0
+}
+
+func (x *Sale) GetKitchenStatus() KitchenStatus {
+	if x != nil {
+		return x.KitchenStatus
+	}
+	return KitchenStatus_KITCHEN_STATUS_UNSPECIFIED
+}
+
+func (x *Sale) GetServedAt() int64 {
+	if x != nil {
+		return x.ServedAt
 	}
 	return 0
 }
@@ -1480,11 +1553,14 @@ func (x *SetOrderInfoResponse) GetSale() *Sale {
 }
 
 type SetItemOptionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
-	ItemId        string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
-	OptionIds     []string               `protobuf:"bytes,3,rep,name=option_ids,json=optionIds,proto3" json:"option_ids,omitempty"`
-	Note          string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"` // kitchen note, <= 140 characters
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	SaleId    string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	ItemId    string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	OptionIds []string               `protobuf:"bytes,3,rep,name=option_ids,json=optionIds,proto3" json:"option_ids,omitempty"`
+	Note      string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"` // kitchen note, <= 140 characters
+	// Dapur (card R8): changing a dish the kitchen already had cancels it
+	// there (BATAL) and sends it again with the next send. Optional reason.
+	Reason        string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1543,6 +1619,13 @@ func (x *SetItemOptionsRequest) GetOptionIds() []string {
 func (x *SetItemOptionsRequest) GetNote() string {
 	if x != nil {
 		return x.Note
+	}
+	return ""
+}
+
+func (x *SetItemOptionsRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -2414,10 +2497,13 @@ func (x *AddItemResponse) GetSale() *Sale {
 }
 
 type SetItemQuantityRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
-	ItemId        string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
-	Qty           int32                  `protobuf:"varint,3,opt,name=qty,proto3" json:"qty,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	SaleId string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	ItemId string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Qty    int32                  `protobuf:"varint,3,opt,name=qty,proto3" json:"qty,omitempty"`
+	// Dapur (card R8): why, when the qty drops below what the kitchen already
+	// had (printed on the BATAL ticket, kept in the void log). Optional.
+	Reason        string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2473,6 +2559,13 @@ func (x *SetItemQuantityRequest) GetQty() int32 {
 	return 0
 }
 
+func (x *SetItemQuantityRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
 type SetItemQuantityResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Sale          *Sale                  `protobuf:"bytes,1,opt,name=sale,proto3" json:"sale,omitempty"`
@@ -2518,9 +2611,12 @@ func (x *SetItemQuantityResponse) GetSale() *Sale {
 }
 
 type RemoveItemRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
-	ItemId        string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	SaleId string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	ItemId string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	// Dapur (card R8): why, when the kitchen already had the dish (BATAL
+	// ticket + void log). Optional.
+	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2565,6 +2661,13 @@ func (x *RemoveItemRequest) GetSaleId() string {
 func (x *RemoveItemRequest) GetItemId() string {
 	if x != nil {
 		return x.ItemId
+	}
+	return ""
+}
+
+func (x *RemoveItemRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -3458,8 +3561,11 @@ func (x *CompleteSaleResponse) GetSale() *Sale {
 }
 
 type VoidSaleRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	SaleId string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	// Dapur (card R8): why, when the kitchen already had dishes of it (BATAL
+	// ticket + void log). Optional.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3497,6 +3603,13 @@ func (*VoidSaleRequest) Descriptor() ([]byte, []int) {
 func (x *VoidSaleRequest) GetSaleId() string {
 	if x != nil {
 		return x.SaleId
+	}
+	return ""
+}
+
+func (x *VoidSaleRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
 	}
 	return ""
 }
@@ -4836,7 +4949,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\a \x01(\tR\x04note\x12\x17\n" +
 	"\auser_id\x18\b \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xcc\x0e\n" +
+	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xad\x0f\n" +
 	"\x04Sale\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x1f\n" +
@@ -4901,7 +5014,9 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"splitParts\x12\x1d\n" +
 	"\n" +
 	"parts_paid\x182 \x01(\x05R\tpartsPaid\x12(\n" +
-	"\x10next_part_amount\x183 \x01(\x03R\x0enextPartAmountJ\x04\b\x06\x10\a\"\x98\x06\n" +
+	"\x10next_part_amount\x183 \x01(\x03R\x0enextPartAmount\x12B\n" +
+	"\x0ekitchen_status\x184 \x01(\x0e2\x1b.pos_iface.v1.KitchenStatusR\rkitchenStatus\x12\x1b\n" +
+	"\tserved_at\x185 \x01(\x03R\bservedAtJ\x04\b\x06\x10\a\"\x98\x06\n" +
 	"\bSaleItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_id\x18\x02 \x01(\tR\x06saleId\x12\x1d\n" +
@@ -4945,13 +5060,14 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\n" +
 	"order_name\x18\x03 \x01(\tR\torderName\">\n" +
 	"\x14SetOrderInfoResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"|\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\x94\x01\n" +
 	"\x15SetItemOptionsRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x1d\n" +
 	"\n" +
 	"option_ids\x18\x03 \x03(\tR\toptionIds\x12\x12\n" +
-	"\x04note\x18\x04 \x01(\tR\x04note\"@\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\"@\n" +
 	"\x16SetItemOptionsResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\x98\x01\n" +
 	"\x12PayBillPartRequest\x12\x17\n" +
@@ -5009,16 +5125,18 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12%\n" +
 	"\x0eoptions_chosen\x18\a \x01(\bR\roptionsChosen\"9\n" +
 	"\x0fAddItemResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\\\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"t\n" +
 	"\x16SetItemQuantityRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x10\n" +
-	"\x03qty\x18\x03 \x01(\x05R\x03qty\"A\n" +
+	"\x03qty\x18\x03 \x01(\x05R\x03qty\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\"A\n" +
 	"\x17SetItemQuantityResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"E\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"]\n" +
 	"\x11RemoveItemRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
-	"\aitem_id\x18\x02 \x01(\tR\x06itemId\"<\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"<\n" +
 	"\x12RemoveItemResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"R\n" +
 	"\x16SetSaleCustomerRequest\x12\x17\n" +
@@ -5071,9 +5189,10 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\atenders\x18\a \x03(\v2\x19.pos_iface.v1.TenderInputR\atenders\x12\x19\n" +
 	"\bshift_id\x18\b \x01(\tR\ashiftId\">\n" +
 	"\x14CompleteSaleResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"*\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"B\n" +
 	"\x0fVoidSaleRequest\x12\x17\n" +
-	"\asale_id\x18\x01 \x01(\tR\x06saleId\":\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\":\n" +
 	"\x10VoidSaleResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"-\n" +
 	"\x12DiscardSaleRequest\x12\x17\n" +
@@ -5205,7 +5324,12 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x1fSALE_PAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SALE_PAYMENT_STATUS_PAID\x10\x01\x12\x1e\n" +
 	"\x1aSALE_PAYMENT_STATUS_UNPAID\x10\x02\x12\x1f\n" +
-	"\x1bSALE_PAYMENT_STATUS_OVERDUE\x10\x03*\xc9\x01\n" +
+	"\x1bSALE_PAYMENT_STATUS_OVERDUE\x10\x03*\x83\x01\n" +
+	"\rKitchenStatus\x12\x1e\n" +
+	"\x1aKITCHEN_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19KITCHEN_STATUS_IN_KITCHEN\x10\x01\x12\x18\n" +
+	"\x14KITCHEN_STATUS_READY\x10\x02\x12\x19\n" +
+	"\x15KITCHEN_STATUS_SERVED\x10\x03*\xc9\x01\n" +
 	"\x16PerformanceGranularity\x12'\n" +
 	"#PERFORMANCE_GRANULARITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPERFORMANCE_GRANULARITY_DAY\x10\x01\x12 \n" +
@@ -5256,7 +5380,7 @@ func file_pos_iface_v1_sale_proto_rawDescGZIP() []byte {
 	return file_pos_iface_v1_sale_proto_rawDescData
 }
 
-var file_pos_iface_v1_sale_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_pos_iface_v1_sale_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_pos_iface_v1_sale_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_pos_iface_v1_sale_proto_goTypes = []any{
 	(PaymentSource)(0),                    // 0: pos_iface.v1.PaymentSource
@@ -5264,72 +5388,73 @@ var file_pos_iface_v1_sale_proto_goTypes = []any{
 	(OrderType)(0),                        // 2: pos_iface.v1.OrderType
 	(SaleStatus)(0),                       // 3: pos_iface.v1.SaleStatus
 	(SalePaymentStatus)(0),                // 4: pos_iface.v1.SalePaymentStatus
-	(PerformanceGranularity)(0),           // 5: pos_iface.v1.PerformanceGranularity
-	(*SaleTender)(nil),                    // 6: pos_iface.v1.SaleTender
-	(*TenderInput)(nil),                   // 7: pos_iface.v1.TenderInput
-	(*SalePayment)(nil),                   // 8: pos_iface.v1.SalePayment
-	(*Sale)(nil),                          // 9: pos_iface.v1.Sale
-	(*SaleItem)(nil),                      // 10: pos_iface.v1.SaleItem
-	(*SaleItemOption)(nil),                // 11: pos_iface.v1.SaleItemOption
-	(*SetOrderInfoRequest)(nil),           // 12: pos_iface.v1.SetOrderInfoRequest
-	(*SetOrderInfoResponse)(nil),          // 13: pos_iface.v1.SetOrderInfoResponse
-	(*SetItemOptionsRequest)(nil),         // 14: pos_iface.v1.SetItemOptionsRequest
-	(*SetItemOptionsResponse)(nil),        // 15: pos_iface.v1.SetItemOptionsResponse
-	(*PayBillPartRequest)(nil),            // 16: pos_iface.v1.PayBillPartRequest
-	(*PayBillPartResponse)(nil),           // 17: pos_iface.v1.PayBillPartResponse
-	(*SendSaleRequest)(nil),               // 18: pos_iface.v1.SendSaleRequest
-	(*SendSaleResponse)(nil),              // 19: pos_iface.v1.SendSaleResponse
-	(*ListOpenOrdersRequest)(nil),         // 20: pos_iface.v1.ListOpenOrdersRequest
-	(*ListOpenOrdersResponse)(nil),        // 21: pos_iface.v1.ListOpenOrdersResponse
-	(*StartSaleRequest)(nil),              // 22: pos_iface.v1.StartSaleRequest
-	(*StartSaleResponse)(nil),             // 23: pos_iface.v1.StartSaleResponse
-	(*GetSaleRequest)(nil),                // 24: pos_iface.v1.GetSaleRequest
-	(*GetSaleResponse)(nil),               // 25: pos_iface.v1.GetSaleResponse
-	(*ListSalesRequest)(nil),              // 26: pos_iface.v1.ListSalesRequest
-	(*ListSalesResponse)(nil),             // 27: pos_iface.v1.ListSalesResponse
-	(*AddItemRequest)(nil),                // 28: pos_iface.v1.AddItemRequest
-	(*AddItemResponse)(nil),               // 29: pos_iface.v1.AddItemResponse
-	(*SetItemQuantityRequest)(nil),        // 30: pos_iface.v1.SetItemQuantityRequest
-	(*SetItemQuantityResponse)(nil),       // 31: pos_iface.v1.SetItemQuantityResponse
-	(*RemoveItemRequest)(nil),             // 32: pos_iface.v1.RemoveItemRequest
-	(*RemoveItemResponse)(nil),            // 33: pos_iface.v1.RemoveItemResponse
-	(*SetSaleCustomerRequest)(nil),        // 34: pos_iface.v1.SetSaleCustomerRequest
-	(*SetSaleCustomerResponse)(nil),       // 35: pos_iface.v1.SetSaleCustomerResponse
-	(*AttachPrescriptionRequest)(nil),     // 36: pos_iface.v1.AttachPrescriptionRequest
-	(*AttachPrescriptionResponse)(nil),    // 37: pos_iface.v1.AttachPrescriptionResponse
-	(*DetachPrescriptionRequest)(nil),     // 38: pos_iface.v1.DetachPrescriptionRequest
-	(*DetachPrescriptionResponse)(nil),    // 39: pos_iface.v1.DetachPrescriptionResponse
-	(*SetServiceFeeRequest)(nil),          // 40: pos_iface.v1.SetServiceFeeRequest
-	(*SetServiceFeeResponse)(nil),         // 41: pos_iface.v1.SetServiceFeeResponse
-	(*SetLineDiscountRequest)(nil),        // 42: pos_iface.v1.SetLineDiscountRequest
-	(*SetLineDiscountResponse)(nil),       // 43: pos_iface.v1.SetLineDiscountResponse
-	(*ClearLineDiscountRequest)(nil),      // 44: pos_iface.v1.ClearLineDiscountRequest
-	(*ClearLineDiscountResponse)(nil),     // 45: pos_iface.v1.ClearLineDiscountResponse
-	(*SetCartDiscountRequest)(nil),        // 46: pos_iface.v1.SetCartDiscountRequest
-	(*SetCartDiscountResponse)(nil),       // 47: pos_iface.v1.SetCartDiscountResponse
-	(*CompleteSaleRequest)(nil),           // 48: pos_iface.v1.CompleteSaleRequest
-	(*CompleteSaleResponse)(nil),          // 49: pos_iface.v1.CompleteSaleResponse
-	(*VoidSaleRequest)(nil),               // 50: pos_iface.v1.VoidSaleRequest
-	(*VoidSaleResponse)(nil),              // 51: pos_iface.v1.VoidSaleResponse
-	(*DiscardSaleRequest)(nil),            // 52: pos_iface.v1.DiscardSaleRequest
-	(*DiscardSaleResponse)(nil),           // 53: pos_iface.v1.DiscardSaleResponse
-	(*RefundSaleRequest)(nil),             // 54: pos_iface.v1.RefundSaleRequest
-	(*RefundSaleResponse)(nil),            // 55: pos_iface.v1.RefundSaleResponse
-	(*ReceiveSalePaymentRequest)(nil),     // 56: pos_iface.v1.ReceiveSalePaymentRequest
-	(*ReceiveSalePaymentResponse)(nil),    // 57: pos_iface.v1.ReceiveSalePaymentResponse
-	(*GetReceivablesSummaryRequest)(nil),  // 58: pos_iface.v1.GetReceivablesSummaryRequest
-	(*ReceivablesAgingBucket)(nil),        // 59: pos_iface.v1.ReceivablesAgingBucket
-	(*ReceivableCustomer)(nil),            // 60: pos_iface.v1.ReceivableCustomer
-	(*GetReceivablesSummaryResponse)(nil), // 61: pos_iface.v1.GetReceivablesSummaryResponse
-	(*GetTodaySnapshotRequest)(nil),       // 62: pos_iface.v1.GetTodaySnapshotRequest
-	(*GetTodaySnapshotResponse)(nil),      // 63: pos_iface.v1.GetTodaySnapshotResponse
-	(*GetSalesSummaryRequest)(nil),        // 64: pos_iface.v1.GetSalesSummaryRequest
-	(*GetSalesSummaryResponse)(nil),       // 65: pos_iface.v1.GetSalesSummaryResponse
-	(*GetMyPerformanceRequest)(nil),       // 66: pos_iface.v1.GetMyPerformanceRequest
-	(*PerformanceBucket)(nil),             // 67: pos_iface.v1.PerformanceBucket
-	(*GetMyPerformanceResponse)(nil),      // 68: pos_iface.v1.GetMyPerformanceResponse
-	(*PrintReceiptRequest)(nil),           // 69: pos_iface.v1.PrintReceiptRequest
-	(*PrintReceiptResponse)(nil),          // 70: pos_iface.v1.PrintReceiptResponse
+	(KitchenStatus)(0),                    // 5: pos_iface.v1.KitchenStatus
+	(PerformanceGranularity)(0),           // 6: pos_iface.v1.PerformanceGranularity
+	(*SaleTender)(nil),                    // 7: pos_iface.v1.SaleTender
+	(*TenderInput)(nil),                   // 8: pos_iface.v1.TenderInput
+	(*SalePayment)(nil),                   // 9: pos_iface.v1.SalePayment
+	(*Sale)(nil),                          // 10: pos_iface.v1.Sale
+	(*SaleItem)(nil),                      // 11: pos_iface.v1.SaleItem
+	(*SaleItemOption)(nil),                // 12: pos_iface.v1.SaleItemOption
+	(*SetOrderInfoRequest)(nil),           // 13: pos_iface.v1.SetOrderInfoRequest
+	(*SetOrderInfoResponse)(nil),          // 14: pos_iface.v1.SetOrderInfoResponse
+	(*SetItemOptionsRequest)(nil),         // 15: pos_iface.v1.SetItemOptionsRequest
+	(*SetItemOptionsResponse)(nil),        // 16: pos_iface.v1.SetItemOptionsResponse
+	(*PayBillPartRequest)(nil),            // 17: pos_iface.v1.PayBillPartRequest
+	(*PayBillPartResponse)(nil),           // 18: pos_iface.v1.PayBillPartResponse
+	(*SendSaleRequest)(nil),               // 19: pos_iface.v1.SendSaleRequest
+	(*SendSaleResponse)(nil),              // 20: pos_iface.v1.SendSaleResponse
+	(*ListOpenOrdersRequest)(nil),         // 21: pos_iface.v1.ListOpenOrdersRequest
+	(*ListOpenOrdersResponse)(nil),        // 22: pos_iface.v1.ListOpenOrdersResponse
+	(*StartSaleRequest)(nil),              // 23: pos_iface.v1.StartSaleRequest
+	(*StartSaleResponse)(nil),             // 24: pos_iface.v1.StartSaleResponse
+	(*GetSaleRequest)(nil),                // 25: pos_iface.v1.GetSaleRequest
+	(*GetSaleResponse)(nil),               // 26: pos_iface.v1.GetSaleResponse
+	(*ListSalesRequest)(nil),              // 27: pos_iface.v1.ListSalesRequest
+	(*ListSalesResponse)(nil),             // 28: pos_iface.v1.ListSalesResponse
+	(*AddItemRequest)(nil),                // 29: pos_iface.v1.AddItemRequest
+	(*AddItemResponse)(nil),               // 30: pos_iface.v1.AddItemResponse
+	(*SetItemQuantityRequest)(nil),        // 31: pos_iface.v1.SetItemQuantityRequest
+	(*SetItemQuantityResponse)(nil),       // 32: pos_iface.v1.SetItemQuantityResponse
+	(*RemoveItemRequest)(nil),             // 33: pos_iface.v1.RemoveItemRequest
+	(*RemoveItemResponse)(nil),            // 34: pos_iface.v1.RemoveItemResponse
+	(*SetSaleCustomerRequest)(nil),        // 35: pos_iface.v1.SetSaleCustomerRequest
+	(*SetSaleCustomerResponse)(nil),       // 36: pos_iface.v1.SetSaleCustomerResponse
+	(*AttachPrescriptionRequest)(nil),     // 37: pos_iface.v1.AttachPrescriptionRequest
+	(*AttachPrescriptionResponse)(nil),    // 38: pos_iface.v1.AttachPrescriptionResponse
+	(*DetachPrescriptionRequest)(nil),     // 39: pos_iface.v1.DetachPrescriptionRequest
+	(*DetachPrescriptionResponse)(nil),    // 40: pos_iface.v1.DetachPrescriptionResponse
+	(*SetServiceFeeRequest)(nil),          // 41: pos_iface.v1.SetServiceFeeRequest
+	(*SetServiceFeeResponse)(nil),         // 42: pos_iface.v1.SetServiceFeeResponse
+	(*SetLineDiscountRequest)(nil),        // 43: pos_iface.v1.SetLineDiscountRequest
+	(*SetLineDiscountResponse)(nil),       // 44: pos_iface.v1.SetLineDiscountResponse
+	(*ClearLineDiscountRequest)(nil),      // 45: pos_iface.v1.ClearLineDiscountRequest
+	(*ClearLineDiscountResponse)(nil),     // 46: pos_iface.v1.ClearLineDiscountResponse
+	(*SetCartDiscountRequest)(nil),        // 47: pos_iface.v1.SetCartDiscountRequest
+	(*SetCartDiscountResponse)(nil),       // 48: pos_iface.v1.SetCartDiscountResponse
+	(*CompleteSaleRequest)(nil),           // 49: pos_iface.v1.CompleteSaleRequest
+	(*CompleteSaleResponse)(nil),          // 50: pos_iface.v1.CompleteSaleResponse
+	(*VoidSaleRequest)(nil),               // 51: pos_iface.v1.VoidSaleRequest
+	(*VoidSaleResponse)(nil),              // 52: pos_iface.v1.VoidSaleResponse
+	(*DiscardSaleRequest)(nil),            // 53: pos_iface.v1.DiscardSaleRequest
+	(*DiscardSaleResponse)(nil),           // 54: pos_iface.v1.DiscardSaleResponse
+	(*RefundSaleRequest)(nil),             // 55: pos_iface.v1.RefundSaleRequest
+	(*RefundSaleResponse)(nil),            // 56: pos_iface.v1.RefundSaleResponse
+	(*ReceiveSalePaymentRequest)(nil),     // 57: pos_iface.v1.ReceiveSalePaymentRequest
+	(*ReceiveSalePaymentResponse)(nil),    // 58: pos_iface.v1.ReceiveSalePaymentResponse
+	(*GetReceivablesSummaryRequest)(nil),  // 59: pos_iface.v1.GetReceivablesSummaryRequest
+	(*ReceivablesAgingBucket)(nil),        // 60: pos_iface.v1.ReceivablesAgingBucket
+	(*ReceivableCustomer)(nil),            // 61: pos_iface.v1.ReceivableCustomer
+	(*GetReceivablesSummaryResponse)(nil), // 62: pos_iface.v1.GetReceivablesSummaryResponse
+	(*GetTodaySnapshotRequest)(nil),       // 63: pos_iface.v1.GetTodaySnapshotRequest
+	(*GetTodaySnapshotResponse)(nil),      // 64: pos_iface.v1.GetTodaySnapshotResponse
+	(*GetSalesSummaryRequest)(nil),        // 65: pos_iface.v1.GetSalesSummaryRequest
+	(*GetSalesSummaryResponse)(nil),       // 66: pos_iface.v1.GetSalesSummaryResponse
+	(*GetMyPerformanceRequest)(nil),       // 67: pos_iface.v1.GetMyPerformanceRequest
+	(*PerformanceBucket)(nil),             // 68: pos_iface.v1.PerformanceBucket
+	(*GetMyPerformanceResponse)(nil),      // 69: pos_iface.v1.GetMyPerformanceResponse
+	(*PrintReceiptRequest)(nil),           // 70: pos_iface.v1.PrintReceiptRequest
+	(*PrintReceiptResponse)(nil),          // 71: pos_iface.v1.PrintReceiptResponse
 }
 var file_pos_iface_v1_sale_proto_depIdxs = []int32{
 	1,  // 0: pos_iface.v1.SaleTender.method:type_name -> pos_iface.v1.TenderMethod
@@ -5337,108 +5462,109 @@ var file_pos_iface_v1_sale_proto_depIdxs = []int32{
 	0,  // 2: pos_iface.v1.SalePayment.payment_source:type_name -> pos_iface.v1.PaymentSource
 	0,  // 3: pos_iface.v1.Sale.payment_source:type_name -> pos_iface.v1.PaymentSource
 	3,  // 4: pos_iface.v1.Sale.status:type_name -> pos_iface.v1.SaleStatus
-	10, // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
+	11, // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
 	4,  // 6: pos_iface.v1.Sale.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	8,  // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
-	6,  // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
+	9,  // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
+	7,  // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
 	2,  // 9: pos_iface.v1.Sale.order_type:type_name -> pos_iface.v1.OrderType
-	11, // 10: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
-	2,  // 11: pos_iface.v1.SetOrderInfoRequest.order_type:type_name -> pos_iface.v1.OrderType
-	9,  // 12: pos_iface.v1.SetOrderInfoResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 13: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
-	1,  // 14: pos_iface.v1.PayBillPartRequest.method:type_name -> pos_iface.v1.TenderMethod
-	9,  // 15: pos_iface.v1.PayBillPartResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 16: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 17: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
-	9,  // 18: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 19: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	3,  // 20: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
-	4,  // 21: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	9,  // 22: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
-	9,  // 23: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 24: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 25: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 26: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 27: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 28: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 29: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 30: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 31: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 32: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 33: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	7,  // 34: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
-	9,  // 35: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 36: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	9,  // 37: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 38: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	9,  // 39: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
-	59, // 40: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
-	60, // 41: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
-	3,  // 42: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
-	4,  // 43: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	5,  // 44: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
-	67, // 45: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
-	22, // 46: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
-	24, // 47: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
-	26, // 48: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
-	28, // 49: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
-	30, // 50: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
-	32, // 51: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
-	34, // 52: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
-	36, // 53: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
-	38, // 54: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
-	40, // 55: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
-	42, // 56: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
-	44, // 57: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
-	46, // 58: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
-	48, // 59: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
-	50, // 60: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
-	52, // 61: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
-	54, // 62: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
-	56, // 63: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
-	58, // 64: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
-	62, // 65: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
-	64, // 66: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
-	66, // 67: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
-	69, // 68: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
-	18, // 69: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
-	20, // 70: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
-	14, // 71: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
-	12, // 72: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
-	16, // 73: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
-	23, // 74: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
-	25, // 75: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
-	27, // 76: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
-	29, // 77: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
-	31, // 78: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
-	33, // 79: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
-	35, // 80: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
-	37, // 81: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
-	39, // 82: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
-	41, // 83: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
-	43, // 84: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
-	45, // 85: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
-	47, // 86: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
-	49, // 87: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
-	51, // 88: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
-	53, // 89: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
-	55, // 90: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
-	57, // 91: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
-	61, // 92: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
-	63, // 93: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
-	65, // 94: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
-	68, // 95: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
-	70, // 96: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
-	19, // 97: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
-	21, // 98: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
-	15, // 99: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
-	13, // 100: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
-	17, // 101: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
-	74, // [74:102] is the sub-list for method output_type
-	46, // [46:74] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	5,  // 10: pos_iface.v1.Sale.kitchen_status:type_name -> pos_iface.v1.KitchenStatus
+	12, // 11: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
+	2,  // 12: pos_iface.v1.SetOrderInfoRequest.order_type:type_name -> pos_iface.v1.OrderType
+	10, // 13: pos_iface.v1.SetOrderInfoResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 14: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
+	1,  // 15: pos_iface.v1.PayBillPartRequest.method:type_name -> pos_iface.v1.TenderMethod
+	10, // 16: pos_iface.v1.PayBillPartResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 17: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 18: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
+	10, // 19: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 20: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	3,  // 21: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,  // 22: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	10, // 23: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
+	10, // 24: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 25: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 26: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 27: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 28: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 29: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 30: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 31: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 32: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 33: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 34: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	8,  // 35: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
+	10, // 36: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 37: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 38: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 39: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	10, // 40: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
+	60, // 41: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
+	61, // 42: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
+	3,  // 43: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,  // 44: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	6,  // 45: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
+	68, // 46: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
+	23, // 47: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
+	25, // 48: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
+	27, // 49: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
+	29, // 50: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
+	31, // 51: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
+	33, // 52: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
+	35, // 53: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
+	37, // 54: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
+	39, // 55: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
+	41, // 56: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
+	43, // 57: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
+	45, // 58: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
+	47, // 59: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
+	49, // 60: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
+	51, // 61: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
+	53, // 62: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
+	55, // 63: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
+	57, // 64: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
+	59, // 65: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
+	63, // 66: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
+	65, // 67: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
+	67, // 68: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
+	70, // 69: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
+	19, // 70: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
+	21, // 71: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
+	15, // 72: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
+	13, // 73: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
+	17, // 74: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
+	24, // 75: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
+	26, // 76: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
+	28, // 77: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
+	30, // 78: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
+	32, // 79: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
+	34, // 80: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
+	36, // 81: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
+	38, // 82: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
+	40, // 83: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
+	42, // 84: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
+	44, // 85: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
+	46, // 86: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
+	48, // 87: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
+	50, // 88: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
+	52, // 89: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
+	54, // 90: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
+	56, // 91: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
+	58, // 92: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
+	62, // 93: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
+	64, // 94: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
+	66, // 95: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
+	69, // 96: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
+	71, // 97: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
+	20, // 98: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
+	22, // 99: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
+	16, // 100: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
+	14, // 101: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
+	18, // 102: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
+	75, // [75:103] is the sub-list for method output_type
+	47, // [47:75] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_sale_proto_init() }
@@ -5451,7 +5577,7 @@ func file_pos_iface_v1_sale_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_sale_proto_rawDesc), len(file_pos_iface_v1_sale_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   1,

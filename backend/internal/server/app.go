@@ -21,6 +21,7 @@ import (
 	"github.com/justmart/backend/internal/metric"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/common"
+	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/user"
@@ -48,6 +49,9 @@ type App struct {
 	// Backups runs the daily automatic backup (Run starts it) and re-runs the
 	// data boot steps after a restore. nil in tests that don't need it.
 	Backups *backup.Backups
+	// Kitchen is Dapur (card R8): Run starts its ticket printer in a
+	// restaurant. nil in tests that don't need it.
+	Kitchen *kitchensvc.KitchenService
 }
 
 // Boot runs the side effects a fresh process needs before it serves traffic:
@@ -165,6 +169,12 @@ func (a *App) run(ctx context.Context, ln net.Listener) error {
 	// makes the backup a switched-off PC missed.
 	if a.Backups != nil {
 		a.Backups.StartScheduler(shutdownCtx)
+	}
+
+	// Kitchen tickets print in the background (card R8): a printer that is off
+	// never holds up the till. Only a restaurant writes tickets.
+	if a.Kitchen != nil && a.Business == business.Restaurant {
+		a.Kitchen.Printer().Start(shutdownCtx)
 	}
 
 	errCh := make(chan error, 1)

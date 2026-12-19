@@ -1,0 +1,346 @@
+syntax = "proto3";
+
+package pos_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "pos_iface/v1/sale.proto";
+
+option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
+
+// Dapur (card R8, mockups resto_kitchen_1 + resto_settings_1): kitchen
+// stations, kitchen tickets and the kitchen screen (KDS). Restaurant only
+// (business/gate.go).
+//
+// A ticket is written in the same transaction as the send ("Kirim ke dapur",
+// "Bayar & kirim ke dapur"): one per station that has dishes in the send,
+// routed by the dish's menu CATEGORY (a dish may override it). A dish the
+// kitchen already had that is taken off (by anyone: lowered, removed, its
+// options changed, the order cancelled) writes a BATAL ticket; the BATAL
+// tickets are the void log ("Batal setelah ke dapur"), visible to every role.
+// Printing is a background job (print_state), so a printer that is off never
+// holds up the till; "Cetak ulang" prints a ticket again.
+//
+// Order status: Di dapur (a ticket on the screen is open) / Siap (every one is
+// done: the waiter's bell and the table card) / Diantar (MarkServed after it
+// was ready). Read from the tickets, never stored (Sale.kitchen_status).
+service KitchenService {
+  // Stations, routing and settings: every restaurant role reads them (the
+  // kitchen screen shows the stations as chips and colours cards by age).
+  rpc GetKitchenSetup(GetKitchenSetupRequest) returns (GetKitchenSetupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // Pengaturan > Dapur & printer: managers.
+  rpc CreateStation(CreateStationRequest) returns (CreateStationResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateStation(UpdateStationRequest) returns (UpdateStationResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // DeleteStation archives a station; its categories go back to the first
+  // station. Refused while it has open tickets (kitchen.station_busy).
+  rpc DeleteStation(DeleteStationRequest) returns (DeleteStationResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // SetProductStation: a dish that goes elsewhere than its category ("" =
+  // follow the category). Set on the menu item's page.
+  rpc SetProductStation(SetProductStationRequest) returns (SetProductStationResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc SetKitchenSettings(SetKitchenSettingsRequest) returns (SetKitchenSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+
+  // The kitchen screen: tickets of the caller's outlet, oldest first.
+  rpc ListTickets(ListTicketsRequest) returns (ListTicketsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // "Selesai" (an order ticket) / "Oke" (a BATAL ticket): the ONE step.
+  rpc FinishTicket(FinishTicketRequest) returns (FinishTicketResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // "Selesai tadi" > Kembalikan: a ticket finished by mistake goes back.
+  rpc ReopenTicket(ReopenTicketRequest) returns (ReopenTicketResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // Tap a dish to strike it (tap again to bring it back).
+  rpc StrikeLine(StrikeLineRequest) returns (StrikeLineResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // "Cetak ulang": prints the ticket again now, on its station's printer.
+  rpc ReprintTicket(ReprintTicketRequest) returns (ReprintTicketResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // One order's tickets (the order page's Dapur section, a table's bill).
+  rpc ListSaleTickets(ListSaleTicketsRequest) returns (ListSaleTicketsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+  // The orders the kitchen finished that nobody took out yet ("Siap"): the
+  // waiter's bell, the Kasir's call list.
+  rpc ListReady(ListReadyRequest) returns (ListReadyResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // "Antar": a Siap order was taken to the guest (Diantar).
+  rpc MarkServed(MarkServedRequest) returns (MarkServedResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // "Batal setelah ke dapur": every BATAL ticket of the outlet, newest first.
+  // EVERY role (San's decision: the void log is visible to everyone).
+  rpc ListVoidLog(ListVoidLogRequest) returns (ListVoidLogResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+}
+
+enum StationPrinterKind {
+  STATION_PRINTER_KIND_UNSPECIFIED = 0; // no printer: the kitchen screen only
+  STATION_PRINTER_KIND_RECEIPT = 1;     // the shop's receipt printer (Pencetakan)
+  STATION_PRINTER_KIND_DEVICE = 2;      // a print connector's printer (device + name), or by name on this PC
+  STATION_PRINTER_KIND_LAN = 3;         // a network printer, host:port (raw TCP)
+}
+
+message KitchenStation {
+  string id = 1;
+  string name = 2;
+  int32 sort_order = 3;
+  StationPrinterKind printer_kind = 4;
+  string printer_device_id = 5;
+  string printer_name = 6;
+  string printer_address = 7;
+  bool show_on_screen = 8;      // "Layar dapur"
+  repeated string category_ids = 9; // the menu categories routed here
+  int32 open_tickets = 10;      // on the kitchen screen now
+}
+
+// A dish routed elsewhere than its category.
+message StationOverride {
+  string product_id = 1;
+  string product_name = 2;
+  string station_id = 3;
+}
+
+message KitchenSettings {
+  bool print_on_send = 1; // "Cetak tiket saat pesanan dikirim"
+  bool print_void = 2;    // "Cetak tiket BATAL saat menu dihapus setelah dikirim"
+  int32 warn_minutes = 3; // the card turns amber after (default 5)
+  int32 late_minutes = 4; // and red after (default 15)
+}
+
+enum TicketKind {
+  TICKET_KIND_UNSPECIFIED = 0;
+  TICKET_KIND_ORDER = 1;
+  TICKET_KIND_VOID = 2; // BATAL
+}
+
+enum TicketStatus {
+  TICKET_STATUS_UNSPECIFIED = 0;
+  TICKET_STATUS_OPEN = 1;
+  TICKET_STATUS_DONE = 2;
+}
+
+enum TicketPrintState {
+  TICKET_PRINT_STATE_UNSPECIFIED = 0;
+  TICKET_PRINT_STATE_NONE = 1;    // no printer, or printing is off
+  TICKET_PRINT_STATE_PENDING = 2; // waiting for the printer
+  TICKET_PRINT_STATE_PRINTED = 3;
+  TICKET_PRINT_STATE_FAILED = 4;  // print_error says why
+}
+
+message KitchenTicketLine {
+  string id = 1;
+  string sale_item_id = 2;
+  string product_name = 3;
+  int32 qty = 4;
+  string unit_name = 5;
+  repeated string options = 6;
+  string note = 7;
+  bool struck = 8;
+  // BATAL lines: what the cancelled portions were worth on the bill ("Nilai
+  // batal") and whether the kitchen had finished the dish ("sudah dimasak").
+  int64 amount = 9;
+  bool cooked = 10;
+}
+
+message KitchenTicket {
+  string id = 1;
+  string sale_id = 2;
+  string station_id = 3;   // "" = the outlet has no station (\"Dapur\")
+  string station_name = 4;
+  TicketKind kind = 5;
+  int32 round = 6;         // "Ronde 2" = dishes added later
+  int32 queue_no = 7;
+  string order_name = 8;
+  OrderType order_type = 9;
+  string table_name = 10;  // "4", "4 B"; "" = counter
+  string waiter_name = 11;
+  string actor_name = 12;  // who sent it / who took the dish off (BATAL)
+  string reason = 13;      // BATAL's "alasan"
+  TicketStatus status = 14;
+  int64 created_at = 15;
+  int64 done_at = 16;
+  string done_by_name = 17;
+  TicketPrintState print_state = 18;
+  string print_error = 19;
+  int64 printed_at = 20;
+  int32 print_count = 21;
+  repeated KitchenTicketLine lines = 22;
+  bool on_screen = 23;
+}
+
+message GetKitchenSetupRequest {}
+message GetKitchenSetupResponse {
+  repeated KitchenStation stations = 1;
+  KitchenSettings settings = 2;
+  repeated StationOverride overrides = 3;
+}
+
+message CreateStationRequest {
+  string name = 1;
+  StationPrinterKind printer_kind = 2;
+  string printer_device_id = 3;
+  string printer_name = 4;
+  string printer_address = 5;
+  bool show_on_screen = 6;
+  repeated string category_ids = 7; // taken from any other station
+}
+message CreateStationResponse { KitchenStation station = 1; }
+
+message UpdateStationRequest {
+  string id = 1;
+  string name = 2;
+  StationPrinterKind printer_kind = 3;
+  string printer_device_id = 4;
+  string printer_name = 5;
+  string printer_address = 6;
+  bool show_on_screen = 7;
+  repeated string category_ids = 8; // the whole set (replaces)
+}
+message UpdateStationResponse { KitchenStation station = 1; }
+
+message DeleteStationRequest { string id = 1; }
+message DeleteStationResponse {}
+
+message SetProductStationRequest {
+  string product_id = 1;
+  string station_id = 2; // "" = follow the category
+}
+message SetProductStationResponse {}
+
+message SetKitchenSettingsRequest { KitchenSettings settings = 1; }
+message SetKitchenSettingsResponse { KitchenSettings settings = 1; }
+
+message ListTicketsRequest {
+  string station_id = 1;     // "" = every station
+  TicketStatus status = 2;   // UNSPECIFIED = OPEN
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListTicketsResponse {
+  repeated KitchenTicket tickets = 1; // OPEN: oldest first; DONE: latest done first
+  int32 total = 2;
+  int32 tickets_today = 3;     // order tickets sent today (the screen's header)
+  int32 avg_minutes_today = 4; // sent -> Selesai, today's done order tickets
+  map<string, int32> open_by_station = 5; // station id ("" = no station) -> open
+}
+
+message FinishTicketRequest { string id = 1; }
+message FinishTicketResponse { KitchenTicket ticket = 1; }
+message ReopenTicketRequest { string id = 1; }
+message ReopenTicketResponse { KitchenTicket ticket = 1; }
+message StrikeLineRequest {
+  string line_id = 1;
+  bool struck = 2;
+}
+message StrikeLineResponse { KitchenTicket ticket = 1; }
+message ReprintTicketRequest { string id = 1; }
+message ReprintTicketResponse { KitchenTicket ticket = 1; }
+
+message ListSaleTicketsRequest { string sale_id = 1; }
+message ListSaleTicketsResponse {
+  repeated KitchenTicket tickets = 1; // oldest first
+  KitchenStatus status = 2;
+}
+
+message ReadyOrder {
+  string sale_id = 1;
+  string table_id = 2;
+  string table_name = 3;
+  int32 queue_no = 4;
+  string order_name = 5;
+  OrderType order_type = 6;
+  int64 ready_at = 7;
+  string waiter_user_id = 8;
+  string waiter_name = 9;
+  bool paid = 10;
+}
+message ListReadyRequest {}
+message ListReadyResponse { repeated ReadyOrder orders = 1; }
+
+message MarkServedRequest { string sale_id = 1; }
+message MarkServedResponse { KitchenStatus status = 1; }
+
+message ListVoidLogRequest {
+  int64 from_unix = 1; // 0 = no bound
+  int64 to_unix = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+message ListVoidLogResponse {
+  repeated KitchenTicket tickets = 1; // newest first
+  int32 total = 2;
+  // The whole range, not the page: "Nilai batal" and "Terbanyak oleh".
+  int64 total_amount = 3;
+  repeated VoidByActor by_actor = 4; // most cancelled dishes first
+}
+
+message VoidByActor {
+  string name = 1;
+  int32 count = 2; // BATAL tickets
+}

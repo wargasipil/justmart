@@ -18,7 +18,7 @@ import (
 // Pelayan (WAITER) never takes money, Dapur (KITCHEN) only works the kitchen
 // screen; in R1 both may only pick their session warehouse (and their own
 // account, which is open to every signed-in role). Tables (R7) widened the
-// Pelayan's list; the kitchen screen (R8) will widen Dapur's: update it then.
+// Pelayan's list; the kitchen screen (R8) widens Dapur's: update it with them.
 // acceptance: RESTO-3
 func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 	t.Parallel()
@@ -34,11 +34,25 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		sort.Strings(out)
 		return out
 	}
+	// Dapur (card R8): the kitchen screen (tickets, Selesai, strike, Kembalikan,
+	// Cetak ulang), the stations it filters by, an order's tickets and the void
+	// log (every role sees it). Never a sale, never money.
 	base := []string{
 		"/warehouse_iface.v1.WarehouseService/ListUserWarehouses",
 		"/warehouse_iface.v1.WarehouseService/SetDefaultWarehouse",
 	}
-	require.Equal(t, base, granted("KITCHEN"))
+	want := []string{
+		"/pos_iface.v1.KitchenService/FinishTicket",
+		"/pos_iface.v1.KitchenService/GetKitchenSetup",
+		"/pos_iface.v1.KitchenService/ListSaleTickets",
+		"/pos_iface.v1.KitchenService/ListTickets",
+		"/pos_iface.v1.KitchenService/ListVoidLog",
+		"/pos_iface.v1.KitchenService/ReopenTicket",
+		"/pos_iface.v1.KitchenService/ReprintTicket",
+		"/pos_iface.v1.KitchenService/StrikeLine",
+		base[0], base[1],
+	}
+	require.Equal(t, want, granted("KITCHEN"))
 	// Pelayan (Meja, card R7): the floor (tables, bills on them, split, move,
 	// merge, Minta bill), the menu the phone order screen reads, and the
 	// writes on a TABLE's bill (sale.waiter_table_only): add, change, remove
@@ -50,6 +64,14 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		"/inventory_iface.v1.ProductService/ListProducts",
 		"/inventory_iface.v1.RecipeService/GetPortions",
 		"/inventory_iface.v1.StockMovementService/GetStockLevels",
+		// Dapur (card R8): Siap orders (the bell), Diantar, an order's tickets,
+		// Cetak ulang, the stations and the void log.
+		"/pos_iface.v1.KitchenService/GetKitchenSetup",
+		"/pos_iface.v1.KitchenService/ListReady",
+		"/pos_iface.v1.KitchenService/ListSaleTickets",
+		"/pos_iface.v1.KitchenService/ListVoidLog",
+		"/pos_iface.v1.KitchenService/MarkServed",
+		"/pos_iface.v1.KitchenService/ReprintTicket",
 		"/pos_iface.v1.SaleService/AddItem",
 		"/pos_iface.v1.SaleService/GetSale",
 		"/pos_iface.v1.SaleService/RemoveItem",

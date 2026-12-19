@@ -1,8 +1,5 @@
-import { EmptyState } from "@wargasipil/san-ui-kit";
-import { AppShell } from "@wargasipil/san-ui-kit";
-import { ChefHat, Wheat } from "lucide-react";
+import { Wheat } from "lucide-react";
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 import { Navigate, type RouteObject } from "react-router";
 
 import { ProductKind } from "@gen/inventory_iface/v1/product_pb";
@@ -17,6 +14,8 @@ import KasirPage from "./kasir/KasirPage";
 import IngredientPage from "./recipes/IngredientPage";
 import IngredientsPage from "./recipes/IngredientsPage";
 import MenuItemPage from "./recipes/MenuItemPage";
+import KitchenScreen from "./kitchen/KitchenScreen";
+import VoidLogPage from "./kitchen/VoidLogPage";
 import MejaPage from "./tables/MejaPage";
 import TableOrderPage from "./tables/TableOrderPage";
 
@@ -43,20 +42,6 @@ export const INGREDIENTS_VIEW: CatalogView = {
   empty: "pack.restaurant.ingredients.empty",
 };
 
-// A role's own screen that a later card builds, until then.
-function Upcoming({ icon, which }: { icon: ReactNode; which: "kitchen" }) {
-  const { t } = useTranslation();
-  return (
-    <AppShell.Page width="detail">
-      <EmptyState.Root size="lg" mt={{ base: "8", md: "16" }} data-testid={`resto-${which}-upcoming`}>
-        <EmptyState.Indicator>{icon}</EmptyState.Indicator>
-        <EmptyState.Title>{t(`pack.restaurant.${which}.title`)}</EmptyState.Title>
-        <EmptyState.Description>{t(`pack.restaurant.${which}.upcoming`)}</EmptyState.Description>
-      </EmptyState.Root>
-    </AppShell.Page>
-  );
-}
-
 // Home: "/" is the dashboard for the staff; a Pelayan lands on Meja and the
 // kitchen on its screen (the mockups: the waiter's phone home is the tables).
 function Home({ children }: { children: ReactNode }) {
@@ -79,13 +64,16 @@ export const routes: Record<string, RouteObject[]> = {
     { path: "ingredients", element: <IngredientsPage /> },
     { path: "ingredients/:id", element: <IngredientPage /> },
   ],
-  kitchen: [{ path: "kitchen/*", element: <Upcoming which="kitchen" icon={<ChefHat />} /> }],
+  // "Batal setelah ke dapur" (card R8): the void log, every role.
+  voids: [{ path: "voids", element: <VoidLogPage /> }],
 };
 
 // The Kasir resto (card R5) replaces core's cashier at /pos; Meja (card R7)
 // is a work mode beside it: the floor, and a table's bill taking dishes.
 export const workRoutes: Record<string, RouteObject[]> = {
   pos: [{ path: "pos", element: <KasirPage /> }],
+  // The kitchen screen (KDS, card R8): dark, full screen, tablet / TV.
+  kitchen: [{ path: "kitchen", element: <KitchenScreen /> }],
   tables: [
     { path: "tables", element: <MejaPage /> },
     { path: "tables/:tableId/bill/:saleId", element: <TableOrderPage /> },

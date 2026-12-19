@@ -3,11 +3,13 @@ package sale
 import (
 	"context"
 	"errors"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -20,7 +22,14 @@ func (s *SaleService) SetItemOptions(
 	ctx context.Context,
 	req *connect.Request[posifacev1.SetItemOptionsRequest],
 ) (*connect.Response[posifacev1.SetItemOptionsResponse], error) {
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	if err := checkReason(req.Msg.Reason); err != nil {
+		return nil, err
+	}
+	caller, err := auth.MustPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForWrite(ctx, tx, req.Msg.SaleId)
 		if err != nil {
 			return err
@@ -35,6 +44,15 @@ func (s *SaleService) SetItemOptions(
 		picks, err := resolvePicks(ctx, tx, item.ProductID, req.Msg.OptionIds, true, req.Msg.Note)
 		if err != nil {
 			return err
+		}
+		// Dapur (card R8): a dish the kitchen already had, changed = it is
+		// cancelled there (BATAL, with its old options) and goes out again,
+		// changed, with the next send.
+		if item.FiredQty > 0 && (picks.key != item.OptionsKey || picks.note != item.Note) {
+			if err := voidFired(tx, sale, caller.UserID, req.Msg.Reason, []fired{{item: item, qty: item.FiredQty}}, time.Now()); err != nil {
+				return err
+			}
+			item.FiredQty = 0
 		}
 		item.Note = picks.note
 		item.OptionsKey = picks.key

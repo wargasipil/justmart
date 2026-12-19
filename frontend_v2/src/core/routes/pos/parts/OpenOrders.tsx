@@ -2,7 +2,7 @@ import { Badge, Box, chakra, EmptyState, Flex, Input, Stack, Tabs, Text } from "
 import { ClipboardListIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { Sale } from "@gen/pos_iface/v1/sale_pb";
+import { KitchenStatus, type Sale } from "@gen/pos_iface/v1/sale_pb";
 
 import { useLang } from "../../suppliers/format";
 import { K, money } from "../words";
@@ -113,9 +113,7 @@ export function OpenOrderList({ orders, now, onOpen }: { orders: readonly Sale[]
                 {t(`${O}meta`, { n: items, min: waitedMinutes(o.sentAt, now) })}
               </Text>
             </Box>
-            <Badge colorPalette="orange" variant="subtle" size="sm">
-              {t(`${O}inKitchen`)}
-            </Badge>
+            <KitchenBadge status={o.kitchenStatus} />
             <Text fontWeight="semibold" fontVariantNumeric="tabular-nums" minW="20" textAlign="end">
               {money(o.total, lang)}
             </Text>
@@ -126,5 +124,24 @@ export function OpenOrderList({ orders, now, onOpen }: { orders: readonly Sale[]
         {t(`${O}hint`)}
       </Text>
     </Stack>
+  );
+}
+
+// KitchenBadge: where an open order is in the kitchen, from the order's
+// kitchen tickets (Sale.kitchen_status, card R8): Di dapur until the kitchen
+// screen says Selesai, then Siap, then Diantar. An order never shown on a
+// kitchen screen reads Di dapur (it was sent).
+export function KitchenBadge({ status }: { status: KitchenStatus }) {
+  const { t } = useTranslation();
+  const look =
+    status === KitchenStatus.READY
+      ? { palette: "green", key: "ready" }
+      : status === KitchenStatus.SERVED
+        ? { palette: "gray", key: "served" }
+        : { palette: "orange", key: "inKitchen" };
+  return (
+    <Badge colorPalette={look.palette} variant={status === KitchenStatus.READY ? "solid" : "subtle"} size="sm" data-testid="open-kitchen-status" data-status={look.key}>
+      {t(`${O}${look.key}`)}
+    </Badge>
   );
 }

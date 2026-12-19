@@ -258,6 +258,22 @@ func TestAllowed_RestaurantOptions(t *testing.T) {
 	require.True(t, business.Allowed(business.Retail, "/pos_iface.v1.SaleService/AddItem"))
 }
 
+// Card R8: the kitchen (stations, tickets, the kitchen screen, the void log)
+// is the restaurant's.
+// acceptance: RESTO-96
+func TestAllowed_RestaurantKitchen(t *testing.T) {
+	t.Parallel()
+	for _, p := range []string{
+		"/pos_iface.v1.KitchenService/ListTickets",
+		"/pos_iface.v1.KitchenService/CreateStation",
+		"/pos_iface.v1.KitchenService/ListVoidLog",
+	} {
+		require.True(t, business.Allowed(business.Restaurant, p), p)
+		require.False(t, business.Allowed(business.Retail, p), p)
+		require.False(t, business.Allowed(business.Pharmacy, p), p)
+	}
+}
+
 // The role a pack does not have: a leftover Apoteker is a Kasir outside a
 // pharmacy, and himself in a pharmacy.
 // acceptance: PACK-5

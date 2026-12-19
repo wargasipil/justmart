@@ -161,6 +161,19 @@ message Sale {
   int32 split_parts = 49;
   int32 parts_paid = 50;
   int64 next_part_amount = 51;
+  // Dapur (card R8): Di dapur / Siap / Diantar, read from the order's kitchen
+  // tickets (UNSPECIFIED = never sent to a kitchen screen), and when it was
+  // taken to the guest (unix, 0 = not yet). Filled on order reads (GetSale,
+  // ListSales, ListOpenOrders), not on a cart edit's reply.
+  KitchenStatus kitchen_status = 52;
+  int64 served_at = 53;
+}
+// Dapur (card R8): where an order is in the kitchen.
+enum KitchenStatus {
+  KITCHEN_STATUS_UNSPECIFIED = 0; // not sent to a kitchen screen
+  KITCHEN_STATUS_IN_KITCHEN = 1;  // "Di dapur": a ticket is still open
+  KITCHEN_STATUS_READY = 2;       // "Siap": every ticket done, not taken out yet
+  KITCHEN_STATUS_SERVED = 3;      // "Diantar"
 }
 
 message SaleItem {
@@ -448,6 +461,9 @@ message SetItemOptionsRequest {
   string item_id = 2;
   repeated string option_ids = 3;
   string note = 4;                 // kitchen note, <= 140 characters
+  // Dapur (card R8): changing a dish the kitchen already had cancels it
+  // there (BATAL) and sends it again with the next send. Optional reason.
+  string reason = 5;
 }
 message SetItemOptionsResponse { Sale sale = 1; }
 
@@ -531,12 +547,18 @@ message SetItemQuantityRequest {
   string sale_id = 1;
   string item_id = 2;
   int32 qty = 3;
+  // Dapur (card R8): why, when the qty drops below what the kitchen already
+  // had (printed on the BATAL ticket, kept in the void log). Optional.
+  string reason = 4;
 }
 message SetItemQuantityResponse { Sale sale = 1; }
 
 message RemoveItemRequest {
   string sale_id = 1;
   string item_id = 2;
+  // Dapur (card R8): why, when the kitchen already had the dish (BATAL
+  // ticket + void log). Optional.
+  string reason = 3;
 }
 message RemoveItemResponse { Sale sale = 1; }
 
@@ -610,6 +632,9 @@ message CompleteSaleResponse { Sale sale = 1; }
 
 message VoidSaleRequest {
   string sale_id = 1;
+  // Dapur (card R8): why, when the kitchen already had dishes of it (BATAL
+  // ticket + void log). Optional.
+  string reason = 2;
 }
 message VoidSaleResponse { Sale sale = 1; }
 

@@ -5,7 +5,8 @@
     "ingredients": "Bahan baku",
     "buying": "Pembelian",
     "tables": "Meja",
-    "kitchen": "Dapur"
+    "kitchen": "Dapur",
+    "voids": "Batal"
   },
   "ingredients": {
     "title": "Bahan baku",
@@ -79,8 +80,61 @@
   },
   "kitchen": {
     "title": "Dapur",
+    "reason": "alasan: {{reason}}",
+    "minutes": "{{n}} mnt",
+    "printFailed": "Tiket gagal dicetak",
+    "type": {
+      "dineIn": "Makan di sini",
+      "takeaway": "Bawa pulang",
+      "ojol": "Ojol"
+    },
     "setup": {
-      "title": "Dapur & printer"
+      "title": "Dapur & printer",
+      "text": "Tiap stasiun menerima menu dari kategorinya. Satu menu bisa diatur lain di halaman menunya.",
+      "add": "Tambah stasiun",
+      "addTitle": "Tambah stasiun",
+      "editTitle": "Ubah {{name}}",
+      "edit": "Ubah {{name}}",
+      "empty": "Belum ada stasiun. Semua pesanan masuk satu tiket \"Dapur\".",
+      "name": "Nama stasiun",
+      "namePlaceholder": "mis. Dapur, Bar",
+      "categories": "Kategori menu",
+      "categoriesHelp": "Kategori yang dipilih pindah ke stasiun ini.",
+      "noCategories": "Belum ada kategori",
+      "restHere": "Menu tanpa stasiun masuk ke sini",
+      "printer": "Printer tiket",
+      "kind": {
+        "none": "Tanpa printer",
+        "receipt": "Printer struk",
+        "device": "Printer di komputer",
+        "lan": "Printer LAN"
+      },
+      "receiptHelp": "Tiket dicetak di printer struk kasir.",
+      "noConnector": "Belum ada komputer kasir yang tersambung. Tulis nama printernya.",
+      "printerName": "Nama printer",
+      "address": "Alamat printer",
+      "lanText": "LAN {{address}}",
+      "screen": "Layar dapur",
+      "screenHelp": "Tiket stasiun ini tampil di layar dapur.",
+      "delete": "Hapus stasiun",
+      "deleteTitle": "Hapus {{name}}?",
+      "deleteText": "Kategorinya pindah ke stasiun pertama. Stasiun dengan tiket yang belum selesai tidak bisa dihapus.",
+      "saved": "{{name}} disimpan",
+      "failed": "Gagal menyimpan",
+      "settingsSaved": "Pengaturan dapur disimpan",
+      "ticketsTitle": "Tiket dapur",
+      "ticketsText": "Kapan tiket dicetak dan kapan kartu di layar dapur berubah warna.",
+      "printOnSend": "Cetak tiket saat pesanan dikirim",
+      "printVoid": "Cetak tiket BATAL",
+      "colours": "Warna umur pesanan",
+      "coloursHelp": "Kartu menjadi kuning lalu merah bila menunggu terlalu lama.",
+      "amberAfter": "Kuning setelah",
+      "redAfter": "merah setelah",
+      "min": "menit",
+      "openScreen": "Buka layar dapur"
+    },
+    "voids": {
+      "title": "Batal setelah ke dapur"
     },
     "upcoming": "Di sini dapur akan melihat pesanan yang masuk dan menandai yang sudah selesai. Layar dapur sedang disiapkan."
   },
@@ -347,6 +401,11 @@
     "markedSoldOut": "Ditandai habis",
     "markedAvailable": "Tersedia lagi",
     "soldOutFailed": "Gagal mengubah ketersediaan",
+    "type": {
+      "dineIn": "Makan di sini",
+      "takeaway": "Bawa pulang",
+      "ojol": "Ojol"
+    },
     "key": {
       "search": "Cari",
       "back": "Kembali"

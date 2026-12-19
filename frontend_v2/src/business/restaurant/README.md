@@ -20,9 +20,10 @@ build order live in the justmart-development skill reference
 - `routes.tsx`: Menu = core's catalog list narrowed to `ProductKind.ITEM`;
   Bahan baku (`/ingredients`) = the same list narrowed to
   `ProductKind.INGREDIENT` with this pack's words; the Pelayan's Meja
-  (`/tables`, card R7) and the kitchen screen (`/kitchen`, R8) say what comes
-  there; "/" sends a Pelayan to Meja and Dapur to the kitchen; the Kasir is
-  core's (Kasir resto: R5).
+  (`/tables`, card R7: `tables/`) and the kitchen screen (`/kitchen`, card R8:
+  `kitchen/`, with Pengaturan ▸ Dapur & printer, BATAL and the void log
+  `/voids`) are work routes; "/" sends a Pelayan to Meja and Dapur to the kitchen; the Kasir at
+  `/pos` is the pack's own (`kasir/`, card R5, see below).
 - `restaurantPack.ts`: the pack (texts under `pack.restaurant.*`, the glossary:
   Menu, Bahan baku, Pesanan).
 
