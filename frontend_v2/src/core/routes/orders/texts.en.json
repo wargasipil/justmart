@@ -30,6 +30,7 @@
   "exported": "{{n}} sales exported",
   "exportFailed": "Export failed",
   "quick": "Status",
+  "kind": "Order type",
   "quicks": {
     "all": "All",
     "done": "Completed",

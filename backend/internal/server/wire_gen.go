@@ -23,6 +23,7 @@ import (
 	"github.com/justmart/backend/internal/service/productpricetier"
 	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/recipe"
+	"github.com/justmart/backend/internal/service/restoreport"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/shift"
 	"github.com/justmart/backend/internal/service/statement"
@@ -94,6 +95,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 	tableService := table.NewTableService(db, saleService)
 	kitchenService := provideKitchenService(db, config, connectorService)
 	channelService := channel.NewChannelService(db)
+	restoReportService := restoreport.NewRestoReportService(db)
 	shiftService := shift.NewShiftService(db)
 	transferService := transfer.NewTransferService(db)
 	requestService := transfer.NewRequestService(db)
@@ -133,6 +135,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 		Tables:            tableService,
 		Kitchen:           kitchenService,
 		Channels:          channelService,
+		RestoReports:      restoReportService,
 		Shifts:            shiftService,
 		Transfers:         transferService,
 		TransferRequests:  requestService,

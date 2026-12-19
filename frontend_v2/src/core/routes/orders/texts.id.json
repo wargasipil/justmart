@@ -30,6 +30,7 @@
   "exported": "{{n}} transaksi diekspor",
   "exportFailed": "Ekspor gagal",
   "quick": "Status",
+  "kind": "Jenis pesanan",
   "quicks": {
     "all": "Semua",
     "done": "Selesai",

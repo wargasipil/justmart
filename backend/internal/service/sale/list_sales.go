@@ -34,6 +34,7 @@ func (s *SaleService) ListSales(
 			warehouseID: warehouseID, fromUnix: req.Msg.FromUnix, toUnix: req.Msg.ToUnix,
 			status: req.Msg.Status, query: req.Msg.Query, cashierID: cashierID,
 			paymentStatus: req.Msg.PaymentStatus, customerID: req.Msg.CustomerId,
+			orderType: req.Msg.OrderType, openOrders: req.Msg.OpenOrders,
 		})
 	}
 
@@ -42,7 +43,9 @@ func (s *SaleService) ListSales(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	var rows []model.Sale
-	if err := applyFilters(withItems(s.db.WithContext(ctx))).
+	// Tenders too: Pesanan names a split bill's methods ("Tunai + QRIS", R10).
+	if err := applyFilters(withItems(s.db.WithContext(ctx)).
+		Preload("Tenders", func(q *gorm.DB) *gorm.DB { return q.Order("sort_order") })).
 		Order("created_at DESC").Order("id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

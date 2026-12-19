@@ -274,6 +274,22 @@ func TestAllowed_RestaurantKitchen(t *testing.T) {
 	}
 }
 
+// Card R10: the restaurant dashboard and Analitik tabs are the restaurant's;
+// Pesanan's order-type filter rides on core's ListSales.
+// acceptance: RESTO-123
+func TestAllowed_RestaurantReports(t *testing.T) {
+	t.Parallel()
+	for _, p := range []string{
+		"/pos_iface.v1.RestoReportService/GetRestoDashboard",
+		"/pos_iface.v1.RestoReportService/GetRestoReport",
+	} {
+		require.True(t, business.Allowed(business.Restaurant, p), p)
+		require.False(t, business.Allowed(business.Retail, p), p)
+		require.False(t, business.Allowed(business.Pharmacy, p), p)
+	}
+	require.True(t, business.Allowed(business.Retail, "/pos_iface.v1.SaleService/ListSales"))
+}
+
 // The role a pack does not have: a leftover Apoteker is a Kasir outside a
 // pharmacy, and himself in a pharmacy.
 // acceptance: PACK-5

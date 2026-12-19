@@ -171,9 +171,9 @@ func TestV2Resto_WaiterAndKitchenGetTheirOwnScreen(t *testing.T) {
 	restoShot(owner, "resto-users-1280")
 
 	for _, c := range []struct {
-		u                  User
+		u                   User
 		home, title, screen string
-		other, shot        string
+		other, shot         string
 	}{
 		// Meja is the Pelayan's work screen (card R7), the kitchen screen
 		// the Dapur's (card R8).

@@ -29,6 +29,8 @@ var (
 		"pos_iface.v1.KitchenService": {Restaurant},
 		// Saluran penjualan (card R9): ojol channels typed in by hand.
 		"pos_iface.v1.ChannelService": {Restaurant},
+		// The restaurant dashboard and Analitik tabs (card R10).
+		"pos_iface.v1.RestoReportService": {Restaurant},
 	}
 	packMethods = map[string][]Type{
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.

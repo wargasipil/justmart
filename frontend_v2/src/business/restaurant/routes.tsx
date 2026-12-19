@@ -6,11 +6,12 @@ import { ProductKind } from "@gen/inventory_iface/v1/product_pb";
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import { useAuth } from "../../core/lib/auth";
-import { routes as dashboardRoutes } from "../../core/routes/dashboard";
 import { routes as productsRoutes } from "../../core/routes/products";
 import ProductsPage from "../../core/routes/products/ProductsPage";
 import { PRODUCTS_VIEW, type CatalogView } from "../../core/routes/products/view";
 import KasirPage from "./kasir/KasirPage";
+import DashboardSwitch from "./reports/DashboardSwitch";
+import RestoAnalyticsPage from "./reports/RestoAnalyticsPage";
 import IngredientPage from "./recipes/IngredientPage";
 import IngredientsPage from "./recipes/IngredientsPage";
 import MenuItemPage from "./recipes/MenuItemPage";
@@ -52,7 +53,16 @@ function Home({ children }: { children: ReactNode }) {
 }
 
 export const routes: Record<string, RouteObject[]> = {
-  dashboard: dashboardRoutes.map((r) => ({ ...r, element: <Home>{r.element}</Home> }) as RouteObject),
+  // Dasbor (card R10): the restaurant dashboard for the owner and the admin,
+  // core's own-performance one for a Kasir.
+  dashboard: [{ index: true, element: <Home><DashboardSwitch /></Home> }],
+  // Analitik (card R10): the restaurant's tabs (per menu, category, hour,
+  // order type, ojol channel, waiter, shifts, voids). Old /analytics/<page>
+  // links open it too.
+  analytics: [
+    { path: "analytics", element: <RestoAnalyticsPage /> },
+    { path: "analytics/:legacy", element: <RestoAnalyticsPage /> },
+  ],
   // Core's catalog routes with the list narrowed to menu items; a menu
   // item opens the recipe page (card R2), an ingredient its Bahan baku page.
   products: [

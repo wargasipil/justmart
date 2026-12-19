@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package pos_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
+
+// Restaurant reports (card R10; mockups resto_dash_1 "Dasbor" and resto_ana_1
+// "Analitik"). Restaurant only (business/gate.go); the managers' (OWNER +
+// PHARMACIST), like the shop's other analytics. Official statements (Laba
+// rugi ...) stay under Laporan.
+//
+// Figures are read LIVE from the operational tables of the active warehouse
+// (like Keuangan's Accounts metric), for a range of at most 366 days:
+//  - an order counts on the local day / hour it was completed; a refund takes
+//    it back on the refund's own moment (so past days never change, as in the
+//    event-fed analytics and Keuangan);
+//  - sales = the order's total (Servis included, after the cart discount);
+//    menu sales = the dishes' line totals;
+//  - HPP = the cost of what the order drew (its stock movements x the lot's
+//    cost; a recipe draws its ingredients, a deficit lot carries the latest
+//    purchase price);
+//  - commission = an ojol order's frozen platform commission (card R9);
+//  - gross profit (laba kotor) = sales - HPP - commission;
+//  - food cost = HPP / food sales (the order's total without Servis; per menu:
+//    HPP / the menu's line totals), in basis points;
+//  - a food cost target is the category's (or its group's) target, a total's
+//    target the menu sales-weighted mean of its dishes' targets.
+service RestoReportService {
+  // The owner dashboard (resto_dash_1): the period's figures and the period
+  // before, sales per hour, per order type (ojol per channel), the best
+  // sellers with their food cost, the tables now, and "Perlu tindakan".
+  rpc GetRestoDashboard(GetRestoDashboardRequest) returns (GetRestoDashboardResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // One Analitik tab (resto_ana_1): its rows and their total. Shifts and
+  // voids are ShiftService.ListShifts and KitchenService.ListVoidLog.
+  rpc GetRestoReport(GetRestoReportRequest) returns (GetRestoReportResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+enum RestoReportView {
+  RESTO_REPORT_VIEW_UNSPECIFIED = 0; // = MENU
+  RESTO_REPORT_VIEW_MENU = 1;        // per menu item (key = product id)
+  RESTO_REPORT_VIEW_CATEGORY = 2;    // per category (key = category id, "" = none)
+  RESTO_REPORT_VIEW_HOUR = 3;        // per local hour (key "00".."23"), every hour
+  RESTO_REPORT_VIEW_ORDER_TYPE = 4;  // key DINE_IN / TAKEAWAY / OJOL / OTHER
+  RESTO_REPORT_VIEW_CHANNEL = 5;     // key = channel id, "" = Kasir (di toko)
+  RESTO_REPORT_VIEW_WAITER = 6;      // key = the Pelayan, else the Kasir, user id
+}
+
+// The figures of a range (or of one row).
+message RestoFigures {
+  int64 sales = 1;           // order totals (Servis included); a menu row: its line totals
+  int64 orders = 2;          // orders (a refund takes one back)
+  int64 portions = 3;        // dishes sold, in selling units
+  int64 food_sales = 4;      // sales without Servis (what the food cost is of)
+  int64 service_charge = 5;  // Pendapatan servis
+  int64 hpp = 6;
+  int64 commission = 7;      // ojol commission
+  int64 gross_profit = 8;    // sales - hpp - commission
+  int32 food_cost_bp = 9;    // hpp / food_sales (0 when there are no food sales)
+  int32 target_bp = 10;      // the food cost target (0 = none set)
+}
+
+message RestoReportRow {
+  string key = 1;
+  string name = 2;           // product / category / channel / user name; "" for hours and types
+  string group = 3;          // MENU: the category's name
+  RestoFigures figures = 4;
+}
+
+// What needs doing now (resto_dash_1 "Perlu tindakan"), in the active warehouse.
+enum RestoActionKind {
+  RESTO_ACTION_KIND_UNSPECIFIED = 0;
+  RESTO_ACTION_KIND_NEGATIVE_STOCK = 1; // ingredients below zero: count, the worst one's name + qty + unit
+  RESTO_ACTION_KIND_LOW_STOCK = 2;      // ingredients at or below their minimum: count
+  RESTO_ACTION_KIND_TABLE_LONG = 3;     // tables open past "Meja lama terbuka": count, the oldest's name + minutes
+  RESTO_ACTION_KIND_KITCHEN = 4;        // open kitchen tickets: count, the oldest's minutes
+  RESTO_ACTION_KIND_DRAWER_OPEN = 5;    // open drawers: count, the oldest's drawer, opener and at_unix
+}
+
+message RestoAction {
+  RestoActionKind kind = 1;
+  int32 count = 2;
+  string name = 3;     // the ingredient / table / drawer
+  int64 qty = 4;       // NEGATIVE_STOCK: base units below zero (positive number)
+  string unit = 5;     // NEGATIVE_STOCK: the base unit
+  int32 minutes = 6;   // TABLE_LONG / KITCHEN: age of the oldest
+  string who = 7;      // DRAWER_OPEN: who opened it
+  int64 at_unix = 8;   // DRAWER_OPEN: when
+  string ref_id = 9;   // the ingredient's product id / the table id
+}
+
+message GetRestoDashboardRequest {
+  int64 from_unix = 1;
+  int64 to_unix = 2;
+  // The period to compare with (0 = none).
+  int64 prev_from_unix = 3;
+  int64 prev_to_unix = 4;
+}
+message GetRestoDashboardResponse {
+  RestoFigures now = 1;
+  RestoFigures prev = 2;
+  repeated int64 sales_by_hour = 3;          // 24 local hours
+  repeated RestoReportRow order_types = 4;   // DINE_IN, TAKEAWAY, each ojol channel (key "channel:<id>"), OTHER
+  repeated RestoReportRow top_menu = 5;      // the 5 best sellers by portions
+  int32 tables_total = 6;                    // active tables of the outlet
+  int32 tables_in_use = 7;                   // tables with an open bill now
+  int64 table_orders = 8;                    // orders closed on a table in the period (turnover = / tables_total)
+  repeated RestoAction actions = 9;          // only kinds with something to do, urgent first
+}
+
+message GetRestoReportRequest {
+  int64 from_unix = 1;
+  int64 to_unix = 2;
+  RestoReportView view = 3;
+}
+message GetRestoReportResponse {
+  repeated RestoReportRow rows = 1;  // MENU / CATEGORY / CHANNEL / WAITER by sales, highest first; HOUR 00..23; ORDER_TYPE in its order
+  // The whole range, per order (a MENU / CATEGORY row's sales are its line
+  // totals, so those rows add up to the dishes' sales, not to the orders').
+  RestoFigures total = 2;
+}

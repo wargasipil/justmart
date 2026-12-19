@@ -69,7 +69,7 @@ justmart/
 │   ├── metric_iface/v1/    # Analytic metric contract: metric/field options, groups, filters, keys (no services)
 │   ├── health_iface/v1/    # HealthService
 │   ├── user_iface/v1/      # User + UserService + AuthService (login/refresh/logout/me)
-│   ├── inventory_iface/v1/ # Supplier, Manufacturer (pabrik), Category (kategori: group + sub-category, migration 00070), Medicine (+ MedicinePrice), Batch, StockMovement, ProductPriceTier (grosir), StockAnalyticService (stock metrics)
+│   ├── inventory_iface/v1/ # Supplier, Manufacturer (pabrik), Category (kategori: group + sub-category, migration 00070), Medicine (+ MedicinePrice), Batch, StockMovement, ProductPriceTier (grosir), StockAnalyticService (stock metrics), ModifierService (menu options, restaurant)
 │   ├── customer_iface/v1/  # Customer + CustomerService
 │   ├── pos_iface/v1/       # Sale, SaleItem, PaymentSource + SaleService (FEFO consumption), SaleAnalyticService (sale metrics), ShiftService (cash drawers + shifts, R4), ChannelService (ojol sales channels, R9)
 │   ├── purchasing_iface/v1/ # PurchaseOrder + PurchaseReceipt + PurchasePayment services
@@ -601,6 +601,7 @@ San's direction 2026-12-15 (card P0): Justmart supports pharmacy, retail and (la
 ## Analytics — metric framework
 Self-describing metrics owned by each service (`metric_iface` options, `internal/metric`), event-fed daily report tables, one composed report page at `/analytics`. Full section (moved verbatim): [docs/analytics.md](docs/analytics.md).
 - **HARD RULE exceptions, for the analytics report only:** Pagination: `<Pagination>`'s no-total mode (`hasNext` / `rowCount` / `maxPageSize`). Charts: `<BarChart>` joins `TrendChart` under the same `chartTheme`/`CHART_SERIES` rules.
+- **A restaurant's Analitik is not the metric framework**: the restaurant pack replaces `/analytics` with its own tabs on `RestoReportService` (live reads, docs/restaurant.md R10); pharmacy and retail keep the metric report.
 
 ## Sales model (Phase 3)
 Customers, sale state machine (DRAFT → COMPLETED/VOIDED), FEFO consumption, POS/cashier UI, refunds, order history. Full section (moved verbatim): [docs/sales.md](docs/sales.md).
@@ -728,6 +729,9 @@ R8: migration 00082 (`kitchen_stations` per warehouse routed BY CATEGORY + `kitc
 
 ### Saluran penjualan: ojol channels (restaurant, R9)
 R9: migration 00083 (`sales_channels` per warehouse: markup_bp + round_to, commission_bp + commission_fee, wallet account; `sales_channel_prices` a menu item's own price per channel; sales `channel_*`, sale_items `channel_priced`), `ChannelService` (pos_iface, restaurant-only in the gate; till roles read, OWNER+PHARMACIST write; delete archives), `SetOrderInfo.channel_id` / `channel_ref` (Ojol re-priced for the channel: own price or Kasir price + markup rounded half up; no grosir / product discount / Servis), CompleteSale on a channel = paid by the platform (NON_CASH, no tenders / Tempo: `sale.channel_paid_by_platform`, commission + account frozen), receipt "Pesanan: Ojol - GoFood" / "Bayar (GoFood)"; frontend_v2 Pengaturan ▸ Saluran penjualan, menu item "Harga per saluran" tab, Kasir resto channel picker + "Dibayar lewat GoFood" (RESTO-101..111). No platform API (decision 7a). Full section: [docs/restaurant.md](docs/restaurant.md).
+
+### Dasbor, Pesanan and Analitik (restaurant, R10)
+R10: no migration. `RestoReportService` (pos_iface `resto_report.proto`, `service/restoreport`; restaurant-only in the gate, OWNER + PHARMACIST): `GetRestoDashboard` (period vs the period before, sales per hour, per order type with ojol per channel, top 5 dishes with food cost vs category target, tables in use + turnover, "Perlu tindakan": ingredients minus / low, tables open too long, kitchen tickets, open drawers) and `GetRestoReport` (views MENU / CATEGORY / HOUR / ORDER_TYPE / CHANNEL / WAITER). Read LIVE from sales + lines + their SALE movements (like Keuangan's Accounts), range <= 366 days (`resto_report.bad_range`); a refund counts at its own moment; laba kotor = sales - HPP - ojol commission; food cost = HPP / sales without Servis. Core: `ListSales` / `GetSalesSummary` gained `order_type` + `open_orders` (shared `applySaleFilters`) and ListSales preloads tenders; frontend_v2 pack slot `orderList` (extra status chips, a kind chip group, own desktop columns). frontend_v2 `business/restaurant/reports/`: the pack's `/` (managers: RestoDashboard; Kasir: core's), `/analytics` (8 chip tabs incl. Shift and Batal), Pesanan's Jenis / Pelayan / Bayar + Belum bayar / Di sini / Bawa pulang / Ojol (RESTO-112..124). Full section: [docs/restaurant.md](docs/restaurant.md).
 
 ## Keuangan / financial accounts (branch `accounting`)
 Keuangan: accounts + append-only ledger fed by sale/refund/payment events over the in-process outbox + san_message bus; gaps (fees, income/expense, reverse, reconcile, Tutup buku), credit sales, SAK EMKM statements. Full section (moved verbatim): [docs/finance.md](docs/finance.md).

@@ -34,6 +34,7 @@ func (s *SaleService) GetSalesSummary(
 		warehouseID: warehouseID, fromUnix: req.Msg.FromUnix, toUnix: req.Msg.ToUnix,
 		status: req.Msg.Status, query: req.Msg.Query, cashierID: cashierID,
 		paymentStatus: req.Msg.PaymentStatus, customerID: req.Msg.CustomerId,
+		orderType: req.Msg.OrderType, openOrders: req.Msg.OpenOrders,
 	}
 	scope := func() *gorm.DB {
 		return s.applySaleFilters(s.db.WithContext(ctx).Model(&model.Sale{}), filter)

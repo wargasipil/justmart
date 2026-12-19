@@ -187,11 +187,10 @@
       "saved": "Tersimpan",
       "failed": "Belum tersimpan"
     },
-    "ready": "Siap {{n}}",
-    "upcoming": "Di sini Anda akan melihat meja per area dan mencatat pesanan tamu untuk dikirim ke dapur. Layar meja sedang disiapkan."
+    "ready": "Siap {{n}}"
   },
   "kitchen": {
-    "title": "Dapur",
+    "title": "Layar dapur",
     "all": "Semua",
     "back": "Kembali ke aplikasi",
     "batal": "BATAL",
@@ -326,8 +325,7 @@
         "30d": "Nilai batal 30 hari"
       },
       "byWho": "Terbanyak oleh"
-    },
-    "upcoming": "Di sini dapur akan melihat pesanan yang masuk dan menandai yang sudah selesai. Layar dapur sedang disiapkan."
+    }
   },
   "ingredient": {
     "buy": "Buat PO",
@@ -391,10 +389,6 @@
       "sold": "Terjual 30 hari",
       "soldDelta": "{{delta}}% vs 30 hari sebelumnya",
       "soldNoCompare": "belum ada pembanding"
-    },
-    "upcoming": {
-      "options": "Grup pilihan (level pedas, topping, ukuran) dan bahan tiap pilihan menyusul di pembaruan berikutnya.",
-      "channels": "Harga untuk GoFood, GrabFood dan ShopeeFood beserta komisinya menyusul di pembaruan berikutnya."
     }
   },
   "options": {

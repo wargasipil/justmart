@@ -4,12 +4,13 @@ import id from "@locales/id.json";
 import type { Pack } from "../../core/pack/types";
 import { settingsSections } from "./checkout";
 import { channelOrderSection } from "./channels";
+import { bellProviders, orderDetailSections, orderListLinks } from "./kitchen";
 import { OptionsDialog } from "./options/OptionsDialog";
+import { orderList } from "./reports/orders";
 import { brand, features, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 import textsEn from "./texts.en.json";
 import textsId from "./texts.id.json";
-import { bellProviders, orderDetailSections, orderListLinks } from "./kitchen";
 
 // The restaurant pack (rumah makan, kedai kopi): core plus Menu and Bahan
 // baku (product kinds ITEM / INGREDIENT), the Pelayan and Dapur roles and the
@@ -29,13 +30,18 @@ const restaurantPack: Pack = {
   locales: {
     en: {
       pack: { restaurant: textsEn },
-      v2: { users: { roleText: { waiter: "takes orders at the tables, never takes money", kitchen: "the kitchen screen only" } } },
+      v2: {
         users: { roleText: { waiter: "takes orders at the tables, never takes money", kitchen: "the kitchen screen only" } },
+        pos: { today: "Today {{total}} · {{n}} orders" },
+      },
     },
     id: {
       pack: { restaurant: textsId },
-      v2: { users: { roleText: { waiter: "catat pesanan di meja, tidak menerima uang", kitchen: "hanya layar dapur" } } },
+      v2: {
         users: { roleText: { waiter: "catat pesanan di meja, tidak menerima uang", kitchen: "hanya layar dapur" } },
+        // A restaurant counts orders (pesanan), not transactions.
+        pos: { today: "Hari ini {{total}} · {{n}} pesanan" },
+      },
     },
   },
   // The catalog is "Menu"; the pack's own nouns (Bahan baku, Pesanan) sit
@@ -76,6 +82,9 @@ const restaurantPack: Pack = {
   // Card R9: an ojol order's channel, commission and wallet.
   orderDetailSections: [...orderDetailSections, channelOrderSection],
   orderListLinks,
+  // Card R10: Pesanan's Jenis / Pelayan / Bayar columns, Belum bayar and the
+  // order-type chips.
+  orderList,
 };
 
 export default restaurantPack;

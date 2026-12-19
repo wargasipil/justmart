@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import type { OrderType, SalePaymentStatus, SaleStatus } from "@gen/pos_iface/v1/sale_pb";
+
 import { customerClient, saleClient, settingsClient, userClient } from "../../lib/clients";
 import { printRequest } from "../../lib/printer";
 import type { DayRange } from "../../lib/period";
@@ -11,19 +13,39 @@ import { tillShiftId } from "../shifts/queries";
 
 export const PAGE_SIZE = 40;
 
+// ChipRequest is what a pack's chip adds to the list's request (card R10: a
+// restaurant's order type and its open orders).
+export interface ChipRequest {
+  orderType?: OrderType;
+  openOrders?: boolean;
+}
+
 export interface Filter {
   period: PeriodSel;
   // range: the days of a custom period (null otherwise).
   range: DayRange | null;
   query: string;
   cashierId: string;
+  // kind: the pack's second chip group (a restaurant's order type), {} = all.
+  kind?: ChipRequest;
 }
+
+// Chip is one status chip: core's (Semua, Selesai, Belum lunas ...) or a
+// pack's (a restaurant's Belum bayar), with the period window it lists under.
+export interface Chip {
+  value: string;
+  window: Quick;
+  request: ChipRequest & { status?: SaleStatus; paymentStatus?: SalePaymentStatus };
+}
+
+export const coreChip = (q: Quick): Chip => ({ value: q, window: q, request: requestOfQuick(q) });
 
 export const orderKeys = {
   all: ["orders"] as const,
-  list: (f: Filter, quick: Quick, page: number) => ["orders", "list", f, quick, page] as const,
+  list: (f: Filter, quick: string, page: number) => ["orders", "list", f, quick, page] as const,
   tiles: (f: Filter) => ["orders", "tiles", f] as const,
-  counts: (f: Filter) => ["orders", "counts", f] as const,
+  counts: (f: Filter, chips: readonly string[]) => ["orders", "counts", f, chips] as const,
+  kinds: (f: Filter, chip: string, kinds: readonly string[]) => ["orders", "kinds", f, chip, kinds] as const,
   one: (id: string) => ["orders", "one", id] as const,
   users: (ids: readonly string[]) => ["orders", "users", ids] as const,
   customer: (id: string) => ["orders", "customer", id] as const,
@@ -31,14 +53,21 @@ export const orderKeys = {
   cashiers: ["orders", "cashiers"] as const,
 };
 
-// base: the request a chip lists / counts under ("Belum lunas" over all time).
-export const base = (f: Filter, q: Quick) => ({ ...quickWindow(q, f.period, f.range), query: f.query, cashierUserId: f.cashierId });
+// requestOf: the ListSales / GetSalesSummary request a chip lists / counts
+// under ("Belum lunas" over all time), with the kind chip's filter.
+export const requestOf = (f: Filter, c: Chip) => ({
+  ...quickWindow(c.window, f.period, f.range),
+  query: f.query,
+  cashierUserId: f.cashierId,
+  ...c.request,
+  ...(f.kind ?? {}),
+});
 
-export function useOrderList(f: Filter, quick: Quick, page: number) {
+export function useOrderList(f: Filter, chip: Chip, page: number) {
   return useQuery({
-    queryKey: orderKeys.list(f, quick, page),
+    queryKey: orderKeys.list(f, chip.value, page),
     queryFn: async () => {
-      const res = await saleClient.listSales({ ...base(f, quick), ...requestOfQuick(quick), limit: PAGE_SIZE, offset: page * PAGE_SIZE });
+      const res = await saleClient.listSales({ ...requestOf(f, chip), limit: PAGE_SIZE, offset: page * PAGE_SIZE });
       return { rows: res.sales, total: res.total };
     },
     placeholderData: keepPreviousData,
@@ -50,21 +79,35 @@ export function useOrderList(f: Filter, quick: Quick, page: number) {
 export function useTiles(f: Filter) {
   return useQuery({
     queryKey: orderKeys.tiles(f),
-    queryFn: () => saleClient.getSalesSummary({ ...base(f, "done"), ...requestOfQuick("done") }),
+    queryFn: () => saleClient.getSalesSummary(requestOf(f, coreChip("done"))),
     placeholderData: keepPreviousData,
   });
 }
 
-// useChipCounts: each chip's count under the period, search and cashier.
-export function useChipCounts(f: Filter) {
+const countOf = async (req: ReturnType<typeof requestOf>) => Number((await saleClient.getSalesSummary(req)).saleCount);
+
+// useChipCounts: each chip's count under the period, search, cashier and kind.
+export function useChipCounts(f: Filter, chips: readonly Chip[] = QUICKS.map(coreChip)) {
   return useQuery({
-    queryKey: orderKeys.counts(f),
+    queryKey: orderKeys.counts(f, chips.map((c) => c.value)),
     queryFn: async () => {
-      const entries = await Promise.all(
-        QUICKS.map(async (q) => [q, Number((await saleClient.getSalesSummary({ ...base(f, q), ...requestOfQuick(q) })).saleCount)] as const),
-      );
-      return Object.fromEntries(entries) as Record<Quick, number>;
+      const entries = await Promise.all(chips.map(async (c) => [c.value, await countOf(requestOf(f, c))] as const));
+      return Object.fromEntries(entries) as Record<string, number>;
     },
+    placeholderData: keepPreviousData,
+  });
+}
+
+// useKindCounts: each kind chip's count under the chosen status chip (a
+// restaurant's Di sini / Bawa pulang / Ojol); none without kinds.
+export function useKindCounts(f: Filter, chip: Chip, kinds: readonly { value: string; request: ChipRequest }[]) {
+  return useQuery({
+    queryKey: orderKeys.kinds({ ...f, kind: {} }, chip.value, kinds.map((k) => k.value)),
+    queryFn: async () => {
+      const entries = await Promise.all(kinds.map(async (k) => [k.value, await countOf(requestOf({ ...f, kind: k.request }, chip))] as const));
+      return Object.fromEntries(entries) as Record<string, number>;
+    },
+    enabled: kinds.length > 0,
     placeholderData: keepPreviousData,
   });
 }

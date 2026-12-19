@@ -1,14 +1,17 @@
 import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { RouteObject } from "react-router";
 
 import type { Role } from "@gen/auth_iface/v1/policy_pb";
-
-import type { MenuNode, PageDef } from "../app/pages";
-import type { ComponentType } from "react";
 import type { NotificationItem } from "@wargasipil/san-ui-kit";
+import type { Column } from "@wargasipil/san-ui-kit";
+
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import type { Sale, SaleItem } from "@gen/pos_iface/v1/sale_pb";
+
+import type { MenuNode, PageDef } from "../app/pages";
+import type { ColumnsArgs } from "../routes/orders/parts/rows";
+import type { ChipRequest } from "../routes/orders/queries";
 
 // The business pack contract (CLAUDE.md "Business packs"). The app is core
 // (src/core: the shell and every shared page) plus EXACTLY ONE pack
@@ -109,6 +112,28 @@ export interface PackOrderSection {
   render(sale: Sale): ReactNode;
 }
 
+// A chip a pack adds to Pesanan (card R10): its words (a pack text key) and
+// what it adds to ListSales / GetSalesSummary.
+export interface PackOrderChip {
+  value: string;
+  labelKey: string;
+  request: ChipRequest;
+  // A count above zero asks for action (amber, like core's "Belum lunas").
+  action?: boolean;
+}
+
+export interface PackOrderList {
+  // Status chips after core's "Semua" (a restaurant's "Belum bayar" = the
+  // open orders); in the URL's ?q= like core's.
+  chips?: readonly PackOrderChip[];
+  // A second chip group: what kind of order (Di sini / Bawa pulang / Ojol),
+  // ?k= in the URL, counted under the chosen status chip.
+  kinds?: readonly PackOrderChip[];
+  // The table's columns instead of core's, and its phone cards (args.phone);
+  // given core's own column pieces (row menu, status badge, cashier names).
+  columns?(args: ColumnsArgs): Column<Sale, string>[];
+}
+
 // What a guest picked for a dish in the Kasir's options dialog (card R6).
 export interface PosOptionsPick {
   optionIds: string[];
@@ -169,6 +194,9 @@ export interface Pack {
   // core/routes/orders/OrdersPage.tsx, card R8: "Batal setelah ke dapur N",
   // which opens the restaurant's void log).
   orderListLinks?: readonly PackSlot[];
+  // Pesanan's list the pack's way (card R10, mockup resto_orders_1): extra
+  // status chips, a second chip group and its own desktop columns.
+  orderList?: PackOrderList;
   // Declared so the contract is complete; core wires each one the first time a
   // pack fills it (R1): product form sections, product detail tabs.
   productFormSections?: readonly PackSlot[];

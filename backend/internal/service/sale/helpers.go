@@ -45,6 +45,10 @@ type saleFilter struct {
 	cashierID     string // the effective filter from resolveCashierFilter ("" = all cashiers)
 	paymentStatus posifacev1.SalePaymentStatus
 	customerID    string // one customer's sales, across warehouses
+	// Pesanan in a restaurant (card R10): one order type, and the open orders
+	// (a DRAFT sent unpaid or on a table) in place of the status filter.
+	orderType  posifacev1.OrderType
+	openOrders bool
 }
 
 // applySaleFilters applies the order-history filters (date range, status,
@@ -62,7 +66,12 @@ func (s *SaleService) applySaleFilters(q *gorm.DB, f saleFilter) *gorm.DB {
 	if f.toUnix > 0 {
 		q = q.Where("created_at < ?", time.Unix(f.toUnix, 0))
 	}
-	if statusStr := saleStatusToString(f.status); statusStr != "" {
+	if ot, ok := orderTypeToString(f.orderType); ok {
+		q = q.Where("order_type = ?", ot)
+	}
+	if f.openOrders {
+		q = q.Where("status = ? AND (sent_at IS NOT NULL OR table_id IS NOT NULL)", saleStatusDraft)
+	} else if statusStr := saleStatusToString(f.status); statusStr != "" {
 		q = q.Where("status = ?", statusStr)
 	} else {
 		// "All" in order history means finalized orders only — in-progress
@@ -245,6 +254,7 @@ func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error
 	}
 	return &sale, nil
 }
+
 // draftForWrite is draftForUpdate for the RPCs a Pelayan may call (AddItem,
 // quantities, options, SendSale): a Pelayan works only on a table's bill
 // (Meja, card R7), never on the till's own cart.

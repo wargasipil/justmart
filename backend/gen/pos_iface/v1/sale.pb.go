@@ -2279,7 +2279,12 @@ type ListSalesRequest struct {
 	PaymentStatus SalePaymentStatus `protobuf:"varint,8,opt,name=payment_status,json=paymentStatus,proto3,enum=pos_iface.v1.SalePaymentStatus" json:"payment_status,omitempty"`
 	// One customer's sales. A customer's history spans warehouses, so this
 	// filter drops the active-warehouse scope.
-	CustomerId    string `protobuf:"bytes,9,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	CustomerId string `protobuf:"bytes,9,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`
+	// Pesanan in a restaurant (card R10): one order type (UNSPECIFIED = all).
+	OrderType OrderType `protobuf:"varint,10,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"`
+	// Pesanan's "Belum bayar" (card R10): the open orders instead (a DRAFT sent
+	// to the kitchen unpaid, or a table's bill). Overrides status.
+	OpenOrders    bool `protobuf:"varint,11,opt,name=open_orders,json=openOrders,proto3" json:"open_orders,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2375,6 +2380,20 @@ func (x *ListSalesRequest) GetCustomerId() string {
 		return x.CustomerId
 	}
 	return ""
+}
+
+func (x *ListSalesRequest) GetOrderType() OrderType {
+	if x != nil {
+		return x.OrderType
+	}
+	return OrderType_ORDER_TYPE_UNSPECIFIED
+}
+
+func (x *ListSalesRequest) GetOpenOrders() bool {
+	if x != nil {
+		return x.OpenOrders
+	}
+	return false
 }
 
 type ListSalesResponse struct {
@@ -4537,6 +4556,8 @@ type GetSalesSummaryRequest struct {
 	CashierUserId string            `protobuf:"bytes,5,opt,name=cashier_user_id,json=cashierUserId,proto3" json:"cashier_user_id,omitempty"`
 	PaymentStatus SalePaymentStatus `protobuf:"varint,6,opt,name=payment_status,json=paymentStatus,proto3,enum=pos_iface.v1.SalePaymentStatus" json:"payment_status,omitempty"` // same as ListSalesRequest
 	CustomerId    string            `protobuf:"bytes,7,opt,name=customer_id,json=customerId,proto3" json:"customer_id,omitempty"`                                               // same as ListSalesRequest
+	OrderType     OrderType         `protobuf:"varint,8,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"`                     // same as ListSalesRequest
+	OpenOrders    bool              `protobuf:"varint,9,opt,name=open_orders,json=openOrders,proto3" json:"open_orders,omitempty"`                                              // same as ListSalesRequest
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4618,6 +4639,20 @@ func (x *GetSalesSummaryRequest) GetCustomerId() string {
 		return x.CustomerId
 	}
 	return ""
+}
+
+func (x *GetSalesSummaryRequest) GetOrderType() OrderType {
+	if x != nil {
+		return x.OrderType
+	}
+	return OrderType_ORDER_TYPE_UNSPECIFIED
+}
+
+func (x *GetSalesSummaryRequest) GetOpenOrders() bool {
+	if x != nil {
+		return x.OpenOrders
+	}
+	return false
 }
 
 type GetSalesSummaryResponse struct {
@@ -5187,7 +5222,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x0eGetSaleRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"9\n" +
 	"\x0fGetSaleResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xcf\x02\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xa8\x03\n" +
 	"\x10ListSalesRequest\x12\x1b\n" +
 	"\tfrom_unix\x18\x01 \x01(\x03R\bfromUnix\x12\x17\n" +
 	"\ato_unix\x18\x02 \x01(\x03R\x06toUnix\x120\n" +
@@ -5198,7 +5233,12 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x0fcashier_user_id\x18\a \x01(\tR\rcashierUserId\x12F\n" +
 	"\x0epayment_status\x18\b \x01(\x0e2\x1f.pos_iface.v1.SalePaymentStatusR\rpaymentStatus\x12\x1f\n" +
 	"\vcustomer_id\x18\t \x01(\tR\n" +
-	"customerId\"S\n" +
+	"customerId\x126\n" +
+	"\n" +
+	"order_type\x18\n" +
+	" \x01(\x0e2\x17.pos_iface.v1.OrderTypeR\torderType\x12\x1f\n" +
+	"\vopen_orders\x18\v \x01(\bR\n" +
+	"openOrders\"S\n" +
 	"\x11ListSalesResponse\x12(\n" +
 	"\x05sales\x18\x01 \x03(\v2\x12.pos_iface.v1.SaleR\x05sales\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"\xdc\x01\n" +
@@ -5346,7 +5386,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"items_sold\x18\x03 \x01(\x03R\titemsSold\x12$\n" +
 	"\x0etop_product_id\x18\x04 \x01(\tR\ftopProductId\x12&\n" +
 	"\x0ftop_product_qty\x18\x05 \x01(\x03R\rtopProductQty\x12$\n" +
-	"\x0elast_sale_unix\x18\x06 \x01(\x03R\flastSaleUnix\"\xa7\x02\n" +
+	"\x0elast_sale_unix\x18\x06 \x01(\x03R\flastSaleUnix\"\x80\x03\n" +
 	"\x16GetSalesSummaryRequest\x12\x1b\n" +
 	"\tfrom_unix\x18\x01 \x01(\x03R\bfromUnix\x12\x17\n" +
 	"\ato_unix\x18\x02 \x01(\x03R\x06toUnix\x120\n" +
@@ -5355,7 +5395,11 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x0fcashier_user_id\x18\x05 \x01(\tR\rcashierUserId\x12F\n" +
 	"\x0epayment_status\x18\x06 \x01(\x0e2\x1f.pos_iface.v1.SalePaymentStatusR\rpaymentStatus\x12\x1f\n" +
 	"\vcustomer_id\x18\a \x01(\tR\n" +
-	"customerId\"\x93\x01\n" +
+	"customerId\x126\n" +
+	"\n" +
+	"order_type\x18\b \x01(\x0e2\x17.pos_iface.v1.OrderTypeR\torderType\x12\x1f\n" +
+	"\vopen_orders\x18\t \x01(\bR\n" +
+	"openOrders\"\x93\x01\n" +
 	"\x17GetSalesSummaryResponse\x12\x1d\n" +
 	"\n" +
 	"sale_count\x18\x01 \x01(\x03R\tsaleCount\x12\x1d\n" +
@@ -5568,91 +5612,93 @@ var file_pos_iface_v1_sale_proto_depIdxs = []int32{
 	10, // 20: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
 	3,  // 21: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
 	4,  // 22: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	10, // 23: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
-	10, // 24: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 25: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 26: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 27: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 28: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 29: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 30: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 31: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 32: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 33: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 34: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	8,  // 35: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
-	10, // 36: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 37: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 38: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 39: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	10, // 40: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
-	60, // 41: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
-	61, // 42: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
-	3,  // 43: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
-	4,  // 44: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	6,  // 45: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
-	68, // 46: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
-	23, // 47: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
-	25, // 48: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
-	27, // 49: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
-	29, // 50: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
-	31, // 51: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
-	33, // 52: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
-	35, // 53: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
-	37, // 54: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
-	39, // 55: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
-	41, // 56: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
-	43, // 57: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
-	45, // 58: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
-	47, // 59: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
-	49, // 60: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
-	51, // 61: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
-	53, // 62: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
-	55, // 63: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
-	57, // 64: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
-	59, // 65: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
-	63, // 66: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
-	65, // 67: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
-	67, // 68: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
-	70, // 69: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
-	19, // 70: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
-	21, // 71: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
-	15, // 72: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
-	13, // 73: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
-	17, // 74: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
-	24, // 75: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
-	26, // 76: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
-	28, // 77: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
-	30, // 78: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
-	32, // 79: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
-	34, // 80: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
-	36, // 81: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
-	38, // 82: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
-	40, // 83: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
-	42, // 84: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
-	44, // 85: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
-	46, // 86: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
-	48, // 87: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
-	50, // 88: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
-	52, // 89: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
-	54, // 90: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
-	56, // 91: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
-	58, // 92: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
-	62, // 93: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
-	64, // 94: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
-	66, // 95: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
-	69, // 96: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
-	71, // 97: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
-	20, // 98: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
-	22, // 99: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
-	16, // 100: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
-	14, // 101: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
-	18, // 102: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
-	75, // [75:103] is the sub-list for method output_type
-	47, // [47:75] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	2,  // 23: pos_iface.v1.ListSalesRequest.order_type:type_name -> pos_iface.v1.OrderType
+	10, // 24: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
+	10, // 25: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 26: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 27: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 28: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 29: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 30: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 31: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 32: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 33: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 34: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 35: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	8,  // 36: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
+	10, // 37: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 38: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10, // 39: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 40: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	10, // 41: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
+	60, // 42: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
+	61, // 43: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
+	3,  // 44: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,  // 45: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	2,  // 46: pos_iface.v1.GetSalesSummaryRequest.order_type:type_name -> pos_iface.v1.OrderType
+	6,  // 47: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
+	68, // 48: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
+	23, // 49: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
+	25, // 50: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
+	27, // 51: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
+	29, // 52: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
+	31, // 53: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
+	33, // 54: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
+	35, // 55: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
+	37, // 56: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
+	39, // 57: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
+	41, // 58: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
+	43, // 59: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
+	45, // 60: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
+	47, // 61: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
+	49, // 62: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
+	51, // 63: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
+	53, // 64: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
+	55, // 65: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
+	57, // 66: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
+	59, // 67: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
+	63, // 68: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
+	65, // 69: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
+	67, // 70: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
+	70, // 71: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
+	19, // 72: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
+	21, // 73: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
+	15, // 74: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
+	13, // 75: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
+	17, // 76: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
+	24, // 77: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
+	26, // 78: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
+	28, // 79: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
+	30, // 80: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
+	32, // 81: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
+	34, // 82: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
+	36, // 83: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
+	38, // 84: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
+	40, // 85: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
+	42, // 86: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
+	44, // 87: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
+	46, // 88: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
+	48, // 89: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
+	50, // 90: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
+	52, // 91: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
+	54, // 92: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
+	56, // 93: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
+	58, // 94: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
+	62, // 95: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
+	64, // 96: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
+	66, // 97: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
+	69, // 98: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
+	71, // 99: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
+	20, // 100: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
+	22, // 101: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
+	16, // 102: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
+	14, // 103: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
+	18, // 104: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
+	77, // [77:105] is the sub-list for method output_type
+	49, // [49:77] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_sale_proto_init() }

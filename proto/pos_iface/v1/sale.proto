@@ -177,6 +177,7 @@ message Sale {
   int64 channel_commission = 57;
   string channel_account_id = 58;
 }
+
 // Dapur (card R8): where an order is in the kitchen.
 enum KitchenStatus {
   KITCHEN_STATUS_UNSPECIFIED = 0; // not sent to a kitchen screen
@@ -229,6 +230,7 @@ message SaleItem {
   // tier, no automatic product discount).
   bool channel_priced = 24;
 }
+
 // SaleItemOption is one option picked on a sale line ("Level 3", "Telur
 // ceplok +4.000"), frozen when it was rung up.
 message SaleItemOption {
@@ -461,6 +463,7 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
 }
+
 message SetOrderInfoRequest {
   string sale_id = 1;
   OrderType order_type = 2;   // UNSPECIFIED = keep the current type
@@ -539,6 +542,11 @@ message ListSalesRequest {
   // One customer's sales. A customer's history spans warehouses, so this
   // filter drops the active-warehouse scope.
   string customer_id = 9;
+  // Pesanan in a restaurant (card R10): one order type (UNSPECIFIED = all).
+  OrderType order_type = 10;
+  // Pesanan's "Belum bayar" (card R10): the open orders instead (a DRAFT sent
+  // to the kitchen unpaid, or a table's bill). Overrides status.
+  bool open_orders = 11;
 }
 message ListSalesResponse {
   repeated Sale sales = 1;
@@ -751,6 +759,8 @@ message GetSalesSummaryRequest {
   string cashier_user_id = 5;
   SalePaymentStatus payment_status = 6; // same as ListSalesRequest
   string customer_id = 7;               // same as ListSalesRequest
+  OrderType order_type = 8;             // same as ListSalesRequest
+  bool open_orders = 9;                 // same as ListSalesRequest
 }
 message GetSalesSummaryResponse {
   int64 sale_count = 1;

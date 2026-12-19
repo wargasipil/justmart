@@ -1,7 +1,7 @@
-import { Box, Button, useBreakpointValue } from "@chakra-ui/react";
+import { Box, Button, Flex, useBreakpointValue } from "@chakra-ui/react";
 import { AppShell, DataTable, EmptyState, notify, PageHeader, QuickFilter, SearchInput, SummaryTiles, todayOf } from "@wargasipil/san-ui-kit";
 import { ReceiptTextIcon, ShoppingCartIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -18,14 +18,13 @@ import { Pager } from "../transfers/parts/Pager";
 import { type PeriodPickerProps, PeriodMenu } from "../../app/period/PeriodPicker";
 import { CUSTOM, type DayRange, parseRange, setPeriodParams } from "../../lib/period";
 import { useUrlParams } from "../../lib/useUrlParams";
-import { canRefund, isPeriodSel, itemsText, PERIODS, type PeriodSel, QUICKS, type Quick, requestOfQuick, salesCsv } from "./model/orders";
+import { usePack } from "../../pack/active";
+import { canRefund, isPeriodSel, itemsText, PERIODS, type PeriodSel, QUICKS, salesCsv } from "./model/orders";
 import { CashierChip, CashierFilter, PhoneFilters, TableMenu } from "./parts/Filters";
 import { columnsOf, customerText, type OrderColumn, payText, statusText } from "./parts/rows";
-import { base, PAGE_SIZE, useCashiers, useChipCounts, useOrderList, useRefundWindow, useTiles, useUserNames } from "./queries";
+import { type Chip, coreChip, PAGE_SIZE, requestOf, useCashiers, useChipCounts, useKindCounts, useOrderList, useRefundWindow, useTiles, useUserNames } from "./queries";
 import { useOrderActions } from "./useOrderActions";
 import { K, money } from "./words";
-
-const isQuick = (v: string | null): v is Quick => !!v && (QUICKS as readonly string[]).includes(v);
 
 // OrdersPage is Pesanan (every role; a cashier sees their own sales, the
 // server scopes it): the header with "Buka kasir", four tiles for the
@@ -41,11 +40,24 @@ export default function OrdersPage() {
   const { t } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
+  const links = usePack().orderListLinks ?? [];
+  const packList = usePack().orderList;
   const { user } = useAuth();
   const manager = hasRole(user?.role, MANAGERS);
   const [params, setParams] = useUrlParams();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
-  const quick: Quick = isQuick(params.get("q")) ? (params.get("q") as Quick) : "all";
+  // The status chips: core's, with a pack's own after "Semua" (a
+  // restaurant's "Belum bayar", card R10); the pack's kind chips (Di sini /
+  // Bawa pulang / Ojol) are a second group.
+  const chips: Chip[] = useMemo(() => {
+    const own = (packList?.chips ?? []).map((c) => ({ value: c.value, window: "all" as const, request: c.request }));
+    const core = QUICKS.map(coreChip);
+    return [core[0]!, ...own, ...core.slice(1)];
+  }, [packList]);
+  const chip = chips.find((c) => c.value === params.get("q")) ?? chips[0]!;
+  const quick = chip.value;
+  const kinds = packList?.kinds ?? [];
+  const kind = kinds.find((k) => k.value === params.get("k"));
   const period: PeriodSel = isPeriodSel(params.get("p")) ? (params.get("p") as PeriodSel) : "today";
   const range: DayRange | null = period === CUSTOM ? parseRange(params.get("from"), params.get("to")) : null;
   const cashierId = manager ? (params.get("cashier") ?? "") : "";
@@ -80,20 +92,25 @@ export default function OrdersPage() {
     return () => clearTimeout(h);
   }, [search]);
 
-  const filter = { period, range, query, cashierId };
-  const listQ = useOrderList(filter, quick, page);
+  const filter = { period, range, query, cashierId, kind: kind?.request ?? {} };
+  const listQ = useOrderList(filter, chip, page);
   const tiles = useTiles(filter).data;
-  const counts = useChipCounts(filter).data;
+  const counts = useChipCounts(filter, chips).data;
+  const kindCounts = useKindCounts(filter, chip, kinds).data;
   const cashiersQ = useCashiers(manager);
   const cashiers = useMemo(() => (cashiersQ.data ?? []).map((u) => ({ id: u.id, name: u.name || u.email })), [cashiersQ.data]);
   const rows = listQ.data?.rows ?? [];
   const names = useUserNames(rows.map((r) => r.cashierUserId)).data;
   const gates = useMemo(() => ({ refundable: (s: Sale) => manager && canRefund(s, windowDays) }), [manager, windowDays]);
-  const columns = useMemo(() => columnsOf({ t, lang, actions, gates, cashiers: names, phone }), [t, lang, actions, gates, names, phone]);
+  const columns = useMemo(() => {
+    const args = { t, lang, actions, gates, cashiers: names, phone };
+    // A pack's own columns (a restaurant's Jenis / Pelayan / Bayar), cards on a phone too.
+    return packList?.columns ? (packList.columns(args) as ReturnType<typeof columnsOf>) : columnsOf(args);
+  }, [t, lang, actions, gates, names, phone, packList]);
 
   const exportCsv = async () => {
     try {
-      const res = await saleClient.listSales({ ...base(filter, quick), ...requestOfQuick(quick), limit: 1000 });
+      const res = await saleClient.listSales({ ...requestOf(filter, chip), limit: 1000 });
       const ids = [...new Set(res.sales.map((s) => s.cashierUserId))];
       const who = ids.length ? await userClient.resolveUsers({ ids }) : { users: [] };
       const nameOf = new Map(who.users.map((u) => [u.id, u.name || u.email]));
@@ -188,17 +205,38 @@ export default function OrdersPage() {
           </DataTable.Actions>
         </DataTable.Toolbar>
         <CashierChip cashiers={cashiers} cashierId={cashierId} onCashier={(id) => setParam("cashier", id, "")} />
+        <Flex gap="2" align="center" wrap="wrap">
         <QuickFilter
           label={t(`${K}quick`)}
           value={quick}
           onValueChange={({ value }) => setParam("q", value, "all")}
-          items={QUICKS.map((q) => ({
-            value: q,
-            label: t(`${K}quicks.${q}`),
-            count: counts?.[q],
-            tone: q === "unpaid" && (counts?.unpaid ?? 0) > 0 ? "action" : "plain",
-          }))}
+          items={chips.map((c) => {
+            const own = packList?.chips?.find((p) => p.value === c.value);
+            const n = counts?.[c.value];
+            return {
+              value: c.value,
+              label: own ? t(own.labelKey) : t(`${K}quicks.${c.value}`),
+              count: n,
+              tone: (c.value === "unpaid" || own?.action) && (n ?? 0) > 0 ? "action" : "plain",
+            };
+          })}
         />
+          {/* A pack's kind chips (card R10: Di sini / Bawa pulang / Ojol);
+              tapping the chosen one again shows every kind. */}
+          {kinds.length > 0 && (
+            <QuickFilter
+              label={t(`${K}kind`)}
+              value={kind?.value ?? ""}
+              onValueChange={({ value }) => setParam("k", value === kind?.value ? "" : value, "")}
+              items={kinds.map((k) => ({ value: k.value, label: t(k.labelKey), count: kindCounts?.[k.value], tone: "plain" as const }))}
+              data-testid="order-kinds"
+            />
+          )}
+          {/* A pack's own links beside the chips (card R8: the void log). */}
+          {links.map((l) => (
+            <Fragment key={l.id}>{l.render()}</Fragment>
+          ))}
+        </Flex>
         <QueryArea query={listQ} refreshing={listQ.isPlaceholderData} skeleton={<TableSkeleton picture={false} />}>
           {() => (
             <DataTable.Table

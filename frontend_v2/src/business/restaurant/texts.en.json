@@ -187,11 +187,10 @@
       "saved": "Saved",
       "failed": "Not saved"
     },
-    "ready": "Ready {{n}}",
-    "upcoming": "This is where you will see the tables per area and take guests' orders for the kitchen. The tables screen is on its way."
+    "ready": "Ready {{n}}"
   },
   "kitchen": {
-    "title": "Kitchen",
+    "title": "Kitchen screen",
     "all": "All",
     "back": "Back to the app",
     "batal": "VOID",
@@ -326,8 +325,7 @@
         "30d": "Voided value, 30 days"
       },
       "byWho": "Most by"
-    },
-    "upcoming": "This is where the kitchen will see incoming orders and mark them done. The kitchen screen is on its way."
+    }
   },
   "ingredient": {
     "buy": "Order",
@@ -391,10 +389,6 @@
       "sold": "Sold in 30 days",
       "soldDelta": "{{delta}}% vs the 30 days before",
       "soldNoCompare": "nothing to compare with yet"
-    },
-    "upcoming": {
-      "options": "Option groups (spice level, toppings, sizes) and each option's ingredients come in a later update.",
-      "channels": "Prices for GoFood, GrabFood and ShopeeFood with their commission come in a later update."
     }
   },
   "options": {
