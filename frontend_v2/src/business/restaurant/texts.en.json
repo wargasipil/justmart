@@ -312,6 +312,10 @@
     "saveFailed": "Service & payment could not be saved"
   },
   "kasir": {
+    "soldOut": "Sold out",
+    "markedSoldOut": "Marked sold out",
+    "markedAvailable": "Available again",
+    "soldOutFailed": "Could not change availability",
     "key": {
       "search": "Search",
       "back": "Back"

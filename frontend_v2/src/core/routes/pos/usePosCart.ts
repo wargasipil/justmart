@@ -380,6 +380,10 @@ export function usePosCart() {
   return {
     sale,
     currentSale: useCallback(() => saleRef.current, []),
+    // change: any other request on the draft, queued like the rest (a pack's
+    // own till asks its own RPCs through it, e.g. the Kasir resto's order
+    // header, card R5). ensure = start a draft first when there is none.
+    change: useCallback((op: (s: Sale) => Promise<Reply>, ensure = false) => run(op, { ensure }), [run]),
     setShift,
     ensureSale,
     addLine,

@@ -13,7 +13,7 @@ import { routes as dashboardRoutes } from "../../core/routes/dashboard";
 import { routes as productsRoutes } from "../../core/routes/products";
 import ProductsPage from "../../core/routes/products/ProductsPage";
 import { PRODUCTS_VIEW, type CatalogView } from "../../core/routes/products/view";
-import PosPage from "../../core/routes/pos/PosPage";
+import KasirPage from "./kasir/KasirPage";
 import IngredientPage from "./recipes/IngredientPage";
 import IngredientsPage from "./recipes/IngredientsPage";
 import MenuItemPage from "./recipes/MenuItemPage";
@@ -21,7 +21,7 @@ import MenuItemPage from "./recipes/MenuItemPage";
 // The restaurant pack's screens. R1 is the skeleton: Menu and Bahan baku are
 // core's catalog list narrowed to one product kind with the pack's words; the
 // Pelayan's Meja (R7) and the kitchen screen (R8) say what comes there; the
-// Kasir is core's cashier (Kasir resto: R5).
+// Kasir is the pack's own (Kasir resto, card R5: kasir/KasirPage).
 
 // Menu: what the Kasir sells (ITEM), in the catalog's words (the glossary
 // makes them "Menu").
@@ -81,4 +81,7 @@ export const routes: Record<string, RouteObject[]> = {
   kitchen: [{ path: "kitchen/*", element: <Upcoming which="kitchen" icon={<ChefHat />} /> }],
 };
 
-export const workRoutes: Record<string, RouteObject[]> = { pos: [{ path: "pos", element: <PosPage /> }] };
+// The Kasir resto (card R5) replaces core's cashier at /pos.
+export const workRoutes: Record<string, RouteObject[]> = {
+  pos: [{ path: "pos", element: <KasirPage /> }],
+};

@@ -155,8 +155,14 @@ func TestV2Resto_TillSellsARecipeItemWithoutOwnStock(t *testing.T) {
 	p := s.Page(t, s.Login(t, cashier.Email, cashier.Password), s.MainWarehouse)
 	p.Goto("/pos")
 	p.TestID("pos-search").Fill(m)
-	row := p.TestID("result-" + dish.GetSku() + "-porsi")
+	// The Kasir resto (card R5): the dish is a tile that sells though it
+	// keeps no stock of its own; its eggs are minus 2, so it warns "Bahan
+	// kurang" and still sells (decision 2).
+	row := p.TestID("tile-" + dish.GetSku())
 	san_e2e.Expect(row).ToBeVisible()
-	san_e2e.Expect(row).ToContainText("dari resep")
+	san_e2e.Expect(row).ToHaveAttr("data-state", "short")
+	san_e2e.Expect(p.TestID("tile-badge-" + dish.GetSku())).ToContainText("Bahan kurang")
+	row.Click()
+	san_e2e.Expect(p.TestID("line-" + dish.GetSku())).ToBeVisible()
 	restoShot(p, "resto-pos-recipe-1280")
 }

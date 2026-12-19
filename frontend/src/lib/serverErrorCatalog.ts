@@ -283,6 +283,7 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "sale.split_one_cash": { i18nKey: "serverErrors.sale.splitOneCash" },
   "sale.split_sum_mismatch": { i18nKey: "serverErrors.sale.splitSumMismatch" },
   "sale.order_name_too_long": { i18nKey: "serverErrors.sale.orderNameTooLong" },
+  "sale.order_type_invalid": { i18nKey: "serverErrors.sale.orderTypeInvalid" },
   "sale.order_sent": { i18nKey: "serverErrors.sale.orderSent" },
   "settings.service_charge_invalid": { field: "serviceCharge", i18nKey: "serverErrors.settings.serviceChargeInvalid" },
   "settings.counter_flow_invalid": { i18nKey: "serverErrors.settings.counterFlowInvalid" },

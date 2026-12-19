@@ -33,7 +33,13 @@ func (s *SaleService) CompleteSale(
 	}
 	paymentStr, err := paymentSourceToString(req.Msg.PaymentSource)
 	if split {
+		// One tender (Kasir resto: Tunai, QRIS or Kartu alone) is not a
+		// split: the sale keeps that tender's source (cash / non-cash) and
+		// the tender row says which method, for the receipt (card R5).
 		paymentStr, err = paymentSplit, nil
+		if len(tenders) == 1 {
+			paymentStr = tenders[0].PaymentSource
+		}
 	}
 	if err != nil {
 		// A credit sale with no down payment takes no money now, so it
@@ -219,6 +225,15 @@ func (s *SaleService) CompleteSale(
 		sale.QueueNo = queueNo
 		sale.IsCredit = credit
 		sale.DownPayment = req.Msg.DownPayment
+
+		// Kasir resto (card R5): paying a restaurant order sends the kitchen
+		// whatever it has not had yet ("Bayar & kirim ke dapur"; an order
+		// sent unpaid before has nothing new unless dishes were added).
+		if common.IsRestaurant(ctx, s.db) {
+			if err := fireKitchen(tx, sale, caller.UserID, true, now); err != nil {
+				return err
+			}
+		}
 
 		// Keuangan: announce the takings in THIS transaction (outbox), so the
 		// sale and its event commit together. The total is re-read because

@@ -131,6 +131,60 @@ func (TenderMethod) EnumDescriptor() ([]byte, []int) {
 	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{1}
 }
 
+// How a restaurant order is taken (Kasir resto, card R5). UNSPECIFIED = not a
+// restaurant order (every sale of a pharmacy or shop).
+type OrderType int32
+
+const (
+	OrderType_ORDER_TYPE_UNSPECIFIED OrderType = 0
+	OrderType_ORDER_TYPE_DINE_IN     OrderType = 1 // Makan di sini
+	OrderType_ORDER_TYPE_TAKEAWAY    OrderType = 2 // Bawa pulang
+	OrderType_ORDER_TYPE_OJOL        OrderType = 3 // picked up by a delivery rider (GoFood ...)
+)
+
+// Enum value maps for OrderType.
+var (
+	OrderType_name = map[int32]string{
+		0: "ORDER_TYPE_UNSPECIFIED",
+		1: "ORDER_TYPE_DINE_IN",
+		2: "ORDER_TYPE_TAKEAWAY",
+		3: "ORDER_TYPE_OJOL",
+	}
+	OrderType_value = map[string]int32{
+		"ORDER_TYPE_UNSPECIFIED": 0,
+		"ORDER_TYPE_DINE_IN":     1,
+		"ORDER_TYPE_TAKEAWAY":    2,
+		"ORDER_TYPE_OJOL":        3,
+	}
+)
+
+func (x OrderType) Enum() *OrderType {
+	p := new(OrderType)
+	*p = x
+	return p
+}
+
+func (x OrderType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrderType) Descriptor() protoreflect.EnumDescriptor {
+	return file_pos_iface_v1_sale_proto_enumTypes[2].Descriptor()
+}
+
+func (OrderType) Type() protoreflect.EnumType {
+	return &file_pos_iface_v1_sale_proto_enumTypes[2]
+}
+
+func (x OrderType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrderType.Descriptor instead.
+func (OrderType) EnumDescriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{2}
+}
+
 type SaleStatus int32
 
 const (
@@ -170,11 +224,11 @@ func (x SaleStatus) String() string {
 }
 
 func (SaleStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_pos_iface_v1_sale_proto_enumTypes[2].Descriptor()
+	return file_pos_iface_v1_sale_proto_enumTypes[3].Descriptor()
 }
 
 func (SaleStatus) Type() protoreflect.EnumType {
-	return &file_pos_iface_v1_sale_proto_enumTypes[2]
+	return &file_pos_iface_v1_sale_proto_enumTypes[3]
 }
 
 func (x SaleStatus) Number() protoreflect.EnumNumber {
@@ -183,7 +237,7 @@ func (x SaleStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SaleStatus.Descriptor instead.
 func (SaleStatus) EnumDescriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{2}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{3}
 }
 
 // Payment state of a completed sale (credit sales, "Tempo").
@@ -223,11 +277,11 @@ func (x SalePaymentStatus) String() string {
 }
 
 func (SalePaymentStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_pos_iface_v1_sale_proto_enumTypes[3].Descriptor()
+	return file_pos_iface_v1_sale_proto_enumTypes[4].Descriptor()
 }
 
 func (SalePaymentStatus) Type() protoreflect.EnumType {
-	return &file_pos_iface_v1_sale_proto_enumTypes[3]
+	return &file_pos_iface_v1_sale_proto_enumTypes[4]
 }
 
 func (x SalePaymentStatus) Number() protoreflect.EnumNumber {
@@ -236,7 +290,7 @@ func (x SalePaymentStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SalePaymentStatus.Descriptor instead.
 func (SalePaymentStatus) EnumDescriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{3}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{4}
 }
 
 type PerformanceGranularity int32
@@ -280,11 +334,11 @@ func (x PerformanceGranularity) String() string {
 }
 
 func (PerformanceGranularity) Descriptor() protoreflect.EnumDescriptor {
-	return file_pos_iface_v1_sale_proto_enumTypes[4].Descriptor()
+	return file_pos_iface_v1_sale_proto_enumTypes[5].Descriptor()
 }
 
 func (PerformanceGranularity) Type() protoreflect.EnumType {
-	return &file_pos_iface_v1_sale_proto_enumTypes[4]
+	return &file_pos_iface_v1_sale_proto_enumTypes[5]
 }
 
 func (x PerformanceGranularity) Number() protoreflect.EnumNumber {
@@ -293,7 +347,7 @@ func (x PerformanceGranularity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PerformanceGranularity.Descriptor instead.
 func (PerformanceGranularity) EnumDescriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{4}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{5}
 }
 
 // One tender of a bill paid with several methods.
@@ -602,6 +656,9 @@ type Sale struct {
 	// none) and the shift whose drawer paid a refund back.
 	ShiftId       string `protobuf:"bytes,39,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
 	RefundShiftId string `protobuf:"bytes,40,opt,name=refund_shift_id,json=refundShiftId,proto3" json:"refund_shift_id,omitempty"`
+	// Kasir resto (card R5): how the order is taken. A restaurant order is
+	// DINE_IN unless the till said otherwise (set by SetOrderInfo).
+	OrderType     OrderType `protobuf:"varint,41,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -909,6 +966,13 @@ func (x *Sale) GetRefundShiftId() string {
 	return ""
 }
 
+func (x *Sale) GetOrderType() OrderType {
+	if x != nil {
+		return x.OrderType
+	}
+	return OrderType_ORDER_TYPE_UNSPECIFIED
+}
+
 type SaleItem struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -944,9 +1008,12 @@ type SaleItem struct {
 	// Menu options (card R6, restaurant): the kitchen note and the options
 	// picked, names and prices as sold. options_price is their price per
 	// selling unit, already inside unit_price_snapshot.
-	Note          string            `protobuf:"bytes,20,opt,name=note,proto3" json:"note,omitempty"`
-	Options       []*SaleItemOption `protobuf:"bytes,21,rep,name=options,proto3" json:"options,omitempty"`
-	OptionsPrice  int64             `protobuf:"varint,22,opt,name=options_price,json=optionsPrice,proto3" json:"options_price,omitempty"`
+	Note         string            `protobuf:"bytes,20,opt,name=note,proto3" json:"note,omitempty"`
+	Options      []*SaleItemOption `protobuf:"bytes,21,rep,name=options,proto3" json:"options,omitempty"`
+	OptionsPrice int64             `protobuf:"varint,22,opt,name=options_price,json=optionsPrice,proto3" json:"options_price,omitempty"`
+	// Kasir resto (card R5): how many of this line the kitchen has been sent
+	// (a later send tickets only qty - fired_qty).
+	FiredQty      int32 `protobuf:"varint,23,opt,name=fired_qty,json=firedQty,proto3" json:"fired_qty,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1135,6 +1202,13 @@ func (x *SaleItem) GetOptionsPrice() int64 {
 	return 0
 }
 
+func (x *SaleItem) GetFiredQty() int32 {
+	if x != nil {
+		return x.FiredQty
+	}
+	return 0
+}
+
 // SaleItemOption is one option picked on a sale line ("Level 3", "Telur
 // ceplok +4.000"), frozen when it was rung up.
 type SaleItemOption struct {
@@ -1205,6 +1279,110 @@ func (x *SaleItemOption) GetPriceDelta() int64 {
 	return 0
 }
 
+type SetOrderInfoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	OrderType     OrderType              `protobuf:"varint,2,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"` // UNSPECIFIED = keep the current type
+	OrderName     string                 `protobuf:"bytes,3,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`                              // <= 60 characters; "" clears it
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetOrderInfoRequest) Reset() {
+	*x = SetOrderInfoRequest{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetOrderInfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetOrderInfoRequest) ProtoMessage() {}
+
+func (x *SetOrderInfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetOrderInfoRequest.ProtoReflect.Descriptor instead.
+func (*SetOrderInfoRequest) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SetOrderInfoRequest) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *SetOrderInfoRequest) GetOrderType() OrderType {
+	if x != nil {
+		return x.OrderType
+	}
+	return OrderType_ORDER_TYPE_UNSPECIFIED
+}
+
+func (x *SetOrderInfoRequest) GetOrderName() string {
+	if x != nil {
+		return x.OrderName
+	}
+	return ""
+}
+
+type SetOrderInfoResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sale          *Sale                  `protobuf:"bytes,1,opt,name=sale,proto3" json:"sale,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetOrderInfoResponse) Reset() {
+	*x = SetOrderInfoResponse{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetOrderInfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetOrderInfoResponse) ProtoMessage() {}
+
+func (x *SetOrderInfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetOrderInfoResponse.ProtoReflect.Descriptor instead.
+func (*SetOrderInfoResponse) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SetOrderInfoResponse) GetSale() *Sale {
+	if x != nil {
+		return x.Sale
+	}
+	return nil
+}
+
 type SetItemOptionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
@@ -1217,7 +1395,7 @@ type SetItemOptionsRequest struct {
 
 func (x *SetItemOptionsRequest) Reset() {
 	*x = SetItemOptionsRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[6]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1229,7 +1407,7 @@ func (x *SetItemOptionsRequest) String() string {
 func (*SetItemOptionsRequest) ProtoMessage() {}
 
 func (x *SetItemOptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[6]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1242,7 +1420,7 @@ func (x *SetItemOptionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetItemOptionsRequest.ProtoReflect.Descriptor instead.
 func (*SetItemOptionsRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{6}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SetItemOptionsRequest) GetSaleId() string {
@@ -1282,7 +1460,7 @@ type SetItemOptionsResponse struct {
 
 func (x *SetItemOptionsResponse) Reset() {
 	*x = SetItemOptionsResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[7]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1294,7 +1472,7 @@ func (x *SetItemOptionsResponse) String() string {
 func (*SetItemOptionsResponse) ProtoMessage() {}
 
 func (x *SetItemOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[7]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1307,7 +1485,7 @@ func (x *SetItemOptionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetItemOptionsResponse.ProtoReflect.Descriptor instead.
 func (*SetItemOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{7}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SetItemOptionsResponse) GetSale() *Sale {
@@ -1327,7 +1505,7 @@ type SendSaleRequest struct {
 
 func (x *SendSaleRequest) Reset() {
 	*x = SendSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[8]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1339,7 +1517,7 @@ func (x *SendSaleRequest) String() string {
 func (*SendSaleRequest) ProtoMessage() {}
 
 func (x *SendSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[8]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1352,7 +1530,7 @@ func (x *SendSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendSaleRequest.ProtoReflect.Descriptor instead.
 func (*SendSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{8}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SendSaleRequest) GetSaleId() string {
@@ -1378,7 +1556,7 @@ type SendSaleResponse struct {
 
 func (x *SendSaleResponse) Reset() {
 	*x = SendSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[9]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1390,7 +1568,7 @@ func (x *SendSaleResponse) String() string {
 func (*SendSaleResponse) ProtoMessage() {}
 
 func (x *SendSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[9]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1403,7 +1581,7 @@ func (x *SendSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendSaleResponse.ProtoReflect.Descriptor instead.
 func (*SendSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{9}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SendSaleResponse) GetSale() *Sale {
@@ -1423,7 +1601,7 @@ type ListOpenOrdersRequest struct {
 
 func (x *ListOpenOrdersRequest) Reset() {
 	*x = ListOpenOrdersRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[10]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1435,7 +1613,7 @@ func (x *ListOpenOrdersRequest) String() string {
 func (*ListOpenOrdersRequest) ProtoMessage() {}
 
 func (x *ListOpenOrdersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[10]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1448,7 +1626,7 @@ func (x *ListOpenOrdersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOpenOrdersRequest.ProtoReflect.Descriptor instead.
 func (*ListOpenOrdersRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{10}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListOpenOrdersRequest) GetLimit() int32 {
@@ -1475,7 +1653,7 @@ type ListOpenOrdersResponse struct {
 
 func (x *ListOpenOrdersResponse) Reset() {
 	*x = ListOpenOrdersResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[11]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1487,7 +1665,7 @@ func (x *ListOpenOrdersResponse) String() string {
 func (*ListOpenOrdersResponse) ProtoMessage() {}
 
 func (x *ListOpenOrdersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[11]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1500,7 +1678,7 @@ func (x *ListOpenOrdersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOpenOrdersResponse.ProtoReflect.Descriptor instead.
 func (*ListOpenOrdersResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{11}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListOpenOrdersResponse) GetOrders() []*Sale {
@@ -1525,7 +1703,7 @@ type StartSaleRequest struct {
 
 func (x *StartSaleRequest) Reset() {
 	*x = StartSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[12]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1537,7 +1715,7 @@ func (x *StartSaleRequest) String() string {
 func (*StartSaleRequest) ProtoMessage() {}
 
 func (x *StartSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[12]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1550,7 +1728,7 @@ func (x *StartSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartSaleRequest.ProtoReflect.Descriptor instead.
 func (*StartSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{12}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{14}
 }
 
 type StartSaleResponse struct {
@@ -1562,7 +1740,7 @@ type StartSaleResponse struct {
 
 func (x *StartSaleResponse) Reset() {
 	*x = StartSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[13]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1574,7 +1752,7 @@ func (x *StartSaleResponse) String() string {
 func (*StartSaleResponse) ProtoMessage() {}
 
 func (x *StartSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[13]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1587,7 +1765,7 @@ func (x *StartSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartSaleResponse.ProtoReflect.Descriptor instead.
 func (*StartSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{13}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *StartSaleResponse) GetSale() *Sale {
@@ -1606,7 +1784,7 @@ type GetSaleRequest struct {
 
 func (x *GetSaleRequest) Reset() {
 	*x = GetSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[14]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1618,7 +1796,7 @@ func (x *GetSaleRequest) String() string {
 func (*GetSaleRequest) ProtoMessage() {}
 
 func (x *GetSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[14]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1631,7 +1809,7 @@ func (x *GetSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSaleRequest.ProtoReflect.Descriptor instead.
 func (*GetSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{14}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetSaleRequest) GetId() string {
@@ -1650,7 +1828,7 @@ type GetSaleResponse struct {
 
 func (x *GetSaleResponse) Reset() {
 	*x = GetSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[15]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1662,7 +1840,7 @@ func (x *GetSaleResponse) String() string {
 func (*GetSaleResponse) ProtoMessage() {}
 
 func (x *GetSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[15]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1675,7 +1853,7 @@ func (x *GetSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSaleResponse.ProtoReflect.Descriptor instead.
 func (*GetSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{15}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetSaleResponse) GetSale() *Sale {
@@ -1711,7 +1889,7 @@ type ListSalesRequest struct {
 
 func (x *ListSalesRequest) Reset() {
 	*x = ListSalesRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[16]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +1901,7 @@ func (x *ListSalesRequest) String() string {
 func (*ListSalesRequest) ProtoMessage() {}
 
 func (x *ListSalesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[16]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +1914,7 @@ func (x *ListSalesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSalesRequest.ProtoReflect.Descriptor instead.
 func (*ListSalesRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{16}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListSalesRequest) GetFromUnix() int64 {
@@ -1812,7 +1990,7 @@ type ListSalesResponse struct {
 
 func (x *ListSalesResponse) Reset() {
 	*x = ListSalesResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[17]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1824,7 +2002,7 @@ func (x *ListSalesResponse) String() string {
 func (*ListSalesResponse) ProtoMessage() {}
 
 func (x *ListSalesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[17]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1837,7 +2015,7 @@ func (x *ListSalesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSalesResponse.ProtoReflect.Descriptor instead.
 func (*ListSalesResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{17}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListSalesResponse) GetSales() []*Sale {
@@ -1874,7 +2052,7 @@ type AddItemRequest struct {
 
 func (x *AddItemRequest) Reset() {
 	*x = AddItemRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[18]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1886,7 +2064,7 @@ func (x *AddItemRequest) String() string {
 func (*AddItemRequest) ProtoMessage() {}
 
 func (x *AddItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[18]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1899,7 +2077,7 @@ func (x *AddItemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddItemRequest.ProtoReflect.Descriptor instead.
 func (*AddItemRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{18}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AddItemRequest) GetSaleId() string {
@@ -1960,7 +2138,7 @@ type AddItemResponse struct {
 
 func (x *AddItemResponse) Reset() {
 	*x = AddItemResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[19]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1972,7 +2150,7 @@ func (x *AddItemResponse) String() string {
 func (*AddItemResponse) ProtoMessage() {}
 
 func (x *AddItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[19]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1985,7 +2163,7 @@ func (x *AddItemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddItemResponse.ProtoReflect.Descriptor instead.
 func (*AddItemResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{19}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AddItemResponse) GetSale() *Sale {
@@ -2006,7 +2184,7 @@ type SetItemQuantityRequest struct {
 
 func (x *SetItemQuantityRequest) Reset() {
 	*x = SetItemQuantityRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[20]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2018,7 +2196,7 @@ func (x *SetItemQuantityRequest) String() string {
 func (*SetItemQuantityRequest) ProtoMessage() {}
 
 func (x *SetItemQuantityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[20]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2031,7 +2209,7 @@ func (x *SetItemQuantityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetItemQuantityRequest.ProtoReflect.Descriptor instead.
 func (*SetItemQuantityRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{20}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SetItemQuantityRequest) GetSaleId() string {
@@ -2064,7 +2242,7 @@ type SetItemQuantityResponse struct {
 
 func (x *SetItemQuantityResponse) Reset() {
 	*x = SetItemQuantityResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[21]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2076,7 +2254,7 @@ func (x *SetItemQuantityResponse) String() string {
 func (*SetItemQuantityResponse) ProtoMessage() {}
 
 func (x *SetItemQuantityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[21]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2089,7 +2267,7 @@ func (x *SetItemQuantityResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetItemQuantityResponse.ProtoReflect.Descriptor instead.
 func (*SetItemQuantityResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{21}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SetItemQuantityResponse) GetSale() *Sale {
@@ -2109,7 +2287,7 @@ type RemoveItemRequest struct {
 
 func (x *RemoveItemRequest) Reset() {
 	*x = RemoveItemRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[22]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2121,7 +2299,7 @@ func (x *RemoveItemRequest) String() string {
 func (*RemoveItemRequest) ProtoMessage() {}
 
 func (x *RemoveItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[22]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2134,7 +2312,7 @@ func (x *RemoveItemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveItemRequest.ProtoReflect.Descriptor instead.
 func (*RemoveItemRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{22}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RemoveItemRequest) GetSaleId() string {
@@ -2160,7 +2338,7 @@ type RemoveItemResponse struct {
 
 func (x *RemoveItemResponse) Reset() {
 	*x = RemoveItemResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[23]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2172,7 +2350,7 @@ func (x *RemoveItemResponse) String() string {
 func (*RemoveItemResponse) ProtoMessage() {}
 
 func (x *RemoveItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[23]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2185,7 +2363,7 @@ func (x *RemoveItemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveItemResponse.ProtoReflect.Descriptor instead.
 func (*RemoveItemResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{23}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *RemoveItemResponse) GetSale() *Sale {
@@ -2205,7 +2383,7 @@ type SetSaleCustomerRequest struct {
 
 func (x *SetSaleCustomerRequest) Reset() {
 	*x = SetSaleCustomerRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[24]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2217,7 +2395,7 @@ func (x *SetSaleCustomerRequest) String() string {
 func (*SetSaleCustomerRequest) ProtoMessage() {}
 
 func (x *SetSaleCustomerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[24]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2230,7 +2408,7 @@ func (x *SetSaleCustomerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSaleCustomerRequest.ProtoReflect.Descriptor instead.
 func (*SetSaleCustomerRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{24}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SetSaleCustomerRequest) GetSaleId() string {
@@ -2256,7 +2434,7 @@ type SetSaleCustomerResponse struct {
 
 func (x *SetSaleCustomerResponse) Reset() {
 	*x = SetSaleCustomerResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[25]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2268,7 +2446,7 @@ func (x *SetSaleCustomerResponse) String() string {
 func (*SetSaleCustomerResponse) ProtoMessage() {}
 
 func (x *SetSaleCustomerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[25]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2281,7 +2459,7 @@ func (x *SetSaleCustomerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSaleCustomerResponse.ProtoReflect.Descriptor instead.
 func (*SetSaleCustomerResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{25}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *SetSaleCustomerResponse) GetSale() *Sale {
@@ -2301,7 +2479,7 @@ type AttachPrescriptionRequest struct {
 
 func (x *AttachPrescriptionRequest) Reset() {
 	*x = AttachPrescriptionRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[26]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2313,7 +2491,7 @@ func (x *AttachPrescriptionRequest) String() string {
 func (*AttachPrescriptionRequest) ProtoMessage() {}
 
 func (x *AttachPrescriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[26]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2326,7 +2504,7 @@ func (x *AttachPrescriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachPrescriptionRequest.ProtoReflect.Descriptor instead.
 func (*AttachPrescriptionRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{26}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AttachPrescriptionRequest) GetSaleId() string {
@@ -2352,7 +2530,7 @@ type AttachPrescriptionResponse struct {
 
 func (x *AttachPrescriptionResponse) Reset() {
 	*x = AttachPrescriptionResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[27]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2364,7 +2542,7 @@ func (x *AttachPrescriptionResponse) String() string {
 func (*AttachPrescriptionResponse) ProtoMessage() {}
 
 func (x *AttachPrescriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[27]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2377,7 +2555,7 @@ func (x *AttachPrescriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachPrescriptionResponse.ProtoReflect.Descriptor instead.
 func (*AttachPrescriptionResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{27}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AttachPrescriptionResponse) GetSale() *Sale {
@@ -2396,7 +2574,7 @@ type DetachPrescriptionRequest struct {
 
 func (x *DetachPrescriptionRequest) Reset() {
 	*x = DetachPrescriptionRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[28]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +2586,7 @@ func (x *DetachPrescriptionRequest) String() string {
 func (*DetachPrescriptionRequest) ProtoMessage() {}
 
 func (x *DetachPrescriptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[28]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +2599,7 @@ func (x *DetachPrescriptionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetachPrescriptionRequest.ProtoReflect.Descriptor instead.
 func (*DetachPrescriptionRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{28}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *DetachPrescriptionRequest) GetSaleId() string {
@@ -2440,7 +2618,7 @@ type DetachPrescriptionResponse struct {
 
 func (x *DetachPrescriptionResponse) Reset() {
 	*x = DetachPrescriptionResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[29]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2452,7 +2630,7 @@ func (x *DetachPrescriptionResponse) String() string {
 func (*DetachPrescriptionResponse) ProtoMessage() {}
 
 func (x *DetachPrescriptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[29]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2465,7 +2643,7 @@ func (x *DetachPrescriptionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DetachPrescriptionResponse.ProtoReflect.Descriptor instead.
 func (*DetachPrescriptionResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{29}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DetachPrescriptionResponse) GetSale() *Sale {
@@ -2485,7 +2663,7 @@ type SetServiceFeeRequest struct {
 
 func (x *SetServiceFeeRequest) Reset() {
 	*x = SetServiceFeeRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[30]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2497,7 +2675,7 @@ func (x *SetServiceFeeRequest) String() string {
 func (*SetServiceFeeRequest) ProtoMessage() {}
 
 func (x *SetServiceFeeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[30]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2510,7 +2688,7 @@ func (x *SetServiceFeeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetServiceFeeRequest.ProtoReflect.Descriptor instead.
 func (*SetServiceFeeRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{30}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SetServiceFeeRequest) GetSaleId() string {
@@ -2536,7 +2714,7 @@ type SetServiceFeeResponse struct {
 
 func (x *SetServiceFeeResponse) Reset() {
 	*x = SetServiceFeeResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[31]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2548,7 +2726,7 @@ func (x *SetServiceFeeResponse) String() string {
 func (*SetServiceFeeResponse) ProtoMessage() {}
 
 func (x *SetServiceFeeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[31]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2561,7 +2739,7 @@ func (x *SetServiceFeeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetServiceFeeResponse.ProtoReflect.Descriptor instead.
 func (*SetServiceFeeResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{31}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SetServiceFeeResponse) GetSale() *Sale {
@@ -2583,7 +2761,7 @@ type SetLineDiscountRequest struct {
 
 func (x *SetLineDiscountRequest) Reset() {
 	*x = SetLineDiscountRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[32]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2595,7 +2773,7 @@ func (x *SetLineDiscountRequest) String() string {
 func (*SetLineDiscountRequest) ProtoMessage() {}
 
 func (x *SetLineDiscountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[32]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2608,7 +2786,7 @@ func (x *SetLineDiscountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLineDiscountRequest.ProtoReflect.Descriptor instead.
 func (*SetLineDiscountRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{32}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SetLineDiscountRequest) GetSaleId() string {
@@ -2648,7 +2826,7 @@ type SetLineDiscountResponse struct {
 
 func (x *SetLineDiscountResponse) Reset() {
 	*x = SetLineDiscountResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[33]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2660,7 +2838,7 @@ func (x *SetLineDiscountResponse) String() string {
 func (*SetLineDiscountResponse) ProtoMessage() {}
 
 func (x *SetLineDiscountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[33]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2673,7 +2851,7 @@ func (x *SetLineDiscountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetLineDiscountResponse.ProtoReflect.Descriptor instead.
 func (*SetLineDiscountResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{33}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SetLineDiscountResponse) GetSale() *Sale {
@@ -2693,7 +2871,7 @@ type ClearLineDiscountRequest struct {
 
 func (x *ClearLineDiscountRequest) Reset() {
 	*x = ClearLineDiscountRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[34]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2705,7 +2883,7 @@ func (x *ClearLineDiscountRequest) String() string {
 func (*ClearLineDiscountRequest) ProtoMessage() {}
 
 func (x *ClearLineDiscountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[34]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2718,7 +2896,7 @@ func (x *ClearLineDiscountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearLineDiscountRequest.ProtoReflect.Descriptor instead.
 func (*ClearLineDiscountRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{34}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ClearLineDiscountRequest) GetSaleId() string {
@@ -2744,7 +2922,7 @@ type ClearLineDiscountResponse struct {
 
 func (x *ClearLineDiscountResponse) Reset() {
 	*x = ClearLineDiscountResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[35]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2756,7 +2934,7 @@ func (x *ClearLineDiscountResponse) String() string {
 func (*ClearLineDiscountResponse) ProtoMessage() {}
 
 func (x *ClearLineDiscountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[35]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2769,7 +2947,7 @@ func (x *ClearLineDiscountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearLineDiscountResponse.ProtoReflect.Descriptor instead.
 func (*ClearLineDiscountResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{35}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ClearLineDiscountResponse) GetSale() *Sale {
@@ -2790,7 +2968,7 @@ type SetCartDiscountRequest struct {
 
 func (x *SetCartDiscountRequest) Reset() {
 	*x = SetCartDiscountRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[36]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2802,7 +2980,7 @@ func (x *SetCartDiscountRequest) String() string {
 func (*SetCartDiscountRequest) ProtoMessage() {}
 
 func (x *SetCartDiscountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[36]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2815,7 +2993,7 @@ func (x *SetCartDiscountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCartDiscountRequest.ProtoReflect.Descriptor instead.
 func (*SetCartDiscountRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{36}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SetCartDiscountRequest) GetSaleId() string {
@@ -2848,7 +3026,7 @@ type SetCartDiscountResponse struct {
 
 func (x *SetCartDiscountResponse) Reset() {
 	*x = SetCartDiscountResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[37]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2860,7 +3038,7 @@ func (x *SetCartDiscountResponse) String() string {
 func (*SetCartDiscountResponse) ProtoMessage() {}
 
 func (x *SetCartDiscountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[37]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2873,7 +3051,7 @@ func (x *SetCartDiscountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCartDiscountResponse.ProtoReflect.Descriptor instead.
 func (*SetCartDiscountResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{37}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *SetCartDiscountResponse) GetSale() *Sale {
@@ -2911,7 +3089,7 @@ type CompleteSaleRequest struct {
 
 func (x *CompleteSaleRequest) Reset() {
 	*x = CompleteSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[38]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2923,7 +3101,7 @@ func (x *CompleteSaleRequest) String() string {
 func (*CompleteSaleRequest) ProtoMessage() {}
 
 func (x *CompleteSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[38]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2936,7 +3114,7 @@ func (x *CompleteSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteSaleRequest.ProtoReflect.Descriptor instead.
 func (*CompleteSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{38}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CompleteSaleRequest) GetSaleId() string {
@@ -3004,7 +3182,7 @@ type CompleteSaleResponse struct {
 
 func (x *CompleteSaleResponse) Reset() {
 	*x = CompleteSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[39]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3016,7 +3194,7 @@ func (x *CompleteSaleResponse) String() string {
 func (*CompleteSaleResponse) ProtoMessage() {}
 
 func (x *CompleteSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[39]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3029,7 +3207,7 @@ func (x *CompleteSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteSaleResponse.ProtoReflect.Descriptor instead.
 func (*CompleteSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{39}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CompleteSaleResponse) GetSale() *Sale {
@@ -3048,7 +3226,7 @@ type VoidSaleRequest struct {
 
 func (x *VoidSaleRequest) Reset() {
 	*x = VoidSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[40]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3060,7 +3238,7 @@ func (x *VoidSaleRequest) String() string {
 func (*VoidSaleRequest) ProtoMessage() {}
 
 func (x *VoidSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[40]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3073,7 +3251,7 @@ func (x *VoidSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoidSaleRequest.ProtoReflect.Descriptor instead.
 func (*VoidSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{40}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *VoidSaleRequest) GetSaleId() string {
@@ -3092,7 +3270,7 @@ type VoidSaleResponse struct {
 
 func (x *VoidSaleResponse) Reset() {
 	*x = VoidSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[41]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3104,7 +3282,7 @@ func (x *VoidSaleResponse) String() string {
 func (*VoidSaleResponse) ProtoMessage() {}
 
 func (x *VoidSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[41]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3117,7 +3295,7 @@ func (x *VoidSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoidSaleResponse.ProtoReflect.Descriptor instead.
 func (*VoidSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{41}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *VoidSaleResponse) GetSale() *Sale {
@@ -3136,7 +3314,7 @@ type DiscardSaleRequest struct {
 
 func (x *DiscardSaleRequest) Reset() {
 	*x = DiscardSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[42]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3148,7 +3326,7 @@ func (x *DiscardSaleRequest) String() string {
 func (*DiscardSaleRequest) ProtoMessage() {}
 
 func (x *DiscardSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[42]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3161,7 +3339,7 @@ func (x *DiscardSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardSaleRequest.ProtoReflect.Descriptor instead.
 func (*DiscardSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{42}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *DiscardSaleRequest) GetSaleId() string {
@@ -3179,7 +3357,7 @@ type DiscardSaleResponse struct {
 
 func (x *DiscardSaleResponse) Reset() {
 	*x = DiscardSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[43]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3191,7 +3369,7 @@ func (x *DiscardSaleResponse) String() string {
 func (*DiscardSaleResponse) ProtoMessage() {}
 
 func (x *DiscardSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[43]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3204,7 +3382,7 @@ func (x *DiscardSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardSaleResponse.ProtoReflect.Descriptor instead.
 func (*DiscardSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{43}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{45}
 }
 
 type RefundSaleRequest struct {
@@ -3225,7 +3403,7 @@ type RefundSaleRequest struct {
 
 func (x *RefundSaleRequest) Reset() {
 	*x = RefundSaleRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[44]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3237,7 +3415,7 @@ func (x *RefundSaleRequest) String() string {
 func (*RefundSaleRequest) ProtoMessage() {}
 
 func (x *RefundSaleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[44]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3250,7 +3428,7 @@ func (x *RefundSaleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefundSaleRequest.ProtoReflect.Descriptor instead.
 func (*RefundSaleRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{44}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RefundSaleRequest) GetSaleId() string {
@@ -3297,7 +3475,7 @@ type RefundSaleResponse struct {
 
 func (x *RefundSaleResponse) Reset() {
 	*x = RefundSaleResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[45]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3309,7 +3487,7 @@ func (x *RefundSaleResponse) String() string {
 func (*RefundSaleResponse) ProtoMessage() {}
 
 func (x *RefundSaleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[45]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3322,7 +3500,7 @@ func (x *RefundSaleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefundSaleResponse.ProtoReflect.Descriptor instead.
 func (*RefundSaleResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{45}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *RefundSaleResponse) GetSale() *Sale {
@@ -3351,7 +3529,7 @@ type ReceiveSalePaymentRequest struct {
 
 func (x *ReceiveSalePaymentRequest) Reset() {
 	*x = ReceiveSalePaymentRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[46]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3363,7 +3541,7 @@ func (x *ReceiveSalePaymentRequest) String() string {
 func (*ReceiveSalePaymentRequest) ProtoMessage() {}
 
 func (x *ReceiveSalePaymentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[46]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3376,7 +3554,7 @@ func (x *ReceiveSalePaymentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceiveSalePaymentRequest.ProtoReflect.Descriptor instead.
 func (*ReceiveSalePaymentRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{46}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ReceiveSalePaymentRequest) GetSaleId() string {
@@ -3437,7 +3615,7 @@ type ReceiveSalePaymentResponse struct {
 
 func (x *ReceiveSalePaymentResponse) Reset() {
 	*x = ReceiveSalePaymentResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[47]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3449,7 +3627,7 @@ func (x *ReceiveSalePaymentResponse) String() string {
 func (*ReceiveSalePaymentResponse) ProtoMessage() {}
 
 func (x *ReceiveSalePaymentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[47]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3462,7 +3640,7 @@ func (x *ReceiveSalePaymentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceiveSalePaymentResponse.ProtoReflect.Descriptor instead.
 func (*ReceiveSalePaymentResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{47}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ReceiveSalePaymentResponse) GetSale() *Sale {
@@ -3485,7 +3663,7 @@ type GetReceivablesSummaryRequest struct {
 
 func (x *GetReceivablesSummaryRequest) Reset() {
 	*x = GetReceivablesSummaryRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[48]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3497,7 +3675,7 @@ func (x *GetReceivablesSummaryRequest) String() string {
 func (*GetReceivablesSummaryRequest) ProtoMessage() {}
 
 func (x *GetReceivablesSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[48]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3510,7 +3688,7 @@ func (x *GetReceivablesSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReceivablesSummaryRequest.ProtoReflect.Descriptor instead.
 func (*GetReceivablesSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{48}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GetReceivablesSummaryRequest) GetAsOfUnix() int64 {
@@ -3562,7 +3740,7 @@ type ReceivablesAgingBucket struct {
 
 func (x *ReceivablesAgingBucket) Reset() {
 	*x = ReceivablesAgingBucket{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[49]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3574,7 +3752,7 @@ func (x *ReceivablesAgingBucket) String() string {
 func (*ReceivablesAgingBucket) ProtoMessage() {}
 
 func (x *ReceivablesAgingBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[49]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3587,7 +3765,7 @@ func (x *ReceivablesAgingBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceivablesAgingBucket.ProtoReflect.Descriptor instead.
 func (*ReceivablesAgingBucket) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{49}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ReceivablesAgingBucket) GetFromDays() int32 {
@@ -3632,7 +3810,7 @@ type ReceivableCustomer struct {
 
 func (x *ReceivableCustomer) Reset() {
 	*x = ReceivableCustomer{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[50]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3644,7 +3822,7 @@ func (x *ReceivableCustomer) String() string {
 func (*ReceivableCustomer) ProtoMessage() {}
 
 func (x *ReceivableCustomer) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[50]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3657,7 +3835,7 @@ func (x *ReceivableCustomer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceivableCustomer.ProtoReflect.Descriptor instead.
 func (*ReceivableCustomer) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{50}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ReceivableCustomer) GetCustomerId() string {
@@ -3716,7 +3894,7 @@ type GetReceivablesSummaryResponse struct {
 
 func (x *GetReceivablesSummaryResponse) Reset() {
 	*x = GetReceivablesSummaryResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[51]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3728,7 +3906,7 @@ func (x *GetReceivablesSummaryResponse) String() string {
 func (*GetReceivablesSummaryResponse) ProtoMessage() {}
 
 func (x *GetReceivablesSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[51]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3741,7 +3919,7 @@ func (x *GetReceivablesSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReceivablesSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetReceivablesSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{51}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GetReceivablesSummaryResponse) GetOutstanding() int64 {
@@ -3798,7 +3976,7 @@ type GetTodaySnapshotRequest struct {
 
 func (x *GetTodaySnapshotRequest) Reset() {
 	*x = GetTodaySnapshotRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[52]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3810,7 +3988,7 @@ func (x *GetTodaySnapshotRequest) String() string {
 func (*GetTodaySnapshotRequest) ProtoMessage() {}
 
 func (x *GetTodaySnapshotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[52]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3823,7 +4001,7 @@ func (x *GetTodaySnapshotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTodaySnapshotRequest.ProtoReflect.Descriptor instead.
 func (*GetTodaySnapshotRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{52}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GetTodaySnapshotRequest) GetCashierUserId() string {
@@ -3849,7 +4027,7 @@ type GetTodaySnapshotResponse struct {
 
 func (x *GetTodaySnapshotResponse) Reset() {
 	*x = GetTodaySnapshotResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[53]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3861,7 +4039,7 @@ func (x *GetTodaySnapshotResponse) String() string {
 func (*GetTodaySnapshotResponse) ProtoMessage() {}
 
 func (x *GetTodaySnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[53]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3874,7 +4052,7 @@ func (x *GetTodaySnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTodaySnapshotResponse.ProtoReflect.Descriptor instead.
 func (*GetTodaySnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{53}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GetTodaySnapshotResponse) GetRevenue() int64 {
@@ -3938,7 +4116,7 @@ type GetSalesSummaryRequest struct {
 
 func (x *GetSalesSummaryRequest) Reset() {
 	*x = GetSalesSummaryRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[54]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3950,7 +4128,7 @@ func (x *GetSalesSummaryRequest) String() string {
 func (*GetSalesSummaryRequest) ProtoMessage() {}
 
 func (x *GetSalesSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[54]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3963,7 +4141,7 @@ func (x *GetSalesSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSalesSummaryRequest.ProtoReflect.Descriptor instead.
 func (*GetSalesSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{54}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetSalesSummaryRequest) GetFromUnix() int64 {
@@ -4027,7 +4205,7 @@ type GetSalesSummaryResponse struct {
 
 func (x *GetSalesSummaryResponse) Reset() {
 	*x = GetSalesSummaryResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[55]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4039,7 +4217,7 @@ func (x *GetSalesSummaryResponse) String() string {
 func (*GetSalesSummaryResponse) ProtoMessage() {}
 
 func (x *GetSalesSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[55]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4052,7 +4230,7 @@ func (x *GetSalesSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSalesSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetSalesSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{55}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GetSalesSummaryResponse) GetSaleCount() int64 {
@@ -4094,7 +4272,7 @@ type GetMyPerformanceRequest struct {
 
 func (x *GetMyPerformanceRequest) Reset() {
 	*x = GetMyPerformanceRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[56]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4106,7 +4284,7 @@ func (x *GetMyPerformanceRequest) String() string {
 func (*GetMyPerformanceRequest) ProtoMessage() {}
 
 func (x *GetMyPerformanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[56]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4119,7 +4297,7 @@ func (x *GetMyPerformanceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPerformanceRequest.ProtoReflect.Descriptor instead.
 func (*GetMyPerformanceRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{56}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetMyPerformanceRequest) GetFromUnix() int64 {
@@ -4157,7 +4335,7 @@ type PerformanceBucket struct {
 
 func (x *PerformanceBucket) Reset() {
 	*x = PerformanceBucket{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[57]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4169,7 +4347,7 @@ func (x *PerformanceBucket) String() string {
 func (*PerformanceBucket) ProtoMessage() {}
 
 func (x *PerformanceBucket) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[57]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4182,7 +4360,7 @@ func (x *PerformanceBucket) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PerformanceBucket.ProtoReflect.Descriptor instead.
 func (*PerformanceBucket) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{57}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *PerformanceBucket) GetDayKey() string {
@@ -4225,7 +4403,7 @@ type GetMyPerformanceResponse struct {
 
 func (x *GetMyPerformanceResponse) Reset() {
 	*x = GetMyPerformanceResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[58]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4237,7 +4415,7 @@ func (x *GetMyPerformanceResponse) String() string {
 func (*GetMyPerformanceResponse) ProtoMessage() {}
 
 func (x *GetMyPerformanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[58]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4250,7 +4428,7 @@ func (x *GetMyPerformanceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPerformanceResponse.ProtoReflect.Descriptor instead.
 func (*GetMyPerformanceResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{58}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetMyPerformanceResponse) GetBuckets() []*PerformanceBucket {
@@ -4294,7 +4472,7 @@ type PrintReceiptRequest struct {
 
 func (x *PrintReceiptRequest) Reset() {
 	*x = PrintReceiptRequest{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[59]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4306,7 +4484,7 @@ func (x *PrintReceiptRequest) String() string {
 func (*PrintReceiptRequest) ProtoMessage() {}
 
 func (x *PrintReceiptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[59]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4319,7 +4497,7 @@ func (x *PrintReceiptRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrintReceiptRequest.ProtoReflect.Descriptor instead.
 func (*PrintReceiptRequest) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{59}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *PrintReceiptRequest) GetSaleId() string {
@@ -4354,7 +4532,7 @@ type PrintReceiptResponse struct {
 
 func (x *PrintReceiptResponse) Reset() {
 	*x = PrintReceiptResponse{}
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[60]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4366,7 +4544,7 @@ func (x *PrintReceiptResponse) String() string {
 func (*PrintReceiptResponse) ProtoMessage() {}
 
 func (x *PrintReceiptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pos_iface_v1_sale_proto_msgTypes[60]
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4379,7 +4557,7 @@ func (x *PrintReceiptResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrintReceiptResponse.ProtoReflect.Descriptor instead.
 func (*PrintReceiptResponse) Descriptor() ([]byte, []int) {
-	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{60}
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *PrintReceiptResponse) GetBytesSent() int32 {
@@ -4417,7 +4595,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\a \x01(\tR\x04note\x12\x17\n" +
 	"\auser_id\x18\b \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xbd\v\n" +
+	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xf5\v\n" +
 	"\x04Sale\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x1f\n" +
@@ -4464,7 +4642,9 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\n" +
 	"order_name\x18& \x01(\tR\torderName\x12\x19\n" +
 	"\bshift_id\x18' \x01(\tR\ashiftId\x12&\n" +
-	"\x0frefund_shift_id\x18( \x01(\tR\rrefundShiftIdJ\x04\b\x06\x10\a\"\xfb\x05\n" +
+	"\x0frefund_shift_id\x18( \x01(\tR\rrefundShiftId\x126\n" +
+	"\n" +
+	"order_type\x18) \x01(\x0e2\x17.pos_iface.v1.OrderTypeR\torderTypeJ\x04\b\x06\x10\a\"\x98\x06\n" +
 	"\bSaleItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_id\x18\x02 \x01(\tR\x06saleId\x12\x1d\n" +
@@ -4492,14 +4672,23 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"tierMinQty\x12\x12\n" +
 	"\x04note\x18\x14 \x01(\tR\x04note\x126\n" +
 	"\aoptions\x18\x15 \x03(\v2\x1c.pos_iface.v1.SaleItemOptionR\aoptions\x12#\n" +
-	"\roptions_price\x18\x16 \x01(\x03R\foptionsPrice\"\x81\x01\n" +
+	"\roptions_price\x18\x16 \x01(\x03R\foptionsPrice\x12\x1b\n" +
+	"\tfired_qty\x18\x17 \x01(\x05R\bfiredQty\"\x81\x01\n" +
 	"\x0eSaleItemOption\x12\x1b\n" +
 	"\toption_id\x18\x01 \x01(\tR\boptionId\x12\x1d\n" +
 	"\n" +
 	"group_name\x18\x02 \x01(\tR\tgroupName\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1f\n" +
 	"\vprice_delta\x18\x04 \x01(\x03R\n" +
-	"priceDelta\"|\n" +
+	"priceDelta\"\x85\x01\n" +
+	"\x13SetOrderInfoRequest\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x126\n" +
+	"\n" +
+	"order_type\x18\x02 \x01(\x0e2\x17.pos_iface.v1.OrderTypeR\torderType\x12\x1d\n" +
+	"\n" +
+	"order_name\x18\x03 \x01(\tR\torderName\">\n" +
+	"\x14SetOrderInfoResponse\x12&\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"|\n" +
 	"\x15SetItemOptionsRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
 	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x1d\n" +
@@ -4731,7 +4920,12 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x19TENDER_METHOD_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12TENDER_METHOD_CASH\x10\x01\x12\x16\n" +
 	"\x12TENDER_METHOD_QRIS\x10\x02\x12\x16\n" +
-	"\x12TENDER_METHOD_CARD\x10\x03*\x8d\x01\n" +
+	"\x12TENDER_METHOD_CARD\x10\x03*m\n" +
+	"\tOrderType\x12\x1a\n" +
+	"\x16ORDER_TYPE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12ORDER_TYPE_DINE_IN\x10\x01\x12\x17\n" +
+	"\x13ORDER_TYPE_TAKEAWAY\x10\x02\x12\x13\n" +
+	"\x0fORDER_TYPE_OJOL\x10\x03*\x8d\x01\n" +
 	"\n" +
 	"SaleStatus\x12\x1b\n" +
 	"\x17SALE_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -4749,7 +4943,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x1bPERFORMANCE_GRANULARITY_DAY\x10\x01\x12 \n" +
 	"\x1cPERFORMANCE_GRANULARITY_WEEK\x10\x02\x12!\n" +
 	"\x1dPERFORMANCE_GRANULARITY_MONTH\x10\x03\x12 \n" +
-	"\x1cPERFORMANCE_GRANULARITY_HOUR\x10\x042\xbe\x14\n" +
+	"\x1cPERFORMANCE_GRANULARITY_HOUR\x10\x042\x9f\x15\n" +
 	"\vSaleService\x12V\n" +
 	"\tStartSale\x12\x1e.pos_iface.v1.StartSaleRequest\x1a\x1f.pos_iface.v1.StartSaleResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12P\n" +
 	"\aGetSale\x12\x1c.pos_iface.v1.GetSaleRequest\x1a\x1d.pos_iface.v1.GetSaleResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12V\n" +
@@ -4778,7 +4972,8 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\fPrintReceipt\x12!.pos_iface.v1.PrintReceiptRequest\x1a\".pos_iface.v1.PrintReceiptResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12S\n" +
 	"\bSendSale\x12\x1d.pos_iface.v1.SendSaleRequest\x1a\x1e.pos_iface.v1.SendSaleResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12e\n" +
 	"\x0eListOpenOrders\x12#.pos_iface.v1.ListOpenOrdersRequest\x1a$.pos_iface.v1.ListOpenOrdersResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12e\n" +
-	"\x0eSetItemOptions\x12#.pos_iface.v1.SetItemOptionsRequest\x1a$.pos_iface.v1.SetItemOptionsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04B9Z7github.com/justmart/backend/gen/pos_iface/v1;posifacev1b\x06proto3"
+	"\x0eSetItemOptions\x12#.pos_iface.v1.SetItemOptionsRequest\x1a$.pos_iface.v1.SetItemOptionsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12_\n" +
+	"\fSetOrderInfo\x12!.pos_iface.v1.SetOrderInfoRequest\x1a\".pos_iface.v1.SetOrderInfoResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04B9Z7github.com/justmart/backend/gen/pos_iface/v1;posifacev1b\x06proto3"
 
 var (
 	file_pos_iface_v1_sale_proto_rawDescOnce sync.Once
@@ -4792,175 +4987,183 @@ func file_pos_iface_v1_sale_proto_rawDescGZIP() []byte {
 	return file_pos_iface_v1_sale_proto_rawDescData
 }
 
-var file_pos_iface_v1_sale_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_pos_iface_v1_sale_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
+var file_pos_iface_v1_sale_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_pos_iface_v1_sale_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
 var file_pos_iface_v1_sale_proto_goTypes = []any{
 	(PaymentSource)(0),                    // 0: pos_iface.v1.PaymentSource
 	(TenderMethod)(0),                     // 1: pos_iface.v1.TenderMethod
-	(SaleStatus)(0),                       // 2: pos_iface.v1.SaleStatus
-	(SalePaymentStatus)(0),                // 3: pos_iface.v1.SalePaymentStatus
-	(PerformanceGranularity)(0),           // 4: pos_iface.v1.PerformanceGranularity
-	(*SaleTender)(nil),                    // 5: pos_iface.v1.SaleTender
-	(*TenderInput)(nil),                   // 6: pos_iface.v1.TenderInput
-	(*SalePayment)(nil),                   // 7: pos_iface.v1.SalePayment
-	(*Sale)(nil),                          // 8: pos_iface.v1.Sale
-	(*SaleItem)(nil),                      // 9: pos_iface.v1.SaleItem
-	(*SaleItemOption)(nil),                // 10: pos_iface.v1.SaleItemOption
-	(*SetItemOptionsRequest)(nil),         // 11: pos_iface.v1.SetItemOptionsRequest
-	(*SetItemOptionsResponse)(nil),        // 12: pos_iface.v1.SetItemOptionsResponse
-	(*SendSaleRequest)(nil),               // 13: pos_iface.v1.SendSaleRequest
-	(*SendSaleResponse)(nil),              // 14: pos_iface.v1.SendSaleResponse
-	(*ListOpenOrdersRequest)(nil),         // 15: pos_iface.v1.ListOpenOrdersRequest
-	(*ListOpenOrdersResponse)(nil),        // 16: pos_iface.v1.ListOpenOrdersResponse
-	(*StartSaleRequest)(nil),              // 17: pos_iface.v1.StartSaleRequest
-	(*StartSaleResponse)(nil),             // 18: pos_iface.v1.StartSaleResponse
-	(*GetSaleRequest)(nil),                // 19: pos_iface.v1.GetSaleRequest
-	(*GetSaleResponse)(nil),               // 20: pos_iface.v1.GetSaleResponse
-	(*ListSalesRequest)(nil),              // 21: pos_iface.v1.ListSalesRequest
-	(*ListSalesResponse)(nil),             // 22: pos_iface.v1.ListSalesResponse
-	(*AddItemRequest)(nil),                // 23: pos_iface.v1.AddItemRequest
-	(*AddItemResponse)(nil),               // 24: pos_iface.v1.AddItemResponse
-	(*SetItemQuantityRequest)(nil),        // 25: pos_iface.v1.SetItemQuantityRequest
-	(*SetItemQuantityResponse)(nil),       // 26: pos_iface.v1.SetItemQuantityResponse
-	(*RemoveItemRequest)(nil),             // 27: pos_iface.v1.RemoveItemRequest
-	(*RemoveItemResponse)(nil),            // 28: pos_iface.v1.RemoveItemResponse
-	(*SetSaleCustomerRequest)(nil),        // 29: pos_iface.v1.SetSaleCustomerRequest
-	(*SetSaleCustomerResponse)(nil),       // 30: pos_iface.v1.SetSaleCustomerResponse
-	(*AttachPrescriptionRequest)(nil),     // 31: pos_iface.v1.AttachPrescriptionRequest
-	(*AttachPrescriptionResponse)(nil),    // 32: pos_iface.v1.AttachPrescriptionResponse
-	(*DetachPrescriptionRequest)(nil),     // 33: pos_iface.v1.DetachPrescriptionRequest
-	(*DetachPrescriptionResponse)(nil),    // 34: pos_iface.v1.DetachPrescriptionResponse
-	(*SetServiceFeeRequest)(nil),          // 35: pos_iface.v1.SetServiceFeeRequest
-	(*SetServiceFeeResponse)(nil),         // 36: pos_iface.v1.SetServiceFeeResponse
-	(*SetLineDiscountRequest)(nil),        // 37: pos_iface.v1.SetLineDiscountRequest
-	(*SetLineDiscountResponse)(nil),       // 38: pos_iface.v1.SetLineDiscountResponse
-	(*ClearLineDiscountRequest)(nil),      // 39: pos_iface.v1.ClearLineDiscountRequest
-	(*ClearLineDiscountResponse)(nil),     // 40: pos_iface.v1.ClearLineDiscountResponse
-	(*SetCartDiscountRequest)(nil),        // 41: pos_iface.v1.SetCartDiscountRequest
-	(*SetCartDiscountResponse)(nil),       // 42: pos_iface.v1.SetCartDiscountResponse
-	(*CompleteSaleRequest)(nil),           // 43: pos_iface.v1.CompleteSaleRequest
-	(*CompleteSaleResponse)(nil),          // 44: pos_iface.v1.CompleteSaleResponse
-	(*VoidSaleRequest)(nil),               // 45: pos_iface.v1.VoidSaleRequest
-	(*VoidSaleResponse)(nil),              // 46: pos_iface.v1.VoidSaleResponse
-	(*DiscardSaleRequest)(nil),            // 47: pos_iface.v1.DiscardSaleRequest
-	(*DiscardSaleResponse)(nil),           // 48: pos_iface.v1.DiscardSaleResponse
-	(*RefundSaleRequest)(nil),             // 49: pos_iface.v1.RefundSaleRequest
-	(*RefundSaleResponse)(nil),            // 50: pos_iface.v1.RefundSaleResponse
-	(*ReceiveSalePaymentRequest)(nil),     // 51: pos_iface.v1.ReceiveSalePaymentRequest
-	(*ReceiveSalePaymentResponse)(nil),    // 52: pos_iface.v1.ReceiveSalePaymentResponse
-	(*GetReceivablesSummaryRequest)(nil),  // 53: pos_iface.v1.GetReceivablesSummaryRequest
-	(*ReceivablesAgingBucket)(nil),        // 54: pos_iface.v1.ReceivablesAgingBucket
-	(*ReceivableCustomer)(nil),            // 55: pos_iface.v1.ReceivableCustomer
-	(*GetReceivablesSummaryResponse)(nil), // 56: pos_iface.v1.GetReceivablesSummaryResponse
-	(*GetTodaySnapshotRequest)(nil),       // 57: pos_iface.v1.GetTodaySnapshotRequest
-	(*GetTodaySnapshotResponse)(nil),      // 58: pos_iface.v1.GetTodaySnapshotResponse
-	(*GetSalesSummaryRequest)(nil),        // 59: pos_iface.v1.GetSalesSummaryRequest
-	(*GetSalesSummaryResponse)(nil),       // 60: pos_iface.v1.GetSalesSummaryResponse
-	(*GetMyPerformanceRequest)(nil),       // 61: pos_iface.v1.GetMyPerformanceRequest
-	(*PerformanceBucket)(nil),             // 62: pos_iface.v1.PerformanceBucket
-	(*GetMyPerformanceResponse)(nil),      // 63: pos_iface.v1.GetMyPerformanceResponse
-	(*PrintReceiptRequest)(nil),           // 64: pos_iface.v1.PrintReceiptRequest
-	(*PrintReceiptResponse)(nil),          // 65: pos_iface.v1.PrintReceiptResponse
+	(OrderType)(0),                        // 2: pos_iface.v1.OrderType
+	(SaleStatus)(0),                       // 3: pos_iface.v1.SaleStatus
+	(SalePaymentStatus)(0),                // 4: pos_iface.v1.SalePaymentStatus
+	(PerformanceGranularity)(0),           // 5: pos_iface.v1.PerformanceGranularity
+	(*SaleTender)(nil),                    // 6: pos_iface.v1.SaleTender
+	(*TenderInput)(nil),                   // 7: pos_iface.v1.TenderInput
+	(*SalePayment)(nil),                   // 8: pos_iface.v1.SalePayment
+	(*Sale)(nil),                          // 9: pos_iface.v1.Sale
+	(*SaleItem)(nil),                      // 10: pos_iface.v1.SaleItem
+	(*SaleItemOption)(nil),                // 11: pos_iface.v1.SaleItemOption
+	(*SetOrderInfoRequest)(nil),           // 12: pos_iface.v1.SetOrderInfoRequest
+	(*SetOrderInfoResponse)(nil),          // 13: pos_iface.v1.SetOrderInfoResponse
+	(*SetItemOptionsRequest)(nil),         // 14: pos_iface.v1.SetItemOptionsRequest
+	(*SetItemOptionsResponse)(nil),        // 15: pos_iface.v1.SetItemOptionsResponse
+	(*SendSaleRequest)(nil),               // 16: pos_iface.v1.SendSaleRequest
+	(*SendSaleResponse)(nil),              // 17: pos_iface.v1.SendSaleResponse
+	(*ListOpenOrdersRequest)(nil),         // 18: pos_iface.v1.ListOpenOrdersRequest
+	(*ListOpenOrdersResponse)(nil),        // 19: pos_iface.v1.ListOpenOrdersResponse
+	(*StartSaleRequest)(nil),              // 20: pos_iface.v1.StartSaleRequest
+	(*StartSaleResponse)(nil),             // 21: pos_iface.v1.StartSaleResponse
+	(*GetSaleRequest)(nil),                // 22: pos_iface.v1.GetSaleRequest
+	(*GetSaleResponse)(nil),               // 23: pos_iface.v1.GetSaleResponse
+	(*ListSalesRequest)(nil),              // 24: pos_iface.v1.ListSalesRequest
+	(*ListSalesResponse)(nil),             // 25: pos_iface.v1.ListSalesResponse
+	(*AddItemRequest)(nil),                // 26: pos_iface.v1.AddItemRequest
+	(*AddItemResponse)(nil),               // 27: pos_iface.v1.AddItemResponse
+	(*SetItemQuantityRequest)(nil),        // 28: pos_iface.v1.SetItemQuantityRequest
+	(*SetItemQuantityResponse)(nil),       // 29: pos_iface.v1.SetItemQuantityResponse
+	(*RemoveItemRequest)(nil),             // 30: pos_iface.v1.RemoveItemRequest
+	(*RemoveItemResponse)(nil),            // 31: pos_iface.v1.RemoveItemResponse
+	(*SetSaleCustomerRequest)(nil),        // 32: pos_iface.v1.SetSaleCustomerRequest
+	(*SetSaleCustomerResponse)(nil),       // 33: pos_iface.v1.SetSaleCustomerResponse
+	(*AttachPrescriptionRequest)(nil),     // 34: pos_iface.v1.AttachPrescriptionRequest
+	(*AttachPrescriptionResponse)(nil),    // 35: pos_iface.v1.AttachPrescriptionResponse
+	(*DetachPrescriptionRequest)(nil),     // 36: pos_iface.v1.DetachPrescriptionRequest
+	(*DetachPrescriptionResponse)(nil),    // 37: pos_iface.v1.DetachPrescriptionResponse
+	(*SetServiceFeeRequest)(nil),          // 38: pos_iface.v1.SetServiceFeeRequest
+	(*SetServiceFeeResponse)(nil),         // 39: pos_iface.v1.SetServiceFeeResponse
+	(*SetLineDiscountRequest)(nil),        // 40: pos_iface.v1.SetLineDiscountRequest
+	(*SetLineDiscountResponse)(nil),       // 41: pos_iface.v1.SetLineDiscountResponse
+	(*ClearLineDiscountRequest)(nil),      // 42: pos_iface.v1.ClearLineDiscountRequest
+	(*ClearLineDiscountResponse)(nil),     // 43: pos_iface.v1.ClearLineDiscountResponse
+	(*SetCartDiscountRequest)(nil),        // 44: pos_iface.v1.SetCartDiscountRequest
+	(*SetCartDiscountResponse)(nil),       // 45: pos_iface.v1.SetCartDiscountResponse
+	(*CompleteSaleRequest)(nil),           // 46: pos_iface.v1.CompleteSaleRequest
+	(*CompleteSaleResponse)(nil),          // 47: pos_iface.v1.CompleteSaleResponse
+	(*VoidSaleRequest)(nil),               // 48: pos_iface.v1.VoidSaleRequest
+	(*VoidSaleResponse)(nil),              // 49: pos_iface.v1.VoidSaleResponse
+	(*DiscardSaleRequest)(nil),            // 50: pos_iface.v1.DiscardSaleRequest
+	(*DiscardSaleResponse)(nil),           // 51: pos_iface.v1.DiscardSaleResponse
+	(*RefundSaleRequest)(nil),             // 52: pos_iface.v1.RefundSaleRequest
+	(*RefundSaleResponse)(nil),            // 53: pos_iface.v1.RefundSaleResponse
+	(*ReceiveSalePaymentRequest)(nil),     // 54: pos_iface.v1.ReceiveSalePaymentRequest
+	(*ReceiveSalePaymentResponse)(nil),    // 55: pos_iface.v1.ReceiveSalePaymentResponse
+	(*GetReceivablesSummaryRequest)(nil),  // 56: pos_iface.v1.GetReceivablesSummaryRequest
+	(*ReceivablesAgingBucket)(nil),        // 57: pos_iface.v1.ReceivablesAgingBucket
+	(*ReceivableCustomer)(nil),            // 58: pos_iface.v1.ReceivableCustomer
+	(*GetReceivablesSummaryResponse)(nil), // 59: pos_iface.v1.GetReceivablesSummaryResponse
+	(*GetTodaySnapshotRequest)(nil),       // 60: pos_iface.v1.GetTodaySnapshotRequest
+	(*GetTodaySnapshotResponse)(nil),      // 61: pos_iface.v1.GetTodaySnapshotResponse
+	(*GetSalesSummaryRequest)(nil),        // 62: pos_iface.v1.GetSalesSummaryRequest
+	(*GetSalesSummaryResponse)(nil),       // 63: pos_iface.v1.GetSalesSummaryResponse
+	(*GetMyPerformanceRequest)(nil),       // 64: pos_iface.v1.GetMyPerformanceRequest
+	(*PerformanceBucket)(nil),             // 65: pos_iface.v1.PerformanceBucket
+	(*GetMyPerformanceResponse)(nil),      // 66: pos_iface.v1.GetMyPerformanceResponse
+	(*PrintReceiptRequest)(nil),           // 67: pos_iface.v1.PrintReceiptRequest
+	(*PrintReceiptResponse)(nil),          // 68: pos_iface.v1.PrintReceiptResponse
 }
 var file_pos_iface_v1_sale_proto_depIdxs = []int32{
 	1,  // 0: pos_iface.v1.SaleTender.method:type_name -> pos_iface.v1.TenderMethod
 	1,  // 1: pos_iface.v1.TenderInput.method:type_name -> pos_iface.v1.TenderMethod
 	0,  // 2: pos_iface.v1.SalePayment.payment_source:type_name -> pos_iface.v1.PaymentSource
 	0,  // 3: pos_iface.v1.Sale.payment_source:type_name -> pos_iface.v1.PaymentSource
-	2,  // 4: pos_iface.v1.Sale.status:type_name -> pos_iface.v1.SaleStatus
-	9,  // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
-	3,  // 6: pos_iface.v1.Sale.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	7,  // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
-	5,  // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
-	10, // 9: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
-	8,  // 10: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 11: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 12: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
-	8,  // 13: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 14: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	2,  // 15: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
-	3,  // 16: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	8,  // 17: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
-	8,  // 18: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 19: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 20: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 21: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 22: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 23: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 24: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 25: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 26: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 27: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 28: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	6,  // 29: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
-	8,  // 30: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 31: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	8,  // 32: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 33: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	8,  // 34: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
-	54, // 35: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
-	55, // 36: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
-	2,  // 37: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
-	3,  // 38: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	4,  // 39: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
-	62, // 40: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
-	17, // 41: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
-	19, // 42: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
-	21, // 43: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
-	23, // 44: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
-	25, // 45: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
-	27, // 46: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
-	29, // 47: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
-	31, // 48: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
-	33, // 49: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
-	35, // 50: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
-	37, // 51: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
-	39, // 52: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
-	41, // 53: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
-	43, // 54: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
-	45, // 55: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
-	47, // 56: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
-	49, // 57: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
-	51, // 58: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
-	53, // 59: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
-	57, // 60: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
-	59, // 61: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
-	61, // 62: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
-	64, // 63: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
-	13, // 64: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
-	15, // 65: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
-	11, // 66: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
-	18, // 67: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
-	20, // 68: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
-	22, // 69: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
-	24, // 70: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
-	26, // 71: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
-	28, // 72: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
-	30, // 73: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
-	32, // 74: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
-	34, // 75: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
-	36, // 76: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
-	38, // 77: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
-	40, // 78: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
-	42, // 79: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
-	44, // 80: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
-	46, // 81: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
-	48, // 82: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
-	50, // 83: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
-	52, // 84: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
-	56, // 85: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
-	58, // 86: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
-	60, // 87: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
-	63, // 88: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
-	65, // 89: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
-	14, // 90: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
-	16, // 91: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
-	12, // 92: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
-	67, // [67:93] is the sub-list for method output_type
-	41, // [41:67] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	3,  // 4: pos_iface.v1.Sale.status:type_name -> pos_iface.v1.SaleStatus
+	10, // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
+	4,  // 6: pos_iface.v1.Sale.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	8,  // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
+	6,  // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
+	2,  // 9: pos_iface.v1.Sale.order_type:type_name -> pos_iface.v1.OrderType
+	11, // 10: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
+	2,  // 11: pos_iface.v1.SetOrderInfoRequest.order_type:type_name -> pos_iface.v1.OrderType
+	9,  // 12: pos_iface.v1.SetOrderInfoResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 13: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 14: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 15: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
+	9,  // 16: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 17: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	3,  // 18: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,  // 19: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	9,  // 20: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
+	9,  // 21: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 22: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 23: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 24: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 25: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 26: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 27: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 28: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 29: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 30: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 31: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	7,  // 32: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
+	9,  // 33: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 34: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	9,  // 35: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	0,  // 36: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	9,  // 37: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
+	57, // 38: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
+	58, // 39: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
+	3,  // 40: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,  // 41: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	5,  // 42: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
+	65, // 43: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
+	20, // 44: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
+	22, // 45: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
+	24, // 46: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
+	26, // 47: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
+	28, // 48: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
+	30, // 49: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
+	32, // 50: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
+	34, // 51: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
+	36, // 52: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
+	38, // 53: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
+	40, // 54: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
+	42, // 55: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
+	44, // 56: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
+	46, // 57: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
+	48, // 58: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
+	50, // 59: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
+	52, // 60: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
+	54, // 61: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
+	56, // 62: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
+	60, // 63: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
+	62, // 64: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
+	64, // 65: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
+	67, // 66: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
+	16, // 67: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
+	18, // 68: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
+	14, // 69: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
+	12, // 70: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
+	21, // 71: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
+	23, // 72: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
+	25, // 73: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
+	27, // 74: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
+	29, // 75: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
+	31, // 76: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
+	33, // 77: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
+	35, // 78: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
+	37, // 79: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
+	39, // 80: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
+	41, // 81: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
+	43, // 82: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
+	45, // 83: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
+	47, // 84: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
+	49, // 85: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
+	51, // 86: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
+	53, // 87: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
+	55, // 88: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
+	59, // 89: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
+	61, // 90: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
+	63, // 91: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
+	66, // 92: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
+	68, // 93: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
+	17, // 94: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
+	19, // 95: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
+	15, // 96: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
+	13, // 97: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
+	71, // [71:98] is the sub-list for method output_type
+	44, // [44:71] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_sale_proto_init() }
@@ -4973,8 +5176,8 @@ func file_pos_iface_v1_sale_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_sale_proto_rawDesc), len(file_pos_iface_v1_sale_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   61,
+			NumEnums:      6,
+			NumMessages:   63,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

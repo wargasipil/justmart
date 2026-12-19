@@ -61,6 +61,7 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	}
 	out.QueueNo = s.QueueNo
 	out.OrderName = s.OrderName
+	out.OrderType = orderTypeFromString(s.OrderType)
 	out.ShiftId = common.Deref(s.ShiftID)
 	out.RefundShiftId = common.Deref(s.RefundShiftID)
 	for i := range s.Items {
@@ -92,6 +93,7 @@ func saleItemToProto(i *model.SaleItem) *posifacev1.SaleItem {
 		TierMinQty:        i.TierMinQty,
 		Note:              i.Note,
 		OptionsPrice:      i.OptionsPrice,
+		FiredQty:          i.FiredQty,
 	}
 	for _, o := range i.Options {
 		out.Options = append(out.Options, &posifacev1.SaleItemOption{

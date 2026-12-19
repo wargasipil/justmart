@@ -29,8 +29,7 @@ func shfOpenMenu(p *san_e2e.Page) {
 
 // shfSellCash sells one of dish at the till, cash, paid exact.
 func shfSellCash(p *san_e2e.Page, dish *inventoryv1.Product, unit string, price int64) {
-	p.TestID("pos-search").Fill(dish.GetName())
-	p.TestID("result-" + dish.GetSku() + "-" + unit).Click()
+	tillPick(p, dish, unit)
 	san_e2e.Expect(p.TestID("line-" + dish.GetSku())).ToBeVisible()
 	p.TestID("pay-cash").Click()
 	p.TestID("pos-paid").Fill(strings.TrimSpace(itoa(price)))
@@ -119,7 +118,7 @@ func TestV2Shift_RequiredOpenMoveCloseReport(t *testing.T) {
 	cl.TestID("shift-count-100000").Fill("3")
 	cl.TestID("shift-count-10000").Fill("1")
 	san_e2e.Expect(cl.TestID("shift-counted")).ToContainText("/" + rp(310000) + "/")
-	san_e2e.Expect(cl.TestID("shift-difference")).ToContainText("/−" + rp(5000) + "/")
+	san_e2e.Expect(cl.TestID("shift-difference")).ToContainText("/−Rp.?" + rp(5000) + "/")
 	chkSettle()
 	shfShot(k, "shift-close-1280")
 	cl.TestID("shift-close-submit").Click()
@@ -131,7 +130,7 @@ func TestV2Shift_RequiredOpenMoveCloseReport(t *testing.T) {
 	san_e2e.Expect(k.TestID("shift-line-opening")).ToContainText("/" + rp(300000) + "/")
 	san_e2e.Expect(k.TestID("shift-line-cashSales")).ToContainText("/" + rp(20000) + "/")
 	san_e2e.Expect(k.TestID("shift-line-cashOut")).ToContainText("Beli es batu")
-	san_e2e.Expect(k.TestID("shift-line-difference")).ToContainText("/−" + rp(5000) + "/")
+	san_e2e.Expect(k.TestID("shift-line-difference")).ToContainText("/−Rp.?" + rp(5000) + "/")
 	chkSettle()
 	shfShot(k, "shift-report-1280")
 
@@ -187,7 +186,7 @@ func TestV2Shift_RequiredOpenMoveCloseReport(t *testing.T) {
 	shfShot(kp, "shift-close-390")
 	cp.TestID("shift-close-submit").Click()
 	san_e2e.Expect(kp.TestID("shift-report")).ToBeVisible()
-	san_e2e.Expect(kp.TestID("shift-report-actions")).ToBeVisible()
+	san_e2e.Expect(kp.TestID("action-bar")).ToBeVisible()
 	NoSideScroll(t, kp)
 	chkSettle()
 	shfShot(kp, "shift-report-390")

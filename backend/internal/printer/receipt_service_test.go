@@ -37,6 +37,12 @@ func TestRender_ServiceChargeAndTenders(t *testing.T) {
 	plain := string(Render(Receipt{Items: r.Items, Subtotal: 110_000, Total: 110_000, Paid: 110_000, Payment: "NON_CASH"}, Settings{Width: 32}))
 	require.False(t, strings.Contains(plain, "Servis") || strings.Contains(plain, "Antrian"))
 	require.Contains(t, plain, "Bayar (Non-tunai)")
+	require.NotContains(t, plain, "Pesanan:")
+
+	// The Kasir resto's order type prints under the queue line (card R5).
+	typed := string(Render(Receipt{Items: r.Items, Subtotal: 110_000, Total: 110_000, Paid: 110_000, Payment: "NON_CASH", QueueNo: 3, OrderType: "Bawa pulang"}, Settings{Width: 32}))
+	require.Contains(t, typed, "Antrian: A-003")
+	require.Contains(t, typed, "Pesanan: Bawa pulang")
 
 	require.Equal(t, "7,5%", formatPercentBP(750))
 	require.Equal(t, "10%", formatPercentBP(1000))

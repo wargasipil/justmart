@@ -48,6 +48,9 @@ type Sale struct {
 	SentAt    *time.Time `gorm:"column:sent_at"`
 	QueueNo   int32      `gorm:"not null;default:0;column:queue_no"`
 	OrderName string     `gorm:"not null;default:'';column:order_name"`
+	// Kasir resto (card R5): how the order is taken, DINE_IN | TAKEAWAY |
+	// OJOL ("" = not a restaurant order).
+	OrderType string `gorm:"not null;default:'';column:order_type"`
 	// Buka / Tutup kasir (card R4): the shift whose drawer took the money and
 	// the shift whose drawer paid a refund back (nil = none).
 	ShiftID       *string `gorm:"type:uuid;column:shift_id"`
@@ -125,7 +128,10 @@ type SaleItem struct {
 	OptionsKey   string           `gorm:"not null;default:'';column:options_key"`
 	OptionsPrice int64            `gorm:"not null;default:0;column:options_price"`
 	Options      []SaleItemOption `gorm:"foreignKey:SaleItemID"`
-	CreatedAt    time.Time
+	// Kasir resto (card R5): how many of the line the kitchen has been sent;
+	// the next send tickets only Qty - FiredQty.
+	FiredQty  int32 `gorm:"not null;default:0;column:fired_qty"`
+	CreatedAt time.Time
 }
 
 func (SaleItem) TableName() string { return "sale_items" }

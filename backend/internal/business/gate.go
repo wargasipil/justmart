@@ -37,6 +37,8 @@ var (
 		"/settings_iface.v1.SettingsService/SetCheckoutSettings": {Restaurant},
 		// Changing a line's options and kitchen note (card R6).
 		"/pos_iface.v1.SaleService/SetItemOptions": {Restaurant},
+		// The Kasir resto's order header: type + name + queue number (card R5).
+		"/pos_iface.v1.SaleService/SetOrderInfo": {Restaurant},
 	}
 )
 

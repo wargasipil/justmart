@@ -37,10 +37,10 @@ func chkSettings(t *testing.T, s *Shop, bp int32, flow settingsv1.CounterFlow) {
 // chkSettle lets a dialog, sheet or toast finish animating before a shot.
 func chkSettle() { time.Sleep(600 * time.Millisecond) }
 
-// chkAdd puts one of dish in the till's cart by searching it.
+// chkAdd puts one of dish in the till's cart by searching it (a tile of the
+// Kasir resto, card R5).
 func chkAdd(p *san_e2e.Page, dish *inventoryv1.Product) {
-	p.TestID("pos-search").Fill(dish.GetName())
-	p.TestID("result-" + dish.GetSku() + "-porsi").Click()
+	tillPick(p, dish, "porsi")
 	san_e2e.Expect(p.TestID("line-" + dish.GetSku())).ToBeVisible()
 }
 
@@ -108,13 +108,13 @@ func TestV2Resto_ServiceChargeAndSplitPayment(t *testing.T) {
 	san_e2e.Expect(totals).ToContainText("/" + rp(60000) + "/")
 	restoShot(p, "resto-order-split-1280")
 
-	// On a phone the split dialog opens from the cart sheet.
+	// On a phone the split dialog opens from the Bayar screen.
 	kp := s.Page(t, s.Login(t, cashier.Email, cashier.Password), s.MainWarehouse, Phone())
 	kp.Goto("/pos")
-	kp.TestID("pos-search").Fill(dish.GetName())
-	kp.TestID("add-" + dish.GetSku() + "-porsi").Click()
-	kp.TestID("pos-cart-bar").Click()
+	tillPick(kp, dish, "porsi")
+	kp.TestID("kasir-view-order").Click()
 	san_e2e.Expect(kp.TestID("total-service")).ToBeVisible()
+	kp.TestID("kasir-to-pay").Click()
 	kp.TestID("pos-split-open").Click()
 	san_e2e.Expect(kp.TestID("pos-split")).ToBeVisible()
 	chkSettle()
@@ -175,15 +175,17 @@ func TestV2Resto_PayLaterSendsAndPaysFromBelumBayar(t *testing.T) {
 		t.Fatalf("open orders after paying A-001: %v", got.GetOrders())
 	}
 
-	// Phone: the cart sheet has the same two tabs.
+	// Phone: Belum bayar is in the Kasir's menu; a new order ends in Kirim ke dapur.
 	kp := s.Page(t, tok, s.MainWarehouse, Phone())
 	kp.Goto("/pos")
-	kp.TestID("pos-cart-bar").Click()
-	kp.TestID("tab-waiting").Click()
+	kp.TestID("kasir-more").Click()
+	kp.TestID("kasir-waiting").Click()
 	san_e2e.Expect(kp.TestID("open-A-002")).ToBeVisible()
 	chkSettle()
 	restoShot(kp, "resto-pos-belum-bayar-390")
-	kp.TestID("tab-new").Click()
+	kp.TestID("kasir-back").Click()
+	tillPick(kp, kopi, "porsi")
+	kp.TestID("kasir-view-order").Click()
 	san_e2e.Expect(kp.TestID("pos-send")).ToBeVisible()
 	chkSettle()
 	restoShot(kp, "resto-pos-paylater-new-390")

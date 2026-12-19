@@ -181,6 +181,16 @@ service RecipeService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // GetPortions answers, for every active item with a recipe, how many
+  // portions its ingredients' stock in the caller's warehouse still makes
+  // (the Kasir's "Sisa 3", card R5). It never limits a sale: a recipe item
+  // sells on into minus stock (decision 2).
+  rpc GetPortions(GetPortionsRequest) returns (GetPortionsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
   // SetSellWindow sets the days and hours an item is sold (catalog setup).
   rpc SetSellWindow(SetSellWindowRequest) returns (SetSellWindowResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
@@ -252,6 +262,16 @@ message SetSoldOutRequest {
   bool sold_out = 2;
 }
 message SetSoldOutResponse { MenuAvailability availability = 1; }
+
+message GetPortionsRequest {}
+// ItemPortions: portions = the fewest whole portions any of the item's
+// ingredients still makes (0 when one is out or minus). Only items with a
+// recipe are listed.
+message ItemPortions {
+  string product_id = 1;
+  int64 portions = 2;
+}
+message GetPortionsResponse { repeated ItemPortions items = 1; }
 
 message SetSellWindowRequest {
   string product_id = 1;

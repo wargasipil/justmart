@@ -30,6 +30,9 @@ type Receipt struct {
 	// The order's queue number (A-027) and name; 0 / "" = none.
 	QueueNo   int32
 	OrderName string
+	// Kasir resto (card R5): the order type in words ("Makan di sini",
+	// "Bawa pulang", "Ojol"; "" = none), printed under the queue line.
+	OrderType string
 }
 
 // ReceiptTender is one tender of a split payment.
@@ -104,6 +107,9 @@ func Render(r Receipt, s Settings) []byte {
 			q += " " + r.OrderName
 		}
 		b.Line(q)
+	}
+	if r.OrderType != "" {
+		b.Line("Pesanan: " + r.OrderType)
 	}
 	b.Line(rule(s.Width, '-'))
 

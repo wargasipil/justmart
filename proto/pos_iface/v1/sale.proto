@@ -25,6 +25,15 @@ enum TenderMethod {
   TENDER_METHOD_CARD = 3;
 }
 
+// How a restaurant order is taken (Kasir resto, card R5). UNSPECIFIED = not a
+// restaurant order (every sale of a pharmacy or shop).
+enum OrderType {
+  ORDER_TYPE_UNSPECIFIED = 0;
+  ORDER_TYPE_DINE_IN = 1;   // Makan di sini
+  ORDER_TYPE_TAKEAWAY = 2;  // Bawa pulang
+  ORDER_TYPE_OJOL = 3;      // picked up by a delivery rider (GoFood ...)
+}
+
 // One tender of a bill paid with several methods.
 message SaleTender {
   string id = 1;
@@ -130,6 +139,9 @@ message Sale {
   // none) and the shift whose drawer paid a refund back.
   string shift_id = 39;
   string refund_shift_id = 40;
+  // Kasir resto (card R5): how the order is taken. A restaurant order is
+  // DINE_IN unless the till said otherwise (set by SetOrderInfo).
+  OrderType order_type = 41;
 }
 
 message SaleItem {
@@ -169,6 +181,9 @@ message SaleItem {
   string note = 20;
   repeated SaleItemOption options = 21;
   int64 options_price = 22;
+  // Kasir resto (card R5): how many of this line the kitchen has been sent
+  // (a later send tickets only qty - fired_qty).
+  int32 fired_qty = 23;
 }
 // SaleItemOption is one option picked on a sale line ("Level 3", "Telur
 // ceplok +4.000"), frozen when it was rung up.
@@ -370,7 +385,24 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // SetOrderInfo sets a DRAFT order's type (Makan di sini / Bawa pulang /
+  // Ojol; UNSPECIFIED = unchanged) and the name it is called by (Kasir resto,
+  // card R5). It gives the order the day's queue number when it has none.
+  // Restaurant only.
+  rpc SetOrderInfo(SetOrderInfoRequest) returns (SetOrderInfoResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
 }
+message SetOrderInfoRequest {
+  string sale_id = 1;
+  OrderType order_type = 2;   // UNSPECIFIED = keep the current type
+  string order_name = 3;      // <= 60 characters; "" clears it
+}
+message SetOrderInfoResponse { Sale sale = 1; }
+
 message SetItemOptionsRequest {
   string sale_id = 1;
   string item_id = 2;

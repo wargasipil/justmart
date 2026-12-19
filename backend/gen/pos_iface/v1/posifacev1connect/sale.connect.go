@@ -102,6 +102,9 @@ const (
 	// SaleServiceSetItemOptionsProcedure is the fully-qualified name of the SaleService's
 	// SetItemOptions RPC.
 	SaleServiceSetItemOptionsProcedure = "/pos_iface.v1.SaleService/SetItemOptions"
+	// SaleServiceSetOrderInfoProcedure is the fully-qualified name of the SaleService's SetOrderInfo
+	// RPC.
+	SaleServiceSetOrderInfoProcedure = "/pos_iface.v1.SaleService/SetOrderInfo"
 )
 
 // SaleServiceClient is a client for the pos_iface.v1.SaleService service.
@@ -172,6 +175,11 @@ type SaleServiceClient interface {
 	// AddItem; the line keeps its qty and is never merged into another.
 	// Restaurant only.
 	SetItemOptions(context.Context, *connect.Request[v1.SetItemOptionsRequest]) (*connect.Response[v1.SetItemOptionsResponse], error)
+	// SetOrderInfo sets a DRAFT order's type (Makan di sini / Bawa pulang /
+	// Ojol; UNSPECIFIED = unchanged) and the name it is called by (Kasir resto,
+	// card R5). It gives the order the day's queue number when it has none.
+	// Restaurant only.
+	SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error)
 }
 
 // NewSaleServiceClient constructs a client for the pos_iface.v1.SaleService service. By default, it
@@ -341,6 +349,12 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(saleServiceMethods.ByName("SetItemOptions")),
 			connect.WithClientOptions(opts...),
 		),
+		setOrderInfo: connect.NewClient[v1.SetOrderInfoRequest, v1.SetOrderInfoResponse](
+			httpClient,
+			baseURL+SaleServiceSetOrderInfoProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("SetOrderInfo")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -372,6 +386,7 @@ type saleServiceClient struct {
 	sendSale              *connect.Client[v1.SendSaleRequest, v1.SendSaleResponse]
 	listOpenOrders        *connect.Client[v1.ListOpenOrdersRequest, v1.ListOpenOrdersResponse]
 	setItemOptions        *connect.Client[v1.SetItemOptionsRequest, v1.SetItemOptionsResponse]
+	setOrderInfo          *connect.Client[v1.SetOrderInfoRequest, v1.SetOrderInfoResponse]
 }
 
 // StartSale calls pos_iface.v1.SaleService.StartSale.
@@ -504,6 +519,11 @@ func (c *saleServiceClient) SetItemOptions(ctx context.Context, req *connect.Req
 	return c.setItemOptions.CallUnary(ctx, req)
 }
 
+// SetOrderInfo calls pos_iface.v1.SaleService.SetOrderInfo.
+func (c *saleServiceClient) SetOrderInfo(ctx context.Context, req *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error) {
+	return c.setOrderInfo.CallUnary(ctx, req)
+}
+
 // SaleServiceHandler is an implementation of the pos_iface.v1.SaleService service.
 type SaleServiceHandler interface {
 	StartSale(context.Context, *connect.Request[v1.StartSaleRequest]) (*connect.Response[v1.StartSaleResponse], error)
@@ -572,6 +592,11 @@ type SaleServiceHandler interface {
 	// AddItem; the line keeps its qty and is never merged into another.
 	// Restaurant only.
 	SetItemOptions(context.Context, *connect.Request[v1.SetItemOptionsRequest]) (*connect.Response[v1.SetItemOptionsResponse], error)
+	// SetOrderInfo sets a DRAFT order's type (Makan di sini / Bawa pulang /
+	// Ojol; UNSPECIFIED = unchanged) and the name it is called by (Kasir resto,
+	// card R5). It gives the order the day's queue number when it has none.
+	// Restaurant only.
+	SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error)
 }
 
 // NewSaleServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -737,6 +762,12 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(saleServiceMethods.ByName("SetItemOptions")),
 		connect.WithHandlerOptions(opts...),
 	)
+	saleServiceSetOrderInfoHandler := connect.NewUnaryHandler(
+		SaleServiceSetOrderInfoProcedure,
+		svc.SetOrderInfo,
+		connect.WithSchema(saleServiceMethods.ByName("SetOrderInfo")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/pos_iface.v1.SaleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SaleServiceStartSaleProcedure:
@@ -791,6 +822,8 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 			saleServiceListOpenOrdersHandler.ServeHTTP(w, r)
 		case SaleServiceSetItemOptionsProcedure:
 			saleServiceSetItemOptionsHandler.ServeHTTP(w, r)
+		case SaleServiceSetOrderInfoProcedure:
+			saleServiceSetOrderInfoHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -902,4 +935,8 @@ func (UnimplementedSaleServiceHandler) ListOpenOrders(context.Context, *connect.
 
 func (UnimplementedSaleServiceHandler) SetItemOptions(context.Context, *connect.Request[v1.SetItemOptionsRequest]) (*connect.Response[v1.SetItemOptionsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.SetItemOptions is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.SetOrderInfo is not implemented"))
 }

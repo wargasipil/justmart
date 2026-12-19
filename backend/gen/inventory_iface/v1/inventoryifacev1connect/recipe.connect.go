@@ -56,6 +56,9 @@ const (
 	// RecipeServiceSetSoldOutProcedure is the fully-qualified name of the RecipeService's SetSoldOut
 	// RPC.
 	RecipeServiceSetSoldOutProcedure = "/inventory_iface.v1.RecipeService/SetSoldOut"
+	// RecipeServiceGetPortionsProcedure is the fully-qualified name of the RecipeService's GetPortions
+	// RPC.
+	RecipeServiceGetPortionsProcedure = "/inventory_iface.v1.RecipeService/GetPortions"
 	// RecipeServiceSetSellWindowProcedure is the fully-qualified name of the RecipeService's
 	// SetSellWindow RPC.
 	RecipeServiceSetSellWindowProcedure = "/inventory_iface.v1.RecipeService/SetSellWindow"
@@ -90,6 +93,11 @@ type RecipeServiceClient interface {
 	// SetSoldOut marks an item "Habis" (or available again). The front of
 	// house does this mid-service, so the till's roles may too.
 	SetSoldOut(context.Context, *connect.Request[v1.SetSoldOutRequest]) (*connect.Response[v1.SetSoldOutResponse], error)
+	// GetPortions answers, for every active item with a recipe, how many
+	// portions its ingredients' stock in the caller's warehouse still makes
+	// (the Kasir's "Sisa 3", card R5). It never limits a sale: a recipe item
+	// sells on into minus stock (decision 2).
+	GetPortions(context.Context, *connect.Request[v1.GetPortionsRequest]) (*connect.Response[v1.GetPortionsResponse], error)
 	// SetSellWindow sets the days and hours an item is sold (catalog setup).
 	SetSellWindow(context.Context, *connect.Request[v1.SetSellWindowRequest]) (*connect.Response[v1.SetSellWindowResponse], error)
 	// ListIngredients pages the INGREDIENT products with their stock in the
@@ -162,6 +170,12 @@ func NewRecipeServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(recipeServiceMethods.ByName("SetSoldOut")),
 			connect.WithClientOptions(opts...),
 		),
+		getPortions: connect.NewClient[v1.GetPortionsRequest, v1.GetPortionsResponse](
+			httpClient,
+			baseURL+RecipeServiceGetPortionsProcedure,
+			connect.WithSchema(recipeServiceMethods.ByName("GetPortions")),
+			connect.WithClientOptions(opts...),
+		),
 		setSellWindow: connect.NewClient[v1.SetSellWindowRequest, v1.SetSellWindowResponse](
 			httpClient,
 			baseURL+RecipeServiceSetSellWindowProcedure,
@@ -205,6 +219,7 @@ type recipeServiceClient struct {
 	listRecipeUses      *connect.Client[v1.ListRecipeUsesRequest, v1.ListRecipeUsesResponse]
 	getMenuItem         *connect.Client[v1.GetMenuItemRequest, v1.GetMenuItemResponse]
 	setSoldOut          *connect.Client[v1.SetSoldOutRequest, v1.SetSoldOutResponse]
+	getPortions         *connect.Client[v1.GetPortionsRequest, v1.GetPortionsResponse]
 	setSellWindow       *connect.Client[v1.SetSellWindowRequest, v1.SetSellWindowResponse]
 	listIngredients     *connect.Client[v1.ListIngredientsRequest, v1.ListIngredientsResponse]
 	getIngredientCounts *connect.Client[v1.GetIngredientCountsRequest, v1.GetIngredientCountsResponse]
@@ -252,6 +267,11 @@ func (c *recipeServiceClient) SetSoldOut(ctx context.Context, req *connect.Reque
 	return c.setSoldOut.CallUnary(ctx, req)
 }
 
+// GetPortions calls inventory_iface.v1.RecipeService.GetPortions.
+func (c *recipeServiceClient) GetPortions(ctx context.Context, req *connect.Request[v1.GetPortionsRequest]) (*connect.Response[v1.GetPortionsResponse], error) {
+	return c.getPortions.CallUnary(ctx, req)
+}
+
 // SetSellWindow calls inventory_iface.v1.RecipeService.SetSellWindow.
 func (c *recipeServiceClient) SetSellWindow(ctx context.Context, req *connect.Request[v1.SetSellWindowRequest]) (*connect.Response[v1.SetSellWindowResponse], error) {
 	return c.setSellWindow.CallUnary(ctx, req)
@@ -294,6 +314,11 @@ type RecipeServiceHandler interface {
 	// SetSoldOut marks an item "Habis" (or available again). The front of
 	// house does this mid-service, so the till's roles may too.
 	SetSoldOut(context.Context, *connect.Request[v1.SetSoldOutRequest]) (*connect.Response[v1.SetSoldOutResponse], error)
+	// GetPortions answers, for every active item with a recipe, how many
+	// portions its ingredients' stock in the caller's warehouse still makes
+	// (the Kasir's "Sisa 3", card R5). It never limits a sale: a recipe item
+	// sells on into minus stock (decision 2).
+	GetPortions(context.Context, *connect.Request[v1.GetPortionsRequest]) (*connect.Response[v1.GetPortionsResponse], error)
 	// SetSellWindow sets the days and hours an item is sold (catalog setup).
 	SetSellWindow(context.Context, *connect.Request[v1.SetSellWindowRequest]) (*connect.Response[v1.SetSellWindowResponse], error)
 	// ListIngredients pages the INGREDIENT products with their stock in the
@@ -362,6 +387,12 @@ func NewRecipeServiceHandler(svc RecipeServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(recipeServiceMethods.ByName("SetSoldOut")),
 		connect.WithHandlerOptions(opts...),
 	)
+	recipeServiceGetPortionsHandler := connect.NewUnaryHandler(
+		RecipeServiceGetPortionsProcedure,
+		svc.GetPortions,
+		connect.WithSchema(recipeServiceMethods.ByName("GetPortions")),
+		connect.WithHandlerOptions(opts...),
+	)
 	recipeServiceSetSellWindowHandler := connect.NewUnaryHandler(
 		RecipeServiceSetSellWindowProcedure,
 		svc.SetSellWindow,
@@ -410,6 +441,8 @@ func NewRecipeServiceHandler(svc RecipeServiceHandler, opts ...connect.HandlerOp
 			recipeServiceGetMenuItemHandler.ServeHTTP(w, r)
 		case RecipeServiceSetSoldOutProcedure:
 			recipeServiceSetSoldOutHandler.ServeHTTP(w, r)
+		case RecipeServiceGetPortionsProcedure:
+			recipeServiceGetPortionsHandler.ServeHTTP(w, r)
 		case RecipeServiceSetSellWindowProcedure:
 			recipeServiceSetSellWindowHandler.ServeHTTP(w, r)
 		case RecipeServiceListIngredientsProcedure:
@@ -459,6 +492,10 @@ func (UnimplementedRecipeServiceHandler) GetMenuItem(context.Context, *connect.R
 
 func (UnimplementedRecipeServiceHandler) SetSoldOut(context.Context, *connect.Request[v1.SetSoldOutRequest]) (*connect.Response[v1.SetSoldOutResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("inventory_iface.v1.RecipeService.SetSoldOut is not implemented"))
+}
+
+func (UnimplementedRecipeServiceHandler) GetPortions(context.Context, *connect.Request[v1.GetPortionsRequest]) (*connect.Response[v1.GetPortionsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("inventory_iface.v1.RecipeService.GetPortions is not implemented"))
 }
 
 func (UnimplementedRecipeServiceHandler) SetSellWindow(context.Context, *connect.Request[v1.SetSellWindowRequest]) (*connect.Response[v1.SetSellWindowResponse], error) {

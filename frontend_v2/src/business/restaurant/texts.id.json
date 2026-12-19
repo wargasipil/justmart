@@ -312,6 +312,10 @@
     "saveFailed": "Servis & pembayaran gagal disimpan"
   },
   "kasir": {
+    "soldOut": "Habis",
+    "markedSoldOut": "Ditandai habis",
+    "markedAvailable": "Tersedia lagi",
+    "soldOutFailed": "Gagal mengubah ketersediaan",
     "key": {
       "search": "Cari",
       "back": "Kembali"

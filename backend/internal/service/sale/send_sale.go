@@ -11,6 +11,7 @@ import (
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/auth"
 )
 
 // maxOrderName bounds the name an order is called by.
@@ -32,7 +33,11 @@ func (s *SaleService) SendSale(
 		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.order_name_too_long")
 	}
 	now := time.Now()
-	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	caller, err := auth.MustPrincipal(ctx)
+	if err != nil {
+		return nil, err
+	}
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
 		if err != nil {
 			return err
@@ -61,7 +66,14 @@ func (s *SaleService) SendSale(
 		if err := tx.Model(sale).Updates(updates).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		return nil
+		// Kasir resto (card R5): the kitchen gets the dishes it has not had.
+		if q, ok := updates["queue_no"].(int32); ok {
+			sale.QueueNo = q
+		}
+		if name != "" {
+			sale.OrderName = name
+		}
+		return fireKitchen(tx, sale, caller.UserID, false, now)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)
