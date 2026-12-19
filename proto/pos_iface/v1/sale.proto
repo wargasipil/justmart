@@ -163,6 +163,20 @@ message SaleItem {
   // restores the normal price instead of ratcheting.
   int64 list_price_snapshot = 18;
   int32 tier_min_qty = 19;
+  // Menu options (card R6, restaurant): the kitchen note and the options
+  // picked, names and prices as sold. options_price is their price per
+  // selling unit, already inside unit_price_snapshot.
+  string note = 20;
+  repeated SaleItemOption options = 21;
+  int64 options_price = 22;
+}
+// SaleItemOption is one option picked on a sale line ("Level 3", "Telur
+// ceplok +4.000"), frozen when it was rung up.
+message SaleItemOption {
+  string option_id = 1;            // "" when the option was deleted since
+  string group_name = 2;
+  string name = 3;
+  int64 price_delta = 4;
 }
 
 service SaleService {
@@ -346,7 +360,25 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // SetItemOptions replaces a DRAFT line's options and kitchen note (the
+  // options dialog's "Ubah", card R6). The groups' rules are checked as at
+  // AddItem; the line keeps its qty and is never merged into another.
+  // Restaurant only.
+  rpc SetItemOptions(SetItemOptionsRequest) returns (SetItemOptionsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
 }
+message SetItemOptionsRequest {
+  string sale_id = 1;
+  string item_id = 2;
+  repeated string option_ids = 3;
+  string note = 4;                 // kitchen note, <= 140 characters
+}
+message SetItemOptionsResponse { Sale sale = 1; }
+
 
 message SendSaleRequest {
   string sale_id = 1;
@@ -399,6 +431,14 @@ message AddItemRequest {
   string product_id = 2;
   int32 qty = 3;                // qty in the chosen unit
   string product_unit_id = 4; // selling unit; empty = the product's base unit
+  // Menu options (card R6, restaurant). option_ids = the picks; with
+  // options_chosen false (a scan, a copied cart) and no picks, every group's
+  // default options are picked. A required group with no pick, too many picks
+  // in a group, or a sold-out option refuse the add. The same dish with other
+  // picks or another note is a line of its own.
+  repeated string option_ids = 5;
+  string note = 6;                 // kitchen note, <= 140 characters
+  bool options_chosen = 7;
 }
 message AddItemResponse { Sale sale = 1; }
 

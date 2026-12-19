@@ -90,6 +90,16 @@ func saleItemToProto(i *model.SaleItem) *posifacev1.SaleItem {
 		BaseQty:           i.BaseQty,
 		ListPriceSnapshot: i.ListPriceSnapshot,
 		TierMinQty:        i.TierMinQty,
+		Note:              i.Note,
+		OptionsPrice:      i.OptionsPrice,
+	}
+	for _, o := range i.Options {
+		out.Options = append(out.Options, &posifacev1.SaleItemOption{
+			OptionId:   common.Deref(o.OptionID),
+			GroupName:  o.GroupName,
+			Name:       o.Name,
+			PriceDelta: o.PriceDelta,
+		})
 	}
 	if i.BatchID != nil {
 		out.BatchId = *i.BatchID

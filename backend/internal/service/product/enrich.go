@@ -63,6 +63,17 @@ func (s *ProductService) enrichStock(
 	for _, md := range meds {
 		md.HasRecipe = hasRecipe[md.Id]
 	}
+	// option_groups (card R6): the Kasir opens the options dialog for a dish
+	// that has some. Read only in a restaurant (common.OptionsActive).
+	if common.OptionsActive(ctx, s.db) {
+		groups, err := common.OptionGroupCounts(s.db.WithContext(ctx), ids)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		for _, md := range meds {
+			md.OptionGroups = groups[md.Id]
+		}
+	}
 
 	// On-order: outstanding qty + its value at cost, per product on open POs.
 	// Fetched per LINE rather than pre-summed in SQL because the valuation rate

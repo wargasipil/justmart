@@ -56,10 +56,16 @@ func (s *SaleService) AddItem(
 		if err != nil {
 			return err
 		}
+		// Menu options + kitchen note (card R6): checked against the dish's
+		// groups and frozen; the same dish with other picks is another line.
+		picks, err := resolvePicks(ctx, tx, med.ID, req.Msg.OptionIds, req.Msg.OptionsChosen, req.Msg.Note)
+		if err != nil {
+			return err
+		}
 
-		// Look up the existing line for this product + SAME unit.
+		// Look up the existing line for this product + SAME unit + SAME picks.
 		var existing model.SaleItem
-		findErr := tx.Where("sale_id = ? AND product_id = ? AND product_unit_id = ?", sale.ID, med.ID, unit.ID).
+		findErr := tx.Where("sale_id = ? AND product_id = ? AND product_unit_id = ? AND options_key = ?", sale.ID, med.ID, unit.ID, picks.key).
 			First(&existing).Error
 		if findErr != nil && !errors.Is(findErr, gorm.ErrRecordNotFound) {
 			return connect.NewError(connect.CodeInternal, findErr)
@@ -82,6 +88,9 @@ func (s *SaleService) AddItem(
 				BaseQty:           req.Msg.Qty * int32(unit.Factor),
 				UnitPriceSnapshot: unit.SellPrice,
 				ListPriceSnapshot: unit.SellPrice,
+				Note:              picks.note,
+				OptionsKey:        picks.key,
+				OptionsPrice:      picks.price,
 			}
 			// Grosir: a qualifying wholesale tier replaces the unit price.
 			if err := applyTierPrice(tx, &item); err != nil {
@@ -95,6 +104,9 @@ func (s *SaleService) AddItem(
 			if err := tx.Create(&item).Error; err != nil {
 				return connect.NewError(connect.CodeInternal, err)
 			}
+			if err := writePicks(tx, item.ID, picks); err != nil {
+				return err
+			}
 		} else {
 			existing.Qty = newUnitQty
 			existing.BaseQty = newBaseQty
@@ -102,6 +114,10 @@ func (s *SaleService) AddItem(
 			existing.UnitFactor = unit.Factor
 			existing.UnitPriceSnapshot = unit.SellPrice
 			existing.ListPriceSnapshot = unit.SellPrice
+			existing.OptionsPrice = picks.price
+			if err := writePicks(tx, existing.ID, picks); err != nil {
+				return err
+			}
 			// Grosir: the merged qty may now cross a tier, so the WHOLE line
 			// re-prices (6 + 6 = 12 buys all 12 at the tier price).
 			if err := applyTierPrice(tx, &existing); err != nil {

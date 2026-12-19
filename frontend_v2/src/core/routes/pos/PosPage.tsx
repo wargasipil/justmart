@@ -28,6 +28,7 @@ import { PhoneSearch, ProductSearch } from "./parts/Search";
 import { useCatalog, useConnectors, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
 import { usePosCart } from "./usePosCart";
 import { usePosOrders } from "./usePosOrders";
+import { usePosOptions } from "./usePosOptions";
 import { usePosPayment } from "./usePosPayment";
 import { K, money } from "./words";
 
@@ -143,13 +144,19 @@ export default function PosPage() {
     setQuery("");
     searchRef.current?.focus();
   };
+  // Menu options (card R6): the pack's options dialog, when it has one.
+  const options = usePosOptions(cart, productById, () => {
+    setQuery("");
+    requestAnimationFrame(() => searchRef.current?.focus());
+  });
 
   // add: one of a unit. A prescription-only medicine with no prescription
-  // waits and opens the picker; a unit with no stock here is refused.
+  // waits and opens the picker; a unit with no stock here is refused; a dish
+  // with options opens the pack's options dialog first (card R6).
   const add = async (productId: string, unitId: string, available?: number) => {
     const p = productById.get(productId);
     if (!p) return;
-    const ok = await cart.addLine({ productId, productUnitId: unitId, qty: 1 }, (s) => {
+    const gate = (s: Sale) => {
       if (rxGate && p.prescriptionRequired && !s.prescriptionId) {
         setWaiting({ productId, unitId, name: p.name });
         setPicking("rx");
@@ -162,7 +169,12 @@ export default function PosPage() {
         return false;
       }
       return true;
-    });
+    };
+    if (options.wants(p)) {
+      options.open(p, unitId, gate);
+      return;
+    }
+    const ok = await cart.addLine({ productId, productUnitId: unitId, qty: 1 }, gate);
     if (ok) afterAdd();
   };
   const addRow = (r: UnitRow) => void add(r.product.id, r.unit.id, r.available);
@@ -360,6 +372,7 @@ export default function PosPage() {
       onFinish={() => void finish()}
       onSplit={orders.split}
       open={orders.panel}
+      onEditOptions={options.edit}
     />
   );
   const items = sale?.items.reduce((n, i) => n + i.qty, 0) ?? 0;
@@ -421,6 +434,7 @@ export default function PosPage() {
         onCreate={createRx}
       />
       <SplitDialog {...orders.splitDialog} total={Number(sale?.total ?? 0n)} />
+      {options.dialog}
       <DoneDialog
         sale={done}
         customer={doneCustomer?.name ?? ""}

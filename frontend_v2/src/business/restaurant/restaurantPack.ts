@@ -3,6 +3,7 @@ import id from "@locales/id.json";
 
 import type { Pack } from "../../core/pack/types";
 import { settingsSections } from "./checkout";
+import { OptionsDialog } from "./options/OptionsDialog";
 import { brand, features, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 import textsEn from "./texts.en.json";
@@ -63,6 +64,8 @@ const restaurantPack: Pack = {
   brand,
   features,
   settingsSections,
+  // The Kasir asks for a dish's options before adding it (card R6).
+  posOptionsDialog: OptionsDialog,
 };
 
 export default restaurantPack;

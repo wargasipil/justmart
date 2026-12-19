@@ -34,7 +34,16 @@ type RunOpts = {
   // gate: checked against the live draft before each attempt; false skips.
   gate?: (sale: Sale) => boolean;
 };
-export type AddLine = { productId: string; productUnitId: string; qty: number };
+export type AddLine = {
+  productId: string;
+  productUnitId: string;
+  qty: number;
+  // Menu options (card R6): the picks and kitchen note from the options
+  // dialog; optionsChosen = the picks are the guest's (no defaults filled).
+  optionIds?: string[];
+  note?: string;
+  optionsChosen?: boolean;
+};
 export type CreditPart = { isCredit: true; dueDate: string; downPayment: bigint };
 // TenderPart: a split bill's parts (Bagi bayar, restaurant).
 export type TenderPart = { method: number; amount: bigint; received: bigint }[];
@@ -42,6 +51,14 @@ export type TenderPart = { method: number; amount: bigint; received: bigint }[];
 // sent: an open order ("Bayar nanti") already in the kitchen and owed. The
 // till never discards one (the server refuses: sale.order_sent).
 const sent = (s: Sale | null) => !!s && s.sentAt > 0n;
+
+// picksOf: a line's options and note to add it again (a unit change, a
+// copied cart). Only a line that has some sends them, so a shop without
+// options never sends any.
+const picksOf = (it: SaleItem): Pick<AddLine, "optionIds" | "note" | "optionsChosen"> => {
+  const optionIds = it.options.map((o) => o.optionId).filter(Boolean);
+  return optionIds.length > 0 || it.note ? { optionIds, note: it.note, optionsChosen: true } : {};
+};
 
 export function usePosCart() {
   const { t } = useTranslation();
@@ -143,21 +160,35 @@ export function usePosCart() {
     (itemId: string, qty: number) => (qty <= 0 ? removeLine(itemId) : run((s) => saleClient.setItemQuantity({ saleId: s.id, itemId, qty }))),
     [run, removeLine],
   );
-  // changeUnit: remove + re-add at the new unit with the same number, as one
-  // queued change.
+  // changeUnit: remove + re-add at the new unit with the same number (and the
+  // same options and note), as one queued change.
   const changeUnit = useCallback(
     (item: SaleItem, unitId: string) => {
       if (unitId === item.productUnitId) return Promise.resolve(false);
       return run(async (s) => {
         const removed = await saleClient.removeItem({ saleId: s.id, itemId: item.id });
         try {
-          return await saleClient.addItem({ saleId: s.id, productId: item.productId, productUnitId: unitId, qty: item.qty });
+          return await saleClient.addItem({ saleId: s.id, productId: item.productId, productUnitId: unitId, qty: item.qty, ...picksOf(item) });
         } catch (err) {
           if (removed.sale) apply(removed.sale);
           throw err;
         }
       });
     },
+    [run, apply],
+  );
+  // setItemOptions: a line's options and kitchen note, then its qty when the
+  // dialog changed it ("Ubah", card R6), as one queued change.
+  const setItemOptions = useCallback(
+    (item: SaleItem, optionIds: string[], note: string, qty: number) =>
+      run(async (s): Promise<Reply> => {
+        const res = await saleClient.setItemOptions({ saleId: s.id, itemId: item.id, optionIds, note });
+        if (qty > 0 && qty !== item.qty) {
+          if (res.sale) apply(res.sale);
+          return saleClient.setItemQuantity({ saleId: s.id, itemId: item.id, qty });
+        }
+        return res;
+      }),
     [run, apply],
   );
   const setCustomer = useCallback((customerId: string) => run((s) => saleClient.setSaleCustomer({ saleId: s.id, customerId })), [run]);
@@ -328,7 +359,7 @@ export function usePosCart() {
     async (saleId: string) => {
       const src = (await saleClient.getSale({ id: saleId }).catch(() => null))?.sale;
       if (!src) return;
-      for (const it of src.items) await addLine({ productId: it.productId, productUnitId: it.productUnitId, qty: it.qty });
+      for (const it of src.items) await addLine({ productId: it.productId, productUnitId: it.productUnitId, qty: it.qty, ...picksOf(it) });
       if (src.customerId) await setCustomer(src.customerId);
     },
     [addLine, setCustomer],
@@ -354,6 +385,7 @@ export function usePosCart() {
     addLine,
     changeQty,
     changeUnit,
+    setItemOptions,
     removeLine,
     setCustomer,
     attachPrescription,

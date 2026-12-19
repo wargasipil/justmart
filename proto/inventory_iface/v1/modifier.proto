@@ -1,0 +1,229 @@
+syntax = "proto3";
+
+package inventory_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1";
+
+// Menu options ("Pilihan", card R6; mockup resto_mod_1): the groups a guest
+// picks from when a dish is rung up, set per dish on its Pilihan tab.
+//
+//   - A group is required (at least one pick: "Wajib") or optional, and takes
+//     at most max_select picks (1 = pick one, the Kasir shows it as a single
+//     choice; more = "maks N").
+//   - An option adds price_delta to ONE selling unit of the dish (0 = free),
+//     may be sold out by hand ("Habis": struck through at the till, the server
+//     refuses it), may be picked by default, and may take its own ingredients
+//     (per ONE base unit of the dish, in the ingredient's base unit), drawn at
+//     CompleteSale beside the dish's recipe: FEFO, never refused, minus
+//     through the deficit lot like a recipe line (decision 2).
+//   - The till sends the picks with SaleService.AddItem (option_ids) and
+//     changes them with SaleService.SetItemOptions; the server checks the
+//     groups' rules there and freezes names and prices on the sale line.
+//
+// Restaurant only (the business gate): the other packs have no options, and
+// a shop whose type changed keeps its groups dormant (AddItem ignores them).
+// Every till role reads options and marks one sold out mid-service; managers
+// write them.
+message MenuOptionIngredient {
+  string id = 1;
+  string option_id = 2;
+  string component_id = 3;
+  string component_name = 4;
+  string unit = 5;                 // the component's base unit
+  int64 qty_base = 6;              // per ONE base unit of the dish
+  int64 line_cost = 7;             // qty_base x the latest purchase price, half up (0 = unknown)
+}
+
+message MenuOption {
+  string id = 1;
+  string group_id = 2;
+  string name = 3;
+  int64 price_delta = 4;           // added to one selling unit of the dish, >= 0
+  bool sold_out = 5;
+  bool is_default = 6;
+  int32 sort_order = 7;
+  repeated MenuOptionIngredient ingredients = 8;
+  int64 cost = 9;                  // Σ ingredients' line_cost: the option's HPP
+  bool cost_missing = 10;          // an ingredient has no known purchase price
+}
+
+message MenuOptionGroup {
+  string id = 1;
+  string product_id = 2;
+  string name = 3;
+  bool required = 4;               // at least one pick ("Wajib")
+  int32 max_select = 5;            // 1 = pick one
+  int32 sort_order = 6;
+  repeated MenuOption options = 7;
+}
+
+message MenuOptions {
+  string product_id = 1;
+  repeated MenuOptionGroup groups = 2;
+}
+
+service ModifierService {
+  // GetOptions: a dish's groups and options in order (the Pilihan tab and
+  // the Kasir's options dialog).
+  rpc GetOptions(GetOptionsRequest) returns (GetOptionsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc CreateOptionGroup(CreateOptionGroupRequest) returns (CreateOptionGroupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateOptionGroup(UpdateOptionGroupRequest) returns (UpdateOptionGroupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // DeleteOptionGroup removes a group with its options. Sale lines keep the
+  // names and prices they were sold with.
+  rpc DeleteOptionGroup(DeleteOptionGroupRequest) returns (DeleteOptionGroupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // MoveOptionGroup moves a group one place up or down.
+  rpc MoveOptionGroup(MoveOptionGroupRequest) returns (MoveOptionGroupResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CreateOption(CreateOptionRequest) returns (CreateOptionResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateOption(UpdateOptionRequest) returns (UpdateOptionResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc DeleteOption(DeleteOptionRequest) returns (DeleteOptionResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // SetOptionSoldOut marks an option "Habis" (or available again): the
+  // front of house does this mid-service, so the till's roles may too.
+  rpc SetOptionSoldOut(SetOptionSoldOutRequest) returns (SetOptionSoldOutResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc AddOptionIngredient(AddOptionIngredientRequest) returns (AddOptionIngredientResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateOptionIngredient(UpdateOptionIngredientRequest) returns (UpdateOptionIngredientResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc RemoveOptionIngredient(RemoveOptionIngredientRequest) returns (RemoveOptionIngredientResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // CopyOptions copies every group (options and their ingredients included)
+  // of one dish onto another. A group whose name the target already has is
+  // skipped, so copying twice adds nothing.
+  rpc CopyOptions(CopyOptionsRequest) returns (CopyOptionsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // ListNoteChips: the kitchen notes this shop types most for a dish (then
+  // for any dish) in the last 90 days, for the options dialog's quick chips.
+  rpc ListNoteChips(ListNoteChipsRequest) returns (ListNoteChipsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+}
+
+message GetOptionsRequest { string product_id = 1; }
+message GetOptionsResponse { MenuOptions options = 1; }
+
+message CreateOptionGroupRequest {
+  string product_id = 1;
+  string name = 2;                 // 1..40, unique per dish
+  bool required = 3;
+  int32 max_select = 4;            // 1..20
+}
+message CreateOptionGroupResponse {
+  MenuOptions options = 1;
+  string group_id = 2;
+}
+
+message UpdateOptionGroupRequest {
+  string id = 1;
+  string name = 2;
+  bool required = 3;
+  int32 max_select = 4;
+}
+message UpdateOptionGroupResponse { MenuOptions options = 1; }
+
+message DeleteOptionGroupRequest { string id = 1; }
+message DeleteOptionGroupResponse { MenuOptions options = 1; }
+
+message MoveOptionGroupRequest {
+  string id = 1;
+  bool up = 2;                     // true = one place up, false = down
+}
+message MoveOptionGroupResponse { MenuOptions options = 1; }
+
+message CreateOptionRequest {
+  string group_id = 1;
+  string name = 2;                 // 1..40, unique per group
+  int64 price_delta = 3;           // >= 0
+  bool is_default = 4;
+}
+message CreateOptionResponse {
+  MenuOptions options = 1;
+  string option_id = 2;
+}
+
+message UpdateOptionRequest {
+  string id = 1;
+  string name = 2;
+  int64 price_delta = 3;
+  bool is_default = 4;
+}
+message UpdateOptionResponse { MenuOptions options = 1; }
+
+message DeleteOptionRequest { string id = 1; }
+message DeleteOptionResponse { MenuOptions options = 1; }
+
+message SetOptionSoldOutRequest {
+  string id = 1;
+  bool sold_out = 2;
+}
+message SetOptionSoldOutResponse { MenuOptions options = 1; }
+
+message AddOptionIngredientRequest {
+  string option_id = 1;
+  string component_id = 2;
+  int64 qty_base = 3;              // > 0, in the component's base units
+}
+message AddOptionIngredientResponse { MenuOptions options = 1; }
+
+message UpdateOptionIngredientRequest {
+  string id = 1;
+  int64 qty_base = 2;
+}
+message UpdateOptionIngredientResponse { MenuOptions options = 1; }
+
+message RemoveOptionIngredientRequest { string id = 1; }
+message RemoveOptionIngredientResponse { MenuOptions options = 1; }
+
+message CopyOptionsRequest {
+  string from_product_id = 1;
+  string to_product_id = 2;
+}
+message CopyOptionsResponse {
+  MenuOptions options = 1;         // the target's options after the copy
+  int32 copied = 2;                // groups copied
+}
+
+message ListNoteChipsRequest { string product_id = 1; }
+message ListNoteChipsResponse { repeated string notes = 1; }

@@ -1714,6 +1714,20 @@
       "sellTimeInvalid": "Invalid selling hours (HH:MM, start and end differ)",
       "minStockInvalid": "The stock minimum cannot be negative",
       "notIngredient": "Only an ingredient has a stock minimum here"
+    },
+    "modifier": {
+      "notItem": "Only what is sold at the till has options",
+      "groupNotFound": "That option group is gone",
+      "nameInvalid": "Enter a name, at most 40 characters",
+      "groupNameTaken": "This menu item already has a group with this name",
+      "maxInvalid": "Pick from 1 to 20 options",
+      "optionNotFound": "That option is gone",
+      "optionNameTaken": "This group already has an option with this name",
+      "priceInvalid": "The extra price cannot be negative",
+      "tooManyDefaults": "More default options than the group lets a guest pick",
+      "self": "A menu item cannot be its own ingredient",
+      "componentTaken": "This ingredient is already on this option",
+      "sourceEmpty": "That menu item has no options yet"
     }
   },
   "credit": {

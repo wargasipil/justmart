@@ -93,6 +93,9 @@ message Product {
   int32 sell_days = 43;
   string sell_from = 44;
   string sell_until = 45;
+  // Menu options (card R6): how many option groups the dish has (restaurant;
+  // 0 elsewhere). The Kasir opens the options dialog when it is above 0.
+  int32 option_groups = 46;
 }
 
 // What a product is for (products.product_kind). Core, not a restaurant

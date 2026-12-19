@@ -19,6 +19,9 @@ var (
 	packServices = map[string][]Type{
 		// Resep: prescriptions exist only in a pharmacy.
 		"prescription_iface.v1.PrescriptionService": {Pharmacy},
+		// Menu options ("Pilihan", card R6): restaurant only. AddItem's
+		// option_ids are refused elsewhere (sale.options_not_available).
+		"inventory_iface.v1.ModifierService": {Restaurant},
 	}
 	packMethods = map[string][]Type{
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.
@@ -32,6 +35,8 @@ var (
 		"/pos_iface.v1.SaleService/ListOpenOrders":               {Restaurant},
 		"/settings_iface.v1.SettingsService/GetCheckoutSettings": {Restaurant},
 		"/settings_iface.v1.SettingsService/SetCheckoutSettings": {Restaurant},
+		// Changing a line's options and kitchen note (card R6).
+		"/pos_iface.v1.SaleService/SetItemOptions": {Restaurant},
 	}
 )
 

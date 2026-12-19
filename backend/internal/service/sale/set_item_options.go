@@ -1,0 +1,67 @@
+package sale
+
+import (
+	"context"
+	"errors"
+
+	"connectrpc.com/connect"
+	"gorm.io/gorm"
+
+	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/common"
+)
+
+// SetItemOptions replaces a DRAFT line's options and kitchen note (card R6:
+// the options dialog's "Ubah"). The picks are checked as AddItem checks them
+// (always as chosen: no defaults are filled in), the line keeps its qty and
+// its id, and its price follows the new options. Restaurant only (the gate).
+func (s *SaleService) SetItemOptions(
+	ctx context.Context,
+	req *connect.Request[posifacev1.SetItemOptionsRequest],
+) (*connect.Response[posifacev1.SetItemOptionsResponse], error) {
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
+		if err != nil {
+			return err
+		}
+		var item model.SaleItem
+		if err := tx.Where("id = ? AND sale_id = ?", req.Msg.ItemId, sale.ID).First(&item).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return common.TokenError(connect.CodeNotFound, ItemNotFoundToken)
+			}
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		picks, err := resolvePicks(ctx, tx, item.ProductID, req.Msg.OptionIds, true, req.Msg.Note)
+		if err != nil {
+			return err
+		}
+		item.Note = picks.note
+		item.OptionsKey = picks.key
+		item.OptionsPrice = picks.price
+		if err := writePicks(tx, item.ID, picks); err != nil {
+			return err
+		}
+		if err := applyTierPrice(tx, &item); err != nil {
+			return err
+		}
+		if err := recomputeLine(tx, &item); err != nil {
+			return err
+		}
+		if err := tx.Save(&item).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		return recomputeSaleTotals(tx, sale.ID)
+	})
+	if err != nil {
+		return nil, common.AsConnectErr(err)
+	}
+	sale, err := s.loadFull(ctx, req.Msg.SaleId)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&posifacev1.SetItemOptionsResponse{Sale: saleToProto(sale)}), nil
+}
+
+// ItemNotFoundToken: the line is not on this sale.
+const ItemNotFoundToken = "sale.item_not_found"

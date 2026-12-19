@@ -118,7 +118,14 @@ type SaleItem struct {
 	// TierMinQty is the applied tier's threshold; 0 = no grosir (also the flag).
 	ListPriceSnapshot int64 `gorm:"not null;default:0;column:list_price_snapshot"`
 	TierMinQty        int32 `gorm:"not null;default:0;column:tier_min_qty"`
-	CreatedAt         time.Time
+	// Menu options (card R6): the kitchen note, the picks' key (sorted option
+	// ids + note: the same dish with other picks is another line) and their
+	// price per selling unit, added on top of the unit's price.
+	Note         string           `gorm:"not null;default:''"`
+	OptionsKey   string           `gorm:"not null;default:'';column:options_key"`
+	OptionsPrice int64            `gorm:"not null;default:0;column:options_price"`
+	Options      []SaleItemOption `gorm:"foreignKey:SaleItemID"`
+	CreatedAt    time.Time
 }
 
 func (SaleItem) TableName() string { return "sale_items" }

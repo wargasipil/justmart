@@ -19,6 +19,8 @@ import { AvailabilityPanel, HistoryPanel, UpcomingPanel } from "./parts/MenuPane
 import { CopyDialog } from "./parts/CopyDialog";
 import { RecipePanel } from "./parts/RecipePanel";
 import { useMenuItem, useRecipe, useSetSoldOut } from "./queries";
+import { OptionsPanel } from "../options/OptionsPanel";
+import { useOptions } from "../options/queries";
 
 // /products/:id in a restaurant (mockup resto_menu_1): a menu item with its
 // tiles (selling price, HPP from the recipe at the latest purchase prices,
@@ -55,6 +57,7 @@ function MenuItem({ product: p }: { product: Product }) {
   const [copying, setCopying] = useState(false);
   const recipe = useRecipe(p.id).data;
   const info = useMenuItem(p.id).data;
+  const options = useOptions(p.id).data;
   const cats = useCategoryRefs(p.categoryId ? [p.categoryId] : []);
   const soldOut = useSetSoldOut();
   const archive = useArchive();
@@ -107,7 +110,7 @@ function MenuItem({ product: p }: { product: Product }) {
 
   const tabs: DetailTabTree = [
     { value: "recipe", label: k("tab.recipe"), icon: <ChefHatIcon />, count: recipe?.lines.length },
-    { value: "options", label: k("tab.options"), icon: <ListChecksIcon /> },
+    { value: "options", label: k("tab.options"), icon: <ListChecksIcon />, count: options?.groups.length },
     { value: "channels", label: k("tab.channels"), icon: <BikeIcon /> },
     { value: "availability", label: k("tab.availability"), icon: <ClockIcon />, needsAction: p.soldOut },
     { value: "history", label: k("tab.history"), icon: <HistoryIcon /> },
@@ -146,7 +149,12 @@ function MenuItem({ product: p }: { product: Product }) {
               <StatusBadge status={status.status} size="sm" label={status.label} data-testid="menu-status" />
             </HStack>
           }
-          subtitle={[p.sku, cats.get(p.categoryId)?.name, recipe && recipe.lines.length > 0 ? k("fromRecipe") : k("noRecipe")]
+          subtitle={[
+            p.sku,
+            cats.get(p.categoryId)?.name,
+            recipe && recipe.lines.length > 0 ? k("fromRecipe") : k("noRecipe"),
+            options && options.groups.length > 0 ? t("pack.restaurant.options.groups", { count: options.groups.length }) : "",
+          ]
             .filter(Boolean)
             .join(" · ")}
           actions={actions}
@@ -178,7 +186,7 @@ function MenuItem({ product: p }: { product: Product }) {
         </SummaryTiles.Root>
         <DetailPage.Tabs>
           <RecipePanel productId={p.id} canManage={canManage} unit={baseUnit} />
-          <UpcomingPanel value="options" text={k("upcoming.options")} />
+          <OptionsPanel product={p} canManage={canManage} />
           <UpcomingPanel value="channels" text={k("upcoming.channels")} />
           <AvailabilityPanel product={p} availableNow={avail?.availableNow} canManage={canManage} />
           <HistoryPanel productId={p.id} />

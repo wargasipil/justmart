@@ -65,11 +65,17 @@ func (s *SaleService) PrintReceipt(
 	// Build the renderer Receipt.
 	lines := make([]printer.ReceiptLine, 0, len(sale.Items))
 	for _, it := range sale.Items {
+		var opts []string
+		for _, o := range it.Options {
+			opts = append(opts, o.Name)
+		}
 		lines = append(lines, printer.ReceiptLine{
 			Qty:       it.Qty,
 			UnitName:  it.UnitName,
 			Name:      medName[it.ProductID],
 			LineTotal: it.LineTotal,
+			Options:   opts,
+			Note:      it.Note,
 		})
 	}
 	completedAt := time.Time{}

@@ -41,12 +41,21 @@ func resolveConsumption(tx *gorm.DB, items []model.SaleItem) ([]consumption, err
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	// Menu options (card R6): each picked option's own ingredients are drawn
+	// beside the dish's recipe, the same way (FEFO, never refused).
+	optionLines, err := pickedIngredients(tx, items)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	out := make([]consumption, 0, len(items))
 	for i := range items {
 		it := items[i]
 		need := int64(it.BaseQty)
 		if need <= 0 {
 			need = int64(it.Qty) // back-compat for rows created before UOM
+		}
+		for _, l := range optionLines[it.ID] {
+			out = append(out, consumption{SaleItemID: it.ID, ProductID: l.ComponentProductID, Need: need * l.QtyBase, FromRecipe: true})
 		}
 		lines := recipes[it.ProductID]
 		if len(lines) == 0 {

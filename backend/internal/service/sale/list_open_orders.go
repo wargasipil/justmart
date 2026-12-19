@@ -38,7 +38,7 @@ func (s *SaleService) ListOpenOrders(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	var rows []model.Sale
-	if err := filter(s.db.WithContext(ctx).Preload("Items")).
+	if err := filter(withItems(s.db.WithContext(ctx))).
 		Order("sent_at, id").Limit(limit).Offset(offset).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

@@ -1711,6 +1711,20 @@
       "sellTimeInvalid": "Jam jual tidak valid (JJ:MM, jam mulai dan selesai berbeda)",
       "minStockInvalid": "Stok minimum tidak boleh minus",
       "notIngredient": "Hanya bahan baku yang punya stok minimum di sini"
+    },
+    "modifier": {
+      "notItem": "Hanya yang dijual di kasir yang punya pilihan",
+      "groupNotFound": "Grup pilihan itu sudah tidak ada",
+      "nameInvalid": "Isi nama, paling banyak 40 huruf",
+      "groupNameTaken": "Nama grup ini sudah dipakai di menu ini",
+      "maxInvalid": "Jumlah pilihan 1 sampai 20",
+      "optionNotFound": "Pilihan itu sudah tidak ada",
+      "optionNameTaken": "Nama pilihan ini sudah ada di grup ini",
+      "priceInvalid": "Harga tambahan tidak boleh minus",
+      "tooManyDefaults": "Pilihan bawaan lebih banyak dari yang boleh dipilih di grup ini",
+      "self": "Menu tidak bisa menjadi bahannya sendiri",
+      "componentTaken": "Bahan ini sudah ada di pilihan ini",
+      "sourceEmpty": "Menu itu belum punya pilihan"
     }
   },
   "credit": {

@@ -167,7 +167,7 @@ func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, err
 		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("sale_id required"))
 	}
 	var sale model.Sale
-	err := s.db.WithContext(ctx).Preload("Items").
+	err := withItems(s.db.WithContext(ctx)).
 		Preload("Tenders", func(q *gorm.DB) *gorm.DB { return q.Order("sort_order") }).
 		Where("id = ?", id).First(&sale).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {

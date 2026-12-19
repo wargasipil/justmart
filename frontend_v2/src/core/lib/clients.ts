@@ -9,6 +9,7 @@ import { HealthService } from "@gen/health_iface/v1/health_pb";
 import { BatchService } from "@gen/inventory_iface/v1/batch_pb";
 import { CategoryService } from "@gen/inventory_iface/v1/category_pb";
 import { ManufacturerService } from "@gen/inventory_iface/v1/manufacturer_pb";
+import { ModifierService } from "@gen/inventory_iface/v1/modifier_pb";
 import { PriceAgreementService } from "@gen/inventory_iface/v1/price_agreement_pb";
 import { ProductService } from "@gen/inventory_iface/v1/product_pb";
 import { ProductDiscountService } from "@gen/inventory_iface/v1/product_discount_pb";
@@ -47,6 +48,7 @@ export const priceAgreementClient = createClient(PriceAgreementService, transpor
 export const productDiscountClient = createClient(ProductDiscountService, transport);
 export const productPriceTierClient = createClient(ProductPriceTierService, transport);
 export const recipeClient = createClient(RecipeService, transport);
+export const modifierClient = createClient(ModifierService, transport);
 export const productClient = createClient(ProductService, transport);
 export const batchClient = createClient(BatchService, transport);
 export const stockClient = createClient(StockMovementService, transport);

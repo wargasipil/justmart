@@ -5,6 +5,9 @@ import type { RouteObject } from "react-router";
 import type { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import type { MenuNode, PageDef } from "../app/pages";
+import type { ComponentType } from "react";
+import type { Product } from "@gen/inventory_iface/v1/product_pb";
+import type { SaleItem } from "@gen/pos_iface/v1/sale_pb";
 
 // The business pack contract (CLAUDE.md "Business packs"). The app is core
 // (src/core: the shell and every shared page) plus EXACTLY ONE pack
@@ -89,6 +92,28 @@ export interface PackSlot {
   render: () => ReactNode;
 }
 
+// What a guest picked for a dish in the Kasir's options dialog (card R6).
+export interface PosOptionsPick {
+  optionIds: string[];
+  note: string;
+  qty: number;
+}
+
+// The Kasir's options dialog (card R6, the restaurant pack): core opens it
+// for a product with option groups (Product.optionGroups > 0) instead of
+// adding one at once, and from a line's "Ubah". onSubmit resolves true when
+// the cart took the pick (the dialog then closes).
+export interface PosOptionsDialogProps {
+  open: boolean;
+  product: Product | null;
+  // The selling unit's price, before options.
+  unitPrice: bigint;
+  // The line being changed ("Ubah"); null = a new line.
+  line: SaleItem | null;
+  onClose(): void;
+  onSubmit(pick: PosOptionsPick): Promise<boolean>;
+}
+
 export interface Pack {
   type: BusinessType;
   // The pack's own pages (merged with core's PAGES; a pack page with a core
@@ -118,12 +143,12 @@ export interface Pack {
   // Appended below the dashboard (owner and cashier views alike).
   dashboardSections?: readonly PackSlot[];
   // Declared so the contract is complete; core wires each one the first time a
-  // pack fills it (R1): the bell's extra notification sources, product form
-  // sections, product detail tabs, order detail sections.
-  bellProviders?: readonly PackSlot[];
+  // pack fills it (R1): product form sections, product detail tabs.
   productFormSections?: readonly PackSlot[];
   productDetailTabs?: readonly PackSlot[];
-  orderDetailSections?: readonly PackSlot[];
+  // The Kasir's options dialog (menu options, card R6). Without it the Kasir
+  // adds a product at once, as it always did.
+  posOptionsDialog?: ComponentType<PosOptionsDialogProps>;
 }
 
 // The pack loaders by business type, given to core by the app root

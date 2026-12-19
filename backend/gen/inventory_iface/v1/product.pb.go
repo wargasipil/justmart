@@ -326,12 +326,15 @@ type Product struct {
 	// "out of stock" itself). min_stock = the stock minimum, base units (0 =
 	// none). sold_out / sell_days / sell_from / sell_until = Ketersediaan
 	// (see MenuAvailability in recipe.proto).
-	HasRecipe     bool   `protobuf:"varint,40,opt,name=has_recipe,json=hasRecipe,proto3" json:"has_recipe,omitempty"`
-	MinStock      int64  `protobuf:"varint,41,opt,name=min_stock,json=minStock,proto3" json:"min_stock,omitempty"`
-	SoldOut       bool   `protobuf:"varint,42,opt,name=sold_out,json=soldOut,proto3" json:"sold_out,omitempty"`
-	SellDays      int32  `protobuf:"varint,43,opt,name=sell_days,json=sellDays,proto3" json:"sell_days,omitempty"`
-	SellFrom      string `protobuf:"bytes,44,opt,name=sell_from,json=sellFrom,proto3" json:"sell_from,omitempty"`
-	SellUntil     string `protobuf:"bytes,45,opt,name=sell_until,json=sellUntil,proto3" json:"sell_until,omitempty"`
+	HasRecipe bool   `protobuf:"varint,40,opt,name=has_recipe,json=hasRecipe,proto3" json:"has_recipe,omitempty"`
+	MinStock  int64  `protobuf:"varint,41,opt,name=min_stock,json=minStock,proto3" json:"min_stock,omitempty"`
+	SoldOut   bool   `protobuf:"varint,42,opt,name=sold_out,json=soldOut,proto3" json:"sold_out,omitempty"`
+	SellDays  int32  `protobuf:"varint,43,opt,name=sell_days,json=sellDays,proto3" json:"sell_days,omitempty"`
+	SellFrom  string `protobuf:"bytes,44,opt,name=sell_from,json=sellFrom,proto3" json:"sell_from,omitempty"`
+	SellUntil string `protobuf:"bytes,45,opt,name=sell_until,json=sellUntil,proto3" json:"sell_until,omitempty"`
+	// Menu options (card R6): how many option groups the dish has (restaurant;
+	// 0 elsewhere). The Kasir opens the options dialog when it is above 0.
+	OptionGroups  int32 `protobuf:"varint,46,opt,name=option_groups,json=optionGroups,proto3" json:"option_groups,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -672,6 +675,13 @@ func (x *Product) GetSellUntil() string {
 		return x.SellUntil
 	}
 	return ""
+}
+
+func (x *Product) GetOptionGroups() int32 {
+	if x != nil {
+		return x.OptionGroups
+	}
+	return 0
 }
 
 // A product's expiry setting, as GetProductExpiryDefaults returns it -- just
@@ -3916,7 +3926,7 @@ var File_inventory_iface_v1_product_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
-	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xd0\x0e\n" +
+	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xf5\x0e\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -3971,7 +3981,8 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\tsell_days\x18+ \x01(\x05R\bsellDays\x12\x1b\n" +
 	"\tsell_from\x18, \x01(\tR\bsellFrom\x12\x1d\n" +
 	"\n" +
-	"sell_until\x18- \x01(\tR\tsellUntilJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
+	"sell_until\x18- \x01(\tR\tsellUntil\x12#\n" +
+	"\roption_groups\x18. \x01(\x05R\foptionGroupsJ\x04\b\x04\x10\x05R\fmanufacturer\"\xe8\x01\n" +
 	"\x14ProductExpiryDefault\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12H\n" +

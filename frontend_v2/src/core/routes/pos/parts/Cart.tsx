@@ -1,6 +1,6 @@
 import { Alert, Badge, Box, Button, chakra, Flex, Group, IconButton, Input, Kbd, Menu, Popover, Portal, Stack, Text } from "@chakra-ui/react";
 import { Avatar, icons, MINUS, MoneyInput } from "@wargasipil/san-ui-kit";
-import { ChevronDownIcon, FileTextIcon, MinusIcon, PercentIcon, PlusIcon, UserPlusIcon } from "lucide-react";
+import { ChevronDownIcon, FileTextIcon, MinusIcon, PencilIcon, PercentIcon, PlusIcon, UserPlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -253,13 +253,38 @@ export interface CartLineProps {
   onUnit(unitId: string): void;
   onDiscount(type: DiscountType, v: number): void;
   onClearDiscount(): void;
+  // Menu options (card R6): opens the pack's options dialog on this line
+  // ("Ubah"); absent where the pack has none.
+  onEditOptions?: () => void;
+}
+
+// LineOptions: under a line's name, the options picked ("Level 3 · Telur
+// ceplok +Rp 4.000") and the kitchen note.
+function LineOptions({ item, sku }: { item: SaleItem; sku: string }) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  if (item.options.length === 0 && !item.note) return null;
+  return (
+    <Box mt="0.5">
+      {item.options.length > 0 && (
+        <Text textStyle="xs" color="ink.muted" data-testid={`line-options-${sku}`}>
+          {item.options.map((o) => (o.priceDelta > 0n ? `${o.name} +${money(o.priceDelta, lang)}` : o.name)).join(" · ")}
+        </Text>
+      )}
+      {item.note && (
+        <Text textStyle="xs" color="orange.fg" data-testid={`line-note-${sku}`}>
+          {t(`${K}lineNote`, { note: item.note })}
+        </Text>
+      )}
+    </Box>
+  );
 }
 
 // CartLineRow is one line: the name and line total, the quantity stepper,
 // the unit (a menu when the product sells in several), the price each, the
 // discount and bulk price applied, "perlu resep" while the prescription is
 // missing, the bulk hint in green, the discount and remove buttons.
-export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscount, onClearDiscount }: CartLineProps) {
+export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscount, onClearDiscount, onEditOptions }: CartLineProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const units = product?.units.filter((u) => u.sellable && u.active) ?? [];
@@ -272,7 +297,10 @@ export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscoun
   return (
     <Box py="3" borderBottomWidth="1px" borderColor="border" data-testid={`line-${sku}`}>
       <Flex justify="space-between" gap="3">
-        <Text fontWeight="semibold">{name}</Text>
+        <Box minW="0">
+          <Text fontWeight="semibold">{name}</Text>
+          <LineOptions item={item} sku={sku} />
+        </Box>
         <Text fontWeight="semibold" fontVariantNumeric="tabular-nums" data-testid={`line-total-${sku}`}>
           {money(item.lineTotal, lang)}
         </Text>
@@ -311,6 +339,12 @@ export function CartLineRow({ item, product, rxMissing, onQty, onUnit, onDiscoun
           )}
           {t(`${K}each`, { unit: cap(item.unitName), price: money(item.unitPriceSnapshot, lang) })}
         </Text>
+        {onEditOptions && (
+          <Button size="xs" variant="plain" color="brand.fg" px="0" onClick={onEditOptions} aria-label={t(`${K}editOptionsOf`, { name })} data-testid={`line-edit-${sku}`}>
+            <PencilIcon />
+            {t(`${K}editOptions`)}
+          </Button>
+        )}
         {item.tierMinQty > 0 && (
           <Badge colorPalette="green" variant="subtle" size="sm">
             {t(`${K}bulkApplied`)}

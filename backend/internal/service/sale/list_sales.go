@@ -42,7 +42,7 @@ func (s *SaleService) ListSales(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	var rows []model.Sale
-	if err := applyFilters(s.db.WithContext(ctx).Preload("Items")).
+	if err := applyFilters(withItems(s.db.WithContext(ctx))).
 		Order("created_at DESC").Order("id DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

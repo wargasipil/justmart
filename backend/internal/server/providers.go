@@ -44,6 +44,7 @@ import (
 	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/health"
 	"github.com/justmart/backend/internal/service/manufacturer"
+	"github.com/justmart/backend/internal/service/modifier"
 	"github.com/justmart/backend/internal/service/prescription"
 	"github.com/justmart/backend/internal/service/priceagreement"
 	"github.com/justmart/backend/internal/service/product"
@@ -112,6 +113,7 @@ type Handlers struct {
 	Manufacturers     *manufacturer.ManufacturerService
 	Categories        *category.CategoryService
 	Recipes           *recipe.RecipeService
+	Modifiers         *modifier.ModifierService
 	Shifts            *shift.ShiftService
 	Transfers         *transfer.TransferService
 	TransferRequests  *transfer.RequestService
@@ -180,6 +182,7 @@ var serviceSet = wire.NewSet(
 	manufacturer.NewManufacturerService,
 	category.NewCategoryService,
 	recipe.NewRecipeService,
+	modifier.NewModifierService,
 	shift.NewShiftService,
 	transfer.NewTransferService,
 	transfer.NewRequestService,
@@ -400,6 +403,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 	apiMux.Handle(inventoryifacev1connect.NewManufacturerServiceHandler(h.Manufacturers, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewCategoryServiceHandler(h.Categories, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewRecipeServiceHandler(h.Recipes, interceptors))
+	apiMux.Handle(inventoryifacev1connect.NewModifierServiceHandler(h.Modifiers, interceptors))
 	apiMux.Handle(posifacev1connect.NewShiftServiceHandler(h.Shifts, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewPriceAgreementServiceHandler(h.PriceAgreements, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewProductDiscountServiceHandler(h.ProductDiscounts, interceptors))

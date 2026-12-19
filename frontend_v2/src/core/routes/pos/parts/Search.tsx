@@ -73,7 +73,15 @@ function BulkHint({ r }: { r: UnitRow }) {
 function useRowMeta() {
   const { t } = useTranslation();
   return (r: UnitRow) =>
-    [r.product.sku, cap(r.unit.name), r.recipe ? t(`${K}fromRecipe`) : t(`${K}stock`, { n: r.available })].filter(Boolean).join(" · ");
+    [
+      r.product.sku,
+      cap(r.unit.name),
+      r.recipe ? t(`${K}fromRecipe`) : t(`${K}stock`, { n: r.available }),
+      // a dish with menu options (card R6) opens the options dialog
+      r.product.optionGroups > 0 ? t(`${K}hasOptions`) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
 }
 
 // ExpiredHint: the stock held back because its lots expired ("4 kedaluwarsa"),

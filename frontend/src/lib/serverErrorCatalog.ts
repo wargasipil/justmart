@@ -303,6 +303,12 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "recipe.sell_time_invalid": { i18nKey: "serverErrors.recipe.sellTimeInvalid" },
   "recipe.min_stock_invalid": { field: "minStock", i18nKey: "serverErrors.recipe.minStockInvalid" },
   "recipe.product_not_ingredient": { i18nKey: "serverErrors.recipe.notIngredient" },
+  // Menu options (card R6, ModifierService + the options on a sale line).
+  "sale.option_invalid": { i18nKey: "serverErrors.sale.optionInvalid" },
+  "sale.option_required": { i18nKey: "serverErrors.sale.optionRequired" },
+  "sale.option_too_many": { i18nKey: "serverErrors.sale.optionTooMany" },
+  "sale.option_sold_out": { i18nKey: "serverErrors.sale.optionSoldOut" },
+  "sale.options_not_available": { i18nKey: "serverErrors.sale.optionsNotAvailable" },
   "sale.stock_expired": { i18nKey: "serverErrors.sale.stockExpired" },
   "sale.discount_negative": { i18nKey: "serverErrors.common.discountInvalid" },
   "sale.discount_percent_range": { i18nKey: "serverErrors.common.discountInvalid" },

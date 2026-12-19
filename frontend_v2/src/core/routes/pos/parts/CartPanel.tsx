@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { Customer } from "@gen/customer_iface/v1/customer_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
-import type { Sale } from "@gen/pos_iface/v1/sale_pb";
+import type { Sale, SaleItem } from "@gen/pos_iface/v1/sale_pb";
 
 import { useLang } from "../../suppliers/format";
 import type { FinishProblem } from "../model/cart";
@@ -55,6 +55,9 @@ export interface CartPanelProps {
   onSplit?: () => void;
   // Bayar nanti (features.openOrders with the counter flow on Bayar nanti).
   open?: OpenOrdersProps;
+  // Menu options (card R6): "Ubah" on a line of a dish with options (the
+  // pack's options dialog).
+  onEditOptions?: (item: SaleItem) => void;
 }
 
 // CartPanel is the right side of the cashier (on phones, the cart sheet):
@@ -118,6 +121,11 @@ export function CartPanel(p: CartPanelProps) {
                 onUnit={(u) => void p.cart.changeUnit(it, u)}
                 onDiscount={(type, v) => void p.cart.setLineDiscount(it.id, type, v)}
                 onClearDiscount={() => void p.cart.clearLineDiscount(it.id)}
+                onEditOptions={
+                  p.onEditOptions && (it.options.length > 0 || (p.products.get(it.productId)?.optionGroups ?? 0) > 0)
+                    ? () => p.onEditOptions?.(it)
+                    : undefined
+                }
               />
             ))}
           </Box>

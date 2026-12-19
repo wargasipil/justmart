@@ -62,8 +62,11 @@ func applyTierPrice(tx *gorm.DB, item *model.SaleItem) error {
 	if item.ListPriceSnapshot <= 0 {
 		item.ListPriceSnapshot = item.UnitPriceSnapshot
 	}
-	if item.ProductUnitID == nil {
-		item.UnitPriceSnapshot = item.ListPriceSnapshot
+	// Menu options (card R6): a line with priced options is sold at the
+	// unit's list price plus its options, never at a grosir rung (a tier
+	// prices the dish alone and would read as a discount on the options).
+	if item.ProductUnitID == nil || item.OptionsPrice > 0 {
+		item.UnitPriceSnapshot = item.ListPriceSnapshot + item.OptionsPrice
 		item.TierMinQty = 0
 		return nil
 	}

@@ -44,6 +44,10 @@ type ReceiptLine struct {
 	UnitName  string // selling unit (e.g. "strip"); empty for legacy/base-only lines
 	Name      string
 	LineTotal int64
+	// Menu options (card R6): the picks ("Level 3", "Telur ceplok") and the
+	// kitchen note, printed under the line when set.
+	Options []string
+	Note    string
 }
 
 // Settings collects per-shop appearance config (header/footer text, paper
@@ -111,6 +115,12 @@ func Render(r Receipt, s Settings) []byte {
 		}
 		amount := formatIDR(it.LineTotal)
 		b.Line(twoCol(s.Width, title, amount))
+		if len(it.Options) > 0 {
+			b.Line(clip("  "+strings.Join(it.Options, ", "), s.Width))
+		}
+		if it.Note != "" {
+			b.Line(clip("  Catatan: "+it.Note, s.Width))
+		}
 	}
 	b.Line(rule(s.Width, '-'))
 
@@ -160,6 +170,16 @@ func Render(r Receipt, s Settings) []byte {
 		b.OpenDrawer()
 	}
 	return b.Bytes()
+}
+
+// clip cuts a line to the paper width (runes), so an option list or a long
+// note never wraps under the next line's amount.
+func clip(s string, width int) string {
+	r := []rune(s)
+	if width > 0 && len(r) > width {
+		return string(r[:width])
+	}
+	return s
 }
 
 // rule returns a string of `width` copies of `ch`.

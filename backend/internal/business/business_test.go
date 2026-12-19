@@ -240,6 +240,24 @@ func TestAllowed_RestaurantCheckout(t *testing.T) {
 	}
 }
 
+// Card R6: menu options are the restaurant's (ModifierService and changing a
+// line's options); AddItem's option_ids are refused elsewhere by the sale.
+// acceptance: RESTO-57
+func TestAllowed_RestaurantOptions(t *testing.T) {
+	t.Parallel()
+	for _, p := range []string{
+		"/inventory_iface.v1.ModifierService/GetOptions",
+		"/inventory_iface.v1.ModifierService/CreateOptionGroup",
+		"/inventory_iface.v1.ModifierService/SetOptionSoldOut",
+		"/pos_iface.v1.SaleService/SetItemOptions",
+	} {
+		require.True(t, business.Allowed(business.Restaurant, p), p)
+		require.False(t, business.Allowed(business.Retail, p), p)
+		require.False(t, business.Allowed(business.Pharmacy, p), p)
+	}
+	require.True(t, business.Allowed(business.Retail, "/pos_iface.v1.SaleService/AddItem"))
+}
+
 // The role a pack does not have: a leftover Apoteker is a Kasir outside a
 // pharmacy, and himself in a pharmacy.
 // acceptance: PACK-5
