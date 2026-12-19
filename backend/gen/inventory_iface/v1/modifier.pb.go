@@ -1923,10 +1923,10 @@ const file_inventory_iface_v1_modifier_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\"-\n" +
 	"\x15ListNoteChipsResponse\x12\x14\n" +
-	"\x05notes\x18\x01 \x03(\tR\x05notes2\x80\r\n" +
-	"\x0fModifierService\x12e\n" +
+	"\x05notes\x18\x01 \x03(\tR\x05notes2\x82\r\n" +
+	"\x0fModifierService\x12f\n" +
 	"\n" +
-	"GetOptions\x12%.inventory_iface.v1.GetOptionsRequest\x1a&.inventory_iface.v1.GetOptionsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12x\n" +
+	"GetOptions\x12%.inventory_iface.v1.GetOptionsRequest\x1a&.inventory_iface.v1.GetOptionsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12x\n" +
 	"\x11CreateOptionGroup\x12,.inventory_iface.v1.CreateOptionGroupRequest\x1a-.inventory_iface.v1.CreateOptionGroupResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12x\n" +
 	"\x11UpdateOptionGroup\x12,.inventory_iface.v1.UpdateOptionGroupRequest\x1a-.inventory_iface.v1.UpdateOptionGroupResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12x\n" +
 	"\x11DeleteOptionGroup\x12,.inventory_iface.v1.DeleteOptionGroupRequest\x1a-.inventory_iface.v1.DeleteOptionGroupResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12r\n" +
@@ -1938,8 +1938,8 @@ const file_inventory_iface_v1_modifier_proto_rawDesc = "" +
 	"\x13AddOptionIngredient\x12..inventory_iface.v1.AddOptionIngredientRequest\x1a/.inventory_iface.v1.AddOptionIngredientResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x87\x01\n" +
 	"\x16UpdateOptionIngredient\x121.inventory_iface.v1.UpdateOptionIngredientRequest\x1a2.inventory_iface.v1.UpdateOptionIngredientResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x87\x01\n" +
 	"\x16RemoveOptionIngredient\x121.inventory_iface.v1.RemoveOptionIngredientRequest\x1a2.inventory_iface.v1.RemoveOptionIngredientResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12f\n" +
-	"\vCopyOptions\x12&.inventory_iface.v1.CopyOptionsRequest\x1a'.inventory_iface.v1.CopyOptionsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12n\n" +
-	"\rListNoteChips\x12(.inventory_iface.v1.ListNoteChipsRequest\x1a).inventory_iface.v1.ListNoteChipsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
+	"\vCopyOptions\x12&.inventory_iface.v1.CopyOptionsRequest\x1a'.inventory_iface.v1.CopyOptionsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12o\n" +
+	"\rListNoteChips\x12(.inventory_iface.v1.ListNoteChipsRequest\x1a).inventory_iface.v1.ListNoteChipsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
 
 var (
 	file_inventory_iface_v1_modifier_proto_rawDescOnce sync.Once

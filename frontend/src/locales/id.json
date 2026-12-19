@@ -1725,6 +1725,31 @@
       "self": "Menu tidak bisa menjadi bahannya sendiri",
       "componentTaken": "Bahan ini sudah ada di pilihan ini",
       "sourceEmpty": "Menu itu belum punya pilihan"
+    },
+    "table": {
+      "nameRequired": "Isi namanya",
+      "nameTooLong": "Namanya terlalu panjang",
+      "seatsInvalid": "Kursi 0 sampai 99",
+      "guestsInvalid": "Tamu 0 sampai 200",
+      "areaNameTaken": "Sudah ada area dengan nama itu",
+      "nameTaken": "Sudah ada meja dengan nama itu",
+      "areaNotFound": "Area tidak ditemukan",
+      "notFound": "Meja tidak ditemukan",
+      "areaNotEmpty": "Pindahkan atau hapus meja di area ini dulu",
+      "hasOpenBill": "Meja masih punya bill terbuka",
+      "tooLongInvalid": "Pilih 10 sampai 720 menit",
+      "notOpen": "Meja ini belum dibuka",
+      "notFree": "Meja itu terisi: pilih meja kosong",
+      "sameTable": "Pilih meja lain",
+      "notATableBill": "Pesanan ini bukan di meja",
+      "splitNothing": "Pindahkan minimal satu menu",
+      "splitQtyInvalid": "Porsinya lebih dari yang ada di bill",
+      "splitAll": "Sisakan minimal satu menu di bill ini",
+      "splitTargetInvalid": "Pilih bill lain di meja ini",
+      "splitEqualSet": "Bill ini sudah dibagi rata: batalkan Bagi rata dulu",
+      "tooManyBills": "Bill di meja ini terlalu banyak",
+      "partsInvalid": "Bagi 2 sampai 20",
+      "notEmpty": "Meja masih ada pesanan: bayar bill-nya dulu"
     }
   },
   "credit": {

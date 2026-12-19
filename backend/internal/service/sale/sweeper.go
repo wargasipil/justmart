@@ -29,8 +29,10 @@ func SweepStaleDrafts(ctx context.Context, db *gorm.DB, maxIdle time.Duration) (
 		var ids []string
 		if err := tx.Model(&model.Sale{}).
 			// An open order ("Bayar nanti", sent_at set) is food already sent to
-			// the kitchen and still owed: never an abandoned cart.
-			Where("status = ? AND updated_at < ? AND sent_at IS NULL", saleStatusDraft, cutoff).
+			// the kitchen and still owed: never an abandoned cart. Nor is a
+			// table's bill (Meja, card R7): guests may sit for hours, and the
+			// table is freed by paying or CloseTable, never by the clock.
+			Where("status = ? AND updated_at < ? AND sent_at IS NULL AND table_id IS NULL", saleStatusDraft, cutoff).
 			Pluck("id", &ids).Error; err != nil {
 			return err
 		}

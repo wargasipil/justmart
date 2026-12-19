@@ -2039,7 +2039,7 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x1aBUSSINESS_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cBUSSINESS_TYPE_PHARMACY_SHOP\x10\x01\x12\x19\n" +
 	"\x15BUSSINESS_TYPE_RETAIL\x10\x02\x12\x1d\n" +
-	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\xae\x0e\n" +
+	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\xaf\x0e\n" +
 	"\x0fSettingsService\x12d\n" +
 	"\vGetSettings\x12%.settings_iface.v1.GetSettingsRequest\x1a&.settings_iface.v1.GetSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eUpdateSettings\x12(.settings_iface.v1.UpdateSettingsRequest\x1a).settings_iface.v1.UpdateSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x81\x01\n" +
@@ -2054,8 +2054,8 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x11SetTunnelSettings\x12+.settings_iface.v1.SetTunnelSettingsRequest\x1a,.settings_iface.v1.SetTunnelSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12c\n" +
 	"\vCheckUpdate\x12%.settings_iface.v1.CheckUpdateRequest\x1a&.settings_iface.v1.CheckUpdateResponse\"\x05\x8a\xb5\x18\x01\x01\x12c\n" +
 	"\vApplyUpdate\x12%.settings_iface.v1.ApplyUpdateRequest\x1a&.settings_iface.v1.ApplyUpdateResponse\"\x05\x8a\xb5\x18\x01\x01\x12f\n" +
-	"\fRevertUpdate\x12&.settings_iface.v1.RevertUpdateRequest\x1a'.settings_iface.v1.RevertUpdateResponse\"\x05\x8a\xb5\x18\x01\x01\x12~\n" +
-	"\x13GetCheckoutSettings\x12-.settings_iface.v1.GetCheckoutSettingsRequest\x1a..settings_iface.v1.GetCheckoutSettingsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12{\n" +
+	"\fRevertUpdate\x12&.settings_iface.v1.RevertUpdateRequest\x1a'.settings_iface.v1.RevertUpdateResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x7f\n" +
+	"\x13GetCheckoutSettings\x12-.settings_iface.v1.GetCheckoutSettingsRequest\x1a..settings_iface.v1.GetCheckoutSettingsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12{\n" +
 	"\x13SetCheckoutSettings\x12-.settings_iface.v1.SetCheckoutSettingsRequest\x1a..settings_iface.v1.SetCheckoutSettingsResponse\"\x05\x8a\xb5\x18\x01\x01BCZAgithub.com/justmart/backend/gen/settings_iface/v1;settingsifacev1b\x06proto3"
 
 var (

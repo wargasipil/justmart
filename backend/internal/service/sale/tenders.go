@@ -65,6 +65,7 @@ func tenderToProto(t *model.SaleTender) *posifacev1.SaleTender {
 		Amount:    t.Amount,
 		Received:  t.Received,
 		AccountId: common.Deref(t.AccountID),
+		PartNo:    t.PartNo,
 	}
 }
 

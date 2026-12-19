@@ -17,7 +17,7 @@ func (s *SaleService) RemoveItem(
 	req *connect.Request[posifacev1.RemoveItemRequest],
 ) (*connect.Response[posifacev1.RemoveItemResponse], error) {
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
+		sale, err := s.draftForWrite(ctx, tx, req.Msg.SaleId)
 		if err != nil {
 			return err
 		}

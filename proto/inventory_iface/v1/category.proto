@@ -46,6 +46,8 @@ service CategoryService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): the waiter's order screen reads it.
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc GetCategory(GetCategoryRequest) returns (GetCategoryResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;

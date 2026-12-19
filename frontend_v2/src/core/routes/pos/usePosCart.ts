@@ -50,7 +50,10 @@ export type TenderPart = { method: number; amount: bigint; received: bigint }[];
 
 // sent: an open order ("Bayar nanti") already in the kitchen and owed. The
 // till never discards one (the server refuses: sale.order_sent).
-const sent = (s: Sale | null) => !!s && s.sentAt > 0n;
+// A draft that lives somewhere else is kept the same way: a table's bill
+// (Meja, restaurant card R7) is freed by paying it, never by leaving the
+// order screen (the server refuses: sale.on_table).
+const sent = (s: Sale | null) => !!s && (s.sentAt > 0n || s.tableId !== "");
 
 // picksOf: a line's options and note to add it again (a unit change, a
 // copied cart). Only a line that has some sends them, so a shop without

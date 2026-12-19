@@ -47,12 +47,12 @@ func TestV2Resto_OwnerMenuAndCatalogs(t *testing.T) {
 	p.Goto("/")
 	san_e2e.Expect(p.Text("Bahan baku").First()).ToBeVisible()
 	menu := restoMenuText(p)
-	for _, want := range []string{"Dasbor", "Kasir", "Pesanan", "Menu", "Bahan baku", "Inventori", "Pembelian", "Pelanggan", "Analitik", "Laporan", "Kas & bank", "Pengguna", "Pengaturan"} {
+	for _, want := range []string{"Dasbor", "Kasir", "Meja", "Pesanan", "Menu", "Bahan baku", "Inventori", "Pembelian", "Pelanggan", "Analitik", "Laporan", "Kas & bank", "Pengguna", "Pengaturan"} {
 		if !strings.Contains(menu, want) {
 			t.Errorf("sidebar lacks %q: %s", want, menu)
 		}
 	}
-	for _, not := range []string{"Resep", "Obat", "Meja", "Dapur"} {
+	for _, not := range []string{"Resep", "Obat", "Dapur"} {
 		if strings.Contains(menu, not) {
 			t.Errorf("the owner's sidebar shows %q: %s", not, menu)
 		}

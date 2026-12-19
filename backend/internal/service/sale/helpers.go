@@ -133,13 +133,67 @@ func (s *SaleService) enrichSaleNames(ctx context.Context, sales []*posifacev1.S
 	if err != nil {
 		return err
 	}
+	// Meja (card R7): the table's and the Pelayan's names.
+	tableIDSet := map[string]struct{}{}
+	waiterIDSet := map[string]struct{}{}
+	for _, sl := range sales {
+		if sl.TableId != "" {
+			tableIDSet[sl.TableId] = struct{}{}
+		}
+		if sl.WaiterUserId != "" {
+			waiterIDSet[sl.WaiterUserId] = struct{}{}
+		}
+	}
+	tableNames, err := nameByID("dining_tables", tableIDSet)
+	if err != nil {
+		return err
+	}
+	waiterNames, err := nameByID("users", waiterIDSet)
+	if err != nil {
+		return err
+	}
 	for _, sl := range sales {
 		sl.CustomerName = custNames[sl.CustomerId]
+		sl.TableName = tableNames[sl.TableId]
+		sl.WaiterName = waiterNames[sl.WaiterUserId]
 		for _, it := range sl.Items {
 			it.ProductName = medNames[it.ProductId]
 		}
 	}
 	return nil
+}
+
+// RecomputeTotals re-derives a DRAFT sale's totals from its lines (exported
+// for TableService: Pisah bill / Gabung meja move lines between bills).
+func RecomputeTotals(tx *gorm.DB, saleID string) error { return recomputeSaleTotals(tx, saleID) }
+
+// BillsProto loads the given sales with their lines, options and paid parts,
+// in the order given, as the API returns them (names filled). Used by
+// TableService for a table's bills.
+func (s *SaleService) BillsProto(ctx context.Context, ids []string) ([]*posifacev1.Sale, error) {
+	if len(ids) == 0 {
+		return []*posifacev1.Sale{}, nil
+	}
+	var rows []model.Sale
+	if err := withItems(s.db.WithContext(ctx)).
+		Preload("Tenders", func(q *gorm.DB) *gorm.DB { return q.Order("sort_order") }).
+		Where("id IN ?", ids).Find(&rows).Error; err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	byID := make(map[string]*model.Sale, len(rows))
+	for i := range rows {
+		byID[rows[i].ID] = &rows[i]
+	}
+	out := make([]*posifacev1.Sale, 0, len(ids))
+	for _, id := range ids {
+		if r, ok := byID[id]; ok {
+			out = append(out, saleToProto(r))
+		}
+	}
+	if err := s.enrichSaleNames(ctx, out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error) {
@@ -159,7 +213,39 @@ func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error
 	if sale.Status != saleStatusDraft {
 		return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.not_draft")
 	}
+	// Bagi rata (card R7): once a part of the bill is paid, the bill is
+	// frozen (its parts were worked out from this total); the rest is paid
+	// with PayBillPart.
+	if sale.SplitParts > 0 {
+		paid, err := paidParts(tx, sale.ID)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInternal, err)
+		}
+		if paid > 0 {
+			return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
+		}
+	}
 	return &sale, nil
+}
+// draftForWrite is draftForUpdate for the RPCs a Pelayan may call (AddItem,
+// quantities, options, SendSale): a Pelayan works only on a table's bill
+// (Meja, card R7), never on the till's own cart.
+func (s *SaleService) draftForWrite(ctx context.Context, tx *gorm.DB, id string) (*model.Sale, error) {
+	sale, err := s.draftForUpdate(tx, id)
+	if err != nil {
+		return nil, err
+	}
+	if p, ok := auth.PrincipalFromContext(ctx); ok && p.Role == common.RoleWaiter && sale.TableID == nil {
+		return nil, common.TokenError(connect.CodePermissionDenied, "sale.waiter_table_only")
+	}
+	return sale, nil
+}
+
+// paidParts counts the parts of a Bagi rata bill already paid.
+func paidParts(tx *gorm.DB, saleID string) (int64, error) {
+	var n int64
+	err := tx.Model(&model.SaleTender{}).Where("sale_id = ? AND part_no > 0", saleID).Count(&n).Error
+	return n, err
 }
 
 func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, error) {

@@ -1135,9 +1135,9 @@ const file_inventory_iface_v1_category_proto_rawDesc = "" +
 	"\x19ResolveCategoriesResponse\x12?\n" +
 	"\n" +
 	"categories\x18\x01 \x03(\v2\x1f.inventory_iface.v1.CategoryRefR\n" +
-	"categories2\xb3\a\n" +
-	"\x0fCategoryService\x12q\n" +
-	"\x0eListCategories\x12).inventory_iface.v1.ListCategoriesRequest\x1a*.inventory_iface.v1.ListCategoriesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12h\n" +
+	"categories2\xb4\a\n" +
+	"\x0fCategoryService\x12r\n" +
+	"\x0eListCategories\x12).inventory_iface.v1.ListCategoriesRequest\x1a*.inventory_iface.v1.ListCategoriesResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12h\n" +
 	"\vGetCategory\x12&.inventory_iface.v1.GetCategoryRequest\x1a'.inventory_iface.v1.GetCategoryResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12o\n" +
 	"\x0eCreateCategory\x12).inventory_iface.v1.CreateCategoryRequest\x1a*.inventory_iface.v1.CreateCategoryResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12o\n" +
 	"\x0eUpdateCategory\x12).inventory_iface.v1.UpdateCategoryRequest\x1a*.inventory_iface.v1.UpdateCategoryResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12r\n" +

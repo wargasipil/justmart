@@ -64,6 +64,26 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out.OrderType = orderTypeFromString(s.OrderType)
 	out.ShiftId = common.Deref(s.ShiftID)
 	out.RefundShiftId = common.Deref(s.RefundShiftID)
+	out.TableId = common.Deref(s.TableID)
+	out.GuestCount = s.GuestCount
+	out.BillLabel = s.BillLabel
+	out.WaiterUserId = common.Deref(s.WaiterUserID)
+	if s.BillRequestedAt != nil {
+		out.BillRequestedAt = s.BillRequestedAt.Unix()
+	}
+	out.SplitParts = s.SplitParts
+	if s.SplitParts > 0 {
+		var paid int64
+		for i := range s.Tenders {
+			if s.Tenders[i].PartNo > 0 {
+				out.PartsPaid++
+				paid += s.Tenders[i].Amount
+			}
+		}
+		if s.Status == saleStatusDraft {
+			out.NextPartAmount = common.NextPartAmount(s.Total, paid, s.SplitParts, out.PartsPaid)
+		}
+	}
 	for i := range s.Items {
 		out.Items = append(out.Items, saleItemToProto(&s.Items[i]))
 	}

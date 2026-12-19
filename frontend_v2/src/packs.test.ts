@@ -161,6 +161,8 @@ describe("the restaurant pack @RESTO-1", () => {
     expect(menu(Role.OWNER)).toEqual([
       "/",
       "/pos",
+      // Meja (card R7): a work mode beside the Kasir.
+      "/tables",
       "/orders",
       // Shift kasir (card R4, core): the managers' shift history.
       "/shifts",
@@ -191,7 +193,7 @@ describe("the restaurant pack @RESTO-1", () => {
   });
 
   it("gives the Kasir the till, no Bahan baku and no money pages", () => {
-    expect(menu(Role.CASHIER)).toEqual(["/", "/pos", "/orders", "/products", "/inventory/transfers", "/customers"]);
+    expect(menu(Role.CASHIER)).toEqual(["/", "/pos", "/tables", "/orders", "/products", "/inventory/transfers", "/customers"]);
   });
 
   it("gives the Pelayan only Meja and the kitchen only Dapur; neither gets the Kasir", () => {

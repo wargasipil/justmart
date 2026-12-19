@@ -2490,7 +2490,7 @@ const file_inventory_iface_v1_recipe_proto_rawDesc = "" +
 	"\x18INGREDIENT_FILTER_TO_BUY\x10\x01\x12\x1b\n" +
 	"\x17INGREDIENT_FILTER_MINUS\x10\x02\x12\x1c\n" +
 	"\x18INGREDIENT_FILTER_UNUSED\x10\x03\x12\x1e\n" +
-	"\x1aINGREDIENT_FILTER_ARCHIVED\x10\x042\x98\f\n" +
+	"\x1aINGREDIENT_FILTER_ARCHIVED\x10\x042\x99\f\n" +
 	"\rRecipeService\x12b\n" +
 	"\tGetRecipe\x12$.inventory_iface.v1.GetRecipeRequest\x1a%.inventory_iface.v1.GetRecipeResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12l\n" +
 	"\rAddRecipeLine\x12(.inventory_iface.v1.AddRecipeLineRequest\x1a).inventory_iface.v1.AddRecipeLineResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12u\n" +
@@ -2501,8 +2501,8 @@ const file_inventory_iface_v1_recipe_proto_rawDesc = "" +
 	"\x0eListRecipeUses\x12).inventory_iface.v1.ListRecipeUsesRequest\x1a*.inventory_iface.v1.ListRecipeUsesResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12h\n" +
 	"\vGetMenuItem\x12&.inventory_iface.v1.GetMenuItemRequest\x1a'.inventory_iface.v1.GetMenuItemResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12e\n" +
 	"\n" +
-	"SetSoldOut\x12%.inventory_iface.v1.SetSoldOutRequest\x1a&.inventory_iface.v1.SetSoldOutResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12h\n" +
-	"\vGetPortions\x12&.inventory_iface.v1.GetPortionsRequest\x1a'.inventory_iface.v1.GetPortionsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12l\n" +
+	"SetSoldOut\x12%.inventory_iface.v1.SetSoldOutRequest\x1a&.inventory_iface.v1.SetSoldOutResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12i\n" +
+	"\vGetPortions\x12&.inventory_iface.v1.GetPortionsRequest\x1a'.inventory_iface.v1.GetPortionsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12l\n" +
 	"\rSetSellWindow\x12(.inventory_iface.v1.SetSellWindowRequest\x1a).inventory_iface.v1.SetSellWindowResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12r\n" +
 	"\x0fListIngredients\x12*.inventory_iface.v1.ListIngredientsRequest\x1a+.inventory_iface.v1.ListIngredientsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12~\n" +
 	"\x13GetIngredientCounts\x12..inventory_iface.v1.GetIngredientCountsRequest\x1a/.inventory_iface.v1.GetIngredientCountsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +

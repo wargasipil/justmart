@@ -23,7 +23,7 @@ func (s *SaleService) AddItem(
 	}
 
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
+		sale, err := s.draftForWrite(ctx, tx, req.Msg.SaleId)
 		if err != nil {
 			return err
 		}

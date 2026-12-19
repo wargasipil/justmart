@@ -1,6 +1,6 @@
 import { EmptyState } from "@wargasipil/san-ui-kit";
 import { AppShell } from "@wargasipil/san-ui-kit";
-import { ChefHat, LayoutGrid, Wheat } from "lucide-react";
+import { ChefHat, Wheat } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, type RouteObject } from "react-router";
@@ -17,6 +17,8 @@ import KasirPage from "./kasir/KasirPage";
 import IngredientPage from "./recipes/IngredientPage";
 import IngredientsPage from "./recipes/IngredientsPage";
 import MenuItemPage from "./recipes/MenuItemPage";
+import MejaPage from "./tables/MejaPage";
+import TableOrderPage from "./tables/TableOrderPage";
 
 // The restaurant pack's screens. R1 is the skeleton: Menu and Bahan baku are
 // core's catalog list narrowed to one product kind with the pack's words; the
@@ -42,7 +44,7 @@ export const INGREDIENTS_VIEW: CatalogView = {
 };
 
 // A role's own screen that a later card builds, until then.
-function Upcoming({ icon, which }: { icon: ReactNode; which: "tables" | "kitchen" }) {
+function Upcoming({ icon, which }: { icon: ReactNode; which: "kitchen" }) {
   const { t } = useTranslation();
   return (
     <AppShell.Page width="detail">
@@ -77,11 +79,15 @@ export const routes: Record<string, RouteObject[]> = {
     { path: "ingredients", element: <IngredientsPage /> },
     { path: "ingredients/:id", element: <IngredientPage /> },
   ],
-  tables: [{ path: "tables/*", element: <Upcoming which="tables" icon={<LayoutGrid />} /> }],
   kitchen: [{ path: "kitchen/*", element: <Upcoming which="kitchen" icon={<ChefHat />} /> }],
 };
 
-// The Kasir resto (card R5) replaces core's cashier at /pos.
+// The Kasir resto (card R5) replaces core's cashier at /pos; Meja (card R7)
+// is a work mode beside it: the floor, and a table's bill taking dishes.
 export const workRoutes: Record<string, RouteObject[]> = {
   pos: [{ path: "pos", element: <KasirPage /> }],
+  tables: [
+    { path: "tables", element: <MejaPage /> },
+    { path: "tables/:tableId/bill/:saleId", element: <TableOrderPage /> },
+  ],
 };

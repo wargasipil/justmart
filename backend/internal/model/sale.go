@@ -55,6 +55,16 @@ type Sale struct {
 	// the shift whose drawer paid a refund back (nil = none).
 	ShiftID       *string `gorm:"type:uuid;column:shift_id"`
 	RefundShiftID *string `gorm:"type:uuid;column:refund_shift_id"`
+	// Meja (card R7): the table an open bill sits on (kept after it is
+	// paid), the covers, the bill's letter on its table ("A", "B" after a
+	// Pisah bill), who opened the table (the Pelayan), when the guests asked
+	// for the bill, and Bagi rata's number of parts (0 = not split equally).
+	TableID         *string    `gorm:"type:uuid;column:table_id"`
+	GuestCount      int32      `gorm:"not null;default:0;column:guest_count"`
+	BillLabel       string     `gorm:"not null;default:'';column:bill_label"`
+	WaiterUserID    *string    `gorm:"type:uuid;column:waiter_user_id"`
+	BillRequestedAt *time.Time `gorm:"column:bill_requested_at"`
+	SplitParts      int32      `gorm:"not null;default:0;column:split_parts"`
 
 	Items   []SaleItem   `gorm:"foreignKey:SaleID"`
 	Tenders []SaleTender `gorm:"foreignKey:SaleID"`
@@ -71,7 +81,10 @@ type SaleTender struct {
 	Received      int64   `gorm:"not null;default:0"`
 	AccountID     *string `gorm:"type:uuid;column:account_id"`
 	SortOrder     int32   `gorm:"not null;default:0;column:sort_order"`
-	CreatedAt     time.Time
+	// Bagi rata (card R7): the part of an equally split bill this tender
+	// paid (1..N; 0 = an ordinary tender).
+	PartNo    int32 `gorm:"not null;default:0;column:part_no"`
+	CreatedAt time.Time
 }
 
 func (SaleTender) TableName() string { return "sale_tenders" }

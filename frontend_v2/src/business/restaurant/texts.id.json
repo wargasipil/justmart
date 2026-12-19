@@ -47,10 +47,41 @@
   },
   "tables": {
     "title": "Meja",
+    "setup": {
+      "title": "Meja & area",
+      "areasTitle": "Area dan meja",
+      "areasText": "Area (Dalam, Teras, Lantai 2) dan meja di setiap area, tampil sebagai kartu di layar Meja. Denah meja menyusul.",
+      "areaPlaceholder": "Nama area, mis. Teras",
+      "areaName": "Nama area",
+      "addArea": "Tambah area",
+      "areaAdded": "Area {{name}} ditambahkan",
+      "renameArea": "Ganti nama area",
+      "deleteArea": "Hapus area",
+      "deleteAreaTitle": "Hapus area {{name}}?",
+      "deleteAreaText": "Hanya area tanpa meja yang bisa dihapus.",
+      "tableCount": "{{n}} meja",
+      "tableName": "Nama meja",
+      "seats": "Kursi",
+      "seatsUnit": "kursi",
+      "addTable": "Tambah meja",
+      "deleteTable": "Hapus meja {{name}}",
+      "deleteTableTitle": "Hapus meja {{name}}?",
+      "deleteTableText": "Meja yang sedang terisi tidak bisa dihapus. Riwayat penjualannya tetap ada.",
+      "longTitle": "Meja lama terbuka",
+      "longText": "Kartu meja berubah jingga kalau tamunya sudah duduk lebih lama dari ini.",
+      "longLabel": "Tandai setelah",
+      "longHelp": "10 sampai 720 menit; bawaan 90.",
+      "minutes": "menit",
+      "saved": "Tersimpan",
+      "failed": "Belum tersimpan"
+    },
     "upcoming": "Di sini Anda akan melihat meja per area dan mencatat pesanan tamu untuk dikirim ke dapur. Layar meja sedang disiapkan."
   },
   "kitchen": {
     "title": "Dapur",
+    "setup": {
+      "title": "Dapur & printer"
+    },
     "upcoming": "Di sini dapur akan melihat pesanan yang masuk dan menandai yang sudah selesai. Layar dapur sedang disiapkan."
   },
   "ingredient": {
@@ -319,6 +350,11 @@
     "key": {
       "search": "Cari",
       "back": "Kembali"
+    }
+  },
+  "channels": {
+    "setup": {
+      "title": "Saluran penjualan"
     }
   },
   "reports": {

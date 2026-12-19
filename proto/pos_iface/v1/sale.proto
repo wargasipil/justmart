@@ -41,6 +41,7 @@ message SaleTender {
   int64 amount = 3;    // what this tender paid of the bill
   int64 received = 4;  // cash handed over (CASH; change = received - amount), else = amount
   string account_id = 5; // the Keuangan account it went to ("" = none set up)
+  int32 part_no = 6;     // Bagi rata: the part it paid (1..N; 0 = an ordinary tender)
 }
 
 // A tender as the till sends it with CompleteSale.
@@ -142,6 +143,24 @@ message Sale {
   // Kasir resto (card R5): how the order is taken. A restaurant order is
   // DINE_IN unless the till said otherwise (set by SetOrderInfo).
   OrderType order_type = 41;
+  // Meja (card R7): the table an open bill sits on ("" = none; kept on the
+  // paid sale), its name, the covers, the bill's letter on its table ("A",
+  // "B" after Pisah bill), who opened the table and when the guests asked for
+  // the bill (unix, 0 = not yet).
+  string table_id = 42;
+  string table_name = 43;
+  int32 guest_count = 44;
+  string bill_label = 45;
+  string waiter_user_id = 46;
+  string waiter_name = 47;
+  int64 bill_requested_at = 48;
+  // Bagi rata: the bill is paid in split_parts parts (0 = not split
+  // equally), parts_paid of them are paid (tenders with part_no), and the
+  // next part costs next_part_amount (the rest shared evenly over the parts
+  // left, the odd rupiah on the earlier parts; the last part = the rest).
+  int32 split_parts = 49;
+  int32 parts_paid = 50;
+  int64 next_part_amount = 51;
 }
 
 message SaleItem {
@@ -206,6 +225,7 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc ListSales(ListSalesRequest) returns (ListSalesResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
@@ -218,18 +238,24 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): a table's bill only (sale.waiter_table_only).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc SetItemQuantity(SetItemQuantityRequest) returns (SetItemQuantityResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): a table's bill only (sale.waiter_table_only).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc RemoveItem(RemoveItemRequest) returns (RemoveItemResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): a table's bill only (sale.waiter_table_only).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc SetSaleCustomer(SetSaleCustomerRequest) returns (SetSaleCustomerResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
@@ -366,6 +392,8 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): a table's bill only (sale.waiter_table_only).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   // ListOpenOrders lists the open orders of the caller's warehouse ("Belum
   // bayar"), the one waiting longest first. Restaurant only.
@@ -384,12 +412,24 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): a table's bill only (sale.waiter_table_only).
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   // SetOrderInfo sets a DRAFT order's type (Makan di sini / Bawa pulang /
   // Ojol; UNSPECIFIED = unchanged) and the name it is called by (Kasir resto,
   // card R5). It gives the order the day's queue number when it has none.
   // Restaurant only.
   rpc SetOrderInfo(SetOrderInfoRequest) returns (SetOrderInfoResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // PayBillPart pays the next part of a bill split equally (Bagi rata, card
+  // R7): one method, the part's amount (Sale.next_part_amount). A paid part
+  // stays on the DRAFT bill as a tender; the last part completes the sale
+  // with every part as its tenders. Restaurant only; never a Pelayan's.
+  rpc PayBillPart(PayBillPartRequest) returns (PayBillPartResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
@@ -411,6 +451,19 @@ message SetItemOptionsRequest {
 }
 message SetItemOptionsResponse { Sale sale = 1; }
 
+message PayBillPartRequest {
+  string sale_id = 1;
+  TenderMethod method = 2;
+  int64 received = 3;  // cash handed over (0 = exactly the part)
+  string shift_id = 4; // the till's open shift, as CompleteSale
+}
+message PayBillPartResponse {
+  Sale sale = 1;
+  int32 part_no = 2;   // the part just paid
+  int64 amount = 3;    // what it paid
+  int64 change = 4;    // cash back
+  bool completed = 5;  // the last part: the sale is COMPLETED
+}
 
 message SendSaleRequest {
   string sale_id = 1;

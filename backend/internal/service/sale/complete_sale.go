@@ -56,7 +56,48 @@ func (s *SaleService) CompleteSale(
 		if err != nil {
 			return err
 		}
+		return s.completeTx(ctx, tx, caller, sale, completeInput{
+			credit: credit, split: split, paymentStr: paymentStr, paidAmount: req.Msg.PaidAmount,
+			tenders: tenders, shiftID: req.Msg.ShiftId, dueDate: req.Msg.DueDate, downPayment: req.Msg.DownPayment,
+		}, now)
+	})
+	if err != nil {
+		return nil, common.AsConnectErr(err)
+	}
 
+	sale, err := s.loadFull(ctx, req.Msg.SaleId)
+	if err != nil {
+		return nil, err
+	}
+	out, err := s.fullToProto(ctx, sale)
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&posifacev1.CompleteSaleResponse{Sale: out}), nil
+}
+
+// completeInput is what CompleteSale was asked: the payment, the tenders of a
+// split (tendersSaved: they are already on the bill, the paid parts of a Bagi
+// rata bill, card R7), the till's shift and a credit sale's terms.
+type completeInput struct {
+	credit       bool
+	split        bool
+	paymentStr   string
+	paidAmount   int64
+	tenders      []model.SaleTender
+	tendersSaved bool
+	shiftID      string
+	dueDate      string
+	downPayment  int64
+}
+
+// completeTx finishes the locked DRAFT sale in tx: stock out (FEFO, recipes),
+// totals, payment, sale number, the kitchen and Keuangan's event. Shared by
+// CompleteSale and PayBillPart's last part.
+func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.Principal, sale *model.Sale, in completeInput, now time.Time) error {
+	credit, split, paymentStr, tenders := in.credit, in.split, in.paymentStr, in.tenders
+	var err error
+	{
 		var items []model.SaleItem
 		if err := tx.Where("sale_id = ?", sale.ID).Order("created_at").Find(&items).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
@@ -90,16 +131,16 @@ func (s *SaleService) CompleteSale(
 			if common.Deref(sale.CustomerID) == "" {
 				return common.TokenError(connect.CodeFailedPrecondition, "sale.credit_customer_required")
 			}
-			if dueDate, err = parseDueDate(req.Msg.DueDate, now); err != nil {
+			if dueDate, err = parseDueDate(in.dueDate, now); err != nil {
 				return err
 			}
-			if req.Msg.DownPayment < 0 || req.Msg.DownPayment >= sale.Total {
+			if in.downPayment < 0 || in.downPayment >= sale.Total {
 				return common.TokenError(connect.CodeInvalidArgument, "sale.credit_down_payment_invalid")
 			}
-			if paymentStr == paymentCash && req.Msg.PaidAmount < req.Msg.DownPayment {
+			if paymentStr == paymentCash && in.paidAmount < in.downPayment {
 				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
 			}
-		} else if !split && paymentStr == paymentCash && req.Msg.PaidAmount < sale.Total {
+		} else if !split && paymentStr == paymentCash && in.paidAmount < sale.Total {
 			// Cash requires paid_amount >= total. Non-cash settles externally.
 			return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
 		}
@@ -114,7 +155,7 @@ func (s *SaleService) CompleteSale(
 		if err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		shiftID, err := common.TillShift(tx, req.Msg.ShiftId, saleWh, requireShift)
+		shiftID, err := common.TillShift(tx, in.shiftID, saleWh, requireShift)
 		if err != nil {
 			return err
 		}
@@ -168,8 +209,12 @@ func (s *SaleService) CompleteSale(
 
 		// Split payment: the tenders must add up to the recomputed total; the
 		// money handed over in all is the sale's paid_amount.
-		paidAmount := req.Msg.PaidAmount
-		if split {
+		paidAmount := in.paidAmount
+		if split && in.tendersSaved {
+			if paidAmount, err = checkSavedTenders(tx, sale, tenders); err != nil {
+				return err
+			}
+		} else if split {
 			if paidAmount, err = saveTenders(tx, sale, tenders); err != nil {
 				return err
 			}
@@ -206,8 +251,8 @@ func (s *SaleService) CompleteSale(
 		if credit {
 			updates["is_credit"] = true
 			updates["due_date"] = dueDate
-			updates["down_payment"] = req.Msg.DownPayment
-			updates["settled_amount"] = req.Msg.DownPayment
+			updates["down_payment"] = in.downPayment
+			updates["settled_amount"] = in.downPayment
 		} else {
 			// Paid in full at the till (total as recomputed above).
 			updates["settled_amount"] = gorm.Expr("total")
@@ -224,7 +269,7 @@ func (s *SaleService) CompleteSale(
 		sale.PaidAmount = paidAmount
 		sale.QueueNo = queueNo
 		sale.IsCredit = credit
-		sale.DownPayment = req.Msg.DownPayment
+		sale.DownPayment = in.downPayment
 
 		// Kasir resto (card R5): paying a restaurant order sends the kitchen
 		// whatever it has not had yet ("Bayar & kirim ke dapur"; an order
@@ -241,18 +286,5 @@ func (s *SaleService) CompleteSale(
 		// sends this payment source to right now ("" = not set up). A credit
 		// sale announces only its down payment: the rest is owed, not taken.
 		return enqueueSaleCompleted(tx, sale, paymentStr, now)
-	})
-	if err != nil {
-		return nil, common.AsConnectErr(err)
 	}
-
-	sale, err := s.loadFull(ctx, req.Msg.SaleId)
-	if err != nil {
-		return nil, err
-	}
-	out, err := s.fullToProto(ctx, sale)
-	if err != nil {
-		return nil, err
-	}
-	return connect.NewResponse(&posifacev1.CompleteSaleResponse{Sale: out}), nil
 }

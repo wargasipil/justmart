@@ -202,6 +202,8 @@ service ProductService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    // Pelayan (card R7): the waiter's order screen reads it.
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   // GetProductsSummary aggregates ready + on-order stock (count and valuation at
   // cost) over ALL products matching the same filters as ListProducts — not the

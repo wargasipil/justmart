@@ -1,0 +1,258 @@
+syntax = "proto3";
+
+package pos_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+import "pos_iface/v1/sale.proto";
+
+option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
+
+// Meja (card R7, mockups resto_meja_1 + resto_split_1): the restaurant's
+// floor. Areas and tables per outlet (the caller's active warehouse), a simple
+// card grid (a drawn floor plan is a later card). An open bill is a DRAFT sale
+// on a table; a table may hold several bills (Pisah bill) and is free again
+// when the last one is paid.
+//
+// What is NOT here: taking money. Paying a bill is SaleService.CompleteSale
+// (or PayBillPart for a bill split equally), which a Pelayan (WAITER) never
+// has. The Pelayan opens tables, adds dishes (SaleService.AddItem on the
+// table's bill), sends them to the kitchen and asks for the bill.
+// Restaurant only (business/gate.go).
+service TableService {
+  // GetFloor: every live area and table of the outlet with each table's
+  // occupancy, the "open too long" minutes, and the open take-away / ojol
+  // orders waiting (the two buttons bottom-left of the mockup).
+  rpc GetFloor(GetFloorRequest) returns (GetFloorResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+
+  // Pengaturan > Meja & area: managers.
+  rpc CreateArea(CreateAreaRequest) returns (CreateAreaResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateArea(UpdateAreaRequest) returns (UpdateAreaResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // DeleteArea archives an area that has no live table (table.area_not_empty).
+  rpc DeleteArea(DeleteAreaRequest) returns (DeleteAreaResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc CreateTable(CreateTableRequest) returns (CreateTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateTable(UpdateTableRequest) returns (UpdateTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // DeleteTable archives a free table (table.has_open_bill while taken).
+  rpc DeleteTable(DeleteTableRequest) returns (DeleteTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // SetTableSettings: "Meja lama terbuka" after N minutes (default 90). Owner.
+  rpc SetTableSettings(SetTableSettingsRequest) returns (SetTableSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+
+  // Floor actions: every serving role, the Pelayan included (no money).
+  // OpenTable seats guests at a free table (a first bill, "A") or returns the
+  // bills of a taken one (resumed).
+  rpc OpenTable(OpenTableRequest) returns (OpenTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  rpc GetTable(GetTableRequest) returns (GetTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  rpc SetGuests(SetGuestsRequest) returns (SetGuestsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // MoveTable moves every bill of a table to a free one (Pindah meja).
+  rpc MoveTable(MoveTableRequest) returns (MoveTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // MergeTables puts every dish of from's bills on into's first bill and
+  // frees from (Gabung meja). The guests add up.
+  rpc MergeTables(MergeTablesRequest) returns (MergeTablesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // SplitBill moves dishes, single portions too, to a new bill on the same
+  // table (Pisah bill > Per menu), or to another bill of it.
+  rpc SplitBill(SplitBillRequest) returns (SplitBillResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // SplitEqual sets a bill to be paid in N equal parts (Pisah bill > Bagi
+  // rata, 2..20; 0 = undo while no part is paid).
+  rpc SplitEqual(SplitEqualRequest) returns (SplitEqualResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // RequestBill: the guests asked for the bill ("Minta bill"); the cashier
+  // sees it on the table's card.
+  rpc RequestBill(RequestBillRequest) returns (RequestBillResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // CloseTable frees a table opened by mistake: only while none of its bills
+  // has a dish (table.not_empty).
+  rpc CloseTable(CloseTableRequest) returns (CloseTableResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+}
+
+message TableArea {
+  string id = 1;
+  string name = 2;
+  int32 sort_order = 3;
+  int32 table_count = 4;
+}
+
+// A table with its occupancy (computed from its DRAFT bills).
+message DiningTable {
+  string id = 1;
+  string area_id = 2;
+  string name = 3;
+  int32 seats = 4;
+  int32 sort_order = 5;
+  // Occupancy: 0 bills = free.
+  int32 bill_count = 6;
+  int32 guest_count = 7;
+  int64 total = 8;         // all its bills, minus parts already paid
+  int64 opened_at = 9;     // unix: its oldest bill
+  string waiter_name = 10;
+  int32 item_count = 11;   // portions on its bills
+  int32 unsent_count = 12; // portions not sent to the kitchen yet
+  bool bill_requested = 13;
+}
+
+message GetFloorRequest {}
+message GetFloorResponse {
+  repeated TableArea areas = 1;
+  repeated DiningTable tables = 2;   // every live table, area by area
+  int32 open_too_long_minutes = 3;   // the amber card after this
+  int32 takeaway_open = 4;           // open (sent, unpaid) Bawa pulang orders
+  int32 ojol_open = 5;               // open Ojol orders
+}
+
+message CreateAreaRequest { string name = 1; }
+message CreateAreaResponse { TableArea area = 1; }
+message UpdateAreaRequest {
+  string id = 1;
+  string name = 2;
+  optional int32 sort_order = 3;
+}
+message UpdateAreaResponse { TableArea area = 1; }
+message DeleteAreaRequest { string id = 1; }
+message DeleteAreaResponse {}
+
+message CreateTableRequest {
+  string area_id = 1;
+  string name = 2;   // "4", "T1", "Bar 2"; unique per outlet
+  int32 seats = 3;
+}
+message CreateTableResponse { DiningTable table = 1; }
+message UpdateTableRequest {
+  string id = 1;
+  string area_id = 2;
+  string name = 3;
+  int32 seats = 4;
+}
+message UpdateTableResponse { DiningTable table = 1; }
+message DeleteTableRequest { string id = 1; }
+message DeleteTableResponse {}
+
+message SetTableSettingsRequest { int32 open_too_long_minutes = 1; } // 10..720
+message SetTableSettingsResponse { int32 open_too_long_minutes = 1; }
+
+message OpenTableRequest {
+  string table_id = 1;
+  int32 guest_count = 2;
+}
+message OpenTableResponse {
+  DiningTable table = 1;
+  repeated Sale bills = 2;
+  bool resumed = 3; // the table was already taken: its bills
+}
+message GetTableRequest { string table_id = 1; }
+message GetTableResponse {
+  DiningTable table = 1;
+  repeated Sale bills = 2; // its open bills, A first, with items
+}
+message SetGuestsRequest {
+  string table_id = 1;
+  int32 guest_count = 2;
+}
+message SetGuestsResponse { DiningTable table = 1; }
+message MoveTableRequest {
+  string from_table_id = 1;
+  string to_table_id = 2;
+}
+message MoveTableResponse { DiningTable table = 1; }
+message MergeTablesRequest {
+  string from_table_id = 1;
+  string into_table_id = 2;
+}
+message MergeTablesResponse {
+  DiningTable table = 1;
+  repeated Sale bills = 2;
+}
+message SplitLine {
+  string item_id = 1;
+  int32 qty = 2; // portions of the line to move (1..its qty)
+}
+message SplitBillRequest {
+  string sale_id = 1;
+  repeated SplitLine lines = 2;
+  string into_sale_id = 3; // "" = a new bill on the same table
+}
+message SplitBillResponse { repeated Sale bills = 1; }
+message SplitEqualRequest {
+  string sale_id = 1;
+  int32 parts = 2;
+}
+message SplitEqualResponse { Sale bill = 1; }
+message RequestBillRequest { string sale_id = 1; }
+message RequestBillResponse { Sale bill = 1; }
+message CloseTableRequest { string table_id = 1; }
+message CloseTableResponse {}

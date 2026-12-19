@@ -105,6 +105,8 @@ const (
 	// SaleServiceSetOrderInfoProcedure is the fully-qualified name of the SaleService's SetOrderInfo
 	// RPC.
 	SaleServiceSetOrderInfoProcedure = "/pos_iface.v1.SaleService/SetOrderInfo"
+	// SaleServicePayBillPartProcedure is the fully-qualified name of the SaleService's PayBillPart RPC.
+	SaleServicePayBillPartProcedure = "/pos_iface.v1.SaleService/PayBillPart"
 )
 
 // SaleServiceClient is a client for the pos_iface.v1.SaleService service.
@@ -180,6 +182,11 @@ type SaleServiceClient interface {
 	// card R5). It gives the order the day's queue number when it has none.
 	// Restaurant only.
 	SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error)
+	// PayBillPart pays the next part of a bill split equally (Bagi rata, card
+	// R7): one method, the part's amount (Sale.next_part_amount). A paid part
+	// stays on the DRAFT bill as a tender; the last part completes the sale
+	// with every part as its tenders. Restaurant only; never a Pelayan's.
+	PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error)
 }
 
 // NewSaleServiceClient constructs a client for the pos_iface.v1.SaleService service. By default, it
@@ -355,6 +362,12 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(saleServiceMethods.ByName("SetOrderInfo")),
 			connect.WithClientOptions(opts...),
 		),
+		payBillPart: connect.NewClient[v1.PayBillPartRequest, v1.PayBillPartResponse](
+			httpClient,
+			baseURL+SaleServicePayBillPartProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("PayBillPart")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -387,6 +400,7 @@ type saleServiceClient struct {
 	listOpenOrders        *connect.Client[v1.ListOpenOrdersRequest, v1.ListOpenOrdersResponse]
 	setItemOptions        *connect.Client[v1.SetItemOptionsRequest, v1.SetItemOptionsResponse]
 	setOrderInfo          *connect.Client[v1.SetOrderInfoRequest, v1.SetOrderInfoResponse]
+	payBillPart           *connect.Client[v1.PayBillPartRequest, v1.PayBillPartResponse]
 }
 
 // StartSale calls pos_iface.v1.SaleService.StartSale.
@@ -524,6 +538,11 @@ func (c *saleServiceClient) SetOrderInfo(ctx context.Context, req *connect.Reque
 	return c.setOrderInfo.CallUnary(ctx, req)
 }
 
+// PayBillPart calls pos_iface.v1.SaleService.PayBillPart.
+func (c *saleServiceClient) PayBillPart(ctx context.Context, req *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error) {
+	return c.payBillPart.CallUnary(ctx, req)
+}
+
 // SaleServiceHandler is an implementation of the pos_iface.v1.SaleService service.
 type SaleServiceHandler interface {
 	StartSale(context.Context, *connect.Request[v1.StartSaleRequest]) (*connect.Response[v1.StartSaleResponse], error)
@@ -597,6 +616,11 @@ type SaleServiceHandler interface {
 	// card R5). It gives the order the day's queue number when it has none.
 	// Restaurant only.
 	SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error)
+	// PayBillPart pays the next part of a bill split equally (Bagi rata, card
+	// R7): one method, the part's amount (Sale.next_part_amount). A paid part
+	// stays on the DRAFT bill as a tender; the last part completes the sale
+	// with every part as its tenders. Restaurant only; never a Pelayan's.
+	PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error)
 }
 
 // NewSaleServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -768,6 +792,12 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(saleServiceMethods.ByName("SetOrderInfo")),
 		connect.WithHandlerOptions(opts...),
 	)
+	saleServicePayBillPartHandler := connect.NewUnaryHandler(
+		SaleServicePayBillPartProcedure,
+		svc.PayBillPart,
+		connect.WithSchema(saleServiceMethods.ByName("PayBillPart")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/pos_iface.v1.SaleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SaleServiceStartSaleProcedure:
@@ -824,6 +854,8 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 			saleServiceSetItemOptionsHandler.ServeHTTP(w, r)
 		case SaleServiceSetOrderInfoProcedure:
 			saleServiceSetOrderInfoHandler.ServeHTTP(w, r)
+		case SaleServicePayBillPartProcedure:
+			saleServicePayBillPartHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -939,4 +971,8 @@ func (UnimplementedSaleServiceHandler) SetItemOptions(context.Context, *connect.
 
 func (UnimplementedSaleServiceHandler) SetOrderInfo(context.Context, *connect.Request[v1.SetOrderInfoRequest]) (*connect.Response[v1.SetOrderInfoResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.SetOrderInfo is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.PayBillPart is not implemented"))
 }

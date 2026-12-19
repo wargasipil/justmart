@@ -13,7 +13,7 @@ import type { Kasir } from "../useKasir";
 import { KR } from "../useKasir";
 
 // TopBar: the phone screen's title bar (back, title, the menu at the end).
-function TopBar({ title, onBack, back, end }: { title: string; onBack(): void; back: "close" | "back"; end?: ReactNode }) {
+export function TopBar({ title, onBack, back, end }: { title: string; onBack(): void; back: "close" | "back"; end?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <Flex as="header" align="center" gap="1" px="2" h="12" bg="surface" borderBottomWidth="1px" borderColor="border" position="sticky" top="0" zIndex="docked" flexShrink={0}>
@@ -31,7 +31,7 @@ function TopBar({ title, onBack, back, end }: { title: string; onBack(): void; b
 }
 
 // BottomBar: the screen's actions, pinned above the phone's safe area.
-function BottomBar({ children }: { children: ReactNode }) {
+export function BottomBar({ children }: { children: ReactNode }) {
   return (
     <Box position="fixed" insetX="0" bottom="0" p="3" pb="calc(0.75rem + env(safe-area-inset-bottom))" bg="surface" borderTopWidth="1px" borderColor="border" zIndex="sticky">
       {children}
@@ -48,6 +48,9 @@ export interface PhoneKasirProps {
   warehouse: ReactNode;
   shift: ReactNode;
   onExit(): void;
+  // A table's bill (Meja, card R7): the screens' title ("Meja 4") and no
+  // order type (a table is Makan di sini).
+  table?: string;
 }
 
 // PhoneKasir is the Kasir resto on a phone (a warung with only a phone):
@@ -55,11 +58,11 @@ export interface PhoneKasirProps {
 // (order type, name, lines with options and notes) -> Bayar (method, amount,
 // change; then the ticket goes to the kitchen). Bayar nanti: Pesanan ends in
 // "Kirim ke dapur", and Belum bayar is in the menu.
-export function PhoneKasir({ k, grid, head, lines, waiting, warehouse, shift, onExit }: PhoneKasirProps) {
+export function PhoneKasir({ k, grid, head, lines, waiting, warehouse, shift, onExit, table }: PhoneKasirProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const q = queueLabel(k.sale?.queueNo ?? 0);
-  const title = (key: string) => (q ? t(`${KR}${key}`, { no: q }) : t(`${KR}${key}New`));
+  const title = (key: string) => (table ? table : q ? t(`${KR}${key}`, { no: q }) : t(`${KR}${key}New`));
   const menuEnd = (
     <>
       {shift}
@@ -161,7 +164,7 @@ export function PhoneKasir({ k, grid, head, lines, waiting, warehouse, shift, on
 
   return (
     <>
-      <TopBar title={q ? t(`${KR}phoneTitle`, { no: q }) : t("v2.pos.title")} back="close" onBack={onExit} end={menuEnd} />
+      <TopBar title={table ?? (q ? t(`${KR}phoneTitle`, { no: q }) : t("v2.pos.title"))} back="close" onBack={onExit} end={menuEnd} />
       <Box p="3" pb="28">
         <MenuGrid {...grid} compact />
       </Box>

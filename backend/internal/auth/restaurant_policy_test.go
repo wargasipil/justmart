@@ -17,8 +17,8 @@ import (
 // default: every RPC lists its roles, so a new role starts with no access.
 // Pelayan (WAITER) never takes money, Dapur (KITCHEN) only works the kitchen
 // screen; in R1 both may only pick their session warehouse (and their own
-// account, which is open to every signed-in role). Later cards (tables R7, the
-// kitchen screen R8) widen this list on purpose: update it with them.
+// account, which is open to every signed-in role). Tables (R7) widened the
+// Pelayan's list; the kitchen screen (R8) will widen Dapur's: update it then.
 // acceptance: RESTO-3
 func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 	t.Parallel()
@@ -34,12 +34,42 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		sort.Strings(out)
 		return out
 	}
-	want := []string{
+	base := []string{
 		"/warehouse_iface.v1.WarehouseService/ListUserWarehouses",
 		"/warehouse_iface.v1.WarehouseService/SetDefaultWarehouse",
 	}
-	require.Equal(t, want, granted("WAITER"))
-	require.Equal(t, want, granted("KITCHEN"))
+	require.Equal(t, base, granted("KITCHEN"))
+	// Pelayan (Meja, card R7): the floor (tables, bills on them, split, move,
+	// merge, Minta bill), the menu the phone order screen reads, and the
+	// writes on a TABLE's bill (sale.waiter_table_only): add, change, remove
+	// dishes, send them to the kitchen. Never a payment.
+	waiter := append([]string{
+		"/inventory_iface.v1.CategoryService/ListCategories",
+		"/inventory_iface.v1.ModifierService/GetOptions",
+		"/inventory_iface.v1.ModifierService/ListNoteChips",
+		"/inventory_iface.v1.ProductService/ListProducts",
+		"/inventory_iface.v1.RecipeService/GetPortions",
+		"/inventory_iface.v1.StockMovementService/GetStockLevels",
+		"/pos_iface.v1.SaleService/AddItem",
+		"/pos_iface.v1.SaleService/GetSale",
+		"/pos_iface.v1.SaleService/RemoveItem",
+		"/pos_iface.v1.SaleService/SendSale",
+		"/pos_iface.v1.SaleService/SetItemOptions",
+		"/pos_iface.v1.SaleService/SetItemQuantity",
+		"/pos_iface.v1.TableService/CloseTable",
+		"/pos_iface.v1.TableService/GetFloor",
+		"/pos_iface.v1.TableService/GetTable",
+		"/pos_iface.v1.TableService/MergeTables",
+		"/pos_iface.v1.TableService/MoveTable",
+		"/pos_iface.v1.TableService/OpenTable",
+		"/pos_iface.v1.TableService/RequestBill",
+		"/pos_iface.v1.TableService/SetGuests",
+		"/pos_iface.v1.TableService/SplitBill",
+		"/pos_iface.v1.TableService/SplitEqual",
+		"/settings_iface.v1.SettingsService/GetCheckoutSettings",
+	}, base...)
+	sort.Strings(waiter)
+	require.Equal(t, waiter, granted("WAITER"))
 
 	// Never the till, payments, refunds or Keuangan (explicit, so the intent
 	// survives a widened grant list).
@@ -47,6 +77,12 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		"/pos_iface.v1.SaleService/CompleteSale",
 		"/pos_iface.v1.SaleService/ReceiveSalePayment",
 		"/pos_iface.v1.SaleService/RefundSale",
+		"/pos_iface.v1.SaleService/PayBillPart",
+		"/pos_iface.v1.SaleService/StartSale",
+		"/pos_iface.v1.SaleService/DiscardSale",
+		"/pos_iface.v1.SaleService/VoidSale",
+		"/pos_iface.v1.TableService/SetTableSettings",
+		"/pos_iface.v1.TableService/CreateTable",
 		"/purchasing_iface.v1.PurchasePaymentService/PayPurchase",
 	} {
 		if p, ok := policy[proc]; ok {

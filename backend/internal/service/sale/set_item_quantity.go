@@ -20,7 +20,7 @@ func (s *SaleService) SetItemQuantity(
 		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.qty_invalid")
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
+		sale, err := s.draftForWrite(ctx, tx, req.Msg.SaleId)
 		if err != nil {
 			return err
 		}

@@ -15,6 +15,7 @@ type KitchenOrderFired struct {
 	QueueNo     int32              `json:"queue_no"`
 	OrderName   string             `json:"order_name"`
 	OrderType   string             `json:"order_type"` // DINE_IN | TAKEAWAY | OJOL
+	TableName   string             `json:"table_name"` // Meja (card R7): the table and bill ("4", "4 B"); "" = counter
 	First       bool               `json:"first"`      // the order's first ticket (false = dishes added later)
 	Paid        bool               `json:"paid"`       // sent by "Bayar & kirim ke dapur"
 	Lines       []KitchenFiredLine `json:"lines"`

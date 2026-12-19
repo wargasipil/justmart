@@ -35,9 +35,10 @@ export const pages: Pack["pages"] = {
   },
   // The Pelayan's home (tables, card R7) and the kitchen screen (KDS, card
   // R8): until those cards they say what comes there.
-  tables: { path: "/tables", labelKey: "pack.restaurant.nav.tables", icon: LayoutGrid, roles: [Role.WAITER], card: "F5" },
+  // Meja (card R7): a work mode beside the Kasir for the till and managers,
+  // the Pelayan's home.
+  tables: { path: "/tables", labelKey: "pack.restaurant.nav.tables", icon: LayoutGrid, roles: [...STAFF, Role.WAITER], card: "F5" },
   kitchen: { path: "/kitchen", labelKey: "pack.restaurant.nav.kitchen", icon: ChefHat, roles: [Role.KITCHEN], card: "F5" },
-  // open it too (a manager checking the pass, the till on a small kedai).
 };
 
 // The sidebar of the resto mockups: Dasbor, Kasir, Pesanan, Menu, Bahan baku,

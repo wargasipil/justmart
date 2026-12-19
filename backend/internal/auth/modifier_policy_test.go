@@ -19,11 +19,13 @@ import (
 func TestModifierPolicy_TillReadsManagersWrite(t *testing.T) {
 	t.Parallel()
 	till := []string{"OWNER", "PHARMACIST", "CASHIER", "APOTEKER"}
+	// The Pelayan reads a dish's options to order at a table (card R7).
+	floor := append(append([]string{}, till...), "WAITER")
 	managers := []string{"OWNER", "PHARMACIST"}
 	want := map[string][]string{
-		"GetOptions":             till,
+		"GetOptions":             floor,
 		"SetOptionSoldOut":       till,
-		"ListNoteChips":          till,
+		"ListNoteChips":          floor,
 		"CreateOptionGroup":      managers,
 		"UpdateOptionGroup":      managers,
 		"DeleteOptionGroup":      managers,
@@ -51,5 +53,5 @@ func TestModifierPolicy_TillReadsManagersWrite(t *testing.T) {
 		require.ElementsMatch(t, wantRoles, roles(p), name)
 	}
 	require.Equal(t, len(want), seen)
-	require.ElementsMatch(t, till, roles(policy["/pos_iface.v1.SaleService/SetItemOptions"]))
+	require.ElementsMatch(t, floor, roles(policy["/pos_iface.v1.SaleService/SetItemOptions"]))
 }

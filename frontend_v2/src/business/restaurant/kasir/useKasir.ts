@@ -27,7 +27,17 @@ export const KR = "pack.restaurant.kasir.";
 
 export type PhoneStep = "menu" | "order" | "pay" | "waiting";
 
-export function useKasir() {
+// KasirOptions: the Kasir on a table's bill (Meja, card R7): the order is
+// that bill (opened by the page, never a fresh cart), its button is always
+// "Kirim ke dapur" (a table pays at the Meja screen), and after sending the
+// page goes back to the table (onSent). No queue number, no Belum bayar.
+export interface KasirOptions {
+  table?: boolean;
+  onSent?: (s: Sale) => void;
+}
+
+export function useKasir(opts: KasirOptions = {}) {
+  const table = !!opts.table;
   const { t } = useTranslation();
   const { features } = usePack();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
@@ -72,12 +82,12 @@ export function useKasir() {
 
   // ----- the counter flow -----
   const checkoutQ = useCheckoutSettings(true);
-  const payLater = checkoutQ.data?.counterFlow === CounterFlow.PAY_LATER;
+  const payLater = !table && checkoutQ.data?.counterFlow === CounterFlow.PAY_LATER;
   const openQ = useOpenOrders(payLater);
   const sent = (sale?.sentAt ?? 0n) > 0n;
   // Bayar nanti: a new order goes to the kitchen unpaid; one opened from
   // Belum bayar is paid here.
-  const sendsFirst = payLater && !sent;
+  const sendsFirst = table || (payLater && !sent);
   const unfired = (sale?.items ?? []).some((i) => i.qty > i.firedQty);
 
   // ----- the order header -----
@@ -92,7 +102,7 @@ export function useKasir() {
   // The order gets its queue number with its first dish.
   const numbering = useRef("");
   useEffect(() => {
-    if (!sale || sale.queueNo > 0 || sale.items.length === 0 || numbering.current === sale.id) return;
+    if (!sale || table || sale.tableId || sale.queueNo > 0 || sale.items.length === 0 || numbering.current === sale.id) return;
     numbering.current = sale.id;
     void setInfo(null, sale.orderName);
   }, [sale, setInfo]);
@@ -163,9 +173,13 @@ export function useKasir() {
     try {
       const s = await cart.send(name);
       if (!s) return;
-      notify(t(`${KR}sent`, { no: queueLabel(s.queueNo) }), "success");
       resetPay();
       setStep("menu");
+      if (opts.onSent) {
+        opts.onSent(s);
+        return;
+      }
+      notify(t(`${KR}sent`, { no: queueLabel(s.queueNo) }), "success");
       await cart.ensureSale();
     } finally {
       setBusy(false);

@@ -22,6 +22,8 @@ var (
 		// Menu options ("Pilihan", card R6): restaurant only. AddItem's
 		// option_ids are refused elsewhere (sale.options_not_available).
 		"inventory_iface.v1.ModifierService": {Restaurant},
+		// Meja (card R7): areas, tables, open bills on them.
+		"pos_iface.v1.TableService": {Restaurant},
 	}
 	packMethods = map[string][]Type{
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.
@@ -39,6 +41,8 @@ var (
 		"/pos_iface.v1.SaleService/SetItemOptions": {Restaurant},
 		// The Kasir resto's order header: type + name + queue number (card R5).
 		"/pos_iface.v1.SaleService/SetOrderInfo": {Restaurant},
+		// Paying a bill split equally (Bagi rata, card R7).
+		"/pos_iface.v1.SaleService/PayBillPart": {Restaurant},
 	}
 )
 

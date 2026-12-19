@@ -47,10 +47,41 @@
   },
   "tables": {
     "title": "Tables",
+    "setup": {
+      "title": "Tables & areas",
+      "areasTitle": "Areas and tables",
+      "areasText": "Areas (Indoor, Terrace, 2nd floor) and the tables in each, shown as cards on the Tables screen. A floor plan comes later.",
+      "areaPlaceholder": "Area name, e.g. Terrace",
+      "areaName": "Area name",
+      "addArea": "Add area",
+      "areaAdded": "Area {{name}} added",
+      "renameArea": "Rename area",
+      "deleteArea": "Delete area",
+      "deleteAreaTitle": "Delete area {{name}}?",
+      "deleteAreaText": "Only an area with no tables can be deleted.",
+      "tableCount": "{{n}} tables",
+      "tableName": "Table name",
+      "seats": "Seats",
+      "seatsUnit": "seats",
+      "addTable": "Add table",
+      "deleteTable": "Delete table {{name}}",
+      "deleteTableTitle": "Delete table {{name}}?",
+      "deleteTableText": "A taken table cannot be deleted. Its sales history stays.",
+      "longTitle": "Table open too long",
+      "longText": "A table's card turns amber when its guests have sat longer than this.",
+      "longLabel": "Mark after",
+      "longHelp": "10 to 720 minutes; 90 by default.",
+      "minutes": "minutes",
+      "saved": "Saved",
+      "failed": "Not saved"
+    },
     "upcoming": "This is where you will see the tables per area and take guests' orders for the kitchen. The tables screen is on its way."
   },
   "kitchen": {
     "title": "Kitchen",
+    "setup": {
+      "title": "Kitchen & printers"
+    },
     "upcoming": "This is where the kitchen will see incoming orders and mark them done. The kitchen screen is on its way."
   },
   "ingredient": {
@@ -319,6 +350,11 @@
     "key": {
       "search": "Search",
       "back": "Back"
+    }
+  },
+  "channels": {
+    "setup": {
+      "title": "Sales channels"
     }
   },
   "reports": {

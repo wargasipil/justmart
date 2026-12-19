@@ -4263,9 +4263,9 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x13ProductImageVariant\x12%\n" +
 	"!PRODUCT_IMAGE_VARIANT_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPRODUCT_IMAGE_VARIANT_THUMB\x10\x01\x12\"\n" +
-	"\x1ePRODUCT_IMAGE_VARIANT_ORIGINAL\x10\x022\x8e\x14\n" +
-	"\x0eProductService\x12k\n" +
-	"\fListProducts\x12'.inventory_iface.v1.ListProductsRequest\x1a(.inventory_iface.v1.ListProductsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12}\n" +
+	"\x1ePRODUCT_IMAGE_VARIANT_ORIGINAL\x10\x022\x8f\x14\n" +
+	"\x0eProductService\x12l\n" +
+	"\fListProducts\x12'.inventory_iface.v1.ListProductsRequest\x1a(.inventory_iface.v1.ListProductsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12}\n" +
 	"\x12GetProductsSummary\x12-.inventory_iface.v1.GetProductsSummaryRequest\x1a..inventory_iface.v1.GetProductsSummaryResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12e\n" +
 	"\n" +
 	"GetProduct\x12%.inventory_iface.v1.GetProductRequest\x1a&.inventory_iface.v1.GetProductResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12l\n" +

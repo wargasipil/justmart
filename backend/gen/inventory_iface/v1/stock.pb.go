@@ -789,11 +789,11 @@ const file_inventory_iface_v1_stock_proto_rawDesc = "" +
 	"\x19MOVEMENT_TYPE_TRANSFER_IN\x10\x05\x12\x1e\n" +
 	"\x1aMOVEMENT_TYPE_TRANSFER_OUT\x10\x06\x12\x18\n" +
 	"\x14MOVEMENT_TYPE_RETURN\x10\a\x12!\n" +
-	"\x1dMOVEMENT_TYPE_PURCHASE_RETURN\x10\b2\xea\x02\n" +
+	"\x1dMOVEMENT_TYPE_PURCHASE_RETURN\x10\b2\xeb\x02\n" +
 	"\x14StockMovementService\x12n\n" +
 	"\rListMovements\x12(.inventory_iface.v1.ListMovementsRequest\x1a).inventory_iface.v1.ListMovementsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12o\n" +
-	"\x0eRecordMovement\x12).inventory_iface.v1.RecordMovementRequest\x1a*.inventory_iface.v1.RecordMovementResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12q\n" +
-	"\x0eGetStockLevels\x12).inventory_iface.v1.GetStockLevelsRequest\x1a*.inventory_iface.v1.GetStockLevelsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
+	"\x0eRecordMovement\x12).inventory_iface.v1.RecordMovementRequest\x1a*.inventory_iface.v1.RecordMovementResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12r\n" +
+	"\x0eGetStockLevels\x12).inventory_iface.v1.GetStockLevelsRequest\x1a*.inventory_iface.v1.GetStockLevelsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
 
 var (
 	file_inventory_iface_v1_stock_proto_rawDescOnce sync.Once

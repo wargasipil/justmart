@@ -1728,6 +1728,31 @@
       "self": "A menu item cannot be its own ingredient",
       "componentTaken": "This ingredient is already on this option",
       "sourceEmpty": "That menu item has no options yet"
+    },
+    "table": {
+      "nameRequired": "Fill in the name",
+      "nameTooLong": "The name is too long",
+      "seatsInvalid": "Seats are 0 to 99",
+      "guestsInvalid": "Guests are 0 to 200",
+      "areaNameTaken": "This outlet already has an area with that name",
+      "nameTaken": "This outlet already has a table with that name",
+      "areaNotFound": "The area was not found",
+      "notFound": "The table was not found",
+      "areaNotEmpty": "Move or delete the area's tables first",
+      "hasOpenBill": "The table still has an open bill",
+      "tooLongInvalid": "Pick 10 to 720 minutes",
+      "notOpen": "The table has no open bill",
+      "notFree": "That table is taken: pick a free one",
+      "sameTable": "Pick another table",
+      "notATableBill": "This order is not on a table",
+      "splitNothing": "Move at least one dish",
+      "splitQtyInvalid": "More portions than the bill has",
+      "splitAll": "Leave at least one dish on the bill",
+      "splitTargetInvalid": "Pick another bill of this table",
+      "splitEqualSet": "This bill is split equally: undo Bagi rata first",
+      "tooManyBills": "The table has too many bills",
+      "partsInvalid": "Split into 2 to 20",
+      "notEmpty": "The table has dishes: pay its bill first"
     }
   },
   "credit": {

@@ -38,6 +38,11 @@ func (s *SaleService) DiscardSale(
 		if sale.SentAt != nil {
 			return common.TokenError(connect.CodeFailedPrecondition, "sale.order_sent")
 		}
+		// A table's bill (Meja, card R7) is never dropped as a cart: the
+		// table is freed by paying it or TableService.CloseTable.
+		if sale.TableID != nil {
+			return common.TokenError(connect.CodeFailedPrecondition, "sale.on_table")
+		}
 		if err := tx.Where("sale_id = ?", sale.ID).Delete(&model.SaleItem{}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}

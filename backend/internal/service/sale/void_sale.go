@@ -30,6 +30,17 @@ func (s *SaleService) VoidSale(
 			return connect.NewError(connect.CodeFailedPrecondition,
 				fmt.Errorf("only draft sales can be voided; this one is %s", sale.Status))
 		}
+		// Bagi rata (card R7): money already taken for a part cannot vanish
+		// with the bill.
+		if sale.SplitParts > 0 {
+			n, err := paidParts(tx, sale.ID)
+			if err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if n > 0 {
+				return common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
+			}
+		}
 		return tx.Model(&sale).Update("status", saleStatusVoided).Error
 	})
 	if err != nil {
