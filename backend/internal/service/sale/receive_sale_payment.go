@@ -96,6 +96,13 @@ func (s *SaleService) ReceiveSalePayment(
 			accountID = acc
 		}
 
+		// Buka / Tutup kasir (card R4): the drawer that took the money (any
+		// warehouse's: a customer may pay at another outlet's till).
+		payShift, err := common.TillShift(tx, req.Msg.ShiftId, "", false)
+		if err != nil {
+			return err
+		}
+
 		pay := model.SalePayment{
 			SaleID:        sale.ID,
 			Amount:        req.Msg.Amount,
@@ -103,6 +110,7 @@ func (s *SaleService) ReceiveSalePayment(
 			PaidAt:        paidAt,
 			Note:          strings.TrimSpace(req.Msg.Note),
 			UserID:        caller.UserID,
+			ShiftID:       payShift,
 			CreatedAt:     now,
 		}
 		if accountID != "" {

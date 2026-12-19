@@ -595,9 +595,13 @@ type Sale struct {
 	Tenders []*SaleTender `protobuf:"bytes,35,rep,name=tenders,proto3" json:"tenders,omitempty"`
 	// Open order ("Bayar nanti"): when the DRAFT was sent to the kitchen
 	// (0 = never), its queue number for the day (A-027 = 27) and its name.
-	SentAt        int64  `protobuf:"varint,36,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
-	QueueNo       int32  `protobuf:"varint,37,opt,name=queue_no,json=queueNo,proto3" json:"queue_no,omitempty"`
-	OrderName     string `protobuf:"bytes,38,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`
+	SentAt    int64  `protobuf:"varint,36,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
+	QueueNo   int32  `protobuf:"varint,37,opt,name=queue_no,json=queueNo,proto3" json:"queue_no,omitempty"`
+	OrderName string `protobuf:"bytes,38,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`
+	// Buka / Tutup kasir (card R4): the shift whose drawer took the money ("" =
+	// none) and the shift whose drawer paid a refund back.
+	ShiftId       string `protobuf:"bytes,39,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
+	RefundShiftId string `protobuf:"bytes,40,opt,name=refund_shift_id,json=refundShiftId,proto3" json:"refund_shift_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -887,6 +891,20 @@ func (x *Sale) GetQueueNo() int32 {
 func (x *Sale) GetOrderName() string {
 	if x != nil {
 		return x.OrderName
+	}
+	return ""
+}
+
+func (x *Sale) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
+	}
+	return ""
+}
+
+func (x *Sale) GetRefundShiftId() string {
+	if x != nil {
+		return x.RefundShiftId
 	}
 	return ""
 }
@@ -2643,7 +2661,12 @@ type CompleteSaleRequest struct {
 	// Split payment (restaurant only, decision 9): the tenders, summing to the
 	// total; at most one CASH tender (it gives the change). When set,
 	// payment_source and paid_amount are ignored. Not with is_credit.
-	Tenders       []*TenderInput `protobuf:"bytes,7,rep,name=tenders,proto3" json:"tenders,omitempty"`
+	Tenders []*TenderInput `protobuf:"bytes,7,rep,name=tenders,proto3" json:"tenders,omitempty"`
+	// The open shift of this till's drawer (card R4). "" = none: refused with
+	// shift.required while "Wajib buka kasir" is on. A shift that is not open
+	// or belongs to another warehouse is refused (shift.not_open /
+	// shift.wrong_warehouse).
+	ShiftId       string `protobuf:"bytes,8,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2725,6 +2748,13 @@ func (x *CompleteSaleRequest) GetTenders() []*TenderInput {
 		return x.Tenders
 	}
 	return nil
+}
+
+func (x *CompleteSaleRequest) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
+	}
+	return ""
 }
 
 type CompleteSaleResponse struct {
@@ -2948,8 +2978,11 @@ type RefundSaleRequest struct {
 	// Off by default: a cooked dish does not go back on the shelf, so a refund
 	// restocks only items sold as themselves.
 	RestockIngredients bool `protobuf:"varint,4,opt,name=restock_ingredients,json=restockIngredients,proto3" json:"restock_ingredients,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The open shift of the drawer that pays the money back (card R4; "" =
+	// none). Must be open and in the sale's warehouse.
+	ShiftId       string `protobuf:"bytes,5,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RefundSaleRequest) Reset() {
@@ -3010,6 +3043,13 @@ func (x *RefundSaleRequest) GetRestockIngredients() bool {
 	return false
 }
 
+func (x *RefundSaleRequest) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
+	}
+	return ""
+}
+
 type RefundSaleResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Sale          *Sale                  `protobuf:"bytes,1,opt,name=sale,proto3" json:"sale,omitempty"`
@@ -3065,6 +3105,8 @@ type ReceiveSalePaymentRequest struct {
 	PaymentSource PaymentSource `protobuf:"varint,4,opt,name=payment_source,json=paymentSource,proto3,enum=pos_iface.v1.PaymentSource" json:"payment_source,omitempty"`
 	PaidOn        int64         `protobuf:"varint,5,opt,name=paid_on,json=paidOn,proto3" json:"paid_on,omitempty"` // unix seconds; 0 = now; never in the future, never before the sale
 	Note          string        `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
+	// The open shift of the drawer that took the money (card R4; "" = none).
+	ShiftId       string `protobuf:"bytes,7,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3137,6 +3179,13 @@ func (x *ReceiveSalePaymentRequest) GetPaidOn() int64 {
 func (x *ReceiveSalePaymentRequest) GetNote() string {
 	if x != nil {
 		return x.Note
+	}
+	return ""
+}
+
+func (x *ReceiveSalePaymentRequest) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
 	}
 	return ""
 }
@@ -4130,8 +4179,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\a \x01(\tR\x04note\x12\x17\n" +
 	"\auser_id\x18\b \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xfa\n" +
-	"\n" +
+	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xbd\v\n" +
 	"\x04Sale\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x1f\n" +
@@ -4176,7 +4224,9 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\asent_at\x18$ \x01(\x03R\x06sentAt\x12\x19\n" +
 	"\bqueue_no\x18% \x01(\x05R\aqueueNo\x12\x1d\n" +
 	"\n" +
-	"order_name\x18& \x01(\tR\torderNameJ\x04\b\x06\x10\a\"\x8a\x05\n" +
+	"order_name\x18& \x01(\tR\torderName\x12\x19\n" +
+	"\bshift_id\x18' \x01(\tR\ashiftId\x12&\n" +
+	"\x0frefund_shift_id\x18( \x01(\tR\rrefundShiftIdJ\x04\b\x06\x10\a\"\x8a\x05\n" +
 	"\bSaleItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_id\x18\x02 \x01(\tR\x06saleId\x12\x1d\n" +
@@ -4292,7 +4342,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\rdiscount_type\x18\x02 \x01(\tR\fdiscountType\x12%\n" +
 	"\x0ediscount_value\x18\x03 \x01(\x03R\rdiscountValue\"A\n" +
 	"\x17SetCartDiscountResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xa3\x02\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xbe\x02\n" +
 	"\x13CompleteSaleRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12B\n" +
 	"\x0epayment_source\x18\x02 \x01(\x0e2\x1b.pos_iface.v1.PaymentSourceR\rpaymentSource\x12\x1f\n" +
@@ -4301,7 +4351,8 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\tis_credit\x18\x04 \x01(\bR\bisCredit\x12\x19\n" +
 	"\bdue_date\x18\x05 \x01(\tR\adueDate\x12!\n" +
 	"\fdown_payment\x18\x06 \x01(\x03R\vdownPayment\x123\n" +
-	"\atenders\x18\a \x03(\v2\x19.pos_iface.v1.TenderInputR\atenders\">\n" +
+	"\atenders\x18\a \x03(\v2\x19.pos_iface.v1.TenderInputR\atenders\x12\x19\n" +
+	"\bshift_id\x18\b \x01(\tR\ashiftId\">\n" +
 	"\x14CompleteSaleResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"*\n" +
 	"\x0fVoidSaleRequest\x12\x17\n" +
@@ -4310,14 +4361,15 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"-\n" +
 	"\x12DiscardSaleRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\"\x15\n" +
-	"\x13DiscardSaleResponse\"\x8f\x01\n" +
+	"\x13DiscardSaleResponse\"\xaa\x01\n" +
 	"\x11RefundSaleRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x18\n" +
 	"\arestock\x18\x03 \x01(\bR\arestock\x12/\n" +
-	"\x13restock_ingredients\x18\x04 \x01(\bR\x12restockIngredients\"<\n" +
+	"\x13restock_ingredients\x18\x04 \x01(\bR\x12restockIngredients\x12\x19\n" +
+	"\bshift_id\x18\x05 \x01(\tR\ashiftId\"<\n" +
 	"\x12RefundSaleResponse\x12&\n" +
-	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xdc\x01\n" +
+	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xf7\x01\n" +
 	"\x19ReceiveSalePaymentRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x1d\n" +
@@ -4325,7 +4377,8 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"account_id\x18\x03 \x01(\tR\taccountId\x12B\n" +
 	"\x0epayment_source\x18\x04 \x01(\x0e2\x1b.pos_iface.v1.PaymentSourceR\rpaymentSource\x12\x17\n" +
 	"\apaid_on\x18\x05 \x01(\x03R\x06paidOn\x12\x12\n" +
-	"\x04note\x18\x06 \x01(\tR\x04note\"D\n" +
+	"\x04note\x18\x06 \x01(\tR\x04note\x12\x19\n" +
+	"\bshift_id\x18\a \x01(\tR\ashiftId\"D\n" +
 	"\x1aReceiveSalePaymentResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\xae\x01\n" +
 	"\x1cGetReceivablesSummaryRequest\x12\x1c\n" +

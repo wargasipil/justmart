@@ -20,15 +20,16 @@ func TestListFinanceCategories_SeededDefaultsAndFilters(t *testing.T) {
 	for _, c := range resp.Msg.Categories {
 		names = append(names, c.Name)
 	}
-	require.ElementsMatch(t, []string{"Listrik & air", "Gaji", "Sewa", "Transport", "Perlengkapan", "Lain-lain"}, names)
-	require.Equal(t, int32(6), resp.Msg.Total)
+	// "Kas keluar laci" is migration 00078's (a shift's kas keluar, card R4).
+	require.ElementsMatch(t, []string{"Listrik & air", "Gaji", "Sewa", "Transport", "Perlengkapan", "Lain-lain", "Kas keluar laci"}, names)
+	require.Equal(t, int32(7), resp.Msg.Total)
 
 	// Paging keeps the total; query narrows; archived only on request.
 	page, err := e.svc.ListFinanceCategories(e.ctx, connect.NewRequest(&pb.ListFinanceCategoriesRequest{
 		Kind: pb.CategoryKind_CATEGORY_KIND_EXPENSE, Limit: 2, Offset: 2}))
 	require.NoError(t, err)
 	require.Len(t, page.Msg.Categories, 2)
-	require.Equal(t, int32(6), page.Msg.Total)
+	require.Equal(t, int32(7), page.Msg.Total)
 
 	q, err := e.svc.ListFinanceCategories(e.ctx, connect.NewRequest(&pb.ListFinanceCategoriesRequest{Query: "sew"}))
 	require.NoError(t, err)
@@ -38,8 +39,8 @@ func TestListFinanceCategories_SeededDefaultsAndFilters(t *testing.T) {
 	require.NoError(t, err)
 	all, err := e.svc.ListFinanceCategories(e.ctx, connect.NewRequest(&pb.ListFinanceCategoriesRequest{}))
 	require.NoError(t, err)
-	require.Equal(t, int32(6), all.Msg.Total, "5 expense + 1 income active")
+	require.Equal(t, int32(8), all.Msg.Total, "6 expense + 2 income active")
 	all, err = e.svc.ListFinanceCategories(e.ctx, connect.NewRequest(&pb.ListFinanceCategoriesRequest{IncludeArchived: true}))
 	require.NoError(t, err)
-	require.Equal(t, int32(7), all.Msg.Total)
+	require.Equal(t, int32(9), all.Msg.Total)
 }

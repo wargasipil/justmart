@@ -38,7 +38,6 @@ import (
 	"github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/branch"
 	"github.com/justmart/backend/internal/service/category"
-	"github.com/justmart/backend/internal/service/recipe"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/connector"
 	"github.com/justmart/backend/internal/service/customer"
@@ -51,8 +50,10 @@ import (
 	"github.com/justmart/backend/internal/service/productdiscount"
 	"github.com/justmart/backend/internal/service/productpricetier"
 	"github.com/justmart/backend/internal/service/purchasing"
+	"github.com/justmart/backend/internal/service/recipe"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/settings"
+	"github.com/justmart/backend/internal/service/shift"
 	"github.com/justmart/backend/internal/service/statement"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/stocktake"
@@ -111,6 +112,7 @@ type Handlers struct {
 	Manufacturers     *manufacturer.ManufacturerService
 	Categories        *category.CategoryService
 	Recipes           *recipe.RecipeService
+	Shifts            *shift.ShiftService
 	Transfers         *transfer.TransferService
 	TransferRequests  *transfer.RequestService
 	Units             *unit.UnitService
@@ -178,6 +180,7 @@ var serviceSet = wire.NewSet(
 	manufacturer.NewManufacturerService,
 	category.NewCategoryService,
 	recipe.NewRecipeService,
+	shift.NewShiftService,
 	transfer.NewTransferService,
 	transfer.NewRequestService,
 	unit.NewUnitService,
@@ -397,6 +400,7 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 	apiMux.Handle(inventoryifacev1connect.NewManufacturerServiceHandler(h.Manufacturers, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewCategoryServiceHandler(h.Categories, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewRecipeServiceHandler(h.Recipes, interceptors))
+	apiMux.Handle(posifacev1connect.NewShiftServiceHandler(h.Shifts, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewPriceAgreementServiceHandler(h.PriceAgreements, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewProductDiscountServiceHandler(h.ProductDiscounts, interceptors))
 	apiMux.Handle(inventoryifacev1connect.NewProductPriceTierServiceHandler(h.ProductPriceTiers, interceptors))

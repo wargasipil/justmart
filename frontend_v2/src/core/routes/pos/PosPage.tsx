@@ -16,6 +16,7 @@ import { usePack } from "../../pack/active";
 import { useBusinessMode } from "../../queries/settings";
 import { isoOf } from "../credit/model";
 import { useOrderActions } from "../orders/useOrderActions";
+import { useTillShiftControls } from "../shifts/parts/TillShift";
 import { useMyWarehouses } from "../stock/queries";
 import { useLang } from "../suppliers/format";
 import { exactSku, baseUnitOf, finishProblem, hiddenOutOfStock, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
@@ -82,6 +83,11 @@ export default function PosPage() {
   const cart = usePosCart();
   const { sale } = cart;
   const pay = usePosPayment(sale, cart);
+
+  // ----- Buka / Tutup kasir (card R4): this till's drawer and shift -----
+  const till = useTillShiftControls({ who: user?.name || user?.email || "", onLeave: () => navigate("/") });
+  const { setShift } = cart;
+  useEffect(() => setShift(till.shiftId), [setShift, till.shiftId]);
 
   const { actions: orderActions, dialogs: orderDialogs } = useOrderActions();
 
@@ -313,6 +319,14 @@ export default function PosPage() {
   const todayText = today ? t(`${K}today`, { total: money(today.revenue, lang), n: Number(today.saleCount) }) : null;
 
   if (gateOpen) return <WarehouseGate warehouses={warehouses} onPick={(id) => void pickWarehouse(id)} onExit={() => navigate("/")} />;
+  // "Wajib buka kasir" with no open shift: the Kasir waits for Buka kasir.
+  if (till.gate)
+    return (
+      <>
+        {till.gate}
+        {till.dialogs}
+      </>
+    );
 
   const warehouseMenu = <WarehouseMenu warehouses={warehouses} current={warehouse} onPick={(id) => void pickWarehouse(id)} />;
   const search = {
@@ -354,7 +368,7 @@ export default function PosPage() {
     <Box minH="100dvh" h={phone ? undefined : "100dvh"} overflow={phone ? undefined : "hidden"} bg="page" display="flex" flexDirection="column" data-testid="cashier">
       {phone ? (
         <>
-          <PhoneSearch {...search} warehouse={warehouseMenu} onExit={() => void leave()} />
+          <PhoneSearch {...search} warehouse={warehouseMenu} shift={till.compactChip} onExit={() => void leave()} />
           <Box h="24" />
           <PhoneCart items={items} total={sale?.total ?? 0n} open={sheet} onOpenChange={setSheet}>
             {panel}
@@ -364,6 +378,7 @@ export default function PosPage() {
         <>
           <CashierBar
             warehouse={warehouseMenu}
+            shift={till.chip}
             printer={
               <PrinterMenu
                 connectors={connectors}
@@ -415,6 +430,7 @@ export default function PosPage() {
         onNext={() => void next()}
       />
       {orderDialogs}
+      {till.dialogs}
     </Box>
   );
 }

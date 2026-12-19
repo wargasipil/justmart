@@ -37,6 +37,7 @@ export const pages: Pack["pages"] = {
   // R8): until those cards they say what comes there.
   tables: { path: "/tables", labelKey: "pack.restaurant.nav.tables", icon: LayoutGrid, roles: [Role.WAITER], card: "F5" },
   kitchen: { path: "/kitchen", labelKey: "pack.restaurant.nav.kitchen", icon: ChefHat, roles: [Role.KITCHEN], card: "F5" },
+  // open it too (a manager checking the pass, the till on a small kedai).
 };
 
 // The sidebar of the resto mockups: Dasbor, Kasir, Pesanan, Menu, Bahan baku,
@@ -44,11 +45,12 @@ export const pages: Pack["pages"] = {
 // Pengguna, Pengaturan. Meja and Dapur show only for their own roles.
 export const menuLayout: Pack["menuLayout"] = [
   [
-    { page: "tables" },
     { page: "kitchen" },
     { page: "dashboard" },
     { page: "pos" },
+    { page: "tables" },
     { page: "orders" },
+    { page: "shifts" },
     { page: "products" },
     { page: "ingredients" },
     {

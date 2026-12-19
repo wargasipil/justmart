@@ -4,6 +4,7 @@ import { customerClient, saleClient, settingsClient, userClient } from "../../li
 import { printRequest } from "../../lib/printer";
 import type { DayRange } from "../../lib/period";
 import { type PeriodSel, QUICKS, type Quick, quickWindow, requestOfQuick } from "./model/orders";
+import { tillShiftId } from "../shifts/queries";
 
 // The Pesanan screens' server state; keys start with "orders". A refund or a
 // payment also refreshes money (Kas & bank), stock and the customer pages.
@@ -138,7 +139,10 @@ export function useInvalidateOrders() {
 export function useRefund() {
   const done = useInvalidateOrders();
   return useMutation({
-    mutationFn: async (v: { saleId: string; reason: string; restock: boolean }) => (await saleClient.refundSale(v)).sale,
+    // The cash goes back out of this PC's drawer when its shift is open in
+    // the sale's warehouse (Buka / Tutup kasir, card R4).
+    mutationFn: async ({ warehouseId, ...v }: { saleId: string; reason: string; restock: boolean; warehouseId?: string }) =>
+      (await saleClient.refundSale({ ...v, shiftId: warehouseId ? await tillShiftId(warehouseId) : "" })).sale,
     onSuccess: done,
     meta: { silentError: true },
   });

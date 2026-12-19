@@ -48,6 +48,12 @@ export function usePosCart() {
   const qc = useQueryClient();
   const [sale, setSale] = useState<Sale | null>(null);
   const [completing, setCompleting] = useState(false);
+  // The open shift of this till's drawer (Buka kasir, card R4): every sale
+  // completed here is stamped with it ("" = none).
+  const shiftRef = useRef("");
+  const setShift = useCallback((id: string) => {
+    shiftRef.current = id;
+  }, []);
   // saleRef is the live draft: queued changes and the unmount cleanup read it.
   const saleRef = useRef<Sale | null>(null);
   const tailRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -174,7 +180,7 @@ export function usePosCart() {
   const clearLineDiscount = useCallback((itemId: string) => run((s) => saleClient.clearLineDiscount({ saleId: s.id, itemId })), [run]);
 
   const afterSale = useCallback(() => {
-    for (const key of [["orders"], ["stock"], ["products"], ["money"], ["customers"], ["credit"], ["reports"], ["pos", "today"], ["pos", "stock"], ["pos", "open"], ["bell"]]) {
+    for (const key of [["orders"], ["stock"], ["products"], ["money"], ["customers"], ["credit"], ["reports"], ["pos", "today"], ["pos", "stock"], ["pos", "open"], ["bell"], ["shifts"]]) {
       void qc.invalidateQueries({ queryKey: key });
     }
   }, [qc]);
@@ -187,7 +193,7 @@ export function usePosCart() {
         if (!s || !aliveRef.current) return null;
         setCompleting(true);
         try {
-          const res = await saleClient.completeSale({ saleId: s.id, paymentSource, paidAmount, ...(credit ?? {}), ...(tenders ? { tenders } : {}) });
+          const res = await saleClient.completeSale({ saleId: s.id, paymentSource, paidAmount, ...(credit ?? {}), ...(tenders ? { tenders } : {}), shiftId: shiftRef.current });
           apply(null);
           afterSale();
           return res.sale ?? null;
@@ -343,6 +349,7 @@ export function usePosCart() {
   return {
     sale,
     currentSale: useCallback(() => saleRef.current, []),
+    setShift,
     ensureSale,
     addLine,
     changeQty,

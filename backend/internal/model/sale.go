@@ -48,6 +48,10 @@ type Sale struct {
 	SentAt    *time.Time `gorm:"column:sent_at"`
 	QueueNo   int32      `gorm:"not null;default:0;column:queue_no"`
 	OrderName string     `gorm:"not null;default:'';column:order_name"`
+	// Buka / Tutup kasir (card R4): the shift whose drawer took the money and
+	// the shift whose drawer paid a refund back (nil = none).
+	ShiftID       *string `gorm:"type:uuid;column:shift_id"`
+	RefundShiftID *string `gorm:"type:uuid;column:refund_shift_id"`
 
 	Items   []SaleItem   `gorm:"foreignKey:SaleID"`
 	Tenders []SaleTender `gorm:"foreignKey:SaleID"`
@@ -82,6 +86,7 @@ type SalePayment struct {
 	PaidAt        time.Time `gorm:"not null;column:paid_at"`
 	Note          string    `gorm:"not null;default:''"`
 	UserID        string    `gorm:"not null;type:uuid;column:user_id"`
+	ShiftID       *string   `gorm:"type:uuid;column:shift_id"` // the drawer's shift that took it (card R4)
 	CreatedAt     time.Time
 }
 

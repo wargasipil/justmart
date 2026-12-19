@@ -208,5 +208,32 @@
     "payLaterLong": "Pay later · send to the kitchen first, pay from the \"Unpaid\" tab",
     "saved": "Service & payment saved",
     "saveFailed": "Service & payment could not be saved"
+  },
+  "kasir": {
+    "key": {
+      "search": "Search",
+      "back": "Back"
+    }
+  },
+  "reports": {
+    "orders": {
+      "col": {
+        "no": "No.",
+        "who": "Waiter / cashier",
+        "total": "Total",
+        "pay": "Paid with",
+        "status": "Status"
+      }
+    },
+    "ana": {
+      "tab": {
+        "channel": "Per delivery channel"
+      },
+      "col": {
+        "sales": "Sales",
+        "drawer": "Drawer",
+        "difference": "Cash difference"
+      }
+    }
   }
 }

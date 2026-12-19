@@ -208,5 +208,32 @@
     "payLaterLong": "Bayar nanti · kirim ke dapur dulu, bayar dari tab \"Belum bayar\"",
     "saved": "Servis & pembayaran disimpan",
     "saveFailed": "Servis & pembayaran gagal disimpan"
+  },
+  "kasir": {
+    "key": {
+      "search": "Cari",
+      "back": "Kembali"
+    }
+  },
+  "reports": {
+    "orders": {
+      "col": {
+        "no": "No.",
+        "who": "Pelayan / Kasir",
+        "total": "Total",
+        "pay": "Bayar",
+        "status": "Status"
+      }
+    },
+    "ana": {
+      "tab": {
+        "channel": "Per saluran ojol"
+      },
+      "col": {
+        "sales": "Penjualan",
+        "drawer": "Laci",
+        "difference": "Selisih kas"
+      }
+    }
   }
 }

@@ -33,6 +33,11 @@ const (
 	TopicSupplierPaymentRecorded = "supplier_payment_recorded"
 	TopicSalePaymentReceived     = "sale_payment_received"
 
+	// Buka / Tutup kasir (card R4): a shift's kas masuk / keluar and its
+	// close (the cash difference), posted by Keuangan.
+	TopicShiftCashMoved = "shift_cash_moved"
+	TopicShiftClosed    = "shift_closed"
+
 	// Analytics (CLAUDE.md "Analytics revamp"): changes the report tables fold.
 	TopicStockMoved           = "stock_moved"
 	TopicPurchaseOrderChanged = "purchase_order_changed"

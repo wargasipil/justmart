@@ -101,6 +101,18 @@ func (s *SaleService) CompleteSale(
 		// FEFO consumes stock from the sale's warehouse only.
 		saleWh := common.Deref(sale.WarehouseID)
 
+		// Buka / Tutup kasir (card R4): the till's open shift, which must be
+		// open in this warehouse; none while "Wajib buka kasir" is on is
+		// refused.
+		requireShift, err := common.GetRequireShift(ctx, tx)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		shiftID, err := common.TillShift(tx, req.Msg.ShiftId, saleWh, requireShift)
+		if err != nil {
+			return err
+		}
+
 		// Expand the cart into what it takes out of stock (the recipe engine,
 		// card R2): an item with a recipe draws its ingredients, any other
 		// line draws itself. Every movement keeps the SALE LINE's id, so COGS
@@ -178,6 +190,9 @@ func (s *SaleService) CompleteSale(
 			"status":       saleStatusCompleted,
 			"completed_at": now,
 			"queue_no":     queueNo,
+		}
+		if shiftID != nil {
+			updates["shift_id"] = *shiftID
 		}
 		if paymentStr != "" {
 			updates["payment_source"] = paymentStr

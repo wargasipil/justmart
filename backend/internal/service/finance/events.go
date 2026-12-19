@@ -21,6 +21,72 @@ func (s *FinanceService) RegisterEventHandlers(reg *events.Registry) {
 	reg.Handle(SubscriberName, events.TopicSaleRefunded, s.onSaleRefunded)
 	reg.Handle(SubscriberName, events.TopicSupplierPaymentRecorded, s.onSupplierPayment)
 	reg.Handle(SubscriberName, events.TopicSalePaymentReceived, s.onSalePaymentReceived)
+	reg.Handle(SubscriberName, events.TopicShiftCashMoved, s.onShiftCashMoved)
+	reg.Handle(SubscriberName, events.TopicShiftClosed, s.onShiftClosed)
+}
+
+// Seeded by migration 00078: the categories a shift's kas masuk / keluar
+// post into.
+const (
+	categoryShiftCashOut = "00000000-0000-4000-8000-00000000fc07"
+	categoryShiftCashIn  = "00000000-0000-4000-8000-00000000fc12"
+	categoryOtherExpense = "00000000-0000-4000-8000-00000000fc06"
+	categoryOtherIncome  = "00000000-0000-4000-8000-00000000fc11"
+)
+
+// shiftCategory finds the category a kas masuk / keluar posts into: the
+// seeded "Kas masuk laci" / "Kas keluar laci" (by id, else by name when the
+// shop had its own of that name), else the seeded "Lain-lain", else none.
+// Archived ones still count: the money moved regardless.
+func shiftCategory(tx *gorm.DB, kind string) (string, error) {
+	seeded, name, other := categoryShiftCashOut, "kas keluar laci", categoryOtherExpense
+	if kind == kindIncome {
+		seeded, name, other = categoryShiftCashIn, "kas masuk laci", categoryOtherIncome
+	}
+	var c model.FinanceCategory
+	err := tx.Where("id = ?", seeded).Limit(1).Find(&c).Error
+	if err == nil && c.ID == "" {
+		err = tx.Where("kind = ? AND lower(name) = ?", kind, name).Limit(1).Find(&c).Error
+	}
+	if err == nil && c.ID == "" {
+		err = tx.Where("id = ?", other).Limit(1).Find(&c).Error
+	}
+	return c.ID, err
+}
+
+// onShiftCashMoved posts a shift's kas masuk (INCOME) / keluar (EXPENSE)
+// on the drawer's cash account (card R4).
+func (s *FinanceService) onShiftCashMoved(ctx context.Context, tx *gorm.DB, ev events.Event) error {
+	var p events.ShiftCashMoved
+	if err := ev.Decode(&p); err != nil {
+		return err
+	}
+	kind, amount := kindExpense, -p.Amount
+	if p.Direction == events.CashMoveIn {
+		kind, amount = kindIncome, p.Amount
+	}
+	cat, err := shiftCategory(tx, kind)
+	if err != nil {
+		return err
+	}
+	return postFromEvent(tx, p.AccountID, entryArgs{
+		Kind: kind, Amount: amount, OccurredAt: time.Unix(p.OccurredAt, 0),
+		Note: p.Note, ActorID: p.ActorID, WarehouseID: p.WarehouseID, CategoryID: cat,
+		ShiftID: p.ShiftID, ShiftMoveID: p.MoveID,
+	})
+}
+
+// onShiftClosed posts a closed shift's cash difference (counted - expected)
+// as an ADJUSTMENT "Selisih kas" on the drawer's cash account (card R4).
+func (s *FinanceService) onShiftClosed(ctx context.Context, tx *gorm.DB, ev events.Event) error {
+	var p events.ShiftClosed
+	if err := ev.Decode(&p); err != nil {
+		return err
+	}
+	return postFromEvent(tx, p.AccountID, entryArgs{
+		Kind: kindAdjustment, Amount: p.Difference, OccurredAt: time.Unix(p.OccurredAt, 0),
+		Note: p.Note, ActorID: p.ActorID, WarehouseID: p.WarehouseID, ShiftID: p.ShiftID,
+	})
 }
 
 // onSaleCompleted posts a sale's total INTO the account its warehouse sends
@@ -133,6 +199,10 @@ func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 		q = q.Where("sale_id = ? AND sale_payment_id IS NULL AND account_id = ?", a.SaleID, accountID)
 	case a.SupplierPaymentID != "":
 		q = q.Where("supplier_payment_id = ?", a.SupplierPaymentID)
+	case a.ShiftMoveID != "":
+		q = q.Where("shift_move_id = ?", a.ShiftMoveID)
+	case a.ShiftID != "":
+		q = q.Where("shift_id = ?", a.ShiftID)
 	}
 	var n int64
 	if err := q.Count(&n).Error; err != nil {

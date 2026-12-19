@@ -8,11 +8,14 @@ import { useNavigate } from "react-router";
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import { useAuth } from "../lib/auth";
-import { productClient, transferRequestClient } from "../lib/clients";
+import { productClient, shiftClient, transferRequestClient } from "../lib/clients";
 import { hasRole, MANAGERS } from "../lib/roles";
 import { useActiveWarehouse } from "../lib/warehouse";
 import { rolesOf, usePack } from "../pack/active";
 import { useUpdateInfo } from "../routes/settings/queries";
+import { signed } from "../routes/shifts/words";
+import { useLang } from "../routes/suppliers/format";
+import { ShiftStatus } from "@gen/pos_iface/v1/shift_pb";
 import {
   bellCount,
   keepSeenKeys,
@@ -23,6 +26,8 @@ import {
   requestNotes,
   requestSeenKey,
   seenKey,
+  shiftNotes,
+  shiftSeenKey,
   updateNotes,
 } from "./notifications";
 
@@ -63,6 +68,25 @@ export function useLowStockNotes() {
     refetchInterval: 5 * 60_000,
     meta: { silentError: true },
   });
+  // Closed cash shifts of the last 3 days, every warehouse (the owner: decision 8).
+  const sq = useQuery({
+    queryKey: ["bell", "shifts"],
+    queryFn: async () =>
+      (
+        await shiftClient.listShifts({
+          status: ShiftStatus.CLOSED,
+          closedFrom: BigInt(Math.floor(Date.now() / 1000) - 3 * 86400),
+          allWarehouses: true,
+          limit: 20,
+        })
+      ).shifts,
+    enabled: owner,
+    staleTime: 60_000,
+    refetchInterval: 5 * 60_000,
+    meta: { silentError: true },
+  });
+  const lang = useLang();
+  const shifts = sq.data ?? [];
   const update = useUpdateInfo(owner).data;
   const [seen, setSeen] = useState(readSeen);
   const products = q.data?.products ?? [];
@@ -72,11 +96,12 @@ export function useLowStockNotes() {
     const tr = (k: string, v: Record<string, string | number>) => t(k, v) as string;
     return [
       ...(owner ? updateNotes(update, seen, tr) : []),
+      ...shiftNotes(shifts, seen, tr, (v) => signed(v, lang)),
       ...requestNotes(requests, seen, tr),
       ...lowStockNotes(products, seen, tr),
       ...moreLowStockNotes(total, products.length, seen, tr),
     ];
-  }, [owner, update, requests, products, total, seen, t]);
+  }, [owner, update, shifts, lang, requests, products, total, seen, t]);
   const mark = useCallback(
     (ids: readonly string[]) => {
       const next = new Set(seen);
@@ -86,12 +111,13 @@ export function useLowStockNotes() {
       keepSeenKeys(next, [
         ...products.map(seenKey),
         ...requests.map(requestSeenKey),
+        ...shifts.map(shiftSeenKey),
         ...items.filter((i) => !products.some((p) => p.id === i.id)).map((i) => i.id),
         moreSeenKey(total),
       ]);
       setSeen(next);
     },
-    [seen, products, requests, items, total],
+    [seen, products, requests, shifts, items, total],
   );
   // The bell shows for managers always, for everyone else once a request waits on them.
   const enabled = manager || requests.length > 0;

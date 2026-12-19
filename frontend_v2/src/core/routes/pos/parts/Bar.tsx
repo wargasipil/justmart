@@ -98,6 +98,8 @@ export function PrinterMenu({ connectors, value, onPick }: { connectors: readonl
 
 export interface CashierBarProps {
   warehouse: ReactNode;
+  // The drawer chip (Buka / Tutup kasir, card R4).
+  shift?: ReactNode;
   printer: ReactNode;
   user: string;
   today: string | null;
@@ -107,7 +109,7 @@ export interface CashierBarProps {
 // CashierBar is the slim bar of the full-screen cashier on desktop (no
 // sidebar): the app icon and "Kasir", the warehouse, the printer, who is at
 // the till, today's takings in green and Keluar kasir.
-export function CashierBar({ warehouse, printer, user, today, onExit }: CashierBarProps) {
+export function CashierBar({ warehouse, shift, printer, user, today, onExit }: CashierBarProps) {
   const { t } = useTranslation();
   return (
     <Flex as="header" align="center" gap="3" px="4" h="14" bg="surface" borderBottomWidth="1px" borderColor="border" flexShrink={0}>
@@ -116,6 +118,7 @@ export function CashierBar({ warehouse, printer, user, today, onExit }: CashierB
         {t(`${K}title`)}
       </Text>
       {warehouse}
+      {shift}
       <Badge variant="subtle" colorPalette="gray" size="lg" rounded="full">
         <UserIcon />
         {user}

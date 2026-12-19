@@ -73,6 +73,7 @@ describe("buildMenu", () => {
       "order>",
       "/pos",
       "/orders",
+      "/shifts",
       "/products",
       ...INVENTORY,
       "/warehouses",
@@ -97,7 +98,7 @@ describe("buildMenu", () => {
 
   it("gives the admin (PHARMACIST) the manager pages but no owner tools", () => {
     const v = values(buildMenu(t, { role: Role.PHARMACIST, pack }));
-    expect(v).toEqual(["/", "/analytics", ...MONEY, "order>", "/pos", "/orders", "/products", ...INVENTORY, "/customers"]);
+    expect(v).toEqual(["/", "/analytics", ...MONEY, "order>", "/pos", "/orders", "/shifts", "/products", ...INVENTORY, "/customers"]);
   });
 
   it("gives the cashier the till pages only, no separate Kinerja saya @DASH-8", () => {

@@ -142,6 +142,40 @@ export function updateNotes(info: UpdateLike | undefined, seen: Set<string>, t: 
   ];
 }
 
+// ---- Closed cash shifts (the owner; Buka / Tutup kasir, card R4) ----
+// Every shift closed in the last days is a bell item opening its report: red
+// when the drawer was short, amber when over, green when the cash matched.
+// Read per device by shift id; a shift older than the window drops off.
+
+export interface ShiftLike {
+  id: string;
+  drawerName: string;
+  openedByName: string;
+  closedByName: string;
+  difference: bigint;
+  saleCount: number;
+}
+
+export const shiftSeenKey = (s: Pick<ShiftLike, "id">) => `shift:${s.id}`;
+
+export function shiftNotes(shifts: readonly ShiftLike[], seen: Set<string>, t: T, money: (v: bigint) => string): NotificationItem[] {
+  return shifts.map((s) => {
+    const id = shiftSeenKey(s);
+    const even = s.difference === 0n;
+    return {
+      id,
+      title: t("v2.shifts.bell.title", { drawer: s.drawerName, who: s.closedByName || s.openedByName }),
+      detail: even
+        ? t("v2.shifts.bell.detailEven", { n: String(s.saleCount) })
+        : t("v2.shifts.bell.detailDiff", { amount: money(s.difference), n: String(s.saleCount) }),
+      source: t("v2.shifts.bell.source", {}),
+      status: s.difference < 0n ? "failed" : s.difference > 0n ? "warning" : "passed",
+      unread: !seen.has(id),
+      href: `/shifts/report/${s.id}`,
+    };
+  });
+}
+
 // bellCount is the badge: the unread items, where the "more low stock" item
 // stands for every product it summarizes.
 export function bellCount(items: readonly NotificationItem[], total: number, shown: number): number {

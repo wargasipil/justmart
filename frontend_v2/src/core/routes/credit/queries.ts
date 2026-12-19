@@ -6,6 +6,8 @@ import { type ReceiveSalePaymentRequestSchema, SalePaymentStatus } from "@gen/po
 import { saleClient } from "../../lib/clients";
 import { moneyKeys } from "../cashBank/queries";
 import { PAGE_SIZE } from "../suppliers/format";
+import { activeWarehouseId } from "../../lib/warehouse";
+import { tillShiftId } from "../shifts/queries";
 
 // Credit sales' server state; every key starts with "credit". A received
 // payment also moves money (Keuangan posts it from an event a moment later),
@@ -51,7 +53,9 @@ export function useCustomerOpenSales(customerId: string, page: number, enabled: 
 export function useReceiveSalePayment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (req: MessageInitShape<typeof ReceiveSalePaymentRequestSchema>) => (await saleClient.receiveSalePayment(req)).sale!,
+    // Taken at this PC's drawer when its shift is open (Buka / Tutup kasir, R4).
+    mutationFn: async (req: MessageInitShape<typeof ReceiveSalePaymentRequestSchema>) =>
+      (await saleClient.receiveSalePayment({ ...req, shiftId: await tillShiftId(activeWarehouseId()) })).sale!,
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: creditKeys.all });
       void qc.invalidateQueries({ queryKey: moneyKeys.all });

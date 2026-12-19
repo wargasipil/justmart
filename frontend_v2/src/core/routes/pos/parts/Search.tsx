@@ -242,7 +242,7 @@ export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref
 // PhoneSearch is the cashier on a phone above its cart bar: a top bar with
 // close (leave), "Kasir" and the warehouse, the search box full width, and
 // the results each with its + button.
-export function PhoneSearch({ warehouse, onExit, ...p }: SearchProps & { warehouse: ReactNode; onExit(): void }) {
+export function PhoneSearch({ warehouse, shift, onExit, ...p }: SearchProps & { warehouse: ReactNode; shift?: ReactNode; onExit(): void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const meta = useRowMeta();
@@ -255,9 +255,10 @@ export function PhoneSearch({ warehouse, onExit, ...p }: SearchProps & { warehou
         <Text as="h1" fontWeight="bold">
           {t(`${K}title`)}
         </Text>
-        <Box ms="auto" me="2">
+        <HStack ms="auto" me="2" gap="1.5" minW="0">
+          {shift}
           {warehouse}
-        </Box>
+        </HStack>
       </Flex>
       <Box p="3">
         <SearchInput

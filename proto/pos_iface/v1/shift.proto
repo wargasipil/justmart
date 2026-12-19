@@ -1,0 +1,243 @@
+syntax = "proto3";
+
+package pos_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
+
+// Buka / Tutup kasir (card R4; CORE for every business type, decision 8).
+//
+// A warehouse has cash drawers (tills, "Laci 1"); a PC remembers which drawer
+// it is. A shift opens a drawer with the cash in it (modal awal), records kas
+// masuk / keluar while open, and closes with a count per note and the coins.
+// Expected cash ("Tunai seharusnya") = modal awal + the cash the drawer took
+// (cash sales, the cash part of a split bill, a credit sale's cash down
+// payment, cash credit payments) + kas masuk - kas keluar - cash refunds paid
+// from it. The difference (counted - expected) goes to Keuangan as an
+// ADJUSTMENT "Selisih kas" on the warehouse's cash account; kas masuk / keluar
+// post as INCOME / EXPENSE there (categories "Kas masuk laci" / "Kas keluar
+// laci"). Keuangan postings ride events like sales do, so a missing cash
+// account never blocks the till (nothing is posted then).
+//
+// Setting "Wajib buka kasir" (require_shift): ON = CompleteSale refuses a sale
+// with no open shift (shift.required) and the Kasir is blocked until a drawer
+// is open; OFF = no gate (a sale without a shift belongs to no shift).
+//
+// Roles: the till roles (Pemilik, Admin, Kasir, Apoteker) use drawers and
+// shifts of their active warehouse; managers list shift history and manage
+// drawers; only the owner changes the setting. Pelayan / Dapur get nothing.
+
+enum ShiftStatus {
+  SHIFT_STATUS_UNSPECIFIED = 0;
+  SHIFT_STATUS_OPEN = 1;
+  SHIFT_STATUS_CLOSED = 2;
+}
+
+enum CashMoveDirection {
+  CASH_MOVE_DIRECTION_UNSPECIFIED = 0;
+  CASH_MOVE_DIRECTION_IN = 1;   // kas masuk (not a sale)
+  CASH_MOVE_DIRECTION_OUT = 2;  // kas keluar (es batu, gas, ...)
+}
+
+message CashDrawer {
+  string id = 1;
+  string warehouse_id = 2;
+  string name = 3;
+  bool active = 4;
+  string open_shift_id = 5;   // "" = no shift open on it
+  string open_by_name = 6;    // who opened the open shift
+}
+
+message CashMove {
+  string id = 1;
+  CashMoveDirection direction = 2;
+  int64 amount = 3;
+  string note = 4;
+  string user_id = 5;
+  string user_name = 6;
+  int64 created_at = 7;       // unix seconds
+}
+
+message CashCountLine {
+  int64 denomination = 1;     // a note's value (100000, 50000, ...)
+  int32 count = 2;
+}
+
+// What a shift took, per way of paying (the report's "Penjualan tunai /
+// Non-tunai / QRIS / Kartu / Tempo" lines).
+message ShiftTaking {
+  string method = 1;          // CASH | NON_CASH | QRIS | CARD | CREDIT
+  int64 amount = 2;
+}
+
+message Shift {
+  string id = 1;
+  string warehouse_id = 2;
+  string drawer_id = 3;
+  string drawer_name = 4;
+  ShiftStatus status = 5;
+  string opened_by_id = 6;
+  string opened_by_name = 7;
+  int64 opened_at = 8;        // unix seconds
+  int64 opening_cash = 9;
+  string closed_by_id = 10;
+  string closed_by_name = 11;
+  int64 closed_at = 12;       // 0 = open
+  // Expected cash: live while OPEN, frozen at close.
+  int64 expected_cash = 13;
+  int64 counted_cash = 14;    // 0 while open
+  int64 difference = 15;      // counted - expected; 0 while open
+  repeated CashCountLine count = 16;
+  int64 coins = 17;
+  string close_note = 18;
+  // The parts of expected cash.
+  int64 cash_sales = 19;      // cash the drawer took for sales (incl. cash credit payments)
+  int64 cash_in = 20;
+  int64 cash_out = 21;
+  int64 cash_refunds = 22;
+  int32 refund_count = 23;
+  // What the shift sold.
+  int32 sale_count = 24;      // completed sales (refunded ones included)
+  repeated ShiftTaking takings = 25;
+  int64 items_sold = 26;      // units sold, in the units they were sold in
+  int64 discounts = 27;       // line + cart discounts
+  int64 service_charges = 28; // restaurant "Servis"
+  repeated CashMove moves = 29;
+  string warehouse_name = 30;
+}
+
+message ListDrawersRequest {
+  bool include_inactive = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListDrawersResponse {
+  repeated CashDrawer drawers = 1;
+  int32 total = 2;
+}
+
+message CreateDrawerRequest { string name = 1; }
+message CreateDrawerResponse { CashDrawer drawer = 1; }
+
+message UpdateDrawerRequest {
+  string id = 1;
+  string name = 2;
+  bool active = 3;
+}
+message UpdateDrawerResponse { CashDrawer drawer = 1; }
+
+// The drawer's open shift (none = not open) and its last closed one (for
+// "Shift lalu ditutup dengan Rp 300.000 di laci (Budi, 22:14)").
+message GetCurrentShiftRequest { string drawer_id = 1; }
+message GetCurrentShiftResponse {
+  CashDrawer drawer = 1;
+  Shift shift = 2;            // unset = no open shift
+  Shift last_closed = 3;      // unset = never closed
+  bool require_shift = 4;
+}
+
+message OpenShiftRequest {
+  string drawer_id = 1;
+  int64 opening_cash = 2;     // >= 0
+}
+message OpenShiftResponse { Shift shift = 1; }
+
+message RecordCashMoveRequest {
+  string shift_id = 1;
+  CashMoveDirection direction = 2;
+  int64 amount = 3;           // > 0
+  string note = 4;            // required ("Untuk")
+}
+message RecordCashMoveResponse { Shift shift = 1; }
+
+message CloseShiftRequest {
+  string shift_id = 1;
+  repeated CashCountLine count = 2;
+  int64 coins = 3;            // >= 0
+  string note = 4;
+}
+message CloseShiftResponse { Shift shift = 1; }
+
+message GetShiftRequest { string id = 1; }
+message GetShiftResponse { Shift shift = 1; }
+
+message ListShiftsRequest {
+  ShiftStatus status = 1;     // UNSPECIFIED = every status
+  string drawer_id = 2;
+  int64 closed_from = 3;      // unix seconds; 0 = no lower bound (closed_at)
+  int64 closed_to = 4;        // unix seconds, exclusive; 0 = no upper bound
+  int32 limit = 5;
+  int32 offset = 6;
+  bool all_warehouses = 7;    // owner bell: every warehouse
+}
+message ListShiftsResponse {
+  repeated Shift shifts = 1;  // without moves / takings detail
+  int32 total = 2;
+}
+
+message GetShiftSettingsRequest {}
+message GetShiftSettingsResponse { bool require_shift = 1; }
+
+message SetShiftSettingsRequest { bool require_shift = 1; }
+message SetShiftSettingsResponse { bool require_shift = 1; }
+
+service ShiftService {
+  rpc ListDrawers(ListDrawersRequest) returns (ListDrawersResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc CreateDrawer(CreateDrawerRequest) returns (CreateDrawerResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateDrawer(UpdateDrawerRequest) returns (UpdateDrawerResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetCurrentShift(GetCurrentShiftRequest) returns (GetCurrentShiftResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc OpenShift(OpenShiftRequest) returns (OpenShiftResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc RecordCashMove(RecordCashMoveRequest) returns (RecordCashMoveResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc CloseShift(CloseShiftRequest) returns (CloseShiftResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc GetShift(GetShiftRequest) returns (GetShiftResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc ListShifts(ListShiftsRequest) returns (ListShiftsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc GetShiftSettings(GetShiftSettingsRequest) returns (GetShiftSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  rpc SetShiftSettings(SetShiftSettingsRequest) returns (SetShiftSettingsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+}

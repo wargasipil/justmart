@@ -162,6 +162,8 @@ describe("the restaurant pack @RESTO-1", () => {
       "/",
       "/pos",
       "/orders",
+      // Shift kasir (card R4, core): the managers' shift history.
+      "/shifts",
       "/products",
       "/ingredients",
       "/inventory/batches",

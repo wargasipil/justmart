@@ -16,6 +16,7 @@ import { routes as profileRoutes } from "../routes/profile";
 import { routes as purchasingRoutes } from "../routes/purchasing";
 import { balanceSheetRoutes, cashFlowRoutes, equityRoutes, notesRoutes, profitLossRoutes } from "../routes/reports";
 import { routes as settingsRoutes } from "../routes/settings";
+import { reportRoutes as shiftReportRoutes, routes as shiftsRoutes } from "../routes/shifts";
 import { batchesRoutes, movementsRoutes, stocktakeRoutes } from "../routes/stock";
 import { routes as suppliersRoutes } from "../routes/suppliers";
 import { routes as taxRoutes } from "../routes/tax";
@@ -92,6 +93,9 @@ const CORE_ROUTES: Record<string, RouteObject[]> = {
   purchasing: purchasingRoutes,
   // F5: Pesanan. The cashier (/pos) is a pack work route: Pack.workRoutes.
   orders: ordersRoutes,
+  // R4: Buka / Tutup kasir (the history and a shift's report).
+  shifts: shiftsRoutes,
+  shiftReport: shiftReportRoutes,
 };
 
 // buildRoutes is the app's route tree for ONE pack: core's routes plus the

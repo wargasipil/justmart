@@ -343,6 +343,7 @@ type Clients struct {
 	TransferReqs  warehouseifacev1connect.TransferRequestServiceClient
 	Stocktakes    stocktakeifacev1connect.StocktakeServiceClient
 	Backups       backupifacev1connect.BackupServiceClient
+	Shifts        posifacev1connect.ShiftServiceClient
 }
 
 // Clients returns API clients that send tok (empty = signed out).
@@ -376,6 +377,7 @@ func (s *Shop) Clients(tok Tokens) *Clients {
 		TransferReqs:  warehouseifacev1connect.NewTransferRequestServiceClient(hc, api, opt),
 		Stocktakes:    stocktakeifacev1connect.NewStocktakeServiceClient(hc, api, opt),
 		Backups:       backupifacev1connect.NewBackupServiceClient(hc, api, opt),
+		Shifts:        posifacev1connect.NewShiftServiceClient(hc, api, opt),
 	}
 }
 

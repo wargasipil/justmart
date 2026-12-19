@@ -1420,6 +1420,24 @@
     "deleteBody": "Hapus harga grosir ini? Tidak dapat dibatalkan."
   },
   "serverErrors": {
+    "shift": {
+      "required": "Buka kasir dulu sebelum menerima pembayaran",
+      "notOpen": "Shift kasir ini sudah ditutup",
+      "wrongWarehouse": "Shift kasir ini milik gudang lain",
+      "notFound": "Shift kasir tidak ditemukan",
+      "drawerNotFound": "Laci tidak ditemukan",
+      "drawerBusy": "Laci ini sedang dipakai shift yang belum ditutup",
+      "drawerInactive": "Laci ini tidak aktif",
+      "noDrawer": "Belum ada laci aktif di gudang ini",
+      "drawerNameRequired": "Nama laci wajib diisi",
+      "drawerNameTooLong": "Nama laci paling banyak 40 huruf",
+      "drawerNameTaken": "Nama laci sudah dipakai",
+      "amountInvalid": "Jumlah tidak valid",
+      "noteRequired": "Isi untuk apa uangnya",
+      "noteTooLong": "Catatan paling banyak 200 huruf",
+      "directionRequired": "Pilih masuk atau keluar",
+      "countInvalid": "Hitungan uang tidak valid"
+    },
     "finance": {
       "nameTaken": "Sudah ada akun lain dengan nama ini",
       "accountNotFound": "Akun tersebut sudah tidak ada",
@@ -1601,7 +1619,22 @@
       "splitOneCash": "Hanya satu bagian yang boleh tunai",
       "splitSumMismatch": "Jumlah semua bagian harus sama dengan total tagihan",
       "orderNameTooLong": "Nama pesanan paling banyak 60 huruf",
-      "orderSent": "Pesanan ini sudah dikirim ke dapur dan belum dibayar, jadi tidak bisa dibuang"
+      "orderTypeInvalid": "Pilih Makan di sini, Bawa pulang atau Ojol",
+      "orderSent": "Pesanan ini sudah dikirim ke dapur dan belum dibayar, jadi tidak bisa dibuang",
+      "optionInvalid": "Pilihan itu bukan pilihan menu ini",
+      "optionRequired": "Ada pilihan wajib yang belum dipilih",
+      "optionTooMany": "Terlalu banyak pilihan di satu grup",
+      "optionSoldOut": "Pilihan itu sedang habis",
+      "optionsNotAvailable": "Pilihan menu hanya untuk restoran",
+      "noteTooLong": "Catatan paling banyak 140 huruf",
+      "itemNotFound": "Baris pesanan itu sudah tidak ada",
+      "billPartPaid": "Sebagian bill sudah dibayar: bayar sisanya per bagian",
+      "waiterTableOnly": "Pelayan mencatat pesanan di meja",
+      "notSplitEqual": "Bill ini tidak dibagi rata",
+      "onTable": "Pesanan ada di meja: bayar atau tutup mejanya",
+      "channelRefTooLong": "Nomor pesanan ojol paling banyak 40 huruf",
+      "channelOnTable": "Pesanan di meja tidak bisa lewat saluran ojol",
+      "channelPaidByPlatform": "Pesanan ojol dibayar oleh aplikasinya, tidak bisa bagi bayar atau tempo"
     },
     "avatar": {
       "imageRequired": "Pilih gambar untuk diunggah.",

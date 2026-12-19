@@ -55,7 +55,7 @@ export function RefundDialog({ sale, open, onOpenChange }: RefundDialogProps) {
         }
         if (!sale) return false;
         try {
-          await refund.mutateAsync({ saleId: sale.id, reason, restock });
+          await refund.mutateAsync({ saleId: sale.id, reason, restock, warehouseId: sale.warehouseId });
         } catch (err) {
           throw new Error(serverFieldError(err).message);
         }

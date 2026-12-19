@@ -25,6 +25,7 @@
       "fixedAssets": "Aset tetap",
       "tax": "Pajak",
       "cashBank": "Kas & bank",
+      "shifts": "Shift kasir",
       "order": "Pesanan",
       "inventory": "Inventori",
       "orders": "Riwayat pesanan"

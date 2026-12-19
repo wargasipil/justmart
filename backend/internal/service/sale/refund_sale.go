@@ -80,6 +80,11 @@ func (s *SaleService) RefundSale(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 
+		// Buka / Tutup kasir (card R4): the drawer that pays the money back.
+		refundShift, err := common.TillShift(tx, req.Msg.ShiftId, common.Deref(sale.WarehouseID), false)
+		if err != nil {
+			return err
+		}
 		if req.Msg.Restock {
 			if err := s.restockSaleItems(tx, &sale, items, caller.UserID, req.Msg.RestockIngredients); err != nil {
 				return err
@@ -97,6 +102,7 @@ func (s *SaleService) RefundSale(
 			"refund_amount":    sale.Total,
 			"refund_reason":    req.Msg.Reason,
 			"refund_restocked": req.Msg.Restock,
+			"refund_shift_id":  refundShift,
 		}).Error; err != nil {
 			return err
 		}

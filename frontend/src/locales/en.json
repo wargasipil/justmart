@@ -1423,6 +1423,24 @@
     "deleteBody": "Remove this wholesale price? This cannot be undone."
   },
   "serverErrors": {
+    "shift": {
+      "required": "Open the cash drawer before taking payment",
+      "notOpen": "This cash shift is already closed",
+      "wrongWarehouse": "This cash shift belongs to another warehouse",
+      "notFound": "Cash shift not found",
+      "drawerNotFound": "Drawer not found",
+      "drawerBusy": "This drawer has a shift that is still open",
+      "drawerInactive": "This drawer is turned off",
+      "noDrawer": "This warehouse has no active drawer",
+      "drawerNameRequired": "Drawer name is required",
+      "drawerNameTooLong": "Drawer name is at most 40 characters",
+      "drawerNameTaken": "That drawer name is already used",
+      "amountInvalid": "Invalid amount",
+      "noteRequired": "Say what the money is for",
+      "noteTooLong": "Note is at most 200 characters",
+      "directionRequired": "Pick in or out",
+      "countInvalid": "Invalid cash count"
+    },
     "finance": {
       "nameTaken": "Another account already has this name",
       "accountNotFound": "That account no longer exists",
@@ -1604,7 +1622,22 @@
       "splitOneCash": "Only one part may be cash",
       "splitSumMismatch": "The parts must add up to the bill total",
       "orderNameTooLong": "An order name is at most 60 characters",
-      "orderSent": "This order was sent to the kitchen and is not paid yet, so it cannot be discarded"
+      "orderTypeInvalid": "Pick Dine in, Takeaway or Ojol",
+      "orderSent": "This order was sent to the kitchen and is not paid yet, so it cannot be discarded",
+      "optionInvalid": "That is not an option of this menu item",
+      "optionRequired": "A required option is not picked yet",
+      "optionTooMany": "Too many options picked in one group",
+      "optionSoldOut": "That option is sold out",
+      "optionsNotAvailable": "Menu options are for restaurants only",
+      "noteTooLong": "A note is at most 140 characters",
+      "itemNotFound": "That order line is gone",
+      "billPartPaid": "Part of this bill is paid: pay the rest per part",
+      "waiterTableOnly": "A waiter takes orders at a table",
+      "notSplitEqual": "This bill is not split equally",
+      "onTable": "The order is on a table: pay it or close the table",
+      "channelRefTooLong": "An ojol order number is at most 40 characters",
+      "channelOnTable": "A table bill cannot go through an ojol channel",
+      "channelPaidByPlatform": "An ojol order is paid by its app: no split payment or credit"
     },
     "avatar": {
       "imageRequired": "Pick an image to upload.",

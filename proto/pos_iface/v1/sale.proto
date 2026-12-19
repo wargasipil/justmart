@@ -126,6 +126,10 @@ message Sale {
   int64 sent_at = 36;
   int32 queue_no = 37;
   string order_name = 38;
+  // Buka / Tutup kasir (card R4): the shift whose drawer took the money ("" =
+  // none) and the shift whose drawer paid a refund back.
+  string shift_id = 39;
+  string refund_shift_id = 40;
 }
 
 message SaleItem {
@@ -471,6 +475,11 @@ message CompleteSaleRequest {
   // total; at most one CASH tender (it gives the change). When set,
   // payment_source and paid_amount are ignored. Not with is_credit.
   repeated TenderInput tenders = 7;
+  // The open shift of this till's drawer (card R4). "" = none: refused with
+  // shift.required while "Wajib buka kasir" is on. A shift that is not open
+  // or belongs to another warehouse is refused (shift.not_open /
+  // shift.wrong_warehouse).
+  string shift_id = 8;
 }
 message CompleteSaleResponse { Sale sale = 1; }
 
@@ -492,6 +501,9 @@ message RefundSaleRequest {
   // Off by default: a cooked dish does not go back on the shelf, so a refund
   // restocks only items sold as themselves.
   bool restock_ingredients = 4;
+  // The open shift of the drawer that pays the money back (card R4; "" =
+  // none). Must be open and in the sale's warehouse.
+  string shift_id = 5;
 }
 message RefundSaleResponse { Sale sale = 1; }
 
@@ -505,6 +517,8 @@ message ReceiveSalePaymentRequest {
   PaymentSource payment_source = 4;
   int64 paid_on = 5;   // unix seconds; 0 = now; never in the future, never before the sale
   string note = 6;
+  // The open shift of the drawer that took the money (card R4; "" = none).
+  string shift_id = 7;
 }
 message ReceiveSalePaymentResponse { Sale sale = 1; }
 

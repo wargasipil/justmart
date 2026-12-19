@@ -61,6 +61,8 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	}
 	out.QueueNo = s.QueueNo
 	out.OrderName = s.OrderName
+	out.ShiftId = common.Deref(s.ShiftID)
+	out.RefundShiftId = common.Deref(s.RefundShiftID)
 	for i := range s.Items {
 		out.Items = append(out.Items, saleItemToProto(&s.Items[i]))
 	}

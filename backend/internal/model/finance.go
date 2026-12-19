@@ -47,6 +47,8 @@ type FinancialAccountEntry struct {
 	OriginalOccurredAt *time.Time `gorm:"column:original_occurred_at"`     // event-fed, moved out of a closed period
 	FixedAssetID       *string    `gorm:"type:uuid;column:fixed_asset_id"` // FIXED_ASSET
 	TaxPaymentID       *string    `gorm:"type:uuid;column:tax_payment_id"` // TAX_PAYMENT
+	ShiftID            *string    `gorm:"type:uuid;column:shift_id"`       // Selisih kas of a closed shift (card R4)
+	ShiftMoveID        *string    `gorm:"type:uuid;column:shift_move_id"`  // kas masuk / keluar of a shift
 	CreatedAt          time.Time
 }
 

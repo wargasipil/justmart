@@ -1,5 +1,5 @@
 import { AppShell, notify, PageHeader, SettingsPage, type SettingsSectionGroup, useUnsavedGuard } from "@wargasipil/san-ui-kit";
-import { DatabaseBackupIcon, DownloadIcon, GitBranchIcon, GlobeIcon, PrinterIcon, RulerIcon, StoreIcon } from "lucide-react";
+import { DatabaseBackupIcon, DownloadIcon, GitBranchIcon, GlobeIcon, PrinterIcon, RulerIcon, StoreIcon, VaultIcon } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useBlocker, useSearchParams } from "react-router";
@@ -16,6 +16,7 @@ import { PrintingSection } from "./parts/PrintingSection";
 import { RemoteSection } from "./parts/RemoteSection";
 import { UnitsSection } from "./parts/UnitsSection";
 import { UpdatesSection } from "./parts/UpdatesSection";
+import { TillSection } from "../shifts/parts/TillSettings";
 import { useBackups, useBranches, useSavedSettings, useTunnel, useUpdateInfo } from "./queries";
 import { useSettingsForm } from "./useSettingsForm";
 
@@ -24,6 +25,7 @@ const icons: Record<SectionId, ReactNode> = {
   branches: <GitBranchIcon />,
   units: <RulerIcon />,
   printing: <PrinterIcon />,
+  till: <VaultIcon />,
   backups: <DatabaseBackupIcon />,
   remote: <GlobeIcon />,
   updates: <DownloadIcon />,
@@ -124,6 +126,7 @@ export default function SettingsScreen() {
         {shown === "branches" && <BranchesSection />}
         {shown === "units" && <UnitsSection />}
         {shown === "printing" && <PrintingSection form={form} />}
+        {shown === "till" && <TillSection />}
         {shown === "backups" && <BackupsSection form={form} />}
         {shown === "remote" && <RemoteSection form={form} />}
         {shown === "updates" && <UpdatesSection />}

@@ -25,6 +25,7 @@
       "fixedAssets": "Fixed assets",
       "tax": "Tax",
       "cashBank": "Cash & bank",
+      "shifts": "Cash shifts",
       "order": "Orders",
       "inventory": "Inventory",
       "orders": "Order history"

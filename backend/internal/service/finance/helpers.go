@@ -97,6 +97,10 @@ type entryArgs struct {
 	OriginalOccurredAt *time.Time
 	FixedAssetID       string
 	TaxPaymentID       string
+	// Buka / Tutup kasir (card R4): the closed shift (Selisih kas) or the
+	// shift's kas masuk / keluar move this entry posts.
+	ShiftID     string
+	ShiftMoveID string
 }
 
 func nullable(s string) *string {
@@ -139,6 +143,8 @@ func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.Financi
 		OriginalOccurredAt: a.OriginalOccurredAt,
 		FixedAssetID:       nullable(a.FixedAssetID),
 		TaxPaymentID:       nullable(a.TaxPaymentID),
+		ShiftID:            nullable(a.ShiftID),
+		ShiftMoveID:        nullable(a.ShiftMoveID),
 		CreatedAt:          now,
 	}
 	if err := tx.Create(&e).Error; err != nil {

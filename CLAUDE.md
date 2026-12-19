@@ -711,9 +711,13 @@ R2: core recipe engine (migration 00076, `RecipeService`, one level deep, FEFO i
 ### Service charge, Bagi bayar and Bayar nanti (restaurant, R3)
 R3: migration 00077 (sales service charge + open-order columns, `order_queue_counters`, `sale_tenders`), Servis % setting (restaurant only, own "Pendapatan servis" line in statements / analytics / receipts), restaurant-only split payment (`CompleteSaleRequest.tenders`, payment_source SPLIT, Keuangan posts per account), Bayar dulu / Bayar nanti (`SendSale`, `ListOpenOrders`, Belum bayar tab; a sent order is never swept or discarded) (RESTO-30..47). Full section: [docs/restaurant.md](docs/restaurant.md).
 
+### Buka / Tutup kasir — cash shifts (core, every business type, R4)
+R4: migration 00078 (`cash_drawers`, `cash_shifts`, `cash_shift_moves`; shift ids on sales / refunds / sale_payments / finance entries), `ShiftService` (drawers per warehouse, open with float, kas masuk / keluar, close with a count per note + coins, report, history), "Wajib buka kasir" (`require_shift`: ON = CompleteSale needs an open shift, `shift.required`), Keuangan via events `shift_cash_moved` (INCOME/EXPENSE "Kas masuk/keluar laci") and `shift_closed` (ADJUSTMENT "Selisih kas"); frontend_v2 drawer chip + windows on the Kasir, `/shifts`, `/shifts/report/:id`, Pengaturan ▸ Kasir & laci, owner bell (SHIFT-1..14). Full section: [docs/sales.md](docs/sales.md) "Buka / Tutup kasir".
+
 ## Keuangan / financial accounts (branch `accounting`)
 Keuangan: accounts + append-only ledger fed by sale/refund/payment events over the in-process outbox + san_message bus; gaps (fees, income/expense, reverse, reconcile, Tutup buku), credit sales, SAK EMKM statements. Full section (moved verbatim): [docs/finance.md](docs/finance.md).
 - **A split bill posts per account**: `SaleCompleted` / `SaleRefunded` may carry `postings` (money per account); `postFromEvent`'s sale-level idempotency is per (kind, sale, account). Detail: docs/restaurant.md R3.
+- **Cash shifts post through events too**: `shift_cash_moved` (dedup `shift_move_id`) and `shift_closed` (dedup `shift_id`, ADJUSTMENT = Selisih kas) on the warehouse's CASH takings account resolved at enqueue time. Detail: docs/sales.md R4.
 
 ## Known gaps (not yet implemented)
 Not yet built: live BPJS / DJP clients, SMTP reset, /metrics, POS discounts, partial refunds, unit-aware Rx UI, scanner HID layer, force-logout, multi-node limiter; CI does not run `test-e2e` / `test-browser`. Full section (moved verbatim): [docs/known-gaps.md](docs/known-gaps.md).

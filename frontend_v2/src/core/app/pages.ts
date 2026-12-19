@@ -26,6 +26,7 @@ import {
   Truck,
   UserRound,
   Users,
+  Vault,
   Wallet,
   Warehouse,
   type LucideIcon,
@@ -76,6 +77,11 @@ export const PAGES = {
   cashBank: { path: "/cash-bank", labelKey: "v2.nav.cashBank", icon: Wallet, roles: "managers", card: "F6" },
   pos: { path: "/pos", labelKey: "nav.pos", icon: ShoppingCart, card: "F5" },
   orders: { path: "/orders", labelKey: "v2.nav.orders", icon: Receipt, roles: "staff", card: "F5" },
+  // Buka / Tutup kasir (card R4, every business type): the shift history is
+  // the managers'; a shift report opens for the till too (right after
+  // closing, and from the Kasir's drawer menu).
+  shifts: { path: "/shifts", labelKey: "v2.nav.shifts", icon: Vault, roles: "managers", card: "F5" },
+  shiftReport: { path: "/shifts/report", labelKey: "v2.shifts.report.title", icon: Vault, roles: "staff", card: "F5" },
   // The catalog: "Produk" here; a pack may rename it (pharmacy: "Obat").
   products: { path: "/products", labelKey: "nav.products", icon: Package, roles: "staff", card: "F2" },
   purchasing: { path: "/purchasing", labelKey: "nav.purchasing", icon: Truck, roles: "managers", card: "F4" },
@@ -148,7 +154,7 @@ export function coreMenu(afterInventory: readonly MenuNode[] = []): readonly (re
       pages: ["balanceSheet", "profitLoss", "cashFlow", "equity", "notes", "fixedAssets", "tax"],
     },
     { page: "cashBank" },
-    { parent: "order", labelKey: "v2.nav.order", icon: ShoppingBag, pages: ["pos", "orders"] },
+    { parent: "order", labelKey: "v2.nav.order", icon: ShoppingBag, pages: ["pos", "orders", "shifts"] },
     { page: "products" },
     {
       parent: "inventory",
