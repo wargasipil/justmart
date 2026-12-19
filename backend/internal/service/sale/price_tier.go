@@ -65,7 +65,9 @@ func applyTierPrice(tx *gorm.DB, item *model.SaleItem) error {
 	// Menu options (card R6): a line with priced options is sold at the
 	// unit's list price plus its options, never at a grosir rung (a tier
 	// prices the dish alone and would read as a discount on the options).
-	if item.ProductUnitID == nil || item.OptionsPrice > 0 {
+	// Saluran penjualan (card R9): a line priced for an ojol channel is sold
+	// at the channel's price, never at a grosir rung.
+	if item.ProductUnitID == nil || item.OptionsPrice > 0 || item.ChannelPriced {
 		item.UnitPriceSnapshot = item.ListPriceSnapshot + item.OptionsPrice
 		item.TierMinQty = 0
 		return nil

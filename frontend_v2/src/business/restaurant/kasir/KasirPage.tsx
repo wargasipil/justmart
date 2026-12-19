@@ -26,6 +26,8 @@ import { MenuGrid } from "./parts/MenuGrid";
 import { PayBlock } from "./parts/PayBlock";
 import { PhoneKasir } from "./parts/Phone";
 import { KR, useKasir } from "./useKasir";
+import { useBatalQty } from "../kitchen/useBatalQty";
+import { ChannelPicker } from "../channels/ChannelPicker";
 
 // KasirPage is the restaurant pack's own Kasir (card R5, mockup
 // resto_kasir_1), mounted at /pos in place of core's cashier: a full-screen
@@ -146,6 +148,9 @@ export default function KasirPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Card R8: lowering a dish the kitchen already has asks for BATAL first.
+  const batal = useBatalQty(cart);
+
   if (gateOpen) return <WarehouseGate warehouses={warehouses} onPick={(id) => void pickWarehouse(id)} onExit={() => navigate("/")} />;
   if (till.gate)
     return (
@@ -183,13 +188,13 @@ export default function KasirPage() {
       onClear={k.sent ? undefined : () => void clear()}
     />
   );
-  const lines = <BillLines sale={sale} products={k.productById} onQty={(it, q) => void cart.changeQty(it.id, q)} onEdit={k.options.edit} />;
+  const lines = <BillLines sale={sale} products={k.productById} onQty={batal.onQty} onEdit={k.options.edit} />;
   const waiting = k.payLater ? <OpenOrderList orders={k.openOrders} now={Date.now()} onOpen={(o) => void k.openOrder(o).then(() => setTab("new"))} /> : null;
 
   return (
     <Box minH="100dvh" h={k.phone ? undefined : "100dvh"} overflow={k.phone ? undefined : "hidden"} bg="page" display="flex" flexDirection="column" data-testid="cashier" data-kasir="resto">
       {k.phone ? (
-        <PhoneKasir k={k} grid={grid} head={head} lines={lines} waiting={waiting} warehouse={warehouseMenu} shift={till.compactChip} onExit={() => void leave()} />
+        <PhoneKasir k={k} grid={grid} head={head} lines={lines} waiting={waiting} warehouse={warehouses.length > 1 ? warehouseMenu : null} shift={till.compactChip} onExit={() => void leave()} />
       ) : (
         <>
           <CashierBar
@@ -231,6 +236,9 @@ export default function KasirPage() {
                   <Stack gap="3" px="4" pt="3" pb="2" borderBottomWidth="1px" borderColor="border">
                     {head}
                     <OrderTypes value={k.kind} onChange={k.pickKind} />
+                    {k.kind === "ojol" && (
+                      <ChannelPicker channels={k.channels} value={k.channelId} onChange={k.setChannel} ref_={k.channelRef} onRef={k.setChannelRef} onRefCommit={k.commitRef} />
+                    )}
                   </Stack>
                   <Box px="4" flex="1" minH="0" overflowY="auto">
                     {lines}
@@ -248,6 +256,7 @@ export default function KasirPage() {
       <CustomerDialog open={customerOpen} onClose={() => setCustomerOpen(false)} onPick={(c) => void cart.setCustomer(c?.id ?? "")} />
       <SplitDialog {...k.splitDialog} total={k.total} />
       {k.options.dialog}
+      {batal.dialog}
       <DoneDialog sale={k.done} customer={customerQ.data?.name ?? ""} printing={printing} onPrint={() => void print()} onWa={() => k.done && void orderActions.sendWa(k.done)} onNext={() => void k.next()} />
       {orderDialogs}
       {till.dialogs}

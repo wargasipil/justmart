@@ -9,6 +9,7 @@ import { money } from "../../../../core/routes/pos/words";
 import { BillTotals, OrderTypes } from "./Bill";
 import { MenuGrid, type MenuGridProps } from "./MenuGrid";
 import { Cash, MainButton, Methods, SplitLink } from "./PayBlock";
+import { ChannelPaid, ChannelPicker } from "../../channels/ChannelPicker";
 import type { Kasir } from "../useKasir";
 import { KR } from "../useKasir";
 
@@ -103,7 +104,10 @@ export function PhoneKasir({ k, grid, head, lines, waiting, warehouse, shift, on
       <>
         <TopBar title={title("orderTitle")} back="back" onBack={() => k.setStep("menu")} />
         <Stack gap="3" p="3" pb="28" data-testid="kasir-order">
-          <OrderTypes value={k.kind} onChange={k.pickKind} />
+          {!table && <OrderTypes value={k.kind} onChange={k.pickKind} />}
+          {!table && k.kind === "ojol" && (
+            <ChannelPicker channels={k.channels} value={k.channelId} onChange={k.setChannel} ref_={k.channelRef} onRef={k.setChannelRef} onRefCommit={k.commitRef} />
+          )}
           {head}
           <Box bg="surface" borderWidth="1px" borderColor="border" rounded="lg" px="3">
             {lines}
@@ -144,14 +148,20 @@ export function PhoneKasir({ k, grid, head, lines, waiting, warehouse, shift, on
               {money(k.total, lang)}
             </Text>
             <Text textStyle="xs" color="ink.muted">
-              {[t(`${KR}items`, { n: k.items }), t(`${KR}type.${k.kind}`), k.name.trim()].filter(Boolean).join(" · ")}
+              {[t(`${KR}items`, { n: k.items }), k.channelName || t(`${KR}type.${k.kind}`), k.name.trim()].filter(Boolean).join(" · ")}
             </Text>
           </Box>
-          <Methods value={k.method} onChange={k.setMethod} />
-          {k.method === "cash" && (
-            <Stack gap="3">
-              <Cash k={k} columns={2} />
-            </Stack>
+          {k.viaChannel ? (
+            <ChannelPaid channel={k.channelName} account={k.channelAccount} />
+          ) : (
+            <>
+              <Methods value={k.method} onChange={k.setMethod} />
+              {k.method === "cash" && (
+                <Stack gap="3">
+                  <Cash k={k} columns={2} />
+                </Stack>
+              )}
+            </>
           )}
           <SplitLink k={k} />
         </Stack>

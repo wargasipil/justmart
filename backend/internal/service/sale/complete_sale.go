@@ -123,6 +123,21 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 			}
 		}
 
+		// Saluran penjualan (card R9): an ojol order with a channel is paid by
+		// the platform, into the channel's account: no tenders, no Tempo, no
+		// change. It is a non-cash sale for the drawer.
+		var ch *model.SalesChannel
+		ch, err = common.SaleChannel(tx, sale)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		if ch != nil {
+			if split || credit {
+				return common.TokenError(connect.CodeFailedPrecondition, ChannelPaidByPlatformToken)
+			}
+			paymentStr = paymentNonCash
+		}
+
 		// Credit sale ("Tempo"): a known customer, a due date from today on,
 		// and a down payment below the total. Only the down payment is taken
 		// now, so a cash credit sale needs paid_amount >= down_payment.
@@ -220,6 +235,17 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 			}
 		}
 
+		// The platform pays the total, and keeps its commission of it.
+		var commission int64
+		if ch != nil {
+			var total int64
+			if err := tx.Model(&model.Sale{}).Where("id = ?", sale.ID).Select("total").Scan(&total).Error; err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			paidAmount = total
+			commission = common.ChannelCommission(total, ch.CommissionBP, ch.CommissionFee)
+		}
+
 		// Restaurant: a counter order gets the day's queue number when it
 		// is paid, unless it was sent to the kitchen with one already.
 		queueNo := sale.QueueNo
@@ -244,6 +270,12 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 		}
 		if shiftID != nil {
 			updates["shift_id"] = *shiftID
+		}
+		if ch != nil {
+			updates["channel_name"] = ch.Name
+			updates["channel_commission"] = commission
+			updates["channel_account_id"] = ch.AccountID
+			sale.ChannelName, sale.ChannelCommission, sale.ChannelAccountID = ch.Name, commission, ch.AccountID
 		}
 		if paymentStr != "" {
 			updates["payment_source"] = paymentStr

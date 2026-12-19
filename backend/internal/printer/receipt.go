@@ -33,6 +33,10 @@ type Receipt struct {
 	// Kasir resto (card R5): the order type in words ("Makan di sini",
 	// "Bawa pulang", "Ojol"; "" = none), printed under the queue line.
 	OrderType string
+	// Saluran penjualan (card R9): an ojol order's channel ("GoFood") and the
+	// platform's order number; the platform pays, so "Bayar (GoFood)".
+	Channel    string
+	ChannelRef string
 }
 
 // ReceiptTender is one tender of a split payment.
@@ -109,7 +113,14 @@ func Render(r Receipt, s Settings) []byte {
 		b.Line(q)
 	}
 	if r.OrderType != "" {
-		b.Line("Pesanan: " + r.OrderType)
+		ot := r.OrderType
+		if r.Channel != "" {
+			ot += " - " + r.Channel
+		}
+		b.Line(clip("Pesanan: "+ot, s.Width))
+	}
+	if r.ChannelRef != "" {
+		b.Line(clip("No. "+r.Channel+": "+r.ChannelRef, s.Width))
 	}
 	b.Line(rule(s.Width, '-'))
 
@@ -155,8 +166,11 @@ func Render(r Receipt, s Settings) []byte {
 		}
 	} else {
 		payLabel := paymentLabel(r.Payment)
+		if r.Channel != "" {
+			payLabel = r.Channel
+		}
 		b.Line(twoCol(s.Width, "Bayar ("+payLabel+")", formatIDR(r.Paid)))
-		if r.Payment == "CASH" {
+		if r.Payment == "CASH" && r.Channel == "" {
 			b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
 		}
 	}

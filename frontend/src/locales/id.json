@@ -1770,6 +1770,22 @@
       "printFailed": "Printer dapur tidak menjawab: cek printernya lalu cetak ulang",
       "notReady": "Pesanan ini belum siap",
       "reasonTooLong": "Alasan maksimal 140 karakter"
+    },
+    "channel": {
+      "nameRequired": "Isi nama saluran",
+      "nameTooLong": "Nama saluran paling banyak 30 huruf",
+      "nameTaken": "Sudah ada saluran dengan nama itu",
+      "markupInvalid": "Kenaikan harga 0 sampai 200%",
+      "roundInvalid": "Pilih pembulatan Rp 1, 100, 500 atau 1.000",
+      "commissionInvalid": "Komisi 0 sampai 100%",
+      "feeInvalid": "Biaya per pesanan tidak boleh minus",
+      "accountRequired": "Pilih akun tempat uang saluran ini masuk",
+      "accountNotFound": "Akun itu tidak ada atau sudah diarsipkan",
+      "accountNameTaken": "Nama dompet baru sudah dipakai; pilih akun yang ada",
+      "tooMany": "Paling banyak 20 saluran per gudang",
+      "notFound": "Saluran itu tidak ada atau sedang tidak aktif",
+      "productNotFound": "Menu tidak ditemukan",
+      "priceInvalid": "Harga tidak boleh minus"
     }
   },
   "credit": {

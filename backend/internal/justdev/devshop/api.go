@@ -34,6 +34,9 @@ type api struct {
 	Recipes       inventoryifacev1connect.RecipeServiceClient
 	Customers     customerifacev1connect.CustomerServiceClient
 	Sales         posifacev1connect.SaleServiceClient
+	Tables        posifacev1connect.TableServiceClient
+	Kitchen       posifacev1connect.KitchenServiceClient
+	Channels      posifacev1connect.ChannelServiceClient
 	POs           purchasingifacev1connect.PurchaseOrderServiceClient
 	Receipts      purchasingifacev1connect.PurchaseReceiptServiceClient
 	Payments      purchasingifacev1connect.PurchasePaymentServiceClient
@@ -60,6 +63,9 @@ func newAPI(base, token, warehouseID string) *api {
 		Recipes:       inventoryifacev1connect.NewRecipeServiceClient(hc, u, opt),
 		Customers:     customerifacev1connect.NewCustomerServiceClient(hc, u, opt),
 		Sales:         posifacev1connect.NewSaleServiceClient(hc, u, opt),
+		Tables:        posifacev1connect.NewTableServiceClient(hc, u, opt),
+		Kitchen:       posifacev1connect.NewKitchenServiceClient(hc, u, opt),
+		Channels:      posifacev1connect.NewChannelServiceClient(hc, u, opt),
 		POs:           purchasingifacev1connect.NewPurchaseOrderServiceClient(hc, u, opt),
 		Receipts:      purchasingifacev1connect.NewPurchaseReceiptServiceClient(hc, u, opt),
 		Payments:      purchasingifacev1connect.NewPurchasePaymentServiceClient(hc, u, opt),

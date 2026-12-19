@@ -77,6 +77,8 @@ func TestSeed_RestaurantOnSQLite(t *testing.T) {
 		"SELECT count(DISTINCT b.product_id) FROM batches b JOIN products p ON p.id = b.product_id WHERE p.product_kind = 'INGREDIENT'": 40,
 		"SELECT count(*) FROM batches b JOIN products p ON p.id = b.product_id WHERE p.product_kind = 'ITEM'":                           0,
 		"SELECT count(*) FROM event_outbox WHERE done_at IS NULL":                                                                       0,
+		// Saluran penjualan (card R9): three ojol channels, each with its wallet.
+		"SELECT count(*) FROM sales_channels c JOIN financial_accounts a ON a.id = c.account_id WHERE c.enabled": 3,
 	}
 	for sql, want := range checks {
 		if got := count(sql); got != want {

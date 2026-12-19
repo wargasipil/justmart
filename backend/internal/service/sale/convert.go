@@ -65,6 +65,11 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out.QueueNo = s.QueueNo
 	out.OrderName = s.OrderName
 	out.OrderType = orderTypeFromString(s.OrderType)
+	out.ChannelId = common.Deref(s.ChannelID)
+	out.ChannelName = s.ChannelName
+	out.ChannelRef = s.ChannelRef
+	out.ChannelCommission = s.ChannelCommission
+	out.ChannelAccountId = common.Deref(s.ChannelAccountID)
 	out.ShiftId = common.Deref(s.ShiftID)
 	out.RefundShiftId = common.Deref(s.RefundShiftID)
 	out.TableId = common.Deref(s.TableID)
@@ -117,6 +122,7 @@ func saleItemToProto(i *model.SaleItem) *posifacev1.SaleItem {
 		Note:              i.Note,
 		OptionsPrice:      i.OptionsPrice,
 		FiredQty:          i.FiredQty,
+		ChannelPriced:     i.ChannelPriced,
 	}
 	for _, o := range i.Options {
 		out.Options = append(out.Options, &posifacev1.SaleItemOption{

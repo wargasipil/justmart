@@ -56,7 +56,12 @@ func (s *SaleService) SetItemOptions(
 		}
 		item.Note = picks.note
 		item.OptionsKey = picks.key
-		item.OptionsPrice = picks.price
+		// Saluran penjualan (card R9): the options take the channel's markup.
+		ch, err := common.SaleChannel(tx, sale)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		item.OptionsPrice = channelOptions(ch, picks.price)
 		if err := writePicks(tx, item.ID, picks); err != nil {
 			return err
 		}

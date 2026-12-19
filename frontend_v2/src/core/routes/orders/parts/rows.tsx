@@ -16,7 +16,9 @@ export interface RowGates {
 }
 
 export const statusText = (t: TFunction, s: Sale) => t(`${K}status.${statusKey(s)}`);
-export const payText = (t: TFunction, s: Sale) => t(`${K}pay.${payKey(s)}`);
+// A sale paid through a sales channel (the platform paid it, card R9) names
+// the channel ("GoFood") instead of "Non-tunai".
+export const payText = (t: TFunction, s: Sale) => (s.channelName && !s.isCredit ? s.channelName : t(`${K}pay.${payKey(s)}`));
 export const customerText = (t: TFunction, s: Sale) => s.customerName || t(`${K}walkIn`);
 
 export function SaleStatusBadge({ s }: { s: Sale }) {

@@ -124,6 +124,8 @@ func (s *SaleService) PrintReceipt(
 		QueueNo:         sale.QueueNo,
 		OrderName:       sale.OrderName,
 		OrderType:       orderTypeWords(sale.OrderType),
+		Channel:         sale.ChannelName,
+		ChannelRef:      sale.ChannelRef,
 	}
 	// Header/footer/width come from app_settings (seeded at boot from config.yaml,
 	// editable in Settings ▸ Printing); fall back to the config only if the

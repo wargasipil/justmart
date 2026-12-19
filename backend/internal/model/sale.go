@@ -67,6 +67,14 @@ type Sale struct {
 	SplitParts      int32      `gorm:"not null;default:0;column:split_parts"`
 	// Dapur (card R8): when a Siap order was taken to the guest ("Diantar").
 	ServedAt *time.Time `gorm:"column:served_at"`
+	// Saluran penjualan (card R9): an ojol order's channel (GoFood ...) and
+	// the platform's order number. Paying it freezes the channel's name, the
+	// commission and the account the money went to.
+	ChannelID         *string `gorm:"type:uuid;column:channel_id"`
+	ChannelName       string  `gorm:"not null;default:'';column:channel_name"`
+	ChannelRef        string  `gorm:"not null;default:'';column:channel_ref"`
+	ChannelCommission int64   `gorm:"not null;default:0;column:channel_commission"`
+	ChannelAccountID  *string `gorm:"type:uuid;column:channel_account_id"`
 
 	Items   []SaleItem   `gorm:"foreignKey:SaleID"`
 	Tenders []SaleTender `gorm:"foreignKey:SaleID"`
@@ -145,8 +153,11 @@ type SaleItem struct {
 	Options      []SaleItemOption `gorm:"foreignKey:SaleItemID"`
 	// Kasir resto (card R5): how many of the line the kitchen has been sent;
 	// the next send tickets only Qty - FiredQty.
-	FiredQty  int32 `gorm:"not null;default:0;column:fired_qty"`
-	CreatedAt time.Time
+	FiredQty int32 `gorm:"not null;default:0;column:fired_qty"`
+	// Saluran penjualan (card R9): priced for the order's channel (no grosir
+	// tier, no automatic product discount).
+	ChannelPriced bool `gorm:"not null;default:false;column:channel_priced"`
+	CreatedAt     time.Time
 }
 
 func (SaleItem) TableName() string { return "sale_items" }

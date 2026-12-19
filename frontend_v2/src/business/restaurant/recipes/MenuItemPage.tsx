@@ -15,7 +15,8 @@ import { useArchive, useUnarchive } from "../../../core/routes/productDetail/mut
 import { ProductPicture } from "../../../core/routes/productDetail/parts/ProductPicture";
 import { useCategoryRefs, useProduct } from "../../../core/routes/productDetail/queries";
 import { foodCostTone, money, percentText, soldDelta, useLangOf } from "./lang";
-import { AvailabilityPanel, HistoryPanel, UpcomingPanel } from "./parts/MenuPanels";
+import { AvailabilityPanel, HistoryPanel } from "./parts/MenuPanels";
+import { ChannelPricesPanel } from "../channels/ChannelPricesPanel";
 import { CopyDialog } from "./parts/CopyDialog";
 import { RecipePanel } from "./parts/RecipePanel";
 import { useMenuItem, useRecipe, useSetSoldOut } from "./queries";
@@ -25,7 +26,7 @@ import { useOptions } from "../options/queries";
 // /products/:id in a restaurant (mockup resto_menu_1): a menu item with its
 // tiles (selling price, HPP from the recipe at the latest purchase prices,
 // food cost against the category's target, sold in 30 days) and the rail
-// tabs Resep / Pilihan / Harga per saluran / Ketersediaan / Riwayat. An
+// tabs Resep / Pilihan / Harga per saluran (R9) / Ketersediaan / Riwayat. An
 // ingredient opens its own page under Bahan baku.
 export default function MenuItemPage() {
   const { id = "" } = useParams();
@@ -187,7 +188,7 @@ function MenuItem({ product: p }: { product: Product }) {
         <DetailPage.Tabs>
           <RecipePanel productId={p.id} canManage={canManage} unit={baseUnit} />
           <OptionsPanel product={p} canManage={canManage} />
-          <UpcomingPanel value="channels" text={k("upcoming.channels")} />
+          <ChannelPricesPanel productId={p.id} hpp={recipe && recipe.lines.length > 0 ? Number(recipe.hpp) : null} canManage={canManage} />
           <AvailabilityPanel product={p} availableNow={avail?.availableNow} canManage={canManage} />
           <HistoryPanel productId={p.id} />
         </DetailPage.Tabs>

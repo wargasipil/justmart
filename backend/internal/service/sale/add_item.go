@@ -62,6 +62,11 @@ func (s *SaleService) AddItem(
 		if err != nil {
 			return err
 		}
+		// Saluran penjualan (card R9): an ojol order is priced for its channel.
+		ch, err := common.SaleChannel(tx, sale)
+		if err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
 
 		// Look up the existing line for this product + SAME unit + SAME picks.
 		var existing model.SaleItem
@@ -92,6 +97,9 @@ func (s *SaleService) AddItem(
 				OptionsKey:        picks.key,
 				OptionsPrice:      picks.price,
 			}
+			if err := priceForChannel(tx, ch, &item, unit.SellPrice, picks.price); err != nil {
+				return err
+			}
 			// Grosir: a qualifying wholesale tier replaces the unit price.
 			if err := applyTierPrice(tx, &item); err != nil {
 				return err
@@ -115,6 +123,9 @@ func (s *SaleService) AddItem(
 			existing.UnitPriceSnapshot = unit.SellPrice
 			existing.ListPriceSnapshot = unit.SellPrice
 			existing.OptionsPrice = picks.price
+			if err := priceForChannel(tx, ch, &existing, unit.SellPrice, picks.price); err != nil {
+				return err
+			}
 			if err := writePicks(tx, existing.ID, picks); err != nil {
 				return err
 			}

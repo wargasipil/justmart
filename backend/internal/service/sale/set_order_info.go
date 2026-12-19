@@ -13,6 +13,9 @@ import (
 	"github.com/justmart/backend/internal/service/common"
 )
 
+// maxChannelRef bounds the platform's order number (Saluran penjualan, R9).
+const maxChannelRef = 40
+
 // SetOrderInfo sets a DRAFT order's type (Makan di sini / Bawa pulang / Ojol;
 // UNSPECIFIED keeps the current one) and the name it is called by ("" clears
 // it), the Kasir resto's order header (card R5). An order with no queue
@@ -20,6 +23,11 @@ import (
 // order is still being taken. A draft thrown away leaves its number unused
 // (numbers are for calling a guest, not for counting sales). Restaurant only
 // (the business gate refuses it elsewhere).
+//
+// Saluran penjualan (card R9): channel_id gives an ojol order its channel
+// (GoFood ...), which makes it Ojol and re-prices every line for the channel;
+// any other order type drops the channel (lines back to the Kasir prices).
+// channel_ref is the platform's order number. A table's bill takes no channel.
 func (s *SaleService) SetOrderInfo(
 	ctx context.Context,
 	req *connect.Request[posifacev1.SetOrderInfoRequest],
@@ -35,6 +43,14 @@ func (s *SaleService) SetOrderInfo(
 			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.order_type_invalid")
 		}
 	}
+	var ref *string
+	if req.Msg.ChannelRef != nil {
+		r := strings.TrimSpace(*req.Msg.ChannelRef)
+		if len([]rune(r)) > maxChannelRef {
+			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.channel_ref_too_long")
+		}
+		ref = &r
+	}
 	now := time.Now()
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
@@ -42,8 +58,59 @@ func (s *SaleService) SetOrderInfo(
 			return err
 		}
 		updates := map[string]any{"order_name": name, "updated_at": now}
+		newType := sale.OrderType
 		if typ != "" {
-			updates["order_type"] = typ
+			newType = typ
+		}
+		curCh := common.Deref(sale.ChannelID)
+		newCh := curCh
+		if req.Msg.ChannelId != nil {
+			newCh = strings.TrimSpace(*req.Msg.ChannelId)
+			if newCh != "" {
+				newType = orderTypeOjol
+			}
+		}
+		if newType != orderTypeOjol {
+			newCh = ""
+		}
+		var ch *model.SalesChannel
+		if newCh != "" {
+			if sale.TableID != nil {
+				return common.TokenError(connect.CodeFailedPrecondition, "sale.channel_on_table")
+			}
+			var c model.SalesChannel
+			if err := tx.Where("id = ? AND warehouse_id = ? AND active = ? AND enabled = ?", newCh, common.Deref(sale.WarehouseID), true, true).
+				Limit(1).Find(&c).Error; err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if c.ID == "" {
+				// A channel archived or switched off since it was picked keeps
+				// the order it is already on.
+				if newCh != curCh {
+					return common.TokenError(connect.CodeNotFound, "channel.not_found")
+				}
+				if err := tx.Where("id = ?", newCh).First(&c).Error; err != nil {
+					return connect.NewError(connect.CodeInternal, err)
+				}
+			}
+			ch = &c
+		}
+		if newType != sale.OrderType || typ != "" {
+			updates["order_type"] = newType
+		}
+		if newCh != curCh {
+			if newCh == "" {
+				updates["channel_id"] = nil
+				updates["channel_name"] = ""
+			} else {
+				updates["channel_id"] = newCh
+				updates["channel_name"] = ch.Name
+			}
+		}
+		if newCh == "" {
+			updates["channel_ref"] = ""
+		} else if ref != nil {
+			updates["channel_ref"] = *ref
 		}
 		if sale.QueueNo == 0 {
 			q, err := common.NextQueueNo(tx, common.Deref(sale.WarehouseID), now)
@@ -54,6 +121,14 @@ func (s *SaleService) SetOrderInfo(
 		}
 		if err := tx.Model(&model.Sale{}).Where("id = ?", sale.ID).Updates(updates).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
+		}
+		// A new channel (or none any more) re-prices the lines; a change of
+		// type alone re-reads the totals (an ojol order has no service charge).
+		if newCh != curCh {
+			return repriceLines(tx, sale, ch)
+		}
+		if newType != sale.OrderType {
+			return recomputeSaleTotals(tx, sale.ID)
 		}
 		return nil
 	})

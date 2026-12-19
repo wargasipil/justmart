@@ -36,6 +36,13 @@ func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, c
 		Amount:        total,
 		OccurredAt:    completedAt.Unix(),
 	}
+	// Saluran penjualan (card R9): the platform pays into the channel's
+	// account and keeps its commission there.
+	if common.Deref(sale.ChannelID) != "" {
+		ev.AccountID = common.Deref(sale.ChannelAccountID)
+		ev.ChannelName = sale.ChannelName
+		ev.ChannelCommission = sale.ChannelCommission
+	}
 	if paymentSource == paymentSplit {
 		ev.Postings = tenderPostings(sale.Tenders)
 	}
@@ -80,6 +87,13 @@ func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time) er
 		Amount:        amount,
 		OccurredAt:    refundedAt.Unix(),
 		Payments:      payments,
+	}
+	// Saluran penjualan (card R9): paid back out of the channel's account the
+	// money went into, and the commission comes back with it.
+	if common.Deref(sale.ChannelID) != "" {
+		ev.AccountID = common.Deref(sale.ChannelAccountID)
+		ev.ChannelName = sale.ChannelName
+		ev.ChannelCommission = sale.ChannelCommission
 	}
 	// A split bill is paid back out of the accounts its tenders went into.
 	if source == paymentSplit {

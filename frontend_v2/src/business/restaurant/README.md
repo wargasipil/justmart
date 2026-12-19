@@ -27,6 +27,21 @@ build order live in the justmart-development skill reference
 - `restaurantPack.ts`: the pack (texts under `pack.restaurant.*`, the glossary:
   Menu, Bahan baku, Pesanan).
 
+Card R9 added `channels/` (Saluran penjualan: Pengaturan section, the menu
+item's Harga per saluran tab, the Kasir's Ojol channel picker and the order
+page's channel card).
+
+Card R10 added `reports/` (the owner's Dasbor, mockup resto_dash_1; Analitik's
+tabs, resto_ana_1; Pesanan's Jenis / Pelayan / Bayar columns and Belum bayar /
+order-type chips through core's `orderList` slot, resto_orders_1). The
+restaurant v1 build order is complete.
+
+Later cards added `recipes/` (R2: Menu item + Bahan baku pages), `checkout/`
+(R3: Pengaturan ▸ Servis & pembayaran), `options/` (R6: the options dialog and
+the Pilihan tab) and `kasir/` (R5: the Kasir resto, mockup resto_kasir_1:
+`KasirPage` + `useKasir`, pure rules in `kasir/model.ts`, parts MenuGrid /
+Bill / PayBlock / Phone / Keys). Detail: `docs/restaurant.md`.
+
 Server side: `internal/business` accepts the type; WAITER and KITCHEN exist in
 `auth_iface.Role` (migration 00075) and reach only what their proto
 `allowed_roles` list (pinned by `internal/auth/restaurant_policy_test.go`);

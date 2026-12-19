@@ -374,6 +374,10 @@ func recomputeSaleTotals(tx *gorm.DB, saleID string) error {
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
+	// An ojol order (card R9) is not served at the shop: no service charge.
+	if current.OrderType == orderTypeOjol {
+		bp = 0
+	}
 	serviceCharge := common.ServiceChargeOf(subtotal-cartDiscount, bp)
 	total := subtotal - cartDiscount + serviceCharge + current.BiayaJasa
 	if total < 0 {

@@ -7,6 +7,7 @@ import (
 	customerv1 "github.com/justmart/backend/gen/customer_iface/v1"
 	financev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	inventoryv1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	posv1 "github.com/justmart/backend/gen/pos_iface/v1"
 	userv1 "github.com/justmart/backend/gen/user_iface/v1"
 	"github.com/justmart/backend/internal/justdev"
 )
@@ -30,21 +31,33 @@ type ingredientSpec struct {
 	Supplier        int       // index into restaurantSuppliers
 }
 
-// The floor and kitchen of Kedai Senja. Areas, tables and kitchen stations
-// have no model yet (tables: card R7, stations: R8); the data lives here so
-// those cards seed exactly this floor.
+// The floor and kitchen of Kedai Senja: areas with their tables (Meja, card
+// R7; table names = Prefix + number) and the kitchen stations with the menu
+// categories routed to each (Dapur, card R8). No printer: the kitchen screen.
 var restaurantFloor = struct {
 	Areas []struct {
 		Name   string
+		Prefix string
+		From   int
 		Tables int
+		Seats  int32
 	}
-	Stations []string
+	Stations []struct {
+		Name       string
+		Categories []string
+	}
 }{
 	Areas: []struct {
 		Name   string
+		Prefix string
+		From   int
 		Tables int
-	}{{"Dalam", 10}, {"Teras", 8}, {"Lantai 2", 6}},
-	Stations: []string{"Dapur", "Bar"},
+		Seats  int32
+	}{{"Dalam", "", 1, 10, 4}, {"Teras", "T", 1, 8, 4}, {"Lantai 2", "", 21, 6, 6}},
+	Stations: []struct {
+		Name       string
+		Categories []string
+	}{{"Dapur", []string{"Makanan", "Camilan", "Paket"}}, {"Bar", []string{"Kopi", "Non-kopi"}}},
 }
 
 var restaurantCategories = []string{"Kopi", "Non-kopi", "Makanan", "Camilan", "Paket"}
@@ -317,9 +330,42 @@ func (s *seeder) restaurant(e *justdev.DevEnv) (err error) {
 	})))("SetWarehouseAccounts")
 	tables := 0
 	for _, a := range restaurantFloor.Areas {
-		tables += a.Tables
+		ar := must(s.owner.Tables.CreateArea(s.ctx, req(&posv1.CreateAreaRequest{Name: a.Name})))("CreateArea " + a.Name)
+		for i := 0; i < a.Tables; i++ {
+			name := fmt.Sprintf("%s%d", a.Prefix, a.From+i)
+			must(s.owner.Tables.CreateTable(s.ctx, req(&posv1.CreateTableRequest{AreaId: ar.GetArea().GetId(), Name: name, Seats: a.Seats})))("CreateTable " + name)
+			tables++
+		}
 	}
-	s.logf("  floor (seeded once tables/stations exist, cards R7/R8): %d areas, %d tables, stations %v",
-		len(restaurantFloor.Areas), tables, restaurantFloor.Stations)
+	for _, st := range restaurantFloor.Stations {
+		ids := make([]string, 0, len(st.Categories))
+		for _, c := range st.Categories {
+			ids = append(ids, cats[c])
+		}
+		must(s.owner.Kitchen.CreateStation(s.ctx, req(&posv1.CreateStationRequest{Name: st.Name, ShowOnScreen: true, CategoryIds: ids})))("CreateStation " + st.Name)
+	}
+	s.logf("  floor: %d areas, %d tables; kitchen stations %d (Dapur, Bar: the kitchen screen, no printer)",
+		len(restaurantFloor.Areas), tables, len(restaurantFloor.Stations))
+	// Saluran penjualan (card R9): the three platforms as the mockup has
+	// them, each paying into its own new wallet ("Dompet GoFood").
+	for _, c := range restaurantChannels {
+		must(s.owner.Channels.CreateChannel(s.ctx, req(&posv1.CreateChannelRequest{Channel: &posv1.ChannelInput{
+			Name: c.Name, MarkupBp: c.MarkupBP, CommissionBp: 2000, CommissionFee: c.Fee, RoundTo: 500, NewAccount: true, Enabled: true,
+		}})))("CreateChannel " + c.Name)
+		s.sum.Accounts++
+	}
+	s.logf("  ojol channels: GoFood, GrabFood, ShopeeFood (each into its own Dompet)")
 	return nil
+}
+
+// restaurantChannels: the ojol channels of the mockup (resto_settings_1):
+// Kasir price +19% / +16%, 20% commission, GoFood's Rp 1.000 a order.
+var restaurantChannels = []struct {
+	Name     string
+	MarkupBP int32
+	Fee      int64
+}{
+	{"GoFood", 1900, 1000},
+	{"GrabFood", 1900, 0},
+	{"ShopeeFood", 1600, 0},
 }

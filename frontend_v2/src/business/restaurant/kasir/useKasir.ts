@@ -22,6 +22,7 @@ import { usePosCart } from "../../../core/routes/pos/usePosCart";
 import { usePosOptions } from "../../../core/routes/pos/usePosOptions";
 import { ALL, changeOf, filterMenu, inBill, itemCount, kindOf, type Method, menuChips, nextKind, type OrderKind, orderTypeOf, payProblem, sellable, tenderOf, tileState, type TileState } from "./model";
 import { useMenuCategories, usePortions } from "./queries";
+import { useChannels } from "../channels/queries";
 
 export const KR = "pack.restaurant.kasir.";
 
@@ -106,8 +107,30 @@ export function useKasir(opts: KasirOptions = {}) {
     numbering.current = sale.id;
     void setInfo(null, sale.orderName);
   }, [sale, setInfo]);
+  // Saluran penjualan (card R9): an Ojol order picks its channel (GoFood
+  // ...), which prices the bill for it; the platform pays it. One channel
+  // only = picked with Ojol.
+  const channelsQ = useChannels(true, !table);
+  const channels = useMemo(() => channelsQ.data ?? [], [channelsQ.data]);
+  const channelId = sale?.channelId ?? "";
+  const channel = channels.find((c) => c.id === channelId);
+  const channelName = channel?.name ?? sale?.channelName ?? "";
+  const setChannel = useCallback(
+    (id: string) => cart.change(async (s) => saleClient.setOrderInfo({ saleId: s.id, orderName: name.trim(), channelId: id }), true),
+    [cart, name],
+  );
+  const [channelRef, setChannelRef] = useState("");
+  useEffect(() => setChannelRef(sale?.channelRef ?? ""), [sale?.id, sale?.channelRef]);
+  const commitRef = () => {
+    if (!sale || channelRef.trim() === (sale.channelRef ?? "")) return;
+    void cart.change(async (s) => saleClient.setOrderInfo({ saleId: s.id, orderName: name.trim(), channelRef: channelRef.trim() }), true);
+  };
   const pickKind = (k: OrderKind) => {
     if (k === kind && sale?.orderType) return;
+    if (k === "ojol" && channels.length === 1 && !channelId) {
+      void setChannel(channels[0]!.id);
+      return;
+    }
     void setInfo(k, name);
   };
   const commitName = () => {
@@ -119,6 +142,8 @@ export function useKasir(opts: KasirOptions = {}) {
   const searchRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const options = usePosOptions(cart, productById, () => {
+    // A search found the dish: back to the whole grid.
+    setQuery("");
     if (!phone) requestAnimationFrame(() => searchRef.current?.focus());
   });
   const add = async (productId: string) => {
@@ -134,7 +159,7 @@ export function useKasir(opts: KasirOptions = {}) {
       options.open(p, unitId);
       return;
     }
-    await cart.addLine({ productId, productUnitId: unitId, qty: 1 });
+    if (await cart.addLine({ productId, productUnitId: unitId, qty: 1 })) setQuery("");
   };
   const onEnter = () => {
     const scanned = exactSku(products, query);
@@ -149,8 +174,10 @@ export function useKasir(opts: KasirOptions = {}) {
   const [received, setReceived] = useState<number | null>(null);
   const total = Number(sale?.total ?? 0n);
   const items = itemCount(sale);
-  const problem = payProblem(total, items, method, received);
-  const change = changeOf(total, method, received);
+  // An order with a channel is paid by the platform: nothing to hand over.
+  const viaChannel = channelId !== "";
+  const problem = viaChannel ? (items === 0 ? "empty" : null) : payProblem(total, items, method, received);
+  const change = viaChannel ? null : changeOf(total, method, received);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<Sale | null>(null);
   const [splitOpen, setSplitOpen] = useState(false);
@@ -187,14 +214,15 @@ export function useKasir(opts: KasirOptions = {}) {
   };
   const pay = async () => {
     if (problem) {
-      if (problem === "short") notify(t(`${KR}short`), "warning");
+      if (problem === "short") notify(t(`${KR}shortPaid`), "warning");
       return;
     }
     if (busy) return;
     setBusy(true);
     try {
       if (name.trim() !== (sale?.orderName ?? "")) await setInfo(null, name);
-      finished(await cart.complete(PaymentSource.UNSPECIFIED, 0n, undefined, [tenderOf(total, method, received)]));
+      if (viaChannel) finished(await cart.complete(PaymentSource.NON_CASH, BigInt(total)));
+      else finished(await cart.complete(PaymentSource.UNSPECIFIED, 0n, undefined, [tenderOf(total, method, received)]));
     } finally {
       setBusy(false);
     }
@@ -251,6 +279,15 @@ export function useKasir(opts: KasirOptions = {}) {
     kind,
     pickKind,
     cycleKind: () => pickKind(nextKind(kind)),
+    channels,
+    channelId,
+    channelName,
+    channelAccount: channel?.accountName ?? "",
+    setChannel: (id: string) => void setChannel(id),
+    channelRef,
+    setChannelRef,
+    commitRef,
+    viaChannel,
     name,
     setName,
     commitName,
@@ -274,7 +311,7 @@ export function useKasir(opts: KasirOptions = {}) {
     change,
     busy: busy || cart.completing,
     finish,
-    split: features.splitPayment ? () => setSplitOpen(true) : undefined,
+    split: features.splitPayment && !viaChannel ? () => setSplitOpen(true) : undefined,
     splitDialog: { open: splitOpen, paying: busy, onClose: () => setSplitOpen(false), onPay: (parts: TenderDraft[]) => void paySplit(parts) },
     done,
     next,

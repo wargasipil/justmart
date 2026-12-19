@@ -102,6 +102,11 @@ type SaleCompleted struct {
 	// Split payment (restaurant, card R3): the money per Keuangan account
 	// (payment_source SPLIT). When set, AccountID/Amount are not posted.
 	Postings []AccountAmount `json:"postings,omitempty"`
+	// Saluran penjualan (card R9): an ojol order paid by its platform into
+	// AccountID (the channel's wallet), which keeps ChannelCommission of it:
+	// posted there as an expense "Komisi ojol".
+	ChannelName       string `json:"channel_name,omitempty"`
+	ChannelCommission int64  `json:"channel_commission,omitempty"`
 }
 
 // AccountAmount is money for one Keuangan account (a split bill's tenders
@@ -127,6 +132,10 @@ type SaleRefunded struct {
 	// Split payment: paid back out of the accounts the tenders went into
 	// (positive amounts). When set, AccountID/Amount are not posted.
 	Postings []AccountAmount `json:"postings,omitempty"`
+	// Saluran penjualan (card R9): the refunded ojol order's commission comes
+	// back into AccountID (the expense is reversed).
+	ChannelName       string `json:"channel_name,omitempty"`
+	ChannelCommission int64  `json:"channel_commission,omitempty"`
 }
 
 // SalePaymentRefunded is one received credit-sale payment paid back by a refund.

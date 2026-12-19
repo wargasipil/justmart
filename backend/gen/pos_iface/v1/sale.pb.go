@@ -744,8 +744,17 @@ type Sale struct {
 	// ListSales, ListOpenOrders), not on a cart edit's reply.
 	KitchenStatus KitchenStatus `protobuf:"varint,52,opt,name=kitchen_status,json=kitchenStatus,proto3,enum=pos_iface.v1.KitchenStatus" json:"kitchen_status,omitempty"`
 	ServedAt      int64         `protobuf:"varint,53,opt,name=served_at,json=servedAt,proto3" json:"served_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Saluran penjualan (card R9): an ojol order's channel ("" = none), its
+	// name, the platform's order number, and once paid the commission the
+	// platform keeps and the Keuangan account the money went to. The lines of a
+	// DRAFT with a channel are priced for it.
+	ChannelId         string `protobuf:"bytes,54,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
+	ChannelName       string `protobuf:"bytes,55,opt,name=channel_name,json=channelName,proto3" json:"channel_name,omitempty"`
+	ChannelRef        string `protobuf:"bytes,56,opt,name=channel_ref,json=channelRef,proto3" json:"channel_ref,omitempty"`
+	ChannelCommission int64  `protobuf:"varint,57,opt,name=channel_commission,json=channelCommission,proto3" json:"channel_commission,omitempty"`
+	ChannelAccountId  string `protobuf:"bytes,58,opt,name=channel_account_id,json=channelAccountId,proto3" json:"channel_account_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *Sale) Reset() {
@@ -1142,6 +1151,41 @@ func (x *Sale) GetServedAt() int64 {
 	return 0
 }
 
+func (x *Sale) GetChannelId() string {
+	if x != nil {
+		return x.ChannelId
+	}
+	return ""
+}
+
+func (x *Sale) GetChannelName() string {
+	if x != nil {
+		return x.ChannelName
+	}
+	return ""
+}
+
+func (x *Sale) GetChannelRef() string {
+	if x != nil {
+		return x.ChannelRef
+	}
+	return ""
+}
+
+func (x *Sale) GetChannelCommission() int64 {
+	if x != nil {
+		return x.ChannelCommission
+	}
+	return 0
+}
+
+func (x *Sale) GetChannelAccountId() string {
+	if x != nil {
+		return x.ChannelAccountId
+	}
+	return ""
+}
+
 type SaleItem struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1182,7 +1226,10 @@ type SaleItem struct {
 	OptionsPrice int64             `protobuf:"varint,22,opt,name=options_price,json=optionsPrice,proto3" json:"options_price,omitempty"`
 	// Kasir resto (card R5): how many of this line the kitchen has been sent
 	// (a later send tickets only qty - fired_qty).
-	FiredQty      int32 `protobuf:"varint,23,opt,name=fired_qty,json=firedQty,proto3" json:"fired_qty,omitempty"`
+	FiredQty int32 `protobuf:"varint,23,opt,name=fired_qty,json=firedQty,proto3" json:"fired_qty,omitempty"`
+	// Saluran penjualan (card R9): priced for the order's channel (no grosir
+	// tier, no automatic product discount).
+	ChannelPriced bool `protobuf:"varint,24,opt,name=channel_priced,json=channelPriced,proto3" json:"channel_priced,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1378,6 +1425,13 @@ func (x *SaleItem) GetFiredQty() int32 {
 	return 0
 }
 
+func (x *SaleItem) GetChannelPriced() bool {
+	if x != nil {
+		return x.ChannelPriced
+	}
+	return false
+}
+
 // SaleItemOption is one option picked on a sale line ("Level 3", "Telur
 // ceplok +4.000"), frozen when it was rung up.
 type SaleItemOption struct {
@@ -1449,10 +1503,16 @@ func (x *SaleItemOption) GetPriceDelta() int64 {
 }
 
 type SetOrderInfoRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
-	OrderType     OrderType              `protobuf:"varint,2,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"` // UNSPECIFIED = keep the current type
-	OrderName     string                 `protobuf:"bytes,3,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`                              // <= 60 characters; "" clears it
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	SaleId    string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	OrderType OrderType              `protobuf:"varint,2,opt,name=order_type,json=orderType,proto3,enum=pos_iface.v1.OrderType" json:"order_type,omitempty"` // UNSPECIFIED = keep the current type
+	OrderName string                 `protobuf:"bytes,3,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`                              // <= 60 characters; "" clears it
+	// Saluran penjualan (card R9). channel_id absent = unchanged; "" = none; a
+	// channel makes the order Ojol and re-prices every line for it (another
+	// order type drops the channel). channel_ref: the platform's order number
+	// (<= 40 characters), absent = unchanged.
+	ChannelId     *string `protobuf:"bytes,4,opt,name=channel_id,json=channelId,proto3,oneof" json:"channel_id,omitempty"`
+	ChannelRef    *string `protobuf:"bytes,5,opt,name=channel_ref,json=channelRef,proto3,oneof" json:"channel_ref,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1504,6 +1564,20 @@ func (x *SetOrderInfoRequest) GetOrderType() OrderType {
 func (x *SetOrderInfoRequest) GetOrderName() string {
 	if x != nil {
 		return x.OrderName
+	}
+	return ""
+}
+
+func (x *SetOrderInfoRequest) GetChannelId() string {
+	if x != nil && x.ChannelId != nil {
+		return *x.ChannelId
+	}
+	return ""
+}
+
+func (x *SetOrderInfoRequest) GetChannelRef() string {
+	if x != nil && x.ChannelRef != nil {
+		return *x.ChannelRef
 	}
 	return ""
 }
@@ -4949,7 +5023,7 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\a \x01(\tR\x04note\x12\x17\n" +
 	"\auser_id\x18\b \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xad\x0f\n" +
+	"created_at\x18\t \x01(\x03R\tcreatedAt\"\xed\x10\n" +
 	"\x04Sale\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x1f\n" +
@@ -5016,7 +5090,14 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"parts_paid\x182 \x01(\x05R\tpartsPaid\x12(\n" +
 	"\x10next_part_amount\x183 \x01(\x03R\x0enextPartAmount\x12B\n" +
 	"\x0ekitchen_status\x184 \x01(\x0e2\x1b.pos_iface.v1.KitchenStatusR\rkitchenStatus\x12\x1b\n" +
-	"\tserved_at\x185 \x01(\x03R\bservedAtJ\x04\b\x06\x10\a\"\x98\x06\n" +
+	"\tserved_at\x185 \x01(\x03R\bservedAt\x12\x1d\n" +
+	"\n" +
+	"channel_id\x186 \x01(\tR\tchannelId\x12!\n" +
+	"\fchannel_name\x187 \x01(\tR\vchannelName\x12\x1f\n" +
+	"\vchannel_ref\x188 \x01(\tR\n" +
+	"channelRef\x12-\n" +
+	"\x12channel_commission\x189 \x01(\x03R\x11channelCommission\x12,\n" +
+	"\x12channel_account_id\x18: \x01(\tR\x10channelAccountIdJ\x04\b\x06\x10\a\"\xbf\x06\n" +
 	"\bSaleItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\asale_id\x18\x02 \x01(\tR\x06saleId\x12\x1d\n" +
@@ -5045,20 +5126,27 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x04note\x18\x14 \x01(\tR\x04note\x126\n" +
 	"\aoptions\x18\x15 \x03(\v2\x1c.pos_iface.v1.SaleItemOptionR\aoptions\x12#\n" +
 	"\roptions_price\x18\x16 \x01(\x03R\foptionsPrice\x12\x1b\n" +
-	"\tfired_qty\x18\x17 \x01(\x05R\bfiredQty\"\x81\x01\n" +
+	"\tfired_qty\x18\x17 \x01(\x05R\bfiredQty\x12%\n" +
+	"\x0echannel_priced\x18\x18 \x01(\bR\rchannelPriced\"\x81\x01\n" +
 	"\x0eSaleItemOption\x12\x1b\n" +
 	"\toption_id\x18\x01 \x01(\tR\boptionId\x12\x1d\n" +
 	"\n" +
 	"group_name\x18\x02 \x01(\tR\tgroupName\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1f\n" +
 	"\vprice_delta\x18\x04 \x01(\x03R\n" +
-	"priceDelta\"\x85\x01\n" +
+	"priceDelta\"\xee\x01\n" +
 	"\x13SetOrderInfoRequest\x12\x17\n" +
 	"\asale_id\x18\x01 \x01(\tR\x06saleId\x126\n" +
 	"\n" +
 	"order_type\x18\x02 \x01(\x0e2\x17.pos_iface.v1.OrderTypeR\torderType\x12\x1d\n" +
 	"\n" +
-	"order_name\x18\x03 \x01(\tR\torderName\">\n" +
+	"order_name\x18\x03 \x01(\tR\torderName\x12\"\n" +
+	"\n" +
+	"channel_id\x18\x04 \x01(\tH\x00R\tchannelId\x88\x01\x01\x12$\n" +
+	"\vchannel_ref\x18\x05 \x01(\tH\x01R\n" +
+	"channelRef\x88\x01\x01B\r\n" +
+	"\v_channel_idB\x0e\n" +
+	"\f_channel_ref\">\n" +
 	"\x14SetOrderInfoResponse\x12&\n" +
 	"\x04sale\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04sale\"\x94\x01\n" +
 	"\x15SetItemOptionsRequest\x12\x17\n" +
@@ -5572,6 +5660,7 @@ func file_pos_iface_v1_sale_proto_init() {
 	if File_pos_iface_v1_sale_proto != nil {
 		return
 	}
+	file_pos_iface_v1_sale_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

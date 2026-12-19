@@ -1,6 +1,5 @@
 import { Box, Button, Checkbox, HStack, Input, Stack, Switch, Text } from "@chakra-ui/react";
-import { DetailPage, EmptyState, notify } from "@wargasipil/san-ui-kit";
-import { ClockIcon } from "lucide-react";
+import { DetailPage, notify } from "@wargasipil/san-ui-kit";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,21 +11,6 @@ import { MovementsList, UnitPriceList } from "../../../../core/routes/productDet
 import { clockOk, DAY_KEYS, daysOf, maskOf } from "../lang";
 import { useSetSellWindow, useSetSoldOut } from "../queries";
 import { StationPicker } from "../../kitchen/StationPicker";
-
-// UpcomingPanel: a tab whose content a later card builds (Pilihan: R6,
-// Harga per saluran: R9) says so instead of showing an empty list.
-export function UpcomingPanel({ value, text }: { value: string; text: string }) {
-  return (
-    <DetailPage.Panel value={value}>
-      <EmptyState.Root size="sm" data-testid={`menu-upcoming-${value}`}>
-        <EmptyState.Indicator>
-          <ClockIcon />
-        </EmptyState.Indicator>
-        <EmptyState.Description>{text}</EmptyState.Description>
-      </EmptyState.Root>
-    </DetailPage.Panel>
-  );
-}
 
 // AvailabilityPanel is the Ketersediaan tab: Habis now (every staff role,
 // the till runs out), and the selling days and hours (managers). Outside

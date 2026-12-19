@@ -167,6 +167,15 @@ message Sale {
   // ListSales, ListOpenOrders), not on a cart edit's reply.
   KitchenStatus kitchen_status = 52;
   int64 served_at = 53;
+  // Saluran penjualan (card R9): an ojol order's channel ("" = none), its
+  // name, the platform's order number, and once paid the commission the
+  // platform keeps and the Keuangan account the money went to. The lines of a
+  // DRAFT with a channel are priced for it.
+  string channel_id = 54;
+  string channel_name = 55;
+  string channel_ref = 56;
+  int64 channel_commission = 57;
+  string channel_account_id = 58;
 }
 // Dapur (card R8): where an order is in the kitchen.
 enum KitchenStatus {
@@ -216,6 +225,9 @@ message SaleItem {
   // Kasir resto (card R5): how many of this line the kitchen has been sent
   // (a later send tickets only qty - fired_qty).
   int32 fired_qty = 23;
+  // Saluran penjualan (card R9): priced for the order's channel (no grosir
+  // tier, no automatic product discount).
+  bool channel_priced = 24;
 }
 // SaleItemOption is one option picked on a sale line ("Level 3", "Telur
 // ceplok +4.000"), frozen when it was rung up.
@@ -453,6 +465,12 @@ message SetOrderInfoRequest {
   string sale_id = 1;
   OrderType order_type = 2;   // UNSPECIFIED = keep the current type
   string order_name = 3;      // <= 60 characters; "" clears it
+  // Saluran penjualan (card R9). channel_id absent = unchanged; "" = none; a
+  // channel makes the order Ojol and re-prices every line for it (another
+  // order type drops the channel). channel_ref: the platform's order number
+  // (<= 40 characters), absent = unchanged.
+  optional string channel_id = 4;
+  optional string channel_ref = 5;
 }
 message SetOrderInfoResponse { Sale sale = 1; }
 

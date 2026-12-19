@@ -3,12 +3,13 @@ import id from "@locales/id.json";
 
 import type { Pack } from "../../core/pack/types";
 import { settingsSections } from "./checkout";
+import { channelOrderSection } from "./channels";
 import { OptionsDialog } from "./options/OptionsDialog";
 import { brand, features, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 import textsEn from "./texts.en.json";
 import textsId from "./texts.id.json";
-import { bellProviders } from "./kitchen";
+import { bellProviders, orderDetailSections, orderListLinks } from "./kitchen";
 
 // The restaurant pack (rumah makan, kedai kopi): core plus Menu and Bahan
 // baku (product kinds ITEM / INGREDIENT), the Pelayan and Dapur roles and the
@@ -72,6 +73,9 @@ const restaurantPack: Pack = {
   // Card R8: the kitchen's Siap orders on the bell, the order page's kitchen
   // tickets (Di dapur / Siap / Diantar, Cetak ulang).
   bellProviders,
+  // Card R9: an ojol order's channel, commission and wallet.
+  orderDetailSections: [...orderDetailSections, channelOrderSection],
+  orderListLinks,
 };
 
 export default restaurantPack;

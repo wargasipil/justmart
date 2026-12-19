@@ -27,6 +27,8 @@ var (
 		// Dapur (card R8): stations, kitchen tickets, the kitchen screen, the
 		// void log.
 		"pos_iface.v1.KitchenService": {Restaurant},
+		// Saluran penjualan (card R9): ojol channels typed in by hand.
+		"pos_iface.v1.ChannelService": {Restaurant},
 	}
 	packMethods = map[string][]Type{
 		// Attaching a prescription to a sale (Kasir, F5): pharmacy only.

@@ -1773,6 +1773,22 @@
       "printFailed": "The kitchen printer did not answer: check it, then reprint",
       "notReady": "This order is not ready yet",
       "reasonTooLong": "The reason is at most 140 characters"
+    },
+    "channel": {
+      "nameRequired": "Enter the channel name",
+      "nameTooLong": "A channel name is at most 30 characters",
+      "nameTaken": "There is already a channel with that name",
+      "markupInvalid": "Markup from 0 to 200%",
+      "roundInvalid": "Round to Rp 1, 100, 500 or 1,000",
+      "commissionInvalid": "Commission from 0 to 100%",
+      "feeInvalid": "The fee per order cannot be negative",
+      "accountRequired": "Pick the account this channel pays into",
+      "accountNotFound": "That account does not exist or is archived",
+      "accountNameTaken": "The new wallet name is taken; pick an existing account",
+      "tooMany": "At most 20 channels per warehouse",
+      "notFound": "That channel does not exist or is switched off",
+      "productNotFound": "Menu item not found",
+      "priceInvalid": "The price cannot be negative"
     }
   },
   "credit": {

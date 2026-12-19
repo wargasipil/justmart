@@ -131,7 +131,9 @@ func recomputeLine(tx *gorm.DB, item *model.SaleItem) error {
 		item.LineTotal = gross - amt
 		return nil
 	}
-	if item.TierMinQty > 0 {
+	// A grosir tier, or an ojol channel's price (card R9: the platform's menu
+	// price is the price), takes no automatic product discount.
+	if item.TierMinQty > 0 || item.ChannelPriced {
 		item.DiscountType = discountFixed
 		item.DiscountValue = 0
 		item.DiscountPerItem = false

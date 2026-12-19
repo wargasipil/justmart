@@ -7,6 +7,7 @@ import { quickAmounts } from "../../../../core/routes/pos/model/cart";
 import { useLang } from "../../../../core/routes/suppliers/format";
 import { money } from "../../../../core/routes/pos/words";
 import { METHODS, type Method } from "../model";
+import { ChannelPaid } from "../../channels/ChannelPicker";
 import type { Kasir } from "../useKasir";
 import { KR } from "../useKasir";
 
@@ -58,7 +59,7 @@ export function Cash({ k, columns = 4 }: { k: Kasir; columns?: number }) {
             border="none"
             fontWeight="semibold"
             aria-label={t(`${KR}received`)}
-            data-testid="kasir-received"
+            data-testid="pos-paid"
           />
         </Flex>
       </Field.Root>
@@ -71,7 +72,7 @@ export function Cash({ k, columns = 4 }: { k: Kasir; columns?: number }) {
       </SimpleGrid>
       <Flex justify="space-between" fontWeight="semibold">
         <Text>{t("v2.pos.changeDue")}</Text>
-        <Text color={k.change !== null ? "green.fg" : "ink.muted"} fontVariantNumeric="tabular-nums" data-testid="kasir-change">
+        <Text color={k.change !== null ? "green.fg" : "ink.muted"} fontVariantNumeric="tabular-nums" data-testid="pos-change">
           {k.change !== null ? money(k.change, lang) : "—"}
         </Text>
       </Flex>
@@ -82,8 +83,11 @@ export function Cash({ k, columns = 4 }: { k: Kasir; columns?: number }) {
 // mainLabel: the one solid button. Bayar dulu: "Bayar & kirim ke dapur";
 // Bayar nanti: "Kirim ke dapur" for a new order, "Bayar" (or "Bayar & kirim
 // tambahan" when dishes were added) for one opened from Belum bayar.
-export function mainLabel(k: Pick<Kasir, "sendsFirst" | "sent" | "unfired">): string {
+// An ojol order paid by its platform (card R9) is finished, not paid:
+// "Selesai & kirim ke dapur".
+export function mainLabel(k: Pick<Kasir, "sendsFirst" | "sent" | "unfired"> & { viaChannel?: boolean }): string {
   if (k.sendsFirst) return "sendKitchen";
+  if (k.viaChannel) return !k.sent || k.unfired ? "channelDoneAndSend" : "channelDone";
   if (!k.sent) return "payAndSend";
   return k.unfired ? "payAndSendMore" : "pay";
 }
@@ -99,7 +103,7 @@ export function MainButton({ k, keyHint = true, w = "full" }: { k: Kasir; keyHin
       loading={k.busy}
       disabled={k.items === 0}
       onClick={k.finish}
-      data-testid="kasir-finish"
+      data-testid={label === "sendKitchen" ? "pos-send" : "pos-finish"}
       data-action={label}
     >
       {label === "sendKitchen" ? <SendIcon /> : <ChefHatIcon />}
@@ -119,7 +123,7 @@ export function SplitLink({ k }: { k: Kasir }) {
   if (!k.split || k.sendsFirst) return null;
   return (
     <Box textAlign="center">
-      <Button size="xs" variant="plain" color="brand.fg" onClick={k.split} disabled={k.items === 0} data-testid="kasir-split">
+      <Button size="xs" variant="plain" color="brand.fg" onClick={k.split} disabled={k.items === 0} data-testid="pos-split-open">
         {t(`${KR}split`)}
       </Button>
     </Box>
@@ -131,12 +135,15 @@ export function SplitLink({ k }: { k: Kasir }) {
 export function PayBlock({ k }: { k: Kasir }) {
   return (
     <>
-      {!k.sendsFirst && (
-        <>
-          <Methods value={k.method} onChange={k.setMethod} />
-          {k.method === "cash" && <Cash k={k} />}
-        </>
-      )}
+      {!k.sendsFirst &&
+        (k.viaChannel ? (
+          <ChannelPaid channel={k.channelName} account={k.channelAccount} />
+        ) : (
+          <>
+            <Methods value={k.method} onChange={k.setMethod} />
+            {k.method === "cash" && <Cash k={k} />}
+          </>
+        ))}
       <MainButton k={k} />
       <SplitLink k={k} />
     </>

@@ -110,10 +110,14 @@ func (s *FinanceService) onSaleCompleted(ctx context.Context, tx *gorm.DB, ev ev
 		}
 		return nil
 	}
-	return postFromEvent(tx, p.AccountID, entryArgs{
+	if err := postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSale, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
 		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
-	})
+	}); err != nil {
+		return err
+	}
+	// An ojol order (card R9): the platform keeps its commission.
+	return postChannelCommission(tx, p.AccountID, p.SaleID, p.WarehouseID, p.ChannelName, p.ChannelCommission, time.Unix(p.OccurredAt, 0))
 }
 
 // onSaleRefunded posts the refund OUT of the account the warehouse sends that
@@ -147,6 +151,10 @@ func (s *FinanceService) onSaleRefunded(ctx context.Context, tx *gorm.DB, ev eve
 		}); err != nil {
 			return err
 		}
+	}
+	// An ojol order (card R9): its commission comes back.
+	if p.ChannelCommission > 0 {
+		return reverseChannelCommission(tx, p.AccountID, p.SaleID, p.ChannelName, at)
 	}
 	return nil
 }

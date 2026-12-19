@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package pos_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
+
+// Saluran penjualan (card R9, decision 7; mockups resto_settings_1 "Saluran
+// penjualan" + resto_menu_1 "Harga per saluran"): GoFood, GrabFood,
+// ShopeeFood and the shop's own channels, typed in by hand (no platform API).
+// Restaurant only (business/gate.go).
+//
+// A channel belongs to an outlet (warehouse). Its price is the Kasir price +
+// markup_bp, rounded to round_to rupiah, unless a menu item has its own price
+// on it. The platform keeps commission_bp of an order's total plus
+// commission_fee per order; the order's money and that commission post to the
+// channel's Keuangan account (the platform's wallet, "Dompet GoFood"). An ojol
+// order is given its channel at the Kasir (SaleService.SetOrderInfo) and paid
+// by the platform (CompleteSale: no tenders, no change).
+service ChannelService {
+  // The outlet's channels: the till roles read them (the Kasir's channel
+  // picker shows the enabled ones).
+  rpc ListChannels(ListChannelsRequest) returns (ListChannelsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // Pengaturan > Saluran penjualan: managers.
+  rpc CreateChannel(CreateChannelRequest) returns (CreateChannelResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UpdateChannel(UpdateChannelRequest) returns (UpdateChannelResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // DeleteChannel archives a channel: past sales keep it; an ojol order
+  // still being taken with it loses it (its lines go back to the Kasir price
+  // when it is next changed).
+  rpc DeleteChannel(DeleteChannelRequest) returns (DeleteChannelResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // A menu item's price on every channel of the outlet (the menu item's
+  // "Harga per saluran" tab).
+  rpc GetProductChannelPrices(GetProductChannelPricesRequest) returns (GetProductChannelPricesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+  // "Ubah harga": a menu item's own price per channel (0 = follow the
+  // channel's markup). Managers.
+  rpc SetProductChannelPrices(SetProductChannelPricesRequest) returns (SetProductChannelPricesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+message SalesChannel {
+  string id = 1;
+  string name = 2;
+  bool enabled = 3;              // offered at the Kasir
+  int32 markup_bp = 4;           // + this % (bp) over the Kasir price
+  int64 round_to = 5;            // rupiah the marked-up price rounds to (1, 100, 500, 1000)
+  int32 commission_bp = 6;       // the platform's % of an order's total
+  int64 commission_fee = 7;      // plus this per order
+  string account_id = 8;         // where the money goes ("" = archived / missing)
+  string account_name = 9;
+  int32 sort_order = 10;
+  int32 own_prices = 11;         // menu items with their own price on it
+}
+
+message ListChannelsRequest {
+  bool enabled_only = 1;         // the Kasir's picker
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListChannelsResponse {
+  repeated SalesChannel channels = 1;
+  int32 total = 2;
+}
+
+// ChannelInput is a channel's settings. A new channel either names an
+// existing Keuangan account or asks for a new e-wallet one (new_account:
+// "Dompet <name>"). Tokens: channel.name_required, channel.name_taken,
+// channel.markup_invalid (0..20000 bp), channel.round_invalid,
+// channel.commission_invalid (0..10000 bp), channel.fee_invalid,
+// channel.account_required, channel.account_not_found.
+message ChannelInput {
+  string name = 1;               // <= 30 characters
+  int32 markup_bp = 2;
+  int64 round_to = 3;            // 0 = 500
+  int32 commission_bp = 4;
+  int64 commission_fee = 5;
+  string account_id = 6;
+  bool new_account = 7;
+  bool enabled = 8;
+}
+
+message CreateChannelRequest { ChannelInput channel = 1; }
+message CreateChannelResponse { SalesChannel channel = 1; }
+
+message UpdateChannelRequest {
+  string id = 1;
+  ChannelInput channel = 2;
+}
+message UpdateChannelResponse { SalesChannel channel = 1; }
+
+message DeleteChannelRequest { string id = 1; }
+message DeleteChannelResponse {}
+
+// ProductChannelPrice is a menu item on one channel: the price a guest pays
+// there per base unit (own = typed in on the menu item, else the markup) and
+// the channel's commission terms, so the tab can show the profit per portion.
+message ProductChannelPrice {
+  string channel_id = 1;
+  string channel_name = 2;
+  bool enabled = 3;
+  int64 price = 4;
+  bool own = 5;
+  int32 markup_bp = 6;
+  int32 commission_bp = 7;
+  int64 commission_fee = 8;
+  int64 markup_price = 9;        // what the markup alone makes it
+}
+
+message GetProductChannelPricesRequest { string product_id = 1; }
+message GetProductChannelPricesResponse {
+  int64 kasir_price = 1;         // the base unit's Kasir price
+  repeated ProductChannelPrice prices = 2;
+}
+
+message ChannelPriceInput {
+  string channel_id = 1;
+  int64 price = 2;               // per base unit; 0 = follow the markup
+}
+
+// Tokens: channel.not_found, channel.price_invalid.
+message SetProductChannelPricesRequest {
+  string product_id = 1;
+  repeated ChannelPriceInput prices = 2;
+}
+message SetProductChannelPricesResponse {
+  int64 kasir_price = 1;
+  repeated ProductChannelPrice prices = 2;
+}
