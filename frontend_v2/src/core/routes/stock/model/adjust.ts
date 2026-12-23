@@ -43,12 +43,13 @@ export const signedQty = (dir: AdjustDirection, qty: number) => (dir === "remove
 export interface NewBatchForm {
   productId: string;
   qty: string; // in the chosen unit
+  unitId: string; // the chosen unit ("" = the base unit)
   factor: number; // base units in that unit
   batchNumber: string;
   expiry: string; // as typed
   kind: ExpiryKind; // "default": the product's estimate, untouched
   receivedAt: string; // YYYY-MM-DD
-  cost: number; // per base unit
+  cost: number; // per CHOSEN unit, as the invoice says it ("Rp 65.000 per box")
 }
 
 export type NewBatchProblem = { product?: true; qty?: true; expiry?: "required" | "format" };
@@ -76,3 +77,20 @@ export function newBatchExpiry(f: Pick<NewBatchForm, "expiry" | "kind">): { expi
 }
 
 export const baseQty = (f: Pick<NewBatchForm, "qty" | "factor">) => Number(f.qty) * Math.max(1, f.factor);
+
+// newBatchCost is the cost part of CreateBatch. In a pack the price is sent as
+// typed (pack_cost_price + the unit): the server keeps it exactly on the lot
+// and derives the per-base cost, the way a restock order's line does. A box
+// of 30 at Rp 65.000 stays 65.000, where 2.167 x 30 would be 65.010. On the
+// base unit the price simply is the cost per base.
+export function newBatchCost(f: Pick<NewBatchForm, "unitId" | "factor" | "cost">): { costPrice: number; packCostPrice: number; productUnitId: string } {
+  if (f.factor > 1 && f.unitId) return { costPrice: 0, packCostPrice: f.cost, productUnitId: f.unitId };
+  return { costPrice: f.cost, packCostPrice: 0, productUnitId: "" };
+}
+
+// perBaseCost: what one base unit of the lot costs, half-up, the figure the
+// server stores beside the exact pack price (common.NetUnitCost(pack, factor)).
+export function perBaseCost(f: Pick<NewBatchForm, "factor" | "cost">): number {
+  const n = Math.max(1, f.factor);
+  return n === 1 ? f.cost : Math.floor((f.cost * 100 + n * 50) / (n * 100));
+}

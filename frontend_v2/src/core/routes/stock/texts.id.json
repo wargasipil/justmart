@@ -298,6 +298,7 @@
     "noExpiry": "Tidak kedaluwarsa",
     "received": "Tanggal masuk",
     "costPer": "Harga modal per {{unit}}",
+    "costBase": "= {{cost}} per {{unit}}.",
     "cost": "Harga modal",
     "costHint": "Untuk nilai stok dan laba; boleh 0 kalau belum tahu.",
     "supplier": "Pemasok",

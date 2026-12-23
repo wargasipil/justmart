@@ -127,7 +127,9 @@ export interface CreateBatchInput {
   batchNumber: string;
   expiryDate: string; // YYYY-MM-DD, "" with source NONE
   expirySource: ExpirySource;
-  costPrice: number; // per base unit
+  costPrice: number; // per base unit (0 when packCostPrice is set)
+  packCostPrice: number; // per productUnitId, exactly as typed (0 = none)
+  productUnitId: string; // the unit quantity and pack price were counted in ("" = base)
   receivedAt: string; // YYYY-MM-DD
   quantity: number; // base units
 }
@@ -147,6 +149,8 @@ export function useCreateBatch() {
           expiryDate: v.expiryDate,
           expirySource: v.expirySource,
           costPrice: BigInt(v.costPrice),
+          packCostPrice: BigInt(v.packCostPrice),
+          productUnitId: v.productUnitId,
           receivedAt: v.receivedAt,
           initialQuantity: BigInt(v.quantity),
         },

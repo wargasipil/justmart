@@ -49,17 +49,23 @@ func (s *BatchService) CreateBatch(
 	if req.Msg.InitialQuantity < 0 {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.qty_negative")
 	}
-	if req.Msg.CostPrice < 0 {
+	if req.Msg.CostPrice < 0 || req.Msg.PackCostPrice < 0 {
 		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.cost_negative")
+	}
+	cost, err := s.lotCost(ctx, req.Msg)
+	if err != nil {
+		return nil, err
 	}
 
 	batch := model.Batch{
-		ProductID:    req.Msg.ProductId,
-		BatchNumber:  strings.TrimSpace(req.Msg.BatchNumber),
-		ExpiryDate:   expiry,
-		ExpirySource: expirySource,
-		CostPrice:    req.Msg.CostPrice,
-		ReceivedAt:   received,
+		ProductID:      req.Msg.ProductId,
+		BatchNumber:    strings.TrimSpace(req.Msg.BatchNumber),
+		ExpiryDate:     expiry,
+		ExpirySource:   expirySource,
+		CostPrice:      cost.perBase,
+		CostPackPrice:  cost.packPrice,
+		CostPackFactor: cost.packFactor,
+		ReceivedAt:     received,
 	}
 	if req.Msg.SupplierId != "" {
 		sid := req.Msg.SupplierId

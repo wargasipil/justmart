@@ -166,6 +166,20 @@ message CreateBatchRequest {
   // Where expiry_date came from (UNSPECIFIED = ENTERED). NONE stores the
   // no-expiry placeholder and ignores expiry_date.
   ExpirySource expiry_source = 9;
+  // The unit the lot was counted and priced in (Tambah batch: "2 box at
+  // Rp 65.000 per box"). Optional; empty = the base unit, as before. Must be an
+  // ACTIVE unit of the product (batch.unit_not_found). initial_quantity stays
+  // in BASE units and must then be whole units of it
+  // (batch.qty_not_whole_units).
+  string product_unit_id = 10;
+  // The cost of ONE product_unit_id exactly as the invoice says it, the way a
+  // purchase-order line keeps pack_cost_price. When > 0 on a unit of more than
+  // one base unit, cost_price is ignored and derived from it (half-up per
+  // base), and the lot keeps the exact figure in cost_pack_price /
+  // cost_pack_factor like a received lot: Rp 65.000 per box of 30 reads
+  // 65.000, never 30 x 2.167 = 65.010. On the base unit it is simply the cost
+  // per base.
+  int64 pack_cost_price = 11;
 }
 message CreateBatchResponse { Batch batch = 1; }
 

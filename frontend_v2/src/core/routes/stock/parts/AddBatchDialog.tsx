@@ -1,5 +1,5 @@
 import { Button, Field, HStack, Input, NativeSelect, SimpleGrid, Stack, Text } from "@chakra-ui/react";
-import { DatePicker, FormDialog, fromIsoDate, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
+import { DatePicker, formatMoney, FormDialog, fromIsoDate, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,7 +12,7 @@ import { usePack } from "../../../pack/active";
 import { defaultExpiry } from "../../purchasing/model/receive";
 import { useExpiryRules } from "../../purchasing/queries";
 import { num, useLang } from "../format";
-import { baseQty, type NewBatchForm, newBatchExpiry, newBatchProblem } from "../model/adjust";
+import { baseQty, type NewBatchForm, newBatchCost, newBatchExpiry, newBatchProblem, perBaseCost } from "../model/adjust";
 import { useCreateBatch } from "../mutations";
 import { useManufacturerRefs, useSupplierRefs } from "../queries";
 import { FormField } from "./Fields";
@@ -30,7 +30,7 @@ const todayIso = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-const empty = (): NewBatchForm => ({ productId: "", qty: "", factor: 1, batchNumber: "", expiry: "", kind: "typed", receivedAt: todayIso(), cost: 0 });
+const empty = (): NewBatchForm => ({ productId: "", qty: "", unitId: "", factor: 1, batchNumber: "", expiry: "", kind: "typed", receivedAt: todayIso(), cost: 0 });
 
 const searchProducts = async (query: string) => (await productClient.listProducts({ query, limit: 8 })).products.filter((p) => p.active);
 const searchSuppliers = async (query: string) => (await supplierClient.listSuppliers({ query, limit: 8 })).suppliers.filter((s) => s.active);
@@ -41,7 +41,9 @@ const searchMakers = async (query: string) => (await manufacturerClient.searchMa
 // found box. The product, how many (in any of its units), the batch and its
 // expiry as printed on the pack (pre-filled from the product's expiry
 // setting, never for a prescription medicine), the day it came, the cost
-// per base unit, and optionally who sold and who made it. The stock lands in
+// in the chosen unit (the price of one box as the invoice says it; the lot
+// keeps it exactly and the per-base cost is shown under it), and optionally
+// who sold and who made it. The stock lands in
 // the warehouse the page shows. Managers only.
 export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | null; onClose(): void }) {
   const { t } = useTranslation();
@@ -82,7 +84,8 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
   const err = (k: keyof NonNullable<typeof problem>) => (shown.submit && problem?.[k] ? problem[k] : undefined);
   const units = product ? [...product.units].filter((u) => u.active).sort((a, b) => Number(a.factor) - Number(b.factor)) : [];
   const base = units.find((u) => u.isBase)?.name || product?.unit || "";
-  const unitName = units.find((u) => Number(u.factor) === form.factor)?.name ?? base;
+  const unitName = units.find((u) => u.id === form.unitId)?.name ?? base;
+  const money = (v: number) => formatMoney(v, lang);
 
   return (
     <FormDialog
@@ -106,7 +109,7 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
           manufacturerId: makerId,
           batchNumber: form.batchNumber.trim(),
           ...newBatchExpiry(form),
-          costPrice: form.cost,
+          ...newBatchCost(form),
           receivedAt: form.receivedAt,
           quantity: baseQty(form),
         });
@@ -137,7 +140,7 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
             fixed={!!target?.product}
             onPick={(p) => {
               setProduct(p);
-              set({ productId: p?.id ?? "", factor: 1, expiry: "", kind: "typed" });
+              set({ productId: p?.id ?? "", unitId: "", factor: 1, expiry: "", kind: "typed" });
             }}
             search={searchProducts}
             itemOf={(p) => ({ id: p.id, label: p.name, hint: p.sku })}
@@ -167,12 +170,16 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
               {units.length > 1 && (
                 <NativeSelect.Root w="36" flexShrink={0}>
                   <NativeSelect.Field
-                    value={String(form.factor)}
-                    onChange={(e) => set({ factor: Number(e.target.value) })}
+                    value={form.unitId || units.find((u) => u.isBase)?.id || ""}
+                    onChange={(e) => {
+                      const u = units.find((x) => x.id === e.target.value);
+                      set({ unitId: u && !u.isBase ? u.id : "", factor: u ? Number(u.factor) || 1 : 1 });
+                    }}
                     aria-label={t("v2.stock.add.unit")}
+                    data-testid="add-batch-unit"
                   >
                     {units.map((u) => (
-                      <option key={u.id} value={String(Number(u.factor))}>
+                      <option key={u.id} value={u.id}>
                         {u.isBase ? u.name : `${u.name} (${num(u.factor, lang)})`}
                       </option>
                     ))}
@@ -232,8 +239,20 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
             />
           </FormField>
         </SimpleGrid>
-        <FormField label={base ? t("v2.stock.add.costPer", { unit: base }) : t("v2.stock.add.cost")} hint={t("v2.stock.add.costHint")}>
-          <MoneyInput value={form.cost} onValueChange={({ value }) => set({ cost: Math.max(0, Math.round(value ?? 0)) })} data-testid="add-batch-cost" />
+        <FormField
+          label={unitName ? t("v2.stock.add.costPer", { unit: unitName }) : t("v2.stock.add.cost")}
+          hint={
+            form.factor > 1 && form.cost > 0
+              ? `${t("v2.stock.add.costBase", { cost: money(perBaseCost(form)), unit: base })} ${t("v2.stock.add.costHint")}`
+              : t("v2.stock.add.costHint")
+          }
+        >
+          <MoneyInput
+            value={form.cost}
+            onValueChange={({ value }) => set({ cost: Math.max(0, Math.round(value ?? 0)) })}
+            aria-label={unitName ? t("v2.stock.add.costPer", { unit: unitName }) : t("v2.stock.add.cost")}
+            data-testid="add-batch-cost"
+          />
         </FormField>
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
           <FormField label={t("v2.stock.add.supplier")}>

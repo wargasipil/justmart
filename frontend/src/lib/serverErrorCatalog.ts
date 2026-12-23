@@ -163,6 +163,7 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "purchasing.po_not_receivable": { i18nKey: "serverErrors.purchasing.poNotReceivable" },
   "purchasing.receive_exceeds_remaining": { i18nKey: "serverErrors.purchasing.receiveExceedsRemaining" },
   "purchasing.po_item_not_found": { i18nKey: "serverErrors.purchasing.poItemNotFound" },
+  "purchasing.unit_not_purchasable": { i18nKey: "serverErrors.purchasing.unitNotPurchasable" },
   "purchasing.expiry_invalid": { i18nKey: "serverErrors.purchasing.expiryInvalid" },
   "purchasing.received_at_invalid": { i18nKey: "serverErrors.purchasing.receivedAtInvalid" },
   "purchasing.expiry_past": { i18nKey: "serverErrors.purchasing.expiryPast" },
@@ -264,6 +265,8 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "batch.sort_invalid": { i18nKey: "serverErrors.batch.sortInvalid" },
   "batch.qty_negative": { i18nKey: "serverErrors.common.amountNegative" },
   "batch.cost_negative": { i18nKey: "serverErrors.common.amountNegative" },
+  "batch.unit_not_found": { i18nKey: "serverErrors.batch.unitNotFound" },
+  "batch.qty_not_whole_units": { i18nKey: "serverErrors.batch.qtyNotWholeUnits" },
   // stocktake
   "stocktake.count_negative": { i18nKey: "serverErrors.common.amountNegative" },
   "stocktake.disposition_invalid": { i18nKey: "serverErrors.stocktake.dispositionInvalid" },

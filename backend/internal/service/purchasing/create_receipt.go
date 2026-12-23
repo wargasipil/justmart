@@ -185,15 +185,32 @@ func createReceiptTx(
 			}
 		}
 
-		// Resolve the purchasable unit (default to the PO line's unit) and
-		// convert the entered qty to BASE units for all stock math.
+		// Resolve the unit the qty was counted in and convert the entered qty
+		// to BASE units for all stock math. Any active purchasable unit of the
+		// product may be chosen (card CF2: "ordered in box, came as strips").
+		// The line's OWN unit always works, even once it is no longer
+		// purchasable or active: the order was counted in it, so it is read
+		// with the name and factor stored on the line (the basis ordered_qty
+		// was converted with), and a delivery for an old order never strands.
 		unitID := line.ProductUnitId
-		if unitID == "" && poItem.ProductUnitID != nil {
-			unitID = *poItem.ProductUnitID
-		}
-		unit, err := resolvePurchaseUnit(tx, poItem.ProductID, unitID)
-		if err != nil {
-			return nil, err
+		var unit *model.ProductUnit
+		if poItem.ProductUnitID != nil && (unitID == "" || unitID == *poItem.ProductUnitID) {
+			unit = &model.ProductUnit{ID: *poItem.ProductUnitID, Name: poItem.UnitName, Factor: poItem.UnitFactor}
+			if unit.Name == "" {
+				// A line saved before unit names were stored: the unit's own name.
+				var cur model.ProductUnit
+				if e := tx.Where("id = ?", unit.ID).First(&cur).Error; e == nil {
+					unit.Name = cur.Name
+				}
+			}
+			if unit.Factor < 1 {
+				unit.Factor = 1
+			}
+		} else {
+			unit, err = resolvePurchaseUnit(tx, poItem.ProductID, unitID)
+			if err != nil {
+				return nil, err
+			}
 		}
 		baseQty := line.Qty * int32(unit.Factor)
 

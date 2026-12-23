@@ -22,7 +22,7 @@ import {
   type UnitLike,
 } from "./model/lines";
 import { listWindow, periodWindow } from "./model/period";
-import { checkReceive, defaultExpiry, hasErrors, parseExpiry, requestOf as receiveRequest, startReceive } from "./model/receive";
+import { baseOf, checkReceive, chooseUnit, defaultExpiry, hasErrors, mixedQty, parseExpiry, requestOf as receiveRequest, startReceive } from "./model/receive";
 import { checkReturn, hasReturnErrors, returnRequestOf, returnValue, startReturn } from "./model/returns";
 import { canCancel, canEdit, canPay, canReturn, chipCounts, lateDays, nextAction, requestOfQuick, stepsOf } from "./model/status";
 
@@ -286,6 +286,76 @@ describe("receive goods", () => {
     expect(req.lines).toEqual([
       { purchaseOrderItemId: "i1", qty: 3, productUnitId: "box", batchNumber: "", expiryDate: "2028-12-31", expirySource: 2 },
     ]);
+  });
+});
+
+describe("receive goods in another unit", () => {
+  // Paracetamol in tablet, strip of 10, box of 100; ordered 2 box (200 tablets).
+  const prod = {
+    unit: "tablet",
+    units: [
+      { id: "tab", name: "tablet", factor: 1n, isBase: true, active: true, purchasable: true },
+      { id: "strip", name: "strip", factor: 10n, isBase: false, active: true, purchasable: true },
+      { id: "box", name: "box", factor: 100n, isBase: false, active: true, purchasable: false }, // no longer bought
+      { id: "old", name: "dus", factor: 50n, isBase: false, active: false, purchasable: true }, // archived
+    ],
+  };
+  const item = (receivedQty: number) => ({
+    id: "i1",
+    productId: "p1",
+    productName: "Paracetamol",
+    productUnitId: "box",
+    unitName: "box",
+    unitFactor: 100n,
+    orderedQty: 200,
+    receivedQty,
+  });
+  const products = new Map([["p1", prod]]);
+  const noRules = new Map();
+
+  it("offers the bought units plus the line's own, shows what is left exactly and refuses too much @RESTOCK-33", () => {
+    const f = startReceive([item(0)], noRules, "2026-12-15", false, products);
+    const l = f.lines[0]!;
+    // The order line's unit stays offered though it is no longer bought; an
+    // archived unit is not. Largest first.
+    expect(l.units.map((u) => u.id)).toEqual(["box", "strip", "tab"]);
+    expect(l).toMatchObject({ unitId: "box", left: 2, qty: "2", baseUnit: "tablet" });
+
+    // Switching keeps the amount when it is whole units: 2 box = 20 strip.
+    const strips = { ...chooseUnit(l, "strip"), expiry: "0330" };
+    expect(strips).toMatchObject({ unitId: "strip", unitName: "strip", factor: 10, left: 20, qty: "20" });
+    expect(baseOf({ ...strips, qty: "5" })).toBe(50);
+
+    // Over-receiving in the new unit is refused before the server does.
+    const tooMuch = { ...f, lines: [{ ...strips, qty: "21" }] };
+    expect(checkReceive(tooMuch, "2026-12-15", false).lines.i1).toEqual({ qty: true });
+    expect(hasErrors(checkReceive({ ...f, lines: [{ ...strips, qty: "20" }] }, "2026-12-15", false))).toBe(false);
+
+    // The request carries the chosen unit and the quantity in it.
+    expect(receiveRequest("po1", { ...f, lines: [{ ...strips, qty: "5" }] }).lines[0]).toMatchObject({ qty: 5, productUnitId: "strip" });
+
+    // A typed amount that is not whole units of the new one is not rounded.
+    expect(chooseUnit({ ...strips, qty: "5" }, "box").qty).toBe("");
+  });
+
+  it("writes what is left down to the base unit and starts in a unit that holds it @RESTOCK-33", () => {
+    // 5 strip + 3 tablet came before: 147 tablets are left.
+    const f = startReceive([item(53)], noRules, "2026-12-15", false, products);
+    const l = f.lines[0]!;
+    expect(l).toMatchObject({ unitId: "tab", left: 147, qty: "147" });
+    const asBox = chooseUnit(l, "box");
+    expect(mixedQty(asBox.leftBase, asBox)).toEqual([
+      { n: 1, unit: "box" },
+      { n: 4, unit: "strip" },
+      { n: 7, unit: "tablet" },
+    ]);
+    expect(mixedQty(asBox.beforeBase, asBox)).toEqual([
+      { n: 5, unit: "strip" },
+      { n: 3, unit: "tablet" },
+    ]);
+    expect(asBox.left).toBe(1);
+    // A line with only its own unit known (product gone): no picker.
+    expect(startReceive([item(0)], noRules, "2026-12-15", false).lines[0]!.units).toHaveLength(1);
   });
 });
 

@@ -654,7 +654,21 @@ type CreateBatchRequest struct {
 	ManufacturerId string `protobuf:"bytes,8,opt,name=manufacturer_id,json=manufacturerId,proto3" json:"manufacturer_id,omitempty"`
 	// Where expiry_date came from (UNSPECIFIED = ENTERED). NONE stores the
 	// no-expiry placeholder and ignores expiry_date.
-	ExpirySource  ExpirySource `protobuf:"varint,9,opt,name=expiry_source,json=expirySource,proto3,enum=inventory_iface.v1.ExpirySource" json:"expiry_source,omitempty"`
+	ExpirySource ExpirySource `protobuf:"varint,9,opt,name=expiry_source,json=expirySource,proto3,enum=inventory_iface.v1.ExpirySource" json:"expiry_source,omitempty"`
+	// The unit the lot was counted and priced in (Tambah batch: "2 box at
+	// Rp 65.000 per box"). Optional; empty = the base unit, as before. Must be an
+	// ACTIVE unit of the product (batch.unit_not_found). initial_quantity stays
+	// in BASE units and must then be whole units of it
+	// (batch.qty_not_whole_units).
+	ProductUnitId string `protobuf:"bytes,10,opt,name=product_unit_id,json=productUnitId,proto3" json:"product_unit_id,omitempty"`
+	// The cost of ONE product_unit_id exactly as the invoice says it, the way a
+	// purchase-order line keeps pack_cost_price. When > 0 on a unit of more than
+	// one base unit, cost_price is ignored and derived from it (half-up per
+	// base), and the lot keeps the exact figure in cost_pack_price /
+	// cost_pack_factor like a received lot: Rp 65.000 per box of 30 reads
+	// 65.000, never 30 x 2.167 = 65.010. On the base unit it is simply the cost
+	// per base.
+	PackCostPrice int64 `protobuf:"varint,11,opt,name=pack_cost_price,json=packCostPrice,proto3" json:"pack_cost_price,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -750,6 +764,20 @@ func (x *CreateBatchRequest) GetExpirySource() ExpirySource {
 		return x.ExpirySource
 	}
 	return ExpirySource_EXPIRY_SOURCE_UNSPECIFIED
+}
+
+func (x *CreateBatchRequest) GetProductUnitId() string {
+	if x != nil {
+		return x.ProductUnitId
+	}
+	return ""
+}
+
+func (x *CreateBatchRequest) GetPackCostPrice() int64 {
+	if x != nil {
+		return x.PackCostPrice
+	}
+	return 0
 }
 
 type CreateBatchResponse struct {
@@ -1889,7 +1917,7 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\x0fGetBatchRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"C\n" +
 	"\x10GetBatchResponse\x12/\n" +
-	"\x05batch\x18\x01 \x01(\v2\x19.inventory_iface.v1.BatchR\x05batch\"\xf3\x02\n" +
+	"\x05batch\x18\x01 \x01(\v2\x19.inventory_iface.v1.BatchR\x05batch\"\xc3\x03\n" +
 	"\x12CreateBatchRequest\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\x1f\n" +
@@ -1904,7 +1932,10 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"receivedAt\x12)\n" +
 	"\x10initial_quantity\x18\a \x01(\x03R\x0finitialQuantity\x12'\n" +
 	"\x0fmanufacturer_id\x18\b \x01(\tR\x0emanufacturerId\x12E\n" +
-	"\rexpiry_source\x18\t \x01(\x0e2 .inventory_iface.v1.ExpirySourceR\fexpirySource\"F\n" +
+	"\rexpiry_source\x18\t \x01(\x0e2 .inventory_iface.v1.ExpirySourceR\fexpirySource\x12&\n" +
+	"\x0fproduct_unit_id\x18\n" +
+	" \x01(\tR\rproductUnitId\x12&\n" +
+	"\x0fpack_cost_price\x18\v \x01(\x03R\rpackCostPrice\"F\n" +
 	"\x13CreateBatchResponse\x12/\n" +
 	"\x05batch\x18\x01 \x01(\v2\x19.inventory_iface.v1.BatchR\x05batch\"\xe2\x01\n" +
 	"\x0eImportStockRow\x12\x10\n" +

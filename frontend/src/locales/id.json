@@ -1497,7 +1497,9 @@
       "reasonRequired": "Alasan wajib diisi",
       "expiryUnchanged": "Itu sudah tanggal kedaluwarsanya — ubah tanggalnya, atau tutup",
       "expirySourceInvalid": "Pilih tanggal atau \"tidak kedaluwarsa\"",
-      "sortInvalid": "Daftar ini tidak bisa diurutkan dengan cara itu"
+      "sortInvalid": "Daftar ini tidak bisa diurutkan dengan cara itu",
+      "unitNotFound": "Satuan itu sudah tidak ada untuk $t(glossary.product) ini; pilih satuan lain",
+      "qtyNotWholeUnits": "Jumlahnya harus utuh dalam satuan yang dipilih"
     },
     "manufacturer": {
       "codeTaken": "Kode pabrik ini sudah dipakai",
@@ -1563,6 +1565,7 @@
       "poNotReceivable": "Hanya order restock yang sudah dikirim atau diterima sebagian yang bisa menerima barang",
       "receiveExceedsRemaining": "Tidak bisa menerima melebihi sisa yang belum diterima pada order ini",
       "poItemNotFound": "Baris itu tidak ada di order restock ini",
+      "unitNotPurchasable": "Satuan itu tidak bisa dibeli lagi untuk $t(glossary.product) ini; pilih satuan lain",
       "expiryInvalid": "Isi tanggal kedaluwarsa yang valid",
       "receivedAtInvalid": "Isi tanggal terima yang valid",
       "expiryPast": "Lot itu sudah kedaluwarsa — apotek tidak boleh menerima stok kedaluwarsa",

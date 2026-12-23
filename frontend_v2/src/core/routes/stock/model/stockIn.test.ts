@@ -6,7 +6,7 @@ import { MovementType } from "@gen/inventory_iface/v1/stock_pb";
 
 import { stockCheckRows } from "../import/check";
 import { parseStock, stockTemplateRows } from "../import/parse";
-import { adjustProblem, adjustReason, adjustRequest, baseQty, newBatchExpiry, newBatchProblem, signedQty } from "./adjust";
+import { adjustProblem, adjustReason, adjustRequest, baseQty, newBatchCost, newBatchExpiry, newBatchProblem, perBaseCost, signedQty } from "./adjust";
 import { lotsToAdd } from "./count";
 
 const t = ((key: string, o?: Record<string, unknown>) => (o ? `${key}${JSON.stringify(o)}` : key)) as unknown as TFunction;
@@ -76,7 +76,7 @@ describe("Koreksi stok", () => {
 });
 
 describe("Tambah batch", () => {
-  const form = { productId: "p", qty: "3", factor: 24, batchNumber: "", expiry: "0327", kind: "typed" as const, receivedAt: "2026-12-16", cost: 0 };
+  const form = { productId: "p", qty: "3", unitId: "dus", factor: 24, batchNumber: "", expiry: "0327", kind: "typed" as const, receivedAt: "2026-12-16", cost: 0 };
   it("needs a product, a quantity and an expiry unless the goods do not expire @ADDBATCH-1", () => {
     expect(newBatchProblem(form)).toBeNull();
     expect(newBatchProblem({ ...form, productId: "", qty: "0", expiry: "" })).toEqual({ product: true, qty: true, expiry: "required" });
@@ -88,6 +88,22 @@ describe("Tambah batch", () => {
     expect(newBatchExpiry(form)).toEqual({ expiryDate: "2027-03-31", expirySource: ExpirySource.ENTERED });
     expect(newBatchExpiry({ expiry: "31/03/2027", kind: "default" })).toEqual({ expiryDate: "2027-03-31", expirySource: ExpirySource.DEFAULT });
     expect(newBatchExpiry({ expiry: "", kind: "none" })).toEqual({ expiryDate: "", expirySource: ExpirySource.NONE });
+  });
+  it("the cost follows the chosen unit and is sent exactly as typed @ADDBATCH-4", () => {
+    // 2 box of 30 at Rp 65.000 per box: 60 base units, the box price as typed
+    // (the server keeps it on the lot), Rp 2.167 per base shown as the hint.
+    const box = { ...form, qty: "2", unitId: "box", factor: 30, cost: 65_000 };
+    expect(baseQty(box)).toBe(60);
+    expect(newBatchCost(box)).toEqual({ costPrice: 0, packCostPrice: 65_000, productUnitId: "box" });
+    expect(perBaseCost(box)).toBe(2_167);
+    // Half-up per base, the server's NetUnitCost: 1.000 / 3 = 333, 2.000 / 3 = 667.
+    expect(perBaseCost({ factor: 3, cost: 1_000 })).toBe(333);
+    expect(perBaseCost({ factor: 3, cost: 2_000 })).toBe(667);
+    // The base unit (or a single-unit product): the price is the cost per base.
+    const base = { ...form, qty: "7", unitId: "", factor: 1, cost: 2_500 };
+    expect(newBatchCost(base)).toEqual({ costPrice: 2_500, packCostPrice: 0, productUnitId: "" });
+    expect(perBaseCost(base)).toBe(2_500);
+    expect(baseQty(base)).toBe(7);
   });
 });
 

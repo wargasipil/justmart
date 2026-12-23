@@ -298,6 +298,7 @@
     "noExpiry": "Does not expire",
     "received": "Date in",
     "costPer": "Cost per {{unit}}",
+    "costBase": "= {{cost}} per {{unit}}.",
     "cost": "Cost",
     "costHint": "For stock value and profit; 0 is fine if unknown.",
     "supplier": "Supplier",

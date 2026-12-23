@@ -20,9 +20,9 @@ import (
 
 // restockEntry is one product's restock on a receipt line, fed to recordRestock.
 type restockEntry struct {
-	WarehouseID   string
-	ProductID     string
-	SupplierID    string
+	WarehouseID     string
+	ProductID       string
+	SupplierID      string
 	Price           int64 // NET unit cost per base unit
 	Qty             int64 // base units received
 	DiscountType    string
@@ -31,10 +31,10 @@ type restockEntry struct {
 	// ManufacturerID is the maker named on the PO line -- the same value, and
 	// the same nullable form, this receipt stamps onto the lot. nil when the
 	// line named none.
-	ManufacturerID  *string
-	CreatedAt       time.Time // PO (restock order) created
-	ArrivedAt     time.Time // receipt received_at
-	ReceiptID     string
+	ManufacturerID *string
+	CreatedAt      time.Time // PO (restock order) created
+	ArrivedAt      time.Time // receipt received_at
+	ReceiptID      string
 }
 
 // recordRestock upserts the last-value restock row for (warehouse, product,
@@ -46,11 +46,11 @@ func recordRestock(tx *gorm.DB, e restockEntry) error {
 		discType = discountFixed
 	}
 	last := model.ProductLastRestock{
-		WarehouseID:       e.WarehouseID,
-		ProductID:         e.ProductID,
-		SupplierID:        e.SupplierID,
-		LastPrice:         e.Price,
-		LastQty:           e.Qty,
+		WarehouseID:         e.WarehouseID,
+		ProductID:           e.ProductID,
+		SupplierID:          e.SupplierID,
+		LastPrice:           e.Price,
+		LastQty:             e.Qty,
 		LastDiscountType:    discType,
 		LastDiscountValue:   e.DiscountValue,
 		LastDiscountPerItem: e.DiscountPerItem,
@@ -417,8 +417,7 @@ func resolvePurchaseUnit(tx *gorm.DB, productID, unitID string) (*model.ProductU
 	}
 	if err := q.First(&u).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeFailedPrecondition,
-				errors.New("purchase unit not found or not purchasable"))
+			return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.unit_not_purchasable")
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

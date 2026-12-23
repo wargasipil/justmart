@@ -675,6 +675,9 @@ Pabrik (maker) is separate from pemasok (seller); product approved sources vs th
 ### Stock in without a restock order (import, Tambah batch, Koreksi stok) — frontend_v2
 frontend_v2 import dialog (server `dry_run` verdict), Tambah batch, Koreksi stok. Full section (moved verbatim): [docs/frontend-v2-features.md](docs/frontend-v2-features.md).
 
+### Choosing the unit when stock comes in (frontend_v2, CF2)
+Terima barang counts each line in any active purchasable unit (plus the order line's own unit, always accepted at its stored factor even once no longer bought; other non-purchasable = `purchasing.unit_not_purchasable`); left/ordered read exactly down to the base unit, over-receive refused in the form. Tambah batch asks the cost per chosen unit: `CreateBatchRequest.product_unit_id` + `pack_cost_price` keep the pack price exactly on the lot (`cost_pack_price`/`cost_pack_factor`, per-base half-up via `common.NetUnitCost`), like a PO line. Full section: [docs/inventory.md](docs/inventory.md) "Choosing the unit when stock comes in".
+
 ### Exports and labels (frontend_v2)
 Exports read ALL pages via `core/lib/fetchAll.ts`; product labels. Full section (moved verbatim): [docs/frontend-v2-features.md](docs/frontend-v2-features.md).
 

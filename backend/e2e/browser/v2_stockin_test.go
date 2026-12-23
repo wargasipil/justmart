@@ -339,7 +339,7 @@ func TestV2StockIn_Phone(t *testing.T) {
 	dlg.Role("button", "/^"+aqua.GetName()+"/").Click()
 	dlg.TestID("add-batch-qty").Fill("1")
 	dlg.TestID("add-batch-number").Fill("AB-" + m) // stkLots keys lots by number
-	dlg.Label("Satuan").SelectOption("24")
+	dlg.Label("Satuan").SelectOption("dus (24)")
 	san_e2e.Expect(dlg.Text("= 24 botol")).ToBeVisible()
 	dlg.Role("button", "Tidak kedaluwarsa").Click()
 	san_e2e.Expect(dlg.Role("button", "Isi tanggal")).ToBeVisible()

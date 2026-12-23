@@ -1500,7 +1500,9 @@
       "reasonRequired": "A reason is required",
       "expiryUnchanged": "That is already the expiry — change the date, or close",
       "expirySourceInvalid": "Pick a date or \"does not expire\"",
-      "sortInvalid": "This list cannot be sorted that way"
+      "sortInvalid": "This list cannot be sorted that way",
+      "unitNotFound": "That unit does not belong to this $t(glossary.product) any more; pick another unit",
+      "qtyNotWholeUnits": "The quantity must be whole units of the chosen unit"
     },
     "manufacturer": {
       "codeTaken": "This manufacturer code is already in use",
@@ -1566,6 +1568,7 @@
       "poNotReceivable": "Only a sent or partially received restock order can receive goods",
       "receiveExceedsRemaining": "Cannot receive more than is still outstanding on this order",
       "poItemNotFound": "That line was not found on this restock order",
+      "unitNotPurchasable": "That unit can no longer be bought for this $t(glossary.product); pick another unit",
       "expiryInvalid": "Enter a valid expiry date",
       "receivedAtInvalid": "Enter a valid received date",
       "expiryPast": "That lot has already expired — a pharmacy can't receive expired stock",
