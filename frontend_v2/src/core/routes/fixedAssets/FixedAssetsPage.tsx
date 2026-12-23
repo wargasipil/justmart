@@ -50,7 +50,9 @@ const num = (v: bigint, lang: "id" | "en") => (
 export default function FixedAssetsPage() {
   const { t } = useTranslation();
   const lang = useLang();
-  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  // Nine columns do not fit a 1280 px laptop next to the sidebar: the row menu (Ubah / Lepas aset)
+  // was pushed off the right edge. Below 2xl the group rides under the name instead (as on phones).
+  const wide = useBreakpointValue({ base: false, "2xl": true }, { ssr: false }) ?? false;
   const canWrite = useCanWrite();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -84,7 +86,7 @@ export default function FixedAssetsPage() {
       <Stack gap="0">
         <chakra.span fontWeight="medium">{a.name}</chakra.span>
         <chakra.span textStyle="xs" color="ink.muted">
-          {[phone ? a.category : "", t(`${K}lifeText`, { months: a.usefulLifeMonths })].filter(Boolean).join(" · ")}
+          {[wide ? "" : a.category, t(`${K}lifeText`, { months: a.usefulLifeMonths })].filter(Boolean).join(" · ")}
         </chakra.span>
       </Stack>
     );
@@ -94,7 +96,7 @@ export default function FixedAssetsPage() {
     };
     const cols: Column<FixedAsset, AssetColumn>[] = [
       { key: "name", header: t(`${K}col.name`), cell: nameCell, card: "title" },
-      { key: "category", header: t(`${K}col.category`), cell: (a) => a.category || "—", card: "hidden" },
+      ...(wide ? [{ key: "category" as const, header: t(`${K}col.category`), cell: (a: FixedAsset) => a.category || "—", card: "hidden" as const }] : []),
       { key: "date", header: t(`${K}col.date`), cell: dateCell, card: "meta" },
       { key: "cost", header: t(`${K}col.cost`), cell: (a) => num(a.cost, lang), numeric: true, card: "meta" },
       { key: "monthly", header: t(`${K}col.monthly`), cell: (a) => num(a.monthlyDepreciation, lang), numeric: true, card: "meta" },
@@ -113,7 +115,7 @@ export default function FixedAssetsPage() {
     // One server page in the table: the columns do not sort (the server
     // lists the newest purchase first).
     return cols.map((c) => ({ ...c, sortable: false }));
-  }, [t, lang, phone, canWrite, n]);
+  }, [t, lang, wide, canWrite, n]);
 
   const close = ({ open }: { open: boolean }) => !open && setDialog(null);
 
