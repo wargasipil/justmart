@@ -357,5 +357,10 @@ func createReceiptTx(
 	if err := recomputePOStatus(tx, po); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	// The last delivery of an order paid ahead finishes it (settle.go). Also
+	// covers ReplaceReceipt, which re-receives through this function.
+	if _, err := closeIfSettled(tx, po); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return &receipt, nil
 }

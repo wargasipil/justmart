@@ -388,23 +388,6 @@ func recomputePOStatus(tx *gorm.DB, po *model.PurchaseOrder) error {
 	return tx.Model(po).Update("status", newStatus).Error
 }
 
-// maybeCloseIfPaid: when paid >= ordered_total AND status == RECEIVED, mark CLOSED.
-func maybeCloseIfPaid(tx *gorm.DB, po *model.PurchaseOrder) error {
-	if po.Status == poStatusReceived && po.PaidAmount >= po.OrderedTotal && po.OrderedTotal > 0 {
-		if err := enqueuePOChanged(tx, po.ID); err != nil {
-			return err
-		}
-		now := time.Now()
-		po.Status = poStatusClosed
-		po.ClosedAt = &now
-		return tx.Model(po).Updates(map[string]any{
-			"status":    poStatusClosed,
-			"closed_at": now,
-		}).Error
-	}
-	return nil
-}
-
 // resolvePurchaseUnit returns the product's purchasable unit for the given unit
 // id, or its base unit when unitID is empty.
 func resolvePurchaseUnit(tx *gorm.DB, productID, unitID string, receiving bool) (*model.ProductUnit, error) {
@@ -574,9 +557,9 @@ type poFilterArgs struct {
 
 // needsActionWhere is the "Perlu tindakan" predicate: an order still waiting
 // on the shop -- a draft to send, goods to receive (sent or partly received),
-// or a received order with money still owed. A received order that is paid
-// closes by itself (maybeCloseIfPaid), so RECEIVED with nothing owed only
-// happens through returns; it does not need action.
+// or a received order with money still owed. A received order with nothing
+// owed closes by itself (closeIfSettled, settle.go), so RECEIVED with nothing
+// owed is only an order no event has re-checked yet; it does not need action.
 const needsActionWhere = "(status IN ? OR (status = ? AND ordered_total > paid_amount + returned_amount))"
 
 func needsActionArgs() []any {

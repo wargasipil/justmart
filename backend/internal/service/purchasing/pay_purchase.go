@@ -99,8 +99,8 @@ func (p *PurchasePayments) PayPurchase(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		po.PaidAmount = newPaid
-		// CLOSED auto-transition if fully paid and fully received.
-		if err := maybeCloseIfPaid(tx, po); err != nil {
+		// CLOSED once every line is in and nothing is owed (settle.go).
+		if _, err := closeIfSettled(tx, po); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 

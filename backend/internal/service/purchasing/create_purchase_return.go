@@ -22,7 +22,8 @@ import (
 // negative PURCHASE_RETURN stock movement, decrements the PO item's received_qty,
 // and accrues the refunded value. The PO outstanding then drops by the total
 // (and may go negative = a supplier credit); a non-CLOSED PO reopens to
-// PARTIALLY_RECEIVED / SENT via recomputePOStatus.
+// PARTIALLY_RECEIVED / SENT via recomputePOStatus, then closes when the return
+// leaves it settled (closeIfSettled).
 func (p *PurchaseReturns) CreatePurchaseReturn(
 	ctx context.Context,
 	req *connect.Request[purchasingifacev1.CreatePurchaseReturnRequest],
@@ -190,6 +191,11 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		// Reopen a non-CLOSED PO to reflect the reduced received_qty; CLOSED stays
 		// CLOSED (settled) and just carries the supplier credit.
 		if e := recomputePOStatus(tx, po); e != nil {
+			return connect.NewError(connect.CodeInternal, e)
+		}
+		// A return can be what leaves nothing owed and every line dealt with
+		// (settle.go): the order is then done.
+		if _, e := closeIfSettled(tx, po); e != nil {
 			return connect.NewError(connect.CodeInternal, e)
 		}
 		return nil

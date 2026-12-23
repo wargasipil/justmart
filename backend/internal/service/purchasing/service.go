@@ -1,7 +1,7 @@
 // Package purchasing implements purchasing_iface.v1's three services —
 // PurchaseOrderService, PurchaseReceiptService, PurchasePaymentService — in a
 // single package because they share PO helpers (lockByID, recomputePOStatus,
-// maybeCloseIfPaid, resolvePurchaseUnit) and PayPurchase reaches into the
+// closeIfSettled, resolvePurchaseUnit) and PayPurchase reaches into the
 // PurchaseOrders helper set. One RPC per file; shared helpers in helpers.go /
 // convert.go. PO status constants alias service/common.
 package purchasing
