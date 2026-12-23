@@ -55,7 +55,9 @@ jobs:
       # uses throwaway sqlite files). Keeps a broken commit from being packaged.
       - name: Unit tests
         shell: pwsh
-        run: go -C backend test ./internal/... -count=1
+        # -timeout 25m: the sale package alone takes ~10 min on the Windows
+        # runner (594 s at v2.0.1, over the 10 min default at v2.0.2).
+        run: go -C backend test ./internal/... -count=1 -timeout 25m
 
       - name: Resolve version
         id: ver
