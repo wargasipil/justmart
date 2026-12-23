@@ -30,6 +30,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"gorm.io/gorm"
@@ -329,7 +330,10 @@ func markerPaths(cfg *config.Config, backupDir string) paths {
 
 func readMarker(path string) (*marker, error) {
 	b, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
+	// A backup folder that is not a folder (a file in its place) holds no
+	// marker either: Windows says "not found", Linux says ENOTDIR. The backup
+	// step then refuses with ExitNotApplied, the data untouched (UPG-5).
+	if errors.Is(err, os.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
 		return nil, nil
 	}
 	if err != nil {
