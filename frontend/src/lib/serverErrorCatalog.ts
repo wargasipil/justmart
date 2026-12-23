@@ -149,6 +149,7 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "print.device_id_required": { i18nKey: "validation.required" },
   "print.no_connector": { i18nKey: "serverErrors.print.noConnector" },
   "print.connector_not_connected": { i18nKey: "serverErrors.print.connectorNotConnected" },
+  "print.printer_not_on_connector": { i18nKey: "serverErrors.print.printerNotOnConnector" },
   "print.printer_unreachable": { i18nKey: "serverErrors.print.printerUnreachable" },
   "warehouse.none_configured": { i18nKey: "serverErrors.warehouse.noneConfigured" },
   "metric.bad_request": { i18nKey: "serverErrors.metric.badRequest" },

@@ -228,7 +228,14 @@ type shopConfig struct {
 	// printerAddr turns printing on to a raw-TCP printer at this address
 	// (a test's own 127.0.0.1 listener); set by NetworkPrinter.
 	printerAddr string
+	// connectorMode runs printing through print connectors (connector.mode:
+	// connector); a test registers fake ones (see startConnector).
+	connectorMode bool
 }
+
+// ConnectorMode prints through print connectors (connector.mode: connector):
+// the test dials its own fake connectors to receive the jobs.
+func ConnectorMode() ShopOption { return func(c *shopConfig) { c.connectorMode = true } }
 
 // NetworkPrinter points the shop's receipt printer (printer.enabled, raw TCP)
 // at addr, a listener the test reads the printed bytes from.
@@ -285,6 +292,10 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	if sc.printerAddr != "" {
 		printerCfg = []string{"printer:", "  enabled: true", "  address: " + sc.printerAddr, "  timeout: 5s"}
 	}
+	connectorCfg := "  mode: tcp"
+	if sc.connectorMode {
+		connectorCfg = "  mode: connector"
+	}
 	cfg := strings.Join([]string{
 		"# Written by backend/e2e/browser: a throwaway test shop, never a real one.",
 		`cloudflare_tunnel_token: ""`,
@@ -294,7 +305,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"  access_token_ttl: 1h", "  refresh_token_ttl: 720h",
 		"bootstrap:", "  owner_email: " + ownerEmail, "  owner_password: " + ownerPassword,
 		strings.Join(printerCfg, "\n"),
-		"connector:", "  mode: tcp",
+		"connector:", connectorCfg,
 		"backup:", "  directory: " + yaml(filepath.Join(dir, "backups")),
 		"events:", "  dir: " + yaml(filepath.Join(dir, "events")),
 		"update:", "  disabled: true",
@@ -481,6 +492,14 @@ func Storage(kv map[string]string) PageOption {
 		for k, v := range kv {
 			o.LocalStorage[k] = v
 		}
+	}
+}
+
+// AllowConsole lets the page log these console errors too (e.g. a 503 from
+// a print to a connector that is offline, which the test provokes).
+func AllowConsole(msgs ...string) PageOption {
+	return func(o *san_e2e.PageOptions) {
+		o.AllowConsole = append(append([]string(nil), o.AllowConsole...), msgs...)
 	}
 }
 

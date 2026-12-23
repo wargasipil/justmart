@@ -69,7 +69,7 @@ export default function Pos() {
     confirmWarehouse,
     switchWarehouse,
   } = usePosWarehouseGate({ discardActiveSale: cart.discard });
-  const { connectors, hasPrinters, printerValue, onPickPrinter, printerTarget } =
+  const { connectors, choices, hasPrinters, printerValue, onPickPrinter, printerTarget } =
     usePosPrinter();
 
   // Mount: restore a preserved DRAFT cart if we're returning from the
@@ -245,10 +245,11 @@ export default function Pos() {
           {hasPrinters && (
             <PrinterSelect
               connectors={connectors}
+              choices={choices}
               value={printerValue}
               onChange={onPickPrinter}
               size="xs"
-              width="190px"
+              width="230px"
             />
           )}
           {user && (

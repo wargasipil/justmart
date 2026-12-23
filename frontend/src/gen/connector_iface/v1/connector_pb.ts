@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file connector_iface/v1/connector.proto.
  */
 export const file_connector_iface_v1_connector: GenFile = /*@__PURE__*/
-  fileDesc("CiJjb25uZWN0b3JfaWZhY2UvdjEvY29ubmVjdG9yLnByb3RvEhJjb25uZWN0b3JfaWZhY2UudjEiVQoOQ29ubmVjdFJlcXVlc3QSEQoJZGV2aWNlX2lkGAIgASgJEhMKC2RldmljZV9uYW1lGAMgASgJEhUKDXByaW50ZXJfbmFtZXMYBCADKAlKBAgBEAIifwoLU2VydmVyRXZlbnQSNAoKcmVnaXN0ZXJlZBgBIAEoCzIeLmNvbm5lY3Rvcl9pZmFjZS52MS5SZWdpc3RlcmVkSAASMQoJcHJpbnRfam9iGAIgASgLMhwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50Sm9iSABCBwoFZXZlbnQiHwoKUmVnaXN0ZXJlZBIRCglkZXZpY2VfaWQYASABKAkiQQoIUHJpbnRKb2ISDgoGam9iX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCRIPCgdwYXlsb2FkGAMgASgMIkoKCUNvbm5lY3RvchIRCglkZXZpY2VfaWQYASABKAkSEwoLZGV2aWNlX25hbWUYAiABKAkSFQoNcHJpbnRlcl9uYW1lcxgDIAMoCSIXChVMaXN0Q29ubmVjdG9yc1JlcXVlc3QiSwoWTGlzdENvbm5lY3RvcnNSZXNwb25zZRIxCgpjb25uZWN0b3JzGAEgAygLMh0uY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RvciIaChhQcmludGluZ05vdENvbmZpZ3VyZWRFcnIiFQoTQ29ubmVjdG9yTW9kZU9mZkVyciIQCg5Ob0Nvbm5lY3RvckVyciItChhDb25uZWN0b3JOb3RDb25uZWN0ZWRFcnISEQoJZGV2aWNlX2lkGAEgASgJIigKFVByaW50ZXJVbnJlYWNoYWJsZUVychIPCgdwcmludGVyGAEgASgJIo0DChNDb25uZWN0b3JTZXJ2aWNlRXJyEk8KF3ByaW50aW5nX25vdF9jb25maWd1cmVkGAEgASgLMiwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50aW5nTm90Q29uZmlndXJlZEVyckgAEkUKEmNvbm5lY3Rvcl9tb2RlX29mZhgCIAEoCzInLmNvbm5lY3Rvcl9pZmFjZS52MS5Db25uZWN0b3JNb2RlT2ZmRXJySAASOgoMbm9fY29ubmVjdG9yGAMgASgLMiIuY29ubmVjdG9yX2lmYWNlLnYxLk5vQ29ubmVjdG9yRXJySAASTwoXY29ubmVjdG9yX25vdF9jb25uZWN0ZWQYBCABKAsyLC5jb25uZWN0b3JfaWZhY2UudjEuQ29ubmVjdG9yTm90Q29ubmVjdGVkRXJySAASSAoTcHJpbnRlcl91bnJlYWNoYWJsZRgFIAEoCzIpLmNvbm5lY3Rvcl9pZmFjZS52MS5QcmludGVyVW5yZWFjaGFibGVFcnJIAEIHCgVlcnJvcjLdAQoQQ29ubmVjdG9yU2VydmljZRJWCgdDb25uZWN0EiIuY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RSZXF1ZXN0Gh8uY29ubmVjdG9yX2lmYWNlLnYxLlNlcnZlckV2ZW50IgSAtRgBMAEScQoOTGlzdENvbm5lY3RvcnMSKS5jb25uZWN0b3JfaWZhY2UudjEuTGlzdENvbm5lY3RvcnNSZXF1ZXN0GiouY29ubmVjdG9yX2lmYWNlLnYxLkxpc3RDb25uZWN0b3JzUmVzcG9uc2UiCIq1GAQBAgMEQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vY29ubmVjdG9yX2lmYWNlL3YxO2Nvbm5lY3RvcmlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
+  fileDesc("CiJjb25uZWN0b3JfaWZhY2UvdjEvY29ubmVjdG9yLnByb3RvEhJjb25uZWN0b3JfaWZhY2UudjEiVQoOQ29ubmVjdFJlcXVlc3QSEQoJZGV2aWNlX2lkGAIgASgJEhMKC2RldmljZV9uYW1lGAMgASgJEhUKDXByaW50ZXJfbmFtZXMYBCADKAlKBAgBEAIifwoLU2VydmVyRXZlbnQSNAoKcmVnaXN0ZXJlZBgBIAEoCzIeLmNvbm5lY3Rvcl9pZmFjZS52MS5SZWdpc3RlcmVkSAASMQoJcHJpbnRfam9iGAIgASgLMhwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50Sm9iSABCBwoFZXZlbnQiHwoKUmVnaXN0ZXJlZBIRCglkZXZpY2VfaWQYASABKAkiQQoIUHJpbnRKb2ISDgoGam9iX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCRIPCgdwYXlsb2FkGAMgASgMIkoKCUNvbm5lY3RvchIRCglkZXZpY2VfaWQYASABKAkSEwoLZGV2aWNlX25hbWUYAiABKAkSFQoNcHJpbnRlcl9uYW1lcxgDIAMoCSIXChVMaXN0Q29ubmVjdG9yc1JlcXVlc3QiSwoWTGlzdENvbm5lY3RvcnNSZXNwb25zZRIxCgpjb25uZWN0b3JzGAEgAygLMh0uY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RvciIaChhQcmludGluZ05vdENvbmZpZ3VyZWRFcnIiFQoTQ29ubmVjdG9yTW9kZU9mZkVyciIQCg5Ob0Nvbm5lY3RvckVyciJYChhDb25uZWN0b3JOb3RDb25uZWN0ZWRFcnISEQoJZGV2aWNlX2lkGAEgASgJEhMKC2RldmljZV9uYW1lGAIgASgJEhQKDHByaW50ZXJfbmFtZRgDIAEoCSJYChhQcmludGVyTm90T25Db25uZWN0b3JFcnISEQoJZGV2aWNlX2lkGAEgASgJEhMKC2RldmljZV9uYW1lGAIgASgJEhQKDHByaW50ZXJfbmFtZRgDIAEoCSIoChVQcmludGVyVW5yZWFjaGFibGVFcnISDwoHcHJpbnRlchgBIAEoCSLfAwoTQ29ubmVjdG9yU2VydmljZUVychJPChdwcmludGluZ19ub3RfY29uZmlndXJlZBgBIAEoCzIsLmNvbm5lY3Rvcl9pZmFjZS52MS5QcmludGluZ05vdENvbmZpZ3VyZWRFcnJIABJFChJjb25uZWN0b3JfbW9kZV9vZmYYAiABKAsyJy5jb25uZWN0b3JfaWZhY2UudjEuQ29ubmVjdG9yTW9kZU9mZkVyckgAEjoKDG5vX2Nvbm5lY3RvchgDIAEoCzIiLmNvbm5lY3Rvcl9pZmFjZS52MS5Ob0Nvbm5lY3RvckVyckgAEk8KF2Nvbm5lY3Rvcl9ub3RfY29ubmVjdGVkGAQgASgLMiwuY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3Rvck5vdENvbm5lY3RlZEVyckgAEkgKE3ByaW50ZXJfdW5yZWFjaGFibGUYBSABKAsyKS5jb25uZWN0b3JfaWZhY2UudjEuUHJpbnRlclVucmVhY2hhYmxlRXJySAASUAoYcHJpbnRlcl9ub3Rfb25fY29ubmVjdG9yGAYgASgLMiwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50ZXJOb3RPbkNvbm5lY3RvckVyckgAQgcKBWVycm9yMt0BChBDb25uZWN0b3JTZXJ2aWNlElYKB0Nvbm5lY3QSIi5jb25uZWN0b3JfaWZhY2UudjEuQ29ubmVjdFJlcXVlc3QaHy5jb25uZWN0b3JfaWZhY2UudjEuU2VydmVyRXZlbnQiBIC1GAEwARJxCg5MaXN0Q29ubmVjdG9ycxIpLmNvbm5lY3Rvcl9pZmFjZS52MS5MaXN0Q29ubmVjdG9yc1JlcXVlc3QaKi5jb25uZWN0b3JfaWZhY2UudjEuTGlzdENvbm5lY3RvcnNSZXNwb25zZSIIirUYBAECAwRCRVpDZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9jb25uZWN0b3JfaWZhY2UvdjE7Y29ubmVjdG9yaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
 
 /**
  * @generated from message connector_iface.v1.ConnectRequest
@@ -230,6 +230,10 @@ export const NoConnectorErrSchema: GenMessage<NoConnectorErr> = /*@__PURE__*/
   messageDesc(file_connector_iface_v1_connector, 9);
 
 /**
+ * device_name: the name the device last connected with (the device id when
+ * the server has not seen it since it started); printer_name: the printer the
+ * till asked for ("" = the device's own default).
+ *
  * @generated from message connector_iface.v1.ConnectorNotConnectedErr
  */
 export type ConnectorNotConnectedErr = Message<"connector_iface.v1.ConnectorNotConnectedErr"> & {
@@ -237,6 +241,16 @@ export type ConnectorNotConnectedErr = Message<"connector_iface.v1.ConnectorNotC
    * @generated from field: string device_id = 1;
    */
   deviceId: string;
+
+  /**
+   * @generated from field: string device_name = 2;
+   */
+  deviceName: string;
+
+  /**
+   * @generated from field: string printer_name = 3;
+   */
+  printerName: string;
 };
 
 /**
@@ -245,6 +259,35 @@ export type ConnectorNotConnectedErr = Message<"connector_iface.v1.ConnectorNotC
  */
 export const ConnectorNotConnectedErrSchema: GenMessage<ConnectorNotConnectedErr> = /*@__PURE__*/
   messageDesc(file_connector_iface_v1_connector, 10);
+
+/**
+ * The device is connected but does not have the printer the till asked for.
+ *
+ * @generated from message connector_iface.v1.PrinterNotOnConnectorErr
+ */
+export type PrinterNotOnConnectorErr = Message<"connector_iface.v1.PrinterNotOnConnectorErr"> & {
+  /**
+   * @generated from field: string device_id = 1;
+   */
+  deviceId: string;
+
+  /**
+   * @generated from field: string device_name = 2;
+   */
+  deviceName: string;
+
+  /**
+   * @generated from field: string printer_name = 3;
+   */
+  printerName: string;
+};
+
+/**
+ * Describes the message connector_iface.v1.PrinterNotOnConnectorErr.
+ * Use `create(PrinterNotOnConnectorErrSchema)` to create a new message.
+ */
+export const PrinterNotOnConnectorErrSchema: GenMessage<PrinterNotOnConnectorErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 11);
 
 /**
  * @generated from message connector_iface.v1.PrinterUnreachableErr
@@ -261,7 +304,7 @@ export type PrinterUnreachableErr = Message<"connector_iface.v1.PrinterUnreachab
  * Use `create(PrinterUnreachableErrSchema)` to create a new message.
  */
 export const PrinterUnreachableErrSchema: GenMessage<PrinterUnreachableErr> = /*@__PURE__*/
-  messageDesc(file_connector_iface_v1_connector, 11);
+  messageDesc(file_connector_iface_v1_connector, 12);
 
 /**
  * @generated from message connector_iface.v1.ConnectorServiceErr
@@ -300,6 +343,12 @@ export type ConnectorServiceErr = Message<"connector_iface.v1.ConnectorServiceEr
      */
     value: PrinterUnreachableErr;
     case: "printerUnreachable";
+  } | {
+    /**
+     * @generated from field: connector_iface.v1.PrinterNotOnConnectorErr printer_not_on_connector = 6;
+     */
+    value: PrinterNotOnConnectorErr;
+    case: "printerNotOnConnector";
   } | { case: undefined; value?: undefined };
 };
 
@@ -308,7 +357,7 @@ export type ConnectorServiceErr = Message<"connector_iface.v1.ConnectorServiceEr
  * Use `create(ConnectorServiceErrSchema)` to create a new message.
  */
 export const ConnectorServiceErrSchema: GenMessage<ConnectorServiceErr> = /*@__PURE__*/
-  messageDesc(file_connector_iface_v1_connector, 12);
+  messageDesc(file_connector_iface_v1_connector, 13);
 
 /**
  * ConnectorService is the server side of the print-connector link. A connector

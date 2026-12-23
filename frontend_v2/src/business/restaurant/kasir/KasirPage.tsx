@@ -8,14 +8,14 @@ import { useNavigate } from "react-router";
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import { useAuth } from "../../../core/lib/auth";
-import { decodePrinter, savedPrinter, savePrinter } from "../../../core/lib/printer";
 import { setActiveWarehouse, useActiveWarehouse } from "../../../core/lib/warehouse";
 import { useOrderActions } from "../../../core/routes/orders/useOrderActions";
 import { CashierBar, PrinterMenu, WarehouseGate, WarehouseMenu } from "../../../core/routes/pos/parts/Bar";
 import { CustomerDialog, DoneDialog } from "../../../core/routes/pos/parts/Dialogs";
 import { OpenOrderList, type OrderTab, OrderTabs } from "../../../core/routes/pos/parts/OpenOrders";
 import { SplitDialog } from "../../../core/routes/pos/parts/SplitDialog";
-import { useConnectors, useSaleCustomer, useToday } from "../../../core/routes/pos/queries";
+import { useSaleCustomer, useToday } from "../../../core/routes/pos/queries";
+import { useTillPrinter } from "../../../core/routes/pos/useTillPrinter";
 import { money } from "../../../core/routes/pos/words";
 import { useTillShiftControls } from "../../../core/routes/shifts/parts/TillShift";
 import { useMyWarehouses } from "../../../core/routes/stock/queries";
@@ -75,16 +75,7 @@ export default function KasirPage() {
   const till = useTillShiftControls({ who: user?.name || user?.email || "", onLeave: () => navigate("/") });
   const { setShift } = cart;
   useEffect(() => setShift(till.shiftId), [setShift, till.shiftId]);
-  const connectors = useConnectors().data ?? [];
-  const [printer, setPrinter] = useState(savedPrinter);
-  useEffect(() => {
-    if (!printer || connectors.length === 0) return;
-    const { deviceId, printerName } = decodePrinter(printer);
-    if (!connectors.some((c) => c.deviceId === deviceId && c.printerNames.includes(printerName))) {
-      setPrinter("");
-      savePrinter("");
-    }
-  }, [connectors, printer]);
+  const tillPrinter = useTillPrinter();
   const owner = user?.role === Role.OWNER;
   const today = useToday(owner ? "" : (user?.id ?? ""), !!user).data;
   const todayText = today ? t("v2.pos.today", { total: money(today.revenue, lang), n: Number(today.saleCount) }) : null;
@@ -200,16 +191,7 @@ export default function KasirPage() {
           <CashierBar
             warehouse={warehouseMenu}
             shift={till.chip}
-            printer={
-              <PrinterMenu
-                connectors={connectors}
-                value={printer}
-                onPick={(v) => {
-                  setPrinter(v);
-                  savePrinter(v);
-                }}
-              />
-            }
+            printer={<PrinterMenu connectors={tillPrinter.connectors} value={tillPrinter.printer} deviceName={tillPrinter.deviceName} onPick={tillPrinter.pick} />}
             user={user?.name || user?.email || ""}
             today={todayText}
             onExit={() => void leave()}

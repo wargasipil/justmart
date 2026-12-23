@@ -250,7 +250,7 @@ export function ProductSearch({ inputRef, ...p }: SearchProps & { inputRef?: Ref
 // PhoneSearch is the cashier on a phone above its cart bar: a top bar with
 // close (leave), "Kasir" and the warehouse, the search box full width, and
 // the results each with its + button.
-export function PhoneSearch({ warehouse, shift, onExit, ...p }: SearchProps & { warehouse: ReactNode; shift?: ReactNode; onExit(): void }) {
+export function PhoneSearch({ warehouse, shift, printer, onExit, ...p }: SearchProps & { warehouse: ReactNode; shift?: ReactNode; printer?: ReactNode; onExit(): void }) {
   const { t } = useTranslation();
   const lang = useLang();
   const meta = useRowMeta();
@@ -269,9 +269,11 @@ export function PhoneSearch({ warehouse, shift, onExit, ...p }: SearchProps & { 
         </HStack>
       </Flex>
       <Box p="3">
+        <HStack gap="2">
         <SearchInput
           size="lg"
           w="full"
+          flex="1"
           value={p.query}
           onValueChange={({ value }) => p.onQuery(value)}
           onKeyDown={(e) => {
@@ -284,6 +286,8 @@ export function PhoneSearch({ warehouse, shift, onExit, ...p }: SearchProps & { 
           aria-label={t(`${K}searchLabel`)}
           data-testid="pos-search"
         />
+        {printer}
+        </HStack>
         {!p.loading && p.rows.length === 0 && (p.query.trim() || p.hiddenOutOfStock > 0) && <NoRows {...p} />}
         <chakra.ul mt="3" bg="surface" borderWidth="1px" borderColor="border" rounded="lg" overflow="hidden" data-testid="pos-results" hidden={p.rows.length === 0}>
           {p.rows.map((r) => {

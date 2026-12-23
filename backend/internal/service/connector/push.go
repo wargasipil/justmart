@@ -1,8 +1,10 @@
 package connector
 
 import (
-	"github.com/justmart/backend/internal/service/common"
 	"log/slog"
+	"slices"
+
+	"github.com/justmart/backend/internal/service/common"
 
 	"connectrpc.com/connect"
 	"github.com/google/uuid"
@@ -19,6 +21,7 @@ import (
 func (s *ConnectorService) Push(deviceID, printerName string, payload []byte) (string, error) {
 	s.mu.RLock()
 	c, ok := s.resolve(deviceID)
+	seenName := s.seen[deviceID]
 	s.mu.RUnlock()
 	if !ok {
 		if deviceID == "" {
@@ -26,8 +29,24 @@ func (s *ConnectorService) Push(deviceID, printerName string, payload []byte) (s
 				Error: &connectorifacev1.ConnectorServiceErr_NoConnector{NoConnector: &connectorifacev1.NoConnectorErr{}},
 			})
 		}
+		// A till's own printer is offline: refuse, naming that computer. Never
+		// fall back to another device (it would print on another PC's printer).
+		if seenName == "" {
+			seenName = deviceID
+		}
 		return "", common.PrintErr(connect.CodeUnavailable, "print.connector_not_connected", &connectorifacev1.ConnectorServiceErr{
-			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{DeviceId: deviceID}},
+			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{
+				DeviceId: deviceID, DeviceName: seenName, PrinterName: printerName,
+			}},
+		})
+	}
+	// The device is there but not that printer (unplugged, renamed in Windows):
+	// refuse rather than let the connector print on its own default printer.
+	if printerName != "" && len(c.printers) > 0 && !slices.Contains(c.printers, printerName) {
+		return "", common.PrintErr(connect.CodeUnavailable, "print.printer_not_on_connector", &connectorifacev1.ConnectorServiceErr{
+			Error: &connectorifacev1.ConnectorServiceErr_PrinterNotOnConnector{PrinterNotOnConnector: &connectorifacev1.PrinterNotOnConnectorErr{
+				DeviceId: c.deviceID, DeviceName: c.deviceName, PrinterName: printerName,
+			}},
 		})
 	}
 
@@ -41,7 +60,9 @@ func (s *ConnectorService) Push(deviceID, printerName string, payload []byte) (s
 	}); err != nil {
 		slog.Warn("print connector: send failed", "device", c.deviceID, "error", err)
 		return "", common.PrintErr(connect.CodeUnavailable, "print.connector_not_connected", &connectorifacev1.ConnectorServiceErr{
-			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{DeviceId: c.deviceID}},
+			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{
+				DeviceId: c.deviceID, DeviceName: c.deviceName, PrinterName: printerName,
+			}},
 		})
 	}
 	return jobID, nil

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { Connector } from "@gen/connector_iface/v1/connector_pb";
 
 import { AppIcon } from "../../../app/AppIcon";
-import { decodePrinter, encodePrinter } from "../../../lib/printer";
+import { decodePrinter, printerChoices } from "../../../lib/printer";
 import { K } from "../words";
 
 export interface WarehouseOption {
@@ -54,41 +54,89 @@ export function WarehouseMenu({ warehouses, current, onPick }: { warehouses: rea
   );
 }
 
-// PrinterMenu: the receipt printer of this till (connector mode), shown only
-// when a connector has a printer; "Otomatis" lets the server pick.
-export function PrinterMenu({ connectors, value, onPick }: { connectors: readonly Connector[]; value: string; onPick(v: string): void }) {
+// PrinterMenu: the receipt printer of this till (connector mode), shown when
+// a connector has a printer or this PC already has a pick; "Otomatis" lets the
+// server pick. The PC's own pick stays listed (marked "tidak tersambung")
+// while its computer or printer is offline: it is never dropped for it.
+export function PrinterMenu({
+  connectors,
+  value,
+  deviceName = "",
+  compact = false,
+  onPick,
+}: {
+  connectors: readonly Connector[];
+  value: string;
+  /** The picked device's remembered name (for an offline pick). */
+  deviceName?: string;
+  /** Phone top bar: the printer icon only (plus the offline mark). */
+  compact?: boolean;
+  onPick(v: string, deviceName: string): void;
+}) {
   const { t } = useTranslation();
-  if (!connectors.some((c) => c.printerNames.length > 0)) return null;
+  const choices = printerChoices(connectors, value, deviceName);
+  if (choices.length === 0) return null;
   const { printerName } = decodePrinter(value);
+  const offline = choices.some((c) => c.offline);
   return (
     <Menu.Root positioning={{ placement: "bottom-end" }}>
       <Menu.Trigger asChild>
-        <Button size="xs" variant="ghost" aria-label={t(`${K}printer`)} data-testid="pos-printer">
+        <Button
+          size={compact ? "lg" : "xs"}
+          variant={compact ? "outline" : "ghost"}
+          colorPalette={offline ? "orange" : undefined}
+          aria-label={t(`${K}printer`)}
+          title={offline ? t(`${K}printerOfflineHint`) : undefined}
+          data-testid="pos-printer"
+          data-offline={offline || undefined}
+        >
           <PrinterIcon />
-          {printerName || t(`${K}printerAuto`)}
-          <ChevronDownIcon />
+          {!compact && (printerName || t(`${K}printerAuto`))}
+          {offline && (
+            <Badge size="sm" variant="subtle" colorPalette="orange" data-testid="pos-printer-offline">
+              {compact ? "!" : t(`${K}printerOffline`)}
+            </Badge>
+          )}
+          {!compact && <ChevronDownIcon />}
         </Button>
       </Menu.Trigger>
       <Portal>
         <Menu.Positioner>
-          <Menu.Content minW="56">
-            <Menu.RadioItemGroup value={value || "auto"} onValueChange={({ value: v }) => onPick(v === "auto" ? "" : v)}>
+          <Menu.Content minW="56" maxW={compact ? "calc(100vw - 16px)" : "sm"}>
+            <Menu.RadioItemGroup
+              value={value || "auto"}
+              onValueChange={({ value: v }) => {
+                if (v === "auto") return onPick("", "");
+                onPick(v, choices.find((c) => c.value === v)?.deviceName ?? "");
+              }}
+            >
               <Menu.RadioItem value="auto">
                 {t(`${K}printerAuto`)}
                 <Menu.ItemIndicator />
               </Menu.RadioItem>
-              {connectors.flatMap((c) =>
-                c.printerNames.map((p) => (
-                  <Menu.RadioItem key={`${c.deviceId}|${p}`} value={encodePrinter(c.deviceId, p)}>
-                    {p}
-                    <Text as="span" color="ink.muted" textStyle="xs" ms="2">
-                      {c.deviceName}
-                    </Text>
-                    <Menu.ItemIndicator />
-                  </Menu.RadioItem>
-                )),
-              )}
+              {choices.map((c) => (
+                <Menu.RadioItem key={c.value} value={c.value} data-offline={c.offline || undefined}>
+                  {c.printerName}
+                  <Text as="span" color="ink.muted" textStyle="xs" ms="2">
+                    {c.deviceName}
+                  </Text>
+                  {c.offline && (
+                    <Badge size="sm" variant="subtle" colorPalette="orange" ms="2">
+                      {t(`${K}printerOffline`)}
+                    </Badge>
+                  )}
+                  <Menu.ItemIndicator />
+                </Menu.RadioItem>
+              ))}
             </Menu.RadioItemGroup>
+            {offline && (
+              <Text px="2" py="1.5" textStyle="xs" color="orange.fg" data-testid="pos-printer-offline-hint">
+                {t(`${K}printerOfflineHint`)}
+              </Text>
+            )}
+            <Text px="2" py="1.5" textStyle="xs" color="ink.muted">
+              {t(`${K}printerThisPc`)}
+            </Text>
           </Menu.Content>
         </Menu.Positioner>
       </Portal>

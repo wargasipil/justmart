@@ -2,6 +2,8 @@ package connector
 
 import (
 	"context"
+	"log/slog"
+
 	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 
@@ -63,9 +65,21 @@ func (s *ConnectorService) Connect(
 
 // register adds c to the registry, replacing any existing conn with the same id
 // (a reconnect supersedes the stale one).
+//
+// A live conn for the same id under a DIFFERENT device name means two PCs
+// share one connector-identity.json (a connector folder copied after its
+// first run; current connectors re-mint a copied id, older ones do not):
+// they would show as one device and take each other's receipts, so say so.
 func (s *ConnectorService) register(c *conn) {
 	s.mu.Lock()
+	if old, ok := s.conns[c.deviceID]; ok && old.deviceName != c.deviceName {
+		slog.Warn("print connector: two computers use the same device id; the newer replaces the older (copied connector-identity.json? delete it on one of them)",
+			"device_id", c.deviceID, "old_name", old.deviceName, "new_name", c.deviceName)
+	}
 	s.conns[c.deviceID] = c
+	if s.seen != nil {
+		s.seen[c.deviceID] = c.deviceName
+	}
 	s.mu.Unlock()
 }
 

@@ -11,7 +11,6 @@ import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 
 import { useAuth } from "../../lib/auth";
-import { decodePrinter, savedPrinter, savePrinter } from "../../lib/printer";
 import { loadShowOutOfStock, saveResepRoundTrip, saveShowOutOfStock, takeResepRoundTrip } from "../../lib/posStorage";
 import { setActiveWarehouse, useActiveWarehouse } from "../../lib/warehouse";
 import { usePack } from "../../pack/active";
@@ -27,9 +26,10 @@ import { CartPanel, PhoneCart } from "./parts/CartPanel";
 import { CustomerDialog, DoneDialog, RxDialog } from "./parts/Dialogs";
 import { SplitDialog } from "./parts/SplitDialog";
 import { PhoneSearch, ProductSearch } from "./parts/Search";
-import { useCatalog, useConnectors, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
+import { useCatalog, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
 import { useCatalogLookup } from "./useCatalogLookup";
 import { usePosCart } from "./usePosCart";
+import { useTillPrinter } from "./useTillPrinter";
 import { usePosOrders } from "./usePosOrders";
 import { usePosOptions } from "./usePosOptions";
 import { usePosPayment } from "./usePosPayment";
@@ -325,16 +325,11 @@ export default function PosPage() {
   }, []);
 
   // ----- printer, today -----
-  const connectors = useConnectors().data ?? [];
-  const [printer, setPrinter] = useState(savedPrinter);
-  useEffect(() => {
-    if (!printer || connectors.length === 0) return;
-    const { deviceId, printerName } = decodePrinter(printer);
-    if (!connectors.some((c) => c.deviceId === deviceId && c.printerNames.includes(printerName))) {
-      setPrinter("");
-      savePrinter("");
-    }
-  }, [connectors, printer]);
+  // This PC's own printer: kept until the cashier picks another (useTillPrinter).
+  const tillPrinter = useTillPrinter();
+  const printerMenu = (compact: boolean) => (
+    <PrinterMenu connectors={tillPrinter.connectors} value={tillPrinter.printer} deviceName={tillPrinter.deviceName} compact={compact} onPick={tillPrinter.pick} />
+  );
   const owner = user?.role === Role.OWNER;
   const today = useToday(owner ? "" : (user?.id ?? ""), !!user).data;
   const todayText = today ? t(`${K}today`, { total: money(today.revenue, lang), n: Number(today.saleCount) }) : null;
@@ -390,7 +385,7 @@ export default function PosPage() {
     <Box minH="100dvh" h={phone ? undefined : "100dvh"} overflow={phone ? undefined : "hidden"} bg="page" display="flex" flexDirection="column" data-testid="cashier">
       {phone ? (
         <>
-          <PhoneSearch {...search} warehouse={warehouseMenu} shift={till.compactChip} onExit={() => void leave()} />
+          <PhoneSearch {...search} warehouse={warehouseMenu} shift={till.compactChip} printer={printerMenu(true)} onExit={() => void leave()} />
           <Box h="24" />
           <PhoneCart items={items} total={sale?.total ?? 0n} open={sheet} onOpenChange={setSheet}>
             {panel}
@@ -401,16 +396,7 @@ export default function PosPage() {
           <CashierBar
             warehouse={warehouseMenu}
             shift={till.chip}
-            printer={
-              <PrinterMenu
-                connectors={connectors}
-                value={printer}
-                onPick={(v) => {
-                  setPrinter(v);
-                  savePrinter(v);
-                }}
-              />
-            }
+            printer={printerMenu(false)}
             user={user?.name || user?.email || ""}
             today={todayText}
             onExit={() => void leave()}

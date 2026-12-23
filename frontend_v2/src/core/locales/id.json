@@ -546,7 +546,8 @@
       "printingNotConfigured": "Printer belum diatur di server (printer.enabled atau connector.mode di config.yaml).",
       "connectorModeOff": "Mode konektor cetak tidak aktif di server ini.",
       "noConnector": "Tidak ada konektor cetak yang tersambung. Nyalakan Justmart Connector di komputer printer.",
-      "connectorNotConnected": "Konektor cetak {{deviceId}} tidak tersambung.",
+      "connectorNotConnected": "Komputer {{deviceName}} (printer kasir ini) tidak tersambung. Nyalakan Justmart Connector di komputer itu, atau pilih printer lain di menu printer kasir.",
+      "printerNotOnConnector": "Printer {{printerName}} tidak ada di komputer {{deviceName}}. Periksa printernya, atau pilih printer lain di menu printer kasir.",
       "printerUnreachable": "Printer {{printer}} tidak menjawab. Periksa kabel dan dayanya lalu coba lagi."
     },
     "tableService": {

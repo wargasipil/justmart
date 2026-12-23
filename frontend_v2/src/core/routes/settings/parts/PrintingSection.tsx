@@ -8,6 +8,7 @@ import type { SettingsForm } from "../useSettingsForm";
 import { Choice, K } from "./Controls";
 import { ReceiptLogoRows } from "./ReceiptLogo";
 import { ChoiceSelect } from "../../../components/ChoiceSelect";
+import { printerChoices, savedPrinter, savedPrinterDevice, type PrinterConnector } from "../../../lib/printer";
 
 // PrintingSection is Pengaturan ▸ Pencetakan: where the Print receipt button
 // prints (the server's print mode decides what can be picked: a connector
@@ -94,6 +95,7 @@ export function PrintingSection({ form }: { form: SettingsForm }) {
                 items={[{ value: "", label: t(`${k}printerDefault`) }, ...withSaved(printers, values.printer).map((p) => ({ value: p, label: p }))]}
               />
             </SettingsPage.Row>
+            <ThisPcPrinter connectors={connectors} />
           </>
         )}
 
@@ -154,5 +156,34 @@ export function PrintingSection({ form }: { form: SettingsForm }) {
         </SettingsPage.Row>
       </SettingsPage.Card>
     </>
+  );
+}
+
+// ThisPcPrinter: the receipt printer THIS computer picked in the Kasir's
+// printer menu (kept in this browser; read-only here). The shop default above
+// is only for till computers that have not picked one.
+function ThisPcPrinter({ connectors }: { connectors: readonly PrinterConnector[] }) {
+  const { t } = useTranslation();
+  const k = `${K}pr.`;
+  const value = savedPrinter();
+  const pick = printerChoices(connectors, value, savedPrinterDevice()).find((c) => c.value === value);
+  return (
+    <SettingsPage.Row label={t(`${k}thisPc`)} help={t(`${k}thisPcHelp`)} labelId="set-this-pc">
+      <Flex align="center" gap="2" textStyle="sm" wrap="wrap" aria-labelledby="set-this-pc" data-testid="set-this-pc-printer">
+        {pick ? (
+          <>
+            <chakra.span fontWeight="medium">{pick.printerName}</chakra.span>
+            <chakra.span color="ink.muted">{pick.deviceName}</chakra.span>
+            {pick.offline && (
+              <Badge size="sm" colorPalette="orange" variant="subtle">
+                {t(`${k}thisPcOffline`)}
+              </Badge>
+            )}
+          </>
+        ) : (
+          <chakra.span color="ink.muted">{t(`${k}thisPcNone`)}</chakra.span>
+        )}
+      </Flex>
+    </SettingsPage.Row>
   );
 }

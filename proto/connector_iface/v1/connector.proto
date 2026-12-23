@@ -74,7 +74,20 @@ message ListConnectorsResponse {
 message PrintingNotConfiguredErr {}
 message ConnectorModeOffErr {}
 message NoConnectorErr {}
-message ConnectorNotConnectedErr { string device_id = 1; }
+// device_name: the name the device last connected with (the device id when
+// the server has not seen it since it started); printer_name: the printer the
+// till asked for ("" = the device's own default).
+message ConnectorNotConnectedErr {
+  string device_id = 1;
+  string device_name = 2;
+  string printer_name = 3;
+}
+// The device is connected but does not have the printer the till asked for.
+message PrinterNotOnConnectorErr {
+  string device_id = 1;
+  string device_name = 2;
+  string printer_name = 3;
+}
 message PrinterUnreachableErr { string printer = 1; } // the address or printer name
 
 message ConnectorServiceErr {
@@ -84,5 +97,6 @@ message ConnectorServiceErr {
     NoConnectorErr no_connector = 3;
     ConnectorNotConnectedErr connector_not_connected = 4;
     PrinterUnreachableErr printer_unreachable = 5;
+    PrinterNotOnConnectorErr printer_not_on_connector = 6;
   }
 }

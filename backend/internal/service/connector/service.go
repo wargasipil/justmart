@@ -39,12 +39,15 @@ type ConnectorService struct {
 	mu      sync.RWMutex
 	conns   map[string]*conn
 	enabled bool
+	// seen: the name every device id last connected with since boot, so a
+	// till whose own PC is offline is told WHICH computer is missing.
+	seen map[string]string
 }
 
 // NewConnectorService builds the registry. enabled must be true only when
 // connector.mode == "connector"; otherwise the Connect stream is refused.
 func NewConnectorService(enabled bool) *ConnectorService {
-	return &ConnectorService{conns: map[string]*conn{}, enabled: enabled}
+	return &ConnectorService{conns: map[string]*conn{}, seen: map[string]string{}, enabled: enabled}
 }
 
 var _ connectorifacev1connect.ConnectorServiceHandler = (*ConnectorService)(nil)

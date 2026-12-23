@@ -546,7 +546,8 @@
       "printingNotConfigured": "Printing is not set up on the server (printer.enabled or connector.mode in config.yaml).",
       "connectorModeOff": "Print connector mode is off on this server.",
       "noConnector": "No print connector is connected. Start Justmart Connector on the printer's computer.",
-      "connectorNotConnected": "Print connector {{deviceId}} is not connected.",
+      "connectorNotConnected": "Computer {{deviceName}} (this till's printer) is not connected. Start Justmart Connector on that computer, or pick another printer in the till's printer menu.",
+      "printerNotOnConnector": "Printer {{printerName}} is not on computer {{deviceName}}. Check the printer, or pick another printer in the till's printer menu.",
       "printerUnreachable": "Printer {{printer}} does not answer. Check its cable and power, then try again."
     },
     "tableService": {

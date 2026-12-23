@@ -518,9 +518,14 @@ func (*NoConnectorErr) Descriptor() ([]byte, []int) {
 	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{9}
 }
 
+// device_name: the name the device last connected with (the device id when
+// the server has not seen it since it started); printer_name: the printer the
+// till asked for ("" = the device's own default).
 type ConnectorNotConnectedErr struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	DeviceName    string                 `protobuf:"bytes,2,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	PrinterName   string                 `protobuf:"bytes,3,opt,name=printer_name,json=printerName,proto3" json:"printer_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -562,6 +567,81 @@ func (x *ConnectorNotConnectedErr) GetDeviceId() string {
 	return ""
 }
 
+func (x *ConnectorNotConnectedErr) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *ConnectorNotConnectedErr) GetPrinterName() string {
+	if x != nil {
+		return x.PrinterName
+	}
+	return ""
+}
+
+// The device is connected but does not have the printer the till asked for.
+type PrinterNotOnConnectorErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	DeviceName    string                 `protobuf:"bytes,2,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	PrinterName   string                 `protobuf:"bytes,3,opt,name=printer_name,json=printerName,proto3" json:"printer_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrinterNotOnConnectorErr) Reset() {
+	*x = PrinterNotOnConnectorErr{}
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrinterNotOnConnectorErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrinterNotOnConnectorErr) ProtoMessage() {}
+
+func (x *PrinterNotOnConnectorErr) ProtoReflect() protoreflect.Message {
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrinterNotOnConnectorErr.ProtoReflect.Descriptor instead.
+func (*PrinterNotOnConnectorErr) Descriptor() ([]byte, []int) {
+	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *PrinterNotOnConnectorErr) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *PrinterNotOnConnectorErr) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *PrinterNotOnConnectorErr) GetPrinterName() string {
+	if x != nil {
+		return x.PrinterName
+	}
+	return ""
+}
+
 type PrinterUnreachableErr struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Printer       string                 `protobuf:"bytes,1,opt,name=printer,proto3" json:"printer,omitempty"`
@@ -571,7 +651,7 @@ type PrinterUnreachableErr struct {
 
 func (x *PrinterUnreachableErr) Reset() {
 	*x = PrinterUnreachableErr{}
-	mi := &file_connector_iface_v1_connector_proto_msgTypes[11]
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +663,7 @@ func (x *PrinterUnreachableErr) String() string {
 func (*PrinterUnreachableErr) ProtoMessage() {}
 
 func (x *PrinterUnreachableErr) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_iface_v1_connector_proto_msgTypes[11]
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +676,7 @@ func (x *PrinterUnreachableErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrinterUnreachableErr.ProtoReflect.Descriptor instead.
 func (*PrinterUnreachableErr) Descriptor() ([]byte, []int) {
-	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{11}
+	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PrinterUnreachableErr) GetPrinter() string {
@@ -615,6 +695,7 @@ type ConnectorServiceErr struct {
 	//	*ConnectorServiceErr_NoConnector
 	//	*ConnectorServiceErr_ConnectorNotConnected
 	//	*ConnectorServiceErr_PrinterUnreachable
+	//	*ConnectorServiceErr_PrinterNotOnConnector
 	Error         isConnectorServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -622,7 +703,7 @@ type ConnectorServiceErr struct {
 
 func (x *ConnectorServiceErr) Reset() {
 	*x = ConnectorServiceErr{}
-	mi := &file_connector_iface_v1_connector_proto_msgTypes[12]
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -634,7 +715,7 @@ func (x *ConnectorServiceErr) String() string {
 func (*ConnectorServiceErr) ProtoMessage() {}
 
 func (x *ConnectorServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_connector_iface_v1_connector_proto_msgTypes[12]
+	mi := &file_connector_iface_v1_connector_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -647,7 +728,7 @@ func (x *ConnectorServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorServiceErr.ProtoReflect.Descriptor instead.
 func (*ConnectorServiceErr) Descriptor() ([]byte, []int) {
-	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{12}
+	return file_connector_iface_v1_connector_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ConnectorServiceErr) GetError() isConnectorServiceErr_Error {
@@ -702,6 +783,15 @@ func (x *ConnectorServiceErr) GetPrinterUnreachable() *PrinterUnreachableErr {
 	return nil
 }
 
+func (x *ConnectorServiceErr) GetPrinterNotOnConnector() *PrinterNotOnConnectorErr {
+	if x != nil {
+		if x, ok := x.Error.(*ConnectorServiceErr_PrinterNotOnConnector); ok {
+			return x.PrinterNotOnConnector
+		}
+	}
+	return nil
+}
+
 type isConnectorServiceErr_Error interface {
 	isConnectorServiceErr_Error()
 }
@@ -726,6 +816,10 @@ type ConnectorServiceErr_PrinterUnreachable struct {
 	PrinterUnreachable *PrinterUnreachableErr `protobuf:"bytes,5,opt,name=printer_unreachable,json=printerUnreachable,proto3,oneof"`
 }
 
+type ConnectorServiceErr_PrinterNotOnConnector struct {
+	PrinterNotOnConnector *PrinterNotOnConnectorErr `protobuf:"bytes,6,opt,name=printer_not_on_connector,json=printerNotOnConnector,proto3,oneof"`
+}
+
 func (*ConnectorServiceErr_PrintingNotConfigured) isConnectorServiceErr_Error() {}
 
 func (*ConnectorServiceErr_ConnectorModeOff) isConnectorServiceErr_Error() {}
@@ -735,6 +829,8 @@ func (*ConnectorServiceErr_NoConnector) isConnectorServiceErr_Error() {}
 func (*ConnectorServiceErr_ConnectorNotConnected) isConnectorServiceErr_Error() {}
 
 func (*ConnectorServiceErr_PrinterUnreachable) isConnectorServiceErr_Error() {}
+
+func (*ConnectorServiceErr_PrinterNotOnConnector) isConnectorServiceErr_Error() {}
 
 var File_connector_iface_v1_connector_proto protoreflect.FileDescriptor
 
@@ -771,17 +867,26 @@ const file_connector_iface_v1_connector_proto_rawDesc = "" +
 	"connectors\"\x1a\n" +
 	"\x18PrintingNotConfiguredErr\"\x15\n" +
 	"\x13ConnectorModeOffErr\"\x10\n" +
-	"\x0eNoConnectorErr\"7\n" +
+	"\x0eNoConnectorErr\"{\n" +
 	"\x18ConnectorNotConnectedErr\x12\x1b\n" +
-	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\"1\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x1f\n" +
+	"\vdevice_name\x18\x02 \x01(\tR\n" +
+	"deviceName\x12!\n" +
+	"\fprinter_name\x18\x03 \x01(\tR\vprinterName\"{\n" +
+	"\x18PrinterNotOnConnectorErr\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x1f\n" +
+	"\vdevice_name\x18\x02 \x01(\tR\n" +
+	"deviceName\x12!\n" +
+	"\fprinter_name\x18\x03 \x01(\tR\vprinterName\"1\n" +
 	"\x15PrinterUnreachableErr\x12\x18\n" +
-	"\aprinter\x18\x01 \x01(\tR\aprinter\"\xee\x03\n" +
+	"\aprinter\x18\x01 \x01(\tR\aprinter\"\xd7\x04\n" +
 	"\x13ConnectorServiceErr\x12f\n" +
 	"\x17printing_not_configured\x18\x01 \x01(\v2,.connector_iface.v1.PrintingNotConfiguredErrH\x00R\x15printingNotConfigured\x12W\n" +
 	"\x12connector_mode_off\x18\x02 \x01(\v2'.connector_iface.v1.ConnectorModeOffErrH\x00R\x10connectorModeOff\x12G\n" +
 	"\fno_connector\x18\x03 \x01(\v2\".connector_iface.v1.NoConnectorErrH\x00R\vnoConnector\x12f\n" +
 	"\x17connector_not_connected\x18\x04 \x01(\v2,.connector_iface.v1.ConnectorNotConnectedErrH\x00R\x15connectorNotConnected\x12\\\n" +
-	"\x13printer_unreachable\x18\x05 \x01(\v2).connector_iface.v1.PrinterUnreachableErrH\x00R\x12printerUnreachableB\a\n" +
+	"\x13printer_unreachable\x18\x05 \x01(\v2).connector_iface.v1.PrinterUnreachableErrH\x00R\x12printerUnreachable\x12g\n" +
+	"\x18printer_not_on_connector\x18\x06 \x01(\v2,.connector_iface.v1.PrinterNotOnConnectorErrH\x00R\x15printerNotOnConnectorB\a\n" +
 	"\x05error2\xdd\x01\n" +
 	"\x10ConnectorService\x12V\n" +
 	"\aConnect\x12\".connector_iface.v1.ConnectRequest\x1a\x1f.connector_iface.v1.ServerEvent\"\x04\x80\xb5\x18\x010\x01\x12q\n" +
@@ -799,7 +904,7 @@ func file_connector_iface_v1_connector_proto_rawDescGZIP() []byte {
 	return file_connector_iface_v1_connector_proto_rawDescData
 }
 
-var file_connector_iface_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_connector_iface_v1_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_connector_iface_v1_connector_proto_goTypes = []any{
 	(*ConnectRequest)(nil),           // 0: connector_iface.v1.ConnectRequest
 	(*ServerEvent)(nil),              // 1: connector_iface.v1.ServerEvent
@@ -812,8 +917,9 @@ var file_connector_iface_v1_connector_proto_goTypes = []any{
 	(*ConnectorModeOffErr)(nil),      // 8: connector_iface.v1.ConnectorModeOffErr
 	(*NoConnectorErr)(nil),           // 9: connector_iface.v1.NoConnectorErr
 	(*ConnectorNotConnectedErr)(nil), // 10: connector_iface.v1.ConnectorNotConnectedErr
-	(*PrinterUnreachableErr)(nil),    // 11: connector_iface.v1.PrinterUnreachableErr
-	(*ConnectorServiceErr)(nil),      // 12: connector_iface.v1.ConnectorServiceErr
+	(*PrinterNotOnConnectorErr)(nil), // 11: connector_iface.v1.PrinterNotOnConnectorErr
+	(*PrinterUnreachableErr)(nil),    // 12: connector_iface.v1.PrinterUnreachableErr
+	(*ConnectorServiceErr)(nil),      // 13: connector_iface.v1.ConnectorServiceErr
 }
 var file_connector_iface_v1_connector_proto_depIdxs = []int32{
 	2,  // 0: connector_iface.v1.ServerEvent.registered:type_name -> connector_iface.v1.Registered
@@ -823,16 +929,17 @@ var file_connector_iface_v1_connector_proto_depIdxs = []int32{
 	8,  // 4: connector_iface.v1.ConnectorServiceErr.connector_mode_off:type_name -> connector_iface.v1.ConnectorModeOffErr
 	9,  // 5: connector_iface.v1.ConnectorServiceErr.no_connector:type_name -> connector_iface.v1.NoConnectorErr
 	10, // 6: connector_iface.v1.ConnectorServiceErr.connector_not_connected:type_name -> connector_iface.v1.ConnectorNotConnectedErr
-	11, // 7: connector_iface.v1.ConnectorServiceErr.printer_unreachable:type_name -> connector_iface.v1.PrinterUnreachableErr
-	0,  // 8: connector_iface.v1.ConnectorService.Connect:input_type -> connector_iface.v1.ConnectRequest
-	5,  // 9: connector_iface.v1.ConnectorService.ListConnectors:input_type -> connector_iface.v1.ListConnectorsRequest
-	1,  // 10: connector_iface.v1.ConnectorService.Connect:output_type -> connector_iface.v1.ServerEvent
-	6,  // 11: connector_iface.v1.ConnectorService.ListConnectors:output_type -> connector_iface.v1.ListConnectorsResponse
-	10, // [10:12] is the sub-list for method output_type
-	8,  // [8:10] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	12, // 7: connector_iface.v1.ConnectorServiceErr.printer_unreachable:type_name -> connector_iface.v1.PrinterUnreachableErr
+	11, // 8: connector_iface.v1.ConnectorServiceErr.printer_not_on_connector:type_name -> connector_iface.v1.PrinterNotOnConnectorErr
+	0,  // 9: connector_iface.v1.ConnectorService.Connect:input_type -> connector_iface.v1.ConnectRequest
+	5,  // 10: connector_iface.v1.ConnectorService.ListConnectors:input_type -> connector_iface.v1.ListConnectorsRequest
+	1,  // 11: connector_iface.v1.ConnectorService.Connect:output_type -> connector_iface.v1.ServerEvent
+	6,  // 12: connector_iface.v1.ConnectorService.ListConnectors:output_type -> connector_iface.v1.ListConnectorsResponse
+	11, // [11:13] is the sub-list for method output_type
+	9,  // [9:11] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_connector_iface_v1_connector_proto_init() }
@@ -844,12 +951,13 @@ func file_connector_iface_v1_connector_proto_init() {
 		(*ServerEvent_Registered)(nil),
 		(*ServerEvent_PrintJob)(nil),
 	}
-	file_connector_iface_v1_connector_proto_msgTypes[12].OneofWrappers = []any{
+	file_connector_iface_v1_connector_proto_msgTypes[13].OneofWrappers = []any{
 		(*ConnectorServiceErr_PrintingNotConfigured)(nil),
 		(*ConnectorServiceErr_ConnectorModeOff)(nil),
 		(*ConnectorServiceErr_NoConnector)(nil),
 		(*ConnectorServiceErr_ConnectorNotConnected)(nil),
 		(*ConnectorServiceErr_PrinterUnreachable)(nil),
+		(*ConnectorServiceErr_PrinterNotOnConnector)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -857,7 +965,7 @@ func file_connector_iface_v1_connector_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_connector_iface_v1_connector_proto_rawDesc), len(file_connector_iface_v1_connector_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
