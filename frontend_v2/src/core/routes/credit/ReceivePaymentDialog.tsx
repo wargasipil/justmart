@@ -1,5 +1,6 @@
 import { Button, Grid, Input } from "@chakra-ui/react";
-import { DatePicker, FormDialog, fromIsoDate, MoneyInput, notify, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
+import { DatePicker, FormDialog, fromIsoDate, MoneyInput, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -1,6 +1,7 @@
 import { chakra, Field, Grid, IconButton, Text, Textarea } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ArrowLeftRightIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

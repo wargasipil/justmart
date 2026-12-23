@@ -1,5 +1,6 @@
 import { Box, Button, Field, Grid, IconButton, Input, InputGroup, SimpleGrid, Text, Textarea } from "@chakra-ui/react";
-import { DatePicker, FormPage, fromIsoDate, icons, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
+import { DatePicker, FormPage, fromIsoDate, icons, MoneyInput, toDateValue } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../../core/lib/notify";
 import { UserPlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

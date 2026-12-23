@@ -1,5 +1,6 @@
 import { Box, Button, chakra, Flex, HStack, IconButton, Image, Menu, Portal, Stack } from "@chakra-ui/react";
-import { confirm, icons, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { confirm, icons, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ImageIcon, RefreshCwIcon, Trash2Icon, UploadIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

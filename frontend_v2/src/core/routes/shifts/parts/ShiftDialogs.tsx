@@ -1,5 +1,6 @@
 import { Box, Button, CloseButton, Dialog, Field, Flex, Grid, HStack, Input, Portal, SegmentGroup, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
-import { MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ArrowDownLeftIcon, ArrowUpRightIcon, LockIcon, LockOpenIcon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,6 @@
 import { Input, Stack, Text } from "@chakra-ui/react";
-import { FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog, MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

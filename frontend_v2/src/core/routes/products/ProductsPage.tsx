@@ -1,5 +1,6 @@
 import { Button, Stack, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, confirm, DataTable, icons, notify, PageHeader, SanSkeleton, useT } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, DataTable, icons, PageHeader, SanSkeleton, useT } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

@@ -1,4 +1,5 @@
-import { AppShell, notify, PageHeader, SettingsPage, type SettingsSectionGroup, useUnsavedGuard } from "@wargasipil/san-ui-kit";
+import { AppShell, PageHeader, SettingsPage, type SettingsSectionGroup, useUnsavedGuard } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { DatabaseBackupIcon, DownloadIcon, GitBranchIcon, GlobeIcon, PrinterIcon, RulerIcon, StoreIcon, VaultIcon } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";

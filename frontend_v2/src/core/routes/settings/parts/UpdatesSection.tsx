@@ -1,5 +1,6 @@
 import { Badge, Box, Button, chakra, Flex, Link } from "@chakra-ui/react";
-import { BusyButton, confirm, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { BusyButton, confirm, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { DownloadIcon, ExternalLinkIcon, RefreshCwIcon, Undo2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

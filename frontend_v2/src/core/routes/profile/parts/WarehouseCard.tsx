@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useTranslation } from "react-i18next";
 
 import { warehouseClient } from "../../../lib/clients";

@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Text } from "@chakra-ui/react";
-import { AppShell, BarChart, DataTable, notify, PageHeader, QuickFilter, todayOf } from "@wargasipil/san-ui-kit";
+import { AppShell, BarChart, DataTable, PageHeader, QuickFilter, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useQuery } from "@tanstack/react-query";
 import { DownloadIcon } from "lucide-react";
 import { useMemo } from "react";

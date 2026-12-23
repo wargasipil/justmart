@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "./notify";
 
 import type { User } from "@gen/user_iface/v1/users_pb";
 

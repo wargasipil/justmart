@@ -1,5 +1,6 @@
 import { Box, Button, Checkbox, HStack, Input, Stack, Switch, Text } from "@chakra-ui/react";
-import { DetailPage, notify } from "@wargasipil/san-ui-kit";
+import { DetailPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../../core/lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

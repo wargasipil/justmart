@@ -1,6 +1,7 @@
 import { Input, Text } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { DatePicker, FormDialog, fromIsoDate, MoneyInput, notify, SanSkeleton, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
+import { DatePicker, FormDialog, fromIsoDate, MoneyInput, SanSkeleton, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

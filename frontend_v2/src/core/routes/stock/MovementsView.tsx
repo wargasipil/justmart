@@ -1,5 +1,6 @@
 import { Box, useBreakpointValue } from "@chakra-ui/react";
-import { DataTable, EmptyState, icons, notify, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
+import { DataTable, EmptyState, icons, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { ArrowLeftRightIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

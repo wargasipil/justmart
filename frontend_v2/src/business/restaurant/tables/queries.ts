@@ -3,7 +3,7 @@
 // action; a table's bills live under ["tables", "table", id].
 import { createClient } from "@connectrpc/connect";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useTranslation } from "react-i18next";
 
 import { TableService } from "@gen/pos_iface/v1/table_pb";

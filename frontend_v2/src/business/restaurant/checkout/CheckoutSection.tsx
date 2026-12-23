@@ -1,5 +1,6 @@
 import { Group, Input, InputAddon } from "@chakra-ui/react";
-import { formatMoney, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { formatMoney, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

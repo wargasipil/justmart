@@ -1,5 +1,6 @@
 import { Checkbox, Input, Stack } from "@chakra-ui/react";
-import { confirm, FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { confirm, FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

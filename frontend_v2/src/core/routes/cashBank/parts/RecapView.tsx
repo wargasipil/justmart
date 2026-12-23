@@ -1,5 +1,6 @@
 import { chakra, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
-import { DataTable, icons, notify, SanSkeleton, SummaryTiles, todayOf } from "@wargasipil/san-ui-kit";
+import { DataTable, icons, SanSkeleton, SummaryTiles, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import type { Column } from "@wargasipil/san-ui-kit";
 import { CalendarRangeIcon, WalletIcon } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";

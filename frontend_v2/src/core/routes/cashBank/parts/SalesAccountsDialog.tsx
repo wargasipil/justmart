@@ -1,5 +1,6 @@
 import { createListCollection, Select } from "@chakra-ui/react";
-import { FormDialog, notify, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { FormDialog, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

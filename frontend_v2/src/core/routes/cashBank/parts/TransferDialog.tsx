@@ -1,5 +1,6 @@
 import { chakra, Flex, IconButton, Input, SimpleGrid } from "@chakra-ui/react";
-import { DateTimePicker, FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { DateTimePicker, FormDialog, MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ArrowDownUpIcon, ArrowLeftRightIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

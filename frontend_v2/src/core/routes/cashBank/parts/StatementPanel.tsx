@@ -1,5 +1,6 @@
 import { Text } from "@chakra-ui/react";
-import { DataTable, DetailPage, EmptyState, notify, SanSkeleton, todayOf } from "@wargasipil/san-ui-kit";
+import { DataTable, DetailPage, EmptyState, SanSkeleton, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

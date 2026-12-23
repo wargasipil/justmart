@@ -1,5 +1,6 @@
 import { Box, Button, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, DataTable, EmptyState, icons, notify, PageHeader, SearchInput } from "@wargasipil/san-ui-kit";
+import { AppShell, DataTable, EmptyState, icons, PageHeader, SearchInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { ArrowLeftRightIcon, RepeatIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

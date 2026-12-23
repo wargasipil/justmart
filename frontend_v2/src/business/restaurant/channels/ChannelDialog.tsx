@@ -1,5 +1,6 @@
 import { Badge, Box, chakra, Field, Flex, HStack, IconButton, Input, InputGroup, RadioGroup, Stack, Text } from "@chakra-ui/react";
-import { confirm, FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { confirm, FormDialog, MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

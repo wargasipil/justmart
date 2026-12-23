@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient, type Query } from "@tanstack/react-query";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "./notify";
 
 import { describeError, errorCode, missingKind } from "./errors";
 import i18n from "./i18n";

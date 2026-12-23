@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Lang, Ymd } from "@wargasipil/san-ui-kit";
 import { todayOf } from "@wargasipil/san-ui-kit";
 
-import { describeError, errorCode } from "../../lib/errors";
+import { describeError } from "../../lib/errors";
 
 // Small helpers of the manufacturer screens (candidates for a shared place:
 // the categories screen carries the same ones).
@@ -21,7 +21,9 @@ export function useDebounced(value: string, ms = 250): string {
 // friendly turns a failed RPC into the Error the kit's confirm / bulk toasts
 // show: the translated sentence (never a raw server token).
 export function friendly(err: unknown): Error {
-  return Object.assign(new Error(describeError(err)), { code: errorCode(err) });
+  // The source rides as `cause`: errorCode finds a hidden error's reference
+  // there, so the toast shows that and the time, never a Connect code word.
+  return new Error(describeError(err), { cause: err });
 }
 
 export function countText(n: number | bigint, lang: Lang): string {

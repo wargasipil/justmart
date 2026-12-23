@@ -1,5 +1,6 @@
 import { Badge, Box, Checkbox, chakra, HStack, Stack, Text } from "@chakra-ui/react";
-import { FormDialog, notify, SearchInput } from "@wargasipil/san-ui-kit";
+import { FormDialog, SearchInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

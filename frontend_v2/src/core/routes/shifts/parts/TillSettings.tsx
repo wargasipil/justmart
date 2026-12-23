@@ -1,5 +1,6 @@
 import { Badge, Button, chakra, HStack, Input } from "@chakra-ui/react";
-import { type Column, DataTable, icons, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { type Column, DataTable, icons, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

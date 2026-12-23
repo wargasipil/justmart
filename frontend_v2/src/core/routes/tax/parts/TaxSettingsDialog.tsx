@@ -1,5 +1,6 @@
 import { Flex, Heading, Input, Separator, SimpleGrid, Switch, Textarea } from "@chakra-ui/react";
-import { dateNames, FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { dateNames, FormDialog, MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

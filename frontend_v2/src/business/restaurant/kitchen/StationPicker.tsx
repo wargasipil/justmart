@@ -1,5 +1,5 @@
 import { Box, Stack, Text } from "@chakra-ui/react";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useTranslation } from "react-i18next";
 
 import type { Product } from "@gen/inventory_iface/v1/product_pb";

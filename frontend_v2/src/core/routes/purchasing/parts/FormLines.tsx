@@ -1,5 +1,6 @@
 import { Box, Button, chakra, Field, Flex, Grid, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react";
-import { FormPage, icons, MoneyInput, notify, SearchInput } from "@wargasipil/san-ui-kit";
+import { FormPage, icons, MoneyInput, SearchInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { type TFunction } from "i18next";

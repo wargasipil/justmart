@@ -1,5 +1,6 @@
 import { Button, chakra, CloseButton, Dialog, HStack, Portal, RadioGroup, Spinner, Stack } from "@chakra-ui/react";
-import { confirm, notify } from "@wargasipil/san-ui-kit";
+import { confirm } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CheckCircle2Icon, CircleIcon, UploadIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

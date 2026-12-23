@@ -1,5 +1,6 @@
 import { Badge, Box, HStack, Input, SimpleGrid, Stack, Text } from "@chakra-ui/react";
-import { FormAlert, FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { FormAlert, FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 

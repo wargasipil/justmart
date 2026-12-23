@@ -1,4 +1,5 @@
-import { FactList, FormDialog, notify, PasswordInput } from "@wargasipil/san-ui-kit";
+import { FactList, FormDialog, PasswordInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { Input } from "@chakra-ui/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

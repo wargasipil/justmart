@@ -1,5 +1,6 @@
 import { Box, Field, Grid, HStack, Input, Text } from "@chakra-ui/react";
-import { DatePicker, FormDialog, fromIsoDate, isoDate, notify, SanSkeleton, toDateValue, todayOf } from "@wargasipil/san-ui-kit";
+import { DatePicker, FormDialog, fromIsoDate, isoDate, SanSkeleton, toDateValue, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 

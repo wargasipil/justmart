@@ -1,5 +1,6 @@
 import { Field, Stack, Switch, Text, Textarea } from "@chakra-ui/react";
-import { FormDialog, formatMoney, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog, formatMoney } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

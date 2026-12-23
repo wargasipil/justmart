@@ -1,5 +1,6 @@
 import { chakra, IconButton, Image } from "@chakra-ui/react";
-import { icons, notify } from "@wargasipil/san-ui-kit";
+import { icons } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ImagePlusIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,6 @@
 import { HStack, Stack } from "@chakra-ui/react";
-import { AppShell, confirm, type DetailActions, type DetailTabTree, DetailPage, icons, notify, SanSkeleton, StatusBadge, SummaryTiles } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, type DetailActions, type DetailTabTree, DetailPage, icons, SanSkeleton, StatusBadge, SummaryTiles } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { ArchiveIcon, ArchiveRestoreIcon, ChefHatIcon, ClockIcon, CopyIcon, HistoryIcon, ListChecksIcon, PowerIcon, BikeIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,6 @@
 import { Alert, chakra, Stack, Table } from "@chakra-ui/react";
-import { FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useTranslation } from "react-i18next";
 
 import type { StocktakeLine, StocktakeSession } from "@gen/stocktake_iface/v1/stocktake_pb";

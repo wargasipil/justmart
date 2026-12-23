@@ -1,5 +1,6 @@
 import { Textarea } from "@chakra-ui/react";
-import { confirm, FormDialog, longDate, notify, statementTexts, type StatementTranslations, useTexts } from "@wargasipil/san-ui-kit";
+import { confirm, FormDialog, longDate, statementTexts, type StatementTranslations, useTexts } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 

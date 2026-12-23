@@ -1,4 +1,5 @@
-import { AppShell, confirm, FormPage, notify, PageHeader } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, FormPage, PageHeader } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useMemo, useState, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router";

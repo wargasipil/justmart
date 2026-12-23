@@ -1,5 +1,6 @@
 import { Box, Button, Checkbox, Flex, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react";
-import { FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog, MoneyInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../../core/lib/notify";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

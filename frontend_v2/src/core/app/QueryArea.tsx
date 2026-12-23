@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { LoadingArea, notify, useLoadingState } from "@wargasipil/san-ui-kit";
+import { LoadingArea, useLoadingState } from "@wargasipil/san-ui-kit";
+import { notify } from "../lib/notify";
 import { useTranslation } from "react-i18next";
 
 import { describeError, errorCode, missingKind } from "../lib/errors";
@@ -57,7 +58,6 @@ export function QueryArea<T>({ query, skeleton, refreshing = false, report = fal
     reported.current = true;
     notify.loadError({
       title: t("v2.loadFailed"),
-      code: "TIMEOUT",
       retryLabel: t("errors.tryAgain"),
       onRetry: () => {
         reported.current = false;

@@ -1,4 +1,5 @@
-import { DataTable, DetailPage, EmptyState, notify } from "@wargasipil/san-ui-kit";
+import { DataTable, DetailPage, EmptyState } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ClipboardListIcon, WalletIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

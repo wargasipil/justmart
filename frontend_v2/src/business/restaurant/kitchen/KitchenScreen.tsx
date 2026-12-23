@@ -1,5 +1,5 @@
 import { Box, Button, chakra, Dialog, Flex, IconButton, Menu, Portal, Stack, Text } from "@chakra-ui/react";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { ChefHatIcon, EllipsisVerticalIcon, HistoryIcon, LogOutIcon, PrinterIcon, Undo2Icon, XIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

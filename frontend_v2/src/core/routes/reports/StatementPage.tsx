@@ -1,20 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
-import {
-  AppShell,
-  DatePicker,
-  notify,
-  periodLabel,
-  periodLine,
-  StatementHeader,
-  type StatementModel,
-  type StatementModelOpenDetails,
-  type StatementPrintHandle,
-  type StatementSheet,
-  statementTexts,
-  toDateValue,
-  useStatementActions,
-  useTexts,
-} from "@wargasipil/san-ui-kit";
+import { AppShell, DatePicker, periodLabel, periodLine, StatementHeader, type StatementModel, type StatementModelOpenDetails, type StatementPrintHandle, type StatementSheet, statementTexts, toDateValue, useStatementActions, useTexts } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";

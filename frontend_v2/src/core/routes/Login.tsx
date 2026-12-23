@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Field, Flex, Input, InputGroup, Link } from "@chakra-ui/react";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { AuthLayout, BusyButton, FormAlert, icons, notify, PasswordInput, SanForm, SanIcon } from "@wargasipil/san-ui-kit";
+import { AuthLayout, BusyButton, FormAlert, icons, PasswordInput, SanForm, SanIcon } from "@wargasipil/san-ui-kit";
+import { notify } from "../lib/notify";
 import { useTranslation } from "react-i18next";
 import { Navigate, Link as RouterLink, useLocation, useNavigate } from "react-router";
 

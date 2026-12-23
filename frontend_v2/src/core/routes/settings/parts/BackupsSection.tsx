@@ -1,5 +1,6 @@
 import { Badge, Button, chakra, HStack, IconButton, Link, Menu, Portal, Stack } from "@chakra-ui/react";
-import { BusyButton, type Column, confirm, DataTable, icons, notify, SettingsPage, useBusyAction } from "@wargasipil/san-ui-kit";
+import { BusyButton, type Column, confirm, DataTable, icons, SettingsPage, useBusyAction } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { DatabaseBackupIcon, DownloadIcon, RotateCcwIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

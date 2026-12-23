@@ -1,5 +1,6 @@
 import { Button, chakra, Dialog, HStack, Portal, Stack, Text } from "@chakra-ui/react";
-import { FormDialog, formatShortDate, notify, PasswordInput, todayOf, useT } from "@wargasipil/san-ui-kit";
+import { FormDialog, formatShortDate, PasswordInput, todayOf, useT } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CopyIcon, LinkIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

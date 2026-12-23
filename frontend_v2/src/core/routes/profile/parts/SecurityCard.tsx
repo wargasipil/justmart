@@ -1,5 +1,6 @@
 import { Button, chakra, Flex } from "@chakra-ui/react";
-import { confirm, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { confirm, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { KeyRoundIcon, LogOutIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

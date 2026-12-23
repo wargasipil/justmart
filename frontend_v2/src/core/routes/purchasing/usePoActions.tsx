@@ -1,4 +1,5 @@
-import { confirm, notify } from "@wargasipil/san-ui-kit";
+import { confirm } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";

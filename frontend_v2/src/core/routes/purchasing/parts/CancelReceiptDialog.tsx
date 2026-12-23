@@ -1,5 +1,6 @@
 import { chakra, Field, Flex, Input, Text } from "@chakra-ui/react";
-import { FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

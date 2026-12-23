@@ -3,19 +3,27 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import i18n from "./i18n";
 import { formatTypedError, typedErrors } from "./typedErrors";
 
-// A backend validation failure arrives as a stable machine token
-// ("product.sku_taken", see common.TokenError on the Go side). Shapes like that,
-// and raw database messages, must never reach the user as text.
+// A refusal's Connect message is a stable machine token ("product.sku_taken",
+// kept beside the typed error detail for the old /lama screens, docs/errors.md).
+// Shapes like that, and raw database messages, must never reach the user as text.
 const TOKEN = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$/;
 const RAW_DB = /(constraint|violates|duplicate key|SQLSTATE|UNIQUE|FOREIGN KEY)/i;
 
-// errorCode is the short code a failed toast shows next to the time
-// ("UNAVAILABLE · 14:02"), so a shop owner can read it out over the phone.
-export function errorCode(err: unknown): string | undefined {
-  if (err instanceof ConnectError) {
-    return Code[err.code]?.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
+// errorCode is what a failed toast shows before the time: a hidden server
+// error's reference ("K7Q2ZP · 14:02", the code a shop owner reads out over the
+// phone and support finds in the server log), else "" (just the time). Never a
+// Connect code word, a status number, "HTTP 500" or "NETWORK_ERROR": a typed
+// refusal already says what happened, and offline says so in its sentence.
+// An Error made from another one (friendly(), new Error(msg, { cause })) is
+// followed to the error it came from.
+export function errorCode(err: unknown): string {
+  let e: unknown = err;
+  for (let depth = 0; e != null && depth < 5; depth++) {
+    const ref = typedErrors(e).find((x) => x.reference)?.reference;
+    if (ref) return ref;
+    e = typeof e === "object" ? (e as { cause?: unknown }).cause : undefined;
   }
-  return undefined;
+  return "";
 }
 
 // describeError is the one sentence a toast shows for a failure. A typed error

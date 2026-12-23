@@ -1,5 +1,5 @@
 import { Button, chakra, Menu, Portal } from "@chakra-ui/react";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../lib/notify";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronDownIcon, WarehouseIcon } from "lucide-react";
 import { useEffect } from "react";

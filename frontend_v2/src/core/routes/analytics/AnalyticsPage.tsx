@@ -1,5 +1,6 @@
 import { Text, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, isoDate, notify, PageHeader } from "@wargasipil/san-ui-kit";
+import { AppShell, isoDate, PageHeader } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useNavigate } from "react-router";
 
 import { useAuth } from "../../lib/auth";

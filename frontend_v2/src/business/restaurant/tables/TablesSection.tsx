@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react";
-import { confirm, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { confirm, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { CheckIcon, PencilIcon, PlusIcon, Trash2Icon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

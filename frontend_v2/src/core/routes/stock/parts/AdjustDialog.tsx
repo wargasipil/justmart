@@ -1,5 +1,6 @@
 import { Button, Group, HStack, Input, Stack, Text } from "@chakra-ui/react";
-import { FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useQuery } from "@tanstack/react-query";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useEffect, useState } from "react";

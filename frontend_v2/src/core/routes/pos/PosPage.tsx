@@ -1,5 +1,6 @@
 import { Box, Grid, useBreakpointValue } from "@chakra-ui/react";
-import { confirm, notify, todayOf } from "@wargasipil/san-ui-kit";
+import { confirm, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

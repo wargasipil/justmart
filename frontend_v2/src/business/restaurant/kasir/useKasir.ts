@@ -4,7 +4,8 @@
 // Bagi bayar, and the counter flow (Bayar dulu: pay and send the ticket;
 // Bayar nanti: send first, pay from Belum bayar).
 import { useBreakpointValue } from "@chakra-ui/react";
-import { notify, todayOf } from "@wargasipil/san-ui-kit";
+import { todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

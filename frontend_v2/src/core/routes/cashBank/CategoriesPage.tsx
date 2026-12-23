@@ -1,17 +1,6 @@
 import { chakra, IconButton, Input, Menu, Portal } from "@chakra-ui/react";
-import {
-  AppShell,
-  type Column,
-  DataTable,
-  type DataTableGroups,
-  EmptyState,
-  FormDialog,
-  icons,
-  notify,
-  PageHeader,
-  SanSkeleton,
-  StatusBadge,
-} from "@wargasipil/san-ui-kit";
+import { AppShell, type Column, DataTable, type DataTableGroups, EmptyState, FormDialog, icons, PageHeader, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import type { TFunction } from "i18next";
 import { ArchiveIcon, ArchiveRestoreIcon, TagsIcon } from "lucide-react";
 import { useMemo, useState } from "react";

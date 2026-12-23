@@ -1,5 +1,6 @@
 import { chakra, Flex, Input, InputGroup, SimpleGrid, Stack, Text, Textarea } from "@chakra-ui/react";
-import { DatePicker, formatShortDate, fromIsoDate, FormDialog, isoDate, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
+import { DatePicker, formatShortDate, fromIsoDate, FormDialog, isoDate, MoneyInput, toDateValue } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 

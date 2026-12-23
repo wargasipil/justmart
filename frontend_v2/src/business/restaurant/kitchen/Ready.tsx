@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
-import { DetailPage, notify, type NotificationItem } from "@wargasipil/san-ui-kit";
+import { DetailPage, type NotificationItem } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { BellRingIcon, PrinterIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

@@ -1,6 +1,7 @@
 import { Box, Flex, HStack, IconButton, Stack, Text } from "@chakra-ui/react";
 import { Button } from "@chakra-ui/react";
-import { notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

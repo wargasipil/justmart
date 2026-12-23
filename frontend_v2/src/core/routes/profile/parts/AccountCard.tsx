@@ -1,5 +1,6 @@
 import { Badge, Button, chakra, Flex, Link, Menu, Portal } from "@chakra-ui/react";
-import { confirm, notify, SettingsPage } from "@wargasipil/san-ui-kit";
+import { confirm, SettingsPage } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CameraIcon, LockIcon, Trash2Icon } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";

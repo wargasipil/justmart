@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { HStack } from "@chakra-ui/react";
-import { AppShell, notify } from "@wargasipil/san-ui-kit";
+import { AppShell } from "@wargasipil/san-ui-kit";
+import { notify } from "../lib/notify";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router";

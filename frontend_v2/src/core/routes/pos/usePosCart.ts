@@ -11,7 +11,7 @@
 //     complete (lost reply) that is shown as a normal finish, so a sale is
 //     never rung twice.
 import { useQueryClient } from "@tanstack/react-query";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 

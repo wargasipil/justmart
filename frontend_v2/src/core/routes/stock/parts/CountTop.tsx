@@ -1,5 +1,5 @@
 import { chakra, HStack, Input, InputGroup, Progress } from "@chakra-ui/react";
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { ScanLineIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 
 import "./core/lib/i18n";
+// the failed-toast rule (code line + sentence), installed on the kit before any toast
+import "./core/lib/notify";
 import { Providers } from "./core/app/Providers";
 import { buildRouter } from "./core/app/router";
 import { loadPack } from "./core/pack/load";

@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, Grid, IconButton, Menu, Portal, SimpleGrid, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
-import { confirm, EmptyState, notify, QuickFilter } from "@wargasipil/san-ui-kit";
+import { confirm, EmptyState, QuickFilter } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { useQueryClient } from "@tanstack/react-query";
 import { BanIcon, BikeIcon, EllipsisVerticalIcon, LayoutGridIcon, LogOutIcon, ShoppingBagIcon, ShoppingCartIcon, UserIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";

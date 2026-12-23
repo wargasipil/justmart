@@ -1,5 +1,6 @@
 import { Box, chakra, HStack, IconButton, Menu, Portal, Text } from "@chakra-ui/react";
-import { type Column, confirm, DataTable, DetailPage, notify, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { type Column, confirm, DataTable, DetailPage, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../../core/lib/notify";
 import { EllipsisIcon, InfoIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

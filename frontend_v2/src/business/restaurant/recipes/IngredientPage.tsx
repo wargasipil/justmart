@@ -1,19 +1,6 @@
 import { Box, HStack, Input, Stack, Text } from "@chakra-ui/react";
-import {
-  AppShell,
-  type Column,
-  confirm,
-  DataTable,
-  type DetailActions,
-  type DetailTabTree,
-  DetailPage,
-  FormDialog,
-  icons,
-  notify,
-  SanSkeleton,
-  StatusBadge,
-  SummaryTiles,
-} from "@wargasipil/san-ui-kit";
+import { AppShell, type Column, confirm, DataTable, type DetailActions, type DetailTabTree, DetailPage, FormDialog, icons, SanSkeleton, StatusBadge, SummaryTiles } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, BoxesIcon, GaugeIcon, TruckIcon, UtensilsIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

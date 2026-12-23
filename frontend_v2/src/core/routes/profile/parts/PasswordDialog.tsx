@@ -1,6 +1,7 @@
 import { chakra, Field } from "@chakra-ui/react";
 import { ConnectError } from "@connectrpc/connect";
-import { FormDialog, notify, PasswordInput } from "@wargasipil/san-ui-kit";
+import { FormDialog, PasswordInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CheckIcon, CircleIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

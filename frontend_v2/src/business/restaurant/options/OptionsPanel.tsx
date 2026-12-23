@@ -1,5 +1,6 @@
 import { Badge, Box, Button, Flex, HStack, IconButton, Menu, Portal, Stack, Switch, Text } from "@chakra-ui/react";
-import { confirm, DetailPage, EmptyState, notify, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { confirm, DetailPage, EmptyState, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EllipsisIcon, ListChecksIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

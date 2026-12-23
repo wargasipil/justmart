@@ -1,5 +1,6 @@
 import { Button, HStack, IconButton, Link as ChakraLink, Stack, Text } from "@chakra-ui/react";
-import { confirm, icons, notify, StatusBadge } from "@wargasipil/san-ui-kit";
+import { confirm, icons, StatusBadge } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { StarIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

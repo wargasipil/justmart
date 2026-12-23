@@ -1,5 +1,6 @@
 import { Badge, Button, chakra, Heading, HStack, IconButton, Menu, Portal, Stack } from "@chakra-ui/react";
-import { type Column, confirm, DataTable, EmptyState, icons, notify } from "@wargasipil/san-ui-kit";
+import { type Column, confirm, DataTable, EmptyState, icons } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { StarIcon, UserPlusIcon, UsersIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

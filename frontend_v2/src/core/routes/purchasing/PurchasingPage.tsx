@@ -1,5 +1,6 @@
 import { Box, Button, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, DataTable, EmptyState, notify, PageHeader, QuickFilter, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
+import { AppShell, DataTable, EmptyState, PageHeader, QuickFilter, SearchInput, todayOf } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { ClipboardListIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -1,5 +1,6 @@
 import { Alert, Box, Button, HStack, IconButton, Menu, Portal, useBreakpointValue } from "@chakra-ui/react";
-import { AppShell, confirm, icons, notify, PageHeader, StatusBadge } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, icons, PageHeader, StatusBadge } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CheckIcon, ListPlusIcon, PackagePlusIcon, XCircleIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

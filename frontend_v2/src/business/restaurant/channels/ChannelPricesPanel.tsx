@@ -1,5 +1,6 @@
 import { Box, Button, Flex, Input, InputGroup, Stack, Text } from "@chakra-ui/react";
-import { DetailPage, EmptyState, FormDialog, notify } from "@wargasipil/san-ui-kit";
+import { DetailPage, EmptyState, FormDialog } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../core/lib/notify";
 import { BikeIcon, PencilIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

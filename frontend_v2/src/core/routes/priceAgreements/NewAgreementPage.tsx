@@ -1,4 +1,5 @@
-import { AppShell, confirm, FormPage, notify, PageHeader } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, FormPage, PageHeader } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

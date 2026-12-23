@@ -1,5 +1,6 @@
 import { Stack } from "@chakra-ui/react";
-import { AppShell, confirm, FormPage, notify, PageHeader, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { AppShell, confirm, FormPage, PageHeader, SanSkeleton } from "@wargasipil/san-ui-kit";
+import { notify } from "../../lib/notify";
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";

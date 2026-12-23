@@ -1,4 +1,4 @@
-import { notify } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 
 import { errorCode } from "../../../lib/errors";
 import { serverFieldError } from "../../../lib/formErrors";

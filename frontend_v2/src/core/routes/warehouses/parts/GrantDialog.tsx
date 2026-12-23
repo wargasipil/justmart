@@ -1,5 +1,6 @@
 import { Checkbox, chakra, Stack } from "@chakra-ui/react";
-import { FormDialog, notify, SearchInput } from "@wargasipil/san-ui-kit";
+import { FormDialog, SearchInput } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { CheckIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";

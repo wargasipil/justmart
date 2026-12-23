@@ -1,5 +1,6 @@
 import { HStack, IconButton } from "@chakra-ui/react";
-import { confirm, icons, notify } from "@wargasipil/san-ui-kit";
+import { confirm, icons } from "@wargasipil/san-ui-kit";
+import { notify } from "../../../lib/notify";
 import { useTranslation } from "react-i18next";
 
 interface RowActionsProps {
