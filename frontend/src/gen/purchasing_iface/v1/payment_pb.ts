@@ -5,13 +5,15 @@
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { OrderStatusErr } from "./order_pb";
+import { file_purchasing_iface_v1_order } from "./order_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file purchasing_iface/v1/payment.proto.
  */
 export const file_purchasing_iface_v1_payment: GenFile = /*@__PURE__*/
-  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3BheW1lbnQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEilAEKD1N1cHBsaWVyQmFsYW5jZRITCgtzdXBwbGllcl9pZBgBIAEoCRIVCg1zdXBwbGllcl9uYW1lGAIgASgJEhUKDW9yZGVyZWRfdG90YWwYAyABKAMSEgoKcGFpZF90b3RhbBgEIAEoAxITCgtvdXRzdGFuZGluZxgFIAEoAxIVCg1vcGVuX3BvX2NvdW50GAYgASgFInIKElBheVB1cmNoYXNlUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSDAoEbm90ZRgDIAEoCRISCgphY2NvdW50X2lkGAQgASgJEg8KB3BhaWRfb24YBSABKAMiWgoTUGF5UHVyY2hhc2VSZXNwb25zZRIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRITCgtwYWlkX2Ftb3VudBgCIAEoAxITCgtvdXRzdGFuZGluZxgDIAEoAyI2ChpHZXRTdXBwbGllckJhbGFuY2VzUmVxdWVzdBIYChBvbmx5X291dHN0YW5kaW5nGAEgASgIIlUKG0dldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZRI2CghiYWxhbmNlcxgBIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJCYWxhbmNlIqABCg9TdXBwbGllclBheW1lbnQSCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhIKCmFjY291bnRfaWQYBCABKAkSDwoHcGFpZF9hdBgFIAEoAxIMCgRub3RlGAYgASgJEg8KB3VzZXJfaWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoAyJXChtMaXN0U3VwcGxpZXJQYXltZW50c1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImUKHExpc3RTdXBwbGllclBheW1lbnRzUmVzcG9uc2USNgoIcGF5bWVudHMYASADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlN1cHBsaWVyUGF5bWVudBINCgV0b3RhbBgCIAEoBTKLAwoWUHVyY2hhc2VQYXltZW50U2VydmljZRJoCgtQYXlQdXJjaGFzZRInLnB1cmNoYXNpbmdfaWZhY2UudjEuUGF5UHVyY2hhc2VSZXF1ZXN0GigucHVyY2hhc2luZ19pZmFjZS52MS5QYXlQdXJjaGFzZVJlc3BvbnNlIgaKtRgCAQISgAEKE0dldFN1cHBsaWVyQmFsYW5jZXMSLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFN1cHBsaWVyQmFsYW5jZXNSZXF1ZXN0GjAucHVyY2hhc2luZ19pZmFjZS52MS5HZXRTdXBwbGllckJhbGFuY2VzUmVzcG9uc2UiBoq1GAIBAhKDAQoUTGlzdFN1cHBsaWVyUGF5bWVudHMSMC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RTdXBwbGllclBheW1lbnRzUmVxdWVzdBoxLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFN1cHBsaWVyUGF5bWVudHNSZXNwb25zZSIGirUYAgECQkdaRWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vcHVyY2hhc2luZ19pZmFjZS92MTtwdXJjaGFzaW5naWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3BheW1lbnQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEilAEKD1N1cHBsaWVyQmFsYW5jZRITCgtzdXBwbGllcl9pZBgBIAEoCRIVCg1zdXBwbGllcl9uYW1lGAIgASgJEhUKDW9yZGVyZWRfdG90YWwYAyABKAMSEgoKcGFpZF90b3RhbBgEIAEoAxITCgtvdXRzdGFuZGluZxgFIAEoAxIVCg1vcGVuX3BvX2NvdW50GAYgASgFInIKElBheVB1cmNoYXNlUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSDAoEbm90ZRgDIAEoCRISCgphY2NvdW50X2lkGAQgASgJEg8KB3BhaWRfb24YBSABKAMiWgoTUGF5UHVyY2hhc2VSZXNwb25zZRIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRITCgtwYWlkX2Ftb3VudBgCIAEoAxITCgtvdXRzdGFuZGluZxgDIAEoAyI2ChpHZXRTdXBwbGllckJhbGFuY2VzUmVxdWVzdBIYChBvbmx5X291dHN0YW5kaW5nGAEgASgIIlUKG0dldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZRI2CghiYWxhbmNlcxgBIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJCYWxhbmNlIqABCg9TdXBwbGllclBheW1lbnQSCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhIKCmFjY291bnRfaWQYBCABKAkSDwoHcGFpZF9hdBgFIAEoAxIMCgRub3RlGAYgASgJEg8KB3VzZXJfaWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoAyJXChtMaXN0U3VwcGxpZXJQYXltZW50c1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImUKHExpc3RTdXBwbGllclBheW1lbnRzUmVzcG9uc2USNgoIcGF5bWVudHMYASADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlN1cHBsaWVyUGF5bWVudBINCgV0b3RhbBgCIAEoBSJ0ChJQdXJjaGFzZU92ZXJwYXlFcnISGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFcG9fbm8YAiABKAkSGAoQcmVxdWVzdGVkX2Ftb3VudBgDIAEoAxIaChJvdXRzdGFuZGluZ19hbW91bnQYBCABKAMiKgoZUGF5bWVudEFjY291bnRSZXF1aXJlZEVychINCgVmaWVsZBgBIAEoCSLmAQoZUHVyY2hhc2VQYXltZW50U2VydmljZUVychI4Cglwb192b2lkZWQYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASOgoHb3ZlcnBheRgCIAEoCzInLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPdmVycGF5RXJySAASSgoQYWNjb3VudF9yZXF1aXJlZBgDIAEoCzIuLnB1cmNoYXNpbmdfaWZhY2UudjEuUGF5bWVudEFjY291bnRSZXF1aXJlZEVyckgAQgcKBWVycm9yMosDChZQdXJjaGFzZVBheW1lbnRTZXJ2aWNlEmgKC1BheVB1cmNoYXNlEicucHVyY2hhc2luZ19pZmFjZS52MS5QYXlQdXJjaGFzZVJlcXVlc3QaKC5wdXJjaGFzaW5nX2lmYWNlLnYxLlBheVB1cmNoYXNlUmVzcG9uc2UiBoq1GAIBAhKAAQoTR2V0U3VwcGxpZXJCYWxhbmNlcxIvLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0U3VwcGxpZXJCYWxhbmNlc1JlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZSIGirUYAgECEoMBChRMaXN0U3VwcGxpZXJQYXltZW50cxIwLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFN1cHBsaWVyUGF5bWVudHNSZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0U3VwcGxpZXJQYXltZW50c1Jlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order]);
 
 /**
  * @generated from message purchasing_iface.v1.SupplierBalance
@@ -273,6 +275,95 @@ export type ListSupplierPaymentsResponse = Message<"purchasing_iface.v1.ListSupp
  */
 export const ListSupplierPaymentsResponseSchema: GenMessage<ListSupplierPaymentsResponse> = /*@__PURE__*/
   messageDesc(file_purchasing_iface_v1_payment, 7);
+
+/**
+ * ---- Typed errors (docs/errors.md, card E4) ----
+ * A payment above what is still owed on the order.
+ *
+ * @generated from message purchasing_iface.v1.PurchaseOverpayErr
+ */
+export type PurchaseOverpayErr = Message<"purchasing_iface.v1.PurchaseOverpayErr"> & {
+  /**
+   * @generated from field: string purchase_order_id = 1;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * @generated from field: string po_no = 2;
+   */
+  poNo: string;
+
+  /**
+   * @generated from field: int64 requested_amount = 3;
+   */
+  requestedAmount: bigint;
+
+  /**
+   * @generated from field: int64 outstanding_amount = 4;
+   */
+  outstandingAmount: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PurchaseOverpayErr.
+ * Use `create(PurchaseOverpayErrSchema)` to create a new message.
+ */
+export const PurchaseOverpayErrSchema: GenMessage<PurchaseOverpayErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_payment, 8);
+
+/**
+ * The shop keeps Kas & bank accounts: name the one the money leaves.
+ *
+ * @generated from message purchasing_iface.v1.PaymentAccountRequiredErr
+ */
+export type PaymentAccountRequiredErr = Message<"purchasing_iface.v1.PaymentAccountRequiredErr"> & {
+  /**
+   * @generated from field: string field = 1;
+   */
+  field: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PaymentAccountRequiredErr.
+ * Use `create(PaymentAccountRequiredErrSchema)` to create a new message.
+ */
+export const PaymentAccountRequiredErrSchema: GenMessage<PaymentAccountRequiredErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_payment, 9);
+
+/**
+ * @generated from message purchasing_iface.v1.PurchasePaymentServiceErr
+ */
+export type PurchasePaymentServiceErr = Message<"purchasing_iface.v1.PurchasePaymentServiceErr"> & {
+  /**
+   * @generated from oneof purchasing_iface.v1.PurchasePaymentServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: purchasing_iface.v1.OrderStatusErr po_voided = 1;
+     */
+    value: OrderStatusErr;
+    case: "poVoided";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.PurchaseOverpayErr overpay = 2;
+     */
+    value: PurchaseOverpayErr;
+    case: "overpay";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.PaymentAccountRequiredErr account_required = 3;
+     */
+    value: PaymentAccountRequiredErr;
+    case: "accountRequired";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PurchasePaymentServiceErr.
+ * Use `create(PurchasePaymentServiceErrSchema)` to create a new message.
+ */
+export const PurchasePaymentServiceErrSchema: GenMessage<PurchasePaymentServiceErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_payment, 10);
 
 /**
  * @generated from service purchasing_iface.v1.PurchasePaymentService

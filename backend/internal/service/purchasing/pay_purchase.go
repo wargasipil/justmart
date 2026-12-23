@@ -11,6 +11,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -35,17 +36,17 @@ func (p *PurchasePayments) PayPurchase(
 		return nil, err
 	}
 	if req.Msg.PurchaseOrderId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.po_required")
+		return nil, errPORequired()
 	}
 	if req.Msg.Amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.amount_invalid")
+		return nil, errs.Min("purchasing.amount_invalid", "amount", 1)
 	}
 	now := time.Now()
 	paidAt := now
 	if req.Msg.PaidOn != 0 {
 		paidAt = time.Unix(req.Msg.PaidOn, 0)
 		if paidAt.After(now.Add(time.Minute)) {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.paid_on_future")
+			return nil, errPaidOnFuture(paidAt)
 		}
 	}
 	accountID := strings.TrimSpace(req.Msg.AccountId)
@@ -62,10 +63,10 @@ func (p *PurchasePayments) PayPurchase(
 			return err
 		}
 		if po.Status == poStatusVoided {
-			return common.TokenError(connect.CodeFailedPrecondition, "purchasing.po_voided")
+			return errPOVoided(po)
 		}
 		if req.Msg.Amount > po.OrderedTotal-po.PaidAmount-po.ReturnedAmount {
-			return common.TokenError(connect.CodeFailedPrecondition, "purchasing.overpay")
+			return errOverpay(po, req.Msg.Amount)
 		}
 		// "Di luar akun" (San, 2026-12-15): once the shop keeps any active
 		// Kas & bank account, a payment names the account it leaves, and only
@@ -78,19 +79,19 @@ func (p *PurchasePayments) PayPurchase(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if active > 0 {
-				return common.TokenError(connect.CodeFailedPrecondition, "purchasing.account_required")
+				return errAccountRequired()
 			}
 		}
 		if accountID != "" {
 			var acc model.FinancialAccount
-			if err := tx.Select("id, status").Where("id = ?", accountID).First(&acc).Error; err != nil {
+			if err := tx.Select("id, name, status").Where("id = ?", accountID).First(&acc).Error; err != nil {
 				if errors.Is(err, gorm.ErrRecordNotFound) {
-					return common.TokenError(connect.CodeNotFound, "finance.account_not_found")
+					return errs.NotFound("finance.account_not_found", "account", accountID, "")
 				}
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if acc.Status != "ACTIVE" {
-				return common.TokenError(connect.CodeFailedPrecondition, "finance.account_archived")
+				return errs.Archived("finance.account_archived", "account", acc.ID, acc.Name)
 			}
 		}
 		newPaid := po.PaidAmount + req.Msg.Amount

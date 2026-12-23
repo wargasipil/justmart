@@ -232,3 +232,22 @@ message SendPurchaseOrderResponse { PurchaseOrder order = 1; }
 
 message VoidPurchaseOrderRequest { string id = 1; }
 message VoidPurchaseOrderResponse { PurchaseOrder order = 1; }
+
+// ---- Typed errors (docs/errors.md, card E4) ----
+// Shared by every purchasing service: a restock order in a status the action
+// does not accept (status = the stored word, SENT / VOIDED / ...).
+message OrderStatusErr { string purchase_order_id = 1; string po_no = 2; string status = 3; }
+// The unit a line names is not (or no longer) a purchasable unit of the product.
+message UnitNotPurchasableErr { string product_id = 1; string product_name = 2; string unit_id = 3; string unit_name = 4; }
+// A SENT order that already has a receipt (cancelled ones count) is not editable.
+message EditHasReceiptsErr { string purchase_order_id = 1; string po_no = 2; }
+
+message PurchaseOrderServiceErr {
+  oneof error {
+    OrderStatusErr not_sendable = 1;
+    OrderStatusErr not_voidable = 2;
+    OrderStatusErr not_editable = 3;
+    EditHasReceiptsErr edit_has_receipts = 4;
+    UnitNotPurchasableErr unit_not_purchasable = 5;
+  }
+}

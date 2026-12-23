@@ -33,7 +33,7 @@ func (s *FinanceService) UpdateFixedAsset(
 			return err
 		}
 		if a.DisposedDate != "" && (m.UsefulLifeMonths != a.UsefulLifeMonths || m.ResidualValue != a.ResidualValue) {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.asset_disposed")
+			return errAssetDisposed(a)
 		}
 		if m.UsefulLifeMonths != a.UsefulLifeMonths || m.ResidualValue != a.ResidualValue {
 			// The first month's charge falls at the end of the purchase month;

@@ -11,6 +11,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -39,7 +40,7 @@ func (s *FinanceService) ReverseEntry(
 	}
 	note := strings.TrimSpace(req.Msg.Note)
 	if note == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.note_required")
+		return nil, errs.Required("finance.note_required", "note")
 	}
 	var out []*financeifacev1.AccountEntry
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -50,12 +51,12 @@ func (s *FinanceService) ReverseEntry(
 		var target model.FinancialAccountEntry
 		if err := tx.Where("id = ?", req.Msg.EntryId).First(&target).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "finance.entry_not_found")
+				return errs.NotFound("finance.entry_not_found", "entry", req.Msg.EntryId, "")
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if target.ReversalOf != nil || !reversibleKinds[target.Kind] {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.entry_not_reversible")
+			return errEntryNotReversible(&target)
 		}
 		originals := []model.FinancialAccountEntry{target}
 		if (target.Kind == kindTransfer || target.Kind == kindTransferFee) && target.GroupID != nil {
@@ -75,7 +76,7 @@ func (s *FinanceService) ReverseEntry(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if done > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.entry_already_reversed")
+			return errEntryAlreadyReversed(&target)
 		}
 		accs, err := lockAccounts(tx, accIDs...)
 		if err != nil {
@@ -83,7 +84,7 @@ func (s *FinanceService) ReverseEntry(
 		}
 		for _, a := range accs {
 			if a.Status != statusActive {
-				return errArchived()
+				return errArchived(a)
 			}
 		}
 		group := ""

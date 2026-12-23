@@ -9,6 +9,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -28,10 +29,10 @@ func (s *FinanceService) DisposeFixedAsset(
 	}
 	m := req.Msg
 	if m.DisposalAmount < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return nil, errAmount("amount", 0)
 	}
 	if m.DisposalAmount > 0 && strings.TrimSpace(m.AccountId) == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.account_required")
+		return nil, errs.Required("finance.account_required", "account_id")
 	}
 	when, date, err := s.assetDate(m.DisposedDate)
 	if err != nil {
@@ -44,10 +45,10 @@ func (s *FinanceService) DisposeFixedAsset(
 			return err
 		}
 		if a.DisposedDate != "" {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.asset_disposed")
+			return errAssetDisposed(a)
 		}
 		if date < a.PurchaseDate {
-			return common.TokenError(connect.CodeInvalidArgument, "finance.asset_date_invalid")
+			return errAssetDateBeforePurchase(a)
 		}
 		if err := common.RefuseClosedPeriod(tx, when); err != nil {
 			return err
@@ -68,7 +69,7 @@ func (s *FinanceService) DisposeFixedAsset(
 				return err
 			}
 			if acc.Status != statusActive {
-				return errArchived()
+				return errArchived(acc)
 			}
 			e, err := post(tx, acc, entryArgs{Kind: kindFixedAsset, Amount: m.DisposalAmount, OccurredAt: when,
 				Note: a.Name, ActorID: caller.UserID, FixedAssetID: a.ID})

@@ -5,6 +5,8 @@
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { OrderStatusErr, UnitNotPurchasableErr } from "./order_pb";
+import { file_purchasing_iface_v1_order } from "./order_pb";
 import type { ExpirySource } from "../../inventory_iface/v1/batch_pb";
 import { file_inventory_iface_v1_batch } from "../../inventory_iface/v1/batch_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -13,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file purchasing_iface/v1/receipt.proto.
  */
 export const file_purchasing_iface_v1_receipt: GenFile = /*@__PURE__*/
-  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3JlY2VpcHQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEihAMKD1B1cmNoYXNlUmVjZWlwdBIKCgJpZBgBIAEoCRISCgpyZWNlaXB0X25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhMKC3JlY2VpdmVkX2F0GAQgASgJEhMKC3JlY2VpdmVkX2J5GAUgASgJEgwKBG5vdGUYBiABKAkSEgoKY3JlYXRlZF9hdBgHIAEoAxI3CgVpdGVtcxgIIAMoCzIoLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0SXRlbRISCgppbnZvaWNlX25vGAkgASgJEhEKCXZvaWRlZF9hdBgKIAEoAxIRCgl2b2lkZWRfYnkYCyABKAkSEwoLdm9pZF9yZWFzb24YDCABKAkSEwoLY2FuY2VsbGFibGUYDSABKAgSHQoVY2FuY2VsX2Jsb2NrZWRfcmVhc29uGA4gASgJEhYKDnJlcGxhY2VkX2J5X2lkGA8gASgJEhYKDnJlcGxhY2VkX2J5X25vGBAgASgJIucCChNQdXJjaGFzZVJlY2VpcHRJdGVtEgoKAmlkGAEgASgJEhsKE3B1cmNoYXNlX3JlY2VpcHRfaWQYAiABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgDIAEoCRISCgpwcm9kdWN0X2lkGAQgASgJEgsKA3F0eRgFIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYBiABKAMSFAoMYmF0Y2hfbnVtYmVyGAcgASgJEhMKC2V4cGlyeV9kYXRlGAggASgJEhAKCGJhdGNoX2lkGAkgASgJEhcKD3Byb2R1Y3RfdW5pdF9pZBgKIAEoCRIRCgl1bml0X25hbWUYCyABKAkSEwoLdW5pdF9mYWN0b3IYDCABKAMSFgoOcmV0dXJuYWJsZV9xdHkYDSABKAMSNwoNZXhwaXJ5X3NvdXJjZRgOIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2Ui1QEKEFJlY2VpdmVMaW5lSW5wdXQSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgBIAEoCRILCgNxdHkYAiABKAUSFwoPdW5pdF9jb3N0X3ByaWNlGAMgASgDEhQKDGJhdGNoX251bWJlchgEIAEoCRITCgtleHBpcnlfZGF0ZRgFIAEoCRIXCg9wcm9kdWN0X3VuaXRfaWQYBiABKAkSNwoNZXhwaXJ5X3NvdXJjZRgHIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2UingEKFENyZWF0ZVJlY2VpcHRSZXF1ZXN0EhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEhMKC3JlY2VpdmVkX2F0GAIgASgJEgwKBG5vdGUYAyABKAkSNAoFbGluZXMYBCADKAsyJS5wdXJjaGFzaW5nX2lmYWNlLnYxLlJlY2VpdmVMaW5lSW5wdXQSEgoKaW52b2ljZV9ubxgFIAEoCSJOChVDcmVhdGVSZWNlaXB0UmVzcG9uc2USNQoHcmVjZWlwdBgBIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0Ik8KE0xpc3RSZWNlaXB0c1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFIl0KFExpc3RSZWNlaXB0c1Jlc3BvbnNlEjYKCHJlY2VpcHRzGAEgAygLMiQucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJlY2VpcHQSDQoFdG90YWwYAiABKAUiHwoRR2V0UmVjZWlwdFJlcXVlc3QSCgoCaWQYASABKAkiSwoSR2V0UmVjZWlwdFJlc3BvbnNlEjUKB3JlY2VpcHQYASABKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmVjZWlwdCIyChRDYW5jZWxSZWNlaXB0UmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiTgoVQ2FuY2VsUmVjZWlwdFJlc3BvbnNlEjUKB3JlY2VpcHQYASABKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmVjZWlwdCKgAQoVUmVwbGFjZVJlY2VpcHRSZXF1ZXN0EgoKAmlkGAEgASgJEg4KBnJlYXNvbhgCIAEoCRITCgtyZWNlaXZlZF9hdBgDIAEoCRIMCgRub3RlGAQgASgJEjQKBWxpbmVzGAUgAygLMiUucHVyY2hhc2luZ19pZmFjZS52MS5SZWNlaXZlTGluZUlucHV0EhIKCmludm9pY2Vfbm8YBiABKAkihwEKFlJlcGxhY2VSZWNlaXB0UmVzcG9uc2USNQoHcmVjZWlwdBgBIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0EjYKCHJlcGxhY2VkGAIgASgLMiQucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJlY2VpcHQyvwQKFlB1cmNoYXNlUmVjZWlwdFNlcnZpY2USbgoNQ3JlYXRlUmVjZWlwdBIpLnB1cmNoYXNpbmdfaWZhY2UudjEuQ3JlYXRlUmVjZWlwdFJlcXVlc3QaKi5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVJlY2VpcHRSZXNwb25zZSIGirUYAgECEmsKDExpc3RSZWNlaXB0cxIoLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFJlY2VpcHRzUmVxdWVzdBopLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFJlY2VpcHRzUmVzcG9uc2UiBoq1GAIBAhJlCgpHZXRSZWNlaXB0EiYucHVyY2hhc2luZ19pZmFjZS52MS5HZXRSZWNlaXB0UmVxdWVzdBonLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UmVjZWlwdFJlc3BvbnNlIgaKtRgCAQISbgoNQ2FuY2VsUmVjZWlwdBIpLnB1cmNoYXNpbmdfaWZhY2UudjEuQ2FuY2VsUmVjZWlwdFJlcXVlc3QaKi5wdXJjaGFzaW5nX2lmYWNlLnYxLkNhbmNlbFJlY2VpcHRSZXNwb25zZSIGirUYAgECEnEKDlJlcGxhY2VSZWNlaXB0EioucHVyY2hhc2luZ19pZmFjZS52MS5SZXBsYWNlUmVjZWlwdFJlcXVlc3QaKy5wdXJjaGFzaW5nX2lmYWNlLnYxLlJlcGxhY2VSZWNlaXB0UmVzcG9uc2UiBoq1GAIBAkJHWkVnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3B1cmNoYXNpbmdfaWZhY2UvdjE7cHVyY2hhc2luZ2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_inventory_iface_v1_batch]);
+  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3JlY2VpcHQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEihAMKD1B1cmNoYXNlUmVjZWlwdBIKCgJpZBgBIAEoCRISCgpyZWNlaXB0X25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhMKC3JlY2VpdmVkX2F0GAQgASgJEhMKC3JlY2VpdmVkX2J5GAUgASgJEgwKBG5vdGUYBiABKAkSEgoKY3JlYXRlZF9hdBgHIAEoAxI3CgVpdGVtcxgIIAMoCzIoLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0SXRlbRISCgppbnZvaWNlX25vGAkgASgJEhEKCXZvaWRlZF9hdBgKIAEoAxIRCgl2b2lkZWRfYnkYCyABKAkSEwoLdm9pZF9yZWFzb24YDCABKAkSEwoLY2FuY2VsbGFibGUYDSABKAgSHQoVY2FuY2VsX2Jsb2NrZWRfcmVhc29uGA4gASgJEhYKDnJlcGxhY2VkX2J5X2lkGA8gASgJEhYKDnJlcGxhY2VkX2J5X25vGBAgASgJIucCChNQdXJjaGFzZVJlY2VpcHRJdGVtEgoKAmlkGAEgASgJEhsKE3B1cmNoYXNlX3JlY2VpcHRfaWQYAiABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgDIAEoCRISCgpwcm9kdWN0X2lkGAQgASgJEgsKA3F0eRgFIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYBiABKAMSFAoMYmF0Y2hfbnVtYmVyGAcgASgJEhMKC2V4cGlyeV9kYXRlGAggASgJEhAKCGJhdGNoX2lkGAkgASgJEhcKD3Byb2R1Y3RfdW5pdF9pZBgKIAEoCRIRCgl1bml0X25hbWUYCyABKAkSEwoLdW5pdF9mYWN0b3IYDCABKAMSFgoOcmV0dXJuYWJsZV9xdHkYDSABKAMSNwoNZXhwaXJ5X3NvdXJjZRgOIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2Ui1QEKEFJlY2VpdmVMaW5lSW5wdXQSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgBIAEoCRILCgNxdHkYAiABKAUSFwoPdW5pdF9jb3N0X3ByaWNlGAMgASgDEhQKDGJhdGNoX251bWJlchgEIAEoCRITCgtleHBpcnlfZGF0ZRgFIAEoCRIXCg9wcm9kdWN0X3VuaXRfaWQYBiABKAkSNwoNZXhwaXJ5X3NvdXJjZRgHIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2UingEKFENyZWF0ZVJlY2VpcHRSZXF1ZXN0EhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEhMKC3JlY2VpdmVkX2F0GAIgASgJEgwKBG5vdGUYAyABKAkSNAoFbGluZXMYBCADKAsyJS5wdXJjaGFzaW5nX2lmYWNlLnYxLlJlY2VpdmVMaW5lSW5wdXQSEgoKaW52b2ljZV9ubxgFIAEoCSJOChVDcmVhdGVSZWNlaXB0UmVzcG9uc2USNQoHcmVjZWlwdBgBIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0Ik8KE0xpc3RSZWNlaXB0c1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFIl0KFExpc3RSZWNlaXB0c1Jlc3BvbnNlEjYKCHJlY2VpcHRzGAEgAygLMiQucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJlY2VpcHQSDQoFdG90YWwYAiABKAUiHwoRR2V0UmVjZWlwdFJlcXVlc3QSCgoCaWQYASABKAkiSwoSR2V0UmVjZWlwdFJlc3BvbnNlEjUKB3JlY2VpcHQYASABKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmVjZWlwdCIyChRDYW5jZWxSZWNlaXB0UmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiTgoVQ2FuY2VsUmVjZWlwdFJlc3BvbnNlEjUKB3JlY2VpcHQYASABKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmVjZWlwdCKgAQoVUmVwbGFjZVJlY2VpcHRSZXF1ZXN0EgoKAmlkGAEgASgJEg4KBnJlYXNvbhgCIAEoCRITCgtyZWNlaXZlZF9hdBgDIAEoCRIMCgRub3RlGAQgASgJEjQKBWxpbmVzGAUgAygLMiUucHVyY2hhc2luZ19pZmFjZS52MS5SZWNlaXZlTGluZUlucHV0EhIKCmludm9pY2Vfbm8YBiABKAkihwEKFlJlcGxhY2VSZWNlaXB0UmVzcG9uc2USNQoHcmVjZWlwdBgBIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZWNlaXB0EjYKCHJlcGxhY2VkGAIgASgLMiQucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJlY2VpcHQinwEKGlJlY2VpdmVFeGNlZWRzUmVtYWluaW5nRXJyEh4KFnB1cmNoYXNlX29yZGVyX2l0ZW1faWQYASABKAkSEgoKcHJvZHVjdF9pZBgCIAEoCRIUCgxwcm9kdWN0X25hbWUYAyABKAkSEQoJdW5pdF9uYW1lGAQgASgJEhEKCXJlcXVlc3RlZBgFIAEoAxIRCglyZW1haW5pbmcYBiABKAMiRAoYUmVjZWl2ZUV4cGlyeVJlcXVpcmVkRXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJIlUKFFJlY2VpdmVFeHBpcnlQYXN0RXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJEhMKC2V4cGlyeV91bml4GAMgASgDImMKDVJlY2VpcHRMb3RFcnISEgoKcmVjZWlwdF9pZBgBIAEoCRISCgpyZWNlaXB0X25vGAIgASgJEhQKDHByb2R1Y3RfbmFtZRgDIAEoCRIUCgxiYXRjaF9udW1iZXIYBCABKAkiOgoQUmVjZWlwdFZvaWRlZEVychISCgpyZWNlaXB0X2lkGAEgASgJEhIKCnJlY2VpcHRfbm8YAiABKAkigAUKGVB1cmNoYXNlUmVjZWlwdFNlcnZpY2VFcnISPQoObm90X3JlY2VpdmFibGUYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASTAoRZXhjZWVkc19yZW1haW5pbmcYAiABKAsyLy5wdXJjaGFzaW5nX2lmYWNlLnYxLlJlY2VpdmVFeGNlZWRzUmVtYWluaW5nRXJySAASSAoPZXhwaXJ5X3JlcXVpcmVkGAMgASgLMi0ucHVyY2hhc2luZ19pZmFjZS52MS5SZWNlaXZlRXhwaXJ5UmVxdWlyZWRFcnJIABJACgtleHBpcnlfcGFzdBgEIAEoCzIpLnB1cmNoYXNpbmdfaWZhY2UudjEuUmVjZWl2ZUV4cGlyeVBhc3RFcnJIABJKChR1bml0X25vdF9wdXJjaGFzYWJsZRgFIAEoCzIqLnB1cmNoYXNpbmdfaWZhY2UudjEuVW5pdE5vdFB1cmNoYXNhYmxlRXJySAASOgoMbG90X2NvbnN1bWVkGAYgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5SZWNlaXB0TG90RXJySAASPgoQbG90X2luX3N0b2NrdGFrZRgHIAEoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUmVjZWlwdExvdEVyckgAEjgKCXBvX2Nsb3NlZBgIIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuT3JkZXJTdGF0dXNFcnJIABI/Cg5hbHJlYWR5X3ZvaWRlZBgJIAEoCzIlLnB1cmNoYXNpbmdfaWZhY2UudjEuUmVjZWlwdFZvaWRlZEVyckgAQgcKBWVycm9yMr8EChZQdXJjaGFzZVJlY2VpcHRTZXJ2aWNlEm4KDUNyZWF0ZVJlY2VpcHQSKS5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVJlY2VpcHRSZXF1ZXN0GioucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVSZWNlaXB0UmVzcG9uc2UiBoq1GAIBAhJrCgxMaXN0UmVjZWlwdHMSKC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RSZWNlaXB0c1JlcXVlc3QaKS5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RSZWNlaXB0c1Jlc3BvbnNlIgaKtRgCAQISZQoKR2V0UmVjZWlwdBImLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UmVjZWlwdFJlcXVlc3QaJy5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFJlY2VpcHRSZXNwb25zZSIGirUYAgECEm4KDUNhbmNlbFJlY2VpcHQSKS5wdXJjaGFzaW5nX2lmYWNlLnYxLkNhbmNlbFJlY2VpcHRSZXF1ZXN0GioucHVyY2hhc2luZ19pZmFjZS52MS5DYW5jZWxSZWNlaXB0UmVzcG9uc2UiBoq1GAIBAhJxCg5SZXBsYWNlUmVjZWlwdBIqLnB1cmNoYXNpbmdfaWZhY2UudjEuUmVwbGFjZVJlY2VpcHRSZXF1ZXN0GisucHVyY2hhc2luZ19pZmFjZS52MS5SZXBsYWNlUmVjZWlwdFJlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order, file_inventory_iface_v1_batch]);
 
 /**
  * @generated from message purchasing_iface.v1.PurchaseReceipt
@@ -543,6 +545,233 @@ export type ReplaceReceiptResponse = Message<"purchasing_iface.v1.ReplaceReceipt
  */
 export const ReplaceReceiptResponseSchema: GenMessage<ReplaceReceiptResponse> = /*@__PURE__*/
   messageDesc(file_purchasing_iface_v1_receipt, 12);
+
+/**
+ * ---- Typed errors (docs/errors.md, card E4) ----
+ * A line receives more than is still to come. requested / remaining are in
+ * unit_name: the unit the line was counted in when the remainder divides by
+ * it, else the product's base unit.
+ *
+ * @generated from message purchasing_iface.v1.ReceiveExceedsRemainingErr
+ */
+export type ReceiveExceedsRemainingErr = Message<"purchasing_iface.v1.ReceiveExceedsRemainingErr"> & {
+  /**
+   * @generated from field: string purchase_order_item_id = 1;
+   */
+  purchaseOrderItemId: string;
+
+  /**
+   * @generated from field: string product_id = 2;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string unit_name = 4;
+   */
+  unitName: string;
+
+  /**
+   * @generated from field: int64 requested = 5;
+   */
+  requested: bigint;
+
+  /**
+   * @generated from field: int64 remaining = 6;
+   */
+  remaining: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReceiveExceedsRemainingErr.
+ * Use `create(ReceiveExceedsRemainingErrSchema)` to create a new message.
+ */
+export const ReceiveExceedsRemainingErrSchema: GenMessage<ReceiveExceedsRemainingErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 13);
+
+/**
+ * Pharmacy: this medicine must have an expiry date.
+ *
+ * @generated from message purchasing_iface.v1.ReceiveExpiryRequiredErr
+ */
+export type ReceiveExpiryRequiredErr = Message<"purchasing_iface.v1.ReceiveExpiryRequiredErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReceiveExpiryRequiredErr.
+ * Use `create(ReceiveExpiryRequiredErrSchema)` to create a new message.
+ */
+export const ReceiveExpiryRequiredErrSchema: GenMessage<ReceiveExpiryRequiredErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 14);
+
+/**
+ * Pharmacy: the lot is already expired.
+ *
+ * @generated from message purchasing_iface.v1.ReceiveExpiryPastErr
+ */
+export type ReceiveExpiryPastErr = Message<"purchasing_iface.v1.ReceiveExpiryPastErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: int64 expiry_unix = 3;
+   */
+  expiryUnix: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReceiveExpiryPastErr.
+ * Use `create(ReceiveExpiryPastErrSchema)` to create a new message.
+ */
+export const ReceiveExpiryPastErrSchema: GenMessage<ReceiveExpiryPastErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 15);
+
+/**
+ * A lot of the receipt was touched since it arrived (sold, moved, counted).
+ *
+ * @generated from message purchasing_iface.v1.ReceiptLotErr
+ */
+export type ReceiptLotErr = Message<"purchasing_iface.v1.ReceiptLotErr"> & {
+  /**
+   * @generated from field: string receipt_id = 1;
+   */
+  receiptId: string;
+
+  /**
+   * @generated from field: string receipt_no = 2;
+   */
+  receiptNo: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string batch_number = 4;
+   */
+  batchNumber: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReceiptLotErr.
+ * Use `create(ReceiptLotErrSchema)` to create a new message.
+ */
+export const ReceiptLotErrSchema: GenMessage<ReceiptLotErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 16);
+
+/**
+ * @generated from message purchasing_iface.v1.ReceiptVoidedErr
+ */
+export type ReceiptVoidedErr = Message<"purchasing_iface.v1.ReceiptVoidedErr"> & {
+  /**
+   * @generated from field: string receipt_id = 1;
+   */
+  receiptId: string;
+
+  /**
+   * @generated from field: string receipt_no = 2;
+   */
+  receiptNo: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReceiptVoidedErr.
+ * Use `create(ReceiptVoidedErrSchema)` to create a new message.
+ */
+export const ReceiptVoidedErrSchema: GenMessage<ReceiptVoidedErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 17);
+
+/**
+ * @generated from message purchasing_iface.v1.PurchaseReceiptServiceErr
+ */
+export type PurchaseReceiptServiceErr = Message<"purchasing_iface.v1.PurchaseReceiptServiceErr"> & {
+  /**
+   * @generated from oneof purchasing_iface.v1.PurchaseReceiptServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: purchasing_iface.v1.OrderStatusErr not_receivable = 1;
+     */
+    value: OrderStatusErr;
+    case: "notReceivable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiveExceedsRemainingErr exceeds_remaining = 2;
+     */
+    value: ReceiveExceedsRemainingErr;
+    case: "exceedsRemaining";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiveExpiryRequiredErr expiry_required = 3;
+     */
+    value: ReceiveExpiryRequiredErr;
+    case: "expiryRequired";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiveExpiryPastErr expiry_past = 4;
+     */
+    value: ReceiveExpiryPastErr;
+    case: "expiryPast";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.UnitNotPurchasableErr unit_not_purchasable = 5;
+     */
+    value: UnitNotPurchasableErr;
+    case: "unitNotPurchasable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiptLotErr lot_consumed = 6;
+     */
+    value: ReceiptLotErr;
+    case: "lotConsumed";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiptLotErr lot_in_stocktake = 7;
+     */
+    value: ReceiptLotErr;
+    case: "lotInStocktake";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.OrderStatusErr po_closed = 8;
+     */
+    value: OrderStatusErr;
+    case: "poClosed";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReceiptVoidedErr already_voided = 9;
+     */
+    value: ReceiptVoidedErr;
+    case: "alreadyVoided";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PurchaseReceiptServiceErr.
+ * Use `create(PurchaseReceiptServiceErrSchema)` to create a new message.
+ */
+export const PurchaseReceiptServiceErrSchema: GenMessage<PurchaseReceiptServiceErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_receipt, 18);
 
 /**
  * @generated from service purchasing_iface.v1.PurchaseReceiptService

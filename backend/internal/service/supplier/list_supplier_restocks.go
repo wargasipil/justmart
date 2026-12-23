@@ -2,7 +2,6 @@ package supplier
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,7 +23,7 @@ func (s *SupplierService) ListSupplierRestocks(
 	req *connect.Request[inventoryifacev1.ListSupplierRestocksRequest],
 ) (*connect.Response[inventoryifacev1.ListSupplierRestocksResponse], error) {
 	if req.Msg.SupplierId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("supplier_id required"))
+		return nil, errs.Required("supplier.id_required", "supplier_id")
 	}
 	caller, err := auth.MustPrincipal(ctx)
 	if err != nil {
@@ -67,9 +67,9 @@ func (s *SupplierService) ListSupplierRestocks(
 	for i := range rows {
 		r := &rows[i]
 		out = append(out, &inventoryifacev1.SupplierProductRestock{
-			ProductId:         r.ProductID,
-			LastPrice:         r.LastPrice,
-			LastQty:           r.LastQty,
+			ProductId:           r.ProductID,
+			LastPrice:           r.LastPrice,
+			LastQty:             r.LastQty,
 			LastDiscountType:    r.LastDiscountType,
 			LastDiscountValue:   r.LastDiscountValue,
 			LastDiscountPerItem: r.LastDiscountPerItem,

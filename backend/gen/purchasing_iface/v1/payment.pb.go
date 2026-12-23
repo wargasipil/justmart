@@ -550,11 +550,224 @@ func (x *ListSupplierPaymentsResponse) GetTotal() int32 {
 	return 0
 }
 
+// ---- Typed errors (docs/errors.md, card E4) ----
+// A payment above what is still owed on the order.
+type PurchaseOverpayErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderId   string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo              string                 `protobuf:"bytes,2,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	RequestedAmount   int64                  `protobuf:"varint,3,opt,name=requested_amount,json=requestedAmount,proto3" json:"requested_amount,omitempty"`
+	OutstandingAmount int64                  `protobuf:"varint,4,opt,name=outstanding_amount,json=outstandingAmount,proto3" json:"outstanding_amount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PurchaseOverpayErr) Reset() {
+	*x = PurchaseOverpayErr{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchaseOverpayErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchaseOverpayErr) ProtoMessage() {}
+
+func (x *PurchaseOverpayErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchaseOverpayErr.ProtoReflect.Descriptor instead.
+func (*PurchaseOverpayErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *PurchaseOverpayErr) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *PurchaseOverpayErr) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *PurchaseOverpayErr) GetRequestedAmount() int64 {
+	if x != nil {
+		return x.RequestedAmount
+	}
+	return 0
+}
+
+func (x *PurchaseOverpayErr) GetOutstandingAmount() int64 {
+	if x != nil {
+		return x.OutstandingAmount
+	}
+	return 0
+}
+
+// The shop keeps Kas & bank accounts: name the one the money leaves.
+type PaymentAccountRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaymentAccountRequiredErr) Reset() {
+	*x = PaymentAccountRequiredErr{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaymentAccountRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaymentAccountRequiredErr) ProtoMessage() {}
+
+func (x *PaymentAccountRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaymentAccountRequiredErr.ProtoReflect.Descriptor instead.
+func (*PaymentAccountRequiredErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PaymentAccountRequiredErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+type PurchasePaymentServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PurchasePaymentServiceErr_PoVoided
+	//	*PurchasePaymentServiceErr_Overpay
+	//	*PurchasePaymentServiceErr_AccountRequired
+	Error         isPurchasePaymentServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurchasePaymentServiceErr) Reset() {
+	*x = PurchasePaymentServiceErr{}
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchasePaymentServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchasePaymentServiceErr) ProtoMessage() {}
+
+func (x *PurchasePaymentServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_payment_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchasePaymentServiceErr.ProtoReflect.Descriptor instead.
+func (*PurchasePaymentServiceErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_payment_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *PurchasePaymentServiceErr) GetError() isPurchasePaymentServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PurchasePaymentServiceErr) GetPoVoided() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchasePaymentServiceErr_PoVoided); ok {
+			return x.PoVoided
+		}
+	}
+	return nil
+}
+
+func (x *PurchasePaymentServiceErr) GetOverpay() *PurchaseOverpayErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchasePaymentServiceErr_Overpay); ok {
+			return x.Overpay
+		}
+	}
+	return nil
+}
+
+func (x *PurchasePaymentServiceErr) GetAccountRequired() *PaymentAccountRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchasePaymentServiceErr_AccountRequired); ok {
+			return x.AccountRequired
+		}
+	}
+	return nil
+}
+
+type isPurchasePaymentServiceErr_Error interface {
+	isPurchasePaymentServiceErr_Error()
+}
+
+type PurchasePaymentServiceErr_PoVoided struct {
+	PoVoided *OrderStatusErr `protobuf:"bytes,1,opt,name=po_voided,json=poVoided,proto3,oneof"`
+}
+
+type PurchasePaymentServiceErr_Overpay struct {
+	Overpay *PurchaseOverpayErr `protobuf:"bytes,2,opt,name=overpay,proto3,oneof"`
+}
+
+type PurchasePaymentServiceErr_AccountRequired struct {
+	AccountRequired *PaymentAccountRequiredErr `protobuf:"bytes,3,opt,name=account_required,json=accountRequired,proto3,oneof"`
+}
+
+func (*PurchasePaymentServiceErr_PoVoided) isPurchasePaymentServiceErr_Error() {}
+
+func (*PurchasePaymentServiceErr_Overpay) isPurchasePaymentServiceErr_Error() {}
+
+func (*PurchasePaymentServiceErr_AccountRequired) isPurchasePaymentServiceErr_Error() {}
+
 var File_purchasing_iface_v1_payment_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\n" +
-	"!purchasing_iface/v1/payment.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xe1\x01\n" +
+	"!purchasing_iface/v1/payment.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\"\xe1\x01\n" +
 	"\x0fSupplierBalance\x12\x1f\n" +
 	"\vsupplier_id\x18\x01 \x01(\tR\n" +
 	"supplierId\x12#\n" +
@@ -597,7 +810,19 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\"v\n" +
 	"\x1cListSupplierPaymentsResponse\x12@\n" +
 	"\bpayments\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierPaymentR\bpayments\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\x8b\x03\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xaf\x01\n" +
+	"\x12PurchaseOverpayErr\x12*\n" +
+	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\x02 \x01(\tR\x04poNo\x12)\n" +
+	"\x10requested_amount\x18\x03 \x01(\x03R\x0frequestedAmount\x12-\n" +
+	"\x12outstanding_amount\x18\x04 \x01(\x03R\x11outstandingAmount\"1\n" +
+	"\x19PaymentAccountRequiredErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\"\x8a\x02\n" +
+	"\x19PurchasePaymentServiceErr\x12B\n" +
+	"\tpo_voided\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\bpoVoided\x12C\n" +
+	"\aoverpay\x18\x02 \x01(\v2'.purchasing_iface.v1.PurchaseOverpayErrH\x00R\aoverpay\x12[\n" +
+	"\x10account_required\x18\x03 \x01(\v2..purchasing_iface.v1.PaymentAccountRequiredErrH\x00R\x0faccountRequiredB\a\n" +
+	"\x05error2\x8b\x03\n" +
 	"\x16PurchasePaymentService\x12h\n" +
 	"\vPayPurchase\x12'.purchasing_iface.v1.PayPurchaseRequest\x1a(.purchasing_iface.v1.PayPurchaseResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
 	"\x13GetSupplierBalances\x12/.purchasing_iface.v1.GetSupplierBalancesRequest\x1a0.purchasing_iface.v1.GetSupplierBalancesResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x83\x01\n" +
@@ -615,7 +840,7 @@ func file_purchasing_iface_v1_payment_proto_rawDescGZIP() []byte {
 	return file_purchasing_iface_v1_payment_proto_rawDescData
 }
 
-var file_purchasing_iface_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_purchasing_iface_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_purchasing_iface_v1_payment_proto_goTypes = []any{
 	(*SupplierBalance)(nil),              // 0: purchasing_iface.v1.SupplierBalance
 	(*PayPurchaseRequest)(nil),           // 1: purchasing_iface.v1.PayPurchaseRequest
@@ -625,21 +850,28 @@ var file_purchasing_iface_v1_payment_proto_goTypes = []any{
 	(*SupplierPayment)(nil),              // 5: purchasing_iface.v1.SupplierPayment
 	(*ListSupplierPaymentsRequest)(nil),  // 6: purchasing_iface.v1.ListSupplierPaymentsRequest
 	(*ListSupplierPaymentsResponse)(nil), // 7: purchasing_iface.v1.ListSupplierPaymentsResponse
+	(*PurchaseOverpayErr)(nil),           // 8: purchasing_iface.v1.PurchaseOverpayErr
+	(*PaymentAccountRequiredErr)(nil),    // 9: purchasing_iface.v1.PaymentAccountRequiredErr
+	(*PurchasePaymentServiceErr)(nil),    // 10: purchasing_iface.v1.PurchasePaymentServiceErr
+	(*OrderStatusErr)(nil),               // 11: purchasing_iface.v1.OrderStatusErr
 }
 var file_purchasing_iface_v1_payment_proto_depIdxs = []int32{
-	0, // 0: purchasing_iface.v1.GetSupplierBalancesResponse.balances:type_name -> purchasing_iface.v1.SupplierBalance
-	5, // 1: purchasing_iface.v1.ListSupplierPaymentsResponse.payments:type_name -> purchasing_iface.v1.SupplierPayment
-	1, // 2: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
-	3, // 3: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
-	6, // 4: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
-	2, // 5: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
-	4, // 6: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
-	7, // 7: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0,  // 0: purchasing_iface.v1.GetSupplierBalancesResponse.balances:type_name -> purchasing_iface.v1.SupplierBalance
+	5,  // 1: purchasing_iface.v1.ListSupplierPaymentsResponse.payments:type_name -> purchasing_iface.v1.SupplierPayment
+	11, // 2: purchasing_iface.v1.PurchasePaymentServiceErr.po_voided:type_name -> purchasing_iface.v1.OrderStatusErr
+	8,  // 3: purchasing_iface.v1.PurchasePaymentServiceErr.overpay:type_name -> purchasing_iface.v1.PurchaseOverpayErr
+	9,  // 4: purchasing_iface.v1.PurchasePaymentServiceErr.account_required:type_name -> purchasing_iface.v1.PaymentAccountRequiredErr
+	1,  // 5: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
+	3,  // 6: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
+	6,  // 7: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
+	2,  // 8: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
+	4,  // 9: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
+	7,  // 10: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
+	8,  // [8:11] is the sub-list for method output_type
+	5,  // [5:8] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_payment_proto_init() }
@@ -647,13 +879,19 @@ func file_purchasing_iface_v1_payment_proto_init() {
 	if File_purchasing_iface_v1_payment_proto != nil {
 		return
 	}
+	file_purchasing_iface_v1_order_proto_init()
+	file_purchasing_iface_v1_payment_proto_msgTypes[10].OneofWrappers = []any{
+		(*PurchasePaymentServiceErr_PoVoided)(nil),
+		(*PurchasePaymentServiceErr_Overpay)(nil),
+		(*PurchasePaymentServiceErr_AccountRequired)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_payment_proto_rawDesc), len(file_purchasing_iface_v1_payment_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

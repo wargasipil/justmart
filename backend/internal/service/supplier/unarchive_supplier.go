@@ -25,11 +25,11 @@ func (s *SupplierService) UnarchiveSupplier(
 		"name = ? AND active = ? AND id <> ?", sup.Name, true, sup.ID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+		return nil, errNameTaken(s.db.WithContext(ctx), sup.Name, sup.ID)
 	}
 	if err := s.db.WithContext(ctx).Model(sup).Update("active", true).Error; err != nil {
 		// Backstop: a rare race lost the pre-check; never leak the raw constraint.
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+		return nil, errNameTaken(s.db.WithContext(ctx), sup.Name, sup.ID)
 	}
 	sup.Active = true
 	return connect.NewResponse(&inventoryifacev1.UnarchiveSupplierResponse{Supplier: supplierToProto(sup)}), nil

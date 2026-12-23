@@ -6,7 +6,9 @@ import (
 
 	"connectrpc.com/connect"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -20,11 +22,11 @@ func (s *Service) GetFinancialStatements(
 	req *connect.Request[financeifacev1.GetFinancialStatementsRequest],
 ) (*connect.Response[financeifacev1.GetFinancialStatementsResponse], error) {
 	if req.Msg.FromUnix <= 0 || req.Msg.ToUnix <= req.Msg.FromUnix {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.range_invalid")
+		return nil, errs.Invalid("statement.range_invalid", &errorifacev1.InvalidFieldErr{Field: "period"})
 	}
 	from, to := time.Unix(req.Msg.FromUnix, 0), time.Unix(req.Msg.ToUnix, 0)
 	if to.Sub(from) > maxStatementDays*24*time.Hour {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.range_too_long")
+		return nil, errs.Invalid("statement.range_too_long", &errorifacev1.InvalidFieldErr{Field: "period", Rule: "max_days", Max: maxStatementDays - 1})
 	}
 	db := s.db.WithContext(ctx)
 	settings, err := LoadSettings(ctx, db)

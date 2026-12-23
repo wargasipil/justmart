@@ -5,13 +5,15 @@
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { OrderStatusErr } from "./order_pb";
+import { file_purchasing_iface_v1_order } from "./order_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file purchasing_iface/v1/return.proto.
  */
 export const file_purchasing_iface_v1_return: GenFile = /*@__PURE__*/
-  fileDesc("CiBwdXJjaGFzaW5nX2lmYWNlL3YxL3JldHVybi5wcm90bxITcHVyY2hhc2luZ19pZmFjZS52MSKLAgoOUHVyY2hhc2VSZXR1cm4SCgoCaWQYASABKAkSEQoJcmV0dXJuX25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhQKDHdhcmVob3VzZV9pZBgEIAEoCRITCgtyZXR1cm5lZF9hdBgFIAEoCRITCgtyZXR1cm5lZF9ieRgGIAEoCRIOCgZyZWFzb24YByABKAkSDAoEbm90ZRgIIAEoCRIVCg1yZWZ1bmRfYW1vdW50GAkgASgDEhIKCmNyZWF0ZWRfYXQYCiABKAMSNgoFaXRlbXMYCyADKAsyJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuSXRlbSLyAQoSUHVyY2hhc2VSZXR1cm5JdGVtEgoKAmlkGAEgASgJEhoKEnB1cmNoYXNlX3JldHVybl9pZBgCIAEoCRIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYAyABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgEIAEoCRISCgpwcm9kdWN0X2lkGAUgASgJEhAKCGJhdGNoX2lkGAYgASgJEgsKA3F0eRgHIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYCCABKAMSEQoJdW5pdF9uYW1lGAkgASgJEhMKC3VuaXRfZmFjdG9yGAogASgDIkAKD1JldHVybkxpbmVJbnB1dBIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFIqABChtDcmVhdGVQdXJjaGFzZVJldHVyblJlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSEwoLcmV0dXJuZWRfYXQYAiABKAkSDgoGcmVhc29uGAMgASgJEgwKBG5vdGUYBCABKAkSMwoFbGluZXMYBSADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVJbnB1dCJcChxDcmVhdGVQdXJjaGFzZVJldHVyblJlc3BvbnNlEjwKD3B1cmNoYXNlX3JldHVybhgBIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZXR1cm4iVgoaTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImIKG0xpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZRI0CgdyZXR1cm5zGAEgAygLMiMucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJldHVybhINCgV0b3RhbBgCIAEoBSImChhHZXRQdXJjaGFzZVJldHVyblJlcXVlc3QSCgoCaWQYASABKAkiWQoZR2V0UHVyY2hhc2VSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuMpwDChVQdXJjaGFzZVJldHVyblNlcnZpY2USgwEKFENyZWF0ZVB1cmNoYXNlUmV0dXJuEjAucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZVJldHVyblJlcXVlc3QaMS5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVB1cmNoYXNlUmV0dXJuUmVzcG9uc2UiBoq1GAIBAhKAAQoTTGlzdFB1cmNoYXNlUmV0dXJucxIvLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZSIGirUYAgECEnoKEUdldFB1cmNoYXNlUmV0dXJuEi0ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZVJldHVyblJlcXVlc3QaLi5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFB1cmNoYXNlUmV0dXJuUmVzcG9uc2UiBoq1GAIBAkJHWkVnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3B1cmNoYXNpbmdfaWZhY2UvdjE7cHVyY2hhc2luZ2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
+  fileDesc("CiBwdXJjaGFzaW5nX2lmYWNlL3YxL3JldHVybi5wcm90bxITcHVyY2hhc2luZ19pZmFjZS52MSKLAgoOUHVyY2hhc2VSZXR1cm4SCgoCaWQYASABKAkSEQoJcmV0dXJuX25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhQKDHdhcmVob3VzZV9pZBgEIAEoCRITCgtyZXR1cm5lZF9hdBgFIAEoCRITCgtyZXR1cm5lZF9ieRgGIAEoCRIOCgZyZWFzb24YByABKAkSDAoEbm90ZRgIIAEoCRIVCg1yZWZ1bmRfYW1vdW50GAkgASgDEhIKCmNyZWF0ZWRfYXQYCiABKAMSNgoFaXRlbXMYCyADKAsyJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuSXRlbSLyAQoSUHVyY2hhc2VSZXR1cm5JdGVtEgoKAmlkGAEgASgJEhoKEnB1cmNoYXNlX3JldHVybl9pZBgCIAEoCRIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYAyABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgEIAEoCRISCgpwcm9kdWN0X2lkGAUgASgJEhAKCGJhdGNoX2lkGAYgASgJEgsKA3F0eRgHIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYCCABKAMSEQoJdW5pdF9uYW1lGAkgASgJEhMKC3VuaXRfZmFjdG9yGAogASgDIkAKD1JldHVybkxpbmVJbnB1dBIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFIqABChtDcmVhdGVQdXJjaGFzZVJldHVyblJlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSEwoLcmV0dXJuZWRfYXQYAiABKAkSDgoGcmVhc29uGAMgASgJEgwKBG5vdGUYBCABKAkSMwoFbGluZXMYBSADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVJbnB1dCJcChxDcmVhdGVQdXJjaGFzZVJldHVyblJlc3BvbnNlEjwKD3B1cmNoYXNlX3JldHVybhgBIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZXR1cm4iVgoaTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImIKG0xpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZRI0CgdyZXR1cm5zGAEgAygLMiMucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJldHVybhINCgV0b3RhbBgCIAEoBSImChhHZXRQdXJjaGFzZVJldHVyblJlcXVlc3QSCgoCaWQYASABKAkiWQoZR2V0UHVyY2hhc2VSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuIkcKDVJldHVybkxpbmVFcnISIAoYcHVyY2hhc2VfcmVjZWlwdF9pdGVtX2lkGAEgASgJEhQKDHByb2R1Y3RfbmFtZRgCIAEoCSLYAQoYUHVyY2hhc2VSZXR1cm5TZXJ2aWNlRXJyEj0KDm5vdF9yZXR1cm5hYmxlGAEgASgLMiMucHVyY2hhc2luZ19pZmFjZS52MS5PcmRlclN0YXR1c0VyckgAEjwKDmR1cGxpY2F0ZV9saW5lGAIgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5MaW5lRXJySAASNgoIbm9fYmF0Y2gYAyABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVFcnJIAEIHCgVlcnJvcjKcAwoVUHVyY2hhc2VSZXR1cm5TZXJ2aWNlEoMBChRDcmVhdGVQdXJjaGFzZVJldHVybhIwLnB1cmNoYXNpbmdfaWZhY2UudjEuQ3JlYXRlUHVyY2hhc2VSZXR1cm5SZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZVJldHVyblJlc3BvbnNlIgaKtRgCAQISgAEKE0xpc3RQdXJjaGFzZVJldHVybnMSLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybnNSZXF1ZXN0GjAucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0UHVyY2hhc2VSZXR1cm5zUmVzcG9uc2UiBoq1GAIBAhJ6ChFHZXRQdXJjaGFzZVJldHVybhItLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VSZXR1cm5SZXF1ZXN0Gi4ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZVJldHVyblJlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order]);
 
 /**
  * Partial purchase return ("retur pembelian"): received goods sent back to the
@@ -321,6 +323,66 @@ export type GetPurchaseReturnResponse = Message<"purchasing_iface.v1.GetPurchase
  */
 export const GetPurchaseReturnResponseSchema: GenMessage<GetPurchaseReturnResponse> = /*@__PURE__*/
   messageDesc(file_purchasing_iface_v1_return, 8);
+
+/**
+ * ---- Typed errors (docs/errors.md, card E4) ----
+ * (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+ *
+ * @generated from message purchasing_iface.v1.ReturnLineErr
+ */
+export type ReturnLineErr = Message<"purchasing_iface.v1.ReturnLineErr"> & {
+  /**
+   * @generated from field: string purchase_receipt_item_id = 1;
+   */
+  purchaseReceiptItemId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnLineErr.
+ * Use `create(ReturnLineErrSchema)` to create a new message.
+ */
+export const ReturnLineErrSchema: GenMessage<ReturnLineErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 9);
+
+/**
+ * @generated from message purchasing_iface.v1.PurchaseReturnServiceErr
+ */
+export type PurchaseReturnServiceErr = Message<"purchasing_iface.v1.PurchaseReturnServiceErr"> & {
+  /**
+   * @generated from oneof purchasing_iface.v1.PurchaseReturnServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: purchasing_iface.v1.OrderStatusErr not_returnable = 1;
+     */
+    value: OrderStatusErr;
+    case: "notReturnable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnLineErr duplicate_line = 2;
+     */
+    value: ReturnLineErr;
+    case: "duplicateLine";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnLineErr no_batch = 3;
+     */
+    value: ReturnLineErr;
+    case: "noBatch";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PurchaseReturnServiceErr.
+ * Use `create(PurchaseReturnServiceErrSchema)` to create a new message.
+ */
+export const PurchaseReturnServiceErrSchema: GenMessage<PurchaseReturnServiceErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 10);
 
 /**
  * @generated from service purchasing_iface.v1.PurchaseReturnService

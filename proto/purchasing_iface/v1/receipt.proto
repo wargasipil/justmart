@@ -3,6 +3,7 @@ syntax = "proto3";
 package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "purchasing_iface/v1/order.proto";
 import "inventory_iface/v1/batch.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
@@ -154,4 +155,38 @@ message ReplaceReceiptRequest {
 message ReplaceReceiptResponse {
   PurchaseReceipt receipt = 1;     // the NEW receipt
   PurchaseReceipt replaced = 2;    // the old one, now voided with replaced_by_id
+}
+
+// ---- Typed errors (docs/errors.md, card E4) ----
+// A line receives more than is still to come. requested / remaining are in
+// unit_name: the unit the line was counted in when the remainder divides by
+// it, else the product's base unit.
+message ReceiveExceedsRemainingErr {
+  string purchase_order_item_id = 1;
+  string product_id = 2;
+  string product_name = 3;
+  string unit_name = 4;
+  int64 requested = 5;
+  int64 remaining = 6;
+}
+// Pharmacy: this medicine must have an expiry date.
+message ReceiveExpiryRequiredErr { string product_id = 1; string product_name = 2; }
+// Pharmacy: the lot is already expired.
+message ReceiveExpiryPastErr { string product_id = 1; string product_name = 2; int64 expiry_unix = 3; }
+// A lot of the receipt was touched since it arrived (sold, moved, counted).
+message ReceiptLotErr { string receipt_id = 1; string receipt_no = 2; string product_name = 3; string batch_number = 4; }
+message ReceiptVoidedErr { string receipt_id = 1; string receipt_no = 2; }
+
+message PurchaseReceiptServiceErr {
+  oneof error {
+    OrderStatusErr not_receivable = 1;
+    ReceiveExceedsRemainingErr exceeds_remaining = 2;
+    ReceiveExpiryRequiredErr expiry_required = 3;
+    ReceiveExpiryPastErr expiry_past = 4;
+    UnitNotPurchasableErr unit_not_purchasable = 5;
+    ReceiptLotErr lot_consumed = 6;
+    ReceiptLotErr lot_in_stocktake = 7;
+    OrderStatusErr po_closed = 8;
+    ReceiptVoidedErr already_voided = 9;
+  }
 }

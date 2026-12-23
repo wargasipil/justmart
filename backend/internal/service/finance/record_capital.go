@@ -8,6 +8,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,7 +24,7 @@ func (s *FinanceService) RecordCapital(
 		return nil, err
 	}
 	if req.Msg.Amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return nil, errAmount("amount", 1)
 	}
 	var amount int64
 	switch req.Msg.Direction {
@@ -32,7 +33,7 @@ func (s *FinanceService) RecordCapital(
 	case financeifacev1.CapitalDirection_CAPITAL_DIRECTION_OUT:
 		amount = -req.Msg.Amount
 	default:
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.direction_required")
+		return nil, errs.Required("finance.direction_required", "direction")
 	}
 	var e *model.FinancialAccountEntry
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -45,7 +46,7 @@ func (s *FinanceService) RecordCapital(
 			return err
 		}
 		if acc.Status != statusActive {
-			return errArchived()
+			return errArchived(acc)
 		}
 		e, err = post(tx, acc, entryArgs{Kind: kindCapital, Amount: amount, OccurredAt: when,
 			Note: req.Msg.Note, ActorID: caller.UserID})

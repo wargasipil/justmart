@@ -1524,7 +1524,8 @@
     },
     "supplier": {
       "codeTaken": "This supplier code is already in use",
-      "nameTaken": "An active supplier with this name already exists"
+      "nameTaken": "An active supplier with this name already exists",
+      "notFound": "Supplier not found"
     },
     "priceAgreement": {
       "exists": "An agreement for this supplier, product and unit already exists",
@@ -1601,7 +1602,14 @@
       "expiryPast": "That lot has already expired — a pharmacy can't receive expired stock",
       "expiryRequired": "A prescription $t(glossary.product) always expires — enter the date from the pack",
       "notEditable": "This order can no longer be edited.",
-      "editHasReceipts": "An order that has already had a delivery cannot be edited."
+      "editHasReceipts": "An order that has already had a delivery cannot be edited.",
+      "poNotFound": "Restock order not found",
+      "receiptNotFound": "Delivery not found",
+      "returnNotFound": "Return not found",
+      "returnedAtInvalid": "Enter a valid return date",
+      "dateInvalid": "Enter a valid date (YYYY-MM-DD)",
+      "notSendable": "Only a draft restock order can be sent",
+      "notVoidable": "Only a draft or sent restock order can be cancelled"
     },
     "transfer": {
       "sameWarehouse": "Source and destination warehouses must differ",

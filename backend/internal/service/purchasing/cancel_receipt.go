@@ -11,6 +11,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -63,11 +64,11 @@ func (p *PurchaseReceipts) CancelReceipt(
 		return nil, err
 	}
 	if strings.TrimSpace(req.Msg.Id) == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.receipt_required")
+		return nil, errs.Required("purchasing.receipt_required", "id")
 	}
 	reason := strings.TrimSpace(req.Msg.Reason)
 	if reason == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.reason_required")
+		return nil, errs.Required("purchasing.reason_required", "reason")
 	}
 	receiptID := strings.TrimSpace(req.Msg.Id)
 
@@ -99,12 +100,12 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 	var r model.PurchaseReceipt
 	if e := tx.Preload("Items").Where("id = ?", receiptID).First(&r).Error; e != nil {
 		if errors.Is(e, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("receipt not found"))
+			return nil, errReceiptNotFound(receiptID)
 		}
 		return nil, connect.NewError(connect.CodeInternal, e)
 	}
 	if r.VoidedAt != nil {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, cancelBlockedVoided)
+		return nil, errReceiptVoided(&r)
 	}
 
 	// Lock the PO: received_qty and status are about to move.
@@ -113,7 +114,7 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 		return nil, e
 	}
 	if po.Status == poStatusClosed {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, cancelBlockedPOClosed)
+		return nil, errCancelPOClosed(po)
 	}
 
 	// Lock every lot first, in one deterministic-order statement, so a
@@ -151,7 +152,7 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 				return nil, connect.NewError(connect.CodeInternal, e)
 			}
 			if len(mvs) != 1 || mvs[0].Type != "PURCHASE" || mvs[0].Qty != item.Qty {
-				return nil, common.TokenError(connect.CodeFailedPrecondition, cancelBlockedConsumed)
+				return nil, errReceiptLot(tx, cancelBlockedConsumed, &r, item)
 			}
 
 			// stocktake_lines.batch_id is a NOT NULL FK, so an open session
@@ -163,7 +164,7 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 				return nil, connect.NewError(connect.CodeInternal, e)
 			}
 			if stocktakeLines > 0 {
-				return nil, common.TokenError(connect.CodeFailedPrecondition, cancelBlockedStocktake)
+				return nil, errReceiptLot(tx, cancelBlockedStocktake, &r, item)
 			}
 
 			// Drop the receipt line's reference before the batch row goes, so

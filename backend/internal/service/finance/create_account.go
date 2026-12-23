@@ -8,6 +8,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -24,10 +25,10 @@ func (s *FinanceService) CreateAccount(
 	}
 	typ := typeToString(req.Msg.Type)
 	if typ == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.type_required")
+		return nil, errs.Required("finance.type_required", "type")
 	}
 	if req.Msg.OpeningBalance < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.opening_negative")
+		return nil, errs.Min("finance.opening_negative", "opening_balance", 0)
 	}
 	f := cleanFields(req.Msg.Name, req.Msg.Provider, req.Msg.AccountNumber, req.Msg.HolderName, req.Msg.Description)
 

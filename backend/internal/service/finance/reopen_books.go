@@ -9,6 +9,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -28,7 +29,7 @@ func (s *FinanceService) ReopenBooks(
 	}
 	reason := strings.TrimSpace(req.Msg.Reason)
 	if reason == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.reason_required")
+		return nil, errs.Required("finance.reason_required", "reason")
 	}
 	to := strings.TrimSpace(req.Msg.ClosedThrough)
 	if to != "" {
@@ -43,10 +44,10 @@ func (s *FinanceService) ReopenBooks(
 			return err
 		}
 		if b.ClosedThrough == "" {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.books_not_closed")
+			return errBooksNotClosed()
 		}
 		if to >= b.ClosedThrough {
-			return common.TokenError(connect.CodeInvalidArgument, "finance.close_date_invalid")
+			return errReopenDateInvalid(b.ClosedThrough, to)
 		}
 		row, err = s.moveBooks(tx, b, to, true, reason, caller.UserID)
 		return err

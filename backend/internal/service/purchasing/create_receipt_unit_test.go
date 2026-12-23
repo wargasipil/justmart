@@ -9,6 +9,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -98,6 +99,13 @@ func TestCreateReceipt_InAnotherUnit(t *testing.T) {
 	err := e.receiveIn(po, stripID, 16, "RCV-UNIT-B2")
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
 	require.Equal(t, "purchasing.receive_exceeds_remaining", tokenOf(t, err))
+	// The refusal names the line, in the unit it was counted in (card E4).
+	ex, ok := errs.Detail[*purchasingifacev1.PurchaseReceiptServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, "RCV-UNIT product", ex.GetExceedsRemaining().GetProductName())
+	require.Equal(t, "strip", ex.GetExceedsRemaining().GetUnitName())
+	require.Equal(t, int64(16), ex.GetExceedsRemaining().GetRequested())
+	require.Equal(t, int64(15), ex.GetExceedsRemaining().GetRemaining())
 
 	require.NoError(t, e.receiveIn(po, stripID, 15, "RCV-UNIT-B3"))
 	var item model.PurchaseOrderItem
@@ -139,4 +147,8 @@ func TestCreateReceipt_LineUnitNoLongerPurchasable(t *testing.T) {
 	err := e.receiveIn(po2, strip2, 1, "RCV-OLDU2-B1")
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
 	require.Equal(t, "purchasing.unit_not_purchasable", tokenOf(t, err))
+	un, ok := errs.Detail[*purchasingifacev1.PurchaseReceiptServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, "RCV-OLDU2 product", un.GetUnitNotPurchasable().GetProductName())
+	require.Equal(t, "strip", un.GetUnitNotPurchasable().GetUnitName())
 }

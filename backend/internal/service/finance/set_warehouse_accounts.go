@@ -9,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -25,7 +26,7 @@ func (s *FinanceService) SetWarehouseAccounts(
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := common.RowLock(tx).Where("id = ?", req.Msg.WarehouseId).First(&w).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "finance.warehouse_not_found")
+				return errs.NotFound("finance.warehouse_not_found", "warehouse", req.Msg.WarehouseId, "")
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
@@ -38,7 +39,7 @@ func (s *FinanceService) SetWarehouseAccounts(
 				return err
 			}
 			if acc.Status != statusActive {
-				return errArchived()
+				return errArchived(acc)
 			}
 		}
 		w.CashAccountID, w.NonCashAccountID = nullable(req.Msg.CashAccountId), nullable(req.Msg.NonCashAccountId)

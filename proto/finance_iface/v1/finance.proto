@@ -698,3 +698,64 @@ message PayTaxResponse {
   TaxPayment payment = 1;
   AccountEntry entry = 2;
 }
+
+// ---- Typed errors (docs/errors.md, card E4) ----
+// kind fields are the stored words (INCOME, EXPENSE, TRANSFER, ...); the
+// screens say them through serverErrors.kinds.*.
+message BalanceNotZeroErr { string account_id = 1; string account_name = 2; int64 balance_amount = 3; }
+// The account receives a warehouse's takings (Pengaturan > Kas & bank).
+message AccountInUseErr { string account_id = 1; string account_name = 2; repeated string warehouse_names = 3; }
+message SameAccountErr { string field = 1; string account_id = 2; string account_name = 3; }
+// Tutup buku: a date inside the closed period (closed through closed_through_unix).
+message PeriodClosedErr { int64 closed_through_unix = 1; int64 date_unix = 2; }
+// CloseBooks to a day already closed.
+message BooksAlreadyClosedErr { string field = 1; int64 closed_through_unix = 2; int64 requested_unix = 3; }
+message BooksNotClosedErr {}
+// ReopenBooks: the new closing day must be before the current one.
+message ReopenDateInvalidErr { string field = 1; int64 closed_through_unix = 2; int64 requested_unix = 3; }
+// CloseBooks: only a day before today can be closed.
+message CloseDateNotPastErr { string field = 1; int64 requested_unix = 2; }
+message CategoryKindMismatchErr { string field = 1; string category_id = 2; string category_name = 3; string category_kind = 4; string wanted_kind = 5; }
+message EntryNotReversibleErr { string entry_id = 1; string kind = 2; }
+message EntryAlreadyReversedErr { string entry_id = 1; string kind = 2; }
+message AssetDisposedErr { string asset_id = 1; string asset_name = 2; int64 disposed_unix = 3; }
+// A disposal dated before the asset was bought.
+message AssetDateBeforePurchaseErr { string field = 1; string asset_name = 2; int64 purchase_unix = 3; }
+// A residual value that is not below the cost.
+message AssetResidualInvalidErr { string field = 1; int64 cost_amount = 2; }
+// PayTax above what the month still owes.
+message TaxOverpaidErr { string field = 1; int64 period_month_unix = 2; int64 owed_amount = 3; int64 requested_amount = 4; }
+// A cash count line with a note value <= 0 or a negative count.
+message CashCountInvalidErr { int64 denomination_amount = 1; int64 count = 2; }
+// The counted notes add up to another figure than the balance typed in.
+message CashCountMismatchErr { int64 counted_amount = 1; int64 actual_amount = 2; }
+// A note-by-note count is for a cash box only.
+message CashCountCashOnlyErr { string account_id = 1; string account_name = 2; }
+// A reconcile with a difference needs a note saying why.
+message ReconcileNoteRequiredErr { string field = 1; int64 difference_amount = 2; }
+
+message FinanceServiceErr {
+  oneof error {
+    BalanceNotZeroErr balance_not_zero = 1;
+    AccountInUseErr account_in_use = 2;
+    SameAccountErr same_account = 3;
+    PeriodClosedErr period_closed = 4;
+    BooksAlreadyClosedErr books_already_closed = 5;
+    BooksNotClosedErr books_not_closed = 6;
+    ReopenDateInvalidErr reopen_date_invalid = 7;
+    CloseDateNotPastErr close_date_not_past = 8;
+    CategoryKindMismatchErr category_kind_mismatch = 9;
+    EntryNotReversibleErr entry_not_reversible = 10;
+    EntryAlreadyReversedErr entry_already_reversed = 11;
+    AssetDisposedErr asset_disposed = 12;
+    AssetDateBeforePurchaseErr asset_date_before_purchase = 13;
+    AssetResidualInvalidErr asset_residual_invalid = 14;
+    TaxOverpaidErr tax_overpaid = 15;
+    CashCountInvalidErr cash_count_invalid = 16;
+    CashCountMismatchErr cash_count_mismatch = 17;
+    CashCountCashOnlyErr cash_count_cash_only = 18;
+    ReconcileNoteRequiredErr note_required = 19;
+    // The entry is itself a reversal (Batalkan transaksi) and cannot be undone.
+    EntryNotReversibleErr entry_is_reversal = 20;
+  }
+}

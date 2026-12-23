@@ -3,13 +3,13 @@ package supplier
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -34,12 +34,12 @@ func supplierFilters(includeInactive bool, query string) func(*gorm.DB) *gorm.DB
 
 func (s *SupplierService) load(ctx context.Context, id string) (*model.Supplier, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("supplier.id_required", "id")
 	}
 	var sup model.Supplier
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&sup).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("supplier %s not found", id))
+		return nil, errSupplierNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

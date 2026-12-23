@@ -31,13 +31,13 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 			"invoice_no":  strings.TrimSpace(req.Msg.InvoiceNo),
 			"ppn_enabled": req.Msg.PpnEnabled,
 		}
-		if e, err := parseDateMaybe(req.Msg.InvoiceDate); err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+		if e, err := parseDateMaybe("invoice_date", req.Msg.InvoiceDate); err != nil {
+			return err
 		} else {
 			updates["invoice_date"] = e
 		}
-		if e, err := parseDateMaybe(req.Msg.DueAt); err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+		if e, err := parseDateMaybe("due_at", req.Msg.DueAt); err != nil {
+			return err
 		} else {
 			updates["due_at"] = e
 		}
@@ -55,12 +55,12 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 			}
 			for _, in := range req.Msg.Items {
 				if in.OrderedQty <= 0 {
-					return common.TokenError(connect.CodeInvalidArgument, "purchasing.qty_invalid")
+					return errQty()
 				}
 				if in.UnitCostPrice < 0 || in.PackCostPrice < 0 {
-					return common.TokenError(connect.CodeInvalidArgument, "purchasing.cost_negative")
+					return errCostNegative(in)
 				}
-				unit, err := resolvePurchaseUnit(tx, in.ProductId, in.ProductUnitId)
+				unit, err := resolvePurchaseUnit(tx, in.ProductId, in.ProductUnitId, false)
 				if err != nil {
 					return err
 				}
@@ -90,7 +90,7 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 					UnitFactor:      unit.Factor,
 					// Same rule as CreatePurchaseOrder: the pabrik is what the buyer
 					// read off the invoice, never a guess from the product's list.
-					ManufacturerID:  manufacturerRef(in.ManufacturerId),
+					ManufacturerID: manufacturerRef(in.ManufacturerId),
 				}
 				items = append(items, it)
 			}

@@ -129,7 +129,8 @@ func TestV2StockIn_StockImportAndAddBatch(t *testing.T) {
 		"NOPE"+m+",5,,,,\n")
 	p.TestID("import-next").Click()
 	san_e2e.Expect(p.TestID("import-row-2")).ToContainText("Baru")
-	san_e2e.Expect(p.TestID("import-row-3")).ToContainText("SKU tidak ada")
+	// The row names the SKU nobody has (its typed error, card E3).
+	san_e2e.Expect(p.TestID("import-row-3")).ToContainText("Tidak ada produk dengan SKU NOPE" + m)
 	// A batch number stays on one line (an ellipsis + the whole code as a
 	// tooltip when it is too long), never broken mid-code.
 	code := p.TestID("import-row-2").CSS(`[title="` + lotImp + `"]`)
@@ -191,7 +192,7 @@ func TestV2StockIn_Adjust(t *testing.T) {
 	dlg.Role("button", "Simpan koreksi").Click()
 	san_e2e.Expect(dlg.Text("/^Paling banyak 10 pcs/")).ToBeVisible()
 	dlg.TestID("adjust-qty").Fill("3")
-	dlg.TestID("adjust-reason").SelectOption("MISCOUNT")
+	chooseValue(dlg.TestID("adjust-reason"), "MISCOUNT")
 	san_e2e.Expect(dlg.Text("Stok batch: 10 → 7 pcs")).ToBeVisible()
 	stinShot(p, "adjust-1280")
 	dlg.Role("button", "Simpan koreksi").Click()
@@ -211,7 +212,7 @@ func TestV2StockIn_Adjust(t *testing.T) {
 	ph.TestID("product-adjust").Click()
 	pd := ph.TestID("adjust-dialog")
 	san_e2e.Expect(pd).ToBeVisible()
-	pd.TestID("adjust-lot").SelectOption(stinLotID(t, s, sabun, empty))
+	chooseValue(pd.TestID("adjust-lot"), stinLotID(t, s, sabun, empty))
 	pd.TestID("adjust-qty").Fill("4")
 	san_e2e.Expect(pd.Text("Stok batch: 0 → 4 pcs")).ToBeVisible()
 	NoSideScroll(t, ph)
@@ -339,7 +340,7 @@ func TestV2StockIn_Phone(t *testing.T) {
 	dlg.Role("button", "/^"+aqua.GetName()+"/").Click()
 	dlg.TestID("add-batch-qty").Fill("1")
 	dlg.TestID("add-batch-number").Fill("AB-" + m) // stkLots keys lots by number
-	dlg.Label("Satuan").SelectOption("dus (24)")
+	chooseNamed(dlg, "Satuan", "dus (24)")
 	san_e2e.Expect(dlg.Text("= 24 botol")).ToBeVisible()
 	dlg.Role("button", "Tidak kedaluwarsa").Click()
 	san_e2e.Expect(dlg.Role("button", "Isi tanggal")).ToBeVisible()

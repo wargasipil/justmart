@@ -435,6 +435,71 @@
     },
     "productPriceTierService": {
       "tierTaken": "Sudah ada harga grosir {{productName}} mulai {{minQty}} {{unitName}} ({{tierPrice}})"
+    },
+    "purchaseOrderService": {
+      "notSendable": "Restok {{poNo}} sudah {{status}}; hanya draf yang bisa dikirim.",
+      "notVoidable": "Restok {{poNo}} sudah {{status}}; hanya draf atau restok yang sudah dikirim yang bisa dibatalkan.",
+      "notEditable": "Restok {{poNo}} sudah {{status}} dan tidak bisa diubah lagi.",
+      "editHasReceipts": "Restok {{poNo}} sudah punya penerimaan barang, jadi tidak bisa diubah. Batalkan dan buat ulang bila perlu.",
+      "unitNotPurchasable": "Satuan {{unitName}} untuk {{productName}} tidak bisa dipakai untuk membeli."
+    },
+    "purchaseReceiptService": {
+      "notReceivable": "Restok {{poNo}} sedang {{status}}; barang hanya bisa diterima dari restok yang sudah dikirim.",
+      "exceedsRemaining": "{{productName}}: diterima {{requested}} {{unitName}}, padahal sisa yang belum datang tinggal {{remaining}} {{unitName}}.",
+      "expiryRequired": "{{productName}} wajib punya tanggal kedaluwarsa.",
+      "expiryPast": "{{productName}} sudah kedaluwarsa ({{expiryUnix}}) dan tidak boleh diterima.",
+      "unitNotPurchasable": "Satuan {{unitName}} untuk {{productName}} tidak bisa dipakai untuk membeli.",
+      "lotConsumed": "Penerimaan {{receiptNo}} tidak bisa dibatalkan: lot {{batchNumber}} {{productName}} sudah terpakai (terjual, dipindah, atau dihitung). Pakai retur ke pemasok.",
+      "lotInStocktake": "Penerimaan {{receiptNo}} tidak bisa dibatalkan: lot {{batchNumber}} {{productName}} ada di opname yang masih berjalan. Hapus barisnya dari opname dulu.",
+      "poClosed": "Restok {{poNo}} sudah ditutup, jadi penerimaannya tidak bisa dibatalkan.",
+      "alreadyVoided": "Penerimaan {{receiptNo}} sudah dibatalkan."
+    },
+    "purchaseReturnService": {
+      "notReturnable": "Restok {{poNo}} sedang {{status}}; retur hanya untuk barang yang sudah diterima.",
+      "duplicateLine": "{{productName}} muncul dua kali di retur ini.",
+      "noBatch": "{{productName}} tidak punya lot yang bisa diretur."
+    },
+    "purchasePaymentService": {
+      "poVoided": "Restok {{poNo}} sudah dibatalkan, jadi tidak bisa dibayar.",
+      "overpay": "Pembayaran {{requestedAmount}} melebihi sisa utang restok {{poNo}} ({{outstandingAmount}}).",
+      "accountRequired": "Pilih akun kas atau bank tempat uangnya keluar."
+    },
+    "financeService": {
+      "balanceNotZero": "Akun {{accountName}} masih bersaldo {{balanceAmount}}. Kosongkan saldonya dulu sebelum diarsipkan.",
+      "accountInUse": "Akun {{accountName}} masih menerima uang penjualan gudang {{warehouseNames}}. Ganti dulu di pengaturan akun penjualan.",
+      "sameAccount": "Akun asal dan tujuan sama ({{accountName}}).",
+      "periodClosed": "Buku sudah ditutup sampai {{closedThroughUnix}}. Tanggal {{dateUnix}} tidak bisa dicatat; pilih tanggal sesudahnya atau buka buku dulu.",
+      "booksAlreadyClosed": "Buku sudah ditutup sampai {{closedThroughUnix}}; pilih tanggal sesudahnya.",
+      "booksNotClosed": "Buku belum pernah ditutup.",
+      "reopenDateInvalid": "Buku sekarang ditutup sampai {{closedThroughUnix}}; tanggal baru ({{requestedUnix}}) harus sebelum itu.",
+      "closeDateNotPast": "Buku hanya bisa ditutup sampai kemarin; {{requestedUnix}} belum lewat.",
+      "categoryKindMismatch": "Kategori {{categoryName}} adalah kategori {{categoryKind}}, bukan {{wantedKind}}.",
+      "entryNotReversible": "Transaksi {{kind}} tidak bisa dibatalkan di sini; koreksi lewat dokumennya sendiri atau lewat Cocokkan saldo.",
+      "entryIsReversal": "Transaksi ini adalah pembatalan dan tidak bisa dibatalkan lagi.",
+      "entryAlreadyReversed": "Transaksi {{kind}} ini sudah dibatalkan.",
+      "assetDisposed": "Aset {{assetName}} sudah dilepas pada {{disposedUnix}}.",
+      "assetDateBeforePurchase": "Tanggal pelepasan tidak boleh sebelum aset {{assetName}} dibeli ({{purchaseUnix}}).",
+      "assetResidualInvalid": "Nilai sisa harus 0 atau lebih dan di bawah harga perolehan ({{costAmount}}).",
+      "taxOverpaid": "Pajak {{periodMonthUnix}} yang belum dibayar tinggal {{owedAmount}}; pembayaran {{requestedAmount}} terlalu besar.",
+      "cashCountInvalid": "Hitungan uang tidak valid: pecahan {{denominationAmount}}, jumlah {{count}}.",
+      "cashCountMismatch": "Hasil hitung uang {{countedAmount}} tidak sama dengan saldo yang diisi ({{actualAmount}}).",
+      "cashCountCashOnly": "Hitung uang per lembar hanya untuk akun tunai; {{accountName}} bukan akun tunai.",
+      "noteRequired": "Ada selisih {{differenceAmount}}; tulis catatan penyebabnya."
+    },
+    "kinds": {
+      "income": "pemasukan",
+      "expense": "pengeluaran",
+      "capital": "modal",
+      "transfer": "pindah dana",
+      "transfer_fee": "biaya transfer",
+      "opening_balance": "saldo awal",
+      "adjustment": "penyesuaian saldo",
+      "sale": "penjualan",
+      "sale_refund": "refund penjualan",
+      "supplier_payment": "pembayaran pemasok",
+      "receivable": "pelunasan piutang",
+      "fixed_asset": "aset tetap",
+      "tax_payment": "pembayaran pajak"
     }
   }
 }

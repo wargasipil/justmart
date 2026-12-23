@@ -10,7 +10,9 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/statement"
@@ -25,19 +27,15 @@ import (
 
 const maxAssetText = 500
 
-func errAssetNotFound() error {
-	return common.TokenError(connect.CodeNotFound, "finance.asset_not_found")
-}
-
 func loadAsset(tx *gorm.DB, id string) (*model.FixedAsset, error) {
 	// Not a UUID = no such asset (Postgres would reject the comparison itself).
 	if _, err := uuid.Parse(strings.TrimSpace(id)); err != nil {
-		return nil, errAssetNotFound()
+		return nil, errAssetNotFound(id)
 	}
 	var a model.FixedAsset
 	if err := tx.Where("id = ?", id).First(&a).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errAssetNotFound()
+			return nil, errAssetNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -49,10 +47,10 @@ func (s *FinanceService) assetDate(v string) (time.Time, string, error) {
 	v = strings.TrimSpace(v)
 	d, err := statement.LocalDate(v)
 	if err != nil {
-		return time.Time{}, "", common.TokenError(connect.CodeInvalidArgument, "finance.asset_date_invalid")
+		return time.Time{}, "", errAssetDateInvalid(v)
 	}
 	if d.After(s.now()) {
-		return time.Time{}, "", common.TokenError(connect.CodeInvalidArgument, "finance.date_in_future")
+		return time.Time{}, "", errDateInFuture(d.Unix())
 	}
 	return d, d.Format(statement.DateLayout), nil
 }
@@ -60,19 +58,19 @@ func (s *FinanceService) assetDate(v string) (time.Time, string, error) {
 // assetTerms checks the editable depreciation terms against the cost.
 func assetTerms(name string, cost int64, life int32, residual int64) error {
 	if strings.TrimSpace(name) == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.asset_name_required")
+		return errs.Required("finance.asset_name_required", "name")
 	}
 	if utf8.RuneCountInString(name) > maxAssetText {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.asset_name_required")
+		return errs.Invalid("finance.asset_name_required", &errorifacev1.InvalidFieldErr{Field: "name", Rule: "max_len", Max: maxAssetText})
 	}
 	if cost <= 0 {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return errAmount("cost", 1)
 	}
 	if life <= 0 || life > 1200 {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.asset_life_invalid")
+		return errs.Invalid("finance.asset_life_invalid", &errorifacev1.InvalidFieldErr{Field: "useful_life_months", Rule: "range", Min: 1, Max: 1200})
 	}
 	if residual < 0 || residual >= cost {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.asset_residual_invalid")
+		return errAssetResidual(cost)
 	}
 	return nil
 }

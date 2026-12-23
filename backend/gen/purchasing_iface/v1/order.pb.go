@@ -1644,6 +1644,321 @@ func (x *VoidPurchaseOrderResponse) GetOrder() *PurchaseOrder {
 	return nil
 }
 
+// ---- Typed errors (docs/errors.md, card E4) ----
+// Shared by every purchasing service: a restock order in a status the action
+// does not accept (status = the stored word, SENT / VOIDED / ...).
+type OrderStatusErr struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderId string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo            string                 `protobuf:"bytes,2,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	Status          string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *OrderStatusErr) Reset() {
+	*x = OrderStatusErr{}
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderStatusErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderStatusErr) ProtoMessage() {}
+
+func (x *OrderStatusErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderStatusErr.ProtoReflect.Descriptor instead.
+func (*OrderStatusErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *OrderStatusErr) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *OrderStatusErr) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *OrderStatusErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// The unit a line names is not (or no longer) a purchasable unit of the product.
+type UnitNotPurchasableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitId        string                 `protobuf:"bytes,3,opt,name=unit_id,json=unitId,proto3" json:"unit_id,omitempty"`
+	UnitName      string                 `protobuf:"bytes,4,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnitNotPurchasableErr) Reset() {
+	*x = UnitNotPurchasableErr{}
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnitNotPurchasableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnitNotPurchasableErr) ProtoMessage() {}
+
+func (x *UnitNotPurchasableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnitNotPurchasableErr.ProtoReflect.Descriptor instead.
+func (*UnitNotPurchasableErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *UnitNotPurchasableErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *UnitNotPurchasableErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *UnitNotPurchasableErr) GetUnitId() string {
+	if x != nil {
+		return x.UnitId
+	}
+	return ""
+}
+
+func (x *UnitNotPurchasableErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+// A SENT order that already has a receipt (cancelled ones count) is not editable.
+type EditHasReceiptsErr struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderId string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo            string                 `protobuf:"bytes,2,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *EditHasReceiptsErr) Reset() {
+	*x = EditHasReceiptsErr{}
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EditHasReceiptsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EditHasReceiptsErr) ProtoMessage() {}
+
+func (x *EditHasReceiptsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EditHasReceiptsErr.ProtoReflect.Descriptor instead.
+func (*EditHasReceiptsErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *EditHasReceiptsErr) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *EditHasReceiptsErr) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+type PurchaseOrderServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PurchaseOrderServiceErr_NotSendable
+	//	*PurchaseOrderServiceErr_NotVoidable
+	//	*PurchaseOrderServiceErr_NotEditable
+	//	*PurchaseOrderServiceErr_EditHasReceipts
+	//	*PurchaseOrderServiceErr_UnitNotPurchasable
+	Error         isPurchaseOrderServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurchaseOrderServiceErr) Reset() {
+	*x = PurchaseOrderServiceErr{}
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchaseOrderServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchaseOrderServiceErr) ProtoMessage() {}
+
+func (x *PurchaseOrderServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_order_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchaseOrderServiceErr.ProtoReflect.Descriptor instead.
+func (*PurchaseOrderServiceErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_order_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *PurchaseOrderServiceErr) GetError() isPurchaseOrderServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PurchaseOrderServiceErr) GetNotSendable() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseOrderServiceErr_NotSendable); ok {
+			return x.NotSendable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseOrderServiceErr) GetNotVoidable() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseOrderServiceErr_NotVoidable); ok {
+			return x.NotVoidable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseOrderServiceErr) GetNotEditable() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseOrderServiceErr_NotEditable); ok {
+			return x.NotEditable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseOrderServiceErr) GetEditHasReceipts() *EditHasReceiptsErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseOrderServiceErr_EditHasReceipts); ok {
+			return x.EditHasReceipts
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseOrderServiceErr) GetUnitNotPurchasable() *UnitNotPurchasableErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseOrderServiceErr_UnitNotPurchasable); ok {
+			return x.UnitNotPurchasable
+		}
+	}
+	return nil
+}
+
+type isPurchaseOrderServiceErr_Error interface {
+	isPurchaseOrderServiceErr_Error()
+}
+
+type PurchaseOrderServiceErr_NotSendable struct {
+	NotSendable *OrderStatusErr `protobuf:"bytes,1,opt,name=not_sendable,json=notSendable,proto3,oneof"`
+}
+
+type PurchaseOrderServiceErr_NotVoidable struct {
+	NotVoidable *OrderStatusErr `protobuf:"bytes,2,opt,name=not_voidable,json=notVoidable,proto3,oneof"`
+}
+
+type PurchaseOrderServiceErr_NotEditable struct {
+	NotEditable *OrderStatusErr `protobuf:"bytes,3,opt,name=not_editable,json=notEditable,proto3,oneof"`
+}
+
+type PurchaseOrderServiceErr_EditHasReceipts struct {
+	EditHasReceipts *EditHasReceiptsErr `protobuf:"bytes,4,opt,name=edit_has_receipts,json=editHasReceipts,proto3,oneof"`
+}
+
+type PurchaseOrderServiceErr_UnitNotPurchasable struct {
+	UnitNotPurchasable *UnitNotPurchasableErr `protobuf:"bytes,5,opt,name=unit_not_purchasable,json=unitNotPurchasable,proto3,oneof"`
+}
+
+func (*PurchaseOrderServiceErr_NotSendable) isPurchaseOrderServiceErr_Error() {}
+
+func (*PurchaseOrderServiceErr_NotVoidable) isPurchaseOrderServiceErr_Error() {}
+
+func (*PurchaseOrderServiceErr_NotEditable) isPurchaseOrderServiceErr_Error() {}
+
+func (*PurchaseOrderServiceErr_EditHasReceipts) isPurchaseOrderServiceErr_Error() {}
+
+func (*PurchaseOrderServiceErr_UnitNotPurchasable) isPurchaseOrderServiceErr_Error() {}
+
 var File_purchasing_iface_v1_order_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_order_proto_rawDesc = "" +
@@ -1803,7 +2118,27 @@ const file_purchasing_iface_v1_order_proto_rawDesc = "" +
 	"\x18VoidPurchaseOrderRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"U\n" +
 	"\x19VoidPurchaseOrderResponse\x128\n" +
-	"\x05order\x18\x01 \x01(\v2\".purchasing_iface.v1.PurchaseOrderR\x05order*\xb4\x01\n" +
+	"\x05order\x18\x01 \x01(\v2\".purchasing_iface.v1.PurchaseOrderR\x05order\"i\n" +
+	"\x0eOrderStatusErr\x12*\n" +
+	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\x02 \x01(\tR\x04poNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\x8f\x01\n" +
+	"\x15UnitNotPurchasableErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x17\n" +
+	"\aunit_id\x18\x03 \x01(\tR\x06unitId\x12\x1b\n" +
+	"\tunit_name\x18\x04 \x01(\tR\bunitName\"U\n" +
+	"\x12EditHasReceiptsErr\x12*\n" +
+	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\x02 \x01(\tR\x04poNo\"\xb7\x03\n" +
+	"\x17PurchaseOrderServiceErr\x12H\n" +
+	"\fnot_sendable\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\vnotSendable\x12H\n" +
+	"\fnot_voidable\x18\x02 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\vnotVoidable\x12H\n" +
+	"\fnot_editable\x18\x03 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\vnotEditable\x12U\n" +
+	"\x11edit_has_receipts\x18\x04 \x01(\v2'.purchasing_iface.v1.EditHasReceiptsErrH\x00R\x0feditHasReceipts\x12^\n" +
+	"\x14unit_not_purchasable\x18\x05 \x01(\v2*.purchasing_iface.v1.UnitNotPurchasableErrH\x00R\x12unitNotPurchasableB\a\n" +
+	"\x05error*\xb4\x01\n" +
 	"\bPOStatus\x12\x19\n" +
 	"\x15PO_STATUS_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fPO_STATUS_DRAFT\x10\x01\x12\x12\n" +
@@ -1834,7 +2169,7 @@ func file_purchasing_iface_v1_order_proto_rawDescGZIP() []byte {
 }
 
 var file_purchasing_iface_v1_order_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_purchasing_iface_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_purchasing_iface_v1_order_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_purchasing_iface_v1_order_proto_goTypes = []any{
 	(POStatus)(0),                            // 0: purchasing_iface.v1.POStatus
 	(*PurchaseOrder)(nil),                    // 1: purchasing_iface.v1.PurchaseOrder
@@ -1855,6 +2190,10 @@ var file_purchasing_iface_v1_order_proto_goTypes = []any{
 	(*SendPurchaseOrderResponse)(nil),        // 16: purchasing_iface.v1.SendPurchaseOrderResponse
 	(*VoidPurchaseOrderRequest)(nil),         // 17: purchasing_iface.v1.VoidPurchaseOrderRequest
 	(*VoidPurchaseOrderResponse)(nil),        // 18: purchasing_iface.v1.VoidPurchaseOrderResponse
+	(*OrderStatusErr)(nil),                   // 19: purchasing_iface.v1.OrderStatusErr
+	(*UnitNotPurchasableErr)(nil),            // 20: purchasing_iface.v1.UnitNotPurchasableErr
+	(*EditHasReceiptsErr)(nil),               // 21: purchasing_iface.v1.EditHasReceiptsErr
+	(*PurchaseOrderServiceErr)(nil),          // 22: purchasing_iface.v1.PurchaseOrderServiceErr
 }
 var file_purchasing_iface_v1_order_proto_depIdxs = []int32{
 	0,  // 0: purchasing_iface.v1.PurchaseOrder.status:type_name -> purchasing_iface.v1.POStatus
@@ -1871,25 +2210,30 @@ var file_purchasing_iface_v1_order_proto_depIdxs = []int32{
 	1,  // 11: purchasing_iface.v1.UpdatePurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
 	1,  // 12: purchasing_iface.v1.SendPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
 	1,  // 13: purchasing_iface.v1.VoidPurchaseOrderResponse.order:type_name -> purchasing_iface.v1.PurchaseOrder
-	4,  // 14: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:input_type -> purchasing_iface.v1.ListPurchaseOrdersRequest
-	6,  // 15: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:input_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryRequest
-	9,  // 16: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:input_type -> purchasing_iface.v1.GetPurchaseOrderRequest
-	11, // 17: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:input_type -> purchasing_iface.v1.CreatePurchaseOrderRequest
-	13, // 18: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:input_type -> purchasing_iface.v1.UpdatePurchaseOrderRequest
-	15, // 19: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:input_type -> purchasing_iface.v1.SendPurchaseOrderRequest
-	17, // 20: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:input_type -> purchasing_iface.v1.VoidPurchaseOrderRequest
-	5,  // 21: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:output_type -> purchasing_iface.v1.ListPurchaseOrdersResponse
-	8,  // 22: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:output_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
-	10, // 23: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:output_type -> purchasing_iface.v1.GetPurchaseOrderResponse
-	12, // 24: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:output_type -> purchasing_iface.v1.CreatePurchaseOrderResponse
-	14, // 25: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:output_type -> purchasing_iface.v1.UpdatePurchaseOrderResponse
-	16, // 26: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:output_type -> purchasing_iface.v1.SendPurchaseOrderResponse
-	18, // 27: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:output_type -> purchasing_iface.v1.VoidPurchaseOrderResponse
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	19, // 14: purchasing_iface.v1.PurchaseOrderServiceErr.not_sendable:type_name -> purchasing_iface.v1.OrderStatusErr
+	19, // 15: purchasing_iface.v1.PurchaseOrderServiceErr.not_voidable:type_name -> purchasing_iface.v1.OrderStatusErr
+	19, // 16: purchasing_iface.v1.PurchaseOrderServiceErr.not_editable:type_name -> purchasing_iface.v1.OrderStatusErr
+	21, // 17: purchasing_iface.v1.PurchaseOrderServiceErr.edit_has_receipts:type_name -> purchasing_iface.v1.EditHasReceiptsErr
+	20, // 18: purchasing_iface.v1.PurchaseOrderServiceErr.unit_not_purchasable:type_name -> purchasing_iface.v1.UnitNotPurchasableErr
+	4,  // 19: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:input_type -> purchasing_iface.v1.ListPurchaseOrdersRequest
+	6,  // 20: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:input_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryRequest
+	9,  // 21: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:input_type -> purchasing_iface.v1.GetPurchaseOrderRequest
+	11, // 22: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:input_type -> purchasing_iface.v1.CreatePurchaseOrderRequest
+	13, // 23: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:input_type -> purchasing_iface.v1.UpdatePurchaseOrderRequest
+	15, // 24: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:input_type -> purchasing_iface.v1.SendPurchaseOrderRequest
+	17, // 25: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:input_type -> purchasing_iface.v1.VoidPurchaseOrderRequest
+	5,  // 26: purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders:output_type -> purchasing_iface.v1.ListPurchaseOrdersResponse
+	8,  // 27: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrdersSummary:output_type -> purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
+	10, // 28: purchasing_iface.v1.PurchaseOrderService.GetPurchaseOrder:output_type -> purchasing_iface.v1.GetPurchaseOrderResponse
+	12, // 29: purchasing_iface.v1.PurchaseOrderService.CreatePurchaseOrder:output_type -> purchasing_iface.v1.CreatePurchaseOrderResponse
+	14, // 30: purchasing_iface.v1.PurchaseOrderService.UpdatePurchaseOrder:output_type -> purchasing_iface.v1.UpdatePurchaseOrderResponse
+	16, // 31: purchasing_iface.v1.PurchaseOrderService.SendPurchaseOrder:output_type -> purchasing_iface.v1.SendPurchaseOrderResponse
+	18, // 32: purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder:output_type -> purchasing_iface.v1.VoidPurchaseOrderResponse
+	26, // [26:33] is the sub-list for method output_type
+	19, // [19:26] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_order_proto_init() }
@@ -1897,13 +2241,20 @@ func file_purchasing_iface_v1_order_proto_init() {
 	if File_purchasing_iface_v1_order_proto != nil {
 		return
 	}
+	file_purchasing_iface_v1_order_proto_msgTypes[21].OneofWrappers = []any{
+		(*PurchaseOrderServiceErr_NotSendable)(nil),
+		(*PurchaseOrderServiceErr_NotVoidable)(nil),
+		(*PurchaseOrderServiceErr_NotEditable)(nil),
+		(*PurchaseOrderServiceErr_EditHasReceipts)(nil),
+		(*PurchaseOrderServiceErr_UnitNotPurchasable)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_order_proto_rawDesc), len(file_purchasing_iface_v1_order_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   18,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

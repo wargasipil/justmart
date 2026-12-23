@@ -2,7 +2,6 @@ package purchasing
 
 import (
 	"context"
-	"fmt"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -21,8 +20,7 @@ func (p *PurchaseOrders) VoidPurchaseOrder(
 			return err
 		}
 		if po.Status != poStatusDraft && po.Status != poStatusSent {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only DRAFT or SENT POs can be voided; this one is %s", po.Status))
+			return errNotVoidable(po)
 		}
 		if err := tx.Model(po).Update("status", poStatusVoided).Error; err != nil {
 			return err

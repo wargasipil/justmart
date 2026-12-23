@@ -1521,7 +1521,8 @@
     },
     "supplier": {
       "codeTaken": "Kode pemasok ini sudah dipakai",
-      "nameTaken": "Pemasok aktif dengan nama ini sudah ada"
+      "nameTaken": "Pemasok aktif dengan nama ini sudah ada",
+      "notFound": "Pemasok tidak ditemukan"
     },
     "priceAgreement": {
       "exists": "Kesepakatan untuk pemasok, produk, dan satuan ini sudah ada",
@@ -1598,7 +1599,14 @@
       "expiryPast": "Lot itu sudah kedaluwarsa — apotek tidak boleh menerima stok kedaluwarsa",
       "expiryRequired": "$t(glossary.productCap) resep selalu kedaluwarsa — isi tanggal dari kemasan",
       "notEditable": "Pesanan ini sudah tidak bisa diubah.",
-      "editHasReceipts": "Pesanan yang sudah pernah menerima barang tidak bisa diubah."
+      "editHasReceipts": "Pesanan yang sudah pernah menerima barang tidak bisa diubah.",
+      "poNotFound": "Order restock tidak ditemukan",
+      "receiptNotFound": "Penerimaan barang tidak ditemukan",
+      "returnNotFound": "Retur tidak ditemukan",
+      "returnedAtInvalid": "Isi tanggal retur yang valid",
+      "dateInvalid": "Isi tanggal yang valid (TTTT-BB-HH)",
+      "notSendable": "Hanya order restock draf yang bisa dikirim",
+      "notVoidable": "Hanya order restock draf atau yang sudah dikirim yang bisa dibatalkan"
     },
     "transfer": {
       "sameWarehouse": "Gudang asal dan tujuan harus berbeda",

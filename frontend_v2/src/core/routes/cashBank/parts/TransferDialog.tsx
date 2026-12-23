@@ -68,7 +68,7 @@ export function TransferDialog({ open, onOpenChange, accounts, from }: TransferD
         notify(t(`${K}toast.moved`, { amount: fmt(form.amount!), from: nameOf(form.from), to: nameOf(form.to) }), "success");
       }}
       onError={(err) =>
-        showServerError(err, { toAccountId: "to", amount: "amount", fee: "fee", date: "when" }, (f, m) => setErrors({ [f]: m }), t)
+        showServerError(err, { fromAccountId: "from", toAccountId: "to", amount: "amount", fee: "fee", date: "when" }, (f, m) => setErrors({ [f]: m }), t)
       }
     >
       <FormField label={t(`${K}form.from`)} required error={errors.from}>

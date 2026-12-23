@@ -18,19 +18,19 @@ func (s *SupplierService) CreateSupplier(
 	name := strings.TrimSpace(req.Msg.Name)
 	code := strings.ToUpper(strings.TrimSpace(req.Msg.Code))
 	if name == "" || code == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "supplier.required")
+		return nil, errRequired(code, name)
 	}
 	db := s.db.WithContext(ctx)
 	// Pre-check uniqueness so we return a specific field token, not raw DB text.
 	if taken, e := common.ExistsBy(db, &model.Supplier{}, "code = ?", code); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.code_taken")
+		return nil, errCodeTaken(db, code, "")
 	}
 	if taken, e := common.ExistsBy(db, &model.Supplier{}, "name = ? AND active = ?", name, true); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+		return nil, errNameTaken(db, name, "")
 	}
 	sup := model.Supplier{
 		Code:              code,
@@ -52,10 +52,10 @@ func (s *SupplierService) CreateSupplier(
 		// uniqueness collision is an honest Internal; the frontend genericizes
 		// unknown/raw-DB messages, so nothing leaks.
 		if taken, e := common.ExistsBy(db, &model.Supplier{}, "code = ?", code); e == nil && taken {
-			return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.code_taken")
+			return nil, errCodeTaken(db, code, "")
 		}
 		if taken, e := common.ExistsBy(db, &model.Supplier{}, "name = ? AND active = ?", name, true); e == nil && taken {
-			return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+			return nil, errNameTaken(db, name, "")
 		}
 		return nil, common.AsConnectErr(err)
 	}

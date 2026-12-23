@@ -17,7 +17,7 @@ func (p *PurchasePayments) ListSupplierPayments(
 	req *connect.Request[purchasingifacev1.ListSupplierPaymentsRequest],
 ) (*connect.Response[purchasingifacev1.ListSupplierPaymentsResponse], error) {
 	if req.Msg.PurchaseOrderId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.po_required")
+		return nil, errPORequired()
 	}
 	db := p.db.WithContext(ctx)
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)

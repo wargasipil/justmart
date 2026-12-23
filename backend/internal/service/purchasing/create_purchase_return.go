@@ -12,6 +12,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -31,20 +32,19 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		return nil, err
 	}
 	if req.Msg.PurchaseOrderId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.po_required")
+		return nil, errPORequired()
 	}
 	if len(req.Msg.Lines) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.lines_required")
+		return nil, errs.Required("purchasing.lines_required", "lines")
 	}
 	if strings.TrimSpace(req.Msg.Reason) == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.reason_required")
+		return nil, errs.Required("purchasing.reason_required", "reason")
 	}
 	returnedAt := time.Now()
 	if s := strings.TrimSpace(req.Msg.ReturnedAt); s != "" {
 		t, perr := time.Parse(common.DateLayout, s)
 		if perr != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument,
-				fmt.Errorf("returned_at must be YYYY-MM-DD: %w", perr))
+			return nil, errDate("purchasing.returned_at_invalid", "returned_at", s)
 		}
 		returnedAt = t
 	}
@@ -60,7 +60,7 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		case poStatusPartiallyReceived, poStatusReceived, poStatusClosed:
 			// returnable
 		default:
-			return common.TokenError(connect.CodeFailedPrecondition, "purchasing.po_not_returnable")
+			return errNotReturnable(po)
 		}
 
 		returnNo, err := assignReturnNo(tx, time.Now())
@@ -84,10 +84,10 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		seen := map[string]bool{}
 		for _, line := range req.Msg.Lines {
 			if line.Qty <= 0 {
-				return common.TokenError(connect.CodeInvalidArgument, "purchasing.qty_invalid")
+				return errQty()
 			}
 			if seen[line.PurchaseReceiptItemId] {
-				return common.TokenError(connect.CodeInvalidArgument, "purchasing.duplicate_line")
+				return errDuplicateLine(tx, line.PurchaseReceiptItemId)
 			}
 			seen[line.PurchaseReceiptItemId] = true
 
@@ -95,7 +95,7 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 			var ri model.PurchaseReceiptItem
 			if e := tx.Where("id = ?", line.PurchaseReceiptItemId).First(&ri).Error; e != nil {
 				if errors.Is(e, gorm.ErrRecordNotFound) {
-					return common.TokenError(connect.CodeInvalidArgument, "purchasing.receipt_item_not_found")
+					return errLineNotFound("purchasing.receipt_item_not_found", "receipt_item", line.PurchaseReceiptItemId)
 				}
 				return connect.NewError(connect.CodeInternal, e)
 			}
@@ -104,10 +104,10 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 				return connect.NewError(connect.CodeInternal, e)
 			}
 			if rcpt.PurchaseOrderID != po.ID {
-				return common.TokenError(connect.CodeInvalidArgument, "purchasing.receipt_item_not_found")
+				return errLineNotFound("purchasing.receipt_item_not_found", "receipt_item", line.PurchaseReceiptItemId)
 			}
 			if ri.BatchID == nil {
-				return common.TokenError(connect.CodeFailedPrecondition, "purchasing.no_batch")
+				return errNoBatch(tx, ri.ID)
 			}
 			factor := ri.UnitFactor
 			if factor < 1 {
@@ -125,7 +125,7 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 				return connect.NewError(connect.CodeInternal, e)
 			}
 			if int64(baseQty) > onHand {
-				return common.TokenError(connect.CodeFailedPrecondition, "purchasing.return_exceeds_on_hand")
+				return errReturnExceedsOnHand(tx, &ri, po.WarehouseID, onHand, line.Qty)
 			}
 
 			// Negative PURCHASE_RETURN movement (goods leave to the supplier).

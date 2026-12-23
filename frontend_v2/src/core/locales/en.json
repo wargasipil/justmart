@@ -435,6 +435,71 @@
     },
     "productPriceTierService": {
       "tierTaken": "{{productName}} already has a bulk price from {{minQty}} {{unitName}} ({{tierPrice}})"
+    },
+    "purchaseOrderService": {
+      "notSendable": "Restock {{poNo}} is already {{status}}; only a draft can be sent.",
+      "notVoidable": "Restock {{poNo}} is already {{status}}; only a draft or a sent restock can be cancelled.",
+      "notEditable": "Restock {{poNo}} is already {{status}} and can no longer be edited.",
+      "editHasReceipts": "Restock {{poNo}} already has a delivery, so it cannot be edited. Cancel it and create it again if needed.",
+      "unitNotPurchasable": "The unit {{unitName}} of {{productName}} cannot be used for buying."
+    },
+    "purchaseReceiptService": {
+      "notReceivable": "Restock {{poNo}} is {{status}}; goods can only be received on a sent restock.",
+      "exceedsRemaining": "{{productName}}: receiving {{requested}} {{unitName}}, but only {{remaining}} {{unitName}} are still to come.",
+      "expiryRequired": "{{productName}} must have an expiry date.",
+      "expiryPast": "{{productName}} already expired ({{expiryUnix}}) and cannot be received.",
+      "unitNotPurchasable": "The unit {{unitName}} of {{productName}} cannot be used for buying.",
+      "lotConsumed": "Delivery {{receiptNo}} cannot be cancelled: lot {{batchNumber}} of {{productName}} has been used (sold, moved or counted). Use a return to the supplier.",
+      "lotInStocktake": "Delivery {{receiptNo}} cannot be cancelled: lot {{batchNumber}} of {{productName}} is on a stock count in progress. Remove its line from the count first.",
+      "poClosed": "Restock {{poNo}} is closed, so its deliveries cannot be cancelled.",
+      "alreadyVoided": "Delivery {{receiptNo}} is already cancelled."
+    },
+    "purchaseReturnService": {
+      "notReturnable": "Restock {{poNo}} is {{status}}; only received goods can be returned.",
+      "duplicateLine": "{{productName}} appears twice in this return.",
+      "noBatch": "{{productName}} has no lot that can be returned."
+    },
+    "purchasePaymentService": {
+      "poVoided": "Restock {{poNo}} is cancelled, so it cannot be paid.",
+      "overpay": "The payment of {{requestedAmount}} is more than what is still owed on restock {{poNo}} ({{outstandingAmount}}).",
+      "accountRequired": "Choose the cash or bank account the money leaves."
+    },
+    "financeService": {
+      "balanceNotZero": "Account {{accountName}} still holds {{balanceAmount}}. Empty it before archiving.",
+      "accountInUse": "Account {{accountName}} still receives the sales of warehouse {{warehouseNames}}. Change that in the sales accounts first.",
+      "sameAccount": "The from and to account are the same ({{accountName}}).",
+      "periodClosed": "The books are closed through {{closedThroughUnix}}. {{dateUnix}} cannot be posted; pick a later date or reopen the books.",
+      "booksAlreadyClosed": "The books are already closed through {{closedThroughUnix}}; pick a later date.",
+      "booksNotClosed": "The books have never been closed.",
+      "reopenDateInvalid": "The books are now closed through {{closedThroughUnix}}; the new date ({{requestedUnix}}) must be before that.",
+      "closeDateNotPast": "The books can only be closed through yesterday; {{requestedUnix}} has not passed yet.",
+      "categoryKindMismatch": "Category {{categoryName}} is an {{categoryKind}} category, not {{wantedKind}}.",
+      "entryNotReversible": "A {{kind}} entry cannot be reversed here; correct it through its own document or Reconcile.",
+      "entryIsReversal": "This entry is a reversal and cannot be reversed again.",
+      "entryAlreadyReversed": "This {{kind}} entry is already reversed.",
+      "assetDisposed": "Asset {{assetName}} was disposed of on {{disposedUnix}}.",
+      "assetDateBeforePurchase": "The disposal date cannot be before {{assetName}} was bought ({{purchaseUnix}}).",
+      "assetResidualInvalid": "The residual value must be 0 or more and below the cost ({{costAmount}}).",
+      "taxOverpaid": "Only {{owedAmount}} of the {{periodMonthUnix}} tax is unpaid; a payment of {{requestedAmount}} is too much.",
+      "cashCountInvalid": "Invalid cash count: note {{denominationAmount}}, count {{count}}.",
+      "cashCountMismatch": "The counted cash {{countedAmount}} differs from the balance entered ({{actualAmount}}).",
+      "cashCountCashOnly": "A note-by-note count is for cash accounts only; {{accountName}} is not a cash account.",
+      "noteRequired": "There is a difference of {{differenceAmount}}; write a note saying why."
+    },
+    "kinds": {
+      "income": "income",
+      "expense": "expense",
+      "capital": "capital",
+      "transfer": "transfer",
+      "transfer_fee": "transfer fee",
+      "opening_balance": "opening balance",
+      "adjustment": "balance adjustment",
+      "sale": "sale",
+      "sale_refund": "sale refund",
+      "supplier_payment": "supplier payment",
+      "receivable": "receivable payment",
+      "fixed_asset": "fixed asset",
+      "tax_payment": "tax payment"
     }
   }
 }

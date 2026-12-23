@@ -7,24 +7,24 @@ import (
 
 func poToProto(po *model.PurchaseOrder) *purchasingifacev1.PurchaseOrder {
 	out := &purchasingifacev1.PurchaseOrder{
-		Id:           po.ID,
-		SupplierId:   po.SupplierID,
-		Status:       poStatusFromString(po.Status),
-		Note:         po.Note,
-		InvoiceNo:    po.InvoiceNo,
-		Subtotal:     po.Subtotal,
-		CartDiscount: po.CartDiscount,
-		PpnEnabled:   po.PpnEnabled,
-		PpnRate:      po.PpnRate,
-		PpnAmount:    po.PpnAmount,
+		Id:             po.ID,
+		SupplierId:     po.SupplierID,
+		Status:         poStatusFromString(po.Status),
+		Note:           po.Note,
+		InvoiceNo:      po.InvoiceNo,
+		Subtotal:       po.Subtotal,
+		CartDiscount:   po.CartDiscount,
+		PpnEnabled:     po.PpnEnabled,
+		PpnRate:        po.PpnRate,
+		PpnAmount:      po.PpnAmount,
 		OrderedTotal:   po.OrderedTotal,
 		PaidAmount:     po.PaidAmount,
 		ReturnedAmount: po.ReturnedAmount,
 		// May go negative = a supplier credit (you returned more value than you still owed).
 		Outstanding: po.OrderedTotal - po.PaidAmount - po.ReturnedAmount,
 		CreatedBy:   po.CreatedBy,
-		CreatedAt:    po.CreatedAt.Unix(),
-		WarehouseId:  po.WarehouseID,
+		CreatedAt:   po.CreatedAt.Unix(),
+		WarehouseId: po.WarehouseID,
 	}
 	if po.PoNo != nil {
 		out.PoNo = *po.PoNo

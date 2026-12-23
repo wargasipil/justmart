@@ -82,7 +82,7 @@ export function TaxSettingsDialog({ open, onOpenChange, settings }: TaxSettingsD
       onError={(err) =>
         showServerError<Field>(
           err,
-          { pphFinalRateBp: "rate", pphFinalFreeTurnover: "free", period: "start" },
+          { pphFinalRateBp: "rate", pphFinalFreeTurnover: "free", period: "start", pphFinalStartMonth: "start" },
           (f, m) => setErrors({ [f]: m }),
           t,
         )

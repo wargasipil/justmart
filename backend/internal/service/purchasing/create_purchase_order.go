@@ -10,6 +10,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,10 +24,10 @@ func (p *PurchaseOrders) CreatePurchaseOrder(
 		return nil, err
 	}
 	if req.Msg.SupplierId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.supplier_required")
+		return nil, errs.Required("purchasing.supplier_required", "supplier_id")
 	}
 	if len(req.Msg.Items) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.items_required")
+		return nil, errs.Required("purchasing.items_required", "items")
 	}
 
 	warehouseID, err := common.ResolveWarehouse(ctx, p.db, caller)
@@ -45,13 +46,13 @@ func (p *PurchaseOrders) CreatePurchaseOrder(
 			WarehouseID: warehouseID,
 			PpnEnabled:  req.Msg.PpnEnabled,
 		}
-		if e, err := parseDateMaybe(req.Msg.InvoiceDate); err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+		if e, err := parseDateMaybe("invoice_date", req.Msg.InvoiceDate); err != nil {
+			return err
 		} else if e != nil {
 			po.InvoiceDate = e
 		}
-		if e, err := parseDateMaybe(req.Msg.DueAt); err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+		if e, err := parseDateMaybe("due_at", req.Msg.DueAt); err != nil {
+			return err
 		} else if e != nil {
 			po.DueAt = e
 		}
@@ -59,12 +60,12 @@ func (p *PurchaseOrders) CreatePurchaseOrder(
 		var items []model.PurchaseOrderItem
 		for _, in := range req.Msg.Items {
 			if in.OrderedQty <= 0 {
-				return common.TokenError(connect.CodeInvalidArgument, "purchasing.qty_invalid")
+				return errQty()
 			}
 			if in.UnitCostPrice < 0 || in.PackCostPrice < 0 {
-				return common.TokenError(connect.CodeInvalidArgument, "purchasing.cost_negative")
+				return errCostNegative(in)
 			}
-			unit, err := resolvePurchaseUnit(tx, in.ProductId, in.ProductUnitId)
+			unit, err := resolvePurchaseUnit(tx, in.ProductId, in.ProductUnitId, false)
 			if err != nil {
 				return err
 			}
@@ -93,7 +94,7 @@ func (p *PurchaseOrders) CreatePurchaseOrder(
 				// NOT defaulted from the product: a product may have several
 				// approved makers, and guessing one here would put an unverified
 				// name on the lot this line becomes at receive.
-				ManufacturerID:  manufacturerRef(in.ManufacturerId),
+				ManufacturerID: manufacturerRef(in.ManufacturerId),
 			}
 			items = append(items, it)
 		}

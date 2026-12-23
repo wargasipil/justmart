@@ -22,18 +22,18 @@ func (s *SupplierService) UpdateSupplier(
 	code := strings.ToUpper(strings.TrimSpace(req.Msg.Code))
 	name := strings.TrimSpace(req.Msg.Name)
 	if name == "" || code == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "supplier.required")
+		return nil, errRequired(code, name)
 	}
 	db := s.db.WithContext(ctx)
 	if taken, e := common.ExistsBy(db, &model.Supplier{}, "code = ? AND id <> ?", code, sup.ID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.code_taken")
+		return nil, errCodeTaken(db, code, sup.ID)
 	}
 	if taken, e := common.ExistsBy(db, &model.Supplier{}, "name = ? AND active = ? AND id <> ?", name, true, sup.ID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+		return nil, errNameTaken(db, name, sup.ID)
 	}
 	updates := map[string]any{
 		"code":                code,
@@ -49,10 +49,10 @@ func (s *SupplierService) UpdateSupplier(
 		// Same backstop as CreateSupplier: re-check instead of reporting every
 		// update failure as a duplicate code.
 		if taken, e := common.ExistsBy(db, &model.Supplier{}, "code = ? AND id <> ?", code, sup.ID); e == nil && taken {
-			return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.code_taken")
+			return nil, errCodeTaken(db, code, sup.ID)
 		}
 		if taken, e := common.ExistsBy(db, &model.Supplier{}, "name = ? AND active = ? AND id <> ?", name, true, sup.ID); e == nil && taken {
-			return nil, common.TokenError(connect.CodeAlreadyExists, "supplier.name_taken")
+			return nil, errNameTaken(db, name, sup.ID)
 		}
 		return nil, common.AsConnectErr(err)
 	}

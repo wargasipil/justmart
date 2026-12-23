@@ -7,6 +7,8 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -50,6 +52,18 @@ func OpenFromDate(closedThrough string) (time.Time, error) {
 	return d.AddDate(0, 0, 1), nil
 }
 
+// ErrPeriodClosed is the typed finance.period_closed refusal (docs/errors.md,
+// card E4): it carries the last closed day and the date that was refused, so
+// the screen can say "the books are closed through 30 Nov 2026".
+func ErrPeriodClosed(openFrom, at time.Time) *connect.Error {
+	closed := openFrom.AddDate(0, 0, -1)
+	return errs.New(connect.CodeFailedPrecondition, "finance.period_closed", &financeifacev1.FinanceServiceErr{
+		Error: &financeifacev1.FinanceServiceErr_PeriodClosed{PeriodClosed: &financeifacev1.PeriodClosedErr{
+			ClosedThroughUnix: closed.Unix(), DateUnix: at.Unix(),
+		}},
+	})
+}
+
 // RefuseClosedPeriod refuses a hand posting dated inside the closed period:
 // finance.period_closed.
 func RefuseClosedPeriod(tx *gorm.DB, at time.Time) error {
@@ -58,7 +72,7 @@ func RefuseClosedPeriod(tx *gorm.DB, at time.Time) error {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !openFrom.IsZero() && at.Before(openFrom) {
-		return TokenError(connect.CodeFailedPrecondition, "finance.period_closed")
+		return ErrPeriodClosed(openFrom, at)
 	}
 	return nil
 }

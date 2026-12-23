@@ -2,12 +2,15 @@ package statement
 
 import (
 	"context"
+	"strconv"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -27,7 +30,9 @@ func (s *Service) ListTaxPeriods(
 		year = now.Year()
 	}
 	if year < 2000 || year > now.Year() {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.year_invalid")
+		return nil, errs.Invalid("statement.year_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "year", Rule: "range", Min: 2000, Max: int64(now.Year()), Value: strconv.Itoa(year),
+		})
 	}
 	settings, err := LoadSettings(ctx, db)
 	if err != nil {

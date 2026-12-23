@@ -36,7 +36,7 @@ func (s *FinanceService) CloseBooks(
 	now := s.now().In(time.Local)
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local)
 	if !d.Before(today) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.close_date_invalid")
+		return nil, errCloseDateNotPast(to)
 	}
 	var row *model.FinanceBookClosing
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -45,7 +45,7 @@ func (s *FinanceService) CloseBooks(
 			return err
 		}
 		if b.ClosedThrough != "" && to <= b.ClosedThrough {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.books_already_closed")
+			return errBooksAlreadyClosed(b.ClosedThrough, to)
 		}
 		row, err = s.moveBooks(tx, b, to, false, "", caller.UserID)
 		return err

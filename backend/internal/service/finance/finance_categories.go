@@ -6,8 +6,8 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // Shared by the finance-category RPCs (one file each).
@@ -17,7 +17,7 @@ import (
 func checkCategoryName(tx *gorm.DB, kind, name, exceptID string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
-		return "", common.TokenError(connect.CodeInvalidArgument, "finance.name_required")
+		return "", errs.Required("finance.name_required", "name")
 	}
 	q := tx.Model(&model.FinanceCategory{}).Where("kind = ? AND LOWER(name) = LOWER(?)", kind, name)
 	if exceptID != "" {
@@ -28,7 +28,7 @@ func checkCategoryName(tx *gorm.DB, kind, name, exceptID string) (string, error)
 		return "", connect.NewError(connect.CodeInternal, err)
 	}
 	if n > 0 {
-		return "", common.TokenError(connect.CodeAlreadyExists, "finance.category_name_taken")
+		return "", errCategoryNameTaken(tx, kind, name, exceptID)
 	}
 	return name, nil
 }

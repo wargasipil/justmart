@@ -35,7 +35,7 @@ func lockBooks(tx *gorm.DB) (*model.FinanceBooks, error) {
 func parseClosedThrough(s string) (time.Time, error) {
 	d, err := time.ParseInLocation(common.ClosedThroughLayout, s, time.Local)
 	if err != nil {
-		return time.Time{}, common.TokenError(connect.CodeInvalidArgument, "finance.close_date_invalid")
+		return time.Time{}, errCloseDateInvalid(s)
 	}
 	return d, nil
 }

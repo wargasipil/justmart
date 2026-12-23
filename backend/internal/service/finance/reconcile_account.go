@@ -43,12 +43,12 @@ func (s *FinanceService) ReconcileAccount(
 		var sum int64
 		for _, l := range req.Msg.CashCount {
 			if l.Denomination <= 0 || l.Count < 0 {
-				return nil, common.TokenError(connect.CodeInvalidArgument, "finance.cash_count_invalid")
+				return nil, errCashCountInvalid(l.Denomination, l.Count)
 			}
 			sum += l.Denomination * l.Count
 		}
 		if actual != 0 && actual != sum {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "finance.cash_count_mismatch")
+			return nil, errCashCountMismatch(sum, actual)
 		}
 		actual = sum
 		b, err := json.Marshal(cashCountJSON(req.Msg.CashCount))
@@ -69,10 +69,10 @@ func (s *FinanceService) ReconcileAccount(
 			return err
 		}
 		if acc.Status != statusActive {
-			return errArchived()
+			return errArchived(acc)
 		}
 		if countJSON != "" && acc.Type != typeCash {
-			return common.TokenError(connect.CodeInvalidArgument, "finance.cash_count_cash_only")
+			return errCashCountCashOnly(acc)
 		}
 		book := acc.Balance
 		if req.Msg.StatementAt != 0 {
@@ -84,7 +84,7 @@ func (s *FinanceService) ReconcileAccount(
 		}
 		diff := actual - book
 		if diff != 0 && note == "" {
-			return common.TokenError(connect.CodeInvalidArgument, "finance.note_required")
+			return errReconcileNote(diff)
 		}
 		rec = model.FinancialAccountReconciliation{
 			AccountID:     acc.ID,

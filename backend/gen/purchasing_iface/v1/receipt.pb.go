@@ -1003,11 +1003,528 @@ func (x *ReplaceReceiptResponse) GetReplaced() *PurchaseReceipt {
 	return nil
 }
 
+// ---- Typed errors (docs/errors.md, card E4) ----
+// A line receives more than is still to come. requested / remaining are in
+// unit_name: the unit the line was counted in when the remainder divides by
+// it, else the product's base unit.
+type ReceiveExceedsRemainingErr struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderItemId string                 `protobuf:"bytes,1,opt,name=purchase_order_item_id,json=purchaseOrderItemId,proto3" json:"purchase_order_item_id,omitempty"`
+	ProductId           string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName         string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitName            string                 `protobuf:"bytes,4,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	Requested           int64                  `protobuf:"varint,5,opt,name=requested,proto3" json:"requested,omitempty"`
+	Remaining           int64                  `protobuf:"varint,6,opt,name=remaining,proto3" json:"remaining,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ReceiveExceedsRemainingErr) Reset() {
+	*x = ReceiveExceedsRemainingErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiveExceedsRemainingErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiveExceedsRemainingErr) ProtoMessage() {}
+
+func (x *ReceiveExceedsRemainingErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiveExceedsRemainingErr.ProtoReflect.Descriptor instead.
+func (*ReceiveExceedsRemainingErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ReceiveExceedsRemainingErr) GetPurchaseOrderItemId() string {
+	if x != nil {
+		return x.PurchaseOrderItemId
+	}
+	return ""
+}
+
+func (x *ReceiveExceedsRemainingErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ReceiveExceedsRemainingErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ReceiveExceedsRemainingErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *ReceiveExceedsRemainingErr) GetRequested() int64 {
+	if x != nil {
+		return x.Requested
+	}
+	return 0
+}
+
+func (x *ReceiveExceedsRemainingErr) GetRemaining() int64 {
+	if x != nil {
+		return x.Remaining
+	}
+	return 0
+}
+
+// Pharmacy: this medicine must have an expiry date.
+type ReceiveExpiryRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiveExpiryRequiredErr) Reset() {
+	*x = ReceiveExpiryRequiredErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiveExpiryRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiveExpiryRequiredErr) ProtoMessage() {}
+
+func (x *ReceiveExpiryRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiveExpiryRequiredErr.ProtoReflect.Descriptor instead.
+func (*ReceiveExpiryRequiredErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ReceiveExpiryRequiredErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ReceiveExpiryRequiredErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// Pharmacy: the lot is already expired.
+type ReceiveExpiryPastErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ExpiryUnix    int64                  `protobuf:"varint,3,opt,name=expiry_unix,json=expiryUnix,proto3" json:"expiry_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiveExpiryPastErr) Reset() {
+	*x = ReceiveExpiryPastErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiveExpiryPastErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiveExpiryPastErr) ProtoMessage() {}
+
+func (x *ReceiveExpiryPastErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiveExpiryPastErr.ProtoReflect.Descriptor instead.
+func (*ReceiveExpiryPastErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ReceiveExpiryPastErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ReceiveExpiryPastErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ReceiveExpiryPastErr) GetExpiryUnix() int64 {
+	if x != nil {
+		return x.ExpiryUnix
+	}
+	return 0
+}
+
+// A lot of the receipt was touched since it arrived (sold, moved, counted).
+type ReceiptLotErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ReceiptId     string                 `protobuf:"bytes,1,opt,name=receipt_id,json=receiptId,proto3" json:"receipt_id,omitempty"`
+	ReceiptNo     string                 `protobuf:"bytes,2,opt,name=receipt_no,json=receiptNo,proto3" json:"receipt_no,omitempty"`
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	BatchNumber   string                 `protobuf:"bytes,4,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiptLotErr) Reset() {
+	*x = ReceiptLotErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiptLotErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiptLotErr) ProtoMessage() {}
+
+func (x *ReceiptLotErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiptLotErr.ProtoReflect.Descriptor instead.
+func (*ReceiptLotErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ReceiptLotErr) GetReceiptId() string {
+	if x != nil {
+		return x.ReceiptId
+	}
+	return ""
+}
+
+func (x *ReceiptLotErr) GetReceiptNo() string {
+	if x != nil {
+		return x.ReceiptNo
+	}
+	return ""
+}
+
+func (x *ReceiptLotErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ReceiptLotErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+type ReceiptVoidedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ReceiptId     string                 `protobuf:"bytes,1,opt,name=receipt_id,json=receiptId,proto3" json:"receipt_id,omitempty"`
+	ReceiptNo     string                 `protobuf:"bytes,2,opt,name=receipt_no,json=receiptNo,proto3" json:"receipt_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiptVoidedErr) Reset() {
+	*x = ReceiptVoidedErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiptVoidedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiptVoidedErr) ProtoMessage() {}
+
+func (x *ReceiptVoidedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiptVoidedErr.ProtoReflect.Descriptor instead.
+func (*ReceiptVoidedErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ReceiptVoidedErr) GetReceiptId() string {
+	if x != nil {
+		return x.ReceiptId
+	}
+	return ""
+}
+
+func (x *ReceiptVoidedErr) GetReceiptNo() string {
+	if x != nil {
+		return x.ReceiptNo
+	}
+	return ""
+}
+
+type PurchaseReceiptServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PurchaseReceiptServiceErr_NotReceivable
+	//	*PurchaseReceiptServiceErr_ExceedsRemaining
+	//	*PurchaseReceiptServiceErr_ExpiryRequired
+	//	*PurchaseReceiptServiceErr_ExpiryPast
+	//	*PurchaseReceiptServiceErr_UnitNotPurchasable
+	//	*PurchaseReceiptServiceErr_LotConsumed
+	//	*PurchaseReceiptServiceErr_LotInStocktake
+	//	*PurchaseReceiptServiceErr_PoClosed
+	//	*PurchaseReceiptServiceErr_AlreadyVoided
+	Error         isPurchaseReceiptServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurchaseReceiptServiceErr) Reset() {
+	*x = PurchaseReceiptServiceErr{}
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchaseReceiptServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchaseReceiptServiceErr) ProtoMessage() {}
+
+func (x *PurchaseReceiptServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_receipt_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchaseReceiptServiceErr.ProtoReflect.Descriptor instead.
+func (*PurchaseReceiptServiceErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_receipt_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *PurchaseReceiptServiceErr) GetError() isPurchaseReceiptServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetNotReceivable() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_NotReceivable); ok {
+			return x.NotReceivable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetExceedsRemaining() *ReceiveExceedsRemainingErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_ExceedsRemaining); ok {
+			return x.ExceedsRemaining
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetExpiryRequired() *ReceiveExpiryRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_ExpiryRequired); ok {
+			return x.ExpiryRequired
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetExpiryPast() *ReceiveExpiryPastErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_ExpiryPast); ok {
+			return x.ExpiryPast
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetUnitNotPurchasable() *UnitNotPurchasableErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_UnitNotPurchasable); ok {
+			return x.UnitNotPurchasable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetLotConsumed() *ReceiptLotErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_LotConsumed); ok {
+			return x.LotConsumed
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetLotInStocktake() *ReceiptLotErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_LotInStocktake); ok {
+			return x.LotInStocktake
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetPoClosed() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_PoClosed); ok {
+			return x.PoClosed
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReceiptServiceErr) GetAlreadyVoided() *ReceiptVoidedErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_AlreadyVoided); ok {
+			return x.AlreadyVoided
+		}
+	}
+	return nil
+}
+
+type isPurchaseReceiptServiceErr_Error interface {
+	isPurchaseReceiptServiceErr_Error()
+}
+
+type PurchaseReceiptServiceErr_NotReceivable struct {
+	NotReceivable *OrderStatusErr `protobuf:"bytes,1,opt,name=not_receivable,json=notReceivable,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_ExceedsRemaining struct {
+	ExceedsRemaining *ReceiveExceedsRemainingErr `protobuf:"bytes,2,opt,name=exceeds_remaining,json=exceedsRemaining,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_ExpiryRequired struct {
+	ExpiryRequired *ReceiveExpiryRequiredErr `protobuf:"bytes,3,opt,name=expiry_required,json=expiryRequired,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_ExpiryPast struct {
+	ExpiryPast *ReceiveExpiryPastErr `protobuf:"bytes,4,opt,name=expiry_past,json=expiryPast,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_UnitNotPurchasable struct {
+	UnitNotPurchasable *UnitNotPurchasableErr `protobuf:"bytes,5,opt,name=unit_not_purchasable,json=unitNotPurchasable,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_LotConsumed struct {
+	LotConsumed *ReceiptLotErr `protobuf:"bytes,6,opt,name=lot_consumed,json=lotConsumed,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_LotInStocktake struct {
+	LotInStocktake *ReceiptLotErr `protobuf:"bytes,7,opt,name=lot_in_stocktake,json=lotInStocktake,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_PoClosed struct {
+	PoClosed *OrderStatusErr `protobuf:"bytes,8,opt,name=po_closed,json=poClosed,proto3,oneof"`
+}
+
+type PurchaseReceiptServiceErr_AlreadyVoided struct {
+	AlreadyVoided *ReceiptVoidedErr `protobuf:"bytes,9,opt,name=already_voided,json=alreadyVoided,proto3,oneof"`
+}
+
+func (*PurchaseReceiptServiceErr_NotReceivable) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_ExceedsRemaining) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_ExpiryRequired) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_ExpiryPast) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_UnitNotPurchasable) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_LotConsumed) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_LotInStocktake) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_PoClosed) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_AlreadyVoided) isPurchaseReceiptServiceErr_Error() {}
+
 var File_purchasing_iface_v1_receipt_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_receipt_proto_rawDesc = "" +
 	"\n" +
-	"!purchasing_iface/v1/receipt.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1einventory_iface/v1/batch.proto\"\xbd\x04\n" +
+	"!purchasing_iface/v1/receipt.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\x1a\x1einventory_iface/v1/batch.proto\"\xbd\x04\n" +
 	"\x0fPurchaseReceipt\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -1097,7 +1614,49 @@ const file_purchasing_iface_v1_receipt_proto_rawDesc = "" +
 	"invoice_no\x18\x06 \x01(\tR\tinvoiceNo\"\x9a\x01\n" +
 	"\x16ReplaceReceiptResponse\x12>\n" +
 	"\areceipt\x18\x01 \x01(\v2$.purchasing_iface.v1.PurchaseReceiptR\areceipt\x12@\n" +
-	"\breplaced\x18\x02 \x01(\v2$.purchasing_iface.v1.PurchaseReceiptR\breplaced2\xbf\x04\n" +
+	"\breplaced\x18\x02 \x01(\v2$.purchasing_iface.v1.PurchaseReceiptR\breplaced\"\xec\x01\n" +
+	"\x1aReceiveExceedsRemainingErr\x123\n" +
+	"\x16purchase_order_item_id\x18\x01 \x01(\tR\x13purchaseOrderItemId\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12\x1b\n" +
+	"\tunit_name\x18\x04 \x01(\tR\bunitName\x12\x1c\n" +
+	"\trequested\x18\x05 \x01(\x03R\trequested\x12\x1c\n" +
+	"\tremaining\x18\x06 \x01(\x03R\tremaining\"\\\n" +
+	"\x18ReceiveExpiryRequiredErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"y\n" +
+	"\x14ReceiveExpiryPastErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1f\n" +
+	"\vexpiry_unix\x18\x03 \x01(\x03R\n" +
+	"expiryUnix\"\x93\x01\n" +
+	"\rReceiptLotErr\x12\x1d\n" +
+	"\n" +
+	"receipt_id\x18\x01 \x01(\tR\treceiptId\x12\x1d\n" +
+	"\n" +
+	"receipt_no\x18\x02 \x01(\tR\treceiptNo\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12!\n" +
+	"\fbatch_number\x18\x04 \x01(\tR\vbatchNumber\"P\n" +
+	"\x10ReceiptVoidedErr\x12\x1d\n" +
+	"\n" +
+	"receipt_id\x18\x01 \x01(\tR\treceiptId\x12\x1d\n" +
+	"\n" +
+	"receipt_no\x18\x02 \x01(\tR\treceiptNo\"\x87\x06\n" +
+	"\x19PurchaseReceiptServiceErr\x12L\n" +
+	"\x0enot_receivable\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\rnotReceivable\x12^\n" +
+	"\x11exceeds_remaining\x18\x02 \x01(\v2/.purchasing_iface.v1.ReceiveExceedsRemainingErrH\x00R\x10exceedsRemaining\x12X\n" +
+	"\x0fexpiry_required\x18\x03 \x01(\v2-.purchasing_iface.v1.ReceiveExpiryRequiredErrH\x00R\x0eexpiryRequired\x12L\n" +
+	"\vexpiry_past\x18\x04 \x01(\v2).purchasing_iface.v1.ReceiveExpiryPastErrH\x00R\n" +
+	"expiryPast\x12^\n" +
+	"\x14unit_not_purchasable\x18\x05 \x01(\v2*.purchasing_iface.v1.UnitNotPurchasableErrH\x00R\x12unitNotPurchasable\x12G\n" +
+	"\flot_consumed\x18\x06 \x01(\v2\".purchasing_iface.v1.ReceiptLotErrH\x00R\vlotConsumed\x12N\n" +
+	"\x10lot_in_stocktake\x18\a \x01(\v2\".purchasing_iface.v1.ReceiptLotErrH\x00R\x0elotInStocktake\x12B\n" +
+	"\tpo_closed\x18\b \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\bpoClosed\x12N\n" +
+	"\x0ealready_voided\x18\t \x01(\v2%.purchasing_iface.v1.ReceiptVoidedErrH\x00R\ralreadyVoidedB\a\n" +
+	"\x05error2\xbf\x04\n" +
 	"\x16PurchaseReceiptService\x12n\n" +
 	"\rCreateReceipt\x12).purchasing_iface.v1.CreateReceiptRequest\x1a*.purchasing_iface.v1.CreateReceiptResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12k\n" +
 	"\fListReceipts\x12(.purchasing_iface.v1.ListReceiptsRequest\x1a).purchasing_iface.v1.ListReceiptsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12e\n" +
@@ -1118,27 +1677,35 @@ func file_purchasing_iface_v1_receipt_proto_rawDescGZIP() []byte {
 	return file_purchasing_iface_v1_receipt_proto_rawDescData
 }
 
-var file_purchasing_iface_v1_receipt_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_purchasing_iface_v1_receipt_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_purchasing_iface_v1_receipt_proto_goTypes = []any{
-	(*PurchaseReceipt)(nil),        // 0: purchasing_iface.v1.PurchaseReceipt
-	(*PurchaseReceiptItem)(nil),    // 1: purchasing_iface.v1.PurchaseReceiptItem
-	(*ReceiveLineInput)(nil),       // 2: purchasing_iface.v1.ReceiveLineInput
-	(*CreateReceiptRequest)(nil),   // 3: purchasing_iface.v1.CreateReceiptRequest
-	(*CreateReceiptResponse)(nil),  // 4: purchasing_iface.v1.CreateReceiptResponse
-	(*ListReceiptsRequest)(nil),    // 5: purchasing_iface.v1.ListReceiptsRequest
-	(*ListReceiptsResponse)(nil),   // 6: purchasing_iface.v1.ListReceiptsResponse
-	(*GetReceiptRequest)(nil),      // 7: purchasing_iface.v1.GetReceiptRequest
-	(*GetReceiptResponse)(nil),     // 8: purchasing_iface.v1.GetReceiptResponse
-	(*CancelReceiptRequest)(nil),   // 9: purchasing_iface.v1.CancelReceiptRequest
-	(*CancelReceiptResponse)(nil),  // 10: purchasing_iface.v1.CancelReceiptResponse
-	(*ReplaceReceiptRequest)(nil),  // 11: purchasing_iface.v1.ReplaceReceiptRequest
-	(*ReplaceReceiptResponse)(nil), // 12: purchasing_iface.v1.ReplaceReceiptResponse
-	(v1.ExpirySource)(0),           // 13: inventory_iface.v1.ExpirySource
+	(*PurchaseReceipt)(nil),            // 0: purchasing_iface.v1.PurchaseReceipt
+	(*PurchaseReceiptItem)(nil),        // 1: purchasing_iface.v1.PurchaseReceiptItem
+	(*ReceiveLineInput)(nil),           // 2: purchasing_iface.v1.ReceiveLineInput
+	(*CreateReceiptRequest)(nil),       // 3: purchasing_iface.v1.CreateReceiptRequest
+	(*CreateReceiptResponse)(nil),      // 4: purchasing_iface.v1.CreateReceiptResponse
+	(*ListReceiptsRequest)(nil),        // 5: purchasing_iface.v1.ListReceiptsRequest
+	(*ListReceiptsResponse)(nil),       // 6: purchasing_iface.v1.ListReceiptsResponse
+	(*GetReceiptRequest)(nil),          // 7: purchasing_iface.v1.GetReceiptRequest
+	(*GetReceiptResponse)(nil),         // 8: purchasing_iface.v1.GetReceiptResponse
+	(*CancelReceiptRequest)(nil),       // 9: purchasing_iface.v1.CancelReceiptRequest
+	(*CancelReceiptResponse)(nil),      // 10: purchasing_iface.v1.CancelReceiptResponse
+	(*ReplaceReceiptRequest)(nil),      // 11: purchasing_iface.v1.ReplaceReceiptRequest
+	(*ReplaceReceiptResponse)(nil),     // 12: purchasing_iface.v1.ReplaceReceiptResponse
+	(*ReceiveExceedsRemainingErr)(nil), // 13: purchasing_iface.v1.ReceiveExceedsRemainingErr
+	(*ReceiveExpiryRequiredErr)(nil),   // 14: purchasing_iface.v1.ReceiveExpiryRequiredErr
+	(*ReceiveExpiryPastErr)(nil),       // 15: purchasing_iface.v1.ReceiveExpiryPastErr
+	(*ReceiptLotErr)(nil),              // 16: purchasing_iface.v1.ReceiptLotErr
+	(*ReceiptVoidedErr)(nil),           // 17: purchasing_iface.v1.ReceiptVoidedErr
+	(*PurchaseReceiptServiceErr)(nil),  // 18: purchasing_iface.v1.PurchaseReceiptServiceErr
+	(v1.ExpirySource)(0),               // 19: inventory_iface.v1.ExpirySource
+	(*OrderStatusErr)(nil),             // 20: purchasing_iface.v1.OrderStatusErr
+	(*UnitNotPurchasableErr)(nil),      // 21: purchasing_iface.v1.UnitNotPurchasableErr
 }
 var file_purchasing_iface_v1_receipt_proto_depIdxs = []int32{
 	1,  // 0: purchasing_iface.v1.PurchaseReceipt.items:type_name -> purchasing_iface.v1.PurchaseReceiptItem
-	13, // 1: purchasing_iface.v1.PurchaseReceiptItem.expiry_source:type_name -> inventory_iface.v1.ExpirySource
-	13, // 2: purchasing_iface.v1.ReceiveLineInput.expiry_source:type_name -> inventory_iface.v1.ExpirySource
+	19, // 1: purchasing_iface.v1.PurchaseReceiptItem.expiry_source:type_name -> inventory_iface.v1.ExpirySource
+	19, // 2: purchasing_iface.v1.ReceiveLineInput.expiry_source:type_name -> inventory_iface.v1.ExpirySource
 	2,  // 3: purchasing_iface.v1.CreateReceiptRequest.lines:type_name -> purchasing_iface.v1.ReceiveLineInput
 	0,  // 4: purchasing_iface.v1.CreateReceiptResponse.receipt:type_name -> purchasing_iface.v1.PurchaseReceipt
 	0,  // 5: purchasing_iface.v1.ListReceiptsResponse.receipts:type_name -> purchasing_iface.v1.PurchaseReceipt
@@ -1147,21 +1714,30 @@ var file_purchasing_iface_v1_receipt_proto_depIdxs = []int32{
 	2,  // 8: purchasing_iface.v1.ReplaceReceiptRequest.lines:type_name -> purchasing_iface.v1.ReceiveLineInput
 	0,  // 9: purchasing_iface.v1.ReplaceReceiptResponse.receipt:type_name -> purchasing_iface.v1.PurchaseReceipt
 	0,  // 10: purchasing_iface.v1.ReplaceReceiptResponse.replaced:type_name -> purchasing_iface.v1.PurchaseReceipt
-	3,  // 11: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:input_type -> purchasing_iface.v1.CreateReceiptRequest
-	5,  // 12: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:input_type -> purchasing_iface.v1.ListReceiptsRequest
-	7,  // 13: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:input_type -> purchasing_iface.v1.GetReceiptRequest
-	9,  // 14: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:input_type -> purchasing_iface.v1.CancelReceiptRequest
-	11, // 15: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:input_type -> purchasing_iface.v1.ReplaceReceiptRequest
-	4,  // 16: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:output_type -> purchasing_iface.v1.CreateReceiptResponse
-	6,  // 17: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:output_type -> purchasing_iface.v1.ListReceiptsResponse
-	8,  // 18: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:output_type -> purchasing_iface.v1.GetReceiptResponse
-	10, // 19: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:output_type -> purchasing_iface.v1.CancelReceiptResponse
-	12, // 20: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:output_type -> purchasing_iface.v1.ReplaceReceiptResponse
-	16, // [16:21] is the sub-list for method output_type
-	11, // [11:16] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	20, // 11: purchasing_iface.v1.PurchaseReceiptServiceErr.not_receivable:type_name -> purchasing_iface.v1.OrderStatusErr
+	13, // 12: purchasing_iface.v1.PurchaseReceiptServiceErr.exceeds_remaining:type_name -> purchasing_iface.v1.ReceiveExceedsRemainingErr
+	14, // 13: purchasing_iface.v1.PurchaseReceiptServiceErr.expiry_required:type_name -> purchasing_iface.v1.ReceiveExpiryRequiredErr
+	15, // 14: purchasing_iface.v1.PurchaseReceiptServiceErr.expiry_past:type_name -> purchasing_iface.v1.ReceiveExpiryPastErr
+	21, // 15: purchasing_iface.v1.PurchaseReceiptServiceErr.unit_not_purchasable:type_name -> purchasing_iface.v1.UnitNotPurchasableErr
+	16, // 16: purchasing_iface.v1.PurchaseReceiptServiceErr.lot_consumed:type_name -> purchasing_iface.v1.ReceiptLotErr
+	16, // 17: purchasing_iface.v1.PurchaseReceiptServiceErr.lot_in_stocktake:type_name -> purchasing_iface.v1.ReceiptLotErr
+	20, // 18: purchasing_iface.v1.PurchaseReceiptServiceErr.po_closed:type_name -> purchasing_iface.v1.OrderStatusErr
+	17, // 19: purchasing_iface.v1.PurchaseReceiptServiceErr.already_voided:type_name -> purchasing_iface.v1.ReceiptVoidedErr
+	3,  // 20: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:input_type -> purchasing_iface.v1.CreateReceiptRequest
+	5,  // 21: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:input_type -> purchasing_iface.v1.ListReceiptsRequest
+	7,  // 22: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:input_type -> purchasing_iface.v1.GetReceiptRequest
+	9,  // 23: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:input_type -> purchasing_iface.v1.CancelReceiptRequest
+	11, // 24: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:input_type -> purchasing_iface.v1.ReplaceReceiptRequest
+	4,  // 25: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:output_type -> purchasing_iface.v1.CreateReceiptResponse
+	6,  // 26: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:output_type -> purchasing_iface.v1.ListReceiptsResponse
+	8,  // 27: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:output_type -> purchasing_iface.v1.GetReceiptResponse
+	10, // 28: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:output_type -> purchasing_iface.v1.CancelReceiptResponse
+	12, // 29: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:output_type -> purchasing_iface.v1.ReplaceReceiptResponse
+	25, // [25:30] is the sub-list for method output_type
+	20, // [20:25] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_receipt_proto_init() }
@@ -1169,13 +1745,25 @@ func file_purchasing_iface_v1_receipt_proto_init() {
 	if File_purchasing_iface_v1_receipt_proto != nil {
 		return
 	}
+	file_purchasing_iface_v1_order_proto_init()
+	file_purchasing_iface_v1_receipt_proto_msgTypes[18].OneofWrappers = []any{
+		(*PurchaseReceiptServiceErr_NotReceivable)(nil),
+		(*PurchaseReceiptServiceErr_ExceedsRemaining)(nil),
+		(*PurchaseReceiptServiceErr_ExpiryRequired)(nil),
+		(*PurchaseReceiptServiceErr_ExpiryPast)(nil),
+		(*PurchaseReceiptServiceErr_UnitNotPurchasable)(nil),
+		(*PurchaseReceiptServiceErr_LotConsumed)(nil),
+		(*PurchaseReceiptServiceErr_LotInStocktake)(nil),
+		(*PurchaseReceiptServiceErr_PoClosed)(nil),
+		(*PurchaseReceiptServiceErr_AlreadyVoided)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_receipt_proto_rawDesc), len(file_purchasing_iface_v1_receipt_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

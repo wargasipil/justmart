@@ -30,14 +30,14 @@ func (s *FinanceService) ArchiveAccount(
 			return nil
 		}
 		if acc.Balance != 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.balance_not_zero")
+			return errBalanceNotZero(acc)
 		}
 		use, err := warehouseUse(tx, []string{acc.ID})
 		if err != nil {
 			return err
 		}
 		if use[acc.ID] > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.account_in_use")
+			return errAccountInUse(tx, acc)
 		}
 		acc.Status, acc.UpdatedAt = statusArchived, time.Now()
 		return tx.Model(&model.FinancialAccount{}).Where("id = ?", acc.ID).

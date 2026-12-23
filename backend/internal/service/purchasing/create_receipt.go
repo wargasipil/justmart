@@ -12,6 +12,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -25,7 +26,7 @@ func (p *PurchaseReceipts) CreateReceipt(
 		return nil, err
 	}
 	if req.Msg.PurchaseOrderId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.po_required")
+		return nil, errPORequired()
 	}
 	receivedAt, err := checkReceiptInput(req.Msg.Lines, req.Msg.ReceivedAt)
 	if err != nil {
@@ -58,14 +59,14 @@ func (p *PurchaseReceipts) CreateReceipt(
 // before the transaction opens, by CreateReceipt and ReplaceReceipt alike.
 func checkReceiptInput(lines []*purchasingifacev1.ReceiveLineInput, receivedAtStr string) (time.Time, error) {
 	if len(lines) == 0 {
-		return time.Time{}, common.TokenError(connect.CodeInvalidArgument, "purchasing.lines_required")
+		return time.Time{}, errs.Required("purchasing.lines_required", "lines")
 	}
 	// Default receipt date to today.
 	receivedAt := time.Now()
 	if receivedAtStr != "" {
 		t, err := time.Parse("2006-01-02", receivedAtStr)
 		if err != nil {
-			return time.Time{}, common.TokenError(connect.CodeInvalidArgument, "purchasing.received_at_invalid")
+			return time.Time{}, errDate("purchasing.received_at_invalid", "received_at", receivedAtStr)
 		}
 		receivedAt = t
 	}
@@ -107,7 +108,7 @@ func createReceiptTx(
 	case poStatusSent, poStatusPartiallyReceived:
 		// receivable — proceed
 	default:
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.po_not_receivable")
+		return nil, errNotReceivable(po)
 	}
 	// Pin stock destination to the PO's warehouse.
 	warehouseID = po.WarehouseID
@@ -146,21 +147,21 @@ func createReceiptTx(
 	// Process each line: load PO item, validate qty, create batch + stock_movement.
 	for _, line := range msg.Lines {
 		if line.Qty <= 0 {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.qty_invalid")
+			return nil, errQty()
 		}
 		// The frontend seeds the product's default and reports whether it was
 		// typed over; NONE (goods that do not expire) stores the placeholder.
 		expirySource := common.ExpirySourceFromWire(int32(line.ExpirySource))
 		expiry, ok := common.LotExpiry(line.ExpiryDate, expirySource)
 		if !ok {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.expiry_invalid")
+			return nil, errDate("purchasing.expiry_invalid", "expiry_date", line.ExpiryDate)
 		}
 
 		var poItem model.PurchaseOrderItem
 		err = tx.Where("id = ? AND purchase_order_id = ?",
 			line.PurchaseOrderItemId, po.ID).First(&poItem).Error
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.po_item_not_found")
+			return nil, errLineNotFound("purchasing.po_item_not_found", "purchase_order_item", line.PurchaseOrderItemId)
 		}
 		if err != nil {
 			return nil, connect.NewError(connect.CodeInternal, err)
@@ -178,10 +179,10 @@ func createReceiptTx(
 					return nil, connect.NewError(connect.CodeInternal, e)
 				}
 				if !allowed {
-					return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.expiry_required")
+					return nil, errExpiryRequired(tx, poItem.ProductID)
 				}
 			} else if common.ExpiryPassed(expiry, time.Now()) {
-				return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.expiry_past")
+				return nil, errExpiryPast(tx, poItem.ProductID, expiry)
 			}
 		}
 
@@ -207,7 +208,7 @@ func createReceiptTx(
 				unit.Factor = 1
 			}
 		} else {
-			unit, err = resolvePurchaseUnit(tx, poItem.ProductID, unitID)
+			unit, err = resolvePurchaseUnit(tx, poItem.ProductID, unitID, true)
 			if err != nil {
 				return nil, err
 			}
@@ -216,7 +217,7 @@ func createReceiptTx(
 
 		remaining := poItem.OrderedQty - poItem.ReceivedQty
 		if baseQty > remaining {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.receive_exceeds_remaining")
+			return nil, errExceedsRemaining(tx, &poItem, unit, line.Qty, remaining)
 		}
 
 		// Cost the batch carries, via the one shared derivation (see
@@ -281,8 +282,7 @@ func createReceiptTx(
 			ReceivedAt:     receivedAt,
 		}
 		if err := tx.Create(&batch).Error; err != nil {
-			return nil, connect.NewError(connect.CodeInternal,
-				fmt.Errorf("create batch: %w", err))
+			return nil, fmt.Errorf("create batch: %w", err)
 		}
 
 		// PURCHASE stock_movement linked to this batch, into the active warehouse.
@@ -295,14 +295,13 @@ func createReceiptTx(
 			WarehouseID: warehouseID,
 		}
 		if err := tx.Create(&mv).Error; err != nil {
-			return nil, connect.NewError(connect.CodeInternal,
-				fmt.Errorf("create stock movement: %w", err))
+			return nil, fmt.Errorf("create stock movement: %w", err)
 		}
 		// A recipe drew this product past zero here (a deficit lot, card R2):
 		// the delivery closes that minus first (decision 2: "the next Restok
 		// settles it").
 		if _, err := common.SettleDeficits(tx, poItem.ProductID, warehouseID, batch.ID, int64(baseQty), caller.UserID); err != nil {
-			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("settle deficit: %w", err))
+			return nil, fmt.Errorf("settle deficit: %w", err)
 		}
 
 		// Receipt item row linking back to the batch we just created.

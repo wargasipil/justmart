@@ -9,6 +9,7 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -29,16 +30,16 @@ func (s *FinanceService) TransferFunds(
 	}
 	from, to := req.Msg.FromAccountId, req.Msg.ToAccountId
 	if from == "" || to == "" {
-		return nil, errAccountNotFound()
+		return nil, errs.Required("finance.account_not_found", map[bool]string{true: "from_account_id", false: "to_account_id"}[from == ""])
 	}
 	if from == to {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.same_account")
+		return nil, errSameAccount(s.db.WithContext(ctx), to)
 	}
 	if req.Msg.Amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return nil, errAmount("amount", 1)
 	}
 	if req.Msg.Fee < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.fee_invalid")
+		return nil, errs.Min("finance.fee_invalid", "fee", 0)
 	}
 	var out, in, fee *model.FinancialAccountEntry
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -50,8 +51,11 @@ func (s *FinanceService) TransferFunds(
 		if err != nil {
 			return err
 		}
-		if accs[from].Status != statusActive || accs[to].Status != statusActive {
-			return errArchived()
+		if accs[from].Status != statusActive {
+			return errArchived(accs[from])
+		}
+		if accs[to].Status != statusActive {
+			return errArchived(accs[to])
 		}
 		group := uuid.NewString()
 		note := req.Msg.Note

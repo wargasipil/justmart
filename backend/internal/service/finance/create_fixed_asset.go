@@ -56,7 +56,7 @@ func (s *FinanceService) CreateFixedAsset(
 				return err
 			}
 			if acc.Status != statusActive {
-				return errArchived()
+				return errArchived(acc)
 			}
 			a.AccountID = &acc.ID
 		}

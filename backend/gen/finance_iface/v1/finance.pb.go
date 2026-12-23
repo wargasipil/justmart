@@ -5824,6 +5824,1460 @@ func (x *PayTaxResponse) GetEntry() *AccountEntry {
 	return nil
 }
 
+// ---- Typed errors (docs/errors.md, card E4) ----
+// kind fields are the stored words (INCOME, EXPENSE, TRANSFER, ...); the
+// screens say them through serverErrors.kinds.*.
+type BalanceNotZeroErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AccountName   string                 `protobuf:"bytes,2,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
+	BalanceAmount int64                  `protobuf:"varint,3,opt,name=balance_amount,json=balanceAmount,proto3" json:"balance_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BalanceNotZeroErr) Reset() {
+	*x = BalanceNotZeroErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BalanceNotZeroErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BalanceNotZeroErr) ProtoMessage() {}
+
+func (x *BalanceNotZeroErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BalanceNotZeroErr.ProtoReflect.Descriptor instead.
+func (*BalanceNotZeroErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *BalanceNotZeroErr) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *BalanceNotZeroErr) GetAccountName() string {
+	if x != nil {
+		return x.AccountName
+	}
+	return ""
+}
+
+func (x *BalanceNotZeroErr) GetBalanceAmount() int64 {
+	if x != nil {
+		return x.BalanceAmount
+	}
+	return 0
+}
+
+// The account receives a warehouse's takings (Pengaturan > Kas & bank).
+type AccountInUseErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AccountId      string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AccountName    string                 `protobuf:"bytes,2,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
+	WarehouseNames []string               `protobuf:"bytes,3,rep,name=warehouse_names,json=warehouseNames,proto3" json:"warehouse_names,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AccountInUseErr) Reset() {
+	*x = AccountInUseErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountInUseErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountInUseErr) ProtoMessage() {}
+
+func (x *AccountInUseErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountInUseErr.ProtoReflect.Descriptor instead.
+func (*AccountInUseErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{83}
+}
+
+func (x *AccountInUseErr) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *AccountInUseErr) GetAccountName() string {
+	if x != nil {
+		return x.AccountName
+	}
+	return ""
+}
+
+func (x *AccountInUseErr) GetWarehouseNames() []string {
+	if x != nil {
+		return x.WarehouseNames
+	}
+	return nil
+}
+
+type SameAccountErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AccountName   string                 `protobuf:"bytes,3,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SameAccountErr) Reset() {
+	*x = SameAccountErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SameAccountErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SameAccountErr) ProtoMessage() {}
+
+func (x *SameAccountErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SameAccountErr.ProtoReflect.Descriptor instead.
+func (*SameAccountErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *SameAccountErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *SameAccountErr) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *SameAccountErr) GetAccountName() string {
+	if x != nil {
+		return x.AccountName
+	}
+	return ""
+}
+
+// Tutup buku: a date inside the closed period (closed through closed_through_unix).
+type PeriodClosedErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	ClosedThroughUnix int64                  `protobuf:"varint,1,opt,name=closed_through_unix,json=closedThroughUnix,proto3" json:"closed_through_unix,omitempty"`
+	DateUnix          int64                  `protobuf:"varint,2,opt,name=date_unix,json=dateUnix,proto3" json:"date_unix,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PeriodClosedErr) Reset() {
+	*x = PeriodClosedErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PeriodClosedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PeriodClosedErr) ProtoMessage() {}
+
+func (x *PeriodClosedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PeriodClosedErr.ProtoReflect.Descriptor instead.
+func (*PeriodClosedErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{85}
+}
+
+func (x *PeriodClosedErr) GetClosedThroughUnix() int64 {
+	if x != nil {
+		return x.ClosedThroughUnix
+	}
+	return 0
+}
+
+func (x *PeriodClosedErr) GetDateUnix() int64 {
+	if x != nil {
+		return x.DateUnix
+	}
+	return 0
+}
+
+// CloseBooks to a day already closed.
+type BooksAlreadyClosedErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Field             string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	ClosedThroughUnix int64                  `protobuf:"varint,2,opt,name=closed_through_unix,json=closedThroughUnix,proto3" json:"closed_through_unix,omitempty"`
+	RequestedUnix     int64                  `protobuf:"varint,3,opt,name=requested_unix,json=requestedUnix,proto3" json:"requested_unix,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *BooksAlreadyClosedErr) Reset() {
+	*x = BooksAlreadyClosedErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BooksAlreadyClosedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BooksAlreadyClosedErr) ProtoMessage() {}
+
+func (x *BooksAlreadyClosedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BooksAlreadyClosedErr.ProtoReflect.Descriptor instead.
+func (*BooksAlreadyClosedErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *BooksAlreadyClosedErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *BooksAlreadyClosedErr) GetClosedThroughUnix() int64 {
+	if x != nil {
+		return x.ClosedThroughUnix
+	}
+	return 0
+}
+
+func (x *BooksAlreadyClosedErr) GetRequestedUnix() int64 {
+	if x != nil {
+		return x.RequestedUnix
+	}
+	return 0
+}
+
+type BooksNotClosedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BooksNotClosedErr) Reset() {
+	*x = BooksNotClosedErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BooksNotClosedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BooksNotClosedErr) ProtoMessage() {}
+
+func (x *BooksNotClosedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BooksNotClosedErr.ProtoReflect.Descriptor instead.
+func (*BooksNotClosedErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{87}
+}
+
+// ReopenBooks: the new closing day must be before the current one.
+type ReopenDateInvalidErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Field             string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	ClosedThroughUnix int64                  `protobuf:"varint,2,opt,name=closed_through_unix,json=closedThroughUnix,proto3" json:"closed_through_unix,omitempty"`
+	RequestedUnix     int64                  `protobuf:"varint,3,opt,name=requested_unix,json=requestedUnix,proto3" json:"requested_unix,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ReopenDateInvalidErr) Reset() {
+	*x = ReopenDateInvalidErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReopenDateInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReopenDateInvalidErr) ProtoMessage() {}
+
+func (x *ReopenDateInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReopenDateInvalidErr.ProtoReflect.Descriptor instead.
+func (*ReopenDateInvalidErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{88}
+}
+
+func (x *ReopenDateInvalidErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *ReopenDateInvalidErr) GetClosedThroughUnix() int64 {
+	if x != nil {
+		return x.ClosedThroughUnix
+	}
+	return 0
+}
+
+func (x *ReopenDateInvalidErr) GetRequestedUnix() int64 {
+	if x != nil {
+		return x.RequestedUnix
+	}
+	return 0
+}
+
+// CloseBooks: only a day before today can be closed.
+type CloseDateNotPastErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	RequestedUnix int64                  `protobuf:"varint,2,opt,name=requested_unix,json=requestedUnix,proto3" json:"requested_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CloseDateNotPastErr) Reset() {
+	*x = CloseDateNotPastErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CloseDateNotPastErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CloseDateNotPastErr) ProtoMessage() {}
+
+func (x *CloseDateNotPastErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CloseDateNotPastErr.ProtoReflect.Descriptor instead.
+func (*CloseDateNotPastErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{89}
+}
+
+func (x *CloseDateNotPastErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *CloseDateNotPastErr) GetRequestedUnix() int64 {
+	if x != nil {
+		return x.RequestedUnix
+	}
+	return 0
+}
+
+type CategoryKindMismatchErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	CategoryId    string                 `protobuf:"bytes,2,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	CategoryName  string                 `protobuf:"bytes,3,opt,name=category_name,json=categoryName,proto3" json:"category_name,omitempty"`
+	CategoryKind  string                 `protobuf:"bytes,4,opt,name=category_kind,json=categoryKind,proto3" json:"category_kind,omitempty"`
+	WantedKind    string                 `protobuf:"bytes,5,opt,name=wanted_kind,json=wantedKind,proto3" json:"wanted_kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CategoryKindMismatchErr) Reset() {
+	*x = CategoryKindMismatchErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CategoryKindMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CategoryKindMismatchErr) ProtoMessage() {}
+
+func (x *CategoryKindMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CategoryKindMismatchErr.ProtoReflect.Descriptor instead.
+func (*CategoryKindMismatchErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{90}
+}
+
+func (x *CategoryKindMismatchErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *CategoryKindMismatchErr) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
+func (x *CategoryKindMismatchErr) GetCategoryName() string {
+	if x != nil {
+		return x.CategoryName
+	}
+	return ""
+}
+
+func (x *CategoryKindMismatchErr) GetCategoryKind() string {
+	if x != nil {
+		return x.CategoryKind
+	}
+	return ""
+}
+
+func (x *CategoryKindMismatchErr) GetWantedKind() string {
+	if x != nil {
+		return x.WantedKind
+	}
+	return ""
+}
+
+type EntryNotReversibleErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EntryNotReversibleErr) Reset() {
+	*x = EntryNotReversibleErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EntryNotReversibleErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EntryNotReversibleErr) ProtoMessage() {}
+
+func (x *EntryNotReversibleErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EntryNotReversibleErr.ProtoReflect.Descriptor instead.
+func (*EntryNotReversibleErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{91}
+}
+
+func (x *EntryNotReversibleErr) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *EntryNotReversibleErr) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type EntryAlreadyReversedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryId       string                 `protobuf:"bytes,1,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EntryAlreadyReversedErr) Reset() {
+	*x = EntryAlreadyReversedErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EntryAlreadyReversedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EntryAlreadyReversedErr) ProtoMessage() {}
+
+func (x *EntryAlreadyReversedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EntryAlreadyReversedErr.ProtoReflect.Descriptor instead.
+func (*EntryAlreadyReversedErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{92}
+}
+
+func (x *EntryAlreadyReversedErr) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *EntryAlreadyReversedErr) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+type AssetDisposedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AssetId       string                 `protobuf:"bytes,1,opt,name=asset_id,json=assetId,proto3" json:"asset_id,omitempty"`
+	AssetName     string                 `protobuf:"bytes,2,opt,name=asset_name,json=assetName,proto3" json:"asset_name,omitempty"`
+	DisposedUnix  int64                  `protobuf:"varint,3,opt,name=disposed_unix,json=disposedUnix,proto3" json:"disposed_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssetDisposedErr) Reset() {
+	*x = AssetDisposedErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssetDisposedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssetDisposedErr) ProtoMessage() {}
+
+func (x *AssetDisposedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssetDisposedErr.ProtoReflect.Descriptor instead.
+func (*AssetDisposedErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{93}
+}
+
+func (x *AssetDisposedErr) GetAssetId() string {
+	if x != nil {
+		return x.AssetId
+	}
+	return ""
+}
+
+func (x *AssetDisposedErr) GetAssetName() string {
+	if x != nil {
+		return x.AssetName
+	}
+	return ""
+}
+
+func (x *AssetDisposedErr) GetDisposedUnix() int64 {
+	if x != nil {
+		return x.DisposedUnix
+	}
+	return 0
+}
+
+// A disposal dated before the asset was bought.
+type AssetDateBeforePurchaseErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	AssetName     string                 `protobuf:"bytes,2,opt,name=asset_name,json=assetName,proto3" json:"asset_name,omitempty"`
+	PurchaseUnix  int64                  `protobuf:"varint,3,opt,name=purchase_unix,json=purchaseUnix,proto3" json:"purchase_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssetDateBeforePurchaseErr) Reset() {
+	*x = AssetDateBeforePurchaseErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssetDateBeforePurchaseErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssetDateBeforePurchaseErr) ProtoMessage() {}
+
+func (x *AssetDateBeforePurchaseErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssetDateBeforePurchaseErr.ProtoReflect.Descriptor instead.
+func (*AssetDateBeforePurchaseErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{94}
+}
+
+func (x *AssetDateBeforePurchaseErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *AssetDateBeforePurchaseErr) GetAssetName() string {
+	if x != nil {
+		return x.AssetName
+	}
+	return ""
+}
+
+func (x *AssetDateBeforePurchaseErr) GetPurchaseUnix() int64 {
+	if x != nil {
+		return x.PurchaseUnix
+	}
+	return 0
+}
+
+// A residual value that is not below the cost.
+type AssetResidualInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	CostAmount    int64                  `protobuf:"varint,2,opt,name=cost_amount,json=costAmount,proto3" json:"cost_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssetResidualInvalidErr) Reset() {
+	*x = AssetResidualInvalidErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssetResidualInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssetResidualInvalidErr) ProtoMessage() {}
+
+func (x *AssetResidualInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssetResidualInvalidErr.ProtoReflect.Descriptor instead.
+func (*AssetResidualInvalidErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{95}
+}
+
+func (x *AssetResidualInvalidErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *AssetResidualInvalidErr) GetCostAmount() int64 {
+	if x != nil {
+		return x.CostAmount
+	}
+	return 0
+}
+
+// PayTax above what the month still owes.
+type TaxOverpaidErr struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Field           string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	PeriodMonthUnix int64                  `protobuf:"varint,2,opt,name=period_month_unix,json=periodMonthUnix,proto3" json:"period_month_unix,omitempty"`
+	OwedAmount      int64                  `protobuf:"varint,3,opt,name=owed_amount,json=owedAmount,proto3" json:"owed_amount,omitempty"`
+	RequestedAmount int64                  `protobuf:"varint,4,opt,name=requested_amount,json=requestedAmount,proto3" json:"requested_amount,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *TaxOverpaidErr) Reset() {
+	*x = TaxOverpaidErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TaxOverpaidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TaxOverpaidErr) ProtoMessage() {}
+
+func (x *TaxOverpaidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TaxOverpaidErr.ProtoReflect.Descriptor instead.
+func (*TaxOverpaidErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{96}
+}
+
+func (x *TaxOverpaidErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *TaxOverpaidErr) GetPeriodMonthUnix() int64 {
+	if x != nil {
+		return x.PeriodMonthUnix
+	}
+	return 0
+}
+
+func (x *TaxOverpaidErr) GetOwedAmount() int64 {
+	if x != nil {
+		return x.OwedAmount
+	}
+	return 0
+}
+
+func (x *TaxOverpaidErr) GetRequestedAmount() int64 {
+	if x != nil {
+		return x.RequestedAmount
+	}
+	return 0
+}
+
+// A cash count line with a note value <= 0 or a negative count.
+type CashCountInvalidErr struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	DenominationAmount int64                  `protobuf:"varint,1,opt,name=denomination_amount,json=denominationAmount,proto3" json:"denomination_amount,omitempty"`
+	Count              int64                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CashCountInvalidErr) Reset() {
+	*x = CashCountInvalidErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashCountInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashCountInvalidErr) ProtoMessage() {}
+
+func (x *CashCountInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashCountInvalidErr.ProtoReflect.Descriptor instead.
+func (*CashCountInvalidErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{97}
+}
+
+func (x *CashCountInvalidErr) GetDenominationAmount() int64 {
+	if x != nil {
+		return x.DenominationAmount
+	}
+	return 0
+}
+
+func (x *CashCountInvalidErr) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+// The counted notes add up to another figure than the balance typed in.
+type CashCountMismatchErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CountedAmount int64                  `protobuf:"varint,1,opt,name=counted_amount,json=countedAmount,proto3" json:"counted_amount,omitempty"`
+	ActualAmount  int64                  `protobuf:"varint,2,opt,name=actual_amount,json=actualAmount,proto3" json:"actual_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashCountMismatchErr) Reset() {
+	*x = CashCountMismatchErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashCountMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashCountMismatchErr) ProtoMessage() {}
+
+func (x *CashCountMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashCountMismatchErr.ProtoReflect.Descriptor instead.
+func (*CashCountMismatchErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{98}
+}
+
+func (x *CashCountMismatchErr) GetCountedAmount() int64 {
+	if x != nil {
+		return x.CountedAmount
+	}
+	return 0
+}
+
+func (x *CashCountMismatchErr) GetActualAmount() int64 {
+	if x != nil {
+		return x.ActualAmount
+	}
+	return 0
+}
+
+// A note-by-note count is for a cash box only.
+type CashCountCashOnlyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccountId     string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	AccountName   string                 `protobuf:"bytes,2,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashCountCashOnlyErr) Reset() {
+	*x = CashCountCashOnlyErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashCountCashOnlyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashCountCashOnlyErr) ProtoMessage() {}
+
+func (x *CashCountCashOnlyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashCountCashOnlyErr.ProtoReflect.Descriptor instead.
+func (*CashCountCashOnlyErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{99}
+}
+
+func (x *CashCountCashOnlyErr) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *CashCountCashOnlyErr) GetAccountName() string {
+	if x != nil {
+		return x.AccountName
+	}
+	return ""
+}
+
+// A reconcile with a difference needs a note saying why.
+type ReconcileNoteRequiredErr struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Field            string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	DifferenceAmount int64                  `protobuf:"varint,2,opt,name=difference_amount,json=differenceAmount,proto3" json:"difference_amount,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ReconcileNoteRequiredErr) Reset() {
+	*x = ReconcileNoteRequiredErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReconcileNoteRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReconcileNoteRequiredErr) ProtoMessage() {}
+
+func (x *ReconcileNoteRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReconcileNoteRequiredErr.ProtoReflect.Descriptor instead.
+func (*ReconcileNoteRequiredErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *ReconcileNoteRequiredErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *ReconcileNoteRequiredErr) GetDifferenceAmount() int64 {
+	if x != nil {
+		return x.DifferenceAmount
+	}
+	return 0
+}
+
+type FinanceServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*FinanceServiceErr_BalanceNotZero
+	//	*FinanceServiceErr_AccountInUse
+	//	*FinanceServiceErr_SameAccount
+	//	*FinanceServiceErr_PeriodClosed
+	//	*FinanceServiceErr_BooksAlreadyClosed
+	//	*FinanceServiceErr_BooksNotClosed
+	//	*FinanceServiceErr_ReopenDateInvalid
+	//	*FinanceServiceErr_CloseDateNotPast
+	//	*FinanceServiceErr_CategoryKindMismatch
+	//	*FinanceServiceErr_EntryNotReversible
+	//	*FinanceServiceErr_EntryAlreadyReversed
+	//	*FinanceServiceErr_AssetDisposed
+	//	*FinanceServiceErr_AssetDateBeforePurchase
+	//	*FinanceServiceErr_AssetResidualInvalid
+	//	*FinanceServiceErr_TaxOverpaid
+	//	*FinanceServiceErr_CashCountInvalid
+	//	*FinanceServiceErr_CashCountMismatch
+	//	*FinanceServiceErr_CashCountCashOnly
+	//	*FinanceServiceErr_NoteRequired
+	//	*FinanceServiceErr_EntryIsReversal
+	Error         isFinanceServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FinanceServiceErr) Reset() {
+	*x = FinanceServiceErr{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FinanceServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FinanceServiceErr) ProtoMessage() {}
+
+func (x *FinanceServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FinanceServiceErr.ProtoReflect.Descriptor instead.
+func (*FinanceServiceErr) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *FinanceServiceErr) GetError() isFinanceServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetBalanceNotZero() *BalanceNotZeroErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_BalanceNotZero); ok {
+			return x.BalanceNotZero
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetAccountInUse() *AccountInUseErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_AccountInUse); ok {
+			return x.AccountInUse
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetSameAccount() *SameAccountErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_SameAccount); ok {
+			return x.SameAccount
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetPeriodClosed() *PeriodClosedErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_PeriodClosed); ok {
+			return x.PeriodClosed
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetBooksAlreadyClosed() *BooksAlreadyClosedErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_BooksAlreadyClosed); ok {
+			return x.BooksAlreadyClosed
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetBooksNotClosed() *BooksNotClosedErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_BooksNotClosed); ok {
+			return x.BooksNotClosed
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetReopenDateInvalid() *ReopenDateInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_ReopenDateInvalid); ok {
+			return x.ReopenDateInvalid
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetCloseDateNotPast() *CloseDateNotPastErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_CloseDateNotPast); ok {
+			return x.CloseDateNotPast
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetCategoryKindMismatch() *CategoryKindMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_CategoryKindMismatch); ok {
+			return x.CategoryKindMismatch
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetEntryNotReversible() *EntryNotReversibleErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_EntryNotReversible); ok {
+			return x.EntryNotReversible
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetEntryAlreadyReversed() *EntryAlreadyReversedErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_EntryAlreadyReversed); ok {
+			return x.EntryAlreadyReversed
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetAssetDisposed() *AssetDisposedErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_AssetDisposed); ok {
+			return x.AssetDisposed
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetAssetDateBeforePurchase() *AssetDateBeforePurchaseErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_AssetDateBeforePurchase); ok {
+			return x.AssetDateBeforePurchase
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetAssetResidualInvalid() *AssetResidualInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_AssetResidualInvalid); ok {
+			return x.AssetResidualInvalid
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetTaxOverpaid() *TaxOverpaidErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_TaxOverpaid); ok {
+			return x.TaxOverpaid
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetCashCountInvalid() *CashCountInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_CashCountInvalid); ok {
+			return x.CashCountInvalid
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetCashCountMismatch() *CashCountMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_CashCountMismatch); ok {
+			return x.CashCountMismatch
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetCashCountCashOnly() *CashCountCashOnlyErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_CashCountCashOnly); ok {
+			return x.CashCountCashOnly
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetNoteRequired() *ReconcileNoteRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_NoteRequired); ok {
+			return x.NoteRequired
+		}
+	}
+	return nil
+}
+
+func (x *FinanceServiceErr) GetEntryIsReversal() *EntryNotReversibleErr {
+	if x != nil {
+		if x, ok := x.Error.(*FinanceServiceErr_EntryIsReversal); ok {
+			return x.EntryIsReversal
+		}
+	}
+	return nil
+}
+
+type isFinanceServiceErr_Error interface {
+	isFinanceServiceErr_Error()
+}
+
+type FinanceServiceErr_BalanceNotZero struct {
+	BalanceNotZero *BalanceNotZeroErr `protobuf:"bytes,1,opt,name=balance_not_zero,json=balanceNotZero,proto3,oneof"`
+}
+
+type FinanceServiceErr_AccountInUse struct {
+	AccountInUse *AccountInUseErr `protobuf:"bytes,2,opt,name=account_in_use,json=accountInUse,proto3,oneof"`
+}
+
+type FinanceServiceErr_SameAccount struct {
+	SameAccount *SameAccountErr `protobuf:"bytes,3,opt,name=same_account,json=sameAccount,proto3,oneof"`
+}
+
+type FinanceServiceErr_PeriodClosed struct {
+	PeriodClosed *PeriodClosedErr `protobuf:"bytes,4,opt,name=period_closed,json=periodClosed,proto3,oneof"`
+}
+
+type FinanceServiceErr_BooksAlreadyClosed struct {
+	BooksAlreadyClosed *BooksAlreadyClosedErr `protobuf:"bytes,5,opt,name=books_already_closed,json=booksAlreadyClosed,proto3,oneof"`
+}
+
+type FinanceServiceErr_BooksNotClosed struct {
+	BooksNotClosed *BooksNotClosedErr `protobuf:"bytes,6,opt,name=books_not_closed,json=booksNotClosed,proto3,oneof"`
+}
+
+type FinanceServiceErr_ReopenDateInvalid struct {
+	ReopenDateInvalid *ReopenDateInvalidErr `protobuf:"bytes,7,opt,name=reopen_date_invalid,json=reopenDateInvalid,proto3,oneof"`
+}
+
+type FinanceServiceErr_CloseDateNotPast struct {
+	CloseDateNotPast *CloseDateNotPastErr `protobuf:"bytes,8,opt,name=close_date_not_past,json=closeDateNotPast,proto3,oneof"`
+}
+
+type FinanceServiceErr_CategoryKindMismatch struct {
+	CategoryKindMismatch *CategoryKindMismatchErr `protobuf:"bytes,9,opt,name=category_kind_mismatch,json=categoryKindMismatch,proto3,oneof"`
+}
+
+type FinanceServiceErr_EntryNotReversible struct {
+	EntryNotReversible *EntryNotReversibleErr `protobuf:"bytes,10,opt,name=entry_not_reversible,json=entryNotReversible,proto3,oneof"`
+}
+
+type FinanceServiceErr_EntryAlreadyReversed struct {
+	EntryAlreadyReversed *EntryAlreadyReversedErr `protobuf:"bytes,11,opt,name=entry_already_reversed,json=entryAlreadyReversed,proto3,oneof"`
+}
+
+type FinanceServiceErr_AssetDisposed struct {
+	AssetDisposed *AssetDisposedErr `protobuf:"bytes,12,opt,name=asset_disposed,json=assetDisposed,proto3,oneof"`
+}
+
+type FinanceServiceErr_AssetDateBeforePurchase struct {
+	AssetDateBeforePurchase *AssetDateBeforePurchaseErr `protobuf:"bytes,13,opt,name=asset_date_before_purchase,json=assetDateBeforePurchase,proto3,oneof"`
+}
+
+type FinanceServiceErr_AssetResidualInvalid struct {
+	AssetResidualInvalid *AssetResidualInvalidErr `protobuf:"bytes,14,opt,name=asset_residual_invalid,json=assetResidualInvalid,proto3,oneof"`
+}
+
+type FinanceServiceErr_TaxOverpaid struct {
+	TaxOverpaid *TaxOverpaidErr `protobuf:"bytes,15,opt,name=tax_overpaid,json=taxOverpaid,proto3,oneof"`
+}
+
+type FinanceServiceErr_CashCountInvalid struct {
+	CashCountInvalid *CashCountInvalidErr `protobuf:"bytes,16,opt,name=cash_count_invalid,json=cashCountInvalid,proto3,oneof"`
+}
+
+type FinanceServiceErr_CashCountMismatch struct {
+	CashCountMismatch *CashCountMismatchErr `protobuf:"bytes,17,opt,name=cash_count_mismatch,json=cashCountMismatch,proto3,oneof"`
+}
+
+type FinanceServiceErr_CashCountCashOnly struct {
+	CashCountCashOnly *CashCountCashOnlyErr `protobuf:"bytes,18,opt,name=cash_count_cash_only,json=cashCountCashOnly,proto3,oneof"`
+}
+
+type FinanceServiceErr_NoteRequired struct {
+	NoteRequired *ReconcileNoteRequiredErr `protobuf:"bytes,19,opt,name=note_required,json=noteRequired,proto3,oneof"`
+}
+
+type FinanceServiceErr_EntryIsReversal struct {
+	// The entry is itself a reversal (Batalkan transaksi) and cannot be undone.
+	EntryIsReversal *EntryNotReversibleErr `protobuf:"bytes,20,opt,name=entry_is_reversal,json=entryIsReversal,proto3,oneof"`
+}
+
+func (*FinanceServiceErr_BalanceNotZero) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_AccountInUse) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_SameAccount) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_PeriodClosed) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_BooksAlreadyClosed) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_BooksNotClosed) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_ReopenDateInvalid) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_CloseDateNotPast) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_CategoryKindMismatch) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_EntryNotReversible) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_EntryAlreadyReversed) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_AssetDisposed) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_AssetDateBeforePurchase) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_AssetResidualInvalid) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_TaxOverpaid) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_CashCountInvalid) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_CashCountMismatch) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_CashCountCashOnly) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_NoteRequired) isFinanceServiceErr_Error() {}
+
+func (*FinanceServiceErr_EntryIsReversal) isFinanceServiceErr_Error() {}
+
 var File_finance_iface_v1_finance_proto protoreflect.FileDescriptor
 
 const file_finance_iface_v1_finance_proto_rawDesc = "" +
@@ -6281,7 +7735,107 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\"~\n" +
 	"\x0ePayTaxResponse\x126\n" +
 	"\apayment\x18\x01 \x01(\v2\x1c.finance_iface.v1.TaxPaymentR\apayment\x124\n" +
-	"\x05entry\x18\x02 \x01(\v2\x1e.finance_iface.v1.AccountEntryR\x05entry*s\n" +
+	"\x05entry\x18\x02 \x01(\v2\x1e.finance_iface.v1.AccountEntryR\x05entry\"|\n" +
+	"\x11BalanceNotZeroErr\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12!\n" +
+	"\faccount_name\x18\x02 \x01(\tR\vaccountName\x12%\n" +
+	"\x0ebalance_amount\x18\x03 \x01(\x03R\rbalanceAmount\"|\n" +
+	"\x0fAccountInUseErr\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12!\n" +
+	"\faccount_name\x18\x02 \x01(\tR\vaccountName\x12'\n" +
+	"\x0fwarehouse_names\x18\x03 \x03(\tR\x0ewarehouseNames\"h\n" +
+	"\x0eSameAccountErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12!\n" +
+	"\faccount_name\x18\x03 \x01(\tR\vaccountName\"^\n" +
+	"\x0fPeriodClosedErr\x12.\n" +
+	"\x13closed_through_unix\x18\x01 \x01(\x03R\x11closedThroughUnix\x12\x1b\n" +
+	"\tdate_unix\x18\x02 \x01(\x03R\bdateUnix\"\x84\x01\n" +
+	"\x15BooksAlreadyClosedErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12.\n" +
+	"\x13closed_through_unix\x18\x02 \x01(\x03R\x11closedThroughUnix\x12%\n" +
+	"\x0erequested_unix\x18\x03 \x01(\x03R\rrequestedUnix\"\x13\n" +
+	"\x11BooksNotClosedErr\"\x83\x01\n" +
+	"\x14ReopenDateInvalidErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12.\n" +
+	"\x13closed_through_unix\x18\x02 \x01(\x03R\x11closedThroughUnix\x12%\n" +
+	"\x0erequested_unix\x18\x03 \x01(\x03R\rrequestedUnix\"R\n" +
+	"\x13CloseDateNotPastErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12%\n" +
+	"\x0erequested_unix\x18\x02 \x01(\x03R\rrequestedUnix\"\xbb\x01\n" +
+	"\x17CategoryKindMismatchErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1f\n" +
+	"\vcategory_id\x18\x02 \x01(\tR\n" +
+	"categoryId\x12#\n" +
+	"\rcategory_name\x18\x03 \x01(\tR\fcategoryName\x12#\n" +
+	"\rcategory_kind\x18\x04 \x01(\tR\fcategoryKind\x12\x1f\n" +
+	"\vwanted_kind\x18\x05 \x01(\tR\n" +
+	"wantedKind\"F\n" +
+	"\x15EntryNotReversibleErr\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"H\n" +
+	"\x17EntryAlreadyReversedErr\x12\x19\n" +
+	"\bentry_id\x18\x01 \x01(\tR\aentryId\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"q\n" +
+	"\x10AssetDisposedErr\x12\x19\n" +
+	"\basset_id\x18\x01 \x01(\tR\aassetId\x12\x1d\n" +
+	"\n" +
+	"asset_name\x18\x02 \x01(\tR\tassetName\x12#\n" +
+	"\rdisposed_unix\x18\x03 \x01(\x03R\fdisposedUnix\"v\n" +
+	"\x1aAssetDateBeforePurchaseErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1d\n" +
+	"\n" +
+	"asset_name\x18\x02 \x01(\tR\tassetName\x12#\n" +
+	"\rpurchase_unix\x18\x03 \x01(\x03R\fpurchaseUnix\"P\n" +
+	"\x17AssetResidualInvalidErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1f\n" +
+	"\vcost_amount\x18\x02 \x01(\x03R\n" +
+	"costAmount\"\x9e\x01\n" +
+	"\x0eTaxOverpaidErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12*\n" +
+	"\x11period_month_unix\x18\x02 \x01(\x03R\x0fperiodMonthUnix\x12\x1f\n" +
+	"\vowed_amount\x18\x03 \x01(\x03R\n" +
+	"owedAmount\x12)\n" +
+	"\x10requested_amount\x18\x04 \x01(\x03R\x0frequestedAmount\"\\\n" +
+	"\x13CashCountInvalidErr\x12/\n" +
+	"\x13denomination_amount\x18\x01 \x01(\x03R\x12denominationAmount\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"b\n" +
+	"\x14CashCountMismatchErr\x12%\n" +
+	"\x0ecounted_amount\x18\x01 \x01(\x03R\rcountedAmount\x12#\n" +
+	"\ractual_amount\x18\x02 \x01(\x03R\factualAmount\"X\n" +
+	"\x14CashCountCashOnlyErr\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12!\n" +
+	"\faccount_name\x18\x02 \x01(\tR\vaccountName\"]\n" +
+	"\x18ReconcileNoteRequiredErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12+\n" +
+	"\x11difference_amount\x18\x02 \x01(\x03R\x10differenceAmount\"\xe6\r\n" +
+	"\x11FinanceServiceErr\x12O\n" +
+	"\x10balance_not_zero\x18\x01 \x01(\v2#.finance_iface.v1.BalanceNotZeroErrH\x00R\x0ebalanceNotZero\x12I\n" +
+	"\x0eaccount_in_use\x18\x02 \x01(\v2!.finance_iface.v1.AccountInUseErrH\x00R\faccountInUse\x12E\n" +
+	"\fsame_account\x18\x03 \x01(\v2 .finance_iface.v1.SameAccountErrH\x00R\vsameAccount\x12H\n" +
+	"\rperiod_closed\x18\x04 \x01(\v2!.finance_iface.v1.PeriodClosedErrH\x00R\fperiodClosed\x12[\n" +
+	"\x14books_already_closed\x18\x05 \x01(\v2'.finance_iface.v1.BooksAlreadyClosedErrH\x00R\x12booksAlreadyClosed\x12O\n" +
+	"\x10books_not_closed\x18\x06 \x01(\v2#.finance_iface.v1.BooksNotClosedErrH\x00R\x0ebooksNotClosed\x12X\n" +
+	"\x13reopen_date_invalid\x18\a \x01(\v2&.finance_iface.v1.ReopenDateInvalidErrH\x00R\x11reopenDateInvalid\x12V\n" +
+	"\x13close_date_not_past\x18\b \x01(\v2%.finance_iface.v1.CloseDateNotPastErrH\x00R\x10closeDateNotPast\x12a\n" +
+	"\x16category_kind_mismatch\x18\t \x01(\v2).finance_iface.v1.CategoryKindMismatchErrH\x00R\x14categoryKindMismatch\x12[\n" +
+	"\x14entry_not_reversible\x18\n" +
+	" \x01(\v2'.finance_iface.v1.EntryNotReversibleErrH\x00R\x12entryNotReversible\x12a\n" +
+	"\x16entry_already_reversed\x18\v \x01(\v2).finance_iface.v1.EntryAlreadyReversedErrH\x00R\x14entryAlreadyReversed\x12K\n" +
+	"\x0easset_disposed\x18\f \x01(\v2\".finance_iface.v1.AssetDisposedErrH\x00R\rassetDisposed\x12k\n" +
+	"\x1aasset_date_before_purchase\x18\r \x01(\v2,.finance_iface.v1.AssetDateBeforePurchaseErrH\x00R\x17assetDateBeforePurchase\x12a\n" +
+	"\x16asset_residual_invalid\x18\x0e \x01(\v2).finance_iface.v1.AssetResidualInvalidErrH\x00R\x14assetResidualInvalid\x12E\n" +
+	"\ftax_overpaid\x18\x0f \x01(\v2 .finance_iface.v1.TaxOverpaidErrH\x00R\vtaxOverpaid\x12U\n" +
+	"\x12cash_count_invalid\x18\x10 \x01(\v2%.finance_iface.v1.CashCountInvalidErrH\x00R\x10cashCountInvalid\x12X\n" +
+	"\x13cash_count_mismatch\x18\x11 \x01(\v2&.finance_iface.v1.CashCountMismatchErrH\x00R\x11cashCountMismatch\x12Y\n" +
+	"\x14cash_count_cash_only\x18\x12 \x01(\v2&.finance_iface.v1.CashCountCashOnlyErrH\x00R\x11cashCountCashOnly\x12Q\n" +
+	"\rnote_required\x18\x13 \x01(\v2*.finance_iface.v1.ReconcileNoteRequiredErrH\x00R\fnoteRequired\x12U\n" +
+	"\x11entry_is_reversal\x18\x14 \x01(\v2'.finance_iface.v1.EntryNotReversibleErrH\x00R\x0fentryIsReversalB\a\n" +
+	"\x05error*s\n" +
 	"\vAccountType\x12\x1c\n" +
 	"\x18ACCOUNT_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11ACCOUNT_TYPE_CASH\x10\x01\x12\x15\n" +
@@ -6371,7 +7925,7 @@ func file_finance_iface_v1_finance_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_iface_v1_finance_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_finance_iface_v1_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
+var file_finance_iface_v1_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
 var file_finance_iface_v1_finance_proto_goTypes = []any{
 	(AccountType)(0),                       // 0: finance_iface.v1.AccountType
 	(AccountStatus)(0),                     // 1: finance_iface.v1.AccountStatus
@@ -6461,139 +8015,179 @@ var file_finance_iface_v1_finance_proto_goTypes = []any{
 	(*DisposeFixedAssetResponse)(nil),      // 85: finance_iface.v1.DisposeFixedAssetResponse
 	(*PayTaxRequest)(nil),                  // 86: finance_iface.v1.PayTaxRequest
 	(*PayTaxResponse)(nil),                 // 87: finance_iface.v1.PayTaxResponse
+	(*BalanceNotZeroErr)(nil),              // 88: finance_iface.v1.BalanceNotZeroErr
+	(*AccountInUseErr)(nil),                // 89: finance_iface.v1.AccountInUseErr
+	(*SameAccountErr)(nil),                 // 90: finance_iface.v1.SameAccountErr
+	(*PeriodClosedErr)(nil),                // 91: finance_iface.v1.PeriodClosedErr
+	(*BooksAlreadyClosedErr)(nil),          // 92: finance_iface.v1.BooksAlreadyClosedErr
+	(*BooksNotClosedErr)(nil),              // 93: finance_iface.v1.BooksNotClosedErr
+	(*ReopenDateInvalidErr)(nil),           // 94: finance_iface.v1.ReopenDateInvalidErr
+	(*CloseDateNotPastErr)(nil),            // 95: finance_iface.v1.CloseDateNotPastErr
+	(*CategoryKindMismatchErr)(nil),        // 96: finance_iface.v1.CategoryKindMismatchErr
+	(*EntryNotReversibleErr)(nil),          // 97: finance_iface.v1.EntryNotReversibleErr
+	(*EntryAlreadyReversedErr)(nil),        // 98: finance_iface.v1.EntryAlreadyReversedErr
+	(*AssetDisposedErr)(nil),               // 99: finance_iface.v1.AssetDisposedErr
+	(*AssetDateBeforePurchaseErr)(nil),     // 100: finance_iface.v1.AssetDateBeforePurchaseErr
+	(*AssetResidualInvalidErr)(nil),        // 101: finance_iface.v1.AssetResidualInvalidErr
+	(*TaxOverpaidErr)(nil),                 // 102: finance_iface.v1.TaxOverpaidErr
+	(*CashCountInvalidErr)(nil),            // 103: finance_iface.v1.CashCountInvalidErr
+	(*CashCountMismatchErr)(nil),           // 104: finance_iface.v1.CashCountMismatchErr
+	(*CashCountCashOnlyErr)(nil),           // 105: finance_iface.v1.CashCountCashOnlyErr
+	(*ReconcileNoteRequiredErr)(nil),       // 106: finance_iface.v1.ReconcileNoteRequiredErr
+	(*FinanceServiceErr)(nil),              // 107: finance_iface.v1.FinanceServiceErr
 }
 var file_finance_iface_v1_finance_proto_depIdxs = []int32{
-	0,  // 0: finance_iface.v1.FinancialAccount.type:type_name -> finance_iface.v1.AccountType
-	1,  // 1: finance_iface.v1.FinancialAccount.status:type_name -> finance_iface.v1.AccountStatus
-	0,  // 2: finance_iface.v1.FinancialAccountRef.type:type_name -> finance_iface.v1.AccountType
-	1,  // 3: finance_iface.v1.FinancialAccountRef.status:type_name -> finance_iface.v1.AccountStatus
-	2,  // 4: finance_iface.v1.AccountEntry.kind:type_name -> finance_iface.v1.EntryKind
-	3,  // 5: finance_iface.v1.FinanceCategory.kind:type_name -> finance_iface.v1.CategoryKind
-	12, // 6: finance_iface.v1.Reconciliation.cash_count:type_name -> finance_iface.v1.CashCountLine
-	0,  // 7: finance_iface.v1.ListAccountsRequest.type:type_name -> finance_iface.v1.AccountType
-	6,  // 8: finance_iface.v1.ListAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccount
-	0,  // 9: finance_iface.v1.GetAccountsSummaryRequest.type:type_name -> finance_iface.v1.AccountType
-	6,  // 10: finance_iface.v1.GetAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,  // 11: finance_iface.v1.SearchAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccount
-	7,  // 12: finance_iface.v1.ResolveAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccountRef
-	0,  // 13: finance_iface.v1.CreateAccountRequest.type:type_name -> finance_iface.v1.AccountType
-	6,  // 14: finance_iface.v1.CreateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,  // 15: finance_iface.v1.UpdateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,  // 16: finance_iface.v1.ArchiveAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,  // 17: finance_iface.v1.RestoreAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	8,  // 18: finance_iface.v1.TransferFundsResponse.from_entry:type_name -> finance_iface.v1.AccountEntry
-	8,  // 19: finance_iface.v1.TransferFundsResponse.to_entry:type_name -> finance_iface.v1.AccountEntry
-	8,  // 20: finance_iface.v1.TransferFundsResponse.fee_entry:type_name -> finance_iface.v1.AccountEntry
-	4,  // 21: finance_iface.v1.RecordCapitalRequest.direction:type_name -> finance_iface.v1.CapitalDirection
-	8,  // 22: finance_iface.v1.RecordCapitalResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	12, // 23: finance_iface.v1.ReconcileAccountRequest.cash_count:type_name -> finance_iface.v1.CashCountLine
-	8,  // 24: finance_iface.v1.ReconcileAccountResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	6,  // 25: finance_iface.v1.ReconcileAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	13, // 26: finance_iface.v1.ReconcileAccountResponse.reconciliation:type_name -> finance_iface.v1.Reconciliation
-	2,  // 27: finance_iface.v1.ListAccountEntriesRequest.kinds:type_name -> finance_iface.v1.EntryKind
-	8,  // 28: finance_iface.v1.ListAccountEntriesResponse.entries:type_name -> finance_iface.v1.AccountEntry
-	5,  // 29: finance_iface.v1.GetFinanceReportRequest.granularity:type_name -> finance_iface.v1.ReportGranularity
-	42, // 30: finance_iface.v1.GetFinanceReportResponse.rows:type_name -> finance_iface.v1.FinanceReportRow
-	42, // 31: finance_iface.v1.GetFinanceReportResponse.total:type_name -> finance_iface.v1.FinanceReportRow
-	43, // 32: finance_iface.v1.GetFinanceReportResponse.accounts:type_name -> finance_iface.v1.FinanceReportAccountRow
-	45, // 33: finance_iface.v1.ListWarehouseAccountsResponse.warehouses:type_name -> finance_iface.v1.WarehouseAccounts
-	45, // 34: finance_iface.v1.SetWarehouseAccountsResponse.warehouse:type_name -> finance_iface.v1.WarehouseAccounts
-	8,  // 35: finance_iface.v1.RecordIncomeResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	8,  // 36: finance_iface.v1.RecordExpenseResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	8,  // 37: finance_iface.v1.ReverseEntryResponse.entries:type_name -> finance_iface.v1.AccountEntry
-	3,  // 38: finance_iface.v1.ListFinanceCategoriesRequest.kind:type_name -> finance_iface.v1.CategoryKind
-	11, // 39: finance_iface.v1.ListFinanceCategoriesResponse.categories:type_name -> finance_iface.v1.FinanceCategory
-	3,  // 40: finance_iface.v1.CreateFinanceCategoryRequest.kind:type_name -> finance_iface.v1.CategoryKind
-	11, // 41: finance_iface.v1.CreateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11, // 42: finance_iface.v1.UpdateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11, // 43: finance_iface.v1.ArchiveFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11, // 44: finance_iface.v1.RestoreFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	13, // 45: finance_iface.v1.ListReconciliationsResponse.reconciliations:type_name -> finance_iface.v1.Reconciliation
-	14, // 46: finance_iface.v1.CloseBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
-	14, // 47: finance_iface.v1.ReopenBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
-	14, // 48: finance_iface.v1.ListBookClosingsResponse.closings:type_name -> finance_iface.v1.BookClosing
-	9,  // 49: finance_iface.v1.ListFixedAssetsResponse.assets:type_name -> finance_iface.v1.FixedAsset
-	9,  // 50: finance_iface.v1.GetFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,  // 51: finance_iface.v1.CreateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,  // 52: finance_iface.v1.UpdateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,  // 53: finance_iface.v1.DisposeFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	10, // 54: finance_iface.v1.PayTaxResponse.payment:type_name -> finance_iface.v1.TaxPayment
-	8,  // 55: finance_iface.v1.PayTaxResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	15, // 56: finance_iface.v1.FinanceService.ListAccounts:input_type -> finance_iface.v1.ListAccountsRequest
-	17, // 57: finance_iface.v1.FinanceService.GetAccountsSummary:input_type -> finance_iface.v1.GetAccountsSummaryRequest
-	19, // 58: finance_iface.v1.FinanceService.GetAccount:input_type -> finance_iface.v1.GetAccountRequest
-	21, // 59: finance_iface.v1.FinanceService.SearchAccounts:input_type -> finance_iface.v1.SearchAccountsRequest
-	23, // 60: finance_iface.v1.FinanceService.ResolveAccounts:input_type -> finance_iface.v1.ResolveAccountsRequest
-	25, // 61: finance_iface.v1.FinanceService.CreateAccount:input_type -> finance_iface.v1.CreateAccountRequest
-	27, // 62: finance_iface.v1.FinanceService.UpdateAccount:input_type -> finance_iface.v1.UpdateAccountRequest
-	29, // 63: finance_iface.v1.FinanceService.ArchiveAccount:input_type -> finance_iface.v1.ArchiveAccountRequest
-	31, // 64: finance_iface.v1.FinanceService.RestoreAccount:input_type -> finance_iface.v1.RestoreAccountRequest
-	33, // 65: finance_iface.v1.FinanceService.TransferFunds:input_type -> finance_iface.v1.TransferFundsRequest
-	35, // 66: finance_iface.v1.FinanceService.RecordCapital:input_type -> finance_iface.v1.RecordCapitalRequest
-	37, // 67: finance_iface.v1.FinanceService.ReconcileAccount:input_type -> finance_iface.v1.ReconcileAccountRequest
-	39, // 68: finance_iface.v1.FinanceService.ListAccountEntries:input_type -> finance_iface.v1.ListAccountEntriesRequest
-	41, // 69: finance_iface.v1.FinanceService.GetFinanceReport:input_type -> finance_iface.v1.GetFinanceReportRequest
-	46, // 70: finance_iface.v1.FinanceService.ListWarehouseAccounts:input_type -> finance_iface.v1.ListWarehouseAccountsRequest
-	48, // 71: finance_iface.v1.FinanceService.SetWarehouseAccounts:input_type -> finance_iface.v1.SetWarehouseAccountsRequest
-	50, // 72: finance_iface.v1.FinanceService.RecordIncome:input_type -> finance_iface.v1.RecordIncomeRequest
-	52, // 73: finance_iface.v1.FinanceService.RecordExpense:input_type -> finance_iface.v1.RecordExpenseRequest
-	54, // 74: finance_iface.v1.FinanceService.ReverseEntry:input_type -> finance_iface.v1.ReverseEntryRequest
-	56, // 75: finance_iface.v1.FinanceService.ListFinanceCategories:input_type -> finance_iface.v1.ListFinanceCategoriesRequest
-	58, // 76: finance_iface.v1.FinanceService.CreateFinanceCategory:input_type -> finance_iface.v1.CreateFinanceCategoryRequest
-	60, // 77: finance_iface.v1.FinanceService.UpdateFinanceCategory:input_type -> finance_iface.v1.UpdateFinanceCategoryRequest
-	62, // 78: finance_iface.v1.FinanceService.ArchiveFinanceCategory:input_type -> finance_iface.v1.ArchiveFinanceCategoryRequest
-	64, // 79: finance_iface.v1.FinanceService.RestoreFinanceCategory:input_type -> finance_iface.v1.RestoreFinanceCategoryRequest
-	66, // 80: finance_iface.v1.FinanceService.ListReconciliations:input_type -> finance_iface.v1.ListReconciliationsRequest
-	68, // 81: finance_iface.v1.FinanceService.GetBooks:input_type -> finance_iface.v1.GetBooksRequest
-	70, // 82: finance_iface.v1.FinanceService.CloseBooks:input_type -> finance_iface.v1.CloseBooksRequest
-	72, // 83: finance_iface.v1.FinanceService.ReopenBooks:input_type -> finance_iface.v1.ReopenBooksRequest
-	74, // 84: finance_iface.v1.FinanceService.ListBookClosings:input_type -> finance_iface.v1.ListBookClosingsRequest
-	76, // 85: finance_iface.v1.FinanceService.ListFixedAssets:input_type -> finance_iface.v1.ListFixedAssetsRequest
-	78, // 86: finance_iface.v1.FinanceService.GetFixedAsset:input_type -> finance_iface.v1.GetFixedAssetRequest
-	80, // 87: finance_iface.v1.FinanceService.CreateFixedAsset:input_type -> finance_iface.v1.CreateFixedAssetRequest
-	82, // 88: finance_iface.v1.FinanceService.UpdateFixedAsset:input_type -> finance_iface.v1.UpdateFixedAssetRequest
-	84, // 89: finance_iface.v1.FinanceService.DisposeFixedAsset:input_type -> finance_iface.v1.DisposeFixedAssetRequest
-	86, // 90: finance_iface.v1.FinanceService.PayTax:input_type -> finance_iface.v1.PayTaxRequest
-	16, // 91: finance_iface.v1.FinanceService.ListAccounts:output_type -> finance_iface.v1.ListAccountsResponse
-	18, // 92: finance_iface.v1.FinanceService.GetAccountsSummary:output_type -> finance_iface.v1.GetAccountsSummaryResponse
-	20, // 93: finance_iface.v1.FinanceService.GetAccount:output_type -> finance_iface.v1.GetAccountResponse
-	22, // 94: finance_iface.v1.FinanceService.SearchAccounts:output_type -> finance_iface.v1.SearchAccountsResponse
-	24, // 95: finance_iface.v1.FinanceService.ResolveAccounts:output_type -> finance_iface.v1.ResolveAccountsResponse
-	26, // 96: finance_iface.v1.FinanceService.CreateAccount:output_type -> finance_iface.v1.CreateAccountResponse
-	28, // 97: finance_iface.v1.FinanceService.UpdateAccount:output_type -> finance_iface.v1.UpdateAccountResponse
-	30, // 98: finance_iface.v1.FinanceService.ArchiveAccount:output_type -> finance_iface.v1.ArchiveAccountResponse
-	32, // 99: finance_iface.v1.FinanceService.RestoreAccount:output_type -> finance_iface.v1.RestoreAccountResponse
-	34, // 100: finance_iface.v1.FinanceService.TransferFunds:output_type -> finance_iface.v1.TransferFundsResponse
-	36, // 101: finance_iface.v1.FinanceService.RecordCapital:output_type -> finance_iface.v1.RecordCapitalResponse
-	38, // 102: finance_iface.v1.FinanceService.ReconcileAccount:output_type -> finance_iface.v1.ReconcileAccountResponse
-	40, // 103: finance_iface.v1.FinanceService.ListAccountEntries:output_type -> finance_iface.v1.ListAccountEntriesResponse
-	44, // 104: finance_iface.v1.FinanceService.GetFinanceReport:output_type -> finance_iface.v1.GetFinanceReportResponse
-	47, // 105: finance_iface.v1.FinanceService.ListWarehouseAccounts:output_type -> finance_iface.v1.ListWarehouseAccountsResponse
-	49, // 106: finance_iface.v1.FinanceService.SetWarehouseAccounts:output_type -> finance_iface.v1.SetWarehouseAccountsResponse
-	51, // 107: finance_iface.v1.FinanceService.RecordIncome:output_type -> finance_iface.v1.RecordIncomeResponse
-	53, // 108: finance_iface.v1.FinanceService.RecordExpense:output_type -> finance_iface.v1.RecordExpenseResponse
-	55, // 109: finance_iface.v1.FinanceService.ReverseEntry:output_type -> finance_iface.v1.ReverseEntryResponse
-	57, // 110: finance_iface.v1.FinanceService.ListFinanceCategories:output_type -> finance_iface.v1.ListFinanceCategoriesResponse
-	59, // 111: finance_iface.v1.FinanceService.CreateFinanceCategory:output_type -> finance_iface.v1.CreateFinanceCategoryResponse
-	61, // 112: finance_iface.v1.FinanceService.UpdateFinanceCategory:output_type -> finance_iface.v1.UpdateFinanceCategoryResponse
-	63, // 113: finance_iface.v1.FinanceService.ArchiveFinanceCategory:output_type -> finance_iface.v1.ArchiveFinanceCategoryResponse
-	65, // 114: finance_iface.v1.FinanceService.RestoreFinanceCategory:output_type -> finance_iface.v1.RestoreFinanceCategoryResponse
-	67, // 115: finance_iface.v1.FinanceService.ListReconciliations:output_type -> finance_iface.v1.ListReconciliationsResponse
-	69, // 116: finance_iface.v1.FinanceService.GetBooks:output_type -> finance_iface.v1.GetBooksResponse
-	71, // 117: finance_iface.v1.FinanceService.CloseBooks:output_type -> finance_iface.v1.CloseBooksResponse
-	73, // 118: finance_iface.v1.FinanceService.ReopenBooks:output_type -> finance_iface.v1.ReopenBooksResponse
-	75, // 119: finance_iface.v1.FinanceService.ListBookClosings:output_type -> finance_iface.v1.ListBookClosingsResponse
-	77, // 120: finance_iface.v1.FinanceService.ListFixedAssets:output_type -> finance_iface.v1.ListFixedAssetsResponse
-	79, // 121: finance_iface.v1.FinanceService.GetFixedAsset:output_type -> finance_iface.v1.GetFixedAssetResponse
-	81, // 122: finance_iface.v1.FinanceService.CreateFixedAsset:output_type -> finance_iface.v1.CreateFixedAssetResponse
-	83, // 123: finance_iface.v1.FinanceService.UpdateFixedAsset:output_type -> finance_iface.v1.UpdateFixedAssetResponse
-	85, // 124: finance_iface.v1.FinanceService.DisposeFixedAsset:output_type -> finance_iface.v1.DisposeFixedAssetResponse
-	87, // 125: finance_iface.v1.FinanceService.PayTax:output_type -> finance_iface.v1.PayTaxResponse
-	91, // [91:126] is the sub-list for method output_type
-	56, // [56:91] is the sub-list for method input_type
-	56, // [56:56] is the sub-list for extension type_name
-	56, // [56:56] is the sub-list for extension extendee
-	0,  // [0:56] is the sub-list for field type_name
+	0,   // 0: finance_iface.v1.FinancialAccount.type:type_name -> finance_iface.v1.AccountType
+	1,   // 1: finance_iface.v1.FinancialAccount.status:type_name -> finance_iface.v1.AccountStatus
+	0,   // 2: finance_iface.v1.FinancialAccountRef.type:type_name -> finance_iface.v1.AccountType
+	1,   // 3: finance_iface.v1.FinancialAccountRef.status:type_name -> finance_iface.v1.AccountStatus
+	2,   // 4: finance_iface.v1.AccountEntry.kind:type_name -> finance_iface.v1.EntryKind
+	3,   // 5: finance_iface.v1.FinanceCategory.kind:type_name -> finance_iface.v1.CategoryKind
+	12,  // 6: finance_iface.v1.Reconciliation.cash_count:type_name -> finance_iface.v1.CashCountLine
+	0,   // 7: finance_iface.v1.ListAccountsRequest.type:type_name -> finance_iface.v1.AccountType
+	6,   // 8: finance_iface.v1.ListAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccount
+	0,   // 9: finance_iface.v1.GetAccountsSummaryRequest.type:type_name -> finance_iface.v1.AccountType
+	6,   // 10: finance_iface.v1.GetAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	6,   // 11: finance_iface.v1.SearchAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccount
+	7,   // 12: finance_iface.v1.ResolveAccountsResponse.accounts:type_name -> finance_iface.v1.FinancialAccountRef
+	0,   // 13: finance_iface.v1.CreateAccountRequest.type:type_name -> finance_iface.v1.AccountType
+	6,   // 14: finance_iface.v1.CreateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	6,   // 15: finance_iface.v1.UpdateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	6,   // 16: finance_iface.v1.ArchiveAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	6,   // 17: finance_iface.v1.RestoreAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	8,   // 18: finance_iface.v1.TransferFundsResponse.from_entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 19: finance_iface.v1.TransferFundsResponse.to_entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 20: finance_iface.v1.TransferFundsResponse.fee_entry:type_name -> finance_iface.v1.AccountEntry
+	4,   // 21: finance_iface.v1.RecordCapitalRequest.direction:type_name -> finance_iface.v1.CapitalDirection
+	8,   // 22: finance_iface.v1.RecordCapitalResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	12,  // 23: finance_iface.v1.ReconcileAccountRequest.cash_count:type_name -> finance_iface.v1.CashCountLine
+	8,   // 24: finance_iface.v1.ReconcileAccountResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	6,   // 25: finance_iface.v1.ReconcileAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	13,  // 26: finance_iface.v1.ReconcileAccountResponse.reconciliation:type_name -> finance_iface.v1.Reconciliation
+	2,   // 27: finance_iface.v1.ListAccountEntriesRequest.kinds:type_name -> finance_iface.v1.EntryKind
+	8,   // 28: finance_iface.v1.ListAccountEntriesResponse.entries:type_name -> finance_iface.v1.AccountEntry
+	5,   // 29: finance_iface.v1.GetFinanceReportRequest.granularity:type_name -> finance_iface.v1.ReportGranularity
+	42,  // 30: finance_iface.v1.GetFinanceReportResponse.rows:type_name -> finance_iface.v1.FinanceReportRow
+	42,  // 31: finance_iface.v1.GetFinanceReportResponse.total:type_name -> finance_iface.v1.FinanceReportRow
+	43,  // 32: finance_iface.v1.GetFinanceReportResponse.accounts:type_name -> finance_iface.v1.FinanceReportAccountRow
+	45,  // 33: finance_iface.v1.ListWarehouseAccountsResponse.warehouses:type_name -> finance_iface.v1.WarehouseAccounts
+	45,  // 34: finance_iface.v1.SetWarehouseAccountsResponse.warehouse:type_name -> finance_iface.v1.WarehouseAccounts
+	8,   // 35: finance_iface.v1.RecordIncomeResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 36: finance_iface.v1.RecordExpenseResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 37: finance_iface.v1.ReverseEntryResponse.entries:type_name -> finance_iface.v1.AccountEntry
+	3,   // 38: finance_iface.v1.ListFinanceCategoriesRequest.kind:type_name -> finance_iface.v1.CategoryKind
+	11,  // 39: finance_iface.v1.ListFinanceCategoriesResponse.categories:type_name -> finance_iface.v1.FinanceCategory
+	3,   // 40: finance_iface.v1.CreateFinanceCategoryRequest.kind:type_name -> finance_iface.v1.CategoryKind
+	11,  // 41: finance_iface.v1.CreateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 42: finance_iface.v1.UpdateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 43: finance_iface.v1.ArchiveFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 44: finance_iface.v1.RestoreFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	13,  // 45: finance_iface.v1.ListReconciliationsResponse.reconciliations:type_name -> finance_iface.v1.Reconciliation
+	14,  // 46: finance_iface.v1.CloseBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
+	14,  // 47: finance_iface.v1.ReopenBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
+	14,  // 48: finance_iface.v1.ListBookClosingsResponse.closings:type_name -> finance_iface.v1.BookClosing
+	9,   // 49: finance_iface.v1.ListFixedAssetsResponse.assets:type_name -> finance_iface.v1.FixedAsset
+	9,   // 50: finance_iface.v1.GetFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 51: finance_iface.v1.CreateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 52: finance_iface.v1.UpdateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 53: finance_iface.v1.DisposeFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	10,  // 54: finance_iface.v1.PayTaxResponse.payment:type_name -> finance_iface.v1.TaxPayment
+	8,   // 55: finance_iface.v1.PayTaxResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	88,  // 56: finance_iface.v1.FinanceServiceErr.balance_not_zero:type_name -> finance_iface.v1.BalanceNotZeroErr
+	89,  // 57: finance_iface.v1.FinanceServiceErr.account_in_use:type_name -> finance_iface.v1.AccountInUseErr
+	90,  // 58: finance_iface.v1.FinanceServiceErr.same_account:type_name -> finance_iface.v1.SameAccountErr
+	91,  // 59: finance_iface.v1.FinanceServiceErr.period_closed:type_name -> finance_iface.v1.PeriodClosedErr
+	92,  // 60: finance_iface.v1.FinanceServiceErr.books_already_closed:type_name -> finance_iface.v1.BooksAlreadyClosedErr
+	93,  // 61: finance_iface.v1.FinanceServiceErr.books_not_closed:type_name -> finance_iface.v1.BooksNotClosedErr
+	94,  // 62: finance_iface.v1.FinanceServiceErr.reopen_date_invalid:type_name -> finance_iface.v1.ReopenDateInvalidErr
+	95,  // 63: finance_iface.v1.FinanceServiceErr.close_date_not_past:type_name -> finance_iface.v1.CloseDateNotPastErr
+	96,  // 64: finance_iface.v1.FinanceServiceErr.category_kind_mismatch:type_name -> finance_iface.v1.CategoryKindMismatchErr
+	97,  // 65: finance_iface.v1.FinanceServiceErr.entry_not_reversible:type_name -> finance_iface.v1.EntryNotReversibleErr
+	98,  // 66: finance_iface.v1.FinanceServiceErr.entry_already_reversed:type_name -> finance_iface.v1.EntryAlreadyReversedErr
+	99,  // 67: finance_iface.v1.FinanceServiceErr.asset_disposed:type_name -> finance_iface.v1.AssetDisposedErr
+	100, // 68: finance_iface.v1.FinanceServiceErr.asset_date_before_purchase:type_name -> finance_iface.v1.AssetDateBeforePurchaseErr
+	101, // 69: finance_iface.v1.FinanceServiceErr.asset_residual_invalid:type_name -> finance_iface.v1.AssetResidualInvalidErr
+	102, // 70: finance_iface.v1.FinanceServiceErr.tax_overpaid:type_name -> finance_iface.v1.TaxOverpaidErr
+	103, // 71: finance_iface.v1.FinanceServiceErr.cash_count_invalid:type_name -> finance_iface.v1.CashCountInvalidErr
+	104, // 72: finance_iface.v1.FinanceServiceErr.cash_count_mismatch:type_name -> finance_iface.v1.CashCountMismatchErr
+	105, // 73: finance_iface.v1.FinanceServiceErr.cash_count_cash_only:type_name -> finance_iface.v1.CashCountCashOnlyErr
+	106, // 74: finance_iface.v1.FinanceServiceErr.note_required:type_name -> finance_iface.v1.ReconcileNoteRequiredErr
+	97,  // 75: finance_iface.v1.FinanceServiceErr.entry_is_reversal:type_name -> finance_iface.v1.EntryNotReversibleErr
+	15,  // 76: finance_iface.v1.FinanceService.ListAccounts:input_type -> finance_iface.v1.ListAccountsRequest
+	17,  // 77: finance_iface.v1.FinanceService.GetAccountsSummary:input_type -> finance_iface.v1.GetAccountsSummaryRequest
+	19,  // 78: finance_iface.v1.FinanceService.GetAccount:input_type -> finance_iface.v1.GetAccountRequest
+	21,  // 79: finance_iface.v1.FinanceService.SearchAccounts:input_type -> finance_iface.v1.SearchAccountsRequest
+	23,  // 80: finance_iface.v1.FinanceService.ResolveAccounts:input_type -> finance_iface.v1.ResolveAccountsRequest
+	25,  // 81: finance_iface.v1.FinanceService.CreateAccount:input_type -> finance_iface.v1.CreateAccountRequest
+	27,  // 82: finance_iface.v1.FinanceService.UpdateAccount:input_type -> finance_iface.v1.UpdateAccountRequest
+	29,  // 83: finance_iface.v1.FinanceService.ArchiveAccount:input_type -> finance_iface.v1.ArchiveAccountRequest
+	31,  // 84: finance_iface.v1.FinanceService.RestoreAccount:input_type -> finance_iface.v1.RestoreAccountRequest
+	33,  // 85: finance_iface.v1.FinanceService.TransferFunds:input_type -> finance_iface.v1.TransferFundsRequest
+	35,  // 86: finance_iface.v1.FinanceService.RecordCapital:input_type -> finance_iface.v1.RecordCapitalRequest
+	37,  // 87: finance_iface.v1.FinanceService.ReconcileAccount:input_type -> finance_iface.v1.ReconcileAccountRequest
+	39,  // 88: finance_iface.v1.FinanceService.ListAccountEntries:input_type -> finance_iface.v1.ListAccountEntriesRequest
+	41,  // 89: finance_iface.v1.FinanceService.GetFinanceReport:input_type -> finance_iface.v1.GetFinanceReportRequest
+	46,  // 90: finance_iface.v1.FinanceService.ListWarehouseAccounts:input_type -> finance_iface.v1.ListWarehouseAccountsRequest
+	48,  // 91: finance_iface.v1.FinanceService.SetWarehouseAccounts:input_type -> finance_iface.v1.SetWarehouseAccountsRequest
+	50,  // 92: finance_iface.v1.FinanceService.RecordIncome:input_type -> finance_iface.v1.RecordIncomeRequest
+	52,  // 93: finance_iface.v1.FinanceService.RecordExpense:input_type -> finance_iface.v1.RecordExpenseRequest
+	54,  // 94: finance_iface.v1.FinanceService.ReverseEntry:input_type -> finance_iface.v1.ReverseEntryRequest
+	56,  // 95: finance_iface.v1.FinanceService.ListFinanceCategories:input_type -> finance_iface.v1.ListFinanceCategoriesRequest
+	58,  // 96: finance_iface.v1.FinanceService.CreateFinanceCategory:input_type -> finance_iface.v1.CreateFinanceCategoryRequest
+	60,  // 97: finance_iface.v1.FinanceService.UpdateFinanceCategory:input_type -> finance_iface.v1.UpdateFinanceCategoryRequest
+	62,  // 98: finance_iface.v1.FinanceService.ArchiveFinanceCategory:input_type -> finance_iface.v1.ArchiveFinanceCategoryRequest
+	64,  // 99: finance_iface.v1.FinanceService.RestoreFinanceCategory:input_type -> finance_iface.v1.RestoreFinanceCategoryRequest
+	66,  // 100: finance_iface.v1.FinanceService.ListReconciliations:input_type -> finance_iface.v1.ListReconciliationsRequest
+	68,  // 101: finance_iface.v1.FinanceService.GetBooks:input_type -> finance_iface.v1.GetBooksRequest
+	70,  // 102: finance_iface.v1.FinanceService.CloseBooks:input_type -> finance_iface.v1.CloseBooksRequest
+	72,  // 103: finance_iface.v1.FinanceService.ReopenBooks:input_type -> finance_iface.v1.ReopenBooksRequest
+	74,  // 104: finance_iface.v1.FinanceService.ListBookClosings:input_type -> finance_iface.v1.ListBookClosingsRequest
+	76,  // 105: finance_iface.v1.FinanceService.ListFixedAssets:input_type -> finance_iface.v1.ListFixedAssetsRequest
+	78,  // 106: finance_iface.v1.FinanceService.GetFixedAsset:input_type -> finance_iface.v1.GetFixedAssetRequest
+	80,  // 107: finance_iface.v1.FinanceService.CreateFixedAsset:input_type -> finance_iface.v1.CreateFixedAssetRequest
+	82,  // 108: finance_iface.v1.FinanceService.UpdateFixedAsset:input_type -> finance_iface.v1.UpdateFixedAssetRequest
+	84,  // 109: finance_iface.v1.FinanceService.DisposeFixedAsset:input_type -> finance_iface.v1.DisposeFixedAssetRequest
+	86,  // 110: finance_iface.v1.FinanceService.PayTax:input_type -> finance_iface.v1.PayTaxRequest
+	16,  // 111: finance_iface.v1.FinanceService.ListAccounts:output_type -> finance_iface.v1.ListAccountsResponse
+	18,  // 112: finance_iface.v1.FinanceService.GetAccountsSummary:output_type -> finance_iface.v1.GetAccountsSummaryResponse
+	20,  // 113: finance_iface.v1.FinanceService.GetAccount:output_type -> finance_iface.v1.GetAccountResponse
+	22,  // 114: finance_iface.v1.FinanceService.SearchAccounts:output_type -> finance_iface.v1.SearchAccountsResponse
+	24,  // 115: finance_iface.v1.FinanceService.ResolveAccounts:output_type -> finance_iface.v1.ResolveAccountsResponse
+	26,  // 116: finance_iface.v1.FinanceService.CreateAccount:output_type -> finance_iface.v1.CreateAccountResponse
+	28,  // 117: finance_iface.v1.FinanceService.UpdateAccount:output_type -> finance_iface.v1.UpdateAccountResponse
+	30,  // 118: finance_iface.v1.FinanceService.ArchiveAccount:output_type -> finance_iface.v1.ArchiveAccountResponse
+	32,  // 119: finance_iface.v1.FinanceService.RestoreAccount:output_type -> finance_iface.v1.RestoreAccountResponse
+	34,  // 120: finance_iface.v1.FinanceService.TransferFunds:output_type -> finance_iface.v1.TransferFundsResponse
+	36,  // 121: finance_iface.v1.FinanceService.RecordCapital:output_type -> finance_iface.v1.RecordCapitalResponse
+	38,  // 122: finance_iface.v1.FinanceService.ReconcileAccount:output_type -> finance_iface.v1.ReconcileAccountResponse
+	40,  // 123: finance_iface.v1.FinanceService.ListAccountEntries:output_type -> finance_iface.v1.ListAccountEntriesResponse
+	44,  // 124: finance_iface.v1.FinanceService.GetFinanceReport:output_type -> finance_iface.v1.GetFinanceReportResponse
+	47,  // 125: finance_iface.v1.FinanceService.ListWarehouseAccounts:output_type -> finance_iface.v1.ListWarehouseAccountsResponse
+	49,  // 126: finance_iface.v1.FinanceService.SetWarehouseAccounts:output_type -> finance_iface.v1.SetWarehouseAccountsResponse
+	51,  // 127: finance_iface.v1.FinanceService.RecordIncome:output_type -> finance_iface.v1.RecordIncomeResponse
+	53,  // 128: finance_iface.v1.FinanceService.RecordExpense:output_type -> finance_iface.v1.RecordExpenseResponse
+	55,  // 129: finance_iface.v1.FinanceService.ReverseEntry:output_type -> finance_iface.v1.ReverseEntryResponse
+	57,  // 130: finance_iface.v1.FinanceService.ListFinanceCategories:output_type -> finance_iface.v1.ListFinanceCategoriesResponse
+	59,  // 131: finance_iface.v1.FinanceService.CreateFinanceCategory:output_type -> finance_iface.v1.CreateFinanceCategoryResponse
+	61,  // 132: finance_iface.v1.FinanceService.UpdateFinanceCategory:output_type -> finance_iface.v1.UpdateFinanceCategoryResponse
+	63,  // 133: finance_iface.v1.FinanceService.ArchiveFinanceCategory:output_type -> finance_iface.v1.ArchiveFinanceCategoryResponse
+	65,  // 134: finance_iface.v1.FinanceService.RestoreFinanceCategory:output_type -> finance_iface.v1.RestoreFinanceCategoryResponse
+	67,  // 135: finance_iface.v1.FinanceService.ListReconciliations:output_type -> finance_iface.v1.ListReconciliationsResponse
+	69,  // 136: finance_iface.v1.FinanceService.GetBooks:output_type -> finance_iface.v1.GetBooksResponse
+	71,  // 137: finance_iface.v1.FinanceService.CloseBooks:output_type -> finance_iface.v1.CloseBooksResponse
+	73,  // 138: finance_iface.v1.FinanceService.ReopenBooks:output_type -> finance_iface.v1.ReopenBooksResponse
+	75,  // 139: finance_iface.v1.FinanceService.ListBookClosings:output_type -> finance_iface.v1.ListBookClosingsResponse
+	77,  // 140: finance_iface.v1.FinanceService.ListFixedAssets:output_type -> finance_iface.v1.ListFixedAssetsResponse
+	79,  // 141: finance_iface.v1.FinanceService.GetFixedAsset:output_type -> finance_iface.v1.GetFixedAssetResponse
+	81,  // 142: finance_iface.v1.FinanceService.CreateFixedAsset:output_type -> finance_iface.v1.CreateFixedAssetResponse
+	83,  // 143: finance_iface.v1.FinanceService.UpdateFixedAsset:output_type -> finance_iface.v1.UpdateFixedAssetResponse
+	85,  // 144: finance_iface.v1.FinanceService.DisposeFixedAsset:output_type -> finance_iface.v1.DisposeFixedAssetResponse
+	87,  // 145: finance_iface.v1.FinanceService.PayTax:output_type -> finance_iface.v1.PayTaxResponse
+	111, // [111:146] is the sub-list for method output_type
+	76,  // [76:111] is the sub-list for method input_type
+	76,  // [76:76] is the sub-list for extension type_name
+	76,  // [76:76] is the sub-list for extension extendee
+	0,   // [0:76] is the sub-list for field type_name
 }
 
 func init() { file_finance_iface_v1_finance_proto_init() }
@@ -6601,13 +8195,35 @@ func file_finance_iface_v1_finance_proto_init() {
 	if File_finance_iface_v1_finance_proto != nil {
 		return
 	}
+	file_finance_iface_v1_finance_proto_msgTypes[101].OneofWrappers = []any{
+		(*FinanceServiceErr_BalanceNotZero)(nil),
+		(*FinanceServiceErr_AccountInUse)(nil),
+		(*FinanceServiceErr_SameAccount)(nil),
+		(*FinanceServiceErr_PeriodClosed)(nil),
+		(*FinanceServiceErr_BooksAlreadyClosed)(nil),
+		(*FinanceServiceErr_BooksNotClosed)(nil),
+		(*FinanceServiceErr_ReopenDateInvalid)(nil),
+		(*FinanceServiceErr_CloseDateNotPast)(nil),
+		(*FinanceServiceErr_CategoryKindMismatch)(nil),
+		(*FinanceServiceErr_EntryNotReversible)(nil),
+		(*FinanceServiceErr_EntryAlreadyReversed)(nil),
+		(*FinanceServiceErr_AssetDisposed)(nil),
+		(*FinanceServiceErr_AssetDateBeforePurchase)(nil),
+		(*FinanceServiceErr_AssetResidualInvalid)(nil),
+		(*FinanceServiceErr_TaxOverpaid)(nil),
+		(*FinanceServiceErr_CashCountInvalid)(nil),
+		(*FinanceServiceErr_CashCountMismatch)(nil),
+		(*FinanceServiceErr_CashCountCashOnly)(nil),
+		(*FinanceServiceErr_NoteRequired)(nil),
+		(*FinanceServiceErr_EntryIsReversal)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_iface_v1_finance_proto_rawDesc), len(file_finance_iface_v1_finance_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   82,
+			NumMessages:   102,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -13,27 +13,20 @@ import (
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
 
-func errAccountNotFound() error {
-	return common.TokenError(connect.CodeNotFound, "finance.account_not_found")
-}
-
-func errArchived() error {
-	return common.TokenError(connect.CodeFailedPrecondition, "finance.account_archived")
-}
-
 // loadAccount reads an account without locking it.
 func loadAccount(tx *gorm.DB, id string) (*model.FinancialAccount, error) {
 	if strings.TrimSpace(id) == "" {
-		return nil, errAccountNotFound()
+		return nil, errAccountNotFound(id)
 	}
 	var a model.FinancialAccount
 	if err := tx.Where("id = ?", id).First(&a).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errAccountNotFound()
+			return nil, errAccountNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -45,12 +38,12 @@ func loadAccount(tx *gorm.DB, id string) (*model.FinancialAccount, error) {
 // can't both read the same balance.
 func lockAccount(tx *gorm.DB, id string) (*model.FinancialAccount, error) {
 	if strings.TrimSpace(id) == "" {
-		return nil, errAccountNotFound()
+		return nil, errAccountNotFound(id)
 	}
 	var a model.FinancialAccount
 	if err := common.RowLock(tx).Where("id = ?", id).First(&a).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errAccountNotFound()
+			return nil, errAccountNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -169,7 +162,7 @@ func (s *FinanceService) occurredAt(unixSec int64) (time.Time, error) {
 	}
 	t := time.Unix(unixSec, 0)
 	if t.After(now.Add(time.Minute)) {
-		return time.Time{}, common.TokenError(connect.CodeInvalidArgument, "finance.date_in_future")
+		return time.Time{}, errDateInFuture(unixSec)
 	}
 	return t, nil
 }
@@ -239,12 +232,12 @@ func cleanFields(name, provider, number, holder, description string) accountFiel
 // account being edited.
 func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
 	if f.name == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.name_required")
+		return errs.Required("finance.name_required", "name")
 	}
 	if typ == typeCash {
 		f.number = ""
 	} else if f.number == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "finance.account_number_required")
+		return errs.Required("finance.account_number_required", "account_number")
 	}
 	q := tx.Model(&model.FinancialAccount{}).Where("LOWER(name) = LOWER(?)", f.name)
 	if exceptID != "" {
@@ -255,7 +248,7 @@ func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if n > 0 {
-		return common.TokenError(connect.CodeAlreadyExists, "finance.name_taken")
+		return errNameTaken(tx, f.name, exceptID)
 	}
 	return nil
 }
@@ -377,14 +370,14 @@ func (s *FinanceService) recordCategorized(ctx context.Context, c categorized) (
 		return nil, err
 	}
 	if c.amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return nil, errAmount("amount", 1)
 	}
 	wantCat, amount := categoryIncome, c.amount
 	if c.kind == kindExpense {
 		wantCat, amount = categoryExpense, -c.amount
 	}
 	if strings.TrimSpace(c.categoryID) == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.category_required")
+		return nil, errs.Required("finance.category_required", "category_id")
 	}
 	var e *model.FinancialAccountEntry
 	var out []*financeifacev1.AccountEntry
@@ -398,17 +391,17 @@ func (s *FinanceService) recordCategorized(ctx context.Context, c categorized) (
 			return err
 		}
 		if cat.Kind != wantCat {
-			return common.TokenError(connect.CodeInvalidArgument, "finance.category_kind_mismatch")
+			return errCategoryKindMismatch(cat, wantCat)
 		}
 		if !cat.Active {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.category_archived")
+			return errCategoryArchived(cat)
 		}
 		acc, err := lockAccount(tx, c.accountID)
 		if err != nil {
 			return err
 		}
 		if acc.Status != statusActive {
-			return errArchived()
+			return errArchived(acc)
 		}
 		if e, err = post(tx, acc, entryArgs{Kind: c.kind, Amount: amount, OccurredAt: when,
 			Note: strings.TrimSpace(c.note), ActorID: caller.UserID, CategoryID: cat.ID,
@@ -426,12 +419,12 @@ func (s *FinanceService) recordCategorized(ctx context.Context, c categorized) (
 
 func loadCategory(tx *gorm.DB, id string) (*model.FinanceCategory, error) {
 	if strings.TrimSpace(id) == "" {
-		return nil, common.TokenError(connect.CodeNotFound, "finance.category_not_found")
+		return nil, errCategoryNotFound(id)
 	}
 	var c model.FinanceCategory
 	if err := tx.Where("id = ?", id).First(&c).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeNotFound, "finance.category_not_found")
+			return nil, errCategoryNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

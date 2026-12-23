@@ -11,7 +11,9 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -79,20 +81,29 @@ func (s *Service) cleanSettings(in *financeifacev1.StatementSettings) (*financei
 		out.PphFinalRateBp = DefaultPphRateBP
 	}
 	if out.PphFinalRateBp < 0 || out.PphFinalRateBp > 10000 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.tax_rate_invalid")
+		return nil, errs.Invalid("statement.tax_rate_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "pph_final_rate_bp", Rule: "range", Min: 0, Max: 100,
+		})
 	}
 	if out.PphFinalFreeTurnover < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.free_turnover_invalid")
+		return nil, errs.Min("statement.free_turnover_invalid", "pph_final_free_turnover", 0)
 	}
 	if out.PphFinalStartMonth != "" && !monthRe.MatchString(out.PphFinalStartMonth) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.month_invalid")
+		return nil, errs.Invalid("statement.month_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "pph_final_start_month", Rule: "month", Value: out.PphFinalStartMonth,
+		})
 	}
 	if out.PphFinalEnabled && out.PphFinalStartMonth == "" {
 		out.PphFinalStartMonth = s.now().In(time.Local).Format("2006-01")
 	}
-	for _, t := range []string{out.Npwp, out.Address, out.SignerName, out.SignerTitle, out.CalkGeneral} {
-		if utf8.RuneCountInString(t) > maxTextLen {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "statement.text_too_long")
+	for _, t := range []struct{ field, text string }{
+		{"npwp", out.Npwp}, {"address", out.Address}, {"signer_name", out.SignerName},
+		{"signer_title", out.SignerTitle}, {"calk_general", out.CalkGeneral},
+	} {
+		if utf8.RuneCountInString(t.text) > maxTextLen {
+			return nil, errs.Invalid("statement.text_too_long", &errorifacev1.InvalidFieldErr{
+				Field: t.field, Rule: "max_len", Max: maxTextLen,
+			})
 		}
 	}
 	return out, nil

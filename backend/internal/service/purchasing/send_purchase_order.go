@@ -2,7 +2,6 @@ package purchasing
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
@@ -22,8 +21,7 @@ func (p *PurchaseOrders) SendPurchaseOrder(
 			return err
 		}
 		if po.Status != poStatusDraft {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only DRAFT POs can be sent; this one is %s", po.Status))
+			return errNotSendable(po)
 		}
 		now := time.Now()
 		if err := tx.Model(po).Updates(map[string]any{

@@ -9,8 +9,10 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/statement"
@@ -34,14 +36,14 @@ func (s *FinanceService) PayTax(
 	m := req.Msg
 	period := strings.TrimSpace(m.Period)
 	if !taxMonthRe.MatchString(period) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.month_invalid")
+		return nil, errs.Invalid("statement.month_invalid", &errorifacev1.InvalidFieldErr{Field: "period", Rule: "month", Value: period})
 	}
 	start, _ := time.ParseInLocation("2006-01", period, time.Local)
 	if start.After(s.now()) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "statement.month_invalid")
+		return nil, errs.Invalid("statement.month_invalid", &errorifacev1.InvalidFieldErr{Field: "period", Rule: "not_future", Value: period})
 	}
 	if m.Amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.amount_invalid")
+		return nil, errAmount("amount", 1)
 	}
 	var resp financeifacev1.PayTaxResponse
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -54,14 +56,14 @@ func (s *FinanceService) PayTax(
 			return common.AsConnectErr(err)
 		}
 		if m.Amount > owed {
-			return common.TokenError(connect.CodeFailedPrecondition, "finance.tax_overpaid")
+			return errTaxOverpaid(start, owed, m.Amount)
 		}
 		acc, err := lockAccount(tx, m.AccountId)
 		if err != nil {
 			return err
 		}
 		if acc.Status != statusActive {
-			return errArchived()
+			return errArchived(acc)
 		}
 		p := model.TaxPayment{
 			Period: period, Amount: m.Amount, AccountID: acc.ID, PaidAt: when,

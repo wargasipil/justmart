@@ -7,7 +7,9 @@ import (
 	"connectrpc.com/connect"
 	"github.com/stretchr/testify/require"
 
+	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 )
@@ -130,6 +132,11 @@ func TestPayPurchase_RefusedInsideClosedPeriod(t *testing.T) {
 		PurchaseOrderId: po.Id, Amount: 1000, PaidOn: closed.Add(time.Hour).Unix()}))
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
 	require.Contains(t, err.Error(), "finance.period_closed")
+	// The refusal names the last closed day and the date refused (card E4).
+	pc, ok := errs.Detail[*financeifacev1.FinanceServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, closed.Unix(), pc.GetPeriodClosed().GetClosedThroughUnix())
+	require.Equal(t, closed.Add(time.Hour).Unix(), pc.GetPeriodClosed().GetDateUnix())
 
 	_, err = e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
 		PurchaseOrderId: po.Id, Amount: 1000, PaidOn: closed.AddDate(0, 0, 1).Add(time.Hour).Unix()}))

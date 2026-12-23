@@ -3,6 +3,7 @@ syntax = "proto3";
 package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "purchasing_iface/v1/order.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
 
@@ -78,3 +79,15 @@ message ListPurchaseReturnsResponse {
 
 message GetPurchaseReturnRequest { string id = 1; }
 message GetPurchaseReturnResponse { PurchaseReturn purchase_return = 1; }
+
+// ---- Typed errors (docs/errors.md, card E4) ----
+// (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+message ReturnLineErr { string purchase_receipt_item_id = 1; string product_name = 2; }
+
+message PurchaseReturnServiceErr {
+  oneof error {
+    OrderStatusErr not_returnable = 1;
+    ReturnLineErr duplicate_line = 2;
+    ReturnLineErr no_batch = 3;
+  }
+}

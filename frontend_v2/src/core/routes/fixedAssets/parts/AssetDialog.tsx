@@ -101,7 +101,7 @@ export function AssetDialog({ open, onOpenChange, asset }: AssetDialogProps) {
       onError={(err) =>
         showServerError<AssetField>(
           err,
-          { name: "name", date: "day", usefulLifeMonths: "life", residualValue: "residual", accountId: "account", amount: "cost" },
+          { name: "name", date: "day", usefulLifeMonths: "life", residualValue: "residual", accountId: "account", amount: "cost", cost: "cost" },
           (f, m) => setErrors({ [f]: m }),
           t,
         )

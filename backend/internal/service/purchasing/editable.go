@@ -8,7 +8,6 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // Whether a restock order can still be edited (UpdatePurchaseOrder) is ONE
@@ -87,7 +86,7 @@ func checkOrderEditable(tx *gorm.DB, po *model.PurchaseOrder) error {
 		hasReceipts = has[po.ID]
 	}
 	if token := editRefusal(po.Status, hasReceipts); token != "" {
-		return common.TokenError(connect.CodeFailedPrecondition, token)
+		return errEditRefused(po, token)
 	}
 	return nil
 }

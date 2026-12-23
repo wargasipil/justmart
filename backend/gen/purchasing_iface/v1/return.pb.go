@@ -638,11 +638,163 @@ func (x *GetPurchaseReturnResponse) GetPurchaseReturn() *PurchaseReturn {
 	return nil
 }
 
+// ---- Typed errors (docs/errors.md, card E4) ----
+// (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+type ReturnLineErr struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReceiptItemId string                 `protobuf:"bytes,1,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"`
+	ProductName           string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ReturnLineErr) Reset() {
+	*x = ReturnLineErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnLineErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnLineErr) ProtoMessage() {}
+
+func (x *ReturnLineErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnLineErr.ProtoReflect.Descriptor instead.
+func (*ReturnLineErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ReturnLineErr) GetPurchaseReceiptItemId() string {
+	if x != nil {
+		return x.PurchaseReceiptItemId
+	}
+	return ""
+}
+
+func (x *ReturnLineErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type PurchaseReturnServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PurchaseReturnServiceErr_NotReturnable
+	//	*PurchaseReturnServiceErr_DuplicateLine
+	//	*PurchaseReturnServiceErr_NoBatch
+	Error         isPurchaseReturnServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PurchaseReturnServiceErr) Reset() {
+	*x = PurchaseReturnServiceErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchaseReturnServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchaseReturnServiceErr) ProtoMessage() {}
+
+func (x *PurchaseReturnServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchaseReturnServiceErr.ProtoReflect.Descriptor instead.
+func (*PurchaseReturnServiceErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *PurchaseReturnServiceErr) GetError() isPurchaseReturnServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetNotReturnable() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_NotReturnable); ok {
+			return x.NotReturnable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetDuplicateLine() *ReturnLineErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_DuplicateLine); ok {
+			return x.DuplicateLine
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetNoBatch() *ReturnLineErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_NoBatch); ok {
+			return x.NoBatch
+		}
+	}
+	return nil
+}
+
+type isPurchaseReturnServiceErr_Error interface {
+	isPurchaseReturnServiceErr_Error()
+}
+
+type PurchaseReturnServiceErr_NotReturnable struct {
+	NotReturnable *OrderStatusErr `protobuf:"bytes,1,opt,name=not_returnable,json=notReturnable,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_DuplicateLine struct {
+	DuplicateLine *ReturnLineErr `protobuf:"bytes,2,opt,name=duplicate_line,json=duplicateLine,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_NoBatch struct {
+	NoBatch *ReturnLineErr `protobuf:"bytes,3,opt,name=no_batch,json=noBatch,proto3,oneof"`
+}
+
+func (*PurchaseReturnServiceErr_NotReturnable) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_DuplicateLine) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_NoBatch) isPurchaseReturnServiceErr_Error() {}
+
 var File_purchasing_iface_v1_return_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\n" +
-	" purchasing_iface/v1/return.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xfd\x02\n" +
+	" purchasing_iface/v1/return.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\"\xfd\x02\n" +
 	"\x0ePurchaseReturn\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\treturn_no\x18\x02 \x01(\tR\breturnNo\x12*\n" +
@@ -695,7 +847,15 @@ const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\x18GetPurchaseReturnRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"i\n" +
 	"\x19GetPurchaseReturnResponse\x12L\n" +
-	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn2\x9c\x03\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"k\n" +
+	"\rReturnLineErr\x127\n" +
+	"\x18purchase_receipt_item_id\x18\x01 \x01(\tR\x15purchaseReceiptItemId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"\xff\x01\n" +
+	"\x18PurchaseReturnServiceErr\x12L\n" +
+	"\x0enot_returnable\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\rnotReturnable\x12K\n" +
+	"\x0eduplicate_line\x18\x02 \x01(\v2\".purchasing_iface.v1.ReturnLineErrH\x00R\rduplicateLine\x12?\n" +
+	"\bno_batch\x18\x03 \x01(\v2\".purchasing_iface.v1.ReturnLineErrH\x00R\anoBatchB\a\n" +
+	"\x05error2\x9c\x03\n" +
 	"\x15PurchaseReturnService\x12\x83\x01\n" +
 	"\x14CreatePurchaseReturn\x120.purchasing_iface.v1.CreatePurchaseReturnRequest\x1a1.purchasing_iface.v1.CreatePurchaseReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
 	"\x13ListPurchaseReturns\x12/.purchasing_iface.v1.ListPurchaseReturnsRequest\x1a0.purchasing_iface.v1.ListPurchaseReturnsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12z\n" +
@@ -713,7 +873,7 @@ func file_purchasing_iface_v1_return_proto_rawDescGZIP() []byte {
 	return file_purchasing_iface_v1_return_proto_rawDescData
 }
 
-var file_purchasing_iface_v1_return_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_purchasing_iface_v1_return_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_purchasing_iface_v1_return_proto_goTypes = []any{
 	(*PurchaseReturn)(nil),               // 0: purchasing_iface.v1.PurchaseReturn
 	(*PurchaseReturnItem)(nil),           // 1: purchasing_iface.v1.PurchaseReturnItem
@@ -724,24 +884,30 @@ var file_purchasing_iface_v1_return_proto_goTypes = []any{
 	(*ListPurchaseReturnsResponse)(nil),  // 6: purchasing_iface.v1.ListPurchaseReturnsResponse
 	(*GetPurchaseReturnRequest)(nil),     // 7: purchasing_iface.v1.GetPurchaseReturnRequest
 	(*GetPurchaseReturnResponse)(nil),    // 8: purchasing_iface.v1.GetPurchaseReturnResponse
+	(*ReturnLineErr)(nil),                // 9: purchasing_iface.v1.ReturnLineErr
+	(*PurchaseReturnServiceErr)(nil),     // 10: purchasing_iface.v1.PurchaseReturnServiceErr
+	(*OrderStatusErr)(nil),               // 11: purchasing_iface.v1.OrderStatusErr
 }
 var file_purchasing_iface_v1_return_proto_depIdxs = []int32{
-	1, // 0: purchasing_iface.v1.PurchaseReturn.items:type_name -> purchasing_iface.v1.PurchaseReturnItem
-	2, // 1: purchasing_iface.v1.CreatePurchaseReturnRequest.lines:type_name -> purchasing_iface.v1.ReturnLineInput
-	0, // 2: purchasing_iface.v1.CreatePurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
-	0, // 3: purchasing_iface.v1.ListPurchaseReturnsResponse.returns:type_name -> purchasing_iface.v1.PurchaseReturn
-	0, // 4: purchasing_iface.v1.GetPurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
-	3, // 5: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:input_type -> purchasing_iface.v1.CreatePurchaseReturnRequest
-	5, // 6: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:input_type -> purchasing_iface.v1.ListPurchaseReturnsRequest
-	7, // 7: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:input_type -> purchasing_iface.v1.GetPurchaseReturnRequest
-	4, // 8: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:output_type -> purchasing_iface.v1.CreatePurchaseReturnResponse
-	6, // 9: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:output_type -> purchasing_iface.v1.ListPurchaseReturnsResponse
-	8, // 10: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:output_type -> purchasing_iface.v1.GetPurchaseReturnResponse
-	8, // [8:11] is the sub-list for method output_type
-	5, // [5:8] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	1,  // 0: purchasing_iface.v1.PurchaseReturn.items:type_name -> purchasing_iface.v1.PurchaseReturnItem
+	2,  // 1: purchasing_iface.v1.CreatePurchaseReturnRequest.lines:type_name -> purchasing_iface.v1.ReturnLineInput
+	0,  // 2: purchasing_iface.v1.CreatePurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	0,  // 3: purchasing_iface.v1.ListPurchaseReturnsResponse.returns:type_name -> purchasing_iface.v1.PurchaseReturn
+	0,  // 4: purchasing_iface.v1.GetPurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	11, // 5: purchasing_iface.v1.PurchaseReturnServiceErr.not_returnable:type_name -> purchasing_iface.v1.OrderStatusErr
+	9,  // 6: purchasing_iface.v1.PurchaseReturnServiceErr.duplicate_line:type_name -> purchasing_iface.v1.ReturnLineErr
+	9,  // 7: purchasing_iface.v1.PurchaseReturnServiceErr.no_batch:type_name -> purchasing_iface.v1.ReturnLineErr
+	3,  // 8: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:input_type -> purchasing_iface.v1.CreatePurchaseReturnRequest
+	5,  // 9: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:input_type -> purchasing_iface.v1.ListPurchaseReturnsRequest
+	7,  // 10: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:input_type -> purchasing_iface.v1.GetPurchaseReturnRequest
+	4,  // 11: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:output_type -> purchasing_iface.v1.CreatePurchaseReturnResponse
+	6,  // 12: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:output_type -> purchasing_iface.v1.ListPurchaseReturnsResponse
+	8,  // 13: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:output_type -> purchasing_iface.v1.GetPurchaseReturnResponse
+	11, // [11:14] is the sub-list for method output_type
+	8,  // [8:11] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_return_proto_init() }
@@ -749,13 +915,19 @@ func file_purchasing_iface_v1_return_proto_init() {
 	if File_purchasing_iface_v1_return_proto != nil {
 		return
 	}
+	file_purchasing_iface_v1_order_proto_init()
+	file_purchasing_iface_v1_return_proto_msgTypes[10].OneofWrappers = []any{
+		(*PurchaseReturnServiceErr_NotReturnable)(nil),
+		(*PurchaseReturnServiceErr_DuplicateLine)(nil),
+		(*PurchaseReturnServiceErr_NoBatch)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_return_proto_rawDesc), len(file_purchasing_iface_v1_return_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

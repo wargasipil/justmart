@@ -24,11 +24,11 @@ func (s *FinanceService) GetFinanceReport(
 	req *connect.Request[financeifacev1.GetFinanceReportRequest],
 ) (*connect.Response[financeifacev1.GetFinanceReportResponse], error) {
 	if req.Msg.FromUnix <= 0 || req.Msg.ToUnix <= req.Msg.FromUnix {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.range_invalid")
+		return nil, errRange()
 	}
 	from, to := time.Unix(req.Msg.FromUnix, 0), time.Unix(req.Msg.ToUnix, 0)
 	if to.Sub(from) > (maxReportDays+1)*24*time.Hour {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.range_too_long")
+		return nil, errRangeTooLong(maxReportDays)
 	}
 	monthly := req.Msg.Granularity == financeifacev1.ReportGranularity_REPORT_GRANULARITY_MONTH
 	ids := common.DedupeIDs(req.Msg.AccountIds)

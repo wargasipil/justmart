@@ -65,7 +65,7 @@ func recordRestock(tx *gorm.DB, e restockEntry) error {
 			"last_discount_per_item", "last_created_at", "last_arrived_at", "updated_at",
 		}),
 	}).Create(&last).Error; err != nil {
-		return connect.NewError(connect.CodeInternal, fmt.Errorf("record last restock: %w", err))
+		return fmt.Errorf("record last restock: %w", err)
 	}
 
 	logRow := model.ProductRestockLog{
@@ -86,7 +86,7 @@ func recordRestock(tx *gorm.DB, e restockEntry) error {
 		logRow.ReceiptID = &rid
 	}
 	if err := tx.Create(&logRow).Error; err != nil {
-		return connect.NewError(connect.CodeInternal, fmt.Errorf("record restock log: %w", err))
+		return fmt.Errorf("record restock log: %w", err)
 	}
 	return nil
 }
@@ -119,7 +119,7 @@ type lineCost struct {
 // per-base math, so an order saved before this change re-prices identically.
 func lineGross(in *purchasingifacev1.PurchaseOrderItemInput, factor int64) (lineCost, error) {
 	if in.UnitCostPrice < 0 || in.PackCostPrice < 0 {
-		return lineCost{}, common.TokenError(connect.CodeInvalidArgument, "purchasing.cost_negative")
+		return lineCost{}, errCostNegative(in)
 	}
 	if factor < 1 {
 		factor = 1
@@ -150,17 +150,17 @@ func lineGross(in *purchasingifacev1.PurchaseOrderItemInput, factor int64) (line
 // (see lineGross).
 func lineNetSubtotal(gross int64, chosenQty int32, perItem bool, discType string, discValue int64) (net int64, normType string, err error) {
 	if discValue < 0 {
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "purchasing.discount_negative")
+		return 0, "", errDiscountNegative()
 	}
 	normType = discType
 	if normType == "" {
 		normType = discountFixed
 	}
 	if normType != discountFixed && normType != discountPercent {
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "purchasing.discount_type_invalid")
+		return 0, "", errDiscountType(discType)
 	}
 	if normType == discountPercent && discValue > 10000 { // 100.00%
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "purchasing.discount_percent_range")
+		return 0, "", errDiscountPercent()
 	}
 
 	var disc int64
@@ -218,12 +218,12 @@ func computePOTotals(items []model.PurchaseOrderItem, cartDiscount int64, ppnEna
 
 func (p *PurchaseOrders) lockByID(tx *gorm.DB, id string) (*model.PurchaseOrder, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errIDRequired()
 	}
 	var po model.PurchaseOrder
 	err := common.RowLock(tx).Where("id = ?", id).First(&po).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("purchase order not found"))
+		return nil, errPONotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -233,12 +233,12 @@ func (p *PurchaseOrders) lockByID(tx *gorm.DB, id string) (*model.PurchaseOrder,
 
 func (p *PurchaseOrders) loadFull(ctx context.Context, id string) (*model.PurchaseOrder, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errIDRequired()
 	}
 	var po model.PurchaseOrder
 	err := p.db.WithContext(ctx).Preload("Items").Where("id = ?", id).First(&po).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("purchase order not found"))
+		return nil, errPONotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -246,14 +246,14 @@ func (p *PurchaseOrders) loadFull(ctx context.Context, id string) (*model.Purcha
 	return &po, nil
 }
 
-func parseDateMaybe(s string) (*time.Time, error) {
+func parseDateMaybe(field, s string) (*time.Time, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return nil, nil
 	}
 	t, err := time.Parse("2006-01-02", s)
 	if err != nil {
-		return nil, fmt.Errorf("date must be YYYY-MM-DD: %w", err)
+		return nil, errDate("purchasing.date_invalid", field, s)
 	}
 	return &t, nil
 }
@@ -332,7 +332,7 @@ func (p *PurchaseReturns) loadFull(ctx context.Context, id string) (*model.Purch
 	var ret model.PurchaseReturn
 	err := p.db.WithContext(ctx).Preload("Items").Where("id = ?", id).First(&ret).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("purchase return not found"))
+		return nil, errReturnNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -407,7 +407,7 @@ func maybeCloseIfPaid(tx *gorm.DB, po *model.PurchaseOrder) error {
 
 // resolvePurchaseUnit returns the product's purchasable unit for the given unit
 // id, or its base unit when unitID is empty.
-func resolvePurchaseUnit(tx *gorm.DB, productID, unitID string) (*model.ProductUnit, error) {
+func resolvePurchaseUnit(tx *gorm.DB, productID, unitID string, receiving bool) (*model.ProductUnit, error) {
 	var u model.ProductUnit
 	q := tx.Where("product_id = ? AND active", productID)
 	if unitID != "" {
@@ -417,7 +417,10 @@ func resolvePurchaseUnit(tx *gorm.DB, productID, unitID string) (*model.ProductU
 	}
 	if err := q.First(&u).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "purchasing.unit_not_purchasable")
+			if receiving {
+				return nil, errReceiptUnitNotPurchasable(tx, productID, unitID)
+			}
+			return nil, errOrderUnitNotPurchasable(tx, productID, unitID)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -686,12 +689,12 @@ func attachExpirySources(ctx context.Context, db *gorm.DB, receipts ...*purchasi
 
 func (p *PurchaseReceipts) loadFull(ctx context.Context, id string) (*model.PurchaseReceipt, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errIDRequired()
 	}
 	var r model.PurchaseReceipt
 	err := p.db.WithContext(ctx).Preload("Items").Where("id = ?", id).First(&r).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("receipt not found"))
+		return nil, errReceiptNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

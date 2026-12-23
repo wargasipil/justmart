@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -18,7 +19,7 @@ func (s *FinanceService) CreateFinanceCategory(
 ) (*connect.Response[financeifacev1.CreateFinanceCategoryResponse], error) {
 	kind := categoryKindToString(req.Msg.Kind)
 	if kind == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "finance.category_kind_required")
+		return nil, errs.Required("finance.category_kind_required", "kind")
 	}
 	var c model.FinanceCategory
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

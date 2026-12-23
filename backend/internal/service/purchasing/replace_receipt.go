@@ -9,6 +9,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -42,11 +43,11 @@ func (p *PurchaseReceipts) ReplaceReceipt(
 	}
 	receiptID := strings.TrimSpace(req.Msg.Id)
 	if receiptID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.receipt_required")
+		return nil, errs.Required("purchasing.receipt_required", "id")
 	}
 	reason := strings.TrimSpace(req.Msg.Reason)
 	if reason == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "purchasing.reason_required")
+		return nil, errs.Required("purchasing.reason_required", "reason")
 	}
 	receivedAt, err := checkReceiptInput(req.Msg.Lines, req.Msg.ReceivedAt)
 	if err != nil {

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	pb "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 )
 
 // acceptance: FIN-14
@@ -23,7 +24,13 @@ func TestCloseBooks_RefusesHandPostingsInsideThePeriod(t *testing.T) {
 	require.Equal(t, day, books.Msg.ClosedThrough)
 
 	inside, outside := daysAgo(5), daysAgo(1)
-	closed := func(err error) { requireToken(t, err, connect.CodeFailedPrecondition, "finance.period_closed") }
+	closed := func(err error) {
+		requireToken(t, err, connect.CodeFailedPrecondition, "finance.period_closed")
+		// The refusal names the last closed day (card E4).
+		d, ok := errs.Detail[*pb.FinanceServiceErr](err)
+		require.True(t, ok)
+		require.Equal(t, daysAgo(3), d.GetPeriodClosed().GetClosedThroughUnix())
+	}
 
 	_, err = e.svc.CreateAccount(e.ctx, connect.NewRequest(&pb.CreateAccountRequest{
 		Type: pb.AccountType_ACCOUNT_TYPE_CASH, Name: "Laci 2", OpeningOn: inside}))

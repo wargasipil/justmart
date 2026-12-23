@@ -3,6 +3,7 @@ syntax = "proto3";
 package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "purchasing_iface/v1/order.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
 
@@ -77,4 +78,18 @@ message ListSupplierPaymentsRequest {
 message ListSupplierPaymentsResponse {
   repeated SupplierPayment payments = 1;   // newest first
   int32 total = 2;
+}
+
+// ---- Typed errors (docs/errors.md, card E4) ----
+// A payment above what is still owed on the order.
+message PurchaseOverpayErr { string purchase_order_id = 1; string po_no = 2; int64 requested_amount = 3; int64 outstanding_amount = 4; }
+// The shop keeps Kas & bank accounts: name the one the money leaves.
+message PaymentAccountRequiredErr { string field = 1; }
+
+message PurchasePaymentServiceErr {
+  oneof error {
+    OrderStatusErr po_voided = 1;
+    PurchaseOverpayErr overpay = 2;
+    PaymentAccountRequiredErr account_required = 3;
+  }
 }
