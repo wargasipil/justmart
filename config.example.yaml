@@ -85,8 +85,8 @@ connector:
 # (toko). Set HERE only (Pengaturan has no switch); change it by editing this
 # line and restarting. Override with JUSTMART_BUSINESS_TYPE. Left out, the
 # first start writes the type the shop already had (its old Pengaturan choice,
-# else retail) into this file. `restaurant` is reserved: a server set to it
-# refuses to start until the restaurant pack ships.
+# else retail) into this file. `restaurant` runs the restaurant pack (Menu,
+# Bahan baku, Meja, Dapur, the Pelayan and Dapur roles).
 business:
   type: retail
 

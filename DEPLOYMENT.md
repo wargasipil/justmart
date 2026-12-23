@@ -172,10 +172,11 @@ local production smoke test.
 
 ---
 
-## Business type (pharmacy / retail)
+## Business type (pharmacy / retail / restaurant)
 A shop runs as ONE business type: **pharmacy** (apotek — the catalog is "Obat",
 Resep, the Apoteker role, the prescription gate at the Kasir, expired lots held
-back) or **retail** (toko). It is set **only in the config**, never in the app:
+back), **retail** (toko) or **restaurant** (Menu, Bahan baku, Meja, Dapur, the
+Pelayan and Dapur roles). It is set **only in the config**, never in the app:
 Pengaturan has no switch.
 
 | Flavor | Where | How to change |
@@ -184,9 +185,8 @@ Pengaturan has no switch.
 | Docker | `.env`: `JUSTMART_BUSINESS_TYPE=pharmacy` (the baked config is read-only) | edit, `docker compose -f docker-compose.prod.yml up -d` |
 | Fly.io | `fly.toml` `[env]`: `JUSTMART_BUSINESS_TYPE = 'pharmacy'` | edit, `make fly-deploy` |
 
-`JUSTMART_BUSINESS_TYPE` overrides the file anywhere. `restaurant` is accepted
-by the parser but the server refuses to start with it until the restaurant pack
-ships; any other word is a config error.
+`JUSTMART_BUSINESS_TYPE` overrides the file anywhere. Any word other than
+`pharmacy`, `retail` or `restaurant` is a config error.
 
 **Upgrading a shop from a build that had the Pengaturan switch:** nothing to do.
 On the first start without `business.type`, the server reads the type the owner

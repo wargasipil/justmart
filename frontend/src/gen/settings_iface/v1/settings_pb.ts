@@ -1327,8 +1327,7 @@ export enum BussinessType {
   RETAIL = 2,
 
   /**
-   * Reserved for the restaurant pack (card R1). A server configured with
-   * business.type: restaurant refuses to start until that pack ships.
+   * The restaurant pack (since card R1): business.type: restaurant.
    *
    * @generated from enum value: BUSSINESS_TYPE_RESTAURANT = 3;
    */

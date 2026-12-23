@@ -40,7 +40,7 @@ services:
       JUSTMART_JWT_SECRET: ${JUSTMART_JWT_SECRET:?set JUSTMART_JWT_SECRET in .env}
       JUSTMART_OWNER_EMAIL: ${JUSTMART_OWNER_EMAIL:-owner@justmart.local}
       JUSTMART_OWNER_PASSWORD: ${JUSTMART_OWNER_PASSWORD:-change-me-on-first-login}
-      # Business type: pharmacy | retail (set it in .env). Empty = the type the
+      # Business type: pharmacy | retail | restaurant (set it in .env). Empty = the type the
       # shop's database stored (a warning on every start until it is set).
       JUSTMART_BUSINESS_TYPE: ${JUSTMART_BUSINESS_TYPE:-}
       TZ: ${JUSTMART_TZ:-Asia/Jakarta}

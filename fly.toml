@@ -42,7 +42,7 @@ primary_region = 'sin'
   JUSTMART_BACKUP_DIR = '/data/backups'
   JUSTMART_EVENTS_DIR = '/data/events'
 
-  # Business type: pharmacy | retail. The baked config is read-only, so the
+  # Business type: pharmacy | retail | restaurant. The baked config is read-only, so the
   # type comes from here; change it and `make fly-deploy`. Unset = the type
   # the database stored (a warning on every start).
   # JUSTMART_BUSINESS_TYPE = 'retail'
