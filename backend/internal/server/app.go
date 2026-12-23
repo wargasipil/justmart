@@ -15,6 +15,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/justmart/backend/internal/business"
+	"github.com/justmart/backend/internal/catchup"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/licensegate"
@@ -105,6 +106,12 @@ func (a *App) prepareData(ctx context.Context) error {
 		return fmt.Errorf("stock reports: %w", err)
 	} else if rebuilt {
 		slog.Info("rebuilt the stock report tables")
+	}
+	// What an older build (no event bus: v1.7.0 after going back to it) wrote
+	// since this build last ran is announced now, so the report tables and
+	// Keuangan fold it once the bus starts (docs/upgrade.md).
+	if _, err := catchup.Run(ctx, a.DB); err != nil {
+		return err
 	}
 
 	if err := a.Users.EnsureBootstrapOwner(ctx, a.Cfg.Bootstrap); err != nil {

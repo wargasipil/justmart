@@ -59,7 +59,7 @@ jobs:
       - name: Vet
         run: go -C backend vet ./...
       - name: Unit tests
-        run: go -C backend test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/... ./internal/upgrade/... ./internal/update/... -count=1
+        run: go -C backend test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/... ./internal/upgrade/... ./internal/catchup/... ./internal/update/... -count=1
       # The licensed flavor selects a DIFFERENT set of files (internal/licensegate's
       # gate_enabled.go instead of gate_disabled.go), so nothing above compiles it.
       # Without this a change to the guard — or to App.Boot/Run around it — breaks
@@ -136,7 +136,7 @@ jobs:
           JUSTMART_DB_PASSWORD: justmart
           JUSTMART_DB_NAME: justmart
           JUSTMART_DB_SSLMODE: disable
-        run: go -C backend test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/upgrade/... -count=1 -p 1 -parallel 4
+        run: go -C backend test ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/upgrade/... ./internal/catchup/... -count=1 -p 1 -parallel 4
 
   # Typecheck + production build of the SPA. `npm run build` is `tsc -b && vite
   # build`, so this covers both.

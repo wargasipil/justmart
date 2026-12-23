@@ -44,6 +44,19 @@ func EpochExpr(db *gorm.DB, col string) string {
 	return fmt.Sprintf("EXTRACT(EPOCH FROM %s)::bigint", col)
 }
 
+// FracEpochExpr is EpochExpr with the fraction kept (seconds, to the
+// millisecond on SQLite, the microsecond on Postgres): for comparing two
+// moments less than a second apart (internal/catchup's mark).
+func FracEpochExpr(db *gorm.DB, col string) string {
+	if IsSQLite(db) {
+		return fmt.Sprintf("((julianday(%s) - 2440587.5) * 86400.0)", col)
+	}
+	return fmt.Sprintf("EXTRACT(EPOCH FROM %s)", col)
+}
+
+// FracEpoch is t as FracEpochExpr's seconds.
+func FracEpoch(t time.Time) float64 { return float64(t.UnixMicro()) / 1e6 }
+
 // DayKeyExpr yields a SQL expression that formats a timestamp column into a
 // 'YYYY-MM-DD' day-key string. Callers GROUP BY this and fold the per-day rows
 // into the requested granularity (week/month) in Go — portable across engines

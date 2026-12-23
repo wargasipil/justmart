@@ -89,6 +89,46 @@ image with its release (`JUSTMART_VERSION` build arg: `.env` for compose, `make 
 `make fly-deploy VERSION=2.0.0`): unset, the binary says "dev", Pembaruan shows "dev" and the backup reads
 "Sebelum pembaruan v1.7.0 → skema 84" instead of "→ v2.0.0".
 
+## Going back and forward again (catch-up)
+
+Pengaturan ▸ Pembaruan ▸ Kembalikan (`RevertUpdate`), the automatic return to `justmart.exe.bak` after a failed
+upgrade, or an older exe started by hand runs an OLDER build on the v2 schema. v1.7.0 sells, refunds, receives and
+counts stock there, but it has no event bus: it writes no `event_outbox` row, so the event-fed tables (the Analitik
+report tables and Keuangan's journal) never hear of that work. Going forward again runs no migration, so nothing
+would ever fold those rows: the U3 release check found the two sales made during a revert missing from Analitik
+and Keuangan.
+
+[internal/catchup](../backend/internal/catchup/catchup.go) `Run` closes that gap at every boot (`App.prepareData`,
+so also after a restore), after the report builds and before the bus starts:
+
+1. **The mark** = the last moment a build with the bus is known to have run on this database: the latest of
+   `app_settings.events_caught_up_at` (written by every boot's catch-up), the newest `event_outbox` row (every
+   write the bus announces lands one in the same transaction) and the newest `analytic_report_builds.built_at`
+   (a first boot builds the reports from the whole history). A row an operational table gained after the mark
+   (compared to the millisecond, `common.FracEpochExpr`) was written by an older build: a build with the bus stamps
+   a sale, a refund or a ledger row before it writes the event in the same transaction, and going back takes a
+   restart. (A purchase order's or a lot's `updated_at` may be stamped just after its event; announcing it again is
+   harmless, its fold recomputes.)
+2. **What it announces** (`sale.CatchUp`, `stock.CatchUp`), with the payloads the services would have written:
+   - every sale COMPLETED / REFUNDED after the mark → `sale_completed` (the warehouse's takings account as of now;
+     its `settled_amount` set to `total`, as migration 00072 did for every older sale); every refund after it →
+     `sale_refunded`; every lot edited after it → `batch_cost_changed` (a cost correction changes the cost of goods
+     of every sale of the lot);
+   - a ledger row written after it, or a receipt cancelled after it (a cancel DELETES its movements, so there is
+     nothing to find by date) → `stock_daily_reports` is recomputed from the whole ledger (the SQL
+     `stock.RebuildReports` runs, exact, history included); every purchase order changed after it (edited, sent,
+     received, a receipt cancelled) → `purchase_order_changed`.
+3. **One transaction**: the events and the new mark (now) commit together. A crash halfway leaves everything as
+   it was and the next boot does it again; once committed the next boot finds nothing. The bus then applies the
+   events the usual way: the report subscribers RECOMPUTE their cells and Keuangan posts once per (kind, sale,
+   account), so announcing a change twice never doubles a figure. One log line when anything was found (`caught up
+   with changes an older build made`, with the counts and `took_ms`); a normal boot costs four small queries.
+
+Not caught up: a supplier payment recorded on v1.7.0 is on the order (`paid_amount`) only; v1.7.0 has no
+`supplier_payments` row or account, so Keuangan never sees it (like a payment made outside the accounts). Tests:
+`sale/catchup_test.go` (UPG-9, UPG-10), `stock/catchup_test.go` (UPG-11), `internal/catchup` (the mark), both
+engines.
+
 ## The config key
 
 ```yaml

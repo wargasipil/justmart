@@ -201,21 +201,13 @@ func addOngoing(tx *gorm.DB, dayArg, day, warehouseID, productID string, d int64
 // caller's transaction). The ledger is the same sum the fold computes per cell; open orders book what they have on
 // their way now on the day they were created.
 func RebuildReports(tx *gorm.DB) error {
-	for _, table := range []string{"stock_daily_reports", "stock_ongoing_daily_reports", "stock_ongoing_booked"} {
+	for _, table := range []string{"stock_ongoing_daily_reports", "stock_ongoing_booked"} {
 		if err := tx.Exec("DELETE FROM " + table).Error; err != nil {
 			return err
 		}
 	}
-	day := common.LocalDayKeyExpr(tx, "sm.created_at")
-	err := tx.Exec(`INSERT INTO stock_daily_reports (day, warehouse_id, batch_id, product_id, qty)
-	SELECT ` + metric.DayValue(tx, "c.day") + `, c.warehouse_id, c.batch_id, c.product_id, SUM(c.qty)
-	  FROM (SELECT ` + day + ` AS day, sm.warehouse_id AS warehouse_id, sm.batch_id AS batch_id,
-	               b.product_id AS product_id, sm.qty AS qty
-	          FROM stock_movements sm JOIN batches b ON b.id = sm.batch_id) c
-	 GROUP BY c.day, c.warehouse_id, c.batch_id, c.product_id
-	HAVING SUM(c.qty) <> 0`).Error
-	if err != nil {
-		return fmt.Errorf("rebuild stock_daily_reports: %w", err)
+	if err := rebuildLedger(tx); err != nil {
+		return err
 	}
 
 	var open []struct {
