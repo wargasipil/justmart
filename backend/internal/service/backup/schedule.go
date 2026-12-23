@@ -199,7 +199,7 @@ func (s *Backups) ScheduleTick(ctx context.Context, now time.Time) bool {
 		return false // a manual backup or a restore is running: next tick
 	}
 	defer s.runMu.Unlock()
-	b, err := s.createBackup(ctx, kindAuto, "")
+	b, err := s.createBackup(ctx, kindAuto, "", nil)
 	if err != nil {
 		slog.Error("automatic backup failed", "error", err)
 		s.writeStatus(runStatus{At: now.Unix(), OK: false, Message: err.Error()})

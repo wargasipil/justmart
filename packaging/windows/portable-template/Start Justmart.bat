@@ -23,8 +23,56 @@ echo  Keep this window open. Close it to stop Justmart.
 echo ============================================================
 start "" /min "%~f0" --wait-open
 justmart.exe
+set JM_EXIT=%ERRORLEVEL%
+echo.
+REM Exit code 3: the database upgrade of a new version failed (or could not
+REM start) and the data is EXACTLY as before. justmart.exe normally puts the
+REM previous version back and runs it by itself; this is the fallback when it
+REM could not. Exit code 4: the data could NOT be put back automatically - do
+REM not start the previous version, start this one again (it retries).
+if "%JM_EXIT%"=="3" goto upgrade_failed
+if "%JM_EXIT%"=="4" goto restore_failed
+echo Justmart has stopped. Press any key to close this window.
+pause >nul
+goto :eof
+
+:upgrade_failed
+echo ============================================================
+echo  Pembaruan Justmart gagal. Data toko sudah dikembalikan
+echo  seperti sebelum pembaruan (cadangan "Sebelum pembaruan"
+echo  ada di folder backups).
+echo  The Justmart update failed. Your data is back exactly as
+echo  it was before the update.
+echo ============================================================
+if defined JM_ROLLED_BACK goto upgrade_failed_end
+if not exist "justmart.exe.bak" goto upgrade_failed_end
+echo Kembali ke versi sebelumnya / going back to the previous version...
+set JM_ROLLED_BACK=1
+if exist "justmart.exe.failed" del /f /q "justmart.exe.failed" >nul
+move /y "justmart.exe" "justmart.exe.failed" >nul
+copy /y "justmart.exe.bak" "justmart.exe" >nul
+if exist "justmart.exe.new" del /f /q "justmart.exe.new" >nul
+justmart.exe
 echo.
 echo Justmart has stopped. Press any key to close this window.
+pause >nul
+goto :eof
+
+:upgrade_failed_end
+echo Tutup jendela ini dan hubungi dukungan bila perlu.
+echo Press any key to close this window.
+pause >nul
+goto :eof
+
+:restore_failed
+echo ============================================================
+echo  Pembaruan Justmart gagal dan data BELUM bisa dikembalikan
+echo  otomatis. Jangan jalankan versi lama. Jalankan Justmart
+echo  lagi (akan mencoba lagi) atau hubungi dukungan.
+echo  The update failed and the data could NOT be put back
+echo  automatically. Do not run the old version; start Justmart
+echo  again (it retries) or contact support.
+echo ============================================================
 pause >nul
 goto :eof
 

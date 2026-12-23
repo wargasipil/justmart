@@ -30,6 +30,7 @@ const (
 	BackupKind_BACKUP_KIND_AUTO        BackupKind = 2 // the daily schedule (the only kind pruned)
 	BackupKind_BACKUP_KIND_PRE_RESTORE BackupKind = 3 // taken automatically right before a restore
 	BackupKind_BACKUP_KIND_UPLOAD      BackupKind = 4 // a backup file the owner uploaded
+	BackupKind_BACKUP_KIND_PRE_UPGRADE BackupKind = 5 // taken automatically at boot, before a database upgrade
 )
 
 // Enum value maps for BackupKind.
@@ -40,6 +41,7 @@ var (
 		2: "BACKUP_KIND_AUTO",
 		3: "BACKUP_KIND_PRE_RESTORE",
 		4: "BACKUP_KIND_UPLOAD",
+		5: "BACKUP_KIND_PRE_UPGRADE",
 	}
 	BackupKind_value = map[string]int32{
 		"BACKUP_KIND_UNSPECIFIED": 0,
@@ -47,6 +49,7 @@ var (
 		"BACKUP_KIND_AUTO":        2,
 		"BACKUP_KIND_PRE_RESTORE": 3,
 		"BACKUP_KIND_UPLOAD":      4,
+		"BACKUP_KIND_PRE_UPGRADE": 5,
 	}
 )
 
@@ -157,6 +160,11 @@ type Backup struct {
 	Kind BackupKind `protobuf:"varint,5,opt,name=kind,proto3,enum=backup_iface.v1.BackupKind" json:"kind,omitempty"`
 	// The user who made it (manual / pre-restore / upload), "" for automatic.
 	CreatedByName string `protobuf:"bytes,6,opt,name=created_by_name,json=createdByName,proto3" json:"created_by_name,omitempty"`
+	// PRE_UPGRADE only: the version the upgrade went from and to, as labels the
+	// listing can show as is ("v1.7.0", "v2.0.0"; "skema 65" when the release
+	// of a schema is not known). "" for every other kind.
+	UpgradeFrom   string `protobuf:"bytes,7,opt,name=upgrade_from,json=upgradeFrom,proto3" json:"upgrade_from,omitempty"`
+	UpgradeTo     string `protobuf:"bytes,8,opt,name=upgrade_to,json=upgradeTo,proto3" json:"upgrade_to,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -229,6 +237,20 @@ func (x *Backup) GetKind() BackupKind {
 func (x *Backup) GetCreatedByName() string {
 	if x != nil {
 		return x.CreatedByName
+	}
+	return ""
+}
+
+func (x *Backup) GetUpgradeFrom() string {
+	if x != nil {
+		return x.UpgradeFrom
+	}
+	return ""
+}
+
+func (x *Backup) GetUpgradeTo() string {
+	if x != nil {
+		return x.UpgradeTo
 	}
 	return ""
 }
@@ -1286,7 +1308,7 @@ var File_backup_iface_v1_backup_proto protoreflect.FileDescriptor
 
 const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"\n" +
-	"\x1cbackup_iface/v1/backup.proto\x12\x0fbackup_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xda\x01\n" +
+	"\x1cbackup_iface/v1/backup.proto\x12\x0fbackup_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\x9c\x02\n" +
 	"\x06Backup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
@@ -1295,7 +1317,10 @@ const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\x12%\n" +
 	"\x0eschema_version\x18\x04 \x01(\x05R\rschemaVersion\x12/\n" +
 	"\x04kind\x18\x05 \x01(\x0e2\x1b.backup_iface.v1.BackupKindR\x04kind\x12&\n" +
-	"\x0fcreated_by_name\x18\x06 \x01(\tR\rcreatedByName\"\x15\n" +
+	"\x0fcreated_by_name\x18\x06 \x01(\tR\rcreatedByName\x12!\n" +
+	"\fupgrade_from\x18\a \x01(\tR\vupgradeFrom\x12\x1d\n" +
+	"\n" +
+	"upgrade_to\x18\b \x01(\tR\tupgradeTo\"\x15\n" +
 	"\x13CreateBackupRequest\"G\n" +
 	"\x14CreateBackupResponse\x12/\n" +
 	"\x06backup\x18\x01 \x01(\v2\x17.backup_iface.v1.BackupR\x06backup\"B\n" +
@@ -1353,14 +1378,15 @@ const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x120\n" +
 	"\x04step\x18\x02 \x01(\x0e2\x1c.backup_iface.v1.RestoreStepR\x04step\x12\x1d\n" +
 	"\n" +
-	"started_at\x18\x03 \x01(\x03R\tstartedAt*\x8c\x01\n" +
+	"started_at\x18\x03 \x01(\x03R\tstartedAt*\xa9\x01\n" +
 	"\n" +
 	"BackupKind\x12\x1b\n" +
 	"\x17BACKUP_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12BACKUP_KIND_MANUAL\x10\x01\x12\x14\n" +
 	"\x10BACKUP_KIND_AUTO\x10\x02\x12\x1b\n" +
 	"\x17BACKUP_KIND_PRE_RESTORE\x10\x03\x12\x16\n" +
-	"\x12BACKUP_KIND_UPLOAD\x10\x04*\xbb\x01\n" +
+	"\x12BACKUP_KIND_UPLOAD\x10\x04\x12\x1b\n" +
+	"\x17BACKUP_KIND_PRE_UPGRADE\x10\x05*\xbb\x01\n" +
 	"\vRestoreStep\x12\x1c\n" +
 	"\x18RESTORE_STEP_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14RESTORE_STEP_WAITING\x10\x01\x12\x1e\n" +

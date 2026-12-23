@@ -30,7 +30,7 @@ import (
 	"github.com/justmart/backend/internal/business"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
-	"github.com/justmart/backend/internal/dbmigrate"
+	"github.com/justmart/backend/internal/upgrade"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/maintenance"
 	authsvc "github.com/justmart/backend/internal/service/auth"
@@ -239,7 +239,12 @@ func provideConfig(path ConfigPath) (*config.Config, error) {
 // deployed binary still brings its own schema up to date). Otherwise migrate
 // explicitly via `cmd/server migrate up`. The cleanup closes the pool on
 // shutdown.
-func provideDB(cfg *config.Config) (*gorm.DB, func(), error) {
+//
+// The auto-migrate is the SAFE upgrade (internal/upgrade): a database made by
+// an older release is backed up first, and put back when a migration fails or
+// an earlier upgrade was cut off. Its *upgrade.Error carries the exit code
+// main stops with (3 = not applied, data as before; 4 = restore failed).
+func provideDB(cfg *config.Config, version BuildVersion) (*gorm.DB, func(), error) {
 	gormDB, err := db.Open(cfg)
 	if err != nil {
 		return nil, nil, fmt.Errorf("open db: %w", err)
@@ -251,7 +256,7 @@ func provideDB(cfg *config.Config) (*gorm.DB, func(), error) {
 	cleanup := func() { _ = sqlDB.Close() }
 
 	if cfg.Database.ShouldAutoMigrate() {
-		if err := dbmigrate.Run(sqlDB, cfg.Database.DriverName()); err != nil {
+		if err := upgrade.Run(context.Background(), gormDB, cfg, upgrade.Options{AppVersion: string(version)}); err != nil {
 			cleanup()
 			return nil, nil, fmt.Errorf("auto-migrate: %w", err)
 		}

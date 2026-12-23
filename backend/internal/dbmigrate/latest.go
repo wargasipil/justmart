@@ -14,7 +14,12 @@ import (
 // it, and migrations only go forward. The two Go migrations (00040, 00052) are
 // older than the newest .sql file, so the embedded .sql names are enough.
 func LatestVersion(driver string) int64 {
-	entries, err := fs.ReadDir(migrations.FS(driver), ".")
+	return LatestVersionFS(migrations.FS(driver))
+}
+
+// LatestVersionFS is LatestVersion for a given migration set.
+func LatestVersionFS(fsys fs.FS) int64 {
+	entries, err := fs.ReadDir(fsys, ".")
 	if err != nil {
 		return 0
 	}

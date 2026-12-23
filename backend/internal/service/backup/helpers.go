@@ -35,6 +35,7 @@ const (
 	kindAuto       = "auto"
 	kindPreRestore = "pre_restore"
 	kindUpload     = "upload"
+	kindPreUpgrade = "pre_upgrade"
 )
 
 func kindToProto(k string) backupifacev1.BackupKind {
@@ -45,6 +46,8 @@ func kindToProto(k string) backupifacev1.BackupKind {
 		return backupifacev1.BackupKind_BACKUP_KIND_PRE_RESTORE
 	case kindUpload:
 		return backupifacev1.BackupKind_BACKUP_KIND_UPLOAD
+	case kindPreUpgrade:
+		return backupifacev1.BackupKind_BACKUP_KIND_PRE_UPGRADE
 	default:
 		return backupifacev1.BackupKind_BACKUP_KIND_MANUAL
 	}
@@ -103,6 +106,10 @@ type manifest struct {
 	Kind          string // manual | auto | pre_restore | upload ("" = manual)
 	CreatedBy     string // user name, "" for automatic
 	Engine        string // sqlite | postgres
+	// pre_upgrade only: the schema versions and release labels of the upgrade
+	// this backup was taken before (0 / "" for every other kind).
+	UpgradeFromSchema, UpgradeToSchema int64
+	UpgradeFromApp, UpgradeToApp       string
 }
 
 func writeManifest(path string, m manifest) error {
@@ -127,6 +134,12 @@ func writeManifest(path string, m manifest) error {
 	}
 	if m.Engine != "" {
 		fmt.Fprintf(w, "engine=%s\n", m.Engine)
+	}
+	if m.Kind == kindPreUpgrade {
+		fmt.Fprintf(w, "upgrade_from_schema=%d\n", m.UpgradeFromSchema)
+		fmt.Fprintf(w, "upgrade_to_schema=%d\n", m.UpgradeToSchema)
+		fmt.Fprintf(w, "upgrade_from_app=%s\n", strings.ReplaceAll(m.UpgradeFromApp, "\n", " "))
+		fmt.Fprintf(w, "upgrade_to_app=%s\n", strings.ReplaceAll(m.UpgradeToApp, "\n", " "))
 	}
 	return w.Flush()
 }
@@ -164,6 +177,14 @@ func readManifest(path string) manifest {
 			m.CreatedBy = val
 		case "engine":
 			m.Engine = val
+		case "upgrade_from_schema":
+			m.UpgradeFromSchema, _ = strconv.ParseInt(val, 10, 64)
+		case "upgrade_to_schema":
+			m.UpgradeToSchema, _ = strconv.ParseInt(val, 10, 64)
+		case "upgrade_from_app":
+			m.UpgradeFromApp = val
+		case "upgrade_to_app":
+			m.UpgradeToApp = val
 		}
 	}
 	return m
@@ -214,7 +235,7 @@ func backupFromDir(dir, name string) *backupifacev1.Backup {
 		created = di.ModTime().Unix()
 	}
 	m := readManifest(filepath.Join(dir, manifestFileName))
-	return &backupifacev1.Backup{
+	out := &backupifacev1.Backup{
 		Name:          name,
 		CreatedAt:     created,
 		SizeBytes:     size,
@@ -222,6 +243,11 @@ func backupFromDir(dir, name string) *backupifacev1.Backup {
 		Kind:          kindToProto(m.Kind),
 		CreatedByName: m.CreatedBy,
 	}
+	if m.Kind == kindPreUpgrade {
+		out.UpgradeFrom = UpgradeLabel(m.UpgradeFromApp, m.UpgradeFromSchema)
+		out.UpgradeTo = UpgradeLabel(m.UpgradeToApp, m.UpgradeToSchema)
+	}
+	return out
 }
 
 // newBackupDir reserves a fresh backup_<ts> directory (bumping a second

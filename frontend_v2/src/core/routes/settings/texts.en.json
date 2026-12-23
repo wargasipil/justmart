@@ -129,9 +129,11 @@
       "auto": "Automatic",
       "manual": "Manual",
       "preRestore": "Before restore",
-      "upload": "Uploaded"
+      "upload": "Uploaded",
+      "preUpgrade": "Before update"
     },
     "kindBy": "{{kind}} · {{name}}",
+    "kindUpgrade": "{{kind}} {{from}} → {{to}}",
     "download": "Download",
     "downloadFailed": "The backup could not be downloaded",
     "restoreThis": "Restore",

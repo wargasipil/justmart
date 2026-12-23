@@ -33,8 +33,19 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # image, no longer "distroless"; in exchange the in-app Create-backup feature
 # works server-side without a separate sidecar.
 FROM debian:bookworm-slim
+# postgresql-client-18 from the PostgreSQL apt repo (PGDG), NOT bookworm's own
+# postgresql-client (15): pg_dump refuses a server newer than itself ("server
+# version mismatch"), and docker-compose.prod.yml runs postgres:18. The boot's
+# pre-upgrade backup (internal/upgrade) needs a working pg_dump + psql: without
+# them a new release refuses to migrate. Keep this major >= the compose server's.
 RUN apt-get update \
- && apt-get install --no-install-recommends -y postgresql-client ca-certificates tzdata \
+ && apt-get install --no-install-recommends -y ca-certificates curl tzdata \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install --no-install-recommends -y postgresql-client-18 \
+ && apt-get purge -y --auto-remove curl \
  && rm -rf /var/lib/apt/lists/*
 # Run as a non-root user (mirrors the distroless `nonroot` posture).
 RUN groupadd --system --gid 65532 justmart \

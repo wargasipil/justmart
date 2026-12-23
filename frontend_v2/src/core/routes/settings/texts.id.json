@@ -129,9 +129,11 @@
       "auto": "Otomatis",
       "manual": "Manual",
       "preRestore": "Sebelum pulihkan",
-      "upload": "Unggahan"
+      "upload": "Unggahan",
+      "preUpgrade": "Sebelum pembaruan"
     },
     "kindBy": "{{kind}} · {{name}}",
+    "kindUpgrade": "{{kind}} {{from}} → {{to}}",
     "download": "Unduh",
     "downloadFailed": "Cadangan gagal diunduh",
     "restoreThis": "Pulihkan",

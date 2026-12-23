@@ -47,7 +47,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler) (*App, func(
 	if err != nil {
 		return nil, nil, err
 	}
-	db, cleanup, err := provideDB(config)
+	db, cleanup, err := provideDB(config, version)
 	if err != nil {
 		return nil, nil, err
 	}

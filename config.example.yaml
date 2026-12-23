@@ -83,6 +83,14 @@ business:
 # Empty => "./backups" (CWD-relative). Override with JUSTMART_BACKUP_DIR.
 backup:
   directory: ./backups
+  # Before a new release migrates a database made by an older one, the boot
+  # backs it up first ("Sebelum pembaruan vX -> vY" in Pengaturan > Cadangan)
+  # and puts that backup back if the upgrade fails or is cut off (power cut).
+  # No backup = no upgrade: the boot stops with exit code 3 and the data is not
+  # touched. Set false ONLY when this host cannot take the backup (no pg_dump /
+  # psql for Postgres, disk too small): the upgrade then runs unprotected.
+  # Env: JUSTMART_BACKUP_PRE_UPGRADE=false. See docs/upgrade.md.
+  # pre_upgrade: true
   # Cache for the auto-downloaded pg_dump binary when none is on PATH or
   # bundled next to the justmart executable (used on bare-metal Windows dev).
   # Empty => <UserCacheDir>/justmart/pgtools. Override with JUSTMART_PG_TOOLS_DIR.

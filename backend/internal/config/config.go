@@ -99,6 +99,17 @@ type Printer struct {
 type Backup struct {
 	Directory  string `yaml:"directory"`
 	PgToolsDir string `yaml:"pg_tools_dir"`
+	// PreUpgrade: back the database up at boot before migrations upgrade it to
+	// a newer release, and put that backup back when the upgrade fails
+	// (internal/upgrade). nil = on. `false` is the escape hatch for a host that
+	// cannot take the backup (no pg_dump, disk too small): the upgrade then
+	// runs unprotected, as before. Env JUSTMART_BACKUP_PRE_UPGRADE.
+	PreUpgrade *bool `yaml:"pre_upgrade"`
+}
+
+// PreUpgradeEnabled reports whether the pre-upgrade backup runs (default on).
+func (b Backup) PreUpgradeEnabled() bool {
+	return b.PreUpgrade == nil || *b.PreUpgrade
 }
 
 // Events configures the in-process event bus (internal/events): the embedded
@@ -313,6 +324,10 @@ func applyEnvOverrides(c *Config) {
 	}
 	if v := os.Getenv("JUSTMART_PG_TOOLS_DIR"); v != "" {
 		c.Backup.PgToolsDir = v
+	}
+	if v := os.Getenv("JUSTMART_BACKUP_PRE_UPGRADE"); v != "" {
+		on := !strings.EqualFold(v, "false") && v != "0" && !strings.EqualFold(v, "off")
+		c.Backup.PreUpgrade = &on
 	}
 	if v := os.Getenv("JUSTMART_EVENTS_DIR"); v != "" {
 		c.Events.Dir = v

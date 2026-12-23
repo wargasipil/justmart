@@ -1,4 +1,4 @@
-.PHONY: up down reset-devel-data generate tidy wire run dev dev-up dev-up-sqlite dev-seed dev-reset dev-down gen check test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
+.PHONY: up down reset-devel-data generate tidy wire run upgrade-fixtures dev dev-up dev-up-sqlite dev-seed dev-reset dev-down gen check test-unit test-unit-postgres test-unit-all test-e2e test-e2e-sqlite test-browser test-all \
         migrate-up migrate-down migrate-status migrate-create \
         web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
@@ -302,8 +302,8 @@ portable-windows-licensed:
 # same package with -tags license for the enforcing half.
 # Package lists shared with `make acceptance` (scripts/acceptance/run.mjs), so its base step runs exactly
 # what test-unit / test-unit-postgres run.
-GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/...
-GO_UNIT_PG_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/...
+GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/... ./internal/upgrade/... ./internal/update/...
+GO_UNIT_PG_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/upgrade/...
 
 test-unit: test-migrations
 	$(GO_BACKEND) test $(GO_UNIT_PKGS) -count=1
@@ -325,6 +325,23 @@ test-license:
 # engine-independent, so they run once (not per-engine) and are cheap.
 test-migrations:
 	$(GO_BACKEND) test ./migrations/... ./internal/dbmigrate/... -count=1
+
+# The v1.7.0 upgrade fixtures (internal/dbmigrate/testdata/v1.7.0), made WITH
+# v1.7.0 itself: build that release from its tag into a scratch dir, then run
+# the seeder against it (SQLite here; for Postgres add -db postgres with the dev
+# compose up). The seeder is under testdata, so ./... never builds it: vet it.
+#   make upgrade-fixtures UPGRADE_WORK=<scratch dir>
+UPGRADE_WORK ?= $(or $(TMPDIR),$(TMP),/tmp)/justmart-upgrade-fixtures
+UPGRADE_EXE := $(UPGRADE_WORK)/justmart-v170$(if $(filter Windows_NT,$(OS)),.exe,)
+upgrade-fixtures:
+	$(GO_BACKEND) vet ./internal/dbmigrate/testdata/seedv1
+	rm -rf "$(UPGRADE_WORK)/v170" && mkdir -p "$(UPGRADE_WORK)/v170"
+	git archive v1.7.0 backend | tar -x -C "$(UPGRADE_WORK)/v170"
+	cd "$(UPGRADE_WORK)/v170/backend" && go build -ldflags "-X main.version=v1.7.0" -o "$(UPGRADE_EXE)" ./cmd/server
+	for t in pharmacy retail; do \
+	  $(GO_BACKEND) run ./internal/dbmigrate/testdata/seedv1 -exe "$(UPGRADE_EXE)" \
+	    -type $$t -db sqlite -sales 260 -out internal/dbmigrate/testdata/v1.7.0 || exit 1; \
+	done
 
 # The SAME co-located unit suite, run against the dev Postgres (run `make up`
 # first). JUSTMART_TEST_DB_DRIVER=postgres makes servicetest give every test its

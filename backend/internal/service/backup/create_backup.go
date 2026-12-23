@@ -23,7 +23,7 @@ func (s *Backups) CreateBackup(
 ) (*connect.Response[backupifacev1.CreateBackupResponse], error) {
 	s.runMu.Lock()
 	defer s.runMu.Unlock()
-	b, err := s.createBackup(ctx, kindManual, s.callerName(ctx))
+	b, err := s.createBackup(ctx, kindManual, s.callerName(ctx), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,10 @@ func (s *Backups) CreateBackup(
 // createBackup writes one backup_<ts>/ directory: the engine's dump plus
 // manifest.txt. On any failure the partial directory is removed so the
 // listing never shows a half-baked backup. Callers hold runMu.
-func (s *Backups) createBackup(ctx context.Context, kind, by string) (*backupifacev1.Backup, error) {
+//
+// up is set only for a pre_upgrade backup: the versions the boot upgrades
+// between, written into the manifest.
+func (s *Backups) createBackup(ctx context.Context, kind, by string, up *UpgradeInfo) (*backupifacev1.Backup, error) {
 	name, dir, now, err := s.newBackupDir(time.Now())
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -73,6 +76,10 @@ func (s *Backups) createBackup(ctx context.Context, kind, by string) (*backupifa
 		Kind:          kind,
 		CreatedBy:     by,
 		Engine:        s.engineName(),
+	}
+	if up != nil {
+		m.UpgradeFromSchema, m.UpgradeToSchema = up.FromSchema, up.ToSchema
+		m.UpgradeFromApp, m.UpgradeToApp = up.FromApp, up.ToApp
 	}
 	if err := writeManifest(filepath.Join(dir, manifestFileName), m); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("write manifest: %w", err))

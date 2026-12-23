@@ -85,7 +85,7 @@ func (s *Backups) RestoreBackup(
 	}
 
 	s.setStep(backupifacev1.RestoreStep_RESTORE_STEP_SAFETY_BACKUP)
-	pre, err := s.createBackup(work, kindPreRestore, by)
+	pre, err := s.createBackup(work, kindPreRestore, by, nil)
 	if err != nil {
 		slog.Error("restore: pre-restore backup failed; nothing was changed", "error", err)
 		return nil, common.TokenError(connect.CodeInternal, "backup.safety_backup_failed")

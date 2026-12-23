@@ -152,8 +152,10 @@ export function scheduleRequest(s: ShopSettings) {
 }
 
 // Backups: what kind of backup a row is (Jenis), and who made it.
-export function backupKindKey(kind: BackupKind): "auto" | "manual" | "preRestore" | "upload" {
+export function backupKindKey(kind: BackupKind): "auto" | "manual" | "preRestore" | "upload" | "preUpgrade" {
   switch (kind) {
+    case BackupKind.PRE_UPGRADE:
+      return "preUpgrade";
     case BackupKind.AUTO:
       return "auto";
     case BackupKind.PRE_RESTORE:

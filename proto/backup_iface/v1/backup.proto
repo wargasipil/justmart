@@ -26,6 +26,11 @@ message Backup {
   BackupKind kind = 5;
   // The user who made it (manual / pre-restore / upload), "" for automatic.
   string created_by_name = 6;
+  // PRE_UPGRADE only: the version the upgrade went from and to, as labels the
+  // listing can show as is ("v1.7.0", "v2.0.0"; "skema 65" when the release
+  // of a schema is not known). "" for every other kind.
+  string upgrade_from = 7;
+  string upgrade_to = 8;
 }
 
 enum BackupKind {
@@ -34,6 +39,7 @@ enum BackupKind {
   BACKUP_KIND_AUTO = 2;        // the daily schedule (the only kind pruned)
   BACKUP_KIND_PRE_RESTORE = 3; // taken automatically right before a restore
   BACKUP_KIND_UPLOAD = 4;      // a backup file the owner uploaded
+  BACKUP_KIND_PRE_UPGRADE = 5; // taken automatically at boot, before a database upgrade
 }
 
 // All BackupService RPCs are OWNER-only.

@@ -120,7 +120,14 @@ func (s *Backups) restoreSupportPostgres(ctx context.Context) string {
 	return ""
 }
 
-func (s *Backups) restorePostgres(ctx context.Context, dump string) (err error) {
+func (s *Backups) restorePostgres(ctx context.Context, dump string) error {
+	return s.restorePostgresDump(ctx, dump, true)
+}
+
+// restorePostgresDump is restorePostgres with the migrate step optional: an
+// upgrade that failed puts its pre-upgrade backup back AS IT WAS (migrating it
+// again would only fail the same way), so it passes migrate=false.
+func (s *Backups) restorePostgresDump(ctx context.Context, dump string, migrate bool) (err error) {
 	live := s.cfg.Database.Name
 	stamp := time.Now().Format("20060102150405")
 	tmp := live + "_restore_" + stamp
@@ -169,15 +176,17 @@ func (s *Backups) restorePostgres(ctx context.Context, dump string) (err error) 
 	}
 
 	// 2. Bring it to this app's schema while it is still offline.
-	s.setStep(backupifacev1.RestoreStep_RESTORE_STEP_MIGRATING)
-	_, tmpSQL, err := openPG(s.cfg.Database, tmp)
-	if err != nil {
-		return err
-	}
-	migErr := dbmigrate.Run(tmpSQL, "postgres")
-	tmpSQL.Close()
-	if migErr != nil {
-		return fmt.Errorf("migrate restored data: %w", migErr)
+	if migrate {
+		s.setStep(backupifacev1.RestoreStep_RESTORE_STEP_MIGRATING)
+		_, tmpSQL, err := openPG(s.cfg.Database, tmp)
+		if err != nil {
+			return err
+		}
+		migErr := dbmigrate.Run(tmpSQL, "postgres")
+		tmpSQL.Close()
+		if migErr != nil {
+			return fmt.Errorf("migrate restored data: %w", migErr)
+		}
 	}
 
 	// 3. Swap. No new connection may reach the live database, ours included.

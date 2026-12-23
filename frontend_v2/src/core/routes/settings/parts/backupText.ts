@@ -1,4 +1,4 @@
-import type { Backup } from "@gen/backup_iface/v1/backup_pb";
+import { type Backup, BackupKind } from "@gen/backup_iface/v1/backup_pb";
 
 import i18n from "../../../lib/i18n";
 import { backupKindKey } from "../model";
@@ -15,9 +15,13 @@ export const backupWhen = (sec: bigint | number, lang: string) =>
     minute: "2-digit",
   });
 
-// kindLabel is the Jenis cell: Otomatis, Manual · Heri, Sebelum pulihkan · Heri.
+// kindLabel is the Jenis cell: Otomatis, Manual · Heri, Sebelum pulihkan · Heri,
+// Sebelum pembaruan v1.7.0 → v2.0.0 (taken by the boot before a database upgrade).
 export function kindLabel(b: Backup): string {
   const kind = i18n.t(`${K}bk.kind.${backupKindKey(b.kind)}`);
+  if (b.kind === BackupKind.PRE_UPGRADE && b.upgradeFrom && b.upgradeTo) {
+    return i18n.t(`${K}bk.kindUpgrade`, { kind, from: b.upgradeFrom, to: b.upgradeTo });
+  }
   return b.createdByName ? i18n.t(`${K}bk.kindBy`, { kind, name: b.createdByName }) : kind;
 }
 

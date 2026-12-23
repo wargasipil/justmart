@@ -119,4 +119,8 @@ describe("settings form", () => {
     expect(stepState(RestoreStep.RESTORING, RestoreStep.SIGNING_OUT, false)).toBe("todo");
     expect(stepState(RestoreStep.RESTORING, RestoreStep.SIGNING_OUT, true)).toBe("done");
   });
+
+  it("the backup the boot takes before a database upgrade has its own kind @UPG-8", () => {
+    expect(backupKindKey(BackupKind.PRE_UPGRADE)).toBe("preUpgrade");
+  });
 });

@@ -213,6 +213,17 @@ only what the app shows and allows changes:
 
 ---
 
+## Upgrading to a new release
+
+The first start of a new release on an older database backs it up first (listed in Settings → Backups as
+"Sebelum pembaruan vX → vY"), then migrates. If a migration fails, or a previous upgrade was cut off by a
+power cut, the data is put back exactly as before and the process exits with **code 3** (code 4 = the
+restore itself failed: do not start the old release, start this one again). The portable build then starts
+the previous release by itself (`justmart.exe.bak`); the installer service and containers end with a clear
+log line: put the previous release back by hand (reinstall it / the previous image tag). No backup possible
+(no `pg_dump`/`psql`, disk full) = no upgrade; `backup.pre_upgrade: false` (env
+`JUSTMART_BACKUP_PRE_UPGRADE=false`) skips the protection. Details: [docs/upgrade.md](docs/upgrade.md).
+
 ## Daily operations
 | Action | Docker | Windows |
 |---|---|---|
@@ -296,7 +307,7 @@ The same portable flavor, built with the `license` build tag so the install must
     # (remove any stale ./justmart.db-wal / -shm sidecars), then start the server
     ```
 - **Operational discipline**: the schedule keeps 30 days of automatic backups by default; ship the latest off-host weekly (Unduh in the app, rsync / S3 / external drive). Test restore against a fresh DB before you rely on a backup.
-- **Why the Docker image is no longer distroless**: `BackupService` subprocesses `pg_dump`, which doesn't ship in `distroless/static`. The runtime base switched to `debian:bookworm-slim` + `postgresql-client` (~80 MB heavier). The container still runs as a non-root UID (65532).
+- **Why the Docker image is no longer distroless**: `BackupService` subprocesses `pg_dump`, which doesn't ship in `distroless/static`. The runtime base switched to `debian:bookworm-slim` + `postgresql-client-18` from the PostgreSQL apt repo (~80 MB heavier; bookworm's own client is 15, and pg_dump refuses a newer server such as the compose's postgres:18). The container still runs as a non-root UID (65532).
 - **pg_dump auto-resolution**: every in-app `Create backup` looks for pg_dump in this order — system PATH → bundled next to the justmart binary (`<install>/pgsql/bin/pg_dump.exe`, the Windows installer layout — works even though the installer doesn't put that dir on PATH) → cache at `backup.pg_tools_dir` (default `%LOCALAPPDATA%\justmart\pgtools` on Windows / `~/.cache/justmart/pgtools` on Linux) → on **Windows only**, auto-download the EDB binaries zip (~75 MB) into the cache and reuse it. Linux without `postgresql-client` (and outside Docker) gets a clear "install postgresql-client" error instead of a download — apt is the right answer there. Override the cache root with `JUSTMART_PG_TOOLS_DIR`.
 - **First-time Create cost on Windows dev**: the EDB zip download is **~75 MB** and has been observed taking **30+ min on slow foreign network links** before the remote occasionally drops the connection. The resolver supports **HTTP Range resume** (partial `.tmp` files survive failures) and retries up to 3 times in one Create call, so a click eventually succeeds even on flaky links. Subsequent backups use the cached binary and complete in under a second.
 - **Manual escape hatch** (recommended when the auto-download is too slow): drop a `pg_dump.exe` (any recent version from a PostgreSQL Windows install) at `%LOCALAPPDATA%\justmart\pgtools\pgsql\bin\pg_dump.exe`. The resolver's step 3 (cache lookup) finds it and skips the download entirely.
