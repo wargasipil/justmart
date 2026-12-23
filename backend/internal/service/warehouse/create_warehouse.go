@@ -12,6 +12,7 @@ import (
 	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/service/finance"
 )
 
 func (s *WarehouseService) CreateWarehouse(
@@ -50,10 +51,15 @@ func (s *WarehouseService) CreateWarehouse(
 			return errs.Taken("warehouse.code_taken", "warehouse", "code", code, "", "")
 		}
 		// Auto-grant the creator access so they can use it immediately.
-		return tx.Save(&model.UserWarehouse{
+		if err := tx.Save(&model.UserWarehouse{
 			UserID:      caller.UserID,
 			WarehouseID: row.ID,
-		}).Error
+		}).Error; err != nil {
+			return err
+		}
+		// Its own "Kas <name>" for cash sales, once (v2.0.1, as at boot).
+		_, err := finance.EnsureDefaultCashAccount(ctx, tx, row.ID, caller.UserID)
+		return err
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

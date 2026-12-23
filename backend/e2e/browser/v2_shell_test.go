@@ -274,6 +274,11 @@ func TestV2Shell_BellTotal(t *testing.T) {
 	t.Parallel()
 	s := NewShop(t, V2())
 	m := marker()
+	// Only low stock in the bell: MAIN's default cash account (v2.0.1) is
+	// taken off, so its owner notice does not count here (FIN-43 has it).
+	rpc(s.As.Finance.SetWarehouseAccounts(context.Background(), connect.NewRequest(&financev1.SetWarehouseAccountsRequest{
+		WarehouseId: s.MainWarehouse,
+	}))).Must(t, "SetWarehouseAccounts")
 	// 53 products with no stock: all low, more than the bell lists (50).
 	for i := 0; i < 53; i++ {
 		s.Product(t, fmt.Sprintf("LOW-%s-%02d", m, i), fmt.Sprintf("Kosong %s %02d", m, i), "pcs", 1_000)

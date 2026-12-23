@@ -3425,8 +3425,14 @@ type WarehouseAccounts struct {
 	WarehouseName    string                 `protobuf:"bytes,3,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
 	CashAccountId    string                 `protobuf:"bytes,4,opt,name=cash_account_id,json=cashAccountId,proto3" json:"cash_account_id,omitempty"`            // "" = not set: cash sales post nothing
 	NonCashAccountId string                 `protobuf:"bytes,5,opt,name=non_cash_account_id,json=nonCashAccountId,proto3" json:"non_cash_account_id,omitempty"` // "" = not set: non-cash sales post nothing
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The cash account Justmart made for this warehouse by itself (v2.0.1:
+	// "Kas <warehouse>", once per warehouse); "" = none. Still set after the
+	// owner swaps or archives it: compare with cash_account_id.
+	DefaultCashAccountId        string `protobuf:"bytes,6,opt,name=default_cash_account_id,json=defaultCashAccountId,proto3" json:"default_cash_account_id,omitempty"`
+	DefaultCashAccountName      string `protobuf:"bytes,7,opt,name=default_cash_account_name,json=defaultCashAccountName,proto3" json:"default_cash_account_name,omitempty"`
+	DefaultCashAccountCreatedAt int64  `protobuf:"varint,8,opt,name=default_cash_account_created_at,json=defaultCashAccountCreatedAt,proto3" json:"default_cash_account_created_at,omitempty"` // unix seconds
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *WarehouseAccounts) Reset() {
@@ -3492,6 +3498,27 @@ func (x *WarehouseAccounts) GetNonCashAccountId() string {
 		return x.NonCashAccountId
 	}
 	return ""
+}
+
+func (x *WarehouseAccounts) GetDefaultCashAccountId() string {
+	if x != nil {
+		return x.DefaultCashAccountId
+	}
+	return ""
+}
+
+func (x *WarehouseAccounts) GetDefaultCashAccountName() string {
+	if x != nil {
+		return x.DefaultCashAccountName
+	}
+	return ""
+}
+
+func (x *WarehouseAccounts) GetDefaultCashAccountCreatedAt() int64 {
+	if x != nil {
+		return x.DefaultCashAccountCreatedAt
+	}
+	return 0
 }
 
 type ListWarehouseAccountsRequest struct {
@@ -7568,13 +7595,16 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x18GetFinanceReportResponse\x126\n" +
 	"\x04rows\x18\x01 \x03(\v2\".finance_iface.v1.FinanceReportRowR\x04rows\x128\n" +
 	"\x05total\x18\x02 \x01(\v2\".finance_iface.v1.FinanceReportRowR\x05total\x12E\n" +
-	"\baccounts\x18\x03 \x03(\v2).finance_iface.v1.FinanceReportAccountRowR\baccounts\"\xdb\x01\n" +
+	"\baccounts\x18\x03 \x03(\v2).finance_iface.v1.FinanceReportAccountRowR\baccounts\"\x93\x03\n" +
 	"\x11WarehouseAccounts\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12%\n" +
 	"\x0ewarehouse_code\x18\x02 \x01(\tR\rwarehouseCode\x12%\n" +
 	"\x0ewarehouse_name\x18\x03 \x01(\tR\rwarehouseName\x12&\n" +
 	"\x0fcash_account_id\x18\x04 \x01(\tR\rcashAccountId\x12-\n" +
-	"\x13non_cash_account_id\x18\x05 \x01(\tR\x10nonCashAccountId\"L\n" +
+	"\x13non_cash_account_id\x18\x05 \x01(\tR\x10nonCashAccountId\x125\n" +
+	"\x17default_cash_account_id\x18\x06 \x01(\tR\x14defaultCashAccountId\x129\n" +
+	"\x19default_cash_account_name\x18\a \x01(\tR\x16defaultCashAccountName\x12D\n" +
+	"\x1fdefault_cash_account_created_at\x18\b \x01(\x03R\x1bdefaultCashAccountCreatedAt\"L\n" +
 	"\x1cListWarehouseAccountsRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06offset\x18\x02 \x01(\x05R\x06offset\"z\n" +

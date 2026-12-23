@@ -176,6 +176,47 @@ export function shiftNotes(shifts: readonly ShiftLike[], seen: Set<string>, t: T
   });
 }
 
+// ---- The cash account Justmart made for a warehouse (the owner, v2.0.1) ----
+// After the update every warehouse without a cash account gets "Kas
+// <warehouse>" for its cash sales, starting at 0. One item per such account
+// tells the owner to fill in the drawer's opening balance, opening the
+// account. It shows while the warehouse still uses that account and for
+// DEFAULT_CASH_DAYS after it was made; read per device by account id.
+
+export const DEFAULT_CASH_DAYS = 30;
+
+export interface DefaultCashLike {
+  warehouseName: string;
+  cashAccountId: string;
+  defaultCashAccountId: string;
+  defaultCashAccountName: string;
+  defaultCashAccountCreatedAt: bigint;
+}
+
+export const defaultCashSeenKey = (accountId: string) => `autocash:${accountId}`;
+
+export function defaultCashNotes(rows: readonly DefaultCashLike[], seen: Set<string>, t: T, nowSec: number = Date.now() / 1000): NotificationItem[] {
+  return rows
+    .filter(
+      (r) =>
+        r.defaultCashAccountId !== "" &&
+        r.defaultCashAccountId === r.cashAccountId &&
+        nowSec - Number(r.defaultCashAccountCreatedAt) < DEFAULT_CASH_DAYS * 86400,
+    )
+    .map((r) => {
+      const id = defaultCashSeenKey(r.defaultCashAccountId);
+      return {
+        id,
+        title: t("v2.bell.defaultCash", { account: r.defaultCashAccountName, warehouse: r.warehouseName }),
+        detail: t("v2.bell.defaultCashDetail", {}),
+        source: t("v2.bell.defaultCashSource", {}),
+        status: "info",
+        unread: !seen.has(id),
+        href: `/cash-bank/${r.defaultCashAccountId}`,
+      };
+    });
+}
+
 // bellCount is the badge: the unread items, where the "more low stock" item
 // stands for every product it summarizes.
 export function bellCount(items: readonly NotificationItem[], total: number, shown: number): number {

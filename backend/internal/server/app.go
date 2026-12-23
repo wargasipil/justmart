@@ -22,7 +22,9 @@ import (
 	"github.com/justmart/backend/internal/metric"
 	"github.com/justmart/backend/internal/service/backup"
 	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/service/finance"
 	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
+	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/user"
@@ -113,9 +115,26 @@ func (a *App) prepareData(ctx context.Context) error {
 	if _, err := catchup.Run(ctx, a.DB); err != nil {
 		return err
 	}
+	// Restock orders an older build left stuck at "Diterima" though every line
+	// is in and nothing is owed (paid before the goods arrived, or settled by a
+	// return) are closed now; a no-op once there are none (v2.0.1).
+	if n, err := purchasing.CloseSettledOrders(ctx, a.DB); err != nil {
+		return fmt.Errorf("close settled restock orders: %w", err)
+	} else if n > 0 {
+		slog.Info("closed settled restock orders", "count", n)
+	}
 
 	if err := a.Users.EnsureBootstrapOwner(ctx, a.Cfg.Bootstrap); err != nil {
 		return fmt.Errorf("bootstrap owner: %w", err) // server can't start without it
+	}
+	// Every active warehouse without a cash takings account gets "Kas
+	// <warehouse>" once (v2.0.1): a v1.7.0 shop has no Keuangan accounts, so
+	// its cash sales posted nowhere. After the catch-up on purpose: the new
+	// account starts at 0 and only sales from now on land in it.
+	if made, err := finance.EnsureDefaultCashAccounts(ctx, a.DB); err != nil {
+		return fmt.Errorf("default cash accounts: %w", err)
+	} else if len(made) > 0 {
+		slog.Info("made the default cash accounts", "count", len(made))
 	}
 
 	// Seed the receipt header/footer from config.yaml into app_settings on first

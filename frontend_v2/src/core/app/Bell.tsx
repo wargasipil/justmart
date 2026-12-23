@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
 import { useAuth } from "../lib/auth";
-import { productClient, shiftClient, transferRequestClient } from "../lib/clients";
+import { financeClient, productClient, shiftClient, transferRequestClient } from "../lib/clients";
 import { hasRole, MANAGERS } from "../lib/roles";
 import { useActiveWarehouse } from "../lib/warehouse";
 import { rolesOf, usePack } from "../pack/active";
@@ -18,6 +18,7 @@ import { useLang } from "../routes/suppliers/format";
 import { ShiftStatus } from "@gen/pos_iface/v1/shift_pb";
 import {
   bellCount,
+  defaultCashNotes,
   keepSeenKeys,
   lowStockNotes,
   moreLowStockNotes,
@@ -85,8 +86,18 @@ export function useLowStockNotes() {
     refetchInterval: 5 * 60_000,
     meta: { silentError: true },
   });
+  // The cash accounts Justmart made by itself after the update (v2.0.1): the
+  // owner fills in the drawer's opening balance.
+  const cq = useQuery({
+    queryKey: ["bell", "defaultCash"],
+    queryFn: async () => (await financeClient.listWarehouseAccounts({ limit: 1000 })).warehouses,
+    enabled: owner,
+    staleTime: 5 * 60_000,
+    meta: { silentError: true },
+  });
   const lang = useLang();
   const shifts = sq.data ?? [];
+  const defaultCash = cq.data ?? [];
   const update = useUpdateInfo(owner).data;
   // A pack's own notification sources (card R8: the kitchen's Siap orders).
   // The pack is fixed for the page's life, so the hooks run in a fixed order.
@@ -102,13 +113,14 @@ export function useLowStockNotes() {
     return [
       ...packItems.map((i) => ({ ...i, unread: !seen.has(i.id) })),
       ...(owner ? updateNotes(update, seen, tr) : []),
+      ...(owner ? defaultCashNotes(defaultCash, seen, tr) : []),
       ...shiftNotes(shifts, seen, tr, (v) => signed(v, lang)),
       ...requestNotes(requests, seen, tr),
       ...lowStockNotes(products, seen, tr),
       ...moreLowStockNotes(total, products.length, seen, tr),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [owner, update, shifts, lang, requests, products, total, seen, t, JSON.stringify(packItems.map((i) => [i.id, i.title, i.detail]))]);
+  }, [owner, update, defaultCash, shifts, lang, requests, products, total, seen, t, JSON.stringify(packItems.map((i) => [i.id, i.title, i.detail]))]);
   const mark = useCallback(
     (ids: readonly string[]) => {
       const next = new Set(seen);

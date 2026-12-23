@@ -62,7 +62,10 @@
       "updateSource": "App update",
       "more_one": "{{count}} more $t(glossary.product) running low",
       "more_other": "{{count}} more $t(glossary.products) running low",
-      "moreDetail": "Showing {{shown}} of {{total}} here"
+      "moreDetail": "Showing {{shown}} of {{total}} here",
+      "defaultCash": "The {{account}} account was made automatically for cash sales.",
+      "defaultCashDetail": "Fill in the drawer's opening balance in Cash & bank.",
+      "defaultCashSource": "Cash & bank"
     },
     "maintenance": {
       "title": "Restoring data",

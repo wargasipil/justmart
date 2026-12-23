@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
+	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/servicetest"
 	warehousesvc "github.com/justmart/backend/internal/service/warehouse"
 )
@@ -89,4 +91,31 @@ func TestCreateWarehouse_Unauthenticated(t *testing.T) {
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
+}
+
+// acceptance: FIN-40
+// A new warehouse gets its own "Kas <name>" cash takings account at 0, made
+// by the owner who created it; the non-cash account stays unset.
+func TestCreateWarehouse_GetsDefaultCashAccount(t *testing.T) {
+	t.Parallel()
+	gormDB, cfg := servicetest.New(t)
+	ownerID := servicetest.EnsureOwner(t, gormDB, cfg)
+	svc := warehousesvc.NewWarehouseService(gormDB)
+	ctx := servicetest.OwnerCtx(context.Background(), ownerID)
+
+	resp, err := svc.CreateWarehouse(ctx, connect.NewRequest(&warehouseifacev1.CreateWarehouseRequest{Code: "CBG", Name: "Cabang Barat"}))
+	require.NoError(t, err)
+	var w model.Warehouse
+	require.NoError(t, gormDB.Where("id = ?", resp.Msg.Warehouse.Id).First(&w).Error)
+	require.NotNil(t, w.CashAccountID)
+	require.Nil(t, w.NonCashAccountID)
+	var acc model.FinancialAccount
+	require.NoError(t, gormDB.Where("id = ?", *w.CashAccountID).First(&acc).Error)
+	require.Equal(t, "Kas Cabang Barat", acc.Name)
+	require.Equal(t, "CASH", acc.Type)
+	require.Zero(t, acc.Balance)
+	require.Equal(t, ownerID, acc.CreatedBy)
+	marker, err := finance.DefaultCashMarker(context.Background(), gormDB, w.ID)
+	require.NoError(t, err)
+	require.Equal(t, acc.ID, marker)
 }

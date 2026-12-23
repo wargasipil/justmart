@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   bellCount,
+  DEFAULT_CASH_DAYS,
+  defaultCashNotes,
+  defaultCashSeenKey,
   keepSeen,
   keepSeenKeys,
   lowStockNotes,
@@ -98,5 +101,40 @@ describe("bell: transfer requests", () => {
     expect(bellCount(read, 130, 2)).toBe(2);
     expect(moreLowStockNotes(2, 2, new Set(), t)).toEqual([]);
     expect(bellCount(lowStockNotes(shown, new Set(), t), 2, 2)).toBe(2);
+  });
+});
+
+describe("default cash account notice", () => {
+  const now = 1_800_000_000;
+  const row = (over: Partial<Parameters<typeof defaultCashNotes>[0][number]> = {}) => ({
+    warehouseName: "Gudang Utama",
+    cashAccountId: "acc-1",
+    defaultCashAccountId: "acc-1",
+    defaultCashAccountName: "Kas Gudang Utama",
+    defaultCashAccountCreatedAt: BigInt(now - 3600),
+    ...over,
+  });
+  it("tells the owner once per made account, opening it, until read; not when swapped, none made or old @FIN-44", () => {
+    const notes = defaultCashNotes(
+      [
+        row(),
+        row({ warehouseName: "Cabang", cashAccountId: "laci", defaultCashAccountId: "acc-2", defaultCashAccountName: "Kas Cabang" }),
+        row({ warehouseName: "Kosong", cashAccountId: "", defaultCashAccountId: "", defaultCashAccountName: "" }),
+        row({ warehouseName: "Lama", cashAccountId: "acc-3", defaultCashAccountId: "acc-3", defaultCashAccountCreatedAt: BigInt(now - DEFAULT_CASH_DAYS * 86400 - 1) }),
+      ],
+      new Set(),
+      t,
+      now,
+    );
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({
+      id: defaultCashSeenKey("acc-1"),
+      title: "v2.bell.defaultCash|Kas Gudang Utama,Gudang Utama",
+      detail: "v2.bell.defaultCashDetail|",
+      status: "info",
+      unread: true,
+      href: "/cash-bank/acc-1",
+    });
+    expect(defaultCashNotes([row()], new Set([defaultCashSeenKey("acc-1")]), t, now)[0].unread).toBe(false);
   });
 });

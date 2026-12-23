@@ -62,7 +62,10 @@
       "updateSource": "Pembaruan aplikasi",
       "more_one": "{{count}} $t(glossary.product) lain juga menipis",
       "more_other": "{{count}} $t(glossary.products) lain juga menipis",
-      "moreDetail": "Di sini tampil {{shown}} dari {{total}}"
+      "moreDetail": "Di sini tampil {{shown}} dari {{total}}",
+      "defaultCash": "Akun {{account}} dibuat otomatis untuk penjualan tunai.",
+      "defaultCashDetail": "Isi saldo awal laci di Kas & bank.",
+      "defaultCashSource": "Kas & bank"
     },
     "maintenance": {
       "title": "Sedang memulihkan data",

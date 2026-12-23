@@ -52,5 +52,9 @@ func (s *FinanceService) SetWarehouseAccounts(
 	if err != nil {
 		return nil, common.AsConnectErr(err)
 	}
-	return connect.NewResponse(&financeifacev1.SetWarehouseAccountsResponse{Warehouse: warehouseAccountsToProto(&w)}), nil
+	out, err := warehouseAccountsOut(s.db.WithContext(ctx), w)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	return connect.NewResponse(&financeifacev1.SetWarehouseAccountsResponse{Warehouse: out[0]}), nil
 }
