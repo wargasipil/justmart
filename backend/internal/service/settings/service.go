@@ -32,6 +32,12 @@ type SettingsService struct {
 	// bell on every page and PC does not burn GitHub's 60 calls per hour.
 	updCacheOnce sync.Once
 	updCache     *update.Cache
+	// updDL is the one background update download (v2.0.2, card P5); the
+	// screen reads its progress through CheckUpdate.download. updateDLOpts
+	// are its options (tests shorten the stall timeout and retry delay).
+	updDLOnce    sync.Once
+	updDL        *update.Downloader
+	updateDLOpts update.DownloadOptions
 
 	// Cloudflare-tunnel wiring (set via SetTunnel). The token is resolved once
 	// at boot and handed here, because the panel's real question is whether the

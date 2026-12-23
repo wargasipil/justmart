@@ -16,7 +16,9 @@ import (
 )
 
 // updateHTTPClient bounds the GitHub call so a slow/unreachable network can't
-// hang the request.
+// hang the request. NEVER use it for the release download: its Timeout covers
+// reading the body, so v1.7.0..v2.0.1 failed every update on a connection
+// slower than ~12 Mbit/s (v2.0.2, card P5: update.NewDownloadClient).
 var updateHTTPClient = &http.Client{Timeout: 12 * time.Second}
 
 func (s *SettingsService) currentVersion() string {
@@ -72,6 +74,7 @@ func (s *SettingsService) CheckUpdate(
 		CanRevert:       canRevert,
 		BackupVersion:   backupVersion,
 		Failure:         failureToProto(err, info.Checked),
+		Download:        downloadToProto(s.downloader().Snapshot()),
 	}), nil
 }
 

@@ -31,10 +31,9 @@ func HasBackup(exeDir string) bool {
 // swaps StagedName in on the next launch (the same path a forward update uses),
 // which also moves the current exe to BackupName, leaving a fresh backup of the
 // version we reverted FROM (so the user can toggle back). Returns ErrNoBackup
-// when no backup exists. Serialized with Apply via applyMu.
+// when no backup exists. Serialized with Apply per folder (lockDir).
 func StageRevert(exeDir string) error {
-	applyMu.Lock()
-	defer applyMu.Unlock()
+	defer lockDir(exeDir)()
 
 	bak := filepath.Join(exeDir, BackupName)
 	if _, err := os.Stat(bak); err != nil {

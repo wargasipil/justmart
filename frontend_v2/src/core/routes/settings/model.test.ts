@@ -2,7 +2,13 @@ import { countChanges } from "@wargasipil/san-ui-kit";
 import { describe, expect, it } from "vitest";
 
 import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
-import { UpdateCheckFailure } from "@gen/settings_iface/v1/settings_pb";
+import { create } from "@bufbuild/protobuf";
+import {
+  UpdateCheckFailure,
+  UpdateDownloadFailure,
+  UpdateDownloadSchema,
+  UpdateDownloadState,
+} from "@gen/settings_iface/v1/settings_pb";
 
 import { tunnelStatus } from "./parts/RemoteSection";
 import {
@@ -24,6 +30,11 @@ import {
   type ShopSettings,
   UPDATE_QUERY,
   updateFailureKey,
+  DOWNLOAD_POLL_MS,
+  downloadFailureKey,
+  downloadPercent,
+  downloadRunning,
+  formatMB,
 } from "./model";
 import enTexts from "./texts.en.json";
 import idTexts from "./texts.id.json";
@@ -192,5 +203,42 @@ describe("update check", () => {
   it("the bell's update query is kept 30 minutes and not refetched on window focus @UPD-17", () => {
     expect(UPDATE_QUERY.staleTime).toBe(30 * 60_000);
     expect(UPDATE_QUERY.refetchOnWindowFocus).toBe(false);
+  });
+});
+
+describe("the background update download (v2.0.2, card P5)", () => {
+  const dl = (init: Parameters<typeof create<typeof UpdateDownloadSchema>>[1]) => create(UpdateDownloadSchema, init);
+
+  it("polls only while the download runs, and shows MB done / total @UPD-27", () => {
+    expect(DOWNLOAD_POLL_MS).toBe(1000);
+    expect(downloadRunning(undefined)).toBe(false);
+    expect(downloadRunning(dl({ state: UpdateDownloadState.DOWNLOADING }))).toBe(true);
+    expect(downloadRunning(dl({ state: UpdateDownloadState.VERIFYING }))).toBe(true);
+    expect(downloadRunning(dl({ state: UpdateDownloadState.STAGED }))).toBe(false);
+    expect(downloadRunning(dl({ state: UpdateDownloadState.FAILED }))).toBe(false);
+    expect(downloadRunning(dl({}))).toBe(false);
+
+    expect(downloadPercent(dl({ bytesDone: 5_200_000n, bytesTotal: 17_800_000n }))).toBeCloseTo(29.2, 1);
+    expect(downloadPercent(dl({ bytesDone: 10n, bytesTotal: 0n }))).toBe(0);
+    expect(downloadPercent(dl({ bytesDone: 20n, bytesTotal: 10n }))).toBe(100);
+
+    expect(formatMB(5_200_000n, "id")).toBe("5,2 MB");
+    expect(formatMB(17_800_000n, "en")).toBe("17.8 MB");
+    expect(formatMB(0n, "id")).toBe("0,0 MB");
+  });
+
+  it("says why a download failed, in both languages @UPD-27", () => {
+    expect(downloadFailureKey(UpdateDownloadFailure.OFFLINE)).toBe("failOffline");
+    expect(downloadFailureKey(UpdateDownloadFailure.STALLED)).toBe("failStalled");
+    expect(downloadFailureKey(UpdateDownloadFailure.CHECKSUM)).toBe("failChecksum");
+    expect(downloadFailureKey(UpdateDownloadFailure.DISK)).toBe("failDisk");
+    expect(downloadFailureKey(UpdateDownloadFailure.SERVER)).toBe("failServer");
+    expect(downloadFailureKey(UpdateDownloadFailure.UNSPECIFIED)).toBe("failServer");
+    for (const texts of [idTexts, enTexts] as unknown as Record<string, Record<string, string>>[]) {
+      for (const key of ["failOffline", "failStalled", "failChecksum", "failDisk", "failServer", "retry", "downloading", "verifying", "retrying"]) {
+        expect(texts.up[key], key).toBeTruthy();
+      }
+    }
+    expect((idTexts as { up: Record<string, string> }).up.failStalled).toBe("Unduhan berhenti: tidak ada data masuk selama 1 menit. Coba lagi.");
   });
 });

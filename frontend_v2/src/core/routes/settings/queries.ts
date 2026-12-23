@@ -17,6 +17,8 @@ import {
   type pendingWrites,
   scheduleRequest,
   type ShopSettings,
+  DOWNLOAD_POLL_MS,
+  downloadRunning,
   UPDATE_QUERY,
 } from "./model";
 
@@ -101,12 +103,19 @@ export function useTunnel() {
 // enabled=false for anyone but the owner (CheckUpdate is the owner's; the
 // top-bar bell asks it on every page). Kept 30 min and not refetched on focus
 // (UPDATE_QUERY); "Periksa lagi" is useForceUpdateCheck.
-export function useUpdateInfo(enabled = true) {
+//
+// pollDownload (Pembaruan only, never the bell): while the background update
+// download runs, ask once a second so the progress bar moves (v2.0.2, P5).
+// The server answers from its cache, so this costs GitHub nothing.
+export function useUpdateInfo(enabled = true, pollDownload = false) {
   return useQuery({
     queryKey: setKeys.update,
     queryFn: () => settingsClient.checkUpdate({}),
     enabled,
     ...UPDATE_QUERY,
+    refetchInterval: pollDownload
+      ? (query) => (downloadRunning(query.state.data?.download) ? DOWNLOAD_POLL_MS : false)
+      : false,
     meta: { silentError: true },
   });
 }
@@ -255,8 +264,18 @@ export const useCreateDerivative = () =>
   );
 export const useArchiveDerivative = () => useUnitWrite((id: string) => unitClient.archiveUnitDerivative({ id }));
 
+// Perbarui sekarang / Coba lagi: starts (or joins) the server's background
+// download and returns at once; its progress lands in the update query, which
+// Pembaruan then polls (useUpdateInfo pollDownload).
 export function useApplyUpdate() {
-  return useMutation({ mutationFn: () => settingsClient.applyUpdate({ restart: false }) });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => settingsClient.applyUpdate({ restart: false, background: true }),
+    onSuccess: (res) =>
+      qc.setQueryData(setKeys.update, (old: Awaited<ReturnType<typeof settingsClient.checkUpdate>> | undefined) =>
+        old ? { ...old, download: res.download } : old,
+      ),
+  });
 }
 
 export function useRevertUpdate() {

@@ -343,12 +343,49 @@ message CheckUpdateResponse {
   bool can_revert = 10;        // Windows + a justmart.exe.bak backup exists
   string backup_version = 11;  // version the backup holds ("" when unknown)
   UpdateCheckFailure failure = 12; // why checked=false (UNSPECIFIED when checked)
+  UpdateDownload download = 13;    // the background update download (v2.0.2, card P5)
 }
 
-message ApplyUpdateRequest { bool restart = 1; } // restart=true → also relaunch
+// ApplyUpdate starts (or joins) ONE background download, detached from the
+// request (v2.0.2, card P5). background=true returns at once with the
+// progress; false (old clients, /lama) waits for the end as before, but the
+// download goes on even when the request is cut off.
+message ApplyUpdateRequest {
+  bool restart = 1;    // restart=true → also relaunch (reserved; ignored today)
+  bool background = 2; // return at once; read progress from CheckUpdate.download
+}
 message ApplyUpdateResponse {
-  string staged_version = 1;
+  string staged_version = 1; // set once staged ("" while downloading)
   bool restarting = 2;
+  UpdateDownload download = 3;
+}
+
+// Where the one background update download stands (v2.0.2, card P5).
+enum UpdateDownloadState {
+  UPDATE_DOWNLOAD_STATE_UNSPECIFIED = 0; // nothing started since the server started
+  UPDATE_DOWNLOAD_STATE_DOWNLOADING = 1;
+  UPDATE_DOWNLOAD_STATE_VERIFYING = 2;   // checking the sha256
+  UPDATE_DOWNLOAD_STATE_STAGED = 3;      // ready: installed at the next restart
+  UPDATE_DOWNLOAD_STATE_FAILED = 4;      // see failure
+}
+
+// Why the update download failed, for the owner's screen.
+enum UpdateDownloadFailure {
+  UPDATE_DOWNLOAD_FAILURE_UNSPECIFIED = 0;
+  UPDATE_DOWNLOAD_FAILURE_OFFLINE = 1;  // no connection / it dropped and retries ran out
+  UPDATE_DOWNLOAD_FAILURE_STALLED = 2;  // no data for 60 s (or 30 min in total)
+  UPDATE_DOWNLOAD_FAILURE_CHECKSUM = 3; // the file does not match its sha256: nothing staged
+  UPDATE_DOWNLOAD_FAILURE_DISK = 4;     // the Justmart folder cannot be written
+  UPDATE_DOWNLOAD_FAILURE_SERVER = 5;   // GitHub answered an error / the zip is unusable
+}
+
+message UpdateDownload {
+  UpdateDownloadState state = 1;
+  string version = 2;          // the release being downloaded / staged
+  int64 bytes_done = 3;
+  int64 bytes_total = 4;       // 0 = not known yet
+  int32 attempt = 5;           // 1 = first try, 2-3 = retries
+  UpdateDownloadFailure failure = 6;
 }
 
 message RevertUpdateRequest {}

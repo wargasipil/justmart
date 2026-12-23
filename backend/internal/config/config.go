@@ -165,6 +165,10 @@ type Update struct {
 	// shops use a fake GitHub); leave them out in a real config.yaml.
 	APIBase string `yaml:"api_base"`
 	WebBase string `yaml:"web_base"`
+	// StageDir is where "Perbarui sekarang" stages justmart.exe.new instead of
+	// next to the running binary. A test hook (the browser e2e shops); leave
+	// it out in a real config.yaml: the launcher looks next to justmart.exe.
+	StageDir string `yaml:"stage_dir"`
 }
 
 // License configures the getresolved licence guard used by the LICENSED

@@ -45,8 +45,7 @@ func RollbackAfterFailedUpgrade(exePath string) (string, error) {
 		// Not the launcher's layout (a dev build, a renamed copy): leave it.
 		return "", ErrNoRollback
 	}
-	applyMu.Lock()
-	defer applyMu.Unlock()
+	defer lockDir(dir)()
 
 	failed := filepath.Join(dir, FailedName)
 	_ = os.Remove(failed)

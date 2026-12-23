@@ -313,7 +313,10 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	updateCfg := []string{"update:", "  disabled: true"}
 	if sc.updateBase != "" {
 		updateCfg = []string{"update:", "  disabled: false", "  repo: owner/name",
-			"  api_base: " + sc.updateBase, "  web_base: " + sc.updateBase}
+			"  api_base: " + sc.updateBase, "  web_base: " + sc.updateBase,
+			// Perbarui sekarang stages into the shop's own folder, never
+			// next to the test binary.
+			"  stage_dir: " + yaml(filepath.Join(dir, "stage"))}
 	}
 	version := sc.version
 	if version == "" {

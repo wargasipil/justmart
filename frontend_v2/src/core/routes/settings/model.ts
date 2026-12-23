@@ -1,7 +1,12 @@
 import { countChanges } from "@wargasipil/san-ui-kit";
 
 import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
-import { UpdateCheckFailure } from "@gen/settings_iface/v1/settings_pb";
+import {
+  UpdateCheckFailure,
+  type UpdateDownload,
+  UpdateDownloadFailure,
+  UpdateDownloadState,
+} from "@gen/settings_iface/v1/settings_pb";
 
 // Pengaturan's page-level form: what the dark unsaved bar counts and Simpan
 // stores at once (General, the receipt and the print target, the remote
@@ -368,6 +373,48 @@ export function updateFailureKey(failure: UpdateCheckFailure): "checkFailed" | "
       return "checkBusy";
     default:
       return "checkBroken";
+  }
+}
+
+// The background update download (v2.0.2, card P5). Perbarui sekarang starts
+// it on the server and returns at once; Pembaruan polls CheckUpdate.download
+// once a second while it runs (DOWNLOAD_POLL_MS), the bell never does.
+export const DOWNLOAD_POLL_MS = 1000;
+
+// downloadRunning: bytes are coming in or the file is being checked.
+export function downloadRunning(d: UpdateDownload | undefined): boolean {
+  return d?.state === UpdateDownloadState.DOWNLOADING || d?.state === UpdateDownloadState.VERIFYING;
+}
+
+// downloadPercent: 0..100 of the zip received (0 while the size is unknown).
+export function downloadPercent(d: UpdateDownload | undefined): number {
+  if (!d || d.bytesTotal <= 0n) return 0;
+  const pct = Number((d.bytesDone * 1000n) / d.bytesTotal) / 10;
+  return Math.max(0, Math.min(100, pct));
+}
+
+// formatMB: "5,2 MB" (id) / "5.2 MB" (en), one decimal, 1 MB = 1,000,000 bytes.
+export function formatMB(bytes: bigint, locale: string): string {
+  const mb = Number(bytes) / 1_000_000;
+  return `${new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(mb)} MB`;
+}
+
+// downloadFailureKey picks Pembaruan's message for a failed download: the
+// internet, a stall, a corrupt file, the disk, or the server.
+export function downloadFailureKey(
+  f: UpdateDownloadFailure,
+): "failOffline" | "failStalled" | "failChecksum" | "failDisk" | "failServer" {
+  switch (f) {
+    case UpdateDownloadFailure.OFFLINE:
+      return "failOffline";
+    case UpdateDownloadFailure.STALLED:
+      return "failStalled";
+    case UpdateDownloadFailure.CHECKSUM:
+      return "failChecksum";
+    case UpdateDownloadFailure.DISK:
+      return "failDisk";
+    default:
+      return "failServer";
   }
 }
 

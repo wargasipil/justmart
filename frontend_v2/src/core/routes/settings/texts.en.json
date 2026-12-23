@@ -242,7 +242,19 @@
     "revertPlain": "Undo the update",
     "askRevert": "Undo the update?",
     "askRevertText": "The previous version is installed when Justmart restarts.",
-    "reverted": "Restart Justmart to go back to the previous version"
+    "reverted": "Restart Justmart to go back to the previous version",
+    "downloading": "Downloading v{{v}}: {{done}} of {{total}}",
+    "downloadingNoTotal": "Downloading v{{v}}: {{done}}",
+    "verifying": "Checking the v{{v}} file…",
+    "retrying": "The connection dropped, continuing the download (try {{n}} of 3)",
+    "downloadKeepsGoing": "The download runs on the server: you may close this page.",
+    "progressLabel": "Update download",
+    "failOffline": "The download failed: the internet connection dropped. Check the internet and try again.",
+    "failStalled": "The download stopped: no data arrived for 1 minute. Try again.",
+    "failChecksum": "The downloaded file is damaged (it does not match its checksum), so it was not installed. Try again.",
+    "failDisk": "Could not save the file in the Justmart folder. Make sure the disk is not full and the folder can be written.",
+    "failServer": "The update server refused the download. Try again later.",
+    "retry": "Try again"
   },
   "err": {
     "titleLong": "At most {{n}} characters",

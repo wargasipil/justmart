@@ -1,28 +1,45 @@
-import { Badge, Box, Button, chakra, Flex, Link } from "@chakra-ui/react";
+import { Badge, Box, Button, chakra, Flex, Link, Progress } from "@chakra-ui/react";
 import { BusyButton, confirm, SettingsPage } from "@wargasipil/san-ui-kit";
 import { notify } from "../../../lib/notify";
-import { DownloadIcon, ExternalLinkIcon, RefreshCwIcon, Undo2Icon } from "lucide-react";
+import { DownloadIcon, ExternalLinkIcon, RefreshCwIcon, RotateCcwIcon, Undo2Icon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { UpdateDownloadState, type UpdateDownload } from "@gen/settings_iface/v1/settings_pb";
+
 import { useApplyUpdate, useForceUpdateCheck, useRevertUpdate, useUpdateInfo } from "../queries";
-import { updateFailureKey } from "../model";
+import { downloadFailureKey, downloadPercent, downloadRunning, formatMB, updateFailureKey } from "../model";
 import { K } from "./Controls";
 
 // UpdatesSection is Pengaturan ▸ Pembaruan (the old Settings ▸ Updates): the
 // running version against the latest release, Periksa lagi, and on the
 // Windows portable build Perbarui sekarang (downloaded now, installed at the
 // next restart) and going back to the version before.
+//
+// Since v2.0.2 (card P5) the download runs on the server in the background:
+// Perbarui sekarang returns at once, this page polls the progress once a
+// second while it runs (the bell does not), and a failure says why with
+// Coba lagi.
 export function UpdatesSection() {
   const { t } = useTranslation();
   const k = `${K}up.`;
-  const q = useUpdateInfo();
+  const q = useUpdateInfo(true, true);
   const recheck = useForceUpdateCheck();
   const apply = useApplyUpdate();
   const revert = useRevertUpdate();
-  const [staged, setStaged] = useState<string | null>(null);
   const [reverted, setReverted] = useState(false);
   const info = q.data;
+  const dl = info?.download;
+  const running = downloadRunning(dl);
+  const staged = dl?.state === UpdateDownloadState.STAGED ? dl.version : null;
+  const failed = dl?.state === UpdateDownloadState.FAILED;
+
+  const start = () =>
+    apply.mutate(undefined, {
+      onSuccess: (res) => {
+        if (res.stagedVersion) notify(t(`${k}staged`, { v: res.stagedVersion }), "success");
+      },
+    });
 
   const update = () =>
     void confirm({
@@ -31,8 +48,7 @@ export function UpdatesSection() {
       confirmLabel: t(`${k}updateNow`),
       onConfirm: async () => {
         const res = await apply.mutateAsync();
-        setStaged(res.stagedVersion);
-        notify(t(`${k}staged`, { v: res.stagedVersion }), "success");
+        if (res.stagedVersion) notify(t(`${k}staged`, { v: res.stagedVersion }), "success");
       },
     });
 
@@ -56,7 +72,7 @@ export function UpdatesSection() {
           <chakra.span fontWeight="semibold" aria-labelledby="set-version">
             {info ? (info.currentVersion === "dev" ? "dev" : t(`${K}v`, { v: info.currentVersion })) : "–"}
           </chakra.span>
-          <BusyButton size="sm" variant="outline" busy={q.isFetching || recheck.isPending} onClick={() => recheck.mutate()}>
+          <BusyButton size="sm" variant="outline" busy={(q.isFetching && !running) || recheck.isPending} onClick={() => recheck.mutate()}>
             <RefreshCwIcon aria-hidden="true" />
             {t(`${k}check`)}
           </BusyButton>
@@ -86,7 +102,7 @@ export function UpdatesSection() {
                 {t(`${k}upToDate`)}
               </Badge>
             )}
-            {info.updateAvailable && info.canSelfApply && !staged && (
+            {info.updateAvailable && info.canSelfApply && !staged && !running && !failed && (
               <Button size="sm" colorPalette="brand" loading={apply.isPending} onClick={update}>
                 <DownloadIcon aria-hidden="true" />
                 {t(`${k}updateNow`)}
@@ -99,6 +115,22 @@ export function UpdatesSection() {
             )}
           </Flex>
         </SettingsPage.Row>
+      )}
+
+      {running && dl && <DownloadProgress dl={dl} />}
+
+      {failed && dl && (
+        <Flex pt="3" gap="3" align="center" flexWrap="wrap" data-testid="update-download-failed">
+          <chakra.p textStyle="sm" color="orange.fg" flex="1" minW="0">
+            {t(`${k}${downloadFailureKey(dl.failure)}`)}
+          </chakra.p>
+          {info?.canSelfApply && (
+            <Button size="sm" variant="outline" loading={apply.isPending} onClick={start}>
+              <RotateCcwIcon aria-hidden="true" />
+              {t(`${k}retry`)}
+            </Button>
+          )}
+        </Flex>
       )}
 
       {/* The github.com fallback (GitHub's API refused) brings no notes: link the release page instead. */}
@@ -122,7 +154,7 @@ export function UpdatesSection() {
       )}
 
       {staged && (
-        <chakra.p textStyle="sm" color="green.fg" pt="2">
+        <chakra.p textStyle="sm" color="green.fg" pt="2" data-testid="update-staged">
           {t(`${k}staged`, { v: staged })}
         </chakra.p>
       )}
@@ -140,5 +172,37 @@ export function UpdatesSection() {
         </chakra.p>
       )}
     </SettingsPage.Card>
+  );
+}
+
+// DownloadProgress: the bar with MB done / total while the server downloads,
+// then "checking the file" while it reads the sha256.
+function DownloadProgress({ dl }: { dl: UpdateDownload }) {
+  const { t, i18n } = useTranslation();
+  const k = `${K}up.`;
+  const verifying = dl.state === UpdateDownloadState.VERIFYING;
+  const known = dl.bytesTotal > 0n;
+  const pct = verifying ? 100 : downloadPercent(dl);
+  const label = verifying
+    ? t(`${k}verifying`, { v: dl.version })
+    : known
+      ? t(`${k}downloading`, { v: dl.version, done: formatMB(dl.bytesDone, i18n.language), total: formatMB(dl.bytesTotal, i18n.language) })
+      : t(`${k}downloadingNoTotal`, { v: dl.version, done: formatMB(dl.bytesDone, i18n.language) });
+  return (
+    <Box pt="3" data-testid="update-download">
+      <Flex justify="space-between" gap="3" mb="1.5" textStyle="sm">
+        <chakra.span data-testid="update-download-text">{label}</chakra.span>
+        {known && !verifying && <chakra.span color="ink.muted">{Math.floor(pct)}%</chakra.span>}
+      </Flex>
+      <Progress.Root value={known || verifying ? pct : null} size="sm" colorPalette="brand">
+        {/* The track carries role=progressbar; name it (Ark's default name is the percentage). */}
+        <Progress.Track aria-label={t(`${k}progressLabel`)}>
+          <Progress.Range />
+        </Progress.Track>
+      </Progress.Root>
+      <chakra.p textStyle="xs" color="ink.muted" pt="1.5">
+        {dl.attempt > 1 ? t(`${k}retrying`, { n: dl.attempt }) : t(`${k}downloadKeepsGoing`)}
+      </chakra.p>
+    </Box>
   );
 }

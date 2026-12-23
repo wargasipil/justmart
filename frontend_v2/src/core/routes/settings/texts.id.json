@@ -242,7 +242,19 @@
     "revertPlain": "Kembalikan pembaruan",
     "askRevert": "Kembalikan pembaruan?",
     "askRevertText": "Versi sebelumnya dipasang saat Justmart dijalankan ulang.",
-    "reverted": "Jalankan ulang Justmart untuk kembali ke versi sebelumnya"
+    "reverted": "Jalankan ulang Justmart untuk kembali ke versi sebelumnya",
+    "downloading": "Mengunduh v{{v}}: {{done}} dari {{total}}",
+    "downloadingNoTotal": "Mengunduh v{{v}}: {{done}}",
+    "verifying": "Memeriksa file v{{v}}…",
+    "retrying": "Koneksi terputus, melanjutkan unduhan (percobaan {{n}} dari 3)",
+    "downloadKeepsGoing": "Unduhan berjalan di server: halaman ini boleh ditutup.",
+    "progressLabel": "Unduhan pembaruan",
+    "failOffline": "Unduhan gagal: koneksi internet terputus. Periksa internet lalu coba lagi.",
+    "failStalled": "Unduhan berhenti: tidak ada data masuk selama 1 menit. Coba lagi.",
+    "failChecksum": "File unduhan rusak (tidak cocok dengan checksum), jadi tidak dipasang. Coba lagi.",
+    "failDisk": "Tidak bisa menyimpan file di folder Justmart. Pastikan disk tidak penuh dan foldernya bisa ditulisi.",
+    "failServer": "Server pembaruan menolak unduhan. Coba lagi nanti.",
+    "retry": "Coba lagi"
   },
   "err": {
     "titleLong": "Paling banyak {{n}} karakter",
