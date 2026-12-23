@@ -42,6 +42,12 @@ export function canManageProducts(role: Role | undefined): boolean {
   return role === Role.OWNER || role === Role.PHARMACIST;
 }
 
+// canPrintLabels mirrors PrintProductLabel(s)' allowed_roles: every shop role
+// labels a shelf (a label carries only name, SKU and selling price).
+export function canPrintLabels(role: Role | undefined): boolean {
+  return role !== undefined && (ALL_ROLES as readonly Role[]).includes(role);
+}
+
 // canMoveStock gates moving stock between warehouses directly (CreateTransfer
 // and the transfer list are OWNER + PHARMACIST). Everyone else may only ASK
 // (transfer requests, open to every role; warehouse membership decides).

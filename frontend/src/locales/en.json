@@ -1491,6 +1491,10 @@
       "skuNotPrintable": "This SKU contains characters a barcode cannot carry",
       "skuTooWideForPaper": "This SKU is too long to print a scannable barcode on the current paper width. Use 80mm paper, a shorter SKU, or print a label sheet instead.",
       "unitArchived": "That unit has been archived — pick another",
+      "labelsNone": "Pick at least one product to print labels for",
+      "labelCopiesNegative": "The number of labels cannot be negative",
+      "labelsOverLimit": "Too many labels in one job: at most 300. Print them in smaller batches.",
+      "printingNotWired": "Printing is not set up on this server",
       "expiryMonthsInvalid": "Enter between 1 and 120 months",
       "expiryDefaultInvalid": "Pick how the expiry is filled in"
     },

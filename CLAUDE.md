@@ -51,7 +51,7 @@ Each phase's full scope, schema, RPC list, and verification plan lives in the pe
 | Frontend forms | React Hook Form + Zod (resolvers via `@hookform/resolvers/zod`) |
 | Frontend i18n | `react-i18next` (id, en) — no hard-coded user strings |
 | Frontend icons | Lucide (`lucide-react`) |
-| Frontend barcodes | `jsbarcode` (CODE128 → SVG; browser-side label sheets), in BOTH frontends (frontend_v2: `core/lib/barcode.ts` + `core/lib/labelSheet.ts`). **Never hand-roll the symbology table** — see "Product barcode labels" |
+| Frontend barcodes | `jsbarcode` (CODE128 → SVG; browser-side label sheets), in BOTH frontends (frontend_v2: `core/lib/barcode.ts` + `core/lib/labelSheet.ts`); QR codes: `qrcode` (npm, frontend_v2 `core/lib/qr.ts`) and `github.com/skip2/go-qrcode` (Go, thermal QR raster). **Never hand-roll the symbology table** (barcode or QR) — see "Product barcode labels" |
 | Frontend toaster | Chakra v3 `createToaster` (global instance + `AppToaster` mount) |
 | Charts | Recharts v2 (`recharts`) |
 | Frontend component bench | Storybook 10 (`@storybook/react-vite`) + `addon-docs` + `addon-a11y` — dev-only; complements the in-app `/components` gallery |
@@ -626,6 +626,7 @@ ESC/POS receipts over raw TCP from the backend (`internal/printer`), receipt set
 
 ### Product barcode labels (`Print barcode` on product detail)
 The SKU IS the barcode; label sheets via `jsbarcode` (never hand-roll the symbology). Full section (moved verbatim): [docs/printing.md](docs/printing.md).
+- **Bulk + QR labels (CF3)**: frontend_v2's products list selects many products (kept across pages/search/filters) → Cetak label (n), Barcode | QR, thermal (`PrintProductLabels` = ONE printer job, capped at 300 labels, refused past it) or A4. The QR carries the SKU too; thermal QR = a `GS v 0` raster of `github.com/skip2/go-qrcode`'s grid, A4 QR = the `qrcode` npm library; never a hand-made QR table. Detail: [docs/printing.md](docs/printing.md) "Bulk labels and QR labels", [docs/frontend-v2-features.md](docs/frontend-v2-features.md) "Exports and labels".
 
 ### Print connector (WargaPOS-style) — server pushes, a separate Windows program prints
 `cmd/connector` Windows program dials the server over a `ConnectorService.Connect` server-stream and prints pushed jobs through the Windows spooler. Full section (moved verbatim): [docs/printing.md](docs/printing.md).

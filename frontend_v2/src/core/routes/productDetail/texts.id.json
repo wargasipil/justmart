@@ -64,6 +64,11 @@
     "prices": "Harga per satuan",
     "sheet": "Kertas A4",
     "sheetHint": "Membuka dialog cetak browser, untuk kertas stiker A4 di printer biasa.",
-    "sheetPreview": "Pratinjau lembar: {{n}} label, {{cols}} per baris, {{rows}} baris"
+    "sheetPreview": "Pratinjau lembar: {{n}} label, {{cols}} per baris, {{rows}} baris",
+    "mode": "Kode",
+    "modeBarcode": "Barcode",
+    "modeQr": "QR",
+    "barcodeHint": "Terbaca semua scanner kasir.",
+    "qrHint": "QR hanya terbaca scanner 2D (kamera atau imager); scanner laser biasa tidak bisa. Isinya sama dengan barcode: SKU."
   }
 }

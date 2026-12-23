@@ -96,6 +96,9 @@ const (
 	// ProductServicePrintProductLabelProcedure is the fully-qualified name of the ProductService's
 	// PrintProductLabel RPC.
 	ProductServicePrintProductLabelProcedure = "/inventory_iface.v1.ProductService/PrintProductLabel"
+	// ProductServicePrintProductLabelsProcedure is the fully-qualified name of the ProductService's
+	// PrintProductLabels RPC.
+	ProductServicePrintProductLabelsProcedure = "/inventory_iface.v1.ProductService/PrintProductLabels"
 )
 
 // ProductServiceClient is a client for the inventory_iface.v1.ProductService service.
@@ -155,6 +158,12 @@ type ProductServiceClient interface {
 	// sell-side data (name, SKU, unit price), never cost — so it stays inside the
 	// cost-visibility policy while letting whoever restocks a shelf label it.
 	PrintProductLabel(context.Context, *connect.Request[v1.PrintProductLabelRequest]) (*connect.Response[v1.PrintProductLabelResponse], error)
+	// PrintProductLabels prints labels for many products in ONE printer job
+	// (the products list's "Cetak label (n)"): each item is a product, the unit
+	// whose price goes on the label and how many copies. The whole job is capped
+	// (MaxLabelsPerJob): a request asking for more is refused, not trimmed, so
+	// the shop never gets a silently partial run. Same roles as PrintProductLabel.
+	PrintProductLabels(context.Context, *connect.Request[v1.PrintProductLabelsRequest]) (*connect.Response[v1.PrintProductLabelsResponse], error)
 }
 
 // NewProductServiceClient constructs a client for the inventory_iface.v1.ProductService service. By
@@ -294,6 +303,12 @@ func NewProductServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(productServiceMethods.ByName("PrintProductLabel")),
 			connect.WithClientOptions(opts...),
 		),
+		printProductLabels: connect.NewClient[v1.PrintProductLabelsRequest, v1.PrintProductLabelsResponse](
+			httpClient,
+			baseURL+ProductServicePrintProductLabelsProcedure,
+			connect.WithSchema(productServiceMethods.ByName("PrintProductLabels")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -320,6 +335,7 @@ type productServiceClient struct {
 	getProductImage          *connect.Client[v1.GetProductImageRequest, v1.GetProductImageResponse]
 	deleteProductImage       *connect.Client[v1.DeleteProductImageRequest, v1.DeleteProductImageResponse]
 	printProductLabel        *connect.Client[v1.PrintProductLabelRequest, v1.PrintProductLabelResponse]
+	printProductLabels       *connect.Client[v1.PrintProductLabelsRequest, v1.PrintProductLabelsResponse]
 }
 
 // ListProducts calls inventory_iface.v1.ProductService.ListProducts.
@@ -427,6 +443,11 @@ func (c *productServiceClient) PrintProductLabel(ctx context.Context, req *conne
 	return c.printProductLabel.CallUnary(ctx, req)
 }
 
+// PrintProductLabels calls inventory_iface.v1.ProductService.PrintProductLabels.
+func (c *productServiceClient) PrintProductLabels(ctx context.Context, req *connect.Request[v1.PrintProductLabelsRequest]) (*connect.Response[v1.PrintProductLabelsResponse], error) {
+	return c.printProductLabels.CallUnary(ctx, req)
+}
+
 // ProductServiceHandler is an implementation of the inventory_iface.v1.ProductService service.
 type ProductServiceHandler interface {
 	ListProducts(context.Context, *connect.Request[v1.ListProductsRequest]) (*connect.Response[v1.ListProductsResponse], error)
@@ -484,6 +505,12 @@ type ProductServiceHandler interface {
 	// sell-side data (name, SKU, unit price), never cost — so it stays inside the
 	// cost-visibility policy while letting whoever restocks a shelf label it.
 	PrintProductLabel(context.Context, *connect.Request[v1.PrintProductLabelRequest]) (*connect.Response[v1.PrintProductLabelResponse], error)
+	// PrintProductLabels prints labels for many products in ONE printer job
+	// (the products list's "Cetak label (n)"): each item is a product, the unit
+	// whose price goes on the label and how many copies. The whole job is capped
+	// (MaxLabelsPerJob): a request asking for more is refused, not trimmed, so
+	// the shop never gets a silently partial run. Same roles as PrintProductLabel.
+	PrintProductLabels(context.Context, *connect.Request[v1.PrintProductLabelsRequest]) (*connect.Response[v1.PrintProductLabelsResponse], error)
 }
 
 // NewProductServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -619,6 +646,12 @@ func NewProductServiceHandler(svc ProductServiceHandler, opts ...connect.Handler
 		connect.WithSchema(productServiceMethods.ByName("PrintProductLabel")),
 		connect.WithHandlerOptions(opts...),
 	)
+	productServicePrintProductLabelsHandler := connect.NewUnaryHandler(
+		ProductServicePrintProductLabelsProcedure,
+		svc.PrintProductLabels,
+		connect.WithSchema(productServiceMethods.ByName("PrintProductLabels")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/inventory_iface.v1.ProductService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case ProductServiceListProductsProcedure:
@@ -663,6 +696,8 @@ func NewProductServiceHandler(svc ProductServiceHandler, opts ...connect.Handler
 			productServiceDeleteProductImageHandler.ServeHTTP(w, r)
 		case ProductServicePrintProductLabelProcedure:
 			productServicePrintProductLabelHandler.ServeHTTP(w, r)
+		case ProductServicePrintProductLabelsProcedure:
+			productServicePrintProductLabelsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -754,4 +789,8 @@ func (UnimplementedProductServiceHandler) DeleteProductImage(context.Context, *c
 
 func (UnimplementedProductServiceHandler) PrintProductLabel(context.Context, *connect.Request[v1.PrintProductLabelRequest]) (*connect.Response[v1.PrintProductLabelResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("inventory_iface.v1.ProductService.PrintProductLabel is not implemented"))
+}
+
+func (UnimplementedProductServiceHandler) PrintProductLabels(context.Context, *connect.Request[v1.PrintProductLabelsRequest]) (*connect.Response[v1.PrintProductLabelsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("inventory_iface.v1.ProductService.PrintProductLabels is not implemented"))
 }

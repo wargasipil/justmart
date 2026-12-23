@@ -335,6 +335,45 @@ service ProductService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // PrintProductLabels prints labels for many products in ONE printer job
+  // (the products list's "Cetak label (n)"): each item is a product, the unit
+  // whose price goes on the label and how many copies. The whole job is capped
+  // (MaxLabelsPerJob): a request asking for more is refused, not trimmed, so
+  // the shop never gets a silently partial run. Same roles as PrintProductLabel.
+  rpc PrintProductLabels(PrintProductLabelsRequest) returns (PrintProductLabelsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
+}
+
+// LabelMode is what the label's code is drawn as. Both carry the same value
+// (the SKU, what the till looks a scan up by); QR needs a 2D scanner.
+enum LabelMode {
+  LABEL_MODE_UNSPECIFIED = 0; // = BARCODE
+  LABEL_MODE_BARCODE = 1;     // CODE128, printed by the printer's firmware
+  LABEL_MODE_QR = 2;          // QR code, printed as a raster image (GS v 0)
+}
+
+message PrintProductLabelsItem {
+  string product_id = 1;
+  // Which unit's price to print. Empty = the base unit.
+  string product_unit_id = 2;
+  // How many labels of this item. 0 = 1.
+  int32 copies = 3;
+}
+message PrintProductLabelsRequest {
+  repeated PrintProductLabelsItem items = 1;
+  LabelMode mode = 2;
+  // Print target, as PrintProductLabelRequest.
+  string connector_device_id = 3;
+  string printer_name = 4;
+}
+message PrintProductLabelsResponse {
+  int32 bytes_sent = 1;
+  int32 labels = 2;   // labels printed in the job
+  int32 products = 3; // items in the job
 }
 
 message PrintProductLabelRequest {
@@ -347,6 +386,8 @@ message PrintProductLabelRequest {
   // saved Settings ▸ Printing default, then to the sole connected connector.
   string connector_device_id = 4;
   string printer_name = 5;
+  // Barcode (default) or QR.
+  LabelMode mode = 6;
 }
 message PrintProductLabelResponse {
   int32 bytes_sent = 1;

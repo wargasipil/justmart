@@ -51,11 +51,48 @@ export function priceText(label: LabelSpec): string {
 // labels (name, barcode, price per unit) in `columns` columns, a faint dashed
 // cut line around each, never split across pages. "" without a barcode (an
 // SKU CODE128 cannot carry): a label with no barcode is worse than none.
-export function buildLabelSheetHtml(label: LabelSpec, opts: SheetOptions, title: string, barcodeSvg: string): string {
-  if (!barcodeSvg) return "";
+// `mode` "qr" means barcodeSvg is a QR (lib/qr) and the SKU is printed under it.
+export function buildLabelSheetHtml(label: LabelSpec, opts: SheetOptions, title: string, barcodeSvg: string, mode: LabelMode = "barcode"): string {
   const copies = clampInt(opts.copies, 1, MAX_LABEL_COPIES);
+  return buildLabelsSheetHtml([{ label, code: barcodeSvg, copies }], { columns: opts.columns, mode }, title);
+}
+
+// Barcode (CODE128, any scanner) or QR (2D scanners only); both carry the SKU.
+export type LabelMode = "barcode" | "qr";
+
+// The most labels one job prints: the bulk dialog says so and stops there,
+// and the server refuses more on the thermal path (printer.MaxLabelsPerJob).
+export const MAX_LABELS_PER_JOB = 300;
+
+// One product's share of a sheet: its label, its code's markup (barcode or
+// QR, made by the caller) and how many copies.
+export interface SheetCell {
+  label: LabelSpec;
+  code: string;
+  copies: number;
+}
+
+// sheetLabelCount is how many labels the cells make (each at least one).
+export function sheetLabelCount(cells: readonly Pick<SheetCell, "copies">[]): number {
+  return cells.reduce((n, c) => n + clampInt(c.copies, 1, MAX_LABELS_PER_JOB), 0);
+}
+
+// buildLabelsSheetHtml lays out many products' labels on one sheet, in the
+// order given, every cell's copies one after the other. "" when a cell has no
+// code (the caller leaves unprintable SKUs out) or when the job is over
+// MAX_LABELS_PER_JOB (refused, never trimmed: a short run looks complete).
+export function buildLabelsSheetHtml(cells: readonly SheetCell[], opts: { columns: number; mode?: LabelMode }, title: string): string {
+  if (cells.length === 0 || cells.some((c) => !c.code)) return "";
+  if (sheetLabelCount(cells) > MAX_LABELS_PER_JOB) return "";
   const columns = clampInt(opts.columns, 1, MAX_SHEET_COLUMNS);
-  const cell = `<div class="label"><div class="name">${escapeHtml(label.name)}</div><div class="code">${barcodeSvg}</div><div class="price">${escapeHtml(priceText(label))}</div></div>`;
+  const mode = opts.mode ?? "barcode";
+  const body = cells
+    .map((c) => {
+      const sku = mode === "qr" ? `<div class="sku">${escapeHtml(c.label.sku)}</div>` : "";
+      const cell = `<div class="label"><div class="name">${escapeHtml(c.label.name)}</div><div class="code ${mode}">${c.code}</div>${sku}<div class="price">${escapeHtml(priceText(c.label))}</div></div>`;
+      return cell.repeat(clampInt(c.copies, 1, MAX_LABELS_PER_JOB));
+    })
+    .join("");
   return `<!doctype html>
 <html>
 <head>
@@ -69,11 +106,13 @@ export function buildLabelSheetHtml(label: LabelSpec, opts: SheetOptions, title:
   .label { border: 1px dashed #bbb; border-radius: 2mm; padding: 2mm; text-align: center; break-inside: avoid; page-break-inside: avoid; background: #fff; }
   .name { font-size: 10pt; font-weight: 600; line-height: 1.2; margin-bottom: 1mm; overflow-wrap: anywhere; }
   .code svg { max-width: 100%; height: auto; }
+  .code.qr svg { width: 100%; max-width: 26mm; height: auto; display: block; margin: 0 auto; }
+  .sku { font-size: 8pt; font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
   .price { font-size: 12pt; font-weight: 700; margin-top: 1mm; }
 </style>
 </head>
 <body>
-<div class="sheet" data-columns="${columns}" data-copies="${copies}">${cell.repeat(copies)}</div>
+<div class="sheet" data-columns="${columns}" data-copies="${sheetLabelCount(cells)}" data-mode="${mode}">${body}</div>
 </body>
 </html>`;
 }

@@ -20,6 +20,10 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "product.sku_not_printable": { i18nKey: "serverErrors.product.skuNotPrintable" },
   "product.sku_too_wide_for_paper": { i18nKey: "serverErrors.product.skuTooWideForPaper" },
   "product.unit_archived": { i18nKey: "serverErrors.product.unitArchived" },
+  "product.labels_none": { i18nKey: "serverErrors.product.labelsNone" },
+  "product.label_copies_negative": { i18nKey: "serverErrors.product.labelCopiesNegative" },
+  "product.labels_over_limit": { i18nKey: "serverErrors.product.labelsOverLimit" },
+  "product.printing_not_wired": { i18nKey: "serverErrors.product.printingNotWired" },
   "product.expiry_months_invalid": {
     field: "expiryDefaultMonths",
     i18nKey: "serverErrors.product.expiryMonthsInvalid",

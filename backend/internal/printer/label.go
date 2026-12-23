@@ -25,7 +25,23 @@ type LabelSettings struct {
 	Copies        int  // how many identical labels; <=0 means 1
 	BarcodeHeight byte // bar height in dots
 	BarcodeWidth  byte // narrow-module width
+	Mode          LabelMode
 }
+
+// LabelMode is how the label's code is drawn: a CODE128 barcode (the
+// default, any scanner) or a QR code (2D scanners only). Both carry the SKU.
+type LabelMode int
+
+const (
+	LabelBarcode LabelMode = iota
+	LabelQR
+)
+
+// MaxLabelsPerJob caps one bulk label job (PrintProductLabels and the A4
+// sheet in the browser, which says so in its dialog): every label is a cut
+// on a slow printer with no cancel path, so a run this long is refused
+// rather than trimmed.
+const MaxLabelsPerJob = 300
 
 func (s *LabelSettings) normalize() {
 	if s.Width <= 0 {
@@ -107,42 +123,80 @@ func FitModuleWidth(dataLen, paperDots int) (width byte, ok bool) {
 // printable-ASCII SKU and does not validate.
 func RenderLabel(l Label, s LabelSettings) []byte {
 	s.normalize()
+	return RenderLabels([]LabelRun{{Label: l, Copies: s.Copies, BarcodeWidth: s.BarcodeWidth}}, s)
+}
+
+// LabelRun is one product's share of a label job: the label and how many
+// copies of it. BarcodeWidth is that SKU's own module width (FitModuleWidth),
+// 0 = the job's; QR is the label's QR raster (QRBitmap), needed in LabelQR.
+type LabelRun struct {
+	Label        Label
+	Copies       int
+	BarcodeWidth byte
+	QR           Bitmap
+}
+
+// RenderLabels produces ONE ESC/POS stream for many products' labels (the
+// products list's bulk print): every run's copies one after the other, each
+// label cut on its own. s.Copies is ignored (each run carries its count, at
+// least 1); s.Mode picks a CODE128 barcode or the run's QR raster. The caller
+// caps the total (MaxLabelsPerJob) and checks each SKU, as for RenderLabel.
+func RenderLabels(runs []LabelRun, s LabelSettings) []byte {
+	s.normalize()
 	b := NewBuilder()
-
-	for i := 0; i < s.Copies; i++ {
-		b.AlignCenter()
-
-		// Name, bold, wrapped. Long names are the norm ("Paracetamol 500mg
-		// tablet"), so wrapping rather than truncating keeps the label readable.
-		b.Bold(true)
-		for _, line := range wrapText(l.Name, s.Width) {
-			b.Line(line)
+	for _, r := range runs {
+		bw := r.BarcodeWidth
+		if bw == 0 {
+			bw = s.BarcodeWidth
 		}
-		b.Bold(false)
-
-		// Barcode with the SKU as its own human-readable line, so a scanner
-		// failure still leaves the code typeable at the till.
-		b.Feed(1)
-		b.BarcodeHeight(s.BarcodeHeight)
-		b.BarcodeWidth(s.BarcodeWidth)
-		b.BarcodeHRI(HRIBelow)
-		b.Code128(l.SKU)
-		b.Feed(1)
-
-		// Price, double-size: it is what a customer reads from a shelf.
-		priceLine := formatIDR(l.Price)
-		if l.UnitName != "" {
-			priceLine += " / " + l.UnitName
+		for i := 0; i < max(1, r.Copies); i++ {
+			renderOneLabel(b, r, bw, s)
 		}
-		b.DoubleSize().Bold(true).Line(priceLine).Bold(false).NormalSize()
-
-		b.Feed(3)
-		b.Cut()
 	}
 	// Leave the printer left-aligned so a following job (a receipt) is not
 	// silently centered by our trailing state.
 	b.AlignLeft()
 	return b.Bytes()
+}
+
+func renderOneLabel(b *Builder, r LabelRun, barWidth byte, s LabelSettings) {
+	l := r.Label
+	b.AlignCenter()
+
+	// Name, bold, wrapped. Long names are the norm ("Paracetamol 500mg
+	// tablet"), so wrapping rather than truncating keeps the label readable.
+	b.Bold(true)
+	for _, line := range wrapText(l.Name, s.Width) {
+		b.Line(line)
+	}
+	b.Bold(false)
+
+	b.Feed(1)
+	if s.Mode == LabelQR {
+		// The QR as a raster (GS v 0 works on every ESC/POS printer, the
+		// firmware's own QR command does not), centred in the bitmap itself,
+		// then the SKU as text: a scanner failure still leaves it typeable.
+		b.Raster(r.QR)
+		b.Line(l.SKU)
+	} else {
+		// Barcode with the SKU as its own human-readable line, so a scanner
+		// failure still leaves the code typeable at the till.
+		b.BarcodeHeight(s.BarcodeHeight)
+		b.BarcodeWidth(barWidth)
+		b.BarcodeHRI(HRIBelow)
+		b.Code128(l.SKU)
+	}
+	b.Feed(1)
+
+	// Price, double-size: it is what a customer reads from a shelf.
+	priceLine := formatIDR(l.Price)
+	if l.UnitName != "" {
+		priceLine += " / " + l.UnitName
+	}
+	b.DoubleSize().Bold(true).Line(priceLine).Bold(false).NormalSize()
+
+	b.Feed(3)
+	b.Cut()
 }
 
 // wrapText breaks s into lines of at most width characters, splitting on spaces

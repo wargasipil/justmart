@@ -1,6 +1,6 @@
 import { Button, Stack, useBreakpointValue } from "@chakra-ui/react";
 import { AppShell, confirm, DataTable, icons, notify, PageHeader, SanSkeleton, useT } from "@wargasipil/san-ui-kit";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -9,15 +9,18 @@ import { ProductKind, type Product } from "@gen/inventory_iface/v1/product_pb";
 import { QueryArea } from "../../app/QueryArea";
 import { useAuth } from "../../lib/auth";
 import { downloadCsv } from "../../lib/csv";
-import { canManageProducts } from "../../lib/roles";
+import { canManageProducts, canPrintLabels } from "../../lib/roles";
 import { usePack } from "../../pack/active";
 import { useAppTitle } from "../../queries/settings";
 import { columnsOf, type ProdColumn } from "./columns";
 import { ImportDialog } from "./import/ImportDialog";
 import { productCsvColumns, productCsvRow, productsCsvName } from "./model/exportCsv";
 import { unitGroups } from "./model/stockUnit";
+import { applyTableSelection, refreshPicked, selectionKeys, type Picked } from "./model/selection";
+import { BulkLabelDialog } from "./parts/BulkLabelDialog";
 import { FilterButton } from "./parts/FilterButton";
 import { FilterChips } from "./parts/FilterChips";
+import { LabelSelectionBar } from "./parts/LabelSelectionBar";
 import { NoProducts } from "./parts/NoProducts";
 import { Pager } from "./parts/Pager";
 import { PhoneFilters } from "./parts/PhoneFilters";
@@ -40,6 +43,11 @@ import {
 } from "./queries";
 import { useListState } from "./useListState";
 import { newProductPath, PRODUCTS_VIEW, type AddState, type CatalogView } from "./view";
+
+// The table's row key, stable across renders (the kit re-runs its selection
+// prune whenever it changes).
+const productKey = (p: Product) => p.id;
+const NO_PICKS: Picked<Product> = new Map();
 
 // ProductsPage is /products, the catalog ("Obat" in pharmacy mode), ported
 // from the kit's Products example onto ListProducts: the count, Import
@@ -81,6 +89,18 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
   const showSupplier = !phone && !hidden.has("lastSupplier");
   const namesQ = useSupplierNames((rows ?? []).map((p) => p.lastRestockSupplierId), showSupplier);
   const names = namesQ.data;
+
+  // Cetak label (n): the picked products, kept across pages, search and
+  // filters (card CF3). Every role that may print a label may pick.
+  const printLabels = canPrintLabels(user?.role);
+  const [picked, setPicked] = useState<Picked<Product>>(NO_PICKS);
+  const [labeling, setLabeling] = useState(false);
+  const pickedKeys = useMemo(() => selectionKeys(picked), [picked]);
+  const pickedProducts = useMemo(() => [...picked.values()], [picked]);
+  useEffect(() => {
+    if (rows) setPicked((cur) => refreshPicked(cur, rows, productKey));
+  }, [rows]);
+  const clearPicks = () => setPicked(NO_PICKS);
 
   const actions: RowActions = useMemo(
     () => ({
@@ -174,7 +194,7 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
         {manage && (
           <PageHeader.Actions>
             {phone ? (
-              <AppShell.PageActions main={add} more={canImport ? [importAction] : []} phoneOnly />
+              picked.size === 0 && <AppShell.PageActions main={add} more={canImport ? [importAction] : []} phoneOnly />
             ) : (
               <>
                 {canImport && (
@@ -198,7 +218,7 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
             <DataTable.Root<Product, ProdColumn>
               rows={data.rows}
               columns={columns}
-              rowKey={(p) => p.id}
+              rowKey={productKey}
               // The server searched already: every row it sent matches.
               search={() => true}
               query={list.search}
@@ -207,6 +227,11 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
               loading={listQ.isPlaceholderData && listQ.isFetching}
               onRowClick={actions.open}
               label={t(view.title)}
+              selectable={printLabels}
+              selection={pickedKeys}
+              onSelectionChange={({ selection }) => setPicked((cur) => applyTableSelection(cur, data.rows, productKey, selection))}
+              // our LabelSelectionBar replaces the kit's count-only phone bar
+              css={{ "& [data-testid=bulk-bar]": { display: "none" } }}
             >
               <DataTable.Toolbar>
                 <DataTable.Search placeholder={t("inventory.products.searchPlaceholder")} />
@@ -232,6 +257,7 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
                 </DataTable.Actions>
               </DataTable.Toolbar>
               <FilterChips filter={filter} categories={categories} onChange={(f) => list.setFilter(f)} />
+              <LabelSelectionBar place="table" count={picked.size} onClear={clearPicks} onPrint={() => setLabeling(true)} />
               <DataTable.Table
                 empty={
                   <NoProducts
@@ -243,6 +269,7 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
                   />
                 }
               />
+              <LabelSelectionBar place="cards" count={picked.size} onClear={clearPicks} onPrint={() => setLabeling(true)} />
             </DataTable.Root>
             <Pager page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} />
           </>
@@ -250,6 +277,7 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
       </QueryArea>
 
       {canImport && <ImportDialog open={importOpen} onOpenChange={setImportOpen} pharmacy={rx} />}
+      {printLabels && <BulkLabelDialog products={pickedProducts} open={labeling} onClose={() => setLabeling(false)} onPrinted={clearPicks} />}
     </AppShell.Page>
   );
 }

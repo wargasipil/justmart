@@ -56,23 +56,16 @@ func (s *ProductService) PrintProductLabel(
 	if w, werr := common.GetReceiptWidth(ctx, s.db); werr == nil {
 		width = int(w)
 	}
+	mode := labelMode(req.Msg.Mode)
 
-	// Bars are sized to the paper, not fixed: a long SKU at a fixed module width
-	// overflows the print head, and the printer's response to that is to truncate
-	// the symbol — a label that looks right and scans as nothing. Refuse instead.
-	barWidth, fits := printer.FitModuleWidth(len(prod.SKU), printer.PaperDots(width))
-	if !fits {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper")
+	run, err := labelRun(prod, unitName, price, mode, width)
+	if err != nil {
+		return nil, err
 	}
-
-	payload := printer.RenderLabel(
-		printer.Label{
-			Name:     prod.Name,
-			SKU:      prod.SKU,
-			UnitName: unitName,
-			Price:    price,
-		},
-		printer.LabelSettings{Width: width, Copies: copies, BarcodeWidth: barWidth},
+	run.Copies = copies
+	payload := printer.RenderLabels(
+		[]printer.LabelRun{run},
+		printer.LabelSettings{Width: width, Mode: mode},
 	)
 
 	if err := s.print.Dispatch(
@@ -87,6 +80,38 @@ func (s *ProductService) PrintProductLabel(
 		BytesSent: int32(len(payload)),
 		Copies:    int32(copies),
 	}), nil
+}
+
+// labelMode maps the wire enum; UNSPECIFIED is the barcode, as before QR.
+func labelMode(m inventoryifacev1.LabelMode) printer.LabelMode {
+	if m == inventoryifacev1.LabelMode_LABEL_MODE_QR {
+		return printer.LabelQR
+	}
+	return printer.LabelBarcode
+}
+
+// labelRun builds one product's label for the paper width: in barcode mode
+// the module width its SKU fits at, in QR mode the QR raster. Copies are left
+// to the caller.
+func labelRun(prod *model.Product, unitName string, price int64, mode printer.LabelMode, width int) (printer.LabelRun, error) {
+	run := printer.LabelRun{Label: printer.Label{Name: prod.Name, SKU: prod.SKU, UnitName: unitName, Price: price}}
+	if mode == printer.LabelQR {
+		qr, err := printer.QRBitmap(prod.SKU, printer.PaperDots(width))
+		if err != nil {
+			return run, common.TokenError(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper")
+		}
+		run.QR = qr
+		return run, nil
+	}
+	// Bars are sized to the paper, not fixed: a long SKU at a fixed module width
+	// overflows the print head, and the printer's response to that is to truncate
+	// the symbol — a label that looks right and scans as nothing. Refuse instead.
+	barWidth, fits := printer.FitModuleWidth(len(prod.SKU), printer.PaperDots(width))
+	if !fits {
+		return run, common.TokenError(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper")
+	}
+	run.BarcodeWidth = barWidth
+	return run, nil
 }
 
 // normLabelCopies defaults 0 to one label and clamps the ceiling rather than

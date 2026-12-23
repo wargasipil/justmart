@@ -140,5 +140,27 @@
     "exported_other": "{{count}} $t(glossary.product) diekspor",
     "exportedCapped": "{{n}} dari {{total}} baris diekspor (batas satu file). Persempit filter untuk sisanya.",
     "exportFailed": "Gagal mengekspor"
+  },
+  "labels": {
+    "selected_one": "{{count}} dipilih",
+    "selected_other": "{{count}} dipilih",
+    "clear": "Batal pilih",
+    "action": "Cetak label ({{count}})",
+    "title": "Cetak label",
+    "description_one": "{{count}} $t(glossary.product) dipilih. Pilihan tetap ada saat pindah halaman, mencari, atau memfilter.",
+    "description_other": "{{count}} $t(glossary.product) dipilih. Pilihan tetap ada saat pindah halaman, mencari, atau memfilter.",
+    "print_one": "Cetak {{count}} label",
+    "print_other": "Cetak {{count}} label",
+    "copiesAll": "Jumlah per $t(glossary.product)",
+    "copiesHint": "Ubah per $t(glossary.product) di daftar bawah bila perlu.",
+    "copiesFor": "Jumlah label {{name}}",
+    "total": "Total label",
+    "totalValue": "{{n}} (maks {{max}} sekali cetak)",
+    "overCap": "Paling banyak {{max}} label sekali cetak. Kurangi jumlahnya atau cetak bertahap.",
+    "skipped_one": "{{count}} $t(glossary.product) dilewati: SKU-nya memuat karakter yang tidak bisa dicetak ({{skus}}).",
+    "skipped_other": "{{count}} $t(glossary.product) dilewati: SKU-nya memuat karakter yang tidak bisa dicetak ({{skus}}).",
+    "notPrintable": "Tidak bisa dicetak",
+    "previewFirst": "Pratinjau label pertama",
+    "sent": "{{count}} label ({{products}} $t(glossary.product)) dikirim ke printer"
   }
 }

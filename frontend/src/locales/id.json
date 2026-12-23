@@ -1488,6 +1488,10 @@
       "skuNotPrintable": "SKU ini memuat karakter yang tidak bisa dibawa barcode",
       "skuTooWideForPaper": "SKU ini terlalu panjang untuk mencetak barcode yang bisa dipindai pada lebar kertas saat ini. Gunakan kertas 80mm, SKU yang lebih pendek, atau cetak lembar label.",
       "unitArchived": "Satuan itu sudah diarsipkan — pilih yang lain",
+      "labelsNone": "Pilih minimal satu produk untuk dicetak labelnya",
+      "labelCopiesNegative": "Jumlah label tidak boleh negatif",
+      "labelsOverLimit": "Terlalu banyak label dalam satu cetakan: paling banyak 300. Cetak bertahap.",
+      "printingNotWired": "Pencetakan belum disiapkan di server ini",
       "expiryMonthsInvalid": "Isi antara 1 sampai 120 bulan",
       "expiryDefaultInvalid": "Pilih cara mengisi kedaluwarsa"
     },

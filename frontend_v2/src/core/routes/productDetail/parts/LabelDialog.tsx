@@ -1,11 +1,13 @@
-import { Box, Input, SegmentGroup, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Box, Input, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { FormAlert, FormDialog, notify } from "@wargasipil/san-ui-kit";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Product } from "@gen/inventory_iface/v1/product_pb";
+import { LabelMode as WireLabelMode, type Product } from "@gen/inventory_iface/v1/product_pb";
 
-import { barcodeSvgMarkup, isCode128Encodable } from "../../../lib/barcode";
+import { isCode128Encodable } from "../../../lib/barcode";
+import { labelCodeMarkup } from "../../../lib/labelCode";
+import { readLabelPrefs, saveLabelPrefs, type LabelDestination } from "../../../lib/labelPrefs";
 import {
   buildLabelSheetHtml,
   clampInt,
@@ -15,31 +17,30 @@ import {
   priceText,
   printHtml,
   sheetRows,
+  type LabelMode,
 } from "../../../lib/labelSheet";
+import { labelUnits } from "../../../lib/labelUnits";
 import { money } from "../format";
 import { usePrintLabel } from "../mutations";
 import { FieldBox, Select } from "./FieldBox";
+import { LabelDestinationField, LabelModeField, LabelPreview } from "./labelParts";
+
+export { labelUnits };
+export type { LabelDestination };
 
 // CODE128 code set B: printable ASCII only (mirrors printer.Code128Encodable).
 export const printableSku = (sku: string) => isCode128Encodable(sku);
 
-// labelUnits: the sellable units a shelf price can be printed for; a product
-// with no unit rows still labels with its own unit and price.
-export function labelUnits(p: Product) {
-  const units = p.units.filter((u) => u.active && u.sellable).map((u) => ({ id: u.id, name: u.name, price: u.sellPrice }));
-  return units.length ? units : [{ id: "", name: p.unit, price: p.unitPrice }];
-}
+// wireMode is the RPC's LabelMode for the dialog's choice.
+export const wireMode = (m: LabelMode) => (m === "qr" ? WireLabelMode.QR : WireLabelMode.BARCODE);
 
-// Where the labels come out: the shop's thermal printer (PrintProductLabel on
-// the server, same dispatch as receipts) or an A4 sheet for an ordinary
-// printer, laid out here and printed through the browser's print dialog.
-export type LabelDestination = "thermal" | "sheet";
-
-// LabelDialog prints barcode labels (every role: a label carries only name,
-// SKU and the selling price). The SKU is the barcode, so a label scans at the
-// till. As the old ProductLabelDialog: the unit whose price goes on the
-// label, how many, and the destination; a sheet also picks labels per row.
-// The preview is the label itself (thermal) or the sheet as it will print.
+// LabelDialog prints labels (every role: a label carries only name, SKU and
+// the selling price). The SKU is the code, so a label scans at the till:
+// as a CODE128 barcode, or as a QR for 2D scanners (card CF3; same value).
+// As the old ProductLabelDialog: the unit whose price goes on the label, how
+// many, and the destination; a sheet also picks labels per row. The code and
+// the destination are remembered in this browser (lib/labelPrefs). The
+// preview is the label itself (thermal) or the sheet as it will print.
 export function LabelDialog({ product: p, open, onClose }: { product: Product; open: boolean; onClose(): void }) {
   return open ? <LabelForm product={p} onClose={onClose} /> : null;
 }
@@ -48,7 +49,8 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
   const { t } = useTranslation();
   const print = usePrintLabel();
   const units = labelUnits(p);
-  const [destination, setDestination] = useState<LabelDestination>("thermal");
+  const [prefs, setPrefs] = useState(readLabelPrefs);
+  const { destination, mode } = prefs;
   const [unitId, setUnitId] = useState(p.units.find((u) => u.isBase && u.active && u.sellable)?.id ?? units[0].id);
   const [copies, setCopies] = useState("1");
   const [columns, setColumns] = useState(String(DEFAULT_SHEET_COLUMNS));
@@ -58,8 +60,15 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
   const cols = clampInt(columns, 1, MAX_SHEET_COLUMNS);
   const label = { name: p.name, sku: p.sku, unitName: unit.name, price: money(unit.price) };
   const title = `${p.name} — ${p.sku}`;
-  const svg = useMemo(() => (ok ? barcodeSvgMarkup(p.sku, { width: 2, height: 50, fontSize: 13, margin: 4 }) : ""), [ok, p.sku]);
-  const sheet = destination === "sheet" ? buildLabelSheetHtml(label, { columns: cols, copies: n }, title, svg) : "";
+  const svg = useMemo(() => (ok ? labelCodeMarkup(p.sku, mode) : ""), [ok, p.sku, mode]);
+  const sheet = destination === "sheet" ? buildLabelSheetHtml(label, { columns: cols, copies: n }, title, svg, mode) : "";
+  const setPref = (next: Partial<typeof prefs>) =>
+    setPrefs((cur) => {
+      const merged = { ...cur, ...next };
+      saveLabelPrefs(merged);
+      return merged;
+    });
+  const setDestination = (d: LabelDestination) => setPref({ destination: d });
 
   return (
     <FormDialog
@@ -78,7 +87,7 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
           return;
         }
         try {
-          const res = await print.mutateAsync({ productId: p.id, productUnitId: unitId, copies: n });
+          const res = await print.mutateAsync({ productId: p.id, productUnitId: unitId, copies: n, mode: wireMode(mode) });
           notify(t("inventory.products.label.sent", { count: res.copies }), "success");
         } catch {
           return false; // the global failed toast says why (printing off, no printer)
@@ -88,29 +97,10 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
     >
       <Stack gap="4">
         {!ok && <FormAlert status="warning" title={t("inventory.products.label.skuNotPrintable", { sku: p.sku })} />}
-        <FieldBox
-          label={t("inventory.products.label.destination")}
-          hint={destination === "thermal" ? t("inventory.products.label.thermalHint") : t("v2.productDetail.label.sheetHint")}
-        >
-          <SegmentGroup.Root
-            size="sm"
-            value={destination}
-            onValueChange={(e) => setDestination(e.value === "sheet" ? "sheet" : "thermal")}
-            data-testid="label-destination"
-            css={{
-              "& [data-part=indicator]": { bg: "brand.solid", boxShadow: "none" },
-              "& [data-part=item][data-state=checked]": { color: "brand.contrast", fontWeight: "semibold" },
-            }}
-          >
-            <SegmentGroup.Indicator />
-            <SegmentGroup.Items
-              items={[
-                { value: "thermal", label: t("inventory.products.label.thermal") },
-                { value: "sheet", label: t("v2.productDetail.label.sheet") },
-              ]}
-            />
-          </SegmentGroup.Root>
-        </FieldBox>
+        <SimpleGrid columns={{ base: 1, sm: 2 }} gap="4">
+          <LabelModeField value={mode} onChange={(m) => setPref({ mode: m })} />
+          <LabelDestinationField value={destination} onChange={setDestination} />
+        </SimpleGrid>
         <SimpleGrid columns={{ base: 1, sm: destination === "sheet" ? 3 : 2 }} gap="4">
           <FieldBox label={t("inventory.products.label.unit")}>
             <Select
@@ -158,37 +148,10 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
               </Box>
             )
           ) : (
-            <LabelPreview name={p.name} svg={svg} price={priceText(label)} />
+            <LabelPreview name={p.name} svg={svg} price={priceText(label)} qrSku={mode === "qr" ? p.sku : undefined} />
           )}
         </Stack>
       </Stack>
     </FormDialog>
-  );
-}
-
-// LabelPreview: one label as it comes out (name, barcode, price per unit),
-// black on white in both themes like the paper.
-export function LabelPreview({ name, svg, price }: { name: string; svg: string; price: string }) {
-  return (
-    <Stack
-      align="center"
-      gap="1"
-      p="3"
-      borderWidth="1px"
-      borderColor="border"
-      borderStyle="dashed"
-      rounded="md"
-      bg="white"
-      color="black"
-      data-testid="label-preview"
-    >
-      <Text fontWeight="semibold" textAlign="center" lineClamp={2}>
-        {name}
-      </Text>
-      {svg && <Box maxW="full" css={{ "& svg": { maxWidth: "100%", height: "auto" } }} dangerouslySetInnerHTML={{ __html: svg }} />}
-      <Text fontWeight="bold" textStyle="lg">
-        {price}
-      </Text>
-    </Stack>
   );
 }

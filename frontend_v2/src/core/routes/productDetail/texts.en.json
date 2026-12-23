@@ -64,6 +64,11 @@
     "prices": "Price per unit",
     "sheet": "A4 paper",
     "sheetHint": "Opens the browser print dialog, for A4 sticker paper on an ordinary printer.",
-    "sheetPreview": "Sheet preview: {{n}} labels, {{cols}} per row, {{rows}} rows"
+    "sheetPreview": "Sheet preview: {{n}} labels, {{cols}} per row, {{rows}} rows",
+    "mode": "Code",
+    "modeBarcode": "Barcode",
+    "modeQr": "QR",
+    "barcodeHint": "Read by every till scanner.",
+    "qrHint": "Only 2D scanners (camera or imager) read a QR; an ordinary laser scanner cannot. It carries the same value as the barcode: the SKU."
   }
 }

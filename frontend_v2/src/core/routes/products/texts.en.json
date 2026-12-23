@@ -140,5 +140,27 @@
     "exported_other": "{{count}} $t(glossary.products) exported",
     "exportedCapped": "{{n}} of {{total}} rows exported (one file limit). Narrow the filter for the rest.",
     "exportFailed": "Export failed"
+  },
+  "labels": {
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clear": "Clear selection",
+    "action": "Print labels ({{count}})",
+    "title": "Print labels",
+    "description_one": "{{count}} $t(glossary.product) selected. The selection stays when you change page, search or filter.",
+    "description_other": "{{count}} $t(glossary.products) selected. The selection stays when you change page, search or filter.",
+    "print_one": "Print {{count}} label",
+    "print_other": "Print {{count}} labels",
+    "copiesAll": "Labels per $t(glossary.product)",
+    "copiesHint": "Change it per $t(glossary.product) in the list below if needed.",
+    "copiesFor": "Labels for {{name}}",
+    "total": "Total labels",
+    "totalValue": "{{n}} (at most {{max}} per job)",
+    "overCap": "At most {{max}} labels per job. Lower the numbers or print in batches.",
+    "skipped_one": "{{count}} $t(glossary.product) skipped: its SKU has characters that cannot be printed ({{skus}}).",
+    "skipped_other": "{{count}} $t(glossary.products) skipped: their SKUs have characters that cannot be printed ({{skus}}).",
+    "notPrintable": "Cannot print",
+    "previewFirst": "Preview of the first label",
+    "sent": "{{count}} labels ({{products}} $t(glossary.products)) sent to the printer"
   }
 }

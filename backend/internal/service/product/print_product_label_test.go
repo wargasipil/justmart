@@ -22,6 +22,7 @@ import (
 // the live connector registry.
 type fakePusher struct {
 	called      bool
+	pushes      int
 	deviceID    string
 	printerName string
 	payload     []byte
@@ -30,6 +31,7 @@ type fakePusher struct {
 
 func (f *fakePusher) Push(deviceID, printerName string, payload []byte) (string, error) {
 	f.called = true
+	f.pushes++
 	f.deviceID, f.printerName, f.payload = deviceID, printerName, payload
 	if f.err != nil {
 		return "", f.err

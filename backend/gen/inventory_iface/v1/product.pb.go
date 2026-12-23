@@ -130,6 +130,57 @@ func (ExpiryDefault) EnumDescriptor() ([]byte, []int) {
 	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{1}
 }
 
+// LabelMode is what the label's code is drawn as. Both carry the same value
+// (the SKU, what the till looks a scan up by); QR needs a 2D scanner.
+type LabelMode int32
+
+const (
+	LabelMode_LABEL_MODE_UNSPECIFIED LabelMode = 0 // = BARCODE
+	LabelMode_LABEL_MODE_BARCODE     LabelMode = 1 // CODE128, printed by the printer's firmware
+	LabelMode_LABEL_MODE_QR          LabelMode = 2 // QR code, printed as a raster image (GS v 0)
+)
+
+// Enum value maps for LabelMode.
+var (
+	LabelMode_name = map[int32]string{
+		0: "LABEL_MODE_UNSPECIFIED",
+		1: "LABEL_MODE_BARCODE",
+		2: "LABEL_MODE_QR",
+	}
+	LabelMode_value = map[string]int32{
+		"LABEL_MODE_UNSPECIFIED": 0,
+		"LABEL_MODE_BARCODE":     1,
+		"LABEL_MODE_QR":          2,
+	}
+)
+
+func (x LabelMode) Enum() *LabelMode {
+	p := new(LabelMode)
+	*p = x
+	return p
+}
+
+func (x LabelMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LabelMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_inventory_iface_v1_product_proto_enumTypes[2].Descriptor()
+}
+
+func (LabelMode) Type() protoreflect.EnumType {
+	return &file_inventory_iface_v1_product_proto_enumTypes[2]
+}
+
+func (x LabelMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LabelMode.Descriptor instead.
+func (LabelMode) EnumDescriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{2}
+}
+
 // Per-row outcome of a CSV import.
 type ImportProductStatus int32
 
@@ -175,11 +226,11 @@ func (x ImportProductStatus) String() string {
 }
 
 func (ImportProductStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_inventory_iface_v1_product_proto_enumTypes[2].Descriptor()
+	return file_inventory_iface_v1_product_proto_enumTypes[3].Descriptor()
 }
 
 func (ImportProductStatus) Type() protoreflect.EnumType {
-	return &file_inventory_iface_v1_product_proto_enumTypes[2]
+	return &file_inventory_iface_v1_product_proto_enumTypes[3]
 }
 
 func (x ImportProductStatus) Number() protoreflect.EnumNumber {
@@ -188,7 +239,7 @@ func (x ImportProductStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ImportProductStatus.Descriptor instead.
 func (ImportProductStatus) EnumDescriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{2}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{3}
 }
 
 // Every uploaded image is stored in TWO renditions (see the two-rendition HARD
@@ -231,11 +282,11 @@ func (x ProductImageVariant) String() string {
 }
 
 func (ProductImageVariant) Descriptor() protoreflect.EnumDescriptor {
-	return file_inventory_iface_v1_product_proto_enumTypes[3].Descriptor()
+	return file_inventory_iface_v1_product_proto_enumTypes[4].Descriptor()
 }
 
 func (ProductImageVariant) Type() protoreflect.EnumType {
-	return &file_inventory_iface_v1_product_proto_enumTypes[3]
+	return &file_inventory_iface_v1_product_proto_enumTypes[4]
 }
 
 func (x ProductImageVariant) Number() protoreflect.EnumNumber {
@@ -244,7 +295,7 @@ func (x ProductImageVariant) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProductImageVariant.Descriptor instead.
 func (ProductImageVariant) EnumDescriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{3}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{4}
 }
 
 type Product struct {
@@ -1368,6 +1419,197 @@ func (x *ProductRestockLog) GetManufacturerId() string {
 	return ""
 }
 
+type PrintProductLabelsItem struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	ProductId string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	// Which unit's price to print. Empty = the base unit.
+	ProductUnitId string `protobuf:"bytes,2,opt,name=product_unit_id,json=productUnitId,proto3" json:"product_unit_id,omitempty"`
+	// How many labels of this item. 0 = 1.
+	Copies        int32 `protobuf:"varint,3,opt,name=copies,proto3" json:"copies,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintProductLabelsItem) Reset() {
+	*x = PrintProductLabelsItem{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintProductLabelsItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintProductLabelsItem) ProtoMessage() {}
+
+func (x *PrintProductLabelsItem) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintProductLabelsItem.ProtoReflect.Descriptor instead.
+func (*PrintProductLabelsItem) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *PrintProductLabelsItem) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *PrintProductLabelsItem) GetProductUnitId() string {
+	if x != nil {
+		return x.ProductUnitId
+	}
+	return ""
+}
+
+func (x *PrintProductLabelsItem) GetCopies() int32 {
+	if x != nil {
+		return x.Copies
+	}
+	return 0
+}
+
+type PrintProductLabelsRequest struct {
+	state protoimpl.MessageState    `protogen:"open.v1"`
+	Items []*PrintProductLabelsItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	Mode  LabelMode                 `protobuf:"varint,2,opt,name=mode,proto3,enum=inventory_iface.v1.LabelMode" json:"mode,omitempty"`
+	// Print target, as PrintProductLabelRequest.
+	ConnectorDeviceId string `protobuf:"bytes,3,opt,name=connector_device_id,json=connectorDeviceId,proto3" json:"connector_device_id,omitempty"`
+	PrinterName       string `protobuf:"bytes,4,opt,name=printer_name,json=printerName,proto3" json:"printer_name,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PrintProductLabelsRequest) Reset() {
+	*x = PrintProductLabelsRequest{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintProductLabelsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintProductLabelsRequest) ProtoMessage() {}
+
+func (x *PrintProductLabelsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintProductLabelsRequest.ProtoReflect.Descriptor instead.
+func (*PrintProductLabelsRequest) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *PrintProductLabelsRequest) GetItems() []*PrintProductLabelsItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *PrintProductLabelsRequest) GetMode() LabelMode {
+	if x != nil {
+		return x.Mode
+	}
+	return LabelMode_LABEL_MODE_UNSPECIFIED
+}
+
+func (x *PrintProductLabelsRequest) GetConnectorDeviceId() string {
+	if x != nil {
+		return x.ConnectorDeviceId
+	}
+	return ""
+}
+
+func (x *PrintProductLabelsRequest) GetPrinterName() string {
+	if x != nil {
+		return x.PrinterName
+	}
+	return ""
+}
+
+type PrintProductLabelsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BytesSent     int32                  `protobuf:"varint,1,opt,name=bytes_sent,json=bytesSent,proto3" json:"bytes_sent,omitempty"`
+	Labels        int32                  `protobuf:"varint,2,opt,name=labels,proto3" json:"labels,omitempty"`     // labels printed in the job
+	Products      int32                  `protobuf:"varint,3,opt,name=products,proto3" json:"products,omitempty"` // items in the job
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintProductLabelsResponse) Reset() {
+	*x = PrintProductLabelsResponse{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintProductLabelsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintProductLabelsResponse) ProtoMessage() {}
+
+func (x *PrintProductLabelsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintProductLabelsResponse.ProtoReflect.Descriptor instead.
+func (*PrintProductLabelsResponse) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *PrintProductLabelsResponse) GetBytesSent() int32 {
+	if x != nil {
+		return x.BytesSent
+	}
+	return 0
+}
+
+func (x *PrintProductLabelsResponse) GetLabels() int32 {
+	if x != nil {
+		return x.Labels
+	}
+	return 0
+}
+
+func (x *PrintProductLabelsResponse) GetProducts() int32 {
+	if x != nil {
+		return x.Products
+	}
+	return 0
+}
+
 type PrintProductLabelRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	ProductId string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
@@ -1379,13 +1621,15 @@ type PrintProductLabelRequest struct {
 	// saved Settings ▸ Printing default, then to the sole connected connector.
 	ConnectorDeviceId string `protobuf:"bytes,4,opt,name=connector_device_id,json=connectorDeviceId,proto3" json:"connector_device_id,omitempty"`
 	PrinterName       string `protobuf:"bytes,5,opt,name=printer_name,json=printerName,proto3" json:"printer_name,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Barcode (default) or QR.
+	Mode          LabelMode `protobuf:"varint,6,opt,name=mode,proto3,enum=inventory_iface.v1.LabelMode" json:"mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PrintProductLabelRequest) Reset() {
 	*x = PrintProductLabelRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[9]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1397,7 +1641,7 @@ func (x *PrintProductLabelRequest) String() string {
 func (*PrintProductLabelRequest) ProtoMessage() {}
 
 func (x *PrintProductLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[9]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1410,7 +1654,7 @@ func (x *PrintProductLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrintProductLabelRequest.ProtoReflect.Descriptor instead.
 func (*PrintProductLabelRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{9}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PrintProductLabelRequest) GetProductId() string {
@@ -1448,6 +1692,13 @@ func (x *PrintProductLabelRequest) GetPrinterName() string {
 	return ""
 }
 
+func (x *PrintProductLabelRequest) GetMode() LabelMode {
+	if x != nil {
+		return x.Mode
+	}
+	return LabelMode_LABEL_MODE_UNSPECIFIED
+}
+
 type PrintProductLabelResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	BytesSent     int32                  `protobuf:"varint,1,opt,name=bytes_sent,json=bytesSent,proto3" json:"bytes_sent,omitempty"`
@@ -1458,7 +1709,7 @@ type PrintProductLabelResponse struct {
 
 func (x *PrintProductLabelResponse) Reset() {
 	*x = PrintProductLabelResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[10]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1470,7 +1721,7 @@ func (x *PrintProductLabelResponse) String() string {
 func (*PrintProductLabelResponse) ProtoMessage() {}
 
 func (x *PrintProductLabelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[10]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1483,7 +1734,7 @@ func (x *PrintProductLabelResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrintProductLabelResponse.ProtoReflect.Descriptor instead.
 func (*PrintProductLabelResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{10}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *PrintProductLabelResponse) GetBytesSent() int32 {
@@ -1521,7 +1772,7 @@ type ListProductsRequest struct {
 
 func (x *ListProductsRequest) Reset() {
 	*x = ListProductsRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[11]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1533,7 +1784,7 @@ func (x *ListProductsRequest) String() string {
 func (*ListProductsRequest) ProtoMessage() {}
 
 func (x *ListProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[11]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1546,7 +1797,7 @@ func (x *ListProductsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductsRequest.ProtoReflect.Descriptor instead.
 func (*ListProductsRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{11}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListProductsRequest) GetIncludeInactive() bool {
@@ -1615,7 +1866,7 @@ type ListProductsResponse struct {
 
 func (x *ListProductsResponse) Reset() {
 	*x = ListProductsResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[12]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1627,7 +1878,7 @@ func (x *ListProductsResponse) String() string {
 func (*ListProductsResponse) ProtoMessage() {}
 
 func (x *ListProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[12]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1640,7 +1891,7 @@ func (x *ListProductsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductsResponse.ProtoReflect.Descriptor instead.
 func (*ListProductsResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{12}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListProductsResponse) GetProducts() []*Product {
@@ -1674,7 +1925,7 @@ type GetProductsSummaryRequest struct {
 
 func (x *GetProductsSummaryRequest) Reset() {
 	*x = GetProductsSummaryRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[13]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1686,7 +1937,7 @@ func (x *GetProductsSummaryRequest) String() string {
 func (*GetProductsSummaryRequest) ProtoMessage() {}
 
 func (x *GetProductsSummaryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[13]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1699,7 +1950,7 @@ func (x *GetProductsSummaryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductsSummaryRequest.ProtoReflect.Descriptor instead.
 func (*GetProductsSummaryRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{13}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetProductsSummaryRequest) GetIncludeInactive() bool {
@@ -1759,7 +2010,7 @@ type GetProductsSummaryResponse struct {
 
 func (x *GetProductsSummaryResponse) Reset() {
 	*x = GetProductsSummaryResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[14]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1771,7 +2022,7 @@ func (x *GetProductsSummaryResponse) String() string {
 func (*GetProductsSummaryResponse) ProtoMessage() {}
 
 func (x *GetProductsSummaryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[14]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1784,7 +2035,7 @@ func (x *GetProductsSummaryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductsSummaryResponse.ProtoReflect.Descriptor instead.
 func (*GetProductsSummaryResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{14}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetProductsSummaryResponse) GetReadyStock() int64 {
@@ -1824,7 +2075,7 @@ type GetProductRequest struct {
 
 func (x *GetProductRequest) Reset() {
 	*x = GetProductRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[15]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1836,7 +2087,7 @@ func (x *GetProductRequest) String() string {
 func (*GetProductRequest) ProtoMessage() {}
 
 func (x *GetProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[15]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1849,7 +2100,7 @@ func (x *GetProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductRequest.ProtoReflect.Descriptor instead.
 func (*GetProductRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{15}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GetProductRequest) GetId() string {
@@ -1868,7 +2119,7 @@ type GetProductResponse struct {
 
 func (x *GetProductResponse) Reset() {
 	*x = GetProductResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[16]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1880,7 +2131,7 @@ func (x *GetProductResponse) String() string {
 func (*GetProductResponse) ProtoMessage() {}
 
 func (x *GetProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[16]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1893,7 +2144,7 @@ func (x *GetProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductResponse.ProtoReflect.Descriptor instead.
 func (*GetProductResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{16}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetProductResponse) GetProduct() *Product {
@@ -1922,7 +2173,7 @@ type CreateProductRequest struct {
 
 func (x *CreateProductRequest) Reset() {
 	*x = CreateProductRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[17]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1934,7 +2185,7 @@ func (x *CreateProductRequest) String() string {
 func (*CreateProductRequest) ProtoMessage() {}
 
 func (x *CreateProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[17]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1947,7 +2198,7 @@ func (x *CreateProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProductRequest.ProtoReflect.Descriptor instead.
 func (*CreateProductRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{17}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateProductRequest) GetSku() string {
@@ -2036,7 +2287,7 @@ type CreateProductResponse struct {
 
 func (x *CreateProductResponse) Reset() {
 	*x = CreateProductResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[18]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2048,7 +2299,7 @@ func (x *CreateProductResponse) String() string {
 func (*CreateProductResponse) ProtoMessage() {}
 
 func (x *CreateProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[18]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2061,7 +2312,7 @@ func (x *CreateProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateProductResponse.ProtoReflect.Descriptor instead.
 func (*CreateProductResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{18}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CreateProductResponse) GetProduct() *Product {
@@ -2087,7 +2338,7 @@ type ImportProductResult struct {
 
 func (x *ImportProductResult) Reset() {
 	*x = ImportProductResult{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[19]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2099,7 +2350,7 @@ func (x *ImportProductResult) String() string {
 func (*ImportProductResult) ProtoMessage() {}
 
 func (x *ImportProductResult) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[19]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2112,7 +2363,7 @@ func (x *ImportProductResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportProductResult.ProtoReflect.Descriptor instead.
 func (*ImportProductResult) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{19}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ImportProductResult) GetRow() int32 {
@@ -2179,7 +2430,7 @@ type ImportProductsRequest struct {
 
 func (x *ImportProductsRequest) Reset() {
 	*x = ImportProductsRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[20]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2191,7 +2442,7 @@ func (x *ImportProductsRequest) String() string {
 func (*ImportProductsRequest) ProtoMessage() {}
 
 func (x *ImportProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[20]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2204,7 +2455,7 @@ func (x *ImportProductsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportProductsRequest.ProtoReflect.Descriptor instead.
 func (*ImportProductsRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{20}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ImportProductsRequest) GetProducts() []*CreateProductRequest {
@@ -2249,7 +2500,7 @@ type ImportProductsResponse struct {
 
 func (x *ImportProductsResponse) Reset() {
 	*x = ImportProductsResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[21]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2261,7 +2512,7 @@ func (x *ImportProductsResponse) String() string {
 func (*ImportProductsResponse) ProtoMessage() {}
 
 func (x *ImportProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[21]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2274,7 +2525,7 @@ func (x *ImportProductsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportProductsResponse.ProtoReflect.Descriptor instead.
 func (*ImportProductsResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{21}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ImportProductsResponse) GetResults() []*ImportProductResult {
@@ -2346,7 +2597,7 @@ type UpdateProductRequest struct {
 
 func (x *UpdateProductRequest) Reset() {
 	*x = UpdateProductRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[22]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2358,7 +2609,7 @@ func (x *UpdateProductRequest) String() string {
 func (*UpdateProductRequest) ProtoMessage() {}
 
 func (x *UpdateProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[22]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2371,7 +2622,7 @@ func (x *UpdateProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProductRequest.ProtoReflect.Descriptor instead.
 func (*UpdateProductRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{22}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *UpdateProductRequest) GetId() string {
@@ -2467,7 +2718,7 @@ type UpdateProductResponse struct {
 
 func (x *UpdateProductResponse) Reset() {
 	*x = UpdateProductResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[23]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2479,7 +2730,7 @@ func (x *UpdateProductResponse) String() string {
 func (*UpdateProductResponse) ProtoMessage() {}
 
 func (x *UpdateProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[23]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2492,7 +2743,7 @@ func (x *UpdateProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProductResponse.ProtoReflect.Descriptor instead.
 func (*UpdateProductResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{23}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *UpdateProductResponse) GetProduct() *Product {
@@ -2522,7 +2773,7 @@ type AddProductManufacturerRequest struct {
 
 func (x *AddProductManufacturerRequest) Reset() {
 	*x = AddProductManufacturerRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[24]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2534,7 +2785,7 @@ func (x *AddProductManufacturerRequest) String() string {
 func (*AddProductManufacturerRequest) ProtoMessage() {}
 
 func (x *AddProductManufacturerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[24]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2547,7 +2798,7 @@ func (x *AddProductManufacturerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddProductManufacturerRequest.ProtoReflect.Descriptor instead.
 func (*AddProductManufacturerRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{24}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *AddProductManufacturerRequest) GetProductId() string {
@@ -2573,7 +2824,7 @@ type AddProductManufacturerResponse struct {
 
 func (x *AddProductManufacturerResponse) Reset() {
 	*x = AddProductManufacturerResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[25]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2585,7 +2836,7 @@ func (x *AddProductManufacturerResponse) String() string {
 func (*AddProductManufacturerResponse) ProtoMessage() {}
 
 func (x *AddProductManufacturerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[25]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2598,7 +2849,7 @@ func (x *AddProductManufacturerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddProductManufacturerResponse.ProtoReflect.Descriptor instead.
 func (*AddProductManufacturerResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{25}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AddProductManufacturerResponse) GetProduct() *Product {
@@ -2625,7 +2876,7 @@ type SetProductManufacturersRequest struct {
 
 func (x *SetProductManufacturersRequest) Reset() {
 	*x = SetProductManufacturersRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[26]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2637,7 +2888,7 @@ func (x *SetProductManufacturersRequest) String() string {
 func (*SetProductManufacturersRequest) ProtoMessage() {}
 
 func (x *SetProductManufacturersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[26]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2650,7 +2901,7 @@ func (x *SetProductManufacturersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetProductManufacturersRequest.ProtoReflect.Descriptor instead.
 func (*SetProductManufacturersRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{26}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *SetProductManufacturersRequest) GetProductId() string {
@@ -2683,7 +2934,7 @@ type SetProductManufacturersResponse struct {
 
 func (x *SetProductManufacturersResponse) Reset() {
 	*x = SetProductManufacturersResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[27]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2695,7 +2946,7 @@ func (x *SetProductManufacturersResponse) String() string {
 func (*SetProductManufacturersResponse) ProtoMessage() {}
 
 func (x *SetProductManufacturersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[27]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2708,7 +2959,7 @@ func (x *SetProductManufacturersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetProductManufacturersResponse.ProtoReflect.Descriptor instead.
 func (*SetProductManufacturersResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{27}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SetProductManufacturersResponse) GetProduct() *Product {
@@ -2727,7 +2978,7 @@ type ArchiveProductRequest struct {
 
 func (x *ArchiveProductRequest) Reset() {
 	*x = ArchiveProductRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[28]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2739,7 +2990,7 @@ func (x *ArchiveProductRequest) String() string {
 func (*ArchiveProductRequest) ProtoMessage() {}
 
 func (x *ArchiveProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[28]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2752,7 +3003,7 @@ func (x *ArchiveProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveProductRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveProductRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{28}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ArchiveProductRequest) GetId() string {
@@ -2771,7 +3022,7 @@ type ArchiveProductResponse struct {
 
 func (x *ArchiveProductResponse) Reset() {
 	*x = ArchiveProductResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[29]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2783,7 +3034,7 @@ func (x *ArchiveProductResponse) String() string {
 func (*ArchiveProductResponse) ProtoMessage() {}
 
 func (x *ArchiveProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[29]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2796,7 +3047,7 @@ func (x *ArchiveProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveProductResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveProductResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{29}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ArchiveProductResponse) GetProduct() *Product {
@@ -2815,7 +3066,7 @@ type UnarchiveProductRequest struct {
 
 func (x *UnarchiveProductRequest) Reset() {
 	*x = UnarchiveProductRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[30]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2827,7 +3078,7 @@ func (x *UnarchiveProductRequest) String() string {
 func (*UnarchiveProductRequest) ProtoMessage() {}
 
 func (x *UnarchiveProductRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[30]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2840,7 +3091,7 @@ func (x *UnarchiveProductRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnarchiveProductRequest.ProtoReflect.Descriptor instead.
 func (*UnarchiveProductRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{30}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *UnarchiveProductRequest) GetId() string {
@@ -2859,7 +3110,7 @@ type UnarchiveProductResponse struct {
 
 func (x *UnarchiveProductResponse) Reset() {
 	*x = UnarchiveProductResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[31]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2871,7 +3122,7 @@ func (x *UnarchiveProductResponse) String() string {
 func (*UnarchiveProductResponse) ProtoMessage() {}
 
 func (x *UnarchiveProductResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[31]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2884,7 +3135,7 @@ func (x *UnarchiveProductResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnarchiveProductResponse.ProtoReflect.Descriptor instead.
 func (*UnarchiveProductResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{31}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *UnarchiveProductResponse) GetProduct() *Product {
@@ -2905,7 +3156,7 @@ type ListProductPricesRequest struct {
 
 func (x *ListProductPricesRequest) Reset() {
 	*x = ListProductPricesRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[32]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2917,7 +3168,7 @@ func (x *ListProductPricesRequest) String() string {
 func (*ListProductPricesRequest) ProtoMessage() {}
 
 func (x *ListProductPricesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[32]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2930,7 +3181,7 @@ func (x *ListProductPricesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductPricesRequest.ProtoReflect.Descriptor instead.
 func (*ListProductPricesRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{32}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListProductPricesRequest) GetProductId() string {
@@ -2964,7 +3215,7 @@ type ListProductPricesResponse struct {
 
 func (x *ListProductPricesResponse) Reset() {
 	*x = ListProductPricesResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[33]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2976,7 +3227,7 @@ func (x *ListProductPricesResponse) String() string {
 func (*ListProductPricesResponse) ProtoMessage() {}
 
 func (x *ListProductPricesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[33]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2989,7 +3240,7 @@ func (x *ListProductPricesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductPricesResponse.ProtoReflect.Descriptor instead.
 func (*ListProductPricesResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{33}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListProductPricesResponse) GetPrices() []*ProductPrice {
@@ -3017,7 +3268,7 @@ type ListProductUnitPricesRequest struct {
 
 func (x *ListProductUnitPricesRequest) Reset() {
 	*x = ListProductUnitPricesRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[34]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3029,7 +3280,7 @@ func (x *ListProductUnitPricesRequest) String() string {
 func (*ListProductUnitPricesRequest) ProtoMessage() {}
 
 func (x *ListProductUnitPricesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[34]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3042,7 +3293,7 @@ func (x *ListProductUnitPricesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductUnitPricesRequest.ProtoReflect.Descriptor instead.
 func (*ListProductUnitPricesRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{34}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListProductUnitPricesRequest) GetProductId() string {
@@ -3076,7 +3327,7 @@ type ListProductUnitPricesResponse struct {
 
 func (x *ListProductUnitPricesResponse) Reset() {
 	*x = ListProductUnitPricesResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[35]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3088,7 +3339,7 @@ func (x *ListProductUnitPricesResponse) String() string {
 func (*ListProductUnitPricesResponse) ProtoMessage() {}
 
 func (x *ListProductUnitPricesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[35]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3101,7 +3352,7 @@ func (x *ListProductUnitPricesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductUnitPricesResponse.ProtoReflect.Descriptor instead.
 func (*ListProductUnitPricesResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{35}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ListProductUnitPricesResponse) GetPrices() []*ProductUnitPrice {
@@ -3129,7 +3380,7 @@ type ListProductRestockLogsRequest struct {
 
 func (x *ListProductRestockLogsRequest) Reset() {
 	*x = ListProductRestockLogsRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[36]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3141,7 +3392,7 @@ func (x *ListProductRestockLogsRequest) String() string {
 func (*ListProductRestockLogsRequest) ProtoMessage() {}
 
 func (x *ListProductRestockLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[36]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3154,7 +3405,7 @@ func (x *ListProductRestockLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductRestockLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListProductRestockLogsRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{36}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListProductRestockLogsRequest) GetProductId() string {
@@ -3188,7 +3439,7 @@ type ListProductRestockLogsResponse struct {
 
 func (x *ListProductRestockLogsResponse) Reset() {
 	*x = ListProductRestockLogsResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[37]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3200,7 +3451,7 @@ func (x *ListProductRestockLogsResponse) String() string {
 func (*ListProductRestockLogsResponse) ProtoMessage() {}
 
 func (x *ListProductRestockLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[37]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3213,7 +3464,7 @@ func (x *ListProductRestockLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListProductRestockLogsResponse.ProtoReflect.Descriptor instead.
 func (*ListProductRestockLogsResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{37}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ListProductRestockLogsResponse) GetLogs() []*ProductRestockLog {
@@ -3242,7 +3493,7 @@ type SearchProductsRequest struct {
 
 func (x *SearchProductsRequest) Reset() {
 	*x = SearchProductsRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[38]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3254,7 +3505,7 @@ func (x *SearchProductsRequest) String() string {
 func (*SearchProductsRequest) ProtoMessage() {}
 
 func (x *SearchProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[38]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3267,7 +3518,7 @@ func (x *SearchProductsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchProductsRequest.ProtoReflect.Descriptor instead.
 func (*SearchProductsRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{38}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SearchProductsRequest) GetQuery() string {
@@ -3307,7 +3558,7 @@ type SearchProductsResponse struct {
 
 func (x *SearchProductsResponse) Reset() {
 	*x = SearchProductsResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[39]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3319,7 +3570,7 @@ func (x *SearchProductsResponse) String() string {
 func (*SearchProductsResponse) ProtoMessage() {}
 
 func (x *SearchProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[39]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3332,7 +3583,7 @@ func (x *SearchProductsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchProductsResponse.ProtoReflect.Descriptor instead.
 func (*SearchProductsResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{39}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *SearchProductsResponse) GetProducts() []*Product {
@@ -3354,7 +3605,7 @@ type ProductRef struct {
 
 func (x *ProductRef) Reset() {
 	*x = ProductRef{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[40]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3366,7 +3617,7 @@ func (x *ProductRef) String() string {
 func (*ProductRef) ProtoMessage() {}
 
 func (x *ProductRef) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[40]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3379,7 +3630,7 @@ func (x *ProductRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProductRef.ProtoReflect.Descriptor instead.
 func (*ProductRef) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{40}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ProductRef) GetId() string {
@@ -3412,7 +3663,7 @@ type ResolveProductsRequest struct {
 
 func (x *ResolveProductsRequest) Reset() {
 	*x = ResolveProductsRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[41]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3424,7 +3675,7 @@ func (x *ResolveProductsRequest) String() string {
 func (*ResolveProductsRequest) ProtoMessage() {}
 
 func (x *ResolveProductsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[41]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3437,7 +3688,7 @@ func (x *ResolveProductsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveProductsRequest.ProtoReflect.Descriptor instead.
 func (*ResolveProductsRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{41}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ResolveProductsRequest) GetIds() []string {
@@ -3456,7 +3707,7 @@ type ResolveProductsResponse struct {
 
 func (x *ResolveProductsResponse) Reset() {
 	*x = ResolveProductsResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[42]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3468,7 +3719,7 @@ func (x *ResolveProductsResponse) String() string {
 func (*ResolveProductsResponse) ProtoMessage() {}
 
 func (x *ResolveProductsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[42]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3481,7 +3732,7 @@ func (x *ResolveProductsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolveProductsResponse.ProtoReflect.Descriptor instead.
 func (*ResolveProductsResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{42}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ResolveProductsResponse) GetProducts() []*ProductRef {
@@ -3507,7 +3758,7 @@ type UploadProductImageRequest struct {
 
 func (x *UploadProductImageRequest) Reset() {
 	*x = UploadProductImageRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[43]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3519,7 +3770,7 @@ func (x *UploadProductImageRequest) String() string {
 func (*UploadProductImageRequest) ProtoMessage() {}
 
 func (x *UploadProductImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[43]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3532,7 +3783,7 @@ func (x *UploadProductImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadProductImageRequest.ProtoReflect.Descriptor instead.
 func (*UploadProductImageRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{43}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *UploadProductImageRequest) GetProductId() string {
@@ -3572,7 +3823,7 @@ type UploadProductImageResponse struct {
 
 func (x *UploadProductImageResponse) Reset() {
 	*x = UploadProductImageResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[44]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3584,7 +3835,7 @@ func (x *UploadProductImageResponse) String() string {
 func (*UploadProductImageResponse) ProtoMessage() {}
 
 func (x *UploadProductImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[44]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3597,7 +3848,7 @@ func (x *UploadProductImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadProductImageResponse.ProtoReflect.Descriptor instead.
 func (*UploadProductImageResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{44}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *UploadProductImageResponse) GetImageUpdatedAt() int64 {
@@ -3618,7 +3869,7 @@ type GetProductImageRequest struct {
 
 func (x *GetProductImageRequest) Reset() {
 	*x = GetProductImageRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[45]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3630,7 +3881,7 @@ func (x *GetProductImageRequest) String() string {
 func (*GetProductImageRequest) ProtoMessage() {}
 
 func (x *GetProductImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[45]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3643,7 +3894,7 @@ func (x *GetProductImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductImageRequest.ProtoReflect.Descriptor instead.
 func (*GetProductImageRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{45}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GetProductImageRequest) GetProductId() string {
@@ -3674,7 +3925,7 @@ type GetProductImageResponse struct {
 
 func (x *GetProductImageResponse) Reset() {
 	*x = GetProductImageResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[46]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3686,7 +3937,7 @@ func (x *GetProductImageResponse) String() string {
 func (*GetProductImageResponse) ProtoMessage() {}
 
 func (x *GetProductImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[46]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3699,7 +3950,7 @@ func (x *GetProductImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetProductImageResponse.ProtoReflect.Descriptor instead.
 func (*GetProductImageResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{46}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *GetProductImageResponse) GetImageData() []byte {
@@ -3739,7 +3990,7 @@ type DeleteProductImageRequest struct {
 
 func (x *DeleteProductImageRequest) Reset() {
 	*x = DeleteProductImageRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[47]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3751,7 +4002,7 @@ func (x *DeleteProductImageRequest) String() string {
 func (*DeleteProductImageRequest) ProtoMessage() {}
 
 func (x *DeleteProductImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[47]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3764,7 +4015,7 @@ func (x *DeleteProductImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProductImageRequest.ProtoReflect.Descriptor instead.
 func (*DeleteProductImageRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{47}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *DeleteProductImageRequest) GetProductId() string {
@@ -3782,7 +4033,7 @@ type DeleteProductImageResponse struct {
 
 func (x *DeleteProductImageResponse) Reset() {
 	*x = DeleteProductImageResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[48]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3794,7 +4045,7 @@ func (x *DeleteProductImageResponse) String() string {
 func (*DeleteProductImageResponse) ProtoMessage() {}
 
 func (x *DeleteProductImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[48]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3807,7 +4058,7 @@ func (x *DeleteProductImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteProductImageResponse.ProtoReflect.Descriptor instead.
 func (*DeleteProductImageResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{48}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{51}
 }
 
 type ListLowStockRequest struct {
@@ -3820,7 +4071,7 @@ type ListLowStockRequest struct {
 
 func (x *ListLowStockRequest) Reset() {
 	*x = ListLowStockRequest{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[49]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3832,7 +4083,7 @@ func (x *ListLowStockRequest) String() string {
 func (*ListLowStockRequest) ProtoMessage() {}
 
 func (x *ListLowStockRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[49]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3845,7 +4096,7 @@ func (x *ListLowStockRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLowStockRequest.ProtoReflect.Descriptor instead.
 func (*ListLowStockRequest) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{49}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ListLowStockRequest) GetLimit() int32 {
@@ -3873,7 +4124,7 @@ type ListLowStockResponse struct {
 
 func (x *ListLowStockResponse) Reset() {
 	*x = ListLowStockResponse{}
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[50]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3885,7 +4136,7 @@ func (x *ListLowStockResponse) String() string {
 func (*ListLowStockResponse) ProtoMessage() {}
 
 func (x *ListLowStockResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_product_proto_msgTypes[50]
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3898,7 +4149,7 @@ func (x *ListLowStockResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLowStockResponse.ProtoReflect.Descriptor instead.
 func (*ListLowStockResponse) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{50}
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ListLowStockResponse) GetProducts() []*Product {
@@ -4052,14 +4303,30 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x12restock_arrived_at\x18\b \x01(\x03R\x10restockArrivedAt\x12*\n" +
 	"\x11discount_per_item\x18\t \x01(\bR\x0fdiscountPerItem\x12'\n" +
 	"\x0fmanufacturer_id\x18\n" +
-	" \x01(\tR\x0emanufacturerId\"\xcc\x01\n" +
+	" \x01(\tR\x0emanufacturerId\"w\n" +
+	"\x16PrintProductLabelsItem\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12&\n" +
+	"\x0fproduct_unit_id\x18\x02 \x01(\tR\rproductUnitId\x12\x16\n" +
+	"\x06copies\x18\x03 \x01(\x05R\x06copies\"\xe3\x01\n" +
+	"\x19PrintProductLabelsRequest\x12@\n" +
+	"\x05items\x18\x01 \x03(\v2*.inventory_iface.v1.PrintProductLabelsItemR\x05items\x121\n" +
+	"\x04mode\x18\x02 \x01(\x0e2\x1d.inventory_iface.v1.LabelModeR\x04mode\x12.\n" +
+	"\x13connector_device_id\x18\x03 \x01(\tR\x11connectorDeviceId\x12!\n" +
+	"\fprinter_name\x18\x04 \x01(\tR\vprinterName\"o\n" +
+	"\x1aPrintProductLabelsResponse\x12\x1d\n" +
+	"\n" +
+	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent\x12\x16\n" +
+	"\x06labels\x18\x02 \x01(\x05R\x06labels\x12\x1a\n" +
+	"\bproducts\x18\x03 \x01(\x05R\bproducts\"\xff\x01\n" +
 	"\x18PrintProductLabelRequest\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12&\n" +
 	"\x0fproduct_unit_id\x18\x02 \x01(\tR\rproductUnitId\x12\x16\n" +
 	"\x06copies\x18\x03 \x01(\x05R\x06copies\x12.\n" +
 	"\x13connector_device_id\x18\x04 \x01(\tR\x11connectorDeviceId\x12!\n" +
-	"\fprinter_name\x18\x05 \x01(\tR\vprinterName\"R\n" +
+	"\fprinter_name\x18\x05 \x01(\tR\vprinterName\x121\n" +
+	"\x04mode\x18\x06 \x01(\x0e2\x1d.inventory_iface.v1.LabelModeR\x04mode\"R\n" +
 	"\x19PrintProductLabelResponse\x12\x1d\n" +
 	"\n" +
 	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent\x12\x16\n" +
@@ -4252,7 +4519,11 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x1aEXPIRY_DEFAULT_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15EXPIRY_DEFAULT_MANUAL\x10\x01\x12\x19\n" +
 	"\x15EXPIRY_DEFAULT_MONTHS\x10\x02\x12\x17\n" +
-	"\x13EXPIRY_DEFAULT_NONE\x10\x03*\xf5\x01\n" +
+	"\x13EXPIRY_DEFAULT_NONE\x10\x03*R\n" +
+	"\tLabelMode\x12\x1a\n" +
+	"\x16LABEL_MODE_UNSPECIFIED\x10\x00\x12\x16\n" +
+	"\x12LABEL_MODE_BARCODE\x10\x01\x12\x11\n" +
+	"\rLABEL_MODE_QR\x10\x02*\xf5\x01\n" +
 	"\x13ImportProductStatus\x12%\n" +
 	"!IMPORT_PRODUCT_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dIMPORT_PRODUCT_STATUS_CREATED\x10\x01\x12+\n" +
@@ -4263,7 +4534,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x13ProductImageVariant\x12%\n" +
 	"!PRODUCT_IMAGE_VARIANT_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPRODUCT_IMAGE_VARIANT_THUMB\x10\x01\x12\"\n" +
-	"\x1ePRODUCT_IMAGE_VARIANT_ORIGINAL\x10\x022\x8f\x14\n" +
+	"\x1ePRODUCT_IMAGE_VARIANT_ORIGINAL\x10\x022\x8e\x15\n" +
 	"\x0eProductService\x12l\n" +
 	"\fListProducts\x12'.inventory_iface.v1.ListProductsRequest\x1a(.inventory_iface.v1.ListProductsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12}\n" +
 	"\x12GetProductsSummary\x12-.inventory_iface.v1.GetProductsSummaryRequest\x1a..inventory_iface.v1.GetProductsSummaryResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12e\n" +
@@ -4286,7 +4557,8 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x12UploadProductImage\x12-.inventory_iface.v1.UploadProductImageRequest\x1a..inventory_iface.v1.UploadProductImageResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12t\n" +
 	"\x0fGetProductImage\x12*.inventory_iface.v1.GetProductImageRequest\x1a+.inventory_iface.v1.GetProductImageResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12{\n" +
 	"\x12DeleteProductImage\x12-.inventory_iface.v1.DeleteProductImageRequest\x1a..inventory_iface.v1.DeleteProductImageResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12z\n" +
-	"\x11PrintProductLabel\x12,.inventory_iface.v1.PrintProductLabelRequest\x1a-.inventory_iface.v1.PrintProductLabelResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
+	"\x11PrintProductLabel\x12,.inventory_iface.v1.PrintProductLabelRequest\x1a-.inventory_iface.v1.PrintProductLabelResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12}\n" +
+	"\x12PrintProductLabels\x12-.inventory_iface.v1.PrintProductLabelsRequest\x1a..inventory_iface.v1.PrintProductLabelsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04BEZCgithub.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1b\x06proto3"
 
 var (
 	file_inventory_iface_v1_product_proto_rawDescOnce sync.Once
@@ -4300,148 +4572,157 @@ func file_inventory_iface_v1_product_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_product_proto_rawDescData
 }
 
-var file_inventory_iface_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_inventory_iface_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
+var file_inventory_iface_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_inventory_iface_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_inventory_iface_v1_product_proto_goTypes = []any{
 	(ProductKind)(0),                         // 0: inventory_iface.v1.ProductKind
 	(ExpiryDefault)(0),                       // 1: inventory_iface.v1.ExpiryDefault
-	(ImportProductStatus)(0),                 // 2: inventory_iface.v1.ImportProductStatus
-	(ProductImageVariant)(0),                 // 3: inventory_iface.v1.ProductImageVariant
-	(*Product)(nil),                          // 4: inventory_iface.v1.Product
-	(*ProductExpiryDefault)(nil),             // 5: inventory_iface.v1.ProductExpiryDefault
-	(*GetProductExpiryDefaultsRequest)(nil),  // 6: inventory_iface.v1.GetProductExpiryDefaultsRequest
-	(*GetProductExpiryDefaultsResponse)(nil), // 7: inventory_iface.v1.GetProductExpiryDefaultsResponse
-	(*ProductUnit)(nil),                      // 8: inventory_iface.v1.ProductUnit
-	(*ProductUnitInput)(nil),                 // 9: inventory_iface.v1.ProductUnitInput
-	(*ProductPrice)(nil),                     // 10: inventory_iface.v1.ProductPrice
-	(*ProductUnitPrice)(nil),                 // 11: inventory_iface.v1.ProductUnitPrice
-	(*ProductRestockLog)(nil),                // 12: inventory_iface.v1.ProductRestockLog
-	(*PrintProductLabelRequest)(nil),         // 13: inventory_iface.v1.PrintProductLabelRequest
-	(*PrintProductLabelResponse)(nil),        // 14: inventory_iface.v1.PrintProductLabelResponse
-	(*ListProductsRequest)(nil),              // 15: inventory_iface.v1.ListProductsRequest
-	(*ListProductsResponse)(nil),             // 16: inventory_iface.v1.ListProductsResponse
-	(*GetProductsSummaryRequest)(nil),        // 17: inventory_iface.v1.GetProductsSummaryRequest
-	(*GetProductsSummaryResponse)(nil),       // 18: inventory_iface.v1.GetProductsSummaryResponse
-	(*GetProductRequest)(nil),                // 19: inventory_iface.v1.GetProductRequest
-	(*GetProductResponse)(nil),               // 20: inventory_iface.v1.GetProductResponse
-	(*CreateProductRequest)(nil),             // 21: inventory_iface.v1.CreateProductRequest
-	(*CreateProductResponse)(nil),            // 22: inventory_iface.v1.CreateProductResponse
-	(*ImportProductResult)(nil),              // 23: inventory_iface.v1.ImportProductResult
-	(*ImportProductsRequest)(nil),            // 24: inventory_iface.v1.ImportProductsRequest
-	(*ImportProductsResponse)(nil),           // 25: inventory_iface.v1.ImportProductsResponse
-	(*UpdateProductRequest)(nil),             // 26: inventory_iface.v1.UpdateProductRequest
-	(*UpdateProductResponse)(nil),            // 27: inventory_iface.v1.UpdateProductResponse
-	(*AddProductManufacturerRequest)(nil),    // 28: inventory_iface.v1.AddProductManufacturerRequest
-	(*AddProductManufacturerResponse)(nil),   // 29: inventory_iface.v1.AddProductManufacturerResponse
-	(*SetProductManufacturersRequest)(nil),   // 30: inventory_iface.v1.SetProductManufacturersRequest
-	(*SetProductManufacturersResponse)(nil),  // 31: inventory_iface.v1.SetProductManufacturersResponse
-	(*ArchiveProductRequest)(nil),            // 32: inventory_iface.v1.ArchiveProductRequest
-	(*ArchiveProductResponse)(nil),           // 33: inventory_iface.v1.ArchiveProductResponse
-	(*UnarchiveProductRequest)(nil),          // 34: inventory_iface.v1.UnarchiveProductRequest
-	(*UnarchiveProductResponse)(nil),         // 35: inventory_iface.v1.UnarchiveProductResponse
-	(*ListProductPricesRequest)(nil),         // 36: inventory_iface.v1.ListProductPricesRequest
-	(*ListProductPricesResponse)(nil),        // 37: inventory_iface.v1.ListProductPricesResponse
-	(*ListProductUnitPricesRequest)(nil),     // 38: inventory_iface.v1.ListProductUnitPricesRequest
-	(*ListProductUnitPricesResponse)(nil),    // 39: inventory_iface.v1.ListProductUnitPricesResponse
-	(*ListProductRestockLogsRequest)(nil),    // 40: inventory_iface.v1.ListProductRestockLogsRequest
-	(*ListProductRestockLogsResponse)(nil),   // 41: inventory_iface.v1.ListProductRestockLogsResponse
-	(*SearchProductsRequest)(nil),            // 42: inventory_iface.v1.SearchProductsRequest
-	(*SearchProductsResponse)(nil),           // 43: inventory_iface.v1.SearchProductsResponse
-	(*ProductRef)(nil),                       // 44: inventory_iface.v1.ProductRef
-	(*ResolveProductsRequest)(nil),           // 45: inventory_iface.v1.ResolveProductsRequest
-	(*ResolveProductsResponse)(nil),          // 46: inventory_iface.v1.ResolveProductsResponse
-	(*UploadProductImageRequest)(nil),        // 47: inventory_iface.v1.UploadProductImageRequest
-	(*UploadProductImageResponse)(nil),       // 48: inventory_iface.v1.UploadProductImageResponse
-	(*GetProductImageRequest)(nil),           // 49: inventory_iface.v1.GetProductImageRequest
-	(*GetProductImageResponse)(nil),          // 50: inventory_iface.v1.GetProductImageResponse
-	(*DeleteProductImageRequest)(nil),        // 51: inventory_iface.v1.DeleteProductImageRequest
-	(*DeleteProductImageResponse)(nil),       // 52: inventory_iface.v1.DeleteProductImageResponse
-	(*ListLowStockRequest)(nil),              // 53: inventory_iface.v1.ListLowStockRequest
-	(*ListLowStockResponse)(nil),             // 54: inventory_iface.v1.ListLowStockResponse
-	(*ProductPriceTier)(nil),                 // 55: inventory_iface.v1.ProductPriceTier
+	(LabelMode)(0),                           // 2: inventory_iface.v1.LabelMode
+	(ImportProductStatus)(0),                 // 3: inventory_iface.v1.ImportProductStatus
+	(ProductImageVariant)(0),                 // 4: inventory_iface.v1.ProductImageVariant
+	(*Product)(nil),                          // 5: inventory_iface.v1.Product
+	(*ProductExpiryDefault)(nil),             // 6: inventory_iface.v1.ProductExpiryDefault
+	(*GetProductExpiryDefaultsRequest)(nil),  // 7: inventory_iface.v1.GetProductExpiryDefaultsRequest
+	(*GetProductExpiryDefaultsResponse)(nil), // 8: inventory_iface.v1.GetProductExpiryDefaultsResponse
+	(*ProductUnit)(nil),                      // 9: inventory_iface.v1.ProductUnit
+	(*ProductUnitInput)(nil),                 // 10: inventory_iface.v1.ProductUnitInput
+	(*ProductPrice)(nil),                     // 11: inventory_iface.v1.ProductPrice
+	(*ProductUnitPrice)(nil),                 // 12: inventory_iface.v1.ProductUnitPrice
+	(*ProductRestockLog)(nil),                // 13: inventory_iface.v1.ProductRestockLog
+	(*PrintProductLabelsItem)(nil),           // 14: inventory_iface.v1.PrintProductLabelsItem
+	(*PrintProductLabelsRequest)(nil),        // 15: inventory_iface.v1.PrintProductLabelsRequest
+	(*PrintProductLabelsResponse)(nil),       // 16: inventory_iface.v1.PrintProductLabelsResponse
+	(*PrintProductLabelRequest)(nil),         // 17: inventory_iface.v1.PrintProductLabelRequest
+	(*PrintProductLabelResponse)(nil),        // 18: inventory_iface.v1.PrintProductLabelResponse
+	(*ListProductsRequest)(nil),              // 19: inventory_iface.v1.ListProductsRequest
+	(*ListProductsResponse)(nil),             // 20: inventory_iface.v1.ListProductsResponse
+	(*GetProductsSummaryRequest)(nil),        // 21: inventory_iface.v1.GetProductsSummaryRequest
+	(*GetProductsSummaryResponse)(nil),       // 22: inventory_iface.v1.GetProductsSummaryResponse
+	(*GetProductRequest)(nil),                // 23: inventory_iface.v1.GetProductRequest
+	(*GetProductResponse)(nil),               // 24: inventory_iface.v1.GetProductResponse
+	(*CreateProductRequest)(nil),             // 25: inventory_iface.v1.CreateProductRequest
+	(*CreateProductResponse)(nil),            // 26: inventory_iface.v1.CreateProductResponse
+	(*ImportProductResult)(nil),              // 27: inventory_iface.v1.ImportProductResult
+	(*ImportProductsRequest)(nil),            // 28: inventory_iface.v1.ImportProductsRequest
+	(*ImportProductsResponse)(nil),           // 29: inventory_iface.v1.ImportProductsResponse
+	(*UpdateProductRequest)(nil),             // 30: inventory_iface.v1.UpdateProductRequest
+	(*UpdateProductResponse)(nil),            // 31: inventory_iface.v1.UpdateProductResponse
+	(*AddProductManufacturerRequest)(nil),    // 32: inventory_iface.v1.AddProductManufacturerRequest
+	(*AddProductManufacturerResponse)(nil),   // 33: inventory_iface.v1.AddProductManufacturerResponse
+	(*SetProductManufacturersRequest)(nil),   // 34: inventory_iface.v1.SetProductManufacturersRequest
+	(*SetProductManufacturersResponse)(nil),  // 35: inventory_iface.v1.SetProductManufacturersResponse
+	(*ArchiveProductRequest)(nil),            // 36: inventory_iface.v1.ArchiveProductRequest
+	(*ArchiveProductResponse)(nil),           // 37: inventory_iface.v1.ArchiveProductResponse
+	(*UnarchiveProductRequest)(nil),          // 38: inventory_iface.v1.UnarchiveProductRequest
+	(*UnarchiveProductResponse)(nil),         // 39: inventory_iface.v1.UnarchiveProductResponse
+	(*ListProductPricesRequest)(nil),         // 40: inventory_iface.v1.ListProductPricesRequest
+	(*ListProductPricesResponse)(nil),        // 41: inventory_iface.v1.ListProductPricesResponse
+	(*ListProductUnitPricesRequest)(nil),     // 42: inventory_iface.v1.ListProductUnitPricesRequest
+	(*ListProductUnitPricesResponse)(nil),    // 43: inventory_iface.v1.ListProductUnitPricesResponse
+	(*ListProductRestockLogsRequest)(nil),    // 44: inventory_iface.v1.ListProductRestockLogsRequest
+	(*ListProductRestockLogsResponse)(nil),   // 45: inventory_iface.v1.ListProductRestockLogsResponse
+	(*SearchProductsRequest)(nil),            // 46: inventory_iface.v1.SearchProductsRequest
+	(*SearchProductsResponse)(nil),           // 47: inventory_iface.v1.SearchProductsResponse
+	(*ProductRef)(nil),                       // 48: inventory_iface.v1.ProductRef
+	(*ResolveProductsRequest)(nil),           // 49: inventory_iface.v1.ResolveProductsRequest
+	(*ResolveProductsResponse)(nil),          // 50: inventory_iface.v1.ResolveProductsResponse
+	(*UploadProductImageRequest)(nil),        // 51: inventory_iface.v1.UploadProductImageRequest
+	(*UploadProductImageResponse)(nil),       // 52: inventory_iface.v1.UploadProductImageResponse
+	(*GetProductImageRequest)(nil),           // 53: inventory_iface.v1.GetProductImageRequest
+	(*GetProductImageResponse)(nil),          // 54: inventory_iface.v1.GetProductImageResponse
+	(*DeleteProductImageRequest)(nil),        // 55: inventory_iface.v1.DeleteProductImageRequest
+	(*DeleteProductImageResponse)(nil),       // 56: inventory_iface.v1.DeleteProductImageResponse
+	(*ListLowStockRequest)(nil),              // 57: inventory_iface.v1.ListLowStockRequest
+	(*ListLowStockResponse)(nil),             // 58: inventory_iface.v1.ListLowStockResponse
+	(*ProductPriceTier)(nil),                 // 59: inventory_iface.v1.ProductPriceTier
 }
 var file_inventory_iface_v1_product_proto_depIdxs = []int32{
-	8,  // 0: inventory_iface.v1.Product.units:type_name -> inventory_iface.v1.ProductUnit
-	55, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
+	9,  // 0: inventory_iface.v1.Product.units:type_name -> inventory_iface.v1.ProductUnit
+	59, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
 	1,  // 2: inventory_iface.v1.Product.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
 	0,  // 3: inventory_iface.v1.Product.kind:type_name -> inventory_iface.v1.ProductKind
 	1,  // 4: inventory_iface.v1.ProductExpiryDefault.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	5,  // 5: inventory_iface.v1.GetProductExpiryDefaultsResponse.defaults:type_name -> inventory_iface.v1.ProductExpiryDefault
-	0,  // 6: inventory_iface.v1.ListProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	4,  // 7: inventory_iface.v1.ListProductsResponse.products:type_name -> inventory_iface.v1.Product
-	0,  // 8: inventory_iface.v1.GetProductsSummaryRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	4,  // 9: inventory_iface.v1.GetProductResponse.product:type_name -> inventory_iface.v1.Product
-	9,  // 10: inventory_iface.v1.CreateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
-	1,  // 11: inventory_iface.v1.CreateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	0,  // 12: inventory_iface.v1.CreateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	4,  // 13: inventory_iface.v1.CreateProductResponse.product:type_name -> inventory_iface.v1.Product
-	2,  // 14: inventory_iface.v1.ImportProductResult.status:type_name -> inventory_iface.v1.ImportProductStatus
-	21, // 15: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
-	23, // 16: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
-	9,  // 17: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
-	1,  // 18: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	0,  // 19: inventory_iface.v1.UpdateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	4,  // 20: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
-	4,  // 21: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
-	4,  // 22: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
-	4,  // 23: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	4,  // 24: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	10, // 25: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
-	11, // 26: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
-	12, // 27: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
-	0,  // 28: inventory_iface.v1.SearchProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	4,  // 29: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
-	44, // 30: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
-	3,  // 31: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	3,  // 32: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	4,  // 33: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
-	15, // 34: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
-	17, // 35: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
-	19, // 36: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
-	21, // 37: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
-	24, // 38: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
-	26, // 39: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
-	28, // 40: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
-	30, // 41: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
-	32, // 42: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
-	34, // 43: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
-	36, // 44: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
-	38, // 45: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
-	40, // 46: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
-	42, // 47: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
-	45, // 48: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
-	6,  // 49: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
-	53, // 50: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
-	47, // 51: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
-	49, // 52: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
-	51, // 53: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
-	13, // 54: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
-	16, // 55: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
-	18, // 56: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
-	20, // 57: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
-	22, // 58: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
-	25, // 59: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
-	27, // 60: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
-	29, // 61: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
-	31, // 62: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
-	33, // 63: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
-	35, // 64: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
-	37, // 65: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
-	39, // 66: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
-	41, // 67: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
-	43, // 68: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
-	46, // 69: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
-	7,  // 70: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
-	54, // 71: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
-	48, // 72: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
-	50, // 73: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
-	52, // 74: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
-	14, // 75: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
-	55, // [55:76] is the sub-list for method output_type
-	34, // [34:55] is the sub-list for method input_type
-	34, // [34:34] is the sub-list for extension type_name
-	34, // [34:34] is the sub-list for extension extendee
-	0,  // [0:34] is the sub-list for field type_name
+	6,  // 5: inventory_iface.v1.GetProductExpiryDefaultsResponse.defaults:type_name -> inventory_iface.v1.ProductExpiryDefault
+	14, // 6: inventory_iface.v1.PrintProductLabelsRequest.items:type_name -> inventory_iface.v1.PrintProductLabelsItem
+	2,  // 7: inventory_iface.v1.PrintProductLabelsRequest.mode:type_name -> inventory_iface.v1.LabelMode
+	2,  // 8: inventory_iface.v1.PrintProductLabelRequest.mode:type_name -> inventory_iface.v1.LabelMode
+	0,  // 9: inventory_iface.v1.ListProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 10: inventory_iface.v1.ListProductsResponse.products:type_name -> inventory_iface.v1.Product
+	0,  // 11: inventory_iface.v1.GetProductsSummaryRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 12: inventory_iface.v1.GetProductResponse.product:type_name -> inventory_iface.v1.Product
+	10, // 13: inventory_iface.v1.CreateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
+	1,  // 14: inventory_iface.v1.CreateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 15: inventory_iface.v1.CreateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 16: inventory_iface.v1.CreateProductResponse.product:type_name -> inventory_iface.v1.Product
+	3,  // 17: inventory_iface.v1.ImportProductResult.status:type_name -> inventory_iface.v1.ImportProductStatus
+	25, // 18: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
+	27, // 19: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
+	10, // 20: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
+	1,  // 21: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 22: inventory_iface.v1.UpdateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 23: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 24: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 25: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 26: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 27: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	11, // 28: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
+	12, // 29: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
+	13, // 30: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
+	0,  // 31: inventory_iface.v1.SearchProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 32: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
+	48, // 33: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
+	4,  // 34: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	4,  // 35: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	5,  // 36: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
+	19, // 37: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
+	21, // 38: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
+	23, // 39: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
+	25, // 40: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
+	28, // 41: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
+	30, // 42: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
+	32, // 43: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
+	34, // 44: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
+	36, // 45: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
+	38, // 46: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
+	40, // 47: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
+	42, // 48: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
+	44, // 49: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
+	46, // 50: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
+	49, // 51: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
+	7,  // 52: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
+	57, // 53: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
+	51, // 54: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
+	53, // 55: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
+	55, // 56: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
+	17, // 57: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
+	15, // 58: inventory_iface.v1.ProductService.PrintProductLabels:input_type -> inventory_iface.v1.PrintProductLabelsRequest
+	20, // 59: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
+	22, // 60: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
+	24, // 61: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
+	26, // 62: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
+	29, // 63: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
+	31, // 64: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
+	33, // 65: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
+	35, // 66: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
+	37, // 67: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
+	39, // 68: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
+	41, // 69: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
+	43, // 70: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
+	45, // 71: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
+	47, // 72: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
+	50, // 73: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
+	8,  // 74: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
+	58, // 75: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
+	52, // 76: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
+	54, // 77: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
+	56, // 78: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
+	18, // 79: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
+	16, // 80: inventory_iface.v1.ProductService.PrintProductLabels:output_type -> inventory_iface.v1.PrintProductLabelsResponse
+	59, // [59:81] is the sub-list for method output_type
+	37, // [37:59] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_product_proto_init() }
@@ -4450,14 +4731,14 @@ func file_inventory_iface_v1_product_proto_init() {
 		return
 	}
 	file_inventory_iface_v1_product_price_tier_proto_init()
-	file_inventory_iface_v1_product_proto_msgTypes[22].OneofWrappers = []any{}
+	file_inventory_iface_v1_product_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_product_proto_rawDesc), len(file_inventory_iface_v1_product_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   51,
+			NumEnums:      5,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

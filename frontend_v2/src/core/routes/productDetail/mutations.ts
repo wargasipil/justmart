@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-q
 import type { MessageInitShape } from "@bufbuild/protobuf";
 
 import type { SetBatchExpiryRequestSchema } from "@gen/inventory_iface/v1/batch_pb";
-import type { SetProductManufacturersRequestSchema } from "@gen/inventory_iface/v1/product_pb";
+import type { LabelMode, SetProductManufacturersRequestSchema } from "@gen/inventory_iface/v1/product_pb";
 
 import { batchClient, productClient, productDiscountClient, productPriceTierClient } from "../../lib/clients";
 import { makeImageRenditions } from "./imageRenditions";
@@ -100,9 +100,24 @@ function savedPrinterTarget(): { deviceId: string; printerName: string } {
 
 export function usePrintLabel() {
   return useMutation({
-    mutationFn: (req: { productId: string; productUnitId: string; copies: number }) => {
+    mutationFn: (req: { productId: string; productUnitId: string; copies: number; mode: LabelMode }) => {
       const target = savedPrinterTarget();
       return productClient.printProductLabel({
+        ...req,
+        connectorDeviceId: target.deviceId,
+        printerName: target.printerName,
+      });
+    },
+  });
+}
+
+// usePrintLabels prints many products' labels as ONE thermal job (the
+// products list's Cetak label (n)); open to every role, like the single label.
+export function usePrintLabels() {
+  return useMutation({
+    mutationFn: (req: { items: { productId: string; productUnitId: string; copies: number }[]; mode: LabelMode }) => {
+      const target = savedPrinterTarget();
+      return productClient.printProductLabels({
         ...req,
         connectorDeviceId: target.deviceId,
         printerName: target.printerName,
