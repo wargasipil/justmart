@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm"
 
 	prescriptionifacev1 "github.com/justmart/backend/gen/prescription_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -44,12 +45,12 @@ func ComputeStatus(rx *model.Prescription, now time.Time) string {
 // read-check-write atomically. SQLite serializes via the single-writer pool.
 func (s *PrescriptionService) lockByID(tx *gorm.DB, id string) (*model.Prescription, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("prescription.id_required", "id")
 	}
 	var rx model.Prescription
 	err := common.RowLock(tx).Where("id = ?", id).First(&rx).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("prescription not found"))
+		return nil, errs.NotFound("prescription.not_found", "prescription", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -60,12 +61,12 @@ func (s *PrescriptionService) lockByID(tx *gorm.DB, id string) (*model.Prescript
 // loadFull reads a prescription with its items preloaded, for response mapping.
 func (s *PrescriptionService) loadFull(ctx context.Context, id string) (*model.Prescription, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("prescription.id_required", "id")
 	}
 	var rx model.Prescription
 	err := s.db.WithContext(ctx).Preload("Items").Where("id = ?", id).First(&rx).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("prescription not found"))
+		return nil, errs.NotFound("prescription.not_found", "prescription", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -76,23 +77,23 @@ func (s *PrescriptionService) loadFull(ctx context.Context, id string) (*model.P
 func parseDateRequired(s, field string) (time.Time, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return time.Time{}, fmt.Errorf("%s required", field)
+		return time.Time{}, errs.Required("prescription."+field+"_required", field)
 	}
 	t, err := time.Parse(common.DateLayout, s)
 	if err != nil {
-		return time.Time{}, fmt.Errorf("%s must be YYYY-MM-DD: %w", field, err)
+		return time.Time{}, errDateInvalid(field, s)
 	}
 	return t, nil
 }
 
-func parseDateMaybe(s string) (*time.Time, error) {
+func parseDateMaybe(s, field string) (*time.Time, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return nil, nil
 	}
 	t, err := time.Parse(common.DateLayout, s)
 	if err != nil {
-		return nil, fmt.Errorf("must be YYYY-MM-DD: %w", err)
+		return nil, errDateInvalid(field, s)
 	}
 	return &t, nil
 }

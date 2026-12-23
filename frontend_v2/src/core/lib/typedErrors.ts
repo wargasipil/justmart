@@ -3,6 +3,9 @@ import { ConnectError } from "@connectrpc/connect";
 
 import { CommonErrSchema } from "@gen/error_iface/v1/error_pb";
 import { ProductServiceErrSchema } from "@gen/inventory_iface/v1/product_pb";
+import { SaleServiceErrSchema } from "@gen/pos_iface/v1/sale_pb";
+import { ShiftServiceErrSchema } from "@gen/pos_iface/v1/shift_pb";
+import { PrescriptionServiceErrSchema } from "@gen/prescription_iface/v1/prescription_pb";
 
 import i18n, { appLang } from "./i18n";
 
@@ -20,6 +23,9 @@ import i18n, { appLang } from "./i18n";
 export const TYPED_ERRORS: readonly DescMessage[] = [
   CommonErrSchema,
   ProductServiceErrSchema,
+  SaleServiceErrSchema,
+  ShiftServiceErrSchema,
+  PrescriptionServiceErrSchema,
 ];
 
 const registry = createRegistry(...TYPED_ERRORS);

@@ -169,6 +169,31 @@ export function checkRx(f: RxForm): RxErrors {
   return e;
 }
 
+// rxErrorsOfServerField puts a refused save's typed field (docs/errors.md,
+// lowerCamel: "customerId", "issuerName", "expiresAt", ...) on the form's own
+// input, so a server refusal marks the same field the form checks itself.
+// An unknown or absent field marks nothing (the toast says it).
+export function rxErrorsOfServerField(field: string | undefined): RxErrors {
+  const e: RxErrors = { lines: {} };
+  switch (field) {
+    case "customerId":
+      e.customer = true;
+      break;
+    case "issuerName":
+      e.doctor = true;
+      break;
+    case "issuedAt":
+    case "expiresAt":
+      e.until = true;
+      break;
+    case "prescriptionItems":
+    case "items":
+      e.noLines = true;
+      break;
+  }
+  return e;
+}
+
 export const patientErrors = (e: RxErrors) => [e.customer, e.doctor, e.until].filter(Boolean).length;
 export const lineErrors = (e: RxErrors) =>
   (e.noLines ? 1 : 0) + Object.values(e.lines).reduce((n, l) => n + (l.product ? 1 : 0) + (l.qty ? 1 : 0), 0);

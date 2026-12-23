@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -39,7 +40,9 @@ func (s *ShiftService) GetCurrentShift(
 			var first model.CashDrawer
 			err := tx.Where("warehouse_id = ? AND active", wh).Order("lower(name), id").First(&first).Error
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeFailedPrecondition, "shift.no_drawer")
+				return errs.New(connect.CodeFailedPrecondition, "shift.no_drawer", &posifacev1.ShiftServiceErr{
+					Error: &posifacev1.ShiftServiceErr_NoDrawer{NoDrawer: &posifacev1.NoDrawerErr{}},
+				})
 			}
 			if err != nil {
 				return connect.NewError(connect.CodeInternal, err)

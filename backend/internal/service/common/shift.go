@@ -8,6 +8,8 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -44,23 +46,47 @@ func SetRequireShift(ctx context.Context, db *gorm.DB, on bool) error {
 func TillShift(tx *gorm.DB, shiftID, warehouseID string, required bool) (*string, error) {
 	if shiftID == "" {
 		if required {
-			return nil, TokenError(connect.CodeFailedPrecondition, "shift.required")
+			return nil, errs.New(connect.CodeFailedPrecondition, "shift.required", &posifacev1.ShiftServiceErr{
+				Error: &posifacev1.ShiftServiceErr_ShiftRequired{ShiftRequired: &posifacev1.ShiftRequiredErr{}},
+			})
 		}
 		return nil, nil
 	}
 	var sh model.CashShift
 	err := RowLock(tx).Where("id = ?", shiftID).First(&sh).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, TokenError(connect.CodeNotFound, "shift.not_found")
+		return nil, errs.NotFound("shift.not_found", "shift", shiftID, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if sh.Status != ShiftStatusOpen {
-		return nil, TokenError(connect.CodeFailedPrecondition, "shift.not_open")
+		return nil, ShiftNotOpenErr(tx, &sh)
 	}
 	if warehouseID != "" && sh.WarehouseID != warehouseID {
-		return nil, TokenError(connect.CodeFailedPrecondition, "shift.wrong_warehouse")
+		var wh model.Warehouse
+		_ = tx.Select("id", "name").Where("id = ?", sh.WarehouseID).Limit(1).Find(&wh).Error
+		return nil, errs.New(connect.CodeFailedPrecondition, "shift.wrong_warehouse", &posifacev1.ShiftServiceErr{
+			Error: &posifacev1.ShiftServiceErr_WrongWarehouse{WrongWarehouse: &posifacev1.ShiftWrongWarehouseErr{
+				ShiftId: sh.ID, WarehouseName: wh.Name,
+			}},
+		})
 	}
 	return &sh.ID, nil
+}
+
+// ShiftNotOpenErr: the shift a request names is closed (shift.not_open),
+// naming its drawer and when it was closed (typed error, docs/errors.md).
+func ShiftNotOpenErr(tx *gorm.DB, sh *model.CashShift) *connect.Error {
+	e := &posifacev1.ShiftNotOpenErr{ShiftId: sh.ID}
+	var d model.CashDrawer
+	if tx.Select("id", "name").Where("id = ?", sh.DrawerID).Limit(1).Find(&d).Error == nil {
+		e.DrawerName = d.Name
+	}
+	if sh.ClosedAt != nil {
+		e.ClosedUnix = sh.ClosedAt.Unix()
+	}
+	return errs.New(connect.CodeFailedPrecondition, "shift.not_open", &posifacev1.ShiftServiceErr{
+		Error: &posifacev1.ShiftServiceErr_ShiftNotOpen{ShiftNotOpen: e},
+	})
 }

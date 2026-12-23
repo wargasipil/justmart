@@ -1819,6 +1819,536 @@ func (x *SetShiftSettingsResponse) GetRequireShift() bool {
 	return false
 }
 
+type ShiftRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShiftRequiredErr) Reset() {
+	*x = ShiftRequiredErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShiftRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShiftRequiredErr) ProtoMessage() {}
+
+func (x *ShiftRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShiftRequiredErr.ProtoReflect.Descriptor instead.
+func (*ShiftRequiredErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{27}
+}
+
+type ShiftNotOpenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShiftId       string                 `protobuf:"bytes,1,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
+	DrawerName    string                 `protobuf:"bytes,2,opt,name=drawer_name,json=drawerName,proto3" json:"drawer_name,omitempty"`
+	ClosedUnix    int64                  `protobuf:"varint,3,opt,name=closed_unix,json=closedUnix,proto3" json:"closed_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShiftNotOpenErr) Reset() {
+	*x = ShiftNotOpenErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShiftNotOpenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShiftNotOpenErr) ProtoMessage() {}
+
+func (x *ShiftNotOpenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShiftNotOpenErr.ProtoReflect.Descriptor instead.
+func (*ShiftNotOpenErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ShiftNotOpenErr) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
+	}
+	return ""
+}
+
+func (x *ShiftNotOpenErr) GetDrawerName() string {
+	if x != nil {
+		return x.DrawerName
+	}
+	return ""
+}
+
+func (x *ShiftNotOpenErr) GetClosedUnix() int64 {
+	if x != nil {
+		return x.ClosedUnix
+	}
+	return 0
+}
+
+type ShiftWrongWarehouseErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ShiftId       string                 `protobuf:"bytes,1,opt,name=shift_id,json=shiftId,proto3" json:"shift_id,omitempty"`
+	WarehouseName string                 `protobuf:"bytes,2,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShiftWrongWarehouseErr) Reset() {
+	*x = ShiftWrongWarehouseErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShiftWrongWarehouseErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShiftWrongWarehouseErr) ProtoMessage() {}
+
+func (x *ShiftWrongWarehouseErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShiftWrongWarehouseErr.ProtoReflect.Descriptor instead.
+func (*ShiftWrongWarehouseErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ShiftWrongWarehouseErr) GetShiftId() string {
+	if x != nil {
+		return x.ShiftId
+	}
+	return ""
+}
+
+func (x *ShiftWrongWarehouseErr) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+type NoDrawerErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NoDrawerErr) Reset() {
+	*x = NoDrawerErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NoDrawerErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NoDrawerErr) ProtoMessage() {}
+
+func (x *NoDrawerErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NoDrawerErr.ProtoReflect.Descriptor instead.
+func (*NoDrawerErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{30}
+}
+
+// The drawer already has an open shift.
+type DrawerBusyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DrawerId      string                 `protobuf:"bytes,1,opt,name=drawer_id,json=drawerId,proto3" json:"drawer_id,omitempty"`
+	DrawerName    string                 `protobuf:"bytes,2,opt,name=drawer_name,json=drawerName,proto3" json:"drawer_name,omitempty"`
+	CashierName   string                 `protobuf:"bytes,3,opt,name=cashier_name,json=cashierName,proto3" json:"cashier_name,omitempty"`
+	OpenedUnix    int64                  `protobuf:"varint,4,opt,name=opened_unix,json=openedUnix,proto3" json:"opened_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DrawerBusyErr) Reset() {
+	*x = DrawerBusyErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DrawerBusyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DrawerBusyErr) ProtoMessage() {}
+
+func (x *DrawerBusyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DrawerBusyErr.ProtoReflect.Descriptor instead.
+func (*DrawerBusyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *DrawerBusyErr) GetDrawerId() string {
+	if x != nil {
+		return x.DrawerId
+	}
+	return ""
+}
+
+func (x *DrawerBusyErr) GetDrawerName() string {
+	if x != nil {
+		return x.DrawerName
+	}
+	return ""
+}
+
+func (x *DrawerBusyErr) GetCashierName() string {
+	if x != nil {
+		return x.CashierName
+	}
+	return ""
+}
+
+func (x *DrawerBusyErr) GetOpenedUnix() int64 {
+	if x != nil {
+		return x.OpenedUnix
+	}
+	return 0
+}
+
+// An amount outside [min_amount, max_amount]; field = the request field.
+type CashAmountInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Field         string                 `protobuf:"bytes,1,opt,name=field,proto3" json:"field,omitempty"`
+	MinAmount     int64                  `protobuf:"varint,2,opt,name=min_amount,json=minAmount,proto3" json:"min_amount,omitempty"`
+	MaxAmount     int64                  `protobuf:"varint,3,opt,name=max_amount,json=maxAmount,proto3" json:"max_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashAmountInvalidErr) Reset() {
+	*x = CashAmountInvalidErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashAmountInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashAmountInvalidErr) ProtoMessage() {}
+
+func (x *CashAmountInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashAmountInvalidErr.ProtoReflect.Descriptor instead.
+func (*CashAmountInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *CashAmountInvalidErr) GetField() string {
+	if x != nil {
+		return x.Field
+	}
+	return ""
+}
+
+func (x *CashAmountInvalidErr) GetMinAmount() int64 {
+	if x != nil {
+		return x.MinAmount
+	}
+	return 0
+}
+
+func (x *CashAmountInvalidErr) GetMaxAmount() int64 {
+	if x != nil {
+		return x.MaxAmount
+	}
+	return 0
+}
+
+// A close's count: each note once, 0-100,000 of each, total at most max_amount.
+// denomination_amount = the offending note (0 = the coins or the total).
+type CashCountInvalidErr struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	DenominationAmount int64                  `protobuf:"varint,1,opt,name=denomination_amount,json=denominationAmount,proto3" json:"denomination_amount,omitempty"`
+	MaxAmount          int64                  `protobuf:"varint,2,opt,name=max_amount,json=maxAmount,proto3" json:"max_amount,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *CashCountInvalidErr) Reset() {
+	*x = CashCountInvalidErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashCountInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashCountInvalidErr) ProtoMessage() {}
+
+func (x *CashCountInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashCountInvalidErr.ProtoReflect.Descriptor instead.
+func (*CashCountInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *CashCountInvalidErr) GetDenominationAmount() int64 {
+	if x != nil {
+		return x.DenominationAmount
+	}
+	return 0
+}
+
+func (x *CashCountInvalidErr) GetMaxAmount() int64 {
+	if x != nil {
+		return x.MaxAmount
+	}
+	return 0
+}
+
+type ShiftServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*ShiftServiceErr_ShiftRequired
+	//	*ShiftServiceErr_ShiftNotOpen
+	//	*ShiftServiceErr_WrongWarehouse
+	//	*ShiftServiceErr_NoDrawer
+	//	*ShiftServiceErr_DrawerBusy
+	//	*ShiftServiceErr_AmountInvalid
+	//	*ShiftServiceErr_CountInvalid
+	Error         isShiftServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ShiftServiceErr) Reset() {
+	*x = ShiftServiceErr{}
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ShiftServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ShiftServiceErr) ProtoMessage() {}
+
+func (x *ShiftServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_shift_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ShiftServiceErr.ProtoReflect.Descriptor instead.
+func (*ShiftServiceErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_shift_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *ShiftServiceErr) GetError() isShiftServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetShiftRequired() *ShiftRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_ShiftRequired); ok {
+			return x.ShiftRequired
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetShiftNotOpen() *ShiftNotOpenErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_ShiftNotOpen); ok {
+			return x.ShiftNotOpen
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetWrongWarehouse() *ShiftWrongWarehouseErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_WrongWarehouse); ok {
+			return x.WrongWarehouse
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetNoDrawer() *NoDrawerErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_NoDrawer); ok {
+			return x.NoDrawer
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetDrawerBusy() *DrawerBusyErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_DrawerBusy); ok {
+			return x.DrawerBusy
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetAmountInvalid() *CashAmountInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_AmountInvalid); ok {
+			return x.AmountInvalid
+		}
+	}
+	return nil
+}
+
+func (x *ShiftServiceErr) GetCountInvalid() *CashCountInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*ShiftServiceErr_CountInvalid); ok {
+			return x.CountInvalid
+		}
+	}
+	return nil
+}
+
+type isShiftServiceErr_Error interface {
+	isShiftServiceErr_Error()
+}
+
+type ShiftServiceErr_ShiftRequired struct {
+	ShiftRequired *ShiftRequiredErr `protobuf:"bytes,1,opt,name=shift_required,json=shiftRequired,proto3,oneof"`
+}
+
+type ShiftServiceErr_ShiftNotOpen struct {
+	ShiftNotOpen *ShiftNotOpenErr `protobuf:"bytes,2,opt,name=shift_not_open,json=shiftNotOpen,proto3,oneof"`
+}
+
+type ShiftServiceErr_WrongWarehouse struct {
+	WrongWarehouse *ShiftWrongWarehouseErr `protobuf:"bytes,3,opt,name=wrong_warehouse,json=wrongWarehouse,proto3,oneof"`
+}
+
+type ShiftServiceErr_NoDrawer struct {
+	NoDrawer *NoDrawerErr `protobuf:"bytes,4,opt,name=no_drawer,json=noDrawer,proto3,oneof"`
+}
+
+type ShiftServiceErr_DrawerBusy struct {
+	DrawerBusy *DrawerBusyErr `protobuf:"bytes,5,opt,name=drawer_busy,json=drawerBusy,proto3,oneof"`
+}
+
+type ShiftServiceErr_AmountInvalid struct {
+	AmountInvalid *CashAmountInvalidErr `protobuf:"bytes,6,opt,name=amount_invalid,json=amountInvalid,proto3,oneof"`
+}
+
+type ShiftServiceErr_CountInvalid struct {
+	CountInvalid *CashCountInvalidErr `protobuf:"bytes,7,opt,name=count_invalid,json=countInvalid,proto3,oneof"`
+}
+
+func (*ShiftServiceErr_ShiftRequired) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_ShiftNotOpen) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_WrongWarehouse) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_NoDrawer) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_DrawerBusy) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_AmountInvalid) isShiftServiceErr_Error() {}
+
+func (*ShiftServiceErr_CountInvalid) isShiftServiceErr_Error() {}
+
 var File_pos_iface_v1_shift_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_shift_proto_rawDesc = "" +
@@ -1955,7 +2485,45 @@ const file_pos_iface_v1_shift_proto_rawDesc = "" +
 	"\x17SetShiftSettingsRequest\x12#\n" +
 	"\rrequire_shift\x18\x01 \x01(\bR\frequireShift\"?\n" +
 	"\x18SetShiftSettingsResponse\x12#\n" +
-	"\rrequire_shift\x18\x01 \x01(\bR\frequireShift*[\n" +
+	"\rrequire_shift\x18\x01 \x01(\bR\frequireShift\"\x12\n" +
+	"\x10ShiftRequiredErr\"n\n" +
+	"\x0fShiftNotOpenErr\x12\x19\n" +
+	"\bshift_id\x18\x01 \x01(\tR\ashiftId\x12\x1f\n" +
+	"\vdrawer_name\x18\x02 \x01(\tR\n" +
+	"drawerName\x12\x1f\n" +
+	"\vclosed_unix\x18\x03 \x01(\x03R\n" +
+	"closedUnix\"Z\n" +
+	"\x16ShiftWrongWarehouseErr\x12\x19\n" +
+	"\bshift_id\x18\x01 \x01(\tR\ashiftId\x12%\n" +
+	"\x0ewarehouse_name\x18\x02 \x01(\tR\rwarehouseName\"\r\n" +
+	"\vNoDrawerErr\"\x91\x01\n" +
+	"\rDrawerBusyErr\x12\x1b\n" +
+	"\tdrawer_id\x18\x01 \x01(\tR\bdrawerId\x12\x1f\n" +
+	"\vdrawer_name\x18\x02 \x01(\tR\n" +
+	"drawerName\x12!\n" +
+	"\fcashier_name\x18\x03 \x01(\tR\vcashierName\x12\x1f\n" +
+	"\vopened_unix\x18\x04 \x01(\x03R\n" +
+	"openedUnix\"j\n" +
+	"\x14CashAmountInvalidErr\x12\x14\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\x12\x1d\n" +
+	"\n" +
+	"min_amount\x18\x02 \x01(\x03R\tminAmount\x12\x1d\n" +
+	"\n" +
+	"max_amount\x18\x03 \x01(\x03R\tmaxAmount\"e\n" +
+	"\x13CashCountInvalidErr\x12/\n" +
+	"\x13denomination_amount\x18\x01 \x01(\x03R\x12denominationAmount\x12\x1d\n" +
+	"\n" +
+	"max_amount\x18\x02 \x01(\x03R\tmaxAmount\"\x8c\x04\n" +
+	"\x0fShiftServiceErr\x12G\n" +
+	"\x0eshift_required\x18\x01 \x01(\v2\x1e.pos_iface.v1.ShiftRequiredErrH\x00R\rshiftRequired\x12E\n" +
+	"\x0eshift_not_open\x18\x02 \x01(\v2\x1d.pos_iface.v1.ShiftNotOpenErrH\x00R\fshiftNotOpen\x12O\n" +
+	"\x0fwrong_warehouse\x18\x03 \x01(\v2$.pos_iface.v1.ShiftWrongWarehouseErrH\x00R\x0ewrongWarehouse\x128\n" +
+	"\tno_drawer\x18\x04 \x01(\v2\x19.pos_iface.v1.NoDrawerErrH\x00R\bnoDrawer\x12>\n" +
+	"\vdrawer_busy\x18\x05 \x01(\v2\x1b.pos_iface.v1.DrawerBusyErrH\x00R\n" +
+	"drawerBusy\x12K\n" +
+	"\x0eamount_invalid\x18\x06 \x01(\v2\".pos_iface.v1.CashAmountInvalidErrH\x00R\ramountInvalid\x12H\n" +
+	"\rcount_invalid\x18\a \x01(\v2!.pos_iface.v1.CashCountInvalidErrH\x00R\fcountInvalidB\a\n" +
+	"\x05error*[\n" +
 	"\vShiftStatus\x12\x1c\n" +
 	"\x18SHIFT_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11SHIFT_STATUS_OPEN\x10\x01\x12\x17\n" +
@@ -1992,7 +2560,7 @@ func file_pos_iface_v1_shift_proto_rawDescGZIP() []byte {
 }
 
 var file_pos_iface_v1_shift_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_pos_iface_v1_shift_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_pos_iface_v1_shift_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_pos_iface_v1_shift_proto_goTypes = []any{
 	(ShiftStatus)(0),                 // 0: pos_iface.v1.ShiftStatus
 	(CashMoveDirection)(0),           // 1: pos_iface.v1.CashMoveDirection
@@ -2023,6 +2591,14 @@ var file_pos_iface_v1_shift_proto_goTypes = []any{
 	(*GetShiftSettingsResponse)(nil), // 26: pos_iface.v1.GetShiftSettingsResponse
 	(*SetShiftSettingsRequest)(nil),  // 27: pos_iface.v1.SetShiftSettingsRequest
 	(*SetShiftSettingsResponse)(nil), // 28: pos_iface.v1.SetShiftSettingsResponse
+	(*ShiftRequiredErr)(nil),         // 29: pos_iface.v1.ShiftRequiredErr
+	(*ShiftNotOpenErr)(nil),          // 30: pos_iface.v1.ShiftNotOpenErr
+	(*ShiftWrongWarehouseErr)(nil),   // 31: pos_iface.v1.ShiftWrongWarehouseErr
+	(*NoDrawerErr)(nil),              // 32: pos_iface.v1.NoDrawerErr
+	(*DrawerBusyErr)(nil),            // 33: pos_iface.v1.DrawerBusyErr
+	(*CashAmountInvalidErr)(nil),     // 34: pos_iface.v1.CashAmountInvalidErr
+	(*CashCountInvalidErr)(nil),      // 35: pos_iface.v1.CashCountInvalidErr
+	(*ShiftServiceErr)(nil),          // 36: pos_iface.v1.ShiftServiceErr
 }
 var file_pos_iface_v1_shift_proto_depIdxs = []int32{
 	1,  // 0: pos_iface.v1.CashMove.direction:type_name -> pos_iface.v1.CashMoveDirection
@@ -2044,33 +2620,40 @@ var file_pos_iface_v1_shift_proto_depIdxs = []int32{
 	6,  // 16: pos_iface.v1.GetShiftResponse.shift:type_name -> pos_iface.v1.Shift
 	0,  // 17: pos_iface.v1.ListShiftsRequest.status:type_name -> pos_iface.v1.ShiftStatus
 	6,  // 18: pos_iface.v1.ListShiftsResponse.shifts:type_name -> pos_iface.v1.Shift
-	7,  // 19: pos_iface.v1.ShiftService.ListDrawers:input_type -> pos_iface.v1.ListDrawersRequest
-	9,  // 20: pos_iface.v1.ShiftService.CreateDrawer:input_type -> pos_iface.v1.CreateDrawerRequest
-	11, // 21: pos_iface.v1.ShiftService.UpdateDrawer:input_type -> pos_iface.v1.UpdateDrawerRequest
-	13, // 22: pos_iface.v1.ShiftService.GetCurrentShift:input_type -> pos_iface.v1.GetCurrentShiftRequest
-	15, // 23: pos_iface.v1.ShiftService.OpenShift:input_type -> pos_iface.v1.OpenShiftRequest
-	17, // 24: pos_iface.v1.ShiftService.RecordCashMove:input_type -> pos_iface.v1.RecordCashMoveRequest
-	19, // 25: pos_iface.v1.ShiftService.CloseShift:input_type -> pos_iface.v1.CloseShiftRequest
-	21, // 26: pos_iface.v1.ShiftService.GetShift:input_type -> pos_iface.v1.GetShiftRequest
-	23, // 27: pos_iface.v1.ShiftService.ListShifts:input_type -> pos_iface.v1.ListShiftsRequest
-	25, // 28: pos_iface.v1.ShiftService.GetShiftSettings:input_type -> pos_iface.v1.GetShiftSettingsRequest
-	27, // 29: pos_iface.v1.ShiftService.SetShiftSettings:input_type -> pos_iface.v1.SetShiftSettingsRequest
-	8,  // 30: pos_iface.v1.ShiftService.ListDrawers:output_type -> pos_iface.v1.ListDrawersResponse
-	10, // 31: pos_iface.v1.ShiftService.CreateDrawer:output_type -> pos_iface.v1.CreateDrawerResponse
-	12, // 32: pos_iface.v1.ShiftService.UpdateDrawer:output_type -> pos_iface.v1.UpdateDrawerResponse
-	14, // 33: pos_iface.v1.ShiftService.GetCurrentShift:output_type -> pos_iface.v1.GetCurrentShiftResponse
-	16, // 34: pos_iface.v1.ShiftService.OpenShift:output_type -> pos_iface.v1.OpenShiftResponse
-	18, // 35: pos_iface.v1.ShiftService.RecordCashMove:output_type -> pos_iface.v1.RecordCashMoveResponse
-	20, // 36: pos_iface.v1.ShiftService.CloseShift:output_type -> pos_iface.v1.CloseShiftResponse
-	22, // 37: pos_iface.v1.ShiftService.GetShift:output_type -> pos_iface.v1.GetShiftResponse
-	24, // 38: pos_iface.v1.ShiftService.ListShifts:output_type -> pos_iface.v1.ListShiftsResponse
-	26, // 39: pos_iface.v1.ShiftService.GetShiftSettings:output_type -> pos_iface.v1.GetShiftSettingsResponse
-	28, // 40: pos_iface.v1.ShiftService.SetShiftSettings:output_type -> pos_iface.v1.SetShiftSettingsResponse
-	30, // [30:41] is the sub-list for method output_type
-	19, // [19:30] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	29, // 19: pos_iface.v1.ShiftServiceErr.shift_required:type_name -> pos_iface.v1.ShiftRequiredErr
+	30, // 20: pos_iface.v1.ShiftServiceErr.shift_not_open:type_name -> pos_iface.v1.ShiftNotOpenErr
+	31, // 21: pos_iface.v1.ShiftServiceErr.wrong_warehouse:type_name -> pos_iface.v1.ShiftWrongWarehouseErr
+	32, // 22: pos_iface.v1.ShiftServiceErr.no_drawer:type_name -> pos_iface.v1.NoDrawerErr
+	33, // 23: pos_iface.v1.ShiftServiceErr.drawer_busy:type_name -> pos_iface.v1.DrawerBusyErr
+	34, // 24: pos_iface.v1.ShiftServiceErr.amount_invalid:type_name -> pos_iface.v1.CashAmountInvalidErr
+	35, // 25: pos_iface.v1.ShiftServiceErr.count_invalid:type_name -> pos_iface.v1.CashCountInvalidErr
+	7,  // 26: pos_iface.v1.ShiftService.ListDrawers:input_type -> pos_iface.v1.ListDrawersRequest
+	9,  // 27: pos_iface.v1.ShiftService.CreateDrawer:input_type -> pos_iface.v1.CreateDrawerRequest
+	11, // 28: pos_iface.v1.ShiftService.UpdateDrawer:input_type -> pos_iface.v1.UpdateDrawerRequest
+	13, // 29: pos_iface.v1.ShiftService.GetCurrentShift:input_type -> pos_iface.v1.GetCurrentShiftRequest
+	15, // 30: pos_iface.v1.ShiftService.OpenShift:input_type -> pos_iface.v1.OpenShiftRequest
+	17, // 31: pos_iface.v1.ShiftService.RecordCashMove:input_type -> pos_iface.v1.RecordCashMoveRequest
+	19, // 32: pos_iface.v1.ShiftService.CloseShift:input_type -> pos_iface.v1.CloseShiftRequest
+	21, // 33: pos_iface.v1.ShiftService.GetShift:input_type -> pos_iface.v1.GetShiftRequest
+	23, // 34: pos_iface.v1.ShiftService.ListShifts:input_type -> pos_iface.v1.ListShiftsRequest
+	25, // 35: pos_iface.v1.ShiftService.GetShiftSettings:input_type -> pos_iface.v1.GetShiftSettingsRequest
+	27, // 36: pos_iface.v1.ShiftService.SetShiftSettings:input_type -> pos_iface.v1.SetShiftSettingsRequest
+	8,  // 37: pos_iface.v1.ShiftService.ListDrawers:output_type -> pos_iface.v1.ListDrawersResponse
+	10, // 38: pos_iface.v1.ShiftService.CreateDrawer:output_type -> pos_iface.v1.CreateDrawerResponse
+	12, // 39: pos_iface.v1.ShiftService.UpdateDrawer:output_type -> pos_iface.v1.UpdateDrawerResponse
+	14, // 40: pos_iface.v1.ShiftService.GetCurrentShift:output_type -> pos_iface.v1.GetCurrentShiftResponse
+	16, // 41: pos_iface.v1.ShiftService.OpenShift:output_type -> pos_iface.v1.OpenShiftResponse
+	18, // 42: pos_iface.v1.ShiftService.RecordCashMove:output_type -> pos_iface.v1.RecordCashMoveResponse
+	20, // 43: pos_iface.v1.ShiftService.CloseShift:output_type -> pos_iface.v1.CloseShiftResponse
+	22, // 44: pos_iface.v1.ShiftService.GetShift:output_type -> pos_iface.v1.GetShiftResponse
+	24, // 45: pos_iface.v1.ShiftService.ListShifts:output_type -> pos_iface.v1.ListShiftsResponse
+	26, // 46: pos_iface.v1.ShiftService.GetShiftSettings:output_type -> pos_iface.v1.GetShiftSettingsResponse
+	28, // 47: pos_iface.v1.ShiftService.SetShiftSettings:output_type -> pos_iface.v1.SetShiftSettingsResponse
+	37, // [37:48] is the sub-list for method output_type
+	26, // [26:37] is the sub-list for method input_type
+	26, // [26:26] is the sub-list for extension type_name
+	26, // [26:26] is the sub-list for extension extendee
+	0,  // [0:26] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_shift_proto_init() }
@@ -2078,13 +2661,22 @@ func file_pos_iface_v1_shift_proto_init() {
 	if File_pos_iface_v1_shift_proto != nil {
 		return
 	}
+	file_pos_iface_v1_shift_proto_msgTypes[34].OneofWrappers = []any{
+		(*ShiftServiceErr_ShiftRequired)(nil),
+		(*ShiftServiceErr_ShiftNotOpen)(nil),
+		(*ShiftServiceErr_WrongWarehouse)(nil),
+		(*ShiftServiceErr_NoDrawer)(nil),
+		(*ShiftServiceErr_DrawerBusy)(nil),
+		(*ShiftServiceErr_AmountInvalid)(nil),
+		(*ShiftServiceErr_CountInvalid)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_shift_proto_rawDesc), len(file_pos_iface_v1_shift_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   27,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

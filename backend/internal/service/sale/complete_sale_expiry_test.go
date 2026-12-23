@@ -11,6 +11,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	salesvc "github.com/justmart/backend/internal/service/sale"
@@ -229,6 +230,12 @@ func TestCompleteSale_Retail_OnlyExpiredStockRefused(t *testing.T) {
 	saleID := draftWith(t, svc, ctx, prodID, 1)
 	_, err := checkout(svc, ctx, saleID)
 	requireRefused(t, svc, ctx, db, saleID, err, "sale.stock_expired")
+	// The typed detail names the product, what expired and what is sellable.
+	se, ok := errs.Detail[*posifacev1.SaleServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, "Roti", se.GetStockExpired().GetProductName())
+	require.Equal(t, int64(10), se.GetStockExpired().GetExpired())
+	require.Equal(t, int64(0), se.GetStockExpired().GetAvailable())
 
 	today := seedProduct(t, db, "EXP-10", "Susu", 1000)
 	lotToday := seedLot(t, db, today, ownerID, "TODAY", dateIn(0), 3)

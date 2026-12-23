@@ -2,7 +2,6 @@ package sale
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -22,16 +21,20 @@ func (s *SaleService) DetachPrescription(
 		}
 		// Block detach while any Rx-required product is still in the cart — the
 		// user must remove those lines first (they'd otherwise be uncovered).
-		var rxItemCount int64
+		var rxNames []string
 		if err := tx.Table("sale_items AS si").
 			Joins("JOIN products p ON p.id = si.product_id").
 			Where("si.sale_id = ? AND p.prescription_required = ?", sale.ID, true).
-			Count(&rxItemCount).Error; err != nil {
+			Order("si.created_at, si.id").
+			Pluck("p.name", &rxNames).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		if rxItemCount > 0 {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				errors.New("remove prescription-required items from the cart before detaching the prescription"))
+		if len(rxNames) > 0 {
+			return saleErr(connect.CodeFailedPrecondition, "sale.rx_items_in_cart", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_RxItemsInCart{RxItemsInCart: &posifacev1.RxItemsInCartErr{
+					Count: int32(len(rxNames)), ProductName: rxNames[0],
+				}},
+			})
 		}
 		// Clear the resep link + its service-fee snapshot, then recompute totals.
 		if err := tx.Model(sale).Updates(map[string]any{"prescription_id": nil, "biaya_jasa": 0}).Error; err != nil {

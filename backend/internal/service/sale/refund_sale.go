@@ -3,7 +3,6 @@ package sale
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
@@ -54,25 +53,22 @@ func (s *SaleService) RefundSale(
 		var sale model.Sale
 		if err := common.RowLock(tx).Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "sale.not_found")
+				return errSaleNotFound(req.Msg.SaleId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if sale.Status != saleStatusCompleted {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only completed sales can be refunded; this one is %s", sale.Status))
+			return errNotCompleted(&sale)
 		}
 		// Refunds are time-boxed: only within the configured window of completion.
 		// windowDays == 0 means unlimited (no time check).
 		if windowDays > 0 {
 			refundWindow := time.Duration(windowDays) * 24 * time.Hour
 			if sale.CompletedAt == nil || now.Sub(*sale.CompletedAt) > refundWindow {
-				return connect.NewError(connect.CodeFailedPrecondition,
-					fmt.Errorf("refunds are only allowed within %d days of completion", windowDays))
+				return errRefundWindowPassed(&sale, windowDays, refundWindow)
 			}
 		} else if sale.CompletedAt == nil {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("sale has no completion timestamp"))
+			return connect.NewError(connect.CodeInternal, errNoCompletionTime)
 		}
 
 		var items []model.SaleItem

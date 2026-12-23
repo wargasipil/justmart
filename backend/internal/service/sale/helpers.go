@@ -10,8 +10,10 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -27,8 +29,7 @@ func resolveCashierFilter(caller auth.Principal, requested string) (string, erro
 		return requested, nil // "" = all warehouse sales, set = that cashier
 	default: // CASHIER, APOTEKER
 		if requested != "" && requested != caller.UserID {
-			return "", connect.NewError(connect.CodeInvalidArgument,
-				errors.New("can only view own sales"))
+			return "", errs.Common(connect.CodeInvalidArgument, "sale.not_own", notAllowed("view_sales"))
 		}
 		return caller.UserID, nil
 	}
@@ -223,14 +224,18 @@ func (s *SaleService) BillsProto(ctx context.Context, ids []string) ([]*posiface
 	return out, nil
 }
 
+func notAllowed(action string) *errorifacev1.CommonErr {
+	return &errorifacev1.CommonErr{Error: &errorifacev1.CommonErr_NotAllowed{NotAllowed: &errorifacev1.NotAllowedErr{Action: action}}}
+}
+
 func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("sale_id required"))
+		return nil, errSaleIDRequired()
 	}
 	var sale model.Sale
 	err := common.RowLock(tx).Where("id = ?", id).First(&sale).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "sale.not_found")
+		return nil, errSaleNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -238,7 +243,7 @@ func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error
 	// A COMPLETED / VOIDED sale is frozen. POS reads this token (and
 	// sale.not_found above) to replace a dead draft with a fresh one.
 	if sale.Status != saleStatusDraft {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.not_draft")
+		return nil, errNotDraft(&sale)
 	}
 	// Bagi rata (card R7): once a part of the bill is paid, the bill is
 	// frozen (its parts were worked out from this total); the rest is paid
@@ -249,7 +254,7 @@ func (s *SaleService) draftForUpdate(tx *gorm.DB, id string) (*model.Sale, error
 			return nil, connect.NewError(connect.CodeInternal, err)
 		}
 		if paid > 0 {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
+			return nil, errBillPartPaid(paid, sale.SplitParts)
 		}
 	}
 	return &sale, nil
@@ -264,7 +269,7 @@ func (s *SaleService) draftForWrite(ctx context.Context, tx *gorm.DB, id string)
 		return nil, err
 	}
 	if p, ok := auth.PrincipalFromContext(ctx); ok && p.Role == common.RoleWaiter && sale.TableID == nil {
-		return nil, common.TokenError(connect.CodePermissionDenied, "sale.waiter_table_only")
+		return nil, errs.NotAllowed("sale.waiter_table_only", "edit_counter_sale")
 	}
 	return sale, nil
 }
@@ -278,14 +283,14 @@ func paidParts(tx *gorm.DB, saleID string) (int64, error) {
 
 func (s *SaleService) loadFull(ctx context.Context, id string) (*model.Sale, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("sale_id required"))
+		return nil, errSaleIDRequired()
 	}
 	var sale model.Sale
 	err := withItems(s.db.WithContext(ctx)).
 		Preload("Tenders", func(q *gorm.DB) *gorm.DB { return q.Order("sort_order") }).
 		Where("id = ?", id).First(&sale).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "sale.not_found")
+		return nil, errSaleNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -328,7 +333,7 @@ const (
 // purchasing module's lineNetSubtotal so the two domains stay consistent.
 func resolveDiscount(base int64, discType string, value int64) (amount int64, normType string, err error) {
 	if value < 0 {
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "sale.discount_negative")
+		return 0, "", errDiscountNegative()
 	}
 	normType = discType
 	if normType == "" {
@@ -339,11 +344,11 @@ func resolveDiscount(base int64, discType string, value int64) (amount int64, no
 		amount = value
 	case discountPercent:
 		if value > 10000 { // 100.00%
-			return 0, "", common.TokenError(connect.CodeInvalidArgument, "sale.discount_percent_range")
+			return 0, "", errDiscountPercentRange()
 		}
 		amount = (base*value + 5000) / 10000 // round half up
 	default:
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "sale.discount_type_invalid")
+		return 0, "", errDiscountTypeInvalid()
 	}
 	if amount < 0 {
 		amount = 0
@@ -427,9 +432,9 @@ func assignSaleNo(tx *gorm.DB, now time.Time) (string, error) {
 
 // resolveSellUnit returns the product's selling unit for the given unit id, or
 // its base unit when unitID is empty. Errors if the unit isn't sellable/active.
-func resolveSellUnit(tx *gorm.DB, productID, unitID string) (*model.ProductUnit, error) {
+func resolveSellUnit(tx *gorm.DB, p *model.Product, unitID string) (*model.ProductUnit, error) {
 	var u model.ProductUnit
-	q := tx.Where("product_id = ? AND active", productID)
+	q := tx.Where("product_id = ? AND active", p.ID)
 	if unitID != "" {
 		q = q.Where("id = ? AND sellable", unitID)
 	} else {
@@ -437,8 +442,11 @@ func resolveSellUnit(tx *gorm.DB, productID, unitID string) (*model.ProductUnit,
 	}
 	if err := q.First(&u).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeFailedPrecondition,
-				errors.New("selling unit not found or not sellable"))
+			return nil, saleErr(connect.CodeFailedPrecondition, "sale.unit_not_sellable", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_UnitNotSellable{UnitNotSellable: &posifacev1.UnitNotSellableErr{
+					ProductId: p.ID, ProductName: p.Name, UnitId: unitID,
+				}},
+			})
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

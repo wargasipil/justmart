@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -25,7 +26,7 @@ func (s *ShiftService) OpenShift(
 		return nil, err
 	}
 	if req.Msg.OpeningCash < 0 || req.Msg.OpeningCash > maxCash {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "shift.amount_invalid")
+		return nil, errAmountInvalid("opening_cash", 0)
 	}
 	var out *posifacev1.Shift
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -34,14 +35,14 @@ func (s *ShiftService) OpenShift(
 			return err
 		}
 		if !d.Active {
-			return common.TokenError(connect.CodeFailedPrecondition, "shift.drawer_inactive")
+			return errs.Archived("shift.drawer_inactive", "drawer", d.ID, d.Name)
 		}
 		busy, err := common.ExistsBy(tx, &model.CashShift{}, "drawer_id = ? AND status = ?", d.ID, common.ShiftStatusOpen)
 		if err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if busy {
-			return common.TokenError(connect.CodeAlreadyExists, "shift.drawer_busy")
+			return errDrawerBusy(tx, connect.CodeAlreadyExists, d)
 		}
 		now := time.Now()
 		sh := model.CashShift{
@@ -50,7 +51,7 @@ func (s *ShiftService) OpenShift(
 		}
 		if err := tx.Create(&sh).Error; err != nil {
 			// The partial unique index backstops a race with another till.
-			return common.TokenError(connect.CodeAlreadyExists, "shift.drawer_busy")
+			return errDrawerBusy(tx, connect.CodeAlreadyExists, d)
 		}
 		out, err = toProto(tx, &sh, true)
 		return err

@@ -30,7 +30,7 @@ func (s *SaleService) SendSale(
 ) (*connect.Response[posifacev1.SendSaleResponse], error) {
 	name := strings.TrimSpace(req.Msg.OrderName)
 	if len([]rune(name)) > maxOrderName {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.order_name_too_long")
+		return nil, errMaxLen("sale.order_name_too_long", "order_name", maxOrderName)
 	}
 	now := time.Now()
 	caller, err := auth.MustPrincipal(ctx)
@@ -47,7 +47,7 @@ func (s *SaleService) SendSale(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if n == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.cart_empty")
+			return errCartEmpty()
 		}
 		updates := map[string]any{"updated_at": now}
 		if sale.SentAt == nil {

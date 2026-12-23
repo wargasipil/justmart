@@ -76,24 +76,28 @@ func tenderToProto(t *model.SaleTender) *posifacev1.SaleTender {
 // total later, once the total is recomputed.
 func parseTenders(ctx context.Context, db *gorm.DB, in []*posifacev1.TenderInput, credit bool) ([]model.SaleTender, error) {
 	if !common.IsRestaurant(ctx, db) {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.split_not_available")
+		return nil, saleErr(connect.CodeFailedPrecondition, "sale.split_not_available", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_SplitNotAvailable{SplitNotAvailable: &posifacev1.SplitNotAvailableErr{}},
+		})
 	}
 	if credit {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.split_with_credit")
+		return nil, saleErr(connect.CodeInvalidArgument, "sale.split_with_credit", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_SplitWithCredit{SplitWithCredit: &posifacev1.SplitWithCreditErr{}},
+		})
 	}
 	out := make([]model.SaleTender, 0, len(in))
 	cash := 0
 	for i, t := range in {
 		method, ok := tenderMethodToString(t.GetMethod())
 		if !ok || t.GetAmount() <= 0 {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.tender_invalid")
+			return nil, errTenderInvalid()
 		}
 		received := t.GetAmount()
 		if method == tenderCash {
 			cash++
 			if t.GetReceived() != 0 {
 				if t.GetReceived() < t.GetAmount() {
-					return nil, common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
+					return nil, errPaidTooLow(t.GetReceived(), t.GetAmount())
 				}
 				received = t.GetReceived()
 			}
@@ -104,7 +108,9 @@ func parseTenders(ctx context.Context, db *gorm.DB, in []*posifacev1.TenderInput
 		})
 	}
 	if cash > 1 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.split_one_cash")
+		return nil, saleErr(connect.CodeInvalidArgument, "sale.split_one_cash", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_SplitOneCash{SplitOneCash: &posifacev1.SplitOneCashErr{}},
+		})
 	}
 	return out, nil
 }
@@ -123,7 +129,7 @@ func saveTenders(tx *gorm.DB, sale *model.Sale, tenders []model.SaleTender) (int
 		paid += t.Received
 	}
 	if sum != total {
-		return 0, common.TokenError(connect.CodeInvalidArgument, "sale.split_sum_mismatch")
+		return 0, errSplitSumMismatch(connect.CodeInvalidArgument, sum, total)
 	}
 	wh := common.Deref(sale.WarehouseID)
 	for i := range tenders {

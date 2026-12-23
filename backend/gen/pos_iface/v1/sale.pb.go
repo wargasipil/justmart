@@ -5029,6 +5029,2775 @@ func (x *PrintReceiptResponse) GetBytesSent() int32 {
 	return 0
 }
 
+type ProductNotSellableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProductNotSellableErr) Reset() {
+	*x = ProductNotSellableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProductNotSellableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProductNotSellableErr) ProtoMessage() {}
+
+func (x *ProductNotSellableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProductNotSellableErr.ProtoReflect.Descriptor instead.
+func (*ProductNotSellableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *ProductNotSellableErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ProductNotSellableErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type ProductSoldOutErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProductSoldOutErr) Reset() {
+	*x = ProductSoldOutErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProductSoldOutErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProductSoldOutErr) ProtoMessage() {}
+
+func (x *ProductSoldOutErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProductSoldOutErr.ProtoReflect.Descriptor instead.
+func (*ProductSoldOutErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *ProductSoldOutErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ProductSoldOutErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type ProductNotSoldNowErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProductNotSoldNowErr) Reset() {
+	*x = ProductNotSoldNowErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProductNotSoldNowErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProductNotSoldNowErr) ProtoMessage() {}
+
+func (x *ProductNotSoldNowErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProductNotSoldNowErr.ProtoReflect.Descriptor instead.
+func (*ProductNotSoldNowErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *ProductNotSoldNowErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ProductNotSoldNowErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// The selling unit asked for is not an active, sellable unit of the product.
+type UnitNotSellableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitId        string                 `protobuf:"bytes,3,opt,name=unit_id,json=unitId,proto3" json:"unit_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnitNotSellableErr) Reset() {
+	*x = UnitNotSellableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnitNotSellableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnitNotSellableErr) ProtoMessage() {}
+
+func (x *UnitNotSellableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnitNotSellableErr.ProtoReflect.Descriptor instead.
+func (*UnitNotSellableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *UnitNotSellableErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *UnitNotSellableErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *UnitNotSellableErr) GetUnitId() string {
+	if x != nil {
+		return x.UnitId
+	}
+	return ""
+}
+
+type CartEmptyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CartEmptyErr) Reset() {
+	*x = CartEmptyErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CartEmptyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CartEmptyErr) ProtoMessage() {}
+
+func (x *CartEmptyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CartEmptyErr.ProtoReflect.Descriptor instead.
+func (*CartEmptyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{69}
+}
+
+// The sale is no longer a DRAFT (completed or voided): a dead cart.
+type SaleNotDraftErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	SaleNo        string                 `protobuf:"bytes,2,opt,name=sale_no,json=saleNo,proto3" json:"sale_no,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaleNotDraftErr) Reset() {
+	*x = SaleNotDraftErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaleNotDraftErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaleNotDraftErr) ProtoMessage() {}
+
+func (x *SaleNotDraftErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaleNotDraftErr.ProtoReflect.Descriptor instead.
+func (*SaleNotDraftErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *SaleNotDraftErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *SaleNotDraftErr) GetSaleNo() string {
+	if x != nil {
+		return x.SaleNo
+	}
+	return ""
+}
+
+func (x *SaleNotDraftErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// Refund / print need a COMPLETED sale.
+type SaleNotCompletedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	SaleNo        string                 `protobuf:"bytes,2,opt,name=sale_no,json=saleNo,proto3" json:"sale_no,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaleNotCompletedErr) Reset() {
+	*x = SaleNotCompletedErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaleNotCompletedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaleNotCompletedErr) ProtoMessage() {}
+
+func (x *SaleNotCompletedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaleNotCompletedErr.ProtoReflect.Descriptor instead.
+func (*SaleNotCompletedErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *SaleNotCompletedErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *SaleNotCompletedErr) GetSaleNo() string {
+	if x != nil {
+		return x.SaleNo
+	}
+	return ""
+}
+
+func (x *SaleNotCompletedErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// Bagi rata: a part is paid, the bill is frozen.
+type BillPartPaidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaidParts     int32                  `protobuf:"varint,1,opt,name=paid_parts,json=paidParts,proto3" json:"paid_parts,omitempty"`
+	SplitParts    int32                  `protobuf:"varint,2,opt,name=split_parts,json=splitParts,proto3" json:"split_parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BillPartPaidErr) Reset() {
+	*x = BillPartPaidErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BillPartPaidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BillPartPaidErr) ProtoMessage() {}
+
+func (x *BillPartPaidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BillPartPaidErr.ProtoReflect.Descriptor instead.
+func (*BillPartPaidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *BillPartPaidErr) GetPaidParts() int32 {
+	if x != nil {
+		return x.PaidParts
+	}
+	return 0
+}
+
+func (x *BillPartPaidErr) GetSplitParts() int32 {
+	if x != nil {
+		return x.SplitParts
+	}
+	return 0
+}
+
+type OrderSentErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	OrderName     string                 `protobuf:"bytes,2,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderSentErr) Reset() {
+	*x = OrderSentErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderSentErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderSentErr) ProtoMessage() {}
+
+func (x *OrderSentErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderSentErr.ProtoReflect.Descriptor instead.
+func (*OrderSentErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *OrderSentErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *OrderSentErr) GetOrderName() string {
+	if x != nil {
+		return x.OrderName
+	}
+	return ""
+}
+
+type OnTableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OnTableErr) Reset() {
+	*x = OnTableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OnTableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OnTableErr) ProtoMessage() {}
+
+func (x *OnTableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OnTableErr.ProtoReflect.Descriptor instead.
+func (*OnTableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *OnTableErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *OnTableErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+// A refund past the shop's refund window (Pengaturan, days after completion).
+type RefundWindowPassedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	SaleNo        string                 `protobuf:"bytes,2,opt,name=sale_no,json=saleNo,proto3" json:"sale_no,omitempty"`
+	WindowDays    int32                  `protobuf:"varint,3,opt,name=window_days,json=windowDays,proto3" json:"window_days,omitempty"`
+	CompletedUnix int64                  `protobuf:"varint,4,opt,name=completed_unix,json=completedUnix,proto3" json:"completed_unix,omitempty"`
+	DeadlineUnix  int64                  `protobuf:"varint,5,opt,name=deadline_unix,json=deadlineUnix,proto3" json:"deadline_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefundWindowPassedErr) Reset() {
+	*x = RefundWindowPassedErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundWindowPassedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundWindowPassedErr) ProtoMessage() {}
+
+func (x *RefundWindowPassedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundWindowPassedErr.ProtoReflect.Descriptor instead.
+func (*RefundWindowPassedErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *RefundWindowPassedErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *RefundWindowPassedErr) GetSaleNo() string {
+	if x != nil {
+		return x.SaleNo
+	}
+	return ""
+}
+
+func (x *RefundWindowPassedErr) GetWindowDays() int32 {
+	if x != nil {
+		return x.WindowDays
+	}
+	return 0
+}
+
+func (x *RefundWindowPassedErr) GetCompletedUnix() int64 {
+	if x != nil {
+		return x.CompletedUnix
+	}
+	return 0
+}
+
+func (x *RefundWindowPassedErr) GetDeadlineUnix() int64 {
+	if x != nil {
+		return x.DeadlineUnix
+	}
+	return 0
+}
+
+// Cash handed over is less than what is due now.
+type PaidTooLowErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaidAmount    int64                  `protobuf:"varint,1,opt,name=paid_amount,json=paidAmount,proto3" json:"paid_amount,omitempty"`
+	DueAmount     int64                  `protobuf:"varint,2,opt,name=due_amount,json=dueAmount,proto3" json:"due_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaidTooLowErr) Reset() {
+	*x = PaidTooLowErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaidTooLowErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaidTooLowErr) ProtoMessage() {}
+
+func (x *PaidTooLowErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaidTooLowErr.ProtoReflect.Descriptor instead.
+func (*PaidTooLowErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{76}
+}
+
+func (x *PaidTooLowErr) GetPaidAmount() int64 {
+	if x != nil {
+		return x.PaidAmount
+	}
+	return 0
+}
+
+func (x *PaidTooLowErr) GetDueAmount() int64 {
+	if x != nil {
+		return x.DueAmount
+	}
+	return 0
+}
+
+type ChannelPaidByPlatformErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChannelName   string                 `protobuf:"bytes,1,opt,name=channel_name,json=channelName,proto3" json:"channel_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChannelPaidByPlatformErr) Reset() {
+	*x = ChannelPaidByPlatformErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChannelPaidByPlatformErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChannelPaidByPlatformErr) ProtoMessage() {}
+
+func (x *ChannelPaidByPlatformErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChannelPaidByPlatformErr.ProtoReflect.Descriptor instead.
+func (*ChannelPaidByPlatformErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *ChannelPaidByPlatformErr) GetChannelName() string {
+	if x != nil {
+		return x.ChannelName
+	}
+	return ""
+}
+
+type CreditCustomerRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreditCustomerRequiredErr) Reset() {
+	*x = CreditCustomerRequiredErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreditCustomerRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreditCustomerRequiredErr) ProtoMessage() {}
+
+func (x *CreditCustomerRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreditCustomerRequiredErr.ProtoReflect.Descriptor instead.
+func (*CreditCustomerRequiredErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{78}
+}
+
+// A Tempo down payment must be below the total.
+type CreditDownPaymentInvalidErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	DownPaymentAmount int64                  `protobuf:"varint,1,opt,name=down_payment_amount,json=downPaymentAmount,proto3" json:"down_payment_amount,omitempty"`
+	TotalAmount       int64                  `protobuf:"varint,2,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CreditDownPaymentInvalidErr) Reset() {
+	*x = CreditDownPaymentInvalidErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreditDownPaymentInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreditDownPaymentInvalidErr) ProtoMessage() {}
+
+func (x *CreditDownPaymentInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreditDownPaymentInvalidErr.ProtoReflect.Descriptor instead.
+func (*CreditDownPaymentInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *CreditDownPaymentInvalidErr) GetDownPaymentAmount() int64 {
+	if x != nil {
+		return x.DownPaymentAmount
+	}
+	return 0
+}
+
+func (x *CreditDownPaymentInvalidErr) GetTotalAmount() int64 {
+	if x != nil {
+		return x.TotalAmount
+	}
+	return 0
+}
+
+type CreditDueDatePastErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DueUnix       int64                  `protobuf:"varint,1,opt,name=due_unix,json=dueUnix,proto3" json:"due_unix,omitempty"`
+	TodayUnix     int64                  `protobuf:"varint,2,opt,name=today_unix,json=todayUnix,proto3" json:"today_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreditDueDatePastErr) Reset() {
+	*x = CreditDueDatePastErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreditDueDatePastErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreditDueDatePastErr) ProtoMessage() {}
+
+func (x *CreditDueDatePastErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreditDueDatePastErr.ProtoReflect.Descriptor instead.
+func (*CreditDueDatePastErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *CreditDueDatePastErr) GetDueUnix() int64 {
+	if x != nil {
+		return x.DueUnix
+	}
+	return 0
+}
+
+func (x *CreditDueDatePastErr) GetTodayUnix() int64 {
+	if x != nil {
+		return x.TodayUnix
+	}
+	return 0
+}
+
+// A plain line needs more stock than the warehouse has unexpired: `expired`
+// more is there, but past its expiry date (never sold). Quantities in
+// unit_name.
+type StockExpiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitName      string                 `protobuf:"bytes,3,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	Expired       int64                  `protobuf:"varint,4,opt,name=expired,proto3" json:"expired,omitempty"`
+	Available     int64                  `protobuf:"varint,5,opt,name=available,proto3" json:"available,omitempty"`
+	Requested     int64                  `protobuf:"varint,6,opt,name=requested,proto3" json:"requested,omitempty"`
+	ExpiredOnUnix int64                  `protobuf:"varint,7,opt,name=expired_on_unix,json=expiredOnUnix,proto3" json:"expired_on_unix,omitempty"` // the latest expiry date among the expired lots
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StockExpiredErr) Reset() {
+	*x = StockExpiredErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StockExpiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StockExpiredErr) ProtoMessage() {}
+
+func (x *StockExpiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StockExpiredErr.ProtoReflect.Descriptor instead.
+func (*StockExpiredErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *StockExpiredErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *StockExpiredErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *StockExpiredErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *StockExpiredErr) GetExpired() int64 {
+	if x != nil {
+		return x.Expired
+	}
+	return 0
+}
+
+func (x *StockExpiredErr) GetAvailable() int64 {
+	if x != nil {
+		return x.Available
+	}
+	return 0
+}
+
+func (x *StockExpiredErr) GetRequested() int64 {
+	if x != nil {
+		return x.Requested
+	}
+	return 0
+}
+
+func (x *StockExpiredErr) GetExpiredOnUnix() int64 {
+	if x != nil {
+		return x.ExpiredOnUnix
+	}
+	return 0
+}
+
+// Pharmacy gate ("Wajib scan resep"): the product needs a prescription.
+type RxRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RxRequiredErr) Reset() {
+	*x = RxRequiredErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxRequiredErr) ProtoMessage() {}
+
+func (x *RxRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxRequiredErr.ProtoReflect.Descriptor instead.
+func (*RxRequiredErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *RxRequiredErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *RxRequiredErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type RxNotActiveErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PrescriptionId string                 `protobuf:"bytes,1,opt,name=prescription_id,json=prescriptionId,proto3" json:"prescription_id,omitempty"`
+	RxNo           string                 `protobuf:"bytes,2,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	Status         string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	ExpiresUnix    int64                  `protobuf:"varint,4,opt,name=expires_unix,json=expiresUnix,proto3" json:"expires_unix,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RxNotActiveErr) Reset() {
+	*x = RxNotActiveErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[83]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxNotActiveErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxNotActiveErr) ProtoMessage() {}
+
+func (x *RxNotActiveErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[83]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxNotActiveErr.ProtoReflect.Descriptor instead.
+func (*RxNotActiveErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{83}
+}
+
+func (x *RxNotActiveErr) GetPrescriptionId() string {
+	if x != nil {
+		return x.PrescriptionId
+	}
+	return ""
+}
+
+func (x *RxNotActiveErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+func (x *RxNotActiveErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *RxNotActiveErr) GetExpiresUnix() int64 {
+	if x != nil {
+		return x.ExpiresUnix
+	}
+	return 0
+}
+
+type RxNotCoveringErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	RxNo          string                 `protobuf:"bytes,3,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RxNotCoveringErr) Reset() {
+	*x = RxNotCoveringErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxNotCoveringErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxNotCoveringErr) ProtoMessage() {}
+
+func (x *RxNotCoveringErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxNotCoveringErr.ProtoReflect.Descriptor instead.
+func (*RxNotCoveringErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *RxNotCoveringErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *RxNotCoveringErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *RxNotCoveringErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+// The prescription covers only `remaining` more of the product (base unit
+// unit_name); the cart asks `requested`.
+type RxCoversLessErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	RxNo          string                 `protobuf:"bytes,3,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	UnitName      string                 `protobuf:"bytes,4,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	Remaining     int64                  `protobuf:"varint,5,opt,name=remaining,proto3" json:"remaining,omitempty"`
+	Requested     int64                  `protobuf:"varint,6,opt,name=requested,proto3" json:"requested,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RxCoversLessErr) Reset() {
+	*x = RxCoversLessErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[85]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxCoversLessErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxCoversLessErr) ProtoMessage() {}
+
+func (x *RxCoversLessErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[85]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxCoversLessErr.ProtoReflect.Descriptor instead.
+func (*RxCoversLessErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{85}
+}
+
+func (x *RxCoversLessErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *RxCoversLessErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *RxCoversLessErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+func (x *RxCoversLessErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *RxCoversLessErr) GetRemaining() int64 {
+	if x != nil {
+		return x.Remaining
+	}
+	return 0
+}
+
+func (x *RxCoversLessErr) GetRequested() int64 {
+	if x != nil {
+		return x.Requested
+	}
+	return 0
+}
+
+type RxPatientDiffersErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RxNo          string                 `protobuf:"bytes,1,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	PatientName   string                 `protobuf:"bytes,2,opt,name=patient_name,json=patientName,proto3" json:"patient_name,omitempty"`
+	CustomerName  string                 `protobuf:"bytes,3,opt,name=customer_name,json=customerName,proto3" json:"customer_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RxPatientDiffersErr) Reset() {
+	*x = RxPatientDiffersErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxPatientDiffersErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxPatientDiffersErr) ProtoMessage() {}
+
+func (x *RxPatientDiffersErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxPatientDiffersErr.ProtoReflect.Descriptor instead.
+func (*RxPatientDiffersErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *RxPatientDiffersErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+func (x *RxPatientDiffersErr) GetPatientName() string {
+	if x != nil {
+		return x.PatientName
+	}
+	return ""
+}
+
+func (x *RxPatientDiffersErr) GetCustomerName() string {
+	if x != nil {
+		return x.CustomerName
+	}
+	return ""
+}
+
+// Detaching the prescription while prescription-only items are in the cart.
+type RxItemsInCartErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Count         int32                  `protobuf:"varint,1,opt,name=count,proto3" json:"count,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RxItemsInCartErr) Reset() {
+	*x = RxItemsInCartErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[87]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RxItemsInCartErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RxItemsInCartErr) ProtoMessage() {}
+
+func (x *RxItemsInCartErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[87]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RxItemsInCartErr.ProtoReflect.Descriptor instead.
+func (*RxItemsInCartErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{87}
+}
+
+func (x *RxItemsInCartErr) GetCount() int32 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+func (x *RxItemsInCartErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type OptionInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OptionInvalidErr) Reset() {
+	*x = OptionInvalidErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OptionInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OptionInvalidErr) ProtoMessage() {}
+
+func (x *OptionInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OptionInvalidErr.ProtoReflect.Descriptor instead.
+func (*OptionInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{88}
+}
+
+func (x *OptionInvalidErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *OptionInvalidErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type OptionSoldOutErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OptionId      string                 `protobuf:"bytes,1,opt,name=option_id,json=optionId,proto3" json:"option_id,omitempty"`
+	OptionName    string                 `protobuf:"bytes,2,opt,name=option_name,json=optionName,proto3" json:"option_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OptionSoldOutErr) Reset() {
+	*x = OptionSoldOutErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[89]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OptionSoldOutErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OptionSoldOutErr) ProtoMessage() {}
+
+func (x *OptionSoldOutErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[89]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OptionSoldOutErr.ProtoReflect.Descriptor instead.
+func (*OptionSoldOutErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{89}
+}
+
+func (x *OptionSoldOutErr) GetOptionId() string {
+	if x != nil {
+		return x.OptionId
+	}
+	return ""
+}
+
+func (x *OptionSoldOutErr) GetOptionName() string {
+	if x != nil {
+		return x.OptionName
+	}
+	return ""
+}
+
+type OptionTooManyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupName     string                 `protobuf:"bytes,1,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	Max           int32                  `protobuf:"varint,2,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OptionTooManyErr) Reset() {
+	*x = OptionTooManyErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[90]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OptionTooManyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OptionTooManyErr) ProtoMessage() {}
+
+func (x *OptionTooManyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[90]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OptionTooManyErr.ProtoReflect.Descriptor instead.
+func (*OptionTooManyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{90}
+}
+
+func (x *OptionTooManyErr) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
+}
+
+func (x *OptionTooManyErr) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+type OptionRequiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupName     string                 `protobuf:"bytes,1,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OptionRequiredErr) Reset() {
+	*x = OptionRequiredErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[91]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OptionRequiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OptionRequiredErr) ProtoMessage() {}
+
+func (x *OptionRequiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[91]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OptionRequiredErr.ProtoReflect.Descriptor instead.
+func (*OptionRequiredErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{91}
+}
+
+func (x *OptionRequiredErr) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
+}
+
+type OptionsNotAvailableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OptionsNotAvailableErr) Reset() {
+	*x = OptionsNotAvailableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[92]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OptionsNotAvailableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OptionsNotAvailableErr) ProtoMessage() {}
+
+func (x *OptionsNotAvailableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[92]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OptionsNotAvailableErr.ProtoReflect.Descriptor instead.
+func (*OptionsNotAvailableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{92}
+}
+
+type SplitNotAvailableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitNotAvailableErr) Reset() {
+	*x = SplitNotAvailableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[93]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitNotAvailableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitNotAvailableErr) ProtoMessage() {}
+
+func (x *SplitNotAvailableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[93]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitNotAvailableErr.ProtoReflect.Descriptor instead.
+func (*SplitNotAvailableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{93}
+}
+
+type SplitWithCreditErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitWithCreditErr) Reset() {
+	*x = SplitWithCreditErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[94]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitWithCreditErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitWithCreditErr) ProtoMessage() {}
+
+func (x *SplitWithCreditErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[94]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitWithCreditErr.ProtoReflect.Descriptor instead.
+func (*SplitWithCreditErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{94}
+}
+
+type TenderInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TenderInvalidErr) Reset() {
+	*x = TenderInvalidErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TenderInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TenderInvalidErr) ProtoMessage() {}
+
+func (x *TenderInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TenderInvalidErr.ProtoReflect.Descriptor instead.
+func (*TenderInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{95}
+}
+
+type SplitOneCashErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitOneCashErr) Reset() {
+	*x = SplitOneCashErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[96]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitOneCashErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitOneCashErr) ProtoMessage() {}
+
+func (x *SplitOneCashErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[96]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitOneCashErr.ProtoReflect.Descriptor instead.
+func (*SplitOneCashErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{96}
+}
+
+type SplitSumMismatchErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TendersAmount int64                  `protobuf:"varint,1,opt,name=tenders_amount,json=tendersAmount,proto3" json:"tenders_amount,omitempty"`
+	TotalAmount   int64                  `protobuf:"varint,2,opt,name=total_amount,json=totalAmount,proto3" json:"total_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitSumMismatchErr) Reset() {
+	*x = SplitSumMismatchErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[97]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitSumMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitSumMismatchErr) ProtoMessage() {}
+
+func (x *SplitSumMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[97]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitSumMismatchErr.ProtoReflect.Descriptor instead.
+func (*SplitSumMismatchErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{97}
+}
+
+func (x *SplitSumMismatchErr) GetTendersAmount() int64 {
+	if x != nil {
+		return x.TendersAmount
+	}
+	return 0
+}
+
+func (x *SplitSumMismatchErr) GetTotalAmount() int64 {
+	if x != nil {
+		return x.TotalAmount
+	}
+	return 0
+}
+
+type NotSplitEqualErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotSplitEqualErr) Reset() {
+	*x = NotSplitEqualErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotSplitEqualErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotSplitEqualErr) ProtoMessage() {}
+
+func (x *NotSplitEqualErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotSplitEqualErr.ProtoReflect.Descriptor instead.
+func (*NotSplitEqualErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{98}
+}
+
+type ChannelOnTableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChannelOnTableErr) Reset() {
+	*x = ChannelOnTableErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChannelOnTableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChannelOnTableErr) ProtoMessage() {}
+
+func (x *ChannelOnTableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChannelOnTableErr.ProtoReflect.Descriptor instead.
+func (*ChannelOnTableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{99}
+}
+
+// Tempo payments (Piutang).
+type NotCreditOpenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	SaleNo        string                 `protobuf:"bytes,2,opt,name=sale_no,json=saleNo,proto3" json:"sale_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotCreditOpenErr) Reset() {
+	*x = NotCreditOpenErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotCreditOpenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotCreditOpenErr) ProtoMessage() {}
+
+func (x *NotCreditOpenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotCreditOpenErr.ProtoReflect.Descriptor instead.
+func (*NotCreditOpenErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *NotCreditOpenErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *NotCreditOpenErr) GetSaleNo() string {
+	if x != nil {
+		return x.SaleNo
+	}
+	return ""
+}
+
+type AlreadySettledErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	SaleNo        string                 `protobuf:"bytes,2,opt,name=sale_no,json=saleNo,proto3" json:"sale_no,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AlreadySettledErr) Reset() {
+	*x = AlreadySettledErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AlreadySettledErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AlreadySettledErr) ProtoMessage() {}
+
+func (x *AlreadySettledErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AlreadySettledErr.ProtoReflect.Descriptor instead.
+func (*AlreadySettledErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *AlreadySettledErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *AlreadySettledErr) GetSaleNo() string {
+	if x != nil {
+		return x.SaleNo
+	}
+	return ""
+}
+
+type OverpayErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	PaymentAmount     int64                  `protobuf:"varint,1,opt,name=payment_amount,json=paymentAmount,proto3" json:"payment_amount,omitempty"`
+	OutstandingAmount int64                  `protobuf:"varint,2,opt,name=outstanding_amount,json=outstandingAmount,proto3" json:"outstanding_amount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *OverpayErr) Reset() {
+	*x = OverpayErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[102]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OverpayErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OverpayErr) ProtoMessage() {}
+
+func (x *OverpayErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[102]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OverpayErr.ProtoReflect.Descriptor instead.
+func (*OverpayErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{102}
+}
+
+func (x *OverpayErr) GetPaymentAmount() int64 {
+	if x != nil {
+		return x.PaymentAmount
+	}
+	return 0
+}
+
+func (x *OverpayErr) GetOutstandingAmount() int64 {
+	if x != nil {
+		return x.OutstandingAmount
+	}
+	return 0
+}
+
+type PaidOnFutureErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaidOnUnix    int64                  `protobuf:"varint,1,opt,name=paid_on_unix,json=paidOnUnix,proto3" json:"paid_on_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaidOnFutureErr) Reset() {
+	*x = PaidOnFutureErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[103]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaidOnFutureErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaidOnFutureErr) ProtoMessage() {}
+
+func (x *PaidOnFutureErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[103]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaidOnFutureErr.ProtoReflect.Descriptor instead.
+func (*PaidOnFutureErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{103}
+}
+
+func (x *PaidOnFutureErr) GetPaidOnUnix() int64 {
+	if x != nil {
+		return x.PaidOnUnix
+	}
+	return 0
+}
+
+type PaidOnBeforeSaleErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaidOnUnix    int64                  `protobuf:"varint,1,opt,name=paid_on_unix,json=paidOnUnix,proto3" json:"paid_on_unix,omitempty"`
+	SaleUnix      int64                  `protobuf:"varint,2,opt,name=sale_unix,json=saleUnix,proto3" json:"sale_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PaidOnBeforeSaleErr) Reset() {
+	*x = PaidOnBeforeSaleErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[104]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PaidOnBeforeSaleErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PaidOnBeforeSaleErr) ProtoMessage() {}
+
+func (x *PaidOnBeforeSaleErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[104]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PaidOnBeforeSaleErr.ProtoReflect.Descriptor instead.
+func (*PaidOnBeforeSaleErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{104}
+}
+
+func (x *PaidOnBeforeSaleErr) GetPaidOnUnix() int64 {
+	if x != nil {
+		return x.PaidOnUnix
+	}
+	return 0
+}
+
+func (x *PaidOnBeforeSaleErr) GetSaleUnix() int64 {
+	if x != nil {
+		return x.SaleUnix
+	}
+	return 0
+}
+
+type SaleServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*SaleServiceErr_ProductNotSellable
+	//	*SaleServiceErr_ProductSoldOut
+	//	*SaleServiceErr_ProductNotSoldNow
+	//	*SaleServiceErr_UnitNotSellable
+	//	*SaleServiceErr_CartEmpty
+	//	*SaleServiceErr_NotDraft
+	//	*SaleServiceErr_NotCompleted
+	//	*SaleServiceErr_BillPartPaid
+	//	*SaleServiceErr_OrderSent
+	//	*SaleServiceErr_OnTable
+	//	*SaleServiceErr_RefundWindowPassed
+	//	*SaleServiceErr_PaidTooLow
+	//	*SaleServiceErr_ChannelPaidByPlatform
+	//	*SaleServiceErr_CreditCustomerRequired
+	//	*SaleServiceErr_CreditDownPaymentInvalid
+	//	*SaleServiceErr_CreditDueDatePast
+	//	*SaleServiceErr_StockExpired
+	//	*SaleServiceErr_RxRequired
+	//	*SaleServiceErr_RxNotActive
+	//	*SaleServiceErr_RxNotCovering
+	//	*SaleServiceErr_RxCoversLess
+	//	*SaleServiceErr_RxPatientDiffers
+	//	*SaleServiceErr_RxItemsInCart
+	//	*SaleServiceErr_OptionInvalid
+	//	*SaleServiceErr_OptionSoldOut
+	//	*SaleServiceErr_OptionTooMany
+	//	*SaleServiceErr_OptionRequired
+	//	*SaleServiceErr_OptionsNotAvailable
+	//	*SaleServiceErr_SplitNotAvailable
+	//	*SaleServiceErr_SplitWithCredit
+	//	*SaleServiceErr_TenderInvalid
+	//	*SaleServiceErr_SplitOneCash
+	//	*SaleServiceErr_SplitSumMismatch
+	//	*SaleServiceErr_NotSplitEqual
+	//	*SaleServiceErr_ChannelOnTable
+	//	*SaleServiceErr_NotCreditOpen
+	//	*SaleServiceErr_AlreadySettled
+	//	*SaleServiceErr_Overpay
+	//	*SaleServiceErr_PaidOnFuture
+	//	*SaleServiceErr_PaidOnBeforeSale
+	Error         isSaleServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaleServiceErr) Reset() {
+	*x = SaleServiceErr{}
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaleServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaleServiceErr) ProtoMessage() {}
+
+func (x *SaleServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_sale_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaleServiceErr.ProtoReflect.Descriptor instead.
+func (*SaleServiceErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_sale_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *SaleServiceErr) GetError() isSaleServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetProductNotSellable() *ProductNotSellableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_ProductNotSellable); ok {
+			return x.ProductNotSellable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetProductSoldOut() *ProductSoldOutErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_ProductSoldOut); ok {
+			return x.ProductSoldOut
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetProductNotSoldNow() *ProductNotSoldNowErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_ProductNotSoldNow); ok {
+			return x.ProductNotSoldNow
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetUnitNotSellable() *UnitNotSellableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_UnitNotSellable); ok {
+			return x.UnitNotSellable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetCartEmpty() *CartEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_CartEmpty); ok {
+			return x.CartEmpty
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetNotDraft() *SaleNotDraftErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_NotDraft); ok {
+			return x.NotDraft
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetNotCompleted() *SaleNotCompletedErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_NotCompleted); ok {
+			return x.NotCompleted
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetBillPartPaid() *BillPartPaidErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_BillPartPaid); ok {
+			return x.BillPartPaid
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOrderSent() *OrderSentErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OrderSent); ok {
+			return x.OrderSent
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOnTable() *OnTableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OnTable); ok {
+			return x.OnTable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRefundWindowPassed() *RefundWindowPassedErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RefundWindowPassed); ok {
+			return x.RefundWindowPassed
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetPaidTooLow() *PaidTooLowErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_PaidTooLow); ok {
+			return x.PaidTooLow
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetChannelPaidByPlatform() *ChannelPaidByPlatformErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_ChannelPaidByPlatform); ok {
+			return x.ChannelPaidByPlatform
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetCreditCustomerRequired() *CreditCustomerRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_CreditCustomerRequired); ok {
+			return x.CreditCustomerRequired
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetCreditDownPaymentInvalid() *CreditDownPaymentInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_CreditDownPaymentInvalid); ok {
+			return x.CreditDownPaymentInvalid
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetCreditDueDatePast() *CreditDueDatePastErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_CreditDueDatePast); ok {
+			return x.CreditDueDatePast
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetStockExpired() *StockExpiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_StockExpired); ok {
+			return x.StockExpired
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxRequired() *RxRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxRequired); ok {
+			return x.RxRequired
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxNotActive() *RxNotActiveErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxNotActive); ok {
+			return x.RxNotActive
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxNotCovering() *RxNotCoveringErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxNotCovering); ok {
+			return x.RxNotCovering
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxCoversLess() *RxCoversLessErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxCoversLess); ok {
+			return x.RxCoversLess
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxPatientDiffers() *RxPatientDiffersErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxPatientDiffers); ok {
+			return x.RxPatientDiffers
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetRxItemsInCart() *RxItemsInCartErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_RxItemsInCart); ok {
+			return x.RxItemsInCart
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOptionInvalid() *OptionInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OptionInvalid); ok {
+			return x.OptionInvalid
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOptionSoldOut() *OptionSoldOutErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OptionSoldOut); ok {
+			return x.OptionSoldOut
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOptionTooMany() *OptionTooManyErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OptionTooMany); ok {
+			return x.OptionTooMany
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOptionRequired() *OptionRequiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OptionRequired); ok {
+			return x.OptionRequired
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOptionsNotAvailable() *OptionsNotAvailableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_OptionsNotAvailable); ok {
+			return x.OptionsNotAvailable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetSplitNotAvailable() *SplitNotAvailableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_SplitNotAvailable); ok {
+			return x.SplitNotAvailable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetSplitWithCredit() *SplitWithCreditErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_SplitWithCredit); ok {
+			return x.SplitWithCredit
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetTenderInvalid() *TenderInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_TenderInvalid); ok {
+			return x.TenderInvalid
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetSplitOneCash() *SplitOneCashErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_SplitOneCash); ok {
+			return x.SplitOneCash
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetSplitSumMismatch() *SplitSumMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_SplitSumMismatch); ok {
+			return x.SplitSumMismatch
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetNotSplitEqual() *NotSplitEqualErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_NotSplitEqual); ok {
+			return x.NotSplitEqual
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetChannelOnTable() *ChannelOnTableErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_ChannelOnTable); ok {
+			return x.ChannelOnTable
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetNotCreditOpen() *NotCreditOpenErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_NotCreditOpen); ok {
+			return x.NotCreditOpen
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetAlreadySettled() *AlreadySettledErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_AlreadySettled); ok {
+			return x.AlreadySettled
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetOverpay() *OverpayErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_Overpay); ok {
+			return x.Overpay
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetPaidOnFuture() *PaidOnFutureErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_PaidOnFuture); ok {
+			return x.PaidOnFuture
+		}
+	}
+	return nil
+}
+
+func (x *SaleServiceErr) GetPaidOnBeforeSale() *PaidOnBeforeSaleErr {
+	if x != nil {
+		if x, ok := x.Error.(*SaleServiceErr_PaidOnBeforeSale); ok {
+			return x.PaidOnBeforeSale
+		}
+	}
+	return nil
+}
+
+type isSaleServiceErr_Error interface {
+	isSaleServiceErr_Error()
+}
+
+type SaleServiceErr_ProductNotSellable struct {
+	ProductNotSellable *ProductNotSellableErr `protobuf:"bytes,1,opt,name=product_not_sellable,json=productNotSellable,proto3,oneof"`
+}
+
+type SaleServiceErr_ProductSoldOut struct {
+	ProductSoldOut *ProductSoldOutErr `protobuf:"bytes,2,opt,name=product_sold_out,json=productSoldOut,proto3,oneof"`
+}
+
+type SaleServiceErr_ProductNotSoldNow struct {
+	ProductNotSoldNow *ProductNotSoldNowErr `protobuf:"bytes,3,opt,name=product_not_sold_now,json=productNotSoldNow,proto3,oneof"`
+}
+
+type SaleServiceErr_UnitNotSellable struct {
+	UnitNotSellable *UnitNotSellableErr `protobuf:"bytes,4,opt,name=unit_not_sellable,json=unitNotSellable,proto3,oneof"`
+}
+
+type SaleServiceErr_CartEmpty struct {
+	CartEmpty *CartEmptyErr `protobuf:"bytes,5,opt,name=cart_empty,json=cartEmpty,proto3,oneof"`
+}
+
+type SaleServiceErr_NotDraft struct {
+	NotDraft *SaleNotDraftErr `protobuf:"bytes,6,opt,name=not_draft,json=notDraft,proto3,oneof"`
+}
+
+type SaleServiceErr_NotCompleted struct {
+	NotCompleted *SaleNotCompletedErr `protobuf:"bytes,7,opt,name=not_completed,json=notCompleted,proto3,oneof"`
+}
+
+type SaleServiceErr_BillPartPaid struct {
+	BillPartPaid *BillPartPaidErr `protobuf:"bytes,8,opt,name=bill_part_paid,json=billPartPaid,proto3,oneof"`
+}
+
+type SaleServiceErr_OrderSent struct {
+	OrderSent *OrderSentErr `protobuf:"bytes,9,opt,name=order_sent,json=orderSent,proto3,oneof"`
+}
+
+type SaleServiceErr_OnTable struct {
+	OnTable *OnTableErr `protobuf:"bytes,10,opt,name=on_table,json=onTable,proto3,oneof"`
+}
+
+type SaleServiceErr_RefundWindowPassed struct {
+	RefundWindowPassed *RefundWindowPassedErr `protobuf:"bytes,11,opt,name=refund_window_passed,json=refundWindowPassed,proto3,oneof"`
+}
+
+type SaleServiceErr_PaidTooLow struct {
+	PaidTooLow *PaidTooLowErr `protobuf:"bytes,12,opt,name=paid_too_low,json=paidTooLow,proto3,oneof"`
+}
+
+type SaleServiceErr_ChannelPaidByPlatform struct {
+	ChannelPaidByPlatform *ChannelPaidByPlatformErr `protobuf:"bytes,13,opt,name=channel_paid_by_platform,json=channelPaidByPlatform,proto3,oneof"`
+}
+
+type SaleServiceErr_CreditCustomerRequired struct {
+	CreditCustomerRequired *CreditCustomerRequiredErr `protobuf:"bytes,14,opt,name=credit_customer_required,json=creditCustomerRequired,proto3,oneof"`
+}
+
+type SaleServiceErr_CreditDownPaymentInvalid struct {
+	CreditDownPaymentInvalid *CreditDownPaymentInvalidErr `protobuf:"bytes,15,opt,name=credit_down_payment_invalid,json=creditDownPaymentInvalid,proto3,oneof"`
+}
+
+type SaleServiceErr_CreditDueDatePast struct {
+	CreditDueDatePast *CreditDueDatePastErr `protobuf:"bytes,16,opt,name=credit_due_date_past,json=creditDueDatePast,proto3,oneof"`
+}
+
+type SaleServiceErr_StockExpired struct {
+	StockExpired *StockExpiredErr `protobuf:"bytes,17,opt,name=stock_expired,json=stockExpired,proto3,oneof"`
+}
+
+type SaleServiceErr_RxRequired struct {
+	RxRequired *RxRequiredErr `protobuf:"bytes,18,opt,name=rx_required,json=rxRequired,proto3,oneof"`
+}
+
+type SaleServiceErr_RxNotActive struct {
+	RxNotActive *RxNotActiveErr `protobuf:"bytes,19,opt,name=rx_not_active,json=rxNotActive,proto3,oneof"`
+}
+
+type SaleServiceErr_RxNotCovering struct {
+	RxNotCovering *RxNotCoveringErr `protobuf:"bytes,20,opt,name=rx_not_covering,json=rxNotCovering,proto3,oneof"`
+}
+
+type SaleServiceErr_RxCoversLess struct {
+	RxCoversLess *RxCoversLessErr `protobuf:"bytes,21,opt,name=rx_covers_less,json=rxCoversLess,proto3,oneof"`
+}
+
+type SaleServiceErr_RxPatientDiffers struct {
+	RxPatientDiffers *RxPatientDiffersErr `protobuf:"bytes,22,opt,name=rx_patient_differs,json=rxPatientDiffers,proto3,oneof"`
+}
+
+type SaleServiceErr_RxItemsInCart struct {
+	RxItemsInCart *RxItemsInCartErr `protobuf:"bytes,23,opt,name=rx_items_in_cart,json=rxItemsInCart,proto3,oneof"`
+}
+
+type SaleServiceErr_OptionInvalid struct {
+	OptionInvalid *OptionInvalidErr `protobuf:"bytes,24,opt,name=option_invalid,json=optionInvalid,proto3,oneof"`
+}
+
+type SaleServiceErr_OptionSoldOut struct {
+	OptionSoldOut *OptionSoldOutErr `protobuf:"bytes,25,opt,name=option_sold_out,json=optionSoldOut,proto3,oneof"`
+}
+
+type SaleServiceErr_OptionTooMany struct {
+	OptionTooMany *OptionTooManyErr `protobuf:"bytes,26,opt,name=option_too_many,json=optionTooMany,proto3,oneof"`
+}
+
+type SaleServiceErr_OptionRequired struct {
+	OptionRequired *OptionRequiredErr `protobuf:"bytes,27,opt,name=option_required,json=optionRequired,proto3,oneof"`
+}
+
+type SaleServiceErr_OptionsNotAvailable struct {
+	OptionsNotAvailable *OptionsNotAvailableErr `protobuf:"bytes,28,opt,name=options_not_available,json=optionsNotAvailable,proto3,oneof"`
+}
+
+type SaleServiceErr_SplitNotAvailable struct {
+	SplitNotAvailable *SplitNotAvailableErr `protobuf:"bytes,29,opt,name=split_not_available,json=splitNotAvailable,proto3,oneof"`
+}
+
+type SaleServiceErr_SplitWithCredit struct {
+	SplitWithCredit *SplitWithCreditErr `protobuf:"bytes,30,opt,name=split_with_credit,json=splitWithCredit,proto3,oneof"`
+}
+
+type SaleServiceErr_TenderInvalid struct {
+	TenderInvalid *TenderInvalidErr `protobuf:"bytes,31,opt,name=tender_invalid,json=tenderInvalid,proto3,oneof"`
+}
+
+type SaleServiceErr_SplitOneCash struct {
+	SplitOneCash *SplitOneCashErr `protobuf:"bytes,32,opt,name=split_one_cash,json=splitOneCash,proto3,oneof"`
+}
+
+type SaleServiceErr_SplitSumMismatch struct {
+	SplitSumMismatch *SplitSumMismatchErr `protobuf:"bytes,33,opt,name=split_sum_mismatch,json=splitSumMismatch,proto3,oneof"`
+}
+
+type SaleServiceErr_NotSplitEqual struct {
+	NotSplitEqual *NotSplitEqualErr `protobuf:"bytes,34,opt,name=not_split_equal,json=notSplitEqual,proto3,oneof"`
+}
+
+type SaleServiceErr_ChannelOnTable struct {
+	ChannelOnTable *ChannelOnTableErr `protobuf:"bytes,35,opt,name=channel_on_table,json=channelOnTable,proto3,oneof"`
+}
+
+type SaleServiceErr_NotCreditOpen struct {
+	NotCreditOpen *NotCreditOpenErr `protobuf:"bytes,36,opt,name=not_credit_open,json=notCreditOpen,proto3,oneof"`
+}
+
+type SaleServiceErr_AlreadySettled struct {
+	AlreadySettled *AlreadySettledErr `protobuf:"bytes,37,opt,name=already_settled,json=alreadySettled,proto3,oneof"`
+}
+
+type SaleServiceErr_Overpay struct {
+	Overpay *OverpayErr `protobuf:"bytes,38,opt,name=overpay,proto3,oneof"`
+}
+
+type SaleServiceErr_PaidOnFuture struct {
+	PaidOnFuture *PaidOnFutureErr `protobuf:"bytes,39,opt,name=paid_on_future,json=paidOnFuture,proto3,oneof"`
+}
+
+type SaleServiceErr_PaidOnBeforeSale struct {
+	PaidOnBeforeSale *PaidOnBeforeSaleErr `protobuf:"bytes,40,opt,name=paid_on_before_sale,json=paidOnBeforeSale,proto3,oneof"`
+}
+
+func (*SaleServiceErr_ProductNotSellable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_ProductSoldOut) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_ProductNotSoldNow) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_UnitNotSellable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_CartEmpty) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_NotDraft) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_NotCompleted) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_BillPartPaid) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OrderSent) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OnTable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RefundWindowPassed) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_PaidTooLow) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_ChannelPaidByPlatform) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_CreditCustomerRequired) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_CreditDownPaymentInvalid) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_CreditDueDatePast) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_StockExpired) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxRequired) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxNotActive) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxNotCovering) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxCoversLess) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxPatientDiffers) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_RxItemsInCart) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OptionInvalid) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OptionSoldOut) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OptionTooMany) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OptionRequired) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_OptionsNotAvailable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_SplitNotAvailable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_SplitWithCredit) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_TenderInvalid) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_SplitOneCash) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_SplitSumMismatch) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_NotSplitEqual) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_ChannelOnTable) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_NotCreditOpen) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_AlreadySettled) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_Overpay) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_PaidOnFuture) isSaleServiceErr_Error() {}
+
+func (*SaleServiceErr_PaidOnBeforeSale) isSaleServiceErr_Error() {}
+
 var File_pos_iface_v1_sale_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_sale_proto_rawDesc = "" +
@@ -5429,7 +8198,196 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\fprinter_name\x18\x03 \x01(\tR\vprinterName\"5\n" +
 	"\x14PrintReceiptResponse\x12\x1d\n" +
 	"\n" +
-	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent*\x7f\n" +
+	"bytes_sent\x18\x01 \x01(\x05R\tbytesSent\"Y\n" +
+	"\x15ProductNotSellableErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"U\n" +
+	"\x11ProductSoldOutErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"X\n" +
+	"\x14ProductNotSoldNowErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"o\n" +
+	"\x12UnitNotSellableErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x17\n" +
+	"\aunit_id\x18\x03 \x01(\tR\x06unitId\"\x0e\n" +
+	"\fCartEmptyErr\"[\n" +
+	"\x0fSaleNotDraftErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
+	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"_\n" +
+	"\x13SaleNotCompletedErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
+	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"Q\n" +
+	"\x0fBillPartPaidErr\x12\x1d\n" +
+	"\n" +
+	"paid_parts\x18\x01 \x01(\x05R\tpaidParts\x12\x1f\n" +
+	"\vsplit_parts\x18\x02 \x01(\x05R\n" +
+	"splitParts\"F\n" +
+	"\fOrderSentErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x1d\n" +
+	"\n" +
+	"order_name\x18\x02 \x01(\tR\torderName\"F\n" +
+	"\n" +
+	"OnTableErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\"\xb6\x01\n" +
+	"\x15RefundWindowPassedErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
+	"\asale_no\x18\x02 \x01(\tR\x06saleNo\x12\x1f\n" +
+	"\vwindow_days\x18\x03 \x01(\x05R\n" +
+	"windowDays\x12%\n" +
+	"\x0ecompleted_unix\x18\x04 \x01(\x03R\rcompletedUnix\x12#\n" +
+	"\rdeadline_unix\x18\x05 \x01(\x03R\fdeadlineUnix\"O\n" +
+	"\rPaidTooLowErr\x12\x1f\n" +
+	"\vpaid_amount\x18\x01 \x01(\x03R\n" +
+	"paidAmount\x12\x1d\n" +
+	"\n" +
+	"due_amount\x18\x02 \x01(\x03R\tdueAmount\"=\n" +
+	"\x18ChannelPaidByPlatformErr\x12!\n" +
+	"\fchannel_name\x18\x01 \x01(\tR\vchannelName\"\x1b\n" +
+	"\x19CreditCustomerRequiredErr\"p\n" +
+	"\x1bCreditDownPaymentInvalidErr\x12.\n" +
+	"\x13down_payment_amount\x18\x01 \x01(\x03R\x11downPaymentAmount\x12!\n" +
+	"\ftotal_amount\x18\x02 \x01(\x03R\vtotalAmount\"P\n" +
+	"\x14CreditDueDatePastErr\x12\x19\n" +
+	"\bdue_unix\x18\x01 \x01(\x03R\adueUnix\x12\x1d\n" +
+	"\n" +
+	"today_unix\x18\x02 \x01(\x03R\ttodayUnix\"\xee\x01\n" +
+	"\x0fStockExpiredErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1b\n" +
+	"\tunit_name\x18\x03 \x01(\tR\bunitName\x12\x18\n" +
+	"\aexpired\x18\x04 \x01(\x03R\aexpired\x12\x1c\n" +
+	"\tavailable\x18\x05 \x01(\x03R\tavailable\x12\x1c\n" +
+	"\trequested\x18\x06 \x01(\x03R\trequested\x12&\n" +
+	"\x0fexpired_on_unix\x18\a \x01(\x03R\rexpiredOnUnix\"Q\n" +
+	"\rRxRequiredErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"\x89\x01\n" +
+	"\x0eRxNotActiveErr\x12'\n" +
+	"\x0fprescription_id\x18\x01 \x01(\tR\x0eprescriptionId\x12\x13\n" +
+	"\x05rx_no\x18\x02 \x01(\tR\x04rxNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12!\n" +
+	"\fexpires_unix\x18\x04 \x01(\x03R\vexpiresUnix\"i\n" +
+	"\x10RxNotCoveringErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x13\n" +
+	"\x05rx_no\x18\x03 \x01(\tR\x04rxNo\"\xc1\x01\n" +
+	"\x0fRxCoversLessErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x13\n" +
+	"\x05rx_no\x18\x03 \x01(\tR\x04rxNo\x12\x1b\n" +
+	"\tunit_name\x18\x04 \x01(\tR\bunitName\x12\x1c\n" +
+	"\tremaining\x18\x05 \x01(\x03R\tremaining\x12\x1c\n" +
+	"\trequested\x18\x06 \x01(\x03R\trequested\"r\n" +
+	"\x13RxPatientDiffersErr\x12\x13\n" +
+	"\x05rx_no\x18\x01 \x01(\tR\x04rxNo\x12!\n" +
+	"\fpatient_name\x18\x02 \x01(\tR\vpatientName\x12#\n" +
+	"\rcustomer_name\x18\x03 \x01(\tR\fcustomerName\"K\n" +
+	"\x10RxItemsInCartErr\x12\x14\n" +
+	"\x05count\x18\x01 \x01(\x05R\x05count\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"T\n" +
+	"\x10OptionInvalidErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"P\n" +
+	"\x10OptionSoldOutErr\x12\x1b\n" +
+	"\toption_id\x18\x01 \x01(\tR\boptionId\x12\x1f\n" +
+	"\voption_name\x18\x02 \x01(\tR\n" +
+	"optionName\"C\n" +
+	"\x10OptionTooManyErr\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x01 \x01(\tR\tgroupName\x12\x10\n" +
+	"\x03max\x18\x02 \x01(\x05R\x03max\"2\n" +
+	"\x11OptionRequiredErr\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x01 \x01(\tR\tgroupName\"\x18\n" +
+	"\x16OptionsNotAvailableErr\"\x16\n" +
+	"\x14SplitNotAvailableErr\"\x14\n" +
+	"\x12SplitWithCreditErr\"\x12\n" +
+	"\x10TenderInvalidErr\"\x11\n" +
+	"\x0fSplitOneCashErr\"_\n" +
+	"\x13SplitSumMismatchErr\x12%\n" +
+	"\x0etenders_amount\x18\x01 \x01(\x03R\rtendersAmount\x12!\n" +
+	"\ftotal_amount\x18\x02 \x01(\x03R\vtotalAmount\"\x12\n" +
+	"\x10NotSplitEqualErr\"\x13\n" +
+	"\x11ChannelOnTableErr\"D\n" +
+	"\x10NotCreditOpenErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
+	"\asale_no\x18\x02 \x01(\tR\x06saleNo\"E\n" +
+	"\x11AlreadySettledErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x17\n" +
+	"\asale_no\x18\x02 \x01(\tR\x06saleNo\"b\n" +
+	"\n" +
+	"OverpayErr\x12%\n" +
+	"\x0epayment_amount\x18\x01 \x01(\x03R\rpaymentAmount\x12-\n" +
+	"\x12outstanding_amount\x18\x02 \x01(\x03R\x11outstandingAmount\"3\n" +
+	"\x0fPaidOnFutureErr\x12 \n" +
+	"\fpaid_on_unix\x18\x01 \x01(\x03R\n" +
+	"paidOnUnix\"T\n" +
+	"\x13PaidOnBeforeSaleErr\x12 \n" +
+	"\fpaid_on_unix\x18\x01 \x01(\x03R\n" +
+	"paidOnUnix\x12\x1b\n" +
+	"\tsale_unix\x18\x02 \x01(\x03R\bsaleUnix\"\x90\x18\n" +
+	"\x0eSaleServiceErr\x12W\n" +
+	"\x14product_not_sellable\x18\x01 \x01(\v2#.pos_iface.v1.ProductNotSellableErrH\x00R\x12productNotSellable\x12K\n" +
+	"\x10product_sold_out\x18\x02 \x01(\v2\x1f.pos_iface.v1.ProductSoldOutErrH\x00R\x0eproductSoldOut\x12U\n" +
+	"\x14product_not_sold_now\x18\x03 \x01(\v2\".pos_iface.v1.ProductNotSoldNowErrH\x00R\x11productNotSoldNow\x12N\n" +
+	"\x11unit_not_sellable\x18\x04 \x01(\v2 .pos_iface.v1.UnitNotSellableErrH\x00R\x0funitNotSellable\x12;\n" +
+	"\n" +
+	"cart_empty\x18\x05 \x01(\v2\x1a.pos_iface.v1.CartEmptyErrH\x00R\tcartEmpty\x12<\n" +
+	"\tnot_draft\x18\x06 \x01(\v2\x1d.pos_iface.v1.SaleNotDraftErrH\x00R\bnotDraft\x12H\n" +
+	"\rnot_completed\x18\a \x01(\v2!.pos_iface.v1.SaleNotCompletedErrH\x00R\fnotCompleted\x12E\n" +
+	"\x0ebill_part_paid\x18\b \x01(\v2\x1d.pos_iface.v1.BillPartPaidErrH\x00R\fbillPartPaid\x12;\n" +
+	"\n" +
+	"order_sent\x18\t \x01(\v2\x1a.pos_iface.v1.OrderSentErrH\x00R\torderSent\x125\n" +
+	"\bon_table\x18\n" +
+	" \x01(\v2\x18.pos_iface.v1.OnTableErrH\x00R\aonTable\x12W\n" +
+	"\x14refund_window_passed\x18\v \x01(\v2#.pos_iface.v1.RefundWindowPassedErrH\x00R\x12refundWindowPassed\x12?\n" +
+	"\fpaid_too_low\x18\f \x01(\v2\x1b.pos_iface.v1.PaidTooLowErrH\x00R\n" +
+	"paidTooLow\x12a\n" +
+	"\x18channel_paid_by_platform\x18\r \x01(\v2&.pos_iface.v1.ChannelPaidByPlatformErrH\x00R\x15channelPaidByPlatform\x12c\n" +
+	"\x18credit_customer_required\x18\x0e \x01(\v2'.pos_iface.v1.CreditCustomerRequiredErrH\x00R\x16creditCustomerRequired\x12j\n" +
+	"\x1bcredit_down_payment_invalid\x18\x0f \x01(\v2).pos_iface.v1.CreditDownPaymentInvalidErrH\x00R\x18creditDownPaymentInvalid\x12U\n" +
+	"\x14credit_due_date_past\x18\x10 \x01(\v2\".pos_iface.v1.CreditDueDatePastErrH\x00R\x11creditDueDatePast\x12D\n" +
+	"\rstock_expired\x18\x11 \x01(\v2\x1d.pos_iface.v1.StockExpiredErrH\x00R\fstockExpired\x12>\n" +
+	"\vrx_required\x18\x12 \x01(\v2\x1b.pos_iface.v1.RxRequiredErrH\x00R\n" +
+	"rxRequired\x12B\n" +
+	"\rrx_not_active\x18\x13 \x01(\v2\x1c.pos_iface.v1.RxNotActiveErrH\x00R\vrxNotActive\x12H\n" +
+	"\x0frx_not_covering\x18\x14 \x01(\v2\x1e.pos_iface.v1.RxNotCoveringErrH\x00R\rrxNotCovering\x12E\n" +
+	"\x0erx_covers_less\x18\x15 \x01(\v2\x1d.pos_iface.v1.RxCoversLessErrH\x00R\frxCoversLess\x12Q\n" +
+	"\x12rx_patient_differs\x18\x16 \x01(\v2!.pos_iface.v1.RxPatientDiffersErrH\x00R\x10rxPatientDiffers\x12I\n" +
+	"\x10rx_items_in_cart\x18\x17 \x01(\v2\x1e.pos_iface.v1.RxItemsInCartErrH\x00R\rrxItemsInCart\x12G\n" +
+	"\x0eoption_invalid\x18\x18 \x01(\v2\x1e.pos_iface.v1.OptionInvalidErrH\x00R\roptionInvalid\x12H\n" +
+	"\x0foption_sold_out\x18\x19 \x01(\v2\x1e.pos_iface.v1.OptionSoldOutErrH\x00R\roptionSoldOut\x12H\n" +
+	"\x0foption_too_many\x18\x1a \x01(\v2\x1e.pos_iface.v1.OptionTooManyErrH\x00R\roptionTooMany\x12J\n" +
+	"\x0foption_required\x18\x1b \x01(\v2\x1f.pos_iface.v1.OptionRequiredErrH\x00R\x0eoptionRequired\x12Z\n" +
+	"\x15options_not_available\x18\x1c \x01(\v2$.pos_iface.v1.OptionsNotAvailableErrH\x00R\x13optionsNotAvailable\x12T\n" +
+	"\x13split_not_available\x18\x1d \x01(\v2\".pos_iface.v1.SplitNotAvailableErrH\x00R\x11splitNotAvailable\x12N\n" +
+	"\x11split_with_credit\x18\x1e \x01(\v2 .pos_iface.v1.SplitWithCreditErrH\x00R\x0fsplitWithCredit\x12G\n" +
+	"\x0etender_invalid\x18\x1f \x01(\v2\x1e.pos_iface.v1.TenderInvalidErrH\x00R\rtenderInvalid\x12E\n" +
+	"\x0esplit_one_cash\x18  \x01(\v2\x1d.pos_iface.v1.SplitOneCashErrH\x00R\fsplitOneCash\x12Q\n" +
+	"\x12split_sum_mismatch\x18! \x01(\v2!.pos_iface.v1.SplitSumMismatchErrH\x00R\x10splitSumMismatch\x12H\n" +
+	"\x0fnot_split_equal\x18\" \x01(\v2\x1e.pos_iface.v1.NotSplitEqualErrH\x00R\rnotSplitEqual\x12K\n" +
+	"\x10channel_on_table\x18# \x01(\v2\x1f.pos_iface.v1.ChannelOnTableErrH\x00R\x0echannelOnTable\x12H\n" +
+	"\x0fnot_credit_open\x18$ \x01(\v2\x1e.pos_iface.v1.NotCreditOpenErrH\x00R\rnotCreditOpen\x12J\n" +
+	"\x0falready_settled\x18% \x01(\v2\x1f.pos_iface.v1.AlreadySettledErrH\x00R\x0ealreadySettled\x124\n" +
+	"\aoverpay\x18& \x01(\v2\x18.pos_iface.v1.OverpayErrH\x00R\aoverpay\x12E\n" +
+	"\x0epaid_on_future\x18' \x01(\v2\x1d.pos_iface.v1.PaidOnFutureErrH\x00R\fpaidOnFuture\x12R\n" +
+	"\x13paid_on_before_sale\x18( \x01(\v2!.pos_iface.v1.PaidOnBeforeSaleErrH\x00R\x10paidOnBeforeSaleB\a\n" +
+	"\x05error*\x7f\n" +
 	"\rPaymentSource\x12\x1e\n" +
 	"\x1aPAYMENT_SOURCE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PAYMENT_SOURCE_CASH\x10\x01\x12\x1b\n" +
@@ -5513,7 +8471,7 @@ func file_pos_iface_v1_sale_proto_rawDescGZIP() []byte {
 }
 
 var file_pos_iface_v1_sale_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_pos_iface_v1_sale_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
+var file_pos_iface_v1_sale_proto_msgTypes = make([]protoimpl.MessageInfo, 106)
 var file_pos_iface_v1_sale_proto_goTypes = []any{
 	(PaymentSource)(0),                    // 0: pos_iface.v1.PaymentSource
 	(TenderMethod)(0),                     // 1: pos_iface.v1.TenderMethod
@@ -5587,118 +8545,199 @@ var file_pos_iface_v1_sale_proto_goTypes = []any{
 	(*GetMyPerformanceResponse)(nil),      // 69: pos_iface.v1.GetMyPerformanceResponse
 	(*PrintReceiptRequest)(nil),           // 70: pos_iface.v1.PrintReceiptRequest
 	(*PrintReceiptResponse)(nil),          // 71: pos_iface.v1.PrintReceiptResponse
+	(*ProductNotSellableErr)(nil),         // 72: pos_iface.v1.ProductNotSellableErr
+	(*ProductSoldOutErr)(nil),             // 73: pos_iface.v1.ProductSoldOutErr
+	(*ProductNotSoldNowErr)(nil),          // 74: pos_iface.v1.ProductNotSoldNowErr
+	(*UnitNotSellableErr)(nil),            // 75: pos_iface.v1.UnitNotSellableErr
+	(*CartEmptyErr)(nil),                  // 76: pos_iface.v1.CartEmptyErr
+	(*SaleNotDraftErr)(nil),               // 77: pos_iface.v1.SaleNotDraftErr
+	(*SaleNotCompletedErr)(nil),           // 78: pos_iface.v1.SaleNotCompletedErr
+	(*BillPartPaidErr)(nil),               // 79: pos_iface.v1.BillPartPaidErr
+	(*OrderSentErr)(nil),                  // 80: pos_iface.v1.OrderSentErr
+	(*OnTableErr)(nil),                    // 81: pos_iface.v1.OnTableErr
+	(*RefundWindowPassedErr)(nil),         // 82: pos_iface.v1.RefundWindowPassedErr
+	(*PaidTooLowErr)(nil),                 // 83: pos_iface.v1.PaidTooLowErr
+	(*ChannelPaidByPlatformErr)(nil),      // 84: pos_iface.v1.ChannelPaidByPlatformErr
+	(*CreditCustomerRequiredErr)(nil),     // 85: pos_iface.v1.CreditCustomerRequiredErr
+	(*CreditDownPaymentInvalidErr)(nil),   // 86: pos_iface.v1.CreditDownPaymentInvalidErr
+	(*CreditDueDatePastErr)(nil),          // 87: pos_iface.v1.CreditDueDatePastErr
+	(*StockExpiredErr)(nil),               // 88: pos_iface.v1.StockExpiredErr
+	(*RxRequiredErr)(nil),                 // 89: pos_iface.v1.RxRequiredErr
+	(*RxNotActiveErr)(nil),                // 90: pos_iface.v1.RxNotActiveErr
+	(*RxNotCoveringErr)(nil),              // 91: pos_iface.v1.RxNotCoveringErr
+	(*RxCoversLessErr)(nil),               // 92: pos_iface.v1.RxCoversLessErr
+	(*RxPatientDiffersErr)(nil),           // 93: pos_iface.v1.RxPatientDiffersErr
+	(*RxItemsInCartErr)(nil),              // 94: pos_iface.v1.RxItemsInCartErr
+	(*OptionInvalidErr)(nil),              // 95: pos_iface.v1.OptionInvalidErr
+	(*OptionSoldOutErr)(nil),              // 96: pos_iface.v1.OptionSoldOutErr
+	(*OptionTooManyErr)(nil),              // 97: pos_iface.v1.OptionTooManyErr
+	(*OptionRequiredErr)(nil),             // 98: pos_iface.v1.OptionRequiredErr
+	(*OptionsNotAvailableErr)(nil),        // 99: pos_iface.v1.OptionsNotAvailableErr
+	(*SplitNotAvailableErr)(nil),          // 100: pos_iface.v1.SplitNotAvailableErr
+	(*SplitWithCreditErr)(nil),            // 101: pos_iface.v1.SplitWithCreditErr
+	(*TenderInvalidErr)(nil),              // 102: pos_iface.v1.TenderInvalidErr
+	(*SplitOneCashErr)(nil),               // 103: pos_iface.v1.SplitOneCashErr
+	(*SplitSumMismatchErr)(nil),           // 104: pos_iface.v1.SplitSumMismatchErr
+	(*NotSplitEqualErr)(nil),              // 105: pos_iface.v1.NotSplitEqualErr
+	(*ChannelOnTableErr)(nil),             // 106: pos_iface.v1.ChannelOnTableErr
+	(*NotCreditOpenErr)(nil),              // 107: pos_iface.v1.NotCreditOpenErr
+	(*AlreadySettledErr)(nil),             // 108: pos_iface.v1.AlreadySettledErr
+	(*OverpayErr)(nil),                    // 109: pos_iface.v1.OverpayErr
+	(*PaidOnFutureErr)(nil),               // 110: pos_iface.v1.PaidOnFutureErr
+	(*PaidOnBeforeSaleErr)(nil),           // 111: pos_iface.v1.PaidOnBeforeSaleErr
+	(*SaleServiceErr)(nil),                // 112: pos_iface.v1.SaleServiceErr
 }
 var file_pos_iface_v1_sale_proto_depIdxs = []int32{
-	1,  // 0: pos_iface.v1.SaleTender.method:type_name -> pos_iface.v1.TenderMethod
-	1,  // 1: pos_iface.v1.TenderInput.method:type_name -> pos_iface.v1.TenderMethod
-	0,  // 2: pos_iface.v1.SalePayment.payment_source:type_name -> pos_iface.v1.PaymentSource
-	0,  // 3: pos_iface.v1.Sale.payment_source:type_name -> pos_iface.v1.PaymentSource
-	3,  // 4: pos_iface.v1.Sale.status:type_name -> pos_iface.v1.SaleStatus
-	11, // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
-	4,  // 6: pos_iface.v1.Sale.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	9,  // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
-	7,  // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
-	2,  // 9: pos_iface.v1.Sale.order_type:type_name -> pos_iface.v1.OrderType
-	5,  // 10: pos_iface.v1.Sale.kitchen_status:type_name -> pos_iface.v1.KitchenStatus
-	12, // 11: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
-	2,  // 12: pos_iface.v1.SetOrderInfoRequest.order_type:type_name -> pos_iface.v1.OrderType
-	10, // 13: pos_iface.v1.SetOrderInfoResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 14: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
-	1,  // 15: pos_iface.v1.PayBillPartRequest.method:type_name -> pos_iface.v1.TenderMethod
-	10, // 16: pos_iface.v1.PayBillPartResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 17: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 18: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
-	10, // 19: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 20: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	3,  // 21: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
-	4,  // 22: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	2,  // 23: pos_iface.v1.ListSalesRequest.order_type:type_name -> pos_iface.v1.OrderType
-	10, // 24: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
-	10, // 25: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 26: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 27: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 28: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 29: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 30: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 31: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 32: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 33: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 34: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 35: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	8,  // 36: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
-	10, // 37: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 38: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	10, // 39: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
-	0,  // 40: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
-	10, // 41: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
-	60, // 42: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
-	61, // 43: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
-	3,  // 44: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
-	4,  // 45: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
-	2,  // 46: pos_iface.v1.GetSalesSummaryRequest.order_type:type_name -> pos_iface.v1.OrderType
-	6,  // 47: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
-	68, // 48: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
-	23, // 49: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
-	25, // 50: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
-	27, // 51: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
-	29, // 52: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
-	31, // 53: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
-	33, // 54: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
-	35, // 55: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
-	37, // 56: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
-	39, // 57: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
-	41, // 58: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
-	43, // 59: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
-	45, // 60: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
-	47, // 61: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
-	49, // 62: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
-	51, // 63: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
-	53, // 64: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
-	55, // 65: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
-	57, // 66: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
-	59, // 67: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
-	63, // 68: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
-	65, // 69: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
-	67, // 70: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
-	70, // 71: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
-	19, // 72: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
-	21, // 73: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
-	15, // 74: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
-	13, // 75: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
-	17, // 76: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
-	24, // 77: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
-	26, // 78: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
-	28, // 79: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
-	30, // 80: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
-	32, // 81: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
-	34, // 82: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
-	36, // 83: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
-	38, // 84: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
-	40, // 85: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
-	42, // 86: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
-	44, // 87: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
-	46, // 88: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
-	48, // 89: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
-	50, // 90: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
-	52, // 91: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
-	54, // 92: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
-	56, // 93: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
-	58, // 94: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
-	62, // 95: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
-	64, // 96: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
-	66, // 97: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
-	69, // 98: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
-	71, // 99: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
-	20, // 100: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
-	22, // 101: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
-	16, // 102: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
-	14, // 103: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
-	18, // 104: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
-	77, // [77:105] is the sub-list for method output_type
-	49, // [49:77] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	1,   // 0: pos_iface.v1.SaleTender.method:type_name -> pos_iface.v1.TenderMethod
+	1,   // 1: pos_iface.v1.TenderInput.method:type_name -> pos_iface.v1.TenderMethod
+	0,   // 2: pos_iface.v1.SalePayment.payment_source:type_name -> pos_iface.v1.PaymentSource
+	0,   // 3: pos_iface.v1.Sale.payment_source:type_name -> pos_iface.v1.PaymentSource
+	3,   // 4: pos_iface.v1.Sale.status:type_name -> pos_iface.v1.SaleStatus
+	11,  // 5: pos_iface.v1.Sale.items:type_name -> pos_iface.v1.SaleItem
+	4,   // 6: pos_iface.v1.Sale.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	9,   // 7: pos_iface.v1.Sale.payments:type_name -> pos_iface.v1.SalePayment
+	7,   // 8: pos_iface.v1.Sale.tenders:type_name -> pos_iface.v1.SaleTender
+	2,   // 9: pos_iface.v1.Sale.order_type:type_name -> pos_iface.v1.OrderType
+	5,   // 10: pos_iface.v1.Sale.kitchen_status:type_name -> pos_iface.v1.KitchenStatus
+	12,  // 11: pos_iface.v1.SaleItem.options:type_name -> pos_iface.v1.SaleItemOption
+	2,   // 12: pos_iface.v1.SetOrderInfoRequest.order_type:type_name -> pos_iface.v1.OrderType
+	10,  // 13: pos_iface.v1.SetOrderInfoResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 14: pos_iface.v1.SetItemOptionsResponse.sale:type_name -> pos_iface.v1.Sale
+	1,   // 15: pos_iface.v1.PayBillPartRequest.method:type_name -> pos_iface.v1.TenderMethod
+	10,  // 16: pos_iface.v1.PayBillPartResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 17: pos_iface.v1.SendSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 18: pos_iface.v1.ListOpenOrdersResponse.orders:type_name -> pos_iface.v1.Sale
+	10,  // 19: pos_iface.v1.StartSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 20: pos_iface.v1.GetSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	3,   // 21: pos_iface.v1.ListSalesRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,   // 22: pos_iface.v1.ListSalesRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	2,   // 23: pos_iface.v1.ListSalesRequest.order_type:type_name -> pos_iface.v1.OrderType
+	10,  // 24: pos_iface.v1.ListSalesResponse.sales:type_name -> pos_iface.v1.Sale
+	10,  // 25: pos_iface.v1.AddItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 26: pos_iface.v1.SetItemQuantityResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 27: pos_iface.v1.RemoveItemResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 28: pos_iface.v1.SetSaleCustomerResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 29: pos_iface.v1.AttachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 30: pos_iface.v1.DetachPrescriptionResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 31: pos_iface.v1.SetServiceFeeResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 32: pos_iface.v1.SetLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 33: pos_iface.v1.ClearLineDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 34: pos_iface.v1.SetCartDiscountResponse.sale:type_name -> pos_iface.v1.Sale
+	0,   // 35: pos_iface.v1.CompleteSaleRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	8,   // 36: pos_iface.v1.CompleteSaleRequest.tenders:type_name -> pos_iface.v1.TenderInput
+	10,  // 37: pos_iface.v1.CompleteSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 38: pos_iface.v1.VoidSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	10,  // 39: pos_iface.v1.RefundSaleResponse.sale:type_name -> pos_iface.v1.Sale
+	0,   // 40: pos_iface.v1.ReceiveSalePaymentRequest.payment_source:type_name -> pos_iface.v1.PaymentSource
+	10,  // 41: pos_iface.v1.ReceiveSalePaymentResponse.sale:type_name -> pos_iface.v1.Sale
+	60,  // 42: pos_iface.v1.GetReceivablesSummaryResponse.aging:type_name -> pos_iface.v1.ReceivablesAgingBucket
+	61,  // 43: pos_iface.v1.GetReceivablesSummaryResponse.customers:type_name -> pos_iface.v1.ReceivableCustomer
+	3,   // 44: pos_iface.v1.GetSalesSummaryRequest.status:type_name -> pos_iface.v1.SaleStatus
+	4,   // 45: pos_iface.v1.GetSalesSummaryRequest.payment_status:type_name -> pos_iface.v1.SalePaymentStatus
+	2,   // 46: pos_iface.v1.GetSalesSummaryRequest.order_type:type_name -> pos_iface.v1.OrderType
+	6,   // 47: pos_iface.v1.GetMyPerformanceRequest.granularity:type_name -> pos_iface.v1.PerformanceGranularity
+	68,  // 48: pos_iface.v1.GetMyPerformanceResponse.buckets:type_name -> pos_iface.v1.PerformanceBucket
+	72,  // 49: pos_iface.v1.SaleServiceErr.product_not_sellable:type_name -> pos_iface.v1.ProductNotSellableErr
+	73,  // 50: pos_iface.v1.SaleServiceErr.product_sold_out:type_name -> pos_iface.v1.ProductSoldOutErr
+	74,  // 51: pos_iface.v1.SaleServiceErr.product_not_sold_now:type_name -> pos_iface.v1.ProductNotSoldNowErr
+	75,  // 52: pos_iface.v1.SaleServiceErr.unit_not_sellable:type_name -> pos_iface.v1.UnitNotSellableErr
+	76,  // 53: pos_iface.v1.SaleServiceErr.cart_empty:type_name -> pos_iface.v1.CartEmptyErr
+	77,  // 54: pos_iface.v1.SaleServiceErr.not_draft:type_name -> pos_iface.v1.SaleNotDraftErr
+	78,  // 55: pos_iface.v1.SaleServiceErr.not_completed:type_name -> pos_iface.v1.SaleNotCompletedErr
+	79,  // 56: pos_iface.v1.SaleServiceErr.bill_part_paid:type_name -> pos_iface.v1.BillPartPaidErr
+	80,  // 57: pos_iface.v1.SaleServiceErr.order_sent:type_name -> pos_iface.v1.OrderSentErr
+	81,  // 58: pos_iface.v1.SaleServiceErr.on_table:type_name -> pos_iface.v1.OnTableErr
+	82,  // 59: pos_iface.v1.SaleServiceErr.refund_window_passed:type_name -> pos_iface.v1.RefundWindowPassedErr
+	83,  // 60: pos_iface.v1.SaleServiceErr.paid_too_low:type_name -> pos_iface.v1.PaidTooLowErr
+	84,  // 61: pos_iface.v1.SaleServiceErr.channel_paid_by_platform:type_name -> pos_iface.v1.ChannelPaidByPlatformErr
+	85,  // 62: pos_iface.v1.SaleServiceErr.credit_customer_required:type_name -> pos_iface.v1.CreditCustomerRequiredErr
+	86,  // 63: pos_iface.v1.SaleServiceErr.credit_down_payment_invalid:type_name -> pos_iface.v1.CreditDownPaymentInvalidErr
+	87,  // 64: pos_iface.v1.SaleServiceErr.credit_due_date_past:type_name -> pos_iface.v1.CreditDueDatePastErr
+	88,  // 65: pos_iface.v1.SaleServiceErr.stock_expired:type_name -> pos_iface.v1.StockExpiredErr
+	89,  // 66: pos_iface.v1.SaleServiceErr.rx_required:type_name -> pos_iface.v1.RxRequiredErr
+	90,  // 67: pos_iface.v1.SaleServiceErr.rx_not_active:type_name -> pos_iface.v1.RxNotActiveErr
+	91,  // 68: pos_iface.v1.SaleServiceErr.rx_not_covering:type_name -> pos_iface.v1.RxNotCoveringErr
+	92,  // 69: pos_iface.v1.SaleServiceErr.rx_covers_less:type_name -> pos_iface.v1.RxCoversLessErr
+	93,  // 70: pos_iface.v1.SaleServiceErr.rx_patient_differs:type_name -> pos_iface.v1.RxPatientDiffersErr
+	94,  // 71: pos_iface.v1.SaleServiceErr.rx_items_in_cart:type_name -> pos_iface.v1.RxItemsInCartErr
+	95,  // 72: pos_iface.v1.SaleServiceErr.option_invalid:type_name -> pos_iface.v1.OptionInvalidErr
+	96,  // 73: pos_iface.v1.SaleServiceErr.option_sold_out:type_name -> pos_iface.v1.OptionSoldOutErr
+	97,  // 74: pos_iface.v1.SaleServiceErr.option_too_many:type_name -> pos_iface.v1.OptionTooManyErr
+	98,  // 75: pos_iface.v1.SaleServiceErr.option_required:type_name -> pos_iface.v1.OptionRequiredErr
+	99,  // 76: pos_iface.v1.SaleServiceErr.options_not_available:type_name -> pos_iface.v1.OptionsNotAvailableErr
+	100, // 77: pos_iface.v1.SaleServiceErr.split_not_available:type_name -> pos_iface.v1.SplitNotAvailableErr
+	101, // 78: pos_iface.v1.SaleServiceErr.split_with_credit:type_name -> pos_iface.v1.SplitWithCreditErr
+	102, // 79: pos_iface.v1.SaleServiceErr.tender_invalid:type_name -> pos_iface.v1.TenderInvalidErr
+	103, // 80: pos_iface.v1.SaleServiceErr.split_one_cash:type_name -> pos_iface.v1.SplitOneCashErr
+	104, // 81: pos_iface.v1.SaleServiceErr.split_sum_mismatch:type_name -> pos_iface.v1.SplitSumMismatchErr
+	105, // 82: pos_iface.v1.SaleServiceErr.not_split_equal:type_name -> pos_iface.v1.NotSplitEqualErr
+	106, // 83: pos_iface.v1.SaleServiceErr.channel_on_table:type_name -> pos_iface.v1.ChannelOnTableErr
+	107, // 84: pos_iface.v1.SaleServiceErr.not_credit_open:type_name -> pos_iface.v1.NotCreditOpenErr
+	108, // 85: pos_iface.v1.SaleServiceErr.already_settled:type_name -> pos_iface.v1.AlreadySettledErr
+	109, // 86: pos_iface.v1.SaleServiceErr.overpay:type_name -> pos_iface.v1.OverpayErr
+	110, // 87: pos_iface.v1.SaleServiceErr.paid_on_future:type_name -> pos_iface.v1.PaidOnFutureErr
+	111, // 88: pos_iface.v1.SaleServiceErr.paid_on_before_sale:type_name -> pos_iface.v1.PaidOnBeforeSaleErr
+	23,  // 89: pos_iface.v1.SaleService.StartSale:input_type -> pos_iface.v1.StartSaleRequest
+	25,  // 90: pos_iface.v1.SaleService.GetSale:input_type -> pos_iface.v1.GetSaleRequest
+	27,  // 91: pos_iface.v1.SaleService.ListSales:input_type -> pos_iface.v1.ListSalesRequest
+	29,  // 92: pos_iface.v1.SaleService.AddItem:input_type -> pos_iface.v1.AddItemRequest
+	31,  // 93: pos_iface.v1.SaleService.SetItemQuantity:input_type -> pos_iface.v1.SetItemQuantityRequest
+	33,  // 94: pos_iface.v1.SaleService.RemoveItem:input_type -> pos_iface.v1.RemoveItemRequest
+	35,  // 95: pos_iface.v1.SaleService.SetSaleCustomer:input_type -> pos_iface.v1.SetSaleCustomerRequest
+	37,  // 96: pos_iface.v1.SaleService.AttachPrescription:input_type -> pos_iface.v1.AttachPrescriptionRequest
+	39,  // 97: pos_iface.v1.SaleService.DetachPrescription:input_type -> pos_iface.v1.DetachPrescriptionRequest
+	41,  // 98: pos_iface.v1.SaleService.SetServiceFee:input_type -> pos_iface.v1.SetServiceFeeRequest
+	43,  // 99: pos_iface.v1.SaleService.SetLineDiscount:input_type -> pos_iface.v1.SetLineDiscountRequest
+	45,  // 100: pos_iface.v1.SaleService.ClearLineDiscount:input_type -> pos_iface.v1.ClearLineDiscountRequest
+	47,  // 101: pos_iface.v1.SaleService.SetCartDiscount:input_type -> pos_iface.v1.SetCartDiscountRequest
+	49,  // 102: pos_iface.v1.SaleService.CompleteSale:input_type -> pos_iface.v1.CompleteSaleRequest
+	51,  // 103: pos_iface.v1.SaleService.VoidSale:input_type -> pos_iface.v1.VoidSaleRequest
+	53,  // 104: pos_iface.v1.SaleService.DiscardSale:input_type -> pos_iface.v1.DiscardSaleRequest
+	55,  // 105: pos_iface.v1.SaleService.RefundSale:input_type -> pos_iface.v1.RefundSaleRequest
+	57,  // 106: pos_iface.v1.SaleService.ReceiveSalePayment:input_type -> pos_iface.v1.ReceiveSalePaymentRequest
+	59,  // 107: pos_iface.v1.SaleService.GetReceivablesSummary:input_type -> pos_iface.v1.GetReceivablesSummaryRequest
+	63,  // 108: pos_iface.v1.SaleService.GetTodaySnapshot:input_type -> pos_iface.v1.GetTodaySnapshotRequest
+	65,  // 109: pos_iface.v1.SaleService.GetSalesSummary:input_type -> pos_iface.v1.GetSalesSummaryRequest
+	67,  // 110: pos_iface.v1.SaleService.GetMyPerformance:input_type -> pos_iface.v1.GetMyPerformanceRequest
+	70,  // 111: pos_iface.v1.SaleService.PrintReceipt:input_type -> pos_iface.v1.PrintReceiptRequest
+	19,  // 112: pos_iface.v1.SaleService.SendSale:input_type -> pos_iface.v1.SendSaleRequest
+	21,  // 113: pos_iface.v1.SaleService.ListOpenOrders:input_type -> pos_iface.v1.ListOpenOrdersRequest
+	15,  // 114: pos_iface.v1.SaleService.SetItemOptions:input_type -> pos_iface.v1.SetItemOptionsRequest
+	13,  // 115: pos_iface.v1.SaleService.SetOrderInfo:input_type -> pos_iface.v1.SetOrderInfoRequest
+	17,  // 116: pos_iface.v1.SaleService.PayBillPart:input_type -> pos_iface.v1.PayBillPartRequest
+	24,  // 117: pos_iface.v1.SaleService.StartSale:output_type -> pos_iface.v1.StartSaleResponse
+	26,  // 118: pos_iface.v1.SaleService.GetSale:output_type -> pos_iface.v1.GetSaleResponse
+	28,  // 119: pos_iface.v1.SaleService.ListSales:output_type -> pos_iface.v1.ListSalesResponse
+	30,  // 120: pos_iface.v1.SaleService.AddItem:output_type -> pos_iface.v1.AddItemResponse
+	32,  // 121: pos_iface.v1.SaleService.SetItemQuantity:output_type -> pos_iface.v1.SetItemQuantityResponse
+	34,  // 122: pos_iface.v1.SaleService.RemoveItem:output_type -> pos_iface.v1.RemoveItemResponse
+	36,  // 123: pos_iface.v1.SaleService.SetSaleCustomer:output_type -> pos_iface.v1.SetSaleCustomerResponse
+	38,  // 124: pos_iface.v1.SaleService.AttachPrescription:output_type -> pos_iface.v1.AttachPrescriptionResponse
+	40,  // 125: pos_iface.v1.SaleService.DetachPrescription:output_type -> pos_iface.v1.DetachPrescriptionResponse
+	42,  // 126: pos_iface.v1.SaleService.SetServiceFee:output_type -> pos_iface.v1.SetServiceFeeResponse
+	44,  // 127: pos_iface.v1.SaleService.SetLineDiscount:output_type -> pos_iface.v1.SetLineDiscountResponse
+	46,  // 128: pos_iface.v1.SaleService.ClearLineDiscount:output_type -> pos_iface.v1.ClearLineDiscountResponse
+	48,  // 129: pos_iface.v1.SaleService.SetCartDiscount:output_type -> pos_iface.v1.SetCartDiscountResponse
+	50,  // 130: pos_iface.v1.SaleService.CompleteSale:output_type -> pos_iface.v1.CompleteSaleResponse
+	52,  // 131: pos_iface.v1.SaleService.VoidSale:output_type -> pos_iface.v1.VoidSaleResponse
+	54,  // 132: pos_iface.v1.SaleService.DiscardSale:output_type -> pos_iface.v1.DiscardSaleResponse
+	56,  // 133: pos_iface.v1.SaleService.RefundSale:output_type -> pos_iface.v1.RefundSaleResponse
+	58,  // 134: pos_iface.v1.SaleService.ReceiveSalePayment:output_type -> pos_iface.v1.ReceiveSalePaymentResponse
+	62,  // 135: pos_iface.v1.SaleService.GetReceivablesSummary:output_type -> pos_iface.v1.GetReceivablesSummaryResponse
+	64,  // 136: pos_iface.v1.SaleService.GetTodaySnapshot:output_type -> pos_iface.v1.GetTodaySnapshotResponse
+	66,  // 137: pos_iface.v1.SaleService.GetSalesSummary:output_type -> pos_iface.v1.GetSalesSummaryResponse
+	69,  // 138: pos_iface.v1.SaleService.GetMyPerformance:output_type -> pos_iface.v1.GetMyPerformanceResponse
+	71,  // 139: pos_iface.v1.SaleService.PrintReceipt:output_type -> pos_iface.v1.PrintReceiptResponse
+	20,  // 140: pos_iface.v1.SaleService.SendSale:output_type -> pos_iface.v1.SendSaleResponse
+	22,  // 141: pos_iface.v1.SaleService.ListOpenOrders:output_type -> pos_iface.v1.ListOpenOrdersResponse
+	16,  // 142: pos_iface.v1.SaleService.SetItemOptions:output_type -> pos_iface.v1.SetItemOptionsResponse
+	14,  // 143: pos_iface.v1.SaleService.SetOrderInfo:output_type -> pos_iface.v1.SetOrderInfoResponse
+	18,  // 144: pos_iface.v1.SaleService.PayBillPart:output_type -> pos_iface.v1.PayBillPartResponse
+	117, // [117:145] is the sub-list for method output_type
+	89,  // [89:117] is the sub-list for method input_type
+	89,  // [89:89] is the sub-list for extension type_name
+	89,  // [89:89] is the sub-list for extension extendee
+	0,   // [0:89] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_sale_proto_init() }
@@ -5707,13 +8746,55 @@ func file_pos_iface_v1_sale_proto_init() {
 		return
 	}
 	file_pos_iface_v1_sale_proto_msgTypes[6].OneofWrappers = []any{}
+	file_pos_iface_v1_sale_proto_msgTypes[105].OneofWrappers = []any{
+		(*SaleServiceErr_ProductNotSellable)(nil),
+		(*SaleServiceErr_ProductSoldOut)(nil),
+		(*SaleServiceErr_ProductNotSoldNow)(nil),
+		(*SaleServiceErr_UnitNotSellable)(nil),
+		(*SaleServiceErr_CartEmpty)(nil),
+		(*SaleServiceErr_NotDraft)(nil),
+		(*SaleServiceErr_NotCompleted)(nil),
+		(*SaleServiceErr_BillPartPaid)(nil),
+		(*SaleServiceErr_OrderSent)(nil),
+		(*SaleServiceErr_OnTable)(nil),
+		(*SaleServiceErr_RefundWindowPassed)(nil),
+		(*SaleServiceErr_PaidTooLow)(nil),
+		(*SaleServiceErr_ChannelPaidByPlatform)(nil),
+		(*SaleServiceErr_CreditCustomerRequired)(nil),
+		(*SaleServiceErr_CreditDownPaymentInvalid)(nil),
+		(*SaleServiceErr_CreditDueDatePast)(nil),
+		(*SaleServiceErr_StockExpired)(nil),
+		(*SaleServiceErr_RxRequired)(nil),
+		(*SaleServiceErr_RxNotActive)(nil),
+		(*SaleServiceErr_RxNotCovering)(nil),
+		(*SaleServiceErr_RxCoversLess)(nil),
+		(*SaleServiceErr_RxPatientDiffers)(nil),
+		(*SaleServiceErr_RxItemsInCart)(nil),
+		(*SaleServiceErr_OptionInvalid)(nil),
+		(*SaleServiceErr_OptionSoldOut)(nil),
+		(*SaleServiceErr_OptionTooMany)(nil),
+		(*SaleServiceErr_OptionRequired)(nil),
+		(*SaleServiceErr_OptionsNotAvailable)(nil),
+		(*SaleServiceErr_SplitNotAvailable)(nil),
+		(*SaleServiceErr_SplitWithCredit)(nil),
+		(*SaleServiceErr_TenderInvalid)(nil),
+		(*SaleServiceErr_SplitOneCash)(nil),
+		(*SaleServiceErr_SplitSumMismatch)(nil),
+		(*SaleServiceErr_NotSplitEqual)(nil),
+		(*SaleServiceErr_ChannelOnTable)(nil),
+		(*SaleServiceErr_NotCreditOpen)(nil),
+		(*SaleServiceErr_AlreadySettled)(nil),
+		(*SaleServiceErr_Overpay)(nil),
+		(*SaleServiceErr_PaidOnFuture)(nil),
+		(*SaleServiceErr_PaidOnBeforeSale)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_sale_proto_rawDesc), len(file_pos_iface_v1_sale_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   65,
+			NumMessages:   106,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

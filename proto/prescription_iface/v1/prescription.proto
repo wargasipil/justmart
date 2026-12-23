@@ -128,3 +128,18 @@ message UpdatePrescriptionResponse { Prescription prescription = 1; }
 
 message VoidPrescriptionRequest { string id = 1; }
 message VoidPrescriptionResponse { Prescription prescription = 1; }
+
+// ---- Typed errors (docs/errors.md, card E2) ----
+
+message ExpiresBeforeIssuedErr { int64 issued_unix = 1; int64 expires_unix = 2; }
+message AlreadyDispensedErr { string prescription_id = 1; string rx_no = 2; }
+// Only an ACTIVE prescription can be edited.
+message PrescriptionNotEditableErr { string prescription_id = 1; string rx_no = 2; string status = 3; }
+
+message PrescriptionServiceErr {
+  oneof error {
+    ExpiresBeforeIssuedErr expires_before_issued = 1;
+    AlreadyDispensedErr already_dispensed = 2;
+    PrescriptionNotEditableErr not_editable = 3;
+  }
+}

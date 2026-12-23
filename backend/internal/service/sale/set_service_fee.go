@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -18,7 +19,7 @@ func (s *SaleService) SetServiceFee(
 	req *connect.Request[posifacev1.SetServiceFeeRequest],
 ) (*connect.Response[posifacev1.SetServiceFeeResponse], error) {
 	if req.Msg.BiayaJasa < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.fee_negative")
+		return nil, errs.Min("sale.fee_negative", "biaya_jasa", 0)
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)

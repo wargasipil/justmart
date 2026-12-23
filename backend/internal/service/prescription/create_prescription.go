@@ -10,6 +10,7 @@ import (
 
 	prescriptionifacev1 "github.com/justmart/backend/gen/prescription_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,32 +24,32 @@ func (s *PrescriptionService) CreatePrescription(
 		return nil, err
 	}
 	if req.Msg.CustomerId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "prescription.customer_required")
+		return nil, errs.Required("prescription.customer_required", "customer_id")
 	}
 	if strings.TrimSpace(req.Msg.IssuerName) == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "prescription.issuer_required")
+		return nil, errs.Required("prescription.issuer_required", "issuer_name")
 	}
 	if len(req.Msg.Items) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "prescription.items_required")
+		return nil, errs.Required("prescription.items_required", "prescription_items")
 	}
 
 	issued, err := parseDateRequired(req.Msg.IssuedAt, "issued_at")
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, err
 	}
-	expires, err := parseDateMaybe(req.Msg.ExpiresAt)
+	expires, err := parseDateMaybe(req.Msg.ExpiresAt, "expires_at")
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, err
 	}
 	if expires == nil {
 		d := issued.AddDate(0, 0, defaultRxValidityDays)
 		expires = &d
 	}
 	if expires.Before(issued) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "prescription.expires_before_issued")
+		return nil, errExpiresBeforeIssued(issued, *expires)
 	}
 	if req.Msg.BiayaJasa < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "prescription.fee_negative")
+		return nil, errs.Min("prescription.fee_negative", "biaya_jasa", 0)
 	}
 
 	var rx model.Prescription
@@ -78,10 +79,10 @@ func (s *PrescriptionService) CreatePrescription(
 		items := make([]model.PrescriptionItem, 0, len(req.Msg.Items))
 		for _, in := range req.Msg.Items {
 			if in.PrescribedQty <= 0 {
-				return common.TokenError(connect.CodeInvalidArgument, "prescription.qty_invalid")
+				return errs.Min("prescription.qty_invalid", "prescribed_qty", 1)
 			}
 			if strings.TrimSpace(in.ProductId) == "" {
-				return common.TokenError(connect.CodeInvalidArgument, "prescription.item_product_required")
+				return errs.Required("prescription.item_product_required", "product_id")
 			}
 			items = append(items, model.PrescriptionItem{
 				PrescriptionID:     rx.ID,

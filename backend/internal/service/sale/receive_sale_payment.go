@@ -11,6 +11,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -33,24 +34,26 @@ func (s *SaleService) ReceiveSalePayment(
 		return nil, err
 	}
 	if strings.TrimSpace(req.Msg.SaleId) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("sale_id required"))
+		return nil, errSaleIDRequired()
 	}
 	if req.Msg.Amount <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.payment_amount_invalid")
+		return nil, errs.Min("sale.payment_amount_invalid", "amount", 1)
 	}
 	now := time.Now()
 	paidAt := now
 	if req.Msg.PaidOn != 0 {
 		paidAt = time.Unix(req.Msg.PaidOn, 0)
 		if paidAt.After(now.Add(time.Minute)) {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.paid_on_future")
+			return nil, saleErr(connect.CodeInvalidArgument, "sale.paid_on_future", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_PaidOnFuture{PaidOnFuture: &posifacev1.PaidOnFutureErr{PaidOnUnix: req.Msg.PaidOn}},
+			})
 		}
 	}
 	accountID := strings.TrimSpace(req.Msg.AccountId)
 	source := ""
 	if accountID == "" {
 		if source, err = paymentSourceToString(req.Msg.PaymentSource); err != nil {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.payment_destination_required")
+			return nil, errs.Required("sale.payment_destination_required", "account_id")
 		}
 	}
 
@@ -58,26 +61,36 @@ func (s *SaleService) ReceiveSalePayment(
 		var sale model.Sale
 		if err := common.RowLock(tx).Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "sale.not_found")
+				return errSaleNotFound(req.Msg.SaleId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if !sale.IsCredit || sale.Status != saleStatusCompleted {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.not_credit_open")
+			return saleErr(connect.CodeFailedPrecondition, "sale.not_credit_open", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_NotCreditOpen{NotCreditOpen: &posifacev1.NotCreditOpenErr{SaleId: sale.ID, SaleNo: common.Deref(sale.SaleNo)}},
+			})
 		}
 		owed := saleOutstanding(&sale)
 		if owed == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.already_settled")
+			return saleErr(connect.CodeFailedPrecondition, "sale.already_settled", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_AlreadySettled{AlreadySettled: &posifacev1.AlreadySettledErr{SaleId: sale.ID, SaleNo: common.Deref(sale.SaleNo)}},
+			})
 		}
 		if req.Msg.Amount > owed {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.overpay")
+			return saleErr(connect.CodeFailedPrecondition, "sale.overpay", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_Overpay{Overpay: &posifacev1.OverpayErr{PaymentAmount: req.Msg.Amount, OutstandingAmount: owed}},
+			})
 		}
 		// Judged by the shop-local day: a form sends an earlier day as its
 		// midnight, so a payment on the sale's own day books at the sale's
 		// moment rather than being refused.
 		if sale.CompletedAt != nil && paidAt.Before(*sale.CompletedAt) {
 			if localToday(paidAt) < localToday(*sale.CompletedAt) {
-				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_on_before_sale")
+				return saleErr(connect.CodeInvalidArgument, "sale.paid_on_before_sale", &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_PaidOnBeforeSale{PaidOnBeforeSale: &posifacev1.PaidOnBeforeSaleErr{
+						PaidOnUnix: paidAt.Unix(), SaleUnix: sale.CompletedAt.Unix(),
+					}},
+				})
 			}
 			paidAt = *sale.CompletedAt
 		}

@@ -3,12 +3,12 @@ package customer
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	customerifacev1 "github.com/justmart/backend/gen/customer_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -16,12 +16,12 @@ import (
 // appropriate Connect error codes.
 func (s *CustomerService) load(ctx context.Context, id string) (*model.Customer, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("customer.id_required", "id")
 	}
 	var row model.Customer
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&row).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("customer %s not found", id))
+		return nil, errs.NotFound("customer.not_found", "customer", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

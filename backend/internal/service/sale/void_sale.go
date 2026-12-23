@@ -3,7 +3,6 @@ package sale
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
@@ -31,13 +30,12 @@ func (s *SaleService) VoidSale(
 		if err := common.RowLock(tx).
 			Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "sale.not_found")
+				return errSaleNotFound(req.Msg.SaleId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if sale.Status != saleStatusDraft {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only draft sales can be voided; this one is %s", sale.Status))
+			return errNotDraft(&sale)
 		}
 		// Bagi rata (card R7): money already taken for a part cannot vanish
 		// with the bill.
@@ -47,7 +45,7 @@ func (s *SaleService) VoidSale(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if n > 0 {
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
+				return errBillPartPaid(n, sale.SplitParts)
 			}
 		}
 		// Dapur (card R8): cancelling an order the kitchen already had

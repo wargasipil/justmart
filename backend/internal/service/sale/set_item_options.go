@@ -37,11 +37,11 @@ func (s *SaleService) SetItemOptions(
 		var item model.SaleItem
 		if err := tx.Where("id = ? AND sale_id = ?", req.Msg.ItemId, sale.ID).First(&item).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, ItemNotFoundToken)
+				return errItemNotFound(req.Msg.ItemId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		picks, err := resolvePicks(ctx, tx, item.ProductID, req.Msg.OptionIds, true, req.Msg.Note)
+		picks, err := resolvePicks(ctx, tx, &model.Product{ID: item.ProductID, Name: productName(tx, item.ProductID)}, req.Msg.OptionIds, true, req.Msg.Note)
 		if err != nil {
 			return err
 		}

@@ -8,7 +8,9 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -32,15 +34,19 @@ func localToday(now time.Time) string { return now.In(time.Local).Format(dueDate
 func parseDueDate(s string, now time.Time) (string, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return "", common.TokenError(connect.CodeInvalidArgument, "sale.credit_due_date_required")
+		return "", errs.Required("sale.credit_due_date_required", "due_date")
 	}
 	d, err := time.ParseInLocation(dueDateLayout, s, time.Local)
 	if err != nil {
-		return "", common.TokenError(connect.CodeInvalidArgument, "sale.credit_due_date_invalid")
+		return "", errs.Invalid("sale.credit_due_date_invalid", &errorifacev1.InvalidFieldErr{Field: "due_date", Rule: "date", Value: s})
 	}
 	out := d.Format(dueDateLayout)
 	if out < localToday(now) {
-		return "", common.TokenError(connect.CodeInvalidArgument, "sale.credit_due_date_past")
+		return "", saleErr(connect.CodeInvalidArgument, "sale.credit_due_date_past", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_CreditDueDatePast{CreditDueDatePast: &posifacev1.CreditDueDatePastErr{
+				DueUnix: d.Unix(), TodayUnix: unixOfDay(localToday(now)),
+			}},
+		})
 	}
 	return out, nil
 }
@@ -121,14 +127,14 @@ func salePaymentToProto(p *model.SalePayment) *posifacev1.SalePayment {
 // or is archived (the same rule as a supplier payment).
 func checkAccountPostable(tx *gorm.DB, accountID string) error {
 	var acc model.FinancialAccount
-	if err := tx.Select("id, status").Where("id = ?", accountID).First(&acc).Error; err != nil {
+	if err := tx.Select("id, name, status").Where("id = ?", accountID).First(&acc).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return common.TokenError(connect.CodeNotFound, "finance.account_not_found")
+			return errs.NotFound("finance.account_not_found", "account", accountID, "")
 		}
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if acc.Status != "ACTIVE" {
-		return common.TokenError(connect.CodeFailedPrecondition, "finance.account_archived")
+		return errs.Archived("finance.account_archived", "account", acc.ID, acc.Name)
 	}
 	return nil
 }

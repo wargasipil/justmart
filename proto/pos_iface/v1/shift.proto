@@ -241,3 +241,31 @@ service ShiftService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
 }
+
+// ---- Typed errors (docs/errors.md, card E2) ----
+// The ShiftService's own refusals (also sent by a sale / refund / payment
+// that names a shift: shift_required, shift_not_open, wrong_warehouse).
+
+message ShiftRequiredErr {}
+message ShiftNotOpenErr { string shift_id = 1; string drawer_name = 2; int64 closed_unix = 3; }
+message ShiftWrongWarehouseErr { string shift_id = 1; string warehouse_name = 2; }
+message NoDrawerErr {}
+// The drawer already has an open shift.
+message DrawerBusyErr { string drawer_id = 1; string drawer_name = 2; string cashier_name = 3; int64 opened_unix = 4; }
+// An amount outside [min_amount, max_amount]; field = the request field.
+message CashAmountInvalidErr { string field = 1; int64 min_amount = 2; int64 max_amount = 3; }
+// A close's count: each note once, 0-100,000 of each, total at most max_amount.
+// denomination_amount = the offending note (0 = the coins or the total).
+message CashCountInvalidErr { int64 denomination_amount = 1; int64 max_amount = 2; }
+
+message ShiftServiceErr {
+  oneof error {
+    ShiftRequiredErr shift_required = 1;
+    ShiftNotOpenErr shift_not_open = 2;
+    ShiftWrongWarehouseErr wrong_warehouse = 3;
+    NoDrawerErr no_drawer = 4;
+    DrawerBusyErr drawer_busy = 5;
+    CashAmountInvalidErr amount_invalid = 6;
+    CashCountInvalidErr count_invalid = 7;
+  }
+}

@@ -813,3 +813,131 @@ message PrintReceiptResponse {
   // actually went out the wire (mostly for debugging).
   int32 bytes_sent = 1;
 }
+
+// ---- Typed errors (docs/errors.md, card E2) ----
+// The SaleService's own refusals, sent as a Connect error detail (the
+// message stays the token). Common cases (not found, a field rule, not
+// allowed, short stock) are error_iface.v1.CommonErr. Money fields end in
+// _amount (the screen shows Rupiah), dates in _unix (the screen shows a date).
+
+message ProductNotSellableErr { string product_id = 1; string product_name = 2; }
+message ProductSoldOutErr { string product_id = 1; string product_name = 2; }
+message ProductNotSoldNowErr { string product_id = 1; string product_name = 2; }
+// The selling unit asked for is not an active, sellable unit of the product.
+message UnitNotSellableErr { string product_id = 1; string product_name = 2; string unit_id = 3; }
+message CartEmptyErr {}
+// The sale is no longer a DRAFT (completed or voided): a dead cart.
+message SaleNotDraftErr { string sale_id = 1; string sale_no = 2; string status = 3; }
+// Refund / print need a COMPLETED sale.
+message SaleNotCompletedErr { string sale_id = 1; string sale_no = 2; string status = 3; }
+// Bagi rata: a part is paid, the bill is frozen.
+message BillPartPaidErr { int32 paid_parts = 1; int32 split_parts = 2; }
+message OrderSentErr { string sale_id = 1; string order_name = 2; }
+message OnTableErr { string table_id = 1; string table_name = 2; }
+// A refund past the shop's refund window (Pengaturan, days after completion).
+message RefundWindowPassedErr {
+  string sale_id = 1;
+  string sale_no = 2;
+  int32 window_days = 3;
+  int64 completed_unix = 4;
+  int64 deadline_unix = 5;
+}
+// Cash handed over is less than what is due now.
+message PaidTooLowErr { int64 paid_amount = 1; int64 due_amount = 2; }
+message ChannelPaidByPlatformErr { string channel_name = 1; }
+message CreditCustomerRequiredErr {}
+// A Tempo down payment must be below the total.
+message CreditDownPaymentInvalidErr { int64 down_payment_amount = 1; int64 total_amount = 2; }
+message CreditDueDatePastErr { int64 due_unix = 1; int64 today_unix = 2; }
+// A plain line needs more stock than the warehouse has unexpired: `expired`
+// more is there, but past its expiry date (never sold). Quantities in
+// unit_name.
+message StockExpiredErr {
+  string product_id = 1;
+  string product_name = 2;
+  string unit_name = 3;
+  int64 expired = 4;
+  int64 available = 5;
+  int64 requested = 6;
+  int64 expired_on_unix = 7; // the latest expiry date among the expired lots
+}
+// Pharmacy gate ("Wajib scan resep"): the product needs a prescription.
+message RxRequiredErr { string product_id = 1; string product_name = 2; }
+message RxNotActiveErr { string prescription_id = 1; string rx_no = 2; string status = 3; int64 expires_unix = 4; }
+message RxNotCoveringErr { string product_id = 1; string product_name = 2; string rx_no = 3; }
+// The prescription covers only `remaining` more of the product (base unit
+// unit_name); the cart asks `requested`.
+message RxCoversLessErr {
+  string product_id = 1;
+  string product_name = 2;
+  string rx_no = 3;
+  string unit_name = 4;
+  int64 remaining = 5;
+  int64 requested = 6;
+}
+message RxPatientDiffersErr { string rx_no = 1; string patient_name = 2; string customer_name = 3; }
+// Detaching the prescription while prescription-only items are in the cart.
+message RxItemsInCartErr { int32 count = 1; string product_name = 2; }
+message OptionInvalidErr { string product_id = 1; string product_name = 2; }
+message OptionSoldOutErr { string option_id = 1; string option_name = 2; }
+message OptionTooManyErr { string group_name = 1; int32 max = 2; }
+message OptionRequiredErr { string group_name = 1; }
+message OptionsNotAvailableErr {}
+message SplitNotAvailableErr {}
+message SplitWithCreditErr {}
+message TenderInvalidErr {}
+message SplitOneCashErr {}
+message SplitSumMismatchErr { int64 tenders_amount = 1; int64 total_amount = 2; }
+message NotSplitEqualErr {}
+message ChannelOnTableErr {}
+// Tempo payments (Piutang).
+message NotCreditOpenErr { string sale_id = 1; string sale_no = 2; }
+message AlreadySettledErr { string sale_id = 1; string sale_no = 2; }
+message OverpayErr { int64 payment_amount = 1; int64 outstanding_amount = 2; }
+message PaidOnFutureErr { int64 paid_on_unix = 1; }
+message PaidOnBeforeSaleErr { int64 paid_on_unix = 1; int64 sale_unix = 2; }
+
+message SaleServiceErr {
+  oneof error {
+    ProductNotSellableErr product_not_sellable = 1;
+    ProductSoldOutErr product_sold_out = 2;
+    ProductNotSoldNowErr product_not_sold_now = 3;
+    UnitNotSellableErr unit_not_sellable = 4;
+    CartEmptyErr cart_empty = 5;
+    SaleNotDraftErr not_draft = 6;
+    SaleNotCompletedErr not_completed = 7;
+    BillPartPaidErr bill_part_paid = 8;
+    OrderSentErr order_sent = 9;
+    OnTableErr on_table = 10;
+    RefundWindowPassedErr refund_window_passed = 11;
+    PaidTooLowErr paid_too_low = 12;
+    ChannelPaidByPlatformErr channel_paid_by_platform = 13;
+    CreditCustomerRequiredErr credit_customer_required = 14;
+    CreditDownPaymentInvalidErr credit_down_payment_invalid = 15;
+    CreditDueDatePastErr credit_due_date_past = 16;
+    StockExpiredErr stock_expired = 17;
+    RxRequiredErr rx_required = 18;
+    RxNotActiveErr rx_not_active = 19;
+    RxNotCoveringErr rx_not_covering = 20;
+    RxCoversLessErr rx_covers_less = 21;
+    RxPatientDiffersErr rx_patient_differs = 22;
+    RxItemsInCartErr rx_items_in_cart = 23;
+    OptionInvalidErr option_invalid = 24;
+    OptionSoldOutErr option_sold_out = 25;
+    OptionTooManyErr option_too_many = 26;
+    OptionRequiredErr option_required = 27;
+    OptionsNotAvailableErr options_not_available = 28;
+    SplitNotAvailableErr split_not_available = 29;
+    SplitWithCreditErr split_with_credit = 30;
+    TenderInvalidErr tender_invalid = 31;
+    SplitOneCashErr split_one_cash = 32;
+    SplitSumMismatchErr split_sum_mismatch = 33;
+    NotSplitEqualErr not_split_equal = 34;
+    ChannelOnTableErr channel_on_table = 35;
+    NotCreditOpenErr not_credit_open = 36;
+    AlreadySettledErr already_settled = 37;
+    OverpayErr overpay = 38;
+    PaidOnFutureErr paid_on_future = 39;
+    PaidOnBeforeSaleErr paid_on_before_sale = 40;
+  }
+}

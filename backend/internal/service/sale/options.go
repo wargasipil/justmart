@@ -9,6 +9,8 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -39,7 +41,7 @@ type linePicks struct {
 func normalizeNote(note string) (string, error) {
 	n := strings.Join(strings.Fields(note), " ")
 	if utf8.RuneCountInString(n) > common.MaxNoteLen {
-		return "", common.TokenError(connect.CodeInvalidArgument, NoteTooLongToken)
+		return "", errMaxLen(NoteTooLongToken, "note", common.MaxNoteLen)
 	}
 	return n, nil
 }
@@ -48,7 +50,7 @@ func normalizeNote(note string) (string, error) {
 // freezes them. With chosen false and no picks (a scan, a copied cart) every
 // group's default options are picked. Outside a restaurant a dish has no
 // options: picks are refused and the groups are not read.
-func resolvePicks(ctx context.Context, tx *gorm.DB, productID string, optionIDs []string, chosen bool, note string) (*linePicks, error) {
+func resolvePicks(ctx context.Context, tx *gorm.DB, product *model.Product, optionIDs []string, chosen bool, note string) (*linePicks, error) {
 	n, err := normalizeNote(note)
 	if err != nil {
 		return nil, err
@@ -56,18 +58,20 @@ func resolvePicks(ctx context.Context, tx *gorm.DB, productID string, optionIDs 
 	out := &linePicks{note: n}
 	if !common.OptionsActive(ctx, tx) {
 		if len(optionIDs) > 0 {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, OptionsNotAvailableToken)
+			return nil, saleErr(connect.CodeFailedPrecondition, OptionsNotAvailableToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_OptionsNotAvailable{OptionsNotAvailable: &posifacev1.OptionsNotAvailableErr{}},
+			})
 		}
 		out.key = keyOf(nil, n)
 		return out, nil
 	}
 	var groups []model.MenuOptionGroup
-	if err := tx.Where("product_id = ?", productID).Order("sort_order, created_at, id").Find(&groups).Error; err != nil {
+	if err := tx.Where("product_id = ?", product.ID).Order("sort_order, created_at, id").Find(&groups).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if len(groups) == 0 {
 		if len(optionIDs) > 0 {
-			return nil, common.TokenError(connect.CodeInvalidArgument, OptionInvalidToken)
+			return nil, errOptionInvalid(product.ID, product.Name)
 		}
 		out.key = keyOf(nil, n)
 		return out, nil
@@ -95,10 +99,12 @@ func resolvePicks(ctx context.Context, tx *gorm.DB, productID string, optionIDs 
 	for _, id := range optionIDs {
 		id = strings.TrimSpace(id)
 		if _, ok := byID[id]; !ok || picked[id] {
-			return nil, common.TokenError(connect.CodeInvalidArgument, OptionInvalidToken)
+			return nil, errOptionInvalid(product.ID, product.Name)
 		}
 		if byID[id].SoldOut {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, OptionSoldOutToken)
+			return nil, saleErr(connect.CodeFailedPrecondition, OptionSoldOutToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_OptionSoldOut{OptionSoldOut: &posifacev1.OptionSoldOutErr{OptionId: id, OptionName: byID[id].Name}},
+			})
 		}
 		picked[id] = true
 	}
@@ -122,10 +128,14 @@ func resolvePicks(ctx context.Context, tx *gorm.DB, productID string, optionIDs 
 			ids = append(ids, o.ID)
 		}
 		if count > g.MaxSelect {
-			return nil, common.TokenError(connect.CodeInvalidArgument, OptionTooManyToken)
+			return nil, saleErr(connect.CodeInvalidArgument, OptionTooManyToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_OptionTooMany{OptionTooMany: &posifacev1.OptionTooManyErr{GroupName: g.Name, Max: g.MaxSelect}},
+			})
 		}
 		if g.Required && count == 0 {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, OptionRequiredToken)
+			return nil, saleErr(connect.CodeFailedPrecondition, OptionRequiredToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_OptionRequired{OptionRequired: &posifacev1.OptionRequiredErr{GroupName: g.Name}},
+			})
 		}
 	}
 	out.key = keyOf(ids, n)

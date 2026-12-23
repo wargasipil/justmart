@@ -12,8 +12,10 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -72,7 +74,7 @@ func loadDrawer(tx *gorm.DB, id, warehouseID string) (*model.CashDrawer, error) 
 	var d model.CashDrawer
 	err := tx.Where("id = ?", id).First(&d).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) || (err == nil && warehouseID != "" && d.WarehouseID != warehouseID) {
-		return nil, common.TokenError(connect.CodeNotFound, "shift.drawer_not_found")
+		return nil, errDrawerNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -89,7 +91,7 @@ func loadShift(tx *gorm.DB, id string, lock bool) (*model.CashShift, error) {
 	var sh model.CashShift
 	err := q.Where("id = ?", id).First(&sh).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "shift.not_found")
+		return nil, errShiftNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -106,10 +108,10 @@ func mayRead(caller auth.Principal, warehouseID string, sh *model.CashShift) boo
 func cleanName(s string) (string, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
-		return "", common.TokenError(connect.CodeInvalidArgument, "shift.drawer_name_required")
+		return "", errs.Required("shift.drawer_name_required", "name")
 	}
 	if len([]rune(s)) > maxDrawerName {
-		return "", common.TokenError(connect.CodeInvalidArgument, "shift.drawer_name_too_long")
+		return "", errs.Invalid("shift.drawer_name_too_long", &errorifacev1.InvalidFieldErr{Field: "name", Rule: "max_len", Max: maxDrawerName})
 	}
 	return s, nil
 }
@@ -117,7 +119,7 @@ func cleanName(s string) (string, error) {
 func cleanNote(s string) (string, error) {
 	s = strings.TrimSpace(s)
 	if len([]rune(s)) > maxNote {
-		return "", common.TokenError(connect.CodeInvalidArgument, "shift.note_too_long")
+		return "", errNoteTooLong()
 	}
 	return s, nil
 }
@@ -301,7 +303,7 @@ func refundedCash(r saleRow, tenders []model.SaleTender, pays []model.SalePaymen
 // non-negative; zero lines are dropped.
 func countLines(lines []*posifacev1.CashCountLine, coins int64) (int64, string, error) {
 	if coins < 0 || coins > maxCash {
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "shift.count_invalid")
+		return 0, "", errCountInvalid(0)
 	}
 	type line struct {
 		Denomination int64 `json:"denomination"`
@@ -312,7 +314,7 @@ func countLines(lines []*posifacev1.CashCountLine, coins int64) (int64, string, 
 	total := coins
 	for _, l := range lines {
 		if l.GetDenomination() <= 0 || l.GetCount() < 0 || l.GetCount() > 100_000 || seen[l.GetDenomination()] {
-			return 0, "", common.TokenError(connect.CodeInvalidArgument, "shift.count_invalid")
+			return 0, "", errCountInvalid(l.GetDenomination())
 		}
 		seen[l.GetDenomination()] = true
 		if l.GetCount() == 0 {
@@ -322,7 +324,7 @@ func countLines(lines []*posifacev1.CashCountLine, coins int64) (int64, string, 
 		kept = append(kept, line{l.GetDenomination(), l.GetCount()})
 	}
 	if total > maxCash {
-		return 0, "", common.TokenError(connect.CodeInvalidArgument, "shift.count_invalid")
+		return 0, "", errCountInvalid(0)
 	}
 	sort.Slice(kept, func(i, j int) bool { return kept[i].Denomination > kept[j].Denomination })
 	if len(kept) == 0 {

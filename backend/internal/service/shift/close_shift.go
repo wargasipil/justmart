@@ -43,10 +43,10 @@ func (s *ShiftService) CloseShift(
 			return err
 		}
 		if sh.WarehouseID != wh {
-			return common.TokenError(connect.CodeNotFound, "shift.not_found")
+			return errShiftNotFound(req.Msg.ShiftId)
 		}
 		if sh.Status != common.ShiftStatusOpen {
-			return common.TokenError(connect.CodeFailedPrecondition, "shift.not_open")
+			return errShiftNotOpen(tx, sh)
 		}
 		sm, err := shiftSums(tx, sh.ID)
 		if err != nil {

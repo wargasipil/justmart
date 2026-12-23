@@ -66,6 +66,14 @@ const ALLOWED: Record<string, string> = {
   "inventory.products.importHelp": "inventory.products.${column}: old import help, not a column",
   // Server refusals that only a pharmacy can get.
   "serverErrors.prescription.": "PrescriptionService is refused outside a pharmacy",
+  // Card E2: the typed forms of the same refusals (docs/errors.md).
+  "serverErrors.prescriptionService.": "PrescriptionService is refused outside a pharmacy",
+  "serverErrors.entities.prescription": "only a prescription refusal names this entity (pharmacy only)",
+  "serverErrors.fields.issuedAt": "prescription form field, pharmacy only",
+  "serverErrors.fields.issuerName": "prescription form field, pharmacy only",
+  "serverErrors.fields.prescription": "prescription request fields, pharmacy only",
+  "serverErrors.sale.rx": "the till's prescription gate (assertRxCovers / attach), pharmacy only",
+  "serverErrors.saleService.rx": "the till's prescription gate (assertRxCovers / attach), pharmacy only",
   "serverErrors.batch.expiryRequired": "no-expiry refused only for a prescription product in a pharmacy",
   "serverErrors.purchasing.expiryRequired": "no-expiry refused only for a prescription product in a pharmacy",
   "serverErrors.purchasing.expiryPast": "receiving an expired lot is refused only in a pharmacy (retail warns)",

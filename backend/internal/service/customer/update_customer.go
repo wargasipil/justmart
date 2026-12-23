@@ -7,7 +7,7 @@ import (
 	"connectrpc.com/connect"
 
 	customerifacev1 "github.com/justmart/backend/gen/customer_iface/v1"
-	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/errs"
 )
 
 func (s *CustomerService) UpdateCustomer(
@@ -20,7 +20,7 @@ func (s *CustomerService) UpdateCustomer(
 	}
 	name := strings.TrimSpace(req.Msg.Name)
 	if name == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "customer.name_required")
+		return nil, errs.Required("customer.name_required", "name")
 	}
 	updates := map[string]any{
 		"name":    name,

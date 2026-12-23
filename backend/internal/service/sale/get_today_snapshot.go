@@ -2,7 +2,6 @@ package sale
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"connectrpc.com/connect"
@@ -10,6 +9,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -30,8 +30,7 @@ func (s *SaleService) GetTodaySnapshot(
 	// Optional cashier filter — non-OWNER callers may only request their own.
 	cashierID := req.Msg.CashierUserId
 	if cashierID != "" && caller.Role != "OWNER" && cashierID != caller.UserID {
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			errors.New("can only request own snapshot"))
+		return nil, errs.Common(connect.CodeInvalidArgument, "sale.not_own", notAllowed("view_sales"))
 	}
 
 	now := time.Now()

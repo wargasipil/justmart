@@ -2,12 +2,12 @@ package sale
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -28,8 +28,7 @@ func (s *SaleService) GetSale(
 	// sent to the kitchen, still DRAFT, belongs to the floor, so any till may
 	// add to it, take a dish off (BATAL) or take its payment.
 	if (caller.Role == "CASHIER" || caller.Role == "APOTEKER") && sale.CashierUserID != caller.UserID && !sharedOpenOrder(sale) {
-		return nil, connect.NewError(connect.CodePermissionDenied,
-			errors.New("can only view own sale"))
+		return nil, errs.NotAllowed("sale.not_own", "view_sale")
 	}
 	out, err := s.fullToProto(ctx, sale)
 	if err != nil {

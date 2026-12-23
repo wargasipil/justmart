@@ -38,7 +38,7 @@ func (s *ShiftService) UpdateDrawer(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "shift.drawer_name_taken")
+			return errDrawerNameTaken(name)
 		}
 		if !req.Msg.Active {
 			busy, err := common.ExistsBy(tx, &model.CashShift{}, "drawer_id = ? AND status = ?", d.ID, common.ShiftStatusOpen)
@@ -46,7 +46,7 @@ func (s *ShiftService) UpdateDrawer(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if busy {
-				return common.TokenError(connect.CodeFailedPrecondition, "shift.drawer_busy")
+				return errDrawerBusy(tx, connect.CodeFailedPrecondition, d)
 			}
 		}
 		if err := tx.Model(d).Updates(map[string]any{"name": name, "active": req.Msg.Active, "updated_at": time.Now()}).Error; err != nil {

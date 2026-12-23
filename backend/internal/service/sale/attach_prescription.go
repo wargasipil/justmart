@@ -9,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	prescriptionsvc "github.com/justmart/backend/internal/service/prescription"
@@ -19,7 +20,7 @@ func (s *SaleService) AttachPrescription(
 	req *connect.Request[posifacev1.AttachPrescriptionRequest],
 ) (*connect.Response[posifacev1.AttachPrescriptionResponse], error) {
 	if req.Msg.PrescriptionId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("prescription_id required"))
+		return nil, errs.Required("sale.prescription_id_required", "prescription_id")
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		sale, err := s.draftForUpdate(tx, req.Msg.SaleId)
@@ -30,12 +31,12 @@ func (s *SaleService) AttachPrescription(
 		var rx model.Prescription
 		if err := tx.Preload("Items").Where("id = ?", req.Msg.PrescriptionId).First(&rx).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("prescription not found"))
+				return errs.NotFound("prescription.not_found", "prescription", req.Msg.PrescriptionId, "")
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if prescriptionsvc.ComputeStatus(&rx, time.Now()) != prescriptionsvc.StatusActive {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("prescription is not active"))
+			return errRxNotActive(&rx, time.Now())
 		}
 
 		// Customer consistency: the sale's customer (if any) must be the Rx
@@ -45,8 +46,7 @@ func (s *SaleService) AttachPrescription(
 		updates := map[string]any{"prescription_id": rx.ID, "biaya_jasa": rx.BiayaJasa}
 		if sale.CustomerID != nil && *sale.CustomerID != "" {
 			if *sale.CustomerID != rx.CustomerID {
-				return connect.NewError(connect.CodeFailedPrecondition,
-					errors.New("sale customer differs from the prescription patient"))
+				return errRxPatientDiffers(tx, &rx, *sale.CustomerID)
 			}
 		} else {
 			updates["customer_id"] = rx.CustomerID

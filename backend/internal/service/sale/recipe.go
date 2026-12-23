@@ -19,6 +19,10 @@ type consumption struct {
 	SaleItemID string
 	ProductID  string
 	Need       int64
+	// A plain line's selling unit, so a refusal can say "3 strip": the
+	// line's unit name and how many base units it holds (0 = base).
+	UnitName   string
+	UnitFactor int64
 	// FromRecipe: an ingredient a recipe item draws. Never refused for want
 	// of stock: the shortfall goes to a deficit lot (decision 2).
 	FromRecipe bool
@@ -59,7 +63,7 @@ func resolveConsumption(tx *gorm.DB, items []model.SaleItem) ([]consumption, err
 		}
 		lines := recipes[it.ProductID]
 		if len(lines) == 0 {
-			out = append(out, consumption{SaleItemID: it.ID, ProductID: it.ProductID, Need: need})
+			out = append(out, consumption{SaleItemID: it.ID, ProductID: it.ProductID, Need: need, UnitName: it.UnitName, UnitFactor: int64(it.UnitFactor)})
 			continue
 		}
 		for _, l := range lines {
@@ -113,6 +117,7 @@ func consume(tx *gorm.DB, c consumption, warehouseID, userID string, now time.Ti
 	}
 	// Stock FEFO skipped because its lot had expired (expired lots sort first).
 	var expired int64
+	var expiredOn time.Time
 	for _, b := range batches {
 		if needed <= 0 {
 			break
@@ -129,6 +134,9 @@ func consume(tx *gorm.DB, c consumption, warehouseID, userID string, now time.Ti
 		}
 		if common.ExpiryPassed(b.ExpiryDate, now) {
 			expired += avail
+			if b.ExpiryDate.After(expiredOn) {
+				expiredOn = b.ExpiryDate
+			}
 			continue
 		}
 		take := needed
@@ -153,8 +161,5 @@ func consume(tx *gorm.DB, c consumption, warehouseID, userID string, now time.Ti
 	// Short: refuse the whole sale (the tx rolls back every movement written
 	// so far). There is no override for expired stock: the fix is a
 	// write-off, or SetBatchExpiry when the date was typed wrong.
-	if expired > 0 {
-		return common.TokenError(connect.CodeFailedPrecondition, "sale.stock_expired")
-	}
-	return common.TokenError(connect.CodeFailedPrecondition, "sale.insufficient_stock")
+	return shortStockErr(tx, c, c.Need-needed, expired, expiredOn)
 }

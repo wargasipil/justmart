@@ -18,17 +18,17 @@ import (
 // consistent (the 4 modes = FIXED/PERCENT × perItem).
 func lineDiscountAmount(gross int64, qty int32, perItem bool, discType string, value int64) (int64, error) {
 	if value < 0 {
-		return 0, common.TokenError(connect.CodeInvalidArgument, "sale.discount_negative")
+		return 0, errDiscountNegative()
 	}
 	t := discType
 	if t == "" {
 		t = discountFixed
 	}
 	if t != discountFixed && t != discountPercent {
-		return 0, common.TokenError(connect.CodeInvalidArgument, "sale.discount_type_invalid")
+		return 0, errDiscountTypeInvalid()
 	}
 	if t == discountPercent && value > 10000 { // > 100.00%
-		return 0, common.TokenError(connect.CodeInvalidArgument, "sale.discount_percent_range")
+		return 0, errDiscountPercentRange()
 	}
 
 	var disc int64

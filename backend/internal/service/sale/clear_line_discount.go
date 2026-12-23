@@ -26,7 +26,7 @@ func (s *SaleService) ClearLineDiscount(
 		var item model.SaleItem
 		if err := tx.Where("id = ? AND sale_id = ?", req.Msg.ItemId, sale.ID).First(&item).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("item not found"))
+				return errItemNotFound(req.Msg.ItemId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}

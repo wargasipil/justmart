@@ -3,11 +3,12 @@ package sale
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
+
+	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -57,7 +58,7 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 	}
 
 	var prod model.Product
-	if err := tx.Select("id", "prescription_required").
+	if err := tx.Select("id", "name", "prescription_required").
 		Where("id = ?", productID).First(&prod).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
@@ -66,19 +67,20 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 	}
 
 	if sale.PrescriptionID == nil || *sale.PrescriptionID == "" {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("this product requires a prescription; attach one to the sale first"))
+		return saleErr(connect.CodeFailedPrecondition, "sale.rx_required", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_RxRequired{RxRequired: &posifacev1.RxRequiredErr{ProductId: prod.ID, ProductName: prod.Name}},
+		})
 	}
 
 	var rx model.Prescription
 	if err := tx.Preload("Items").Where("id = ?", *sale.PrescriptionID).First(&rx).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("attached prescription not found"))
+			return errRxGone(*sale.PrescriptionID)
 		}
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if prescriptionsvc.ComputeStatus(&rx, time.Now()) != prescriptionsvc.StatusActive {
-		return connect.NewError(connect.CodeFailedPrecondition, errors.New("attached prescription is not active"))
+		return errRxNotActive(&rx, time.Now())
 	}
 
 	remaining := int32(-1)
@@ -89,8 +91,11 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 		}
 	}
 	if remaining < 0 {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("attached prescription does not cover this product"))
+		return saleErr(connect.CodeFailedPrecondition, "sale.rx_not_covering", &posifacev1.SaleServiceErr{
+			Error: &posifacev1.SaleServiceErr_RxNotCovering{RxNotCovering: &posifacev1.RxNotCoveringErr{
+				ProductId: prod.ID, ProductName: prod.Name, RxNo: common.Deref(rx.RxNo),
+			}},
+		})
 	}
 
 	// Cart total for this product (base units) after the in-tx change.
@@ -101,8 +106,7 @@ func (s *SaleService) assertRxCovers(ctx context.Context, tx *gorm.DB, sale *mod
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if cartBase > int64(remaining) {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			fmt.Errorf("prescription covers only %d more of this product, cart has %d", remaining, cartBase))
+		return errRxCoversLess(tx, &rx, prod.ID, prod.Name, int64(remaining), cartBase)
 	}
 	return nil
 }
@@ -153,9 +157,8 @@ func (s *SaleService) incrementRxDispensed(tx *gorm.DB, sale *model.Sale, items 
 			}
 		}
 		if it.DispensedQty+want > it.PrescribedQty {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("prescription no longer covers product %s (remaining %d, need %d)",
-					it.ProductID, it.PrescribedQty-it.DispensedQty, want))
+			return errRxCoversLess(tx, &rx, it.ProductID, productName(tx, it.ProductID),
+				int64(it.PrescribedQty-it.DispensedQty), int64(want))
 		}
 		if err := tx.Model(&model.PrescriptionItem{}).
 			Where("id = ?", it.ID).

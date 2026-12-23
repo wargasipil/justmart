@@ -3,7 +3,6 @@ package sale
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -24,24 +23,25 @@ func (s *SaleService) DiscardSale(
 		if err := common.RowLock(tx).
 			Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "sale.not_found")
+				return errSaleNotFound(req.Msg.SaleId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if sale.Status != saleStatusDraft {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only draft sales can be discarded; this one is %s", sale.Status))
+			return errNotDraft(&sale)
 		}
 		// An open order ("Bayar nanti") was sent to the kitchen and is owed:
 		// it is not an abandoned cart. Cancelling one after it was fired
 		// (with a void log) comes with the kitchen tickets (card R8).
 		if sale.SentAt != nil {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.order_sent")
+			return saleErr(connect.CodeFailedPrecondition, "sale.order_sent", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_OrderSent{OrderSent: &posifacev1.OrderSentErr{SaleId: sale.ID, OrderName: sale.OrderName}},
+			})
 		}
 		// A table's bill (Meja, card R7) is never dropped as a cart: the
 		// table is freed by paying it or TableService.CloseTable.
 		if sale.TableID != nil {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.on_table")
+			return errOnTable(tx, &sale)
 		}
 		if err := tx.Where("sale_id = ?", sale.ID).Delete(&model.SaleItem{}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)

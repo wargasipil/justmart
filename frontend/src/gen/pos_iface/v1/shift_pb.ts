@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pos_iface/v1/shift.proto.
  */
 export const file_pos_iface_v1_shift: GenFile = /*@__PURE__*/
-  fileDesc("Chhwb3NfaWZhY2UvdjEvc2hpZnQucHJvdG8SDHBvc19pZmFjZS52MSJ5CgpDYXNoRHJhd2VyEgoKAmlkGAEgASgJEhQKDHdhcmVob3VzZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEg4KBmFjdGl2ZRgEIAEoCBIVCg1vcGVuX3NoaWZ0X2lkGAUgASgJEhQKDG9wZW5fYnlfbmFtZRgGIAEoCSKgAQoIQ2FzaE1vdmUSCgoCaWQYASABKAkSMgoJZGlyZWN0aW9uGAIgASgOMh8ucG9zX2lmYWNlLnYxLkNhc2hNb3ZlRGlyZWN0aW9uEg4KBmFtb3VudBgDIAEoAxIMCgRub3RlGAQgASgJEg8KB3VzZXJfaWQYBSABKAkSEQoJdXNlcl9uYW1lGAYgASgJEhIKCmNyZWF0ZWRfYXQYByABKAMiNAoNQ2FzaENvdW50TGluZRIUCgxkZW5vbWluYXRpb24YASABKAMSDQoFY291bnQYAiABKAUiLQoLU2hpZnRUYWtpbmcSDgoGbWV0aG9kGAEgASgJEg4KBmFtb3VudBgCIAEoAyLGBQoFU2hpZnQSCgoCaWQYASABKAkSFAoMd2FyZWhvdXNlX2lkGAIgASgJEhEKCWRyYXdlcl9pZBgDIAEoCRITCgtkcmF3ZXJfbmFtZRgEIAEoCRIpCgZzdGF0dXMYBSABKA4yGS5wb3NfaWZhY2UudjEuU2hpZnRTdGF0dXMSFAoMb3BlbmVkX2J5X2lkGAYgASgJEhYKDm9wZW5lZF9ieV9uYW1lGAcgASgJEhEKCW9wZW5lZF9hdBgIIAEoAxIUCgxvcGVuaW5nX2Nhc2gYCSABKAMSFAoMY2xvc2VkX2J5X2lkGAogASgJEhYKDmNsb3NlZF9ieV9uYW1lGAsgASgJEhEKCWNsb3NlZF9hdBgMIAEoAxIVCg1leHBlY3RlZF9jYXNoGA0gASgDEhQKDGNvdW50ZWRfY2FzaBgOIAEoAxISCgpkaWZmZXJlbmNlGA8gASgDEioKBWNvdW50GBAgAygLMhsucG9zX2lmYWNlLnYxLkNhc2hDb3VudExpbmUSDQoFY29pbnMYESABKAMSEgoKY2xvc2Vfbm90ZRgSIAEoCRISCgpjYXNoX3NhbGVzGBMgASgDEg8KB2Nhc2hfaW4YFCABKAMSEAoIY2FzaF9vdXQYFSABKAMSFAoMY2FzaF9yZWZ1bmRzGBYgASgDEhQKDHJlZnVuZF9jb3VudBgXIAEoBRISCgpzYWxlX2NvdW50GBggASgFEioKB3Rha2luZ3MYGSADKAsyGS5wb3NfaWZhY2UudjEuU2hpZnRUYWtpbmcSEgoKaXRlbXNfc29sZBgaIAEoAxIRCglkaXNjb3VudHMYGyABKAMSFwoPc2VydmljZV9jaGFyZ2VzGBwgASgDEiUKBW1vdmVzGB0gAygLMhYucG9zX2lmYWNlLnYxLkNhc2hNb3ZlEhYKDndhcmVob3VzZV9uYW1lGB4gASgJIk0KEkxpc3REcmF3ZXJzUmVxdWVzdBIYChBpbmNsdWRlX2luYWN0aXZlGAEgASgIEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJPChNMaXN0RHJhd2Vyc1Jlc3BvbnNlEikKB2RyYXdlcnMYASADKAsyGC5wb3NfaWZhY2UudjEuQ2FzaERyYXdlchINCgV0b3RhbBgCIAEoBSIjChNDcmVhdGVEcmF3ZXJSZXF1ZXN0EgwKBG5hbWUYASABKAkiQAoUQ3JlYXRlRHJhd2VyUmVzcG9uc2USKAoGZHJhd2VyGAEgASgLMhgucG9zX2lmYWNlLnYxLkNhc2hEcmF3ZXIiPwoTVXBkYXRlRHJhd2VyUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCJAChRVcGRhdGVEcmF3ZXJSZXNwb25zZRIoCgZkcmF3ZXIYASABKAsyGC5wb3NfaWZhY2UudjEuQ2FzaERyYXdlciIrChZHZXRDdXJyZW50U2hpZnRSZXF1ZXN0EhEKCWRyYXdlcl9pZBgBIAEoCSKoAQoXR2V0Q3VycmVudFNoaWZ0UmVzcG9uc2USKAoGZHJhd2VyGAEgASgLMhgucG9zX2lmYWNlLnYxLkNhc2hEcmF3ZXISIgoFc2hpZnQYAiABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQSKAoLbGFzdF9jbG9zZWQYAyABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQSFQoNcmVxdWlyZV9zaGlmdBgEIAEoCCI7ChBPcGVuU2hpZnRSZXF1ZXN0EhEKCWRyYXdlcl9pZBgBIAEoCRIUCgxvcGVuaW5nX2Nhc2gYAiABKAMiNwoRT3BlblNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQiewoVUmVjb3JkQ2FzaE1vdmVSZXF1ZXN0EhAKCHNoaWZ0X2lkGAEgASgJEjIKCWRpcmVjdGlvbhgCIAEoDjIfLnBvc19pZmFjZS52MS5DYXNoTW92ZURpcmVjdGlvbhIOCgZhbW91bnQYAyABKAMSDAoEbm90ZRgEIAEoCSI8ChZSZWNvcmRDYXNoTW92ZVJlc3BvbnNlEiIKBXNoaWZ0GAEgASgLMhMucG9zX2lmYWNlLnYxLlNoaWZ0Im4KEUNsb3NlU2hpZnRSZXF1ZXN0EhAKCHNoaWZ0X2lkGAEgASgJEioKBWNvdW50GAIgAygLMhsucG9zX2lmYWNlLnYxLkNhc2hDb3VudExpbmUSDQoFY29pbnMYAyABKAMSDAoEbm90ZRgEIAEoCSI4ChJDbG9zZVNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQiHQoPR2V0U2hpZnRSZXF1ZXN0EgoKAmlkGAEgASgJIjYKEEdldFNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQisAEKEUxpc3RTaGlmdHNSZXF1ZXN0EikKBnN0YXR1cxgBIAEoDjIZLnBvc19pZmFjZS52MS5TaGlmdFN0YXR1cxIRCglkcmF3ZXJfaWQYAiABKAkSEwoLY2xvc2VkX2Zyb20YAyABKAMSEQoJY2xvc2VkX3RvGAQgASgDEg0KBWxpbWl0GAUgASgFEg4KBm9mZnNldBgGIAEoBRIWCg5hbGxfd2FyZWhvdXNlcxgHIAEoCCJIChJMaXN0U2hpZnRzUmVzcG9uc2USIwoGc2hpZnRzGAEgAygLMhMucG9zX2lmYWNlLnYxLlNoaWZ0Eg0KBXRvdGFsGAIgASgFIhkKF0dldFNoaWZ0U2V0dGluZ3NSZXF1ZXN0IjEKGEdldFNoaWZ0U2V0dGluZ3NSZXNwb25zZRIVCg1yZXF1aXJlX3NoaWZ0GAEgASgIIjAKF1NldFNoaWZ0U2V0dGluZ3NSZXF1ZXN0EhUKDXJlcXVpcmVfc2hpZnQYASABKAgiMQoYU2V0U2hpZnRTZXR0aW5nc1Jlc3BvbnNlEhUKDXJlcXVpcmVfc2hpZnQYASABKAgqWwoLU2hpZnRTdGF0dXMSHAoYU0hJRlRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRU0hJRlRfU1RBVFVTX09QRU4QARIXChNTSElGVF9TVEFUVVNfQ0xPU0VEEAIqcQoRQ2FzaE1vdmVEaXJlY3Rpb24SIwofQ0FTSF9NT1ZFX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEhoKFkNBU0hfTU9WRV9ESVJFQ1RJT05fSU4QARIbChdDQVNIX01PVkVfRElSRUNUSU9OX09VVBACMrMICgxTaGlmdFNlcnZpY2USXAoLTGlzdERyYXdlcnMSIC5wb3NfaWZhY2UudjEuTGlzdERyYXdlcnNSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLkxpc3REcmF3ZXJzUmVzcG9uc2UiCIq1GAQBAgMEEl0KDENyZWF0ZURyYXdlchIhLnBvc19pZmFjZS52MS5DcmVhdGVEcmF3ZXJSZXF1ZXN0GiIucG9zX2lmYWNlLnYxLkNyZWF0ZURyYXdlclJlc3BvbnNlIgaKtRgCAQISXQoMVXBkYXRlRHJhd2VyEiEucG9zX2lmYWNlLnYxLlVwZGF0ZURyYXdlclJlcXVlc3QaIi5wb3NfaWZhY2UudjEuVXBkYXRlRHJhd2VyUmVzcG9uc2UiBoq1GAIBAhJoCg9HZXRDdXJyZW50U2hpZnQSJC5wb3NfaWZhY2UudjEuR2V0Q3VycmVudFNoaWZ0UmVxdWVzdBolLnBvc19pZmFjZS52MS5HZXRDdXJyZW50U2hpZnRSZXNwb25zZSIIirUYBAECAwQSVgoJT3BlblNoaWZ0Eh4ucG9zX2lmYWNlLnYxLk9wZW5TaGlmdFJlcXVlc3QaHy5wb3NfaWZhY2UudjEuT3BlblNoaWZ0UmVzcG9uc2UiCIq1GAQBAgMEEmUKDlJlY29yZENhc2hNb3ZlEiMucG9zX2lmYWNlLnYxLlJlY29yZENhc2hNb3ZlUmVxdWVzdBokLnBvc19pZmFjZS52MS5SZWNvcmRDYXNoTW92ZVJlc3BvbnNlIgiKtRgEAQIDBBJZCgpDbG9zZVNoaWZ0Eh8ucG9zX2lmYWNlLnYxLkNsb3NlU2hpZnRSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLkNsb3NlU2hpZnRSZXNwb25zZSIIirUYBAECAwQSUwoIR2V0U2hpZnQSHS5wb3NfaWZhY2UudjEuR2V0U2hpZnRSZXF1ZXN0Gh4ucG9zX2lmYWNlLnYxLkdldFNoaWZ0UmVzcG9uc2UiCIq1GAQBAgMEElcKCkxpc3RTaGlmdHMSHy5wb3NfaWZhY2UudjEuTGlzdFNoaWZ0c1JlcXVlc3QaIC5wb3NfaWZhY2UudjEuTGlzdFNoaWZ0c1Jlc3BvbnNlIgaKtRgCAQISawoQR2V0U2hpZnRTZXR0aW5ncxIlLnBvc19pZmFjZS52MS5HZXRTaGlmdFNldHRpbmdzUmVxdWVzdBomLnBvc19pZmFjZS52MS5HZXRTaGlmdFNldHRpbmdzUmVzcG9uc2UiCIq1GAQBAgMEEmgKEFNldFNoaWZ0U2V0dGluZ3MSJS5wb3NfaWZhY2UudjEuU2V0U2hpZnRTZXR0aW5nc1JlcXVlc3QaJi5wb3NfaWZhY2UudjEuU2V0U2hpZnRTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBAUI5WjdnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3Bvc19pZmFjZS92MTtwb3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
+  fileDesc("Chhwb3NfaWZhY2UvdjEvc2hpZnQucHJvdG8SDHBvc19pZmFjZS52MSJ5CgpDYXNoRHJhd2VyEgoKAmlkGAEgASgJEhQKDHdhcmVob3VzZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEg4KBmFjdGl2ZRgEIAEoCBIVCg1vcGVuX3NoaWZ0X2lkGAUgASgJEhQKDG9wZW5fYnlfbmFtZRgGIAEoCSKgAQoIQ2FzaE1vdmUSCgoCaWQYASABKAkSMgoJZGlyZWN0aW9uGAIgASgOMh8ucG9zX2lmYWNlLnYxLkNhc2hNb3ZlRGlyZWN0aW9uEg4KBmFtb3VudBgDIAEoAxIMCgRub3RlGAQgASgJEg8KB3VzZXJfaWQYBSABKAkSEQoJdXNlcl9uYW1lGAYgASgJEhIKCmNyZWF0ZWRfYXQYByABKAMiNAoNQ2FzaENvdW50TGluZRIUCgxkZW5vbWluYXRpb24YASABKAMSDQoFY291bnQYAiABKAUiLQoLU2hpZnRUYWtpbmcSDgoGbWV0aG9kGAEgASgJEg4KBmFtb3VudBgCIAEoAyLGBQoFU2hpZnQSCgoCaWQYASABKAkSFAoMd2FyZWhvdXNlX2lkGAIgASgJEhEKCWRyYXdlcl9pZBgDIAEoCRITCgtkcmF3ZXJfbmFtZRgEIAEoCRIpCgZzdGF0dXMYBSABKA4yGS5wb3NfaWZhY2UudjEuU2hpZnRTdGF0dXMSFAoMb3BlbmVkX2J5X2lkGAYgASgJEhYKDm9wZW5lZF9ieV9uYW1lGAcgASgJEhEKCW9wZW5lZF9hdBgIIAEoAxIUCgxvcGVuaW5nX2Nhc2gYCSABKAMSFAoMY2xvc2VkX2J5X2lkGAogASgJEhYKDmNsb3NlZF9ieV9uYW1lGAsgASgJEhEKCWNsb3NlZF9hdBgMIAEoAxIVCg1leHBlY3RlZF9jYXNoGA0gASgDEhQKDGNvdW50ZWRfY2FzaBgOIAEoAxISCgpkaWZmZXJlbmNlGA8gASgDEioKBWNvdW50GBAgAygLMhsucG9zX2lmYWNlLnYxLkNhc2hDb3VudExpbmUSDQoFY29pbnMYESABKAMSEgoKY2xvc2Vfbm90ZRgSIAEoCRISCgpjYXNoX3NhbGVzGBMgASgDEg8KB2Nhc2hfaW4YFCABKAMSEAoIY2FzaF9vdXQYFSABKAMSFAoMY2FzaF9yZWZ1bmRzGBYgASgDEhQKDHJlZnVuZF9jb3VudBgXIAEoBRISCgpzYWxlX2NvdW50GBggASgFEioKB3Rha2luZ3MYGSADKAsyGS5wb3NfaWZhY2UudjEuU2hpZnRUYWtpbmcSEgoKaXRlbXNfc29sZBgaIAEoAxIRCglkaXNjb3VudHMYGyABKAMSFwoPc2VydmljZV9jaGFyZ2VzGBwgASgDEiUKBW1vdmVzGB0gAygLMhYucG9zX2lmYWNlLnYxLkNhc2hNb3ZlEhYKDndhcmVob3VzZV9uYW1lGB4gASgJIk0KEkxpc3REcmF3ZXJzUmVxdWVzdBIYChBpbmNsdWRlX2luYWN0aXZlGAEgASgIEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJPChNMaXN0RHJhd2Vyc1Jlc3BvbnNlEikKB2RyYXdlcnMYASADKAsyGC5wb3NfaWZhY2UudjEuQ2FzaERyYXdlchINCgV0b3RhbBgCIAEoBSIjChNDcmVhdGVEcmF3ZXJSZXF1ZXN0EgwKBG5hbWUYASABKAkiQAoUQ3JlYXRlRHJhd2VyUmVzcG9uc2USKAoGZHJhd2VyGAEgASgLMhgucG9zX2lmYWNlLnYxLkNhc2hEcmF3ZXIiPwoTVXBkYXRlRHJhd2VyUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg4KBmFjdGl2ZRgDIAEoCCJAChRVcGRhdGVEcmF3ZXJSZXNwb25zZRIoCgZkcmF3ZXIYASABKAsyGC5wb3NfaWZhY2UudjEuQ2FzaERyYXdlciIrChZHZXRDdXJyZW50U2hpZnRSZXF1ZXN0EhEKCWRyYXdlcl9pZBgBIAEoCSKoAQoXR2V0Q3VycmVudFNoaWZ0UmVzcG9uc2USKAoGZHJhd2VyGAEgASgLMhgucG9zX2lmYWNlLnYxLkNhc2hEcmF3ZXISIgoFc2hpZnQYAiABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQSKAoLbGFzdF9jbG9zZWQYAyABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQSFQoNcmVxdWlyZV9zaGlmdBgEIAEoCCI7ChBPcGVuU2hpZnRSZXF1ZXN0EhEKCWRyYXdlcl9pZBgBIAEoCRIUCgxvcGVuaW5nX2Nhc2gYAiABKAMiNwoRT3BlblNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQiewoVUmVjb3JkQ2FzaE1vdmVSZXF1ZXN0EhAKCHNoaWZ0X2lkGAEgASgJEjIKCWRpcmVjdGlvbhgCIAEoDjIfLnBvc19pZmFjZS52MS5DYXNoTW92ZURpcmVjdGlvbhIOCgZhbW91bnQYAyABKAMSDAoEbm90ZRgEIAEoCSI8ChZSZWNvcmRDYXNoTW92ZVJlc3BvbnNlEiIKBXNoaWZ0GAEgASgLMhMucG9zX2lmYWNlLnYxLlNoaWZ0Im4KEUNsb3NlU2hpZnRSZXF1ZXN0EhAKCHNoaWZ0X2lkGAEgASgJEioKBWNvdW50GAIgAygLMhsucG9zX2lmYWNlLnYxLkNhc2hDb3VudExpbmUSDQoFY29pbnMYAyABKAMSDAoEbm90ZRgEIAEoCSI4ChJDbG9zZVNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQiHQoPR2V0U2hpZnRSZXF1ZXN0EgoKAmlkGAEgASgJIjYKEEdldFNoaWZ0UmVzcG9uc2USIgoFc2hpZnQYASABKAsyEy5wb3NfaWZhY2UudjEuU2hpZnQisAEKEUxpc3RTaGlmdHNSZXF1ZXN0EikKBnN0YXR1cxgBIAEoDjIZLnBvc19pZmFjZS52MS5TaGlmdFN0YXR1cxIRCglkcmF3ZXJfaWQYAiABKAkSEwoLY2xvc2VkX2Zyb20YAyABKAMSEQoJY2xvc2VkX3RvGAQgASgDEg0KBWxpbWl0GAUgASgFEg4KBm9mZnNldBgGIAEoBRIWCg5hbGxfd2FyZWhvdXNlcxgHIAEoCCJIChJMaXN0U2hpZnRzUmVzcG9uc2USIwoGc2hpZnRzGAEgAygLMhMucG9zX2lmYWNlLnYxLlNoaWZ0Eg0KBXRvdGFsGAIgASgFIhkKF0dldFNoaWZ0U2V0dGluZ3NSZXF1ZXN0IjEKGEdldFNoaWZ0U2V0dGluZ3NSZXNwb25zZRIVCg1yZXF1aXJlX3NoaWZ0GAEgASgIIjAKF1NldFNoaWZ0U2V0dGluZ3NSZXF1ZXN0EhUKDXJlcXVpcmVfc2hpZnQYASABKAgiMQoYU2V0U2hpZnRTZXR0aW5nc1Jlc3BvbnNlEhUKDXJlcXVpcmVfc2hpZnQYASABKAgiEgoQU2hpZnRSZXF1aXJlZEVyciJNCg9TaGlmdE5vdE9wZW5FcnISEAoIc2hpZnRfaWQYASABKAkSEwoLZHJhd2VyX25hbWUYAiABKAkSEwoLY2xvc2VkX3VuaXgYAyABKAMiQgoWU2hpZnRXcm9uZ1dhcmVob3VzZUVychIQCghzaGlmdF9pZBgBIAEoCRIWCg53YXJlaG91c2VfbmFtZRgCIAEoCSINCgtOb0RyYXdlckVyciJiCg1EcmF3ZXJCdXN5RXJyEhEKCWRyYXdlcl9pZBgBIAEoCRITCgtkcmF3ZXJfbmFtZRgCIAEoCRIUCgxjYXNoaWVyX25hbWUYAyABKAkSEwoLb3BlbmVkX3VuaXgYBCABKAMiTQoUQ2FzaEFtb3VudEludmFsaWRFcnISDQoFZmllbGQYASABKAkSEgoKbWluX2Ftb3VudBgCIAEoAxISCgptYXhfYW1vdW50GAMgASgDIkYKE0Nhc2hDb3VudEludmFsaWRFcnISGwoTZGVub21pbmF0aW9uX2Ftb3VudBgBIAEoAxISCgptYXhfYW1vdW50GAIgASgDIqwDCg9TaGlmdFNlcnZpY2VFcnISOAoOc2hpZnRfcmVxdWlyZWQYASABKAsyHi5wb3NfaWZhY2UudjEuU2hpZnRSZXF1aXJlZEVyckgAEjcKDnNoaWZ0X25vdF9vcGVuGAIgASgLMh0ucG9zX2lmYWNlLnYxLlNoaWZ0Tm90T3BlbkVyckgAEj8KD3dyb25nX3dhcmVob3VzZRgDIAEoCzIkLnBvc19pZmFjZS52MS5TaGlmdFdyb25nV2FyZWhvdXNlRXJySAASLgoJbm9fZHJhd2VyGAQgASgLMhkucG9zX2lmYWNlLnYxLk5vRHJhd2VyRXJySAASMgoLZHJhd2VyX2J1c3kYBSABKAsyGy5wb3NfaWZhY2UudjEuRHJhd2VyQnVzeUVyckgAEjwKDmFtb3VudF9pbnZhbGlkGAYgASgLMiIucG9zX2lmYWNlLnYxLkNhc2hBbW91bnRJbnZhbGlkRXJySAASOgoNY291bnRfaW52YWxpZBgHIAEoCzIhLnBvc19pZmFjZS52MS5DYXNoQ291bnRJbnZhbGlkRXJySABCBwoFZXJyb3IqWwoLU2hpZnRTdGF0dXMSHAoYU0hJRlRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRU0hJRlRfU1RBVFVTX09QRU4QARIXChNTSElGVF9TVEFUVVNfQ0xPU0VEEAIqcQoRQ2FzaE1vdmVEaXJlY3Rpb24SIwofQ0FTSF9NT1ZFX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEhoKFkNBU0hfTU9WRV9ESVJFQ1RJT05fSU4QARIbChdDQVNIX01PVkVfRElSRUNUSU9OX09VVBACMrMICgxTaGlmdFNlcnZpY2USXAoLTGlzdERyYXdlcnMSIC5wb3NfaWZhY2UudjEuTGlzdERyYXdlcnNSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLkxpc3REcmF3ZXJzUmVzcG9uc2UiCIq1GAQBAgMEEl0KDENyZWF0ZURyYXdlchIhLnBvc19pZmFjZS52MS5DcmVhdGVEcmF3ZXJSZXF1ZXN0GiIucG9zX2lmYWNlLnYxLkNyZWF0ZURyYXdlclJlc3BvbnNlIgaKtRgCAQISXQoMVXBkYXRlRHJhd2VyEiEucG9zX2lmYWNlLnYxLlVwZGF0ZURyYXdlclJlcXVlc3QaIi5wb3NfaWZhY2UudjEuVXBkYXRlRHJhd2VyUmVzcG9uc2UiBoq1GAIBAhJoCg9HZXRDdXJyZW50U2hpZnQSJC5wb3NfaWZhY2UudjEuR2V0Q3VycmVudFNoaWZ0UmVxdWVzdBolLnBvc19pZmFjZS52MS5HZXRDdXJyZW50U2hpZnRSZXNwb25zZSIIirUYBAECAwQSVgoJT3BlblNoaWZ0Eh4ucG9zX2lmYWNlLnYxLk9wZW5TaGlmdFJlcXVlc3QaHy5wb3NfaWZhY2UudjEuT3BlblNoaWZ0UmVzcG9uc2UiCIq1GAQBAgMEEmUKDlJlY29yZENhc2hNb3ZlEiMucG9zX2lmYWNlLnYxLlJlY29yZENhc2hNb3ZlUmVxdWVzdBokLnBvc19pZmFjZS52MS5SZWNvcmRDYXNoTW92ZVJlc3BvbnNlIgiKtRgEAQIDBBJZCgpDbG9zZVNoaWZ0Eh8ucG9zX2lmYWNlLnYxLkNsb3NlU2hpZnRSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLkNsb3NlU2hpZnRSZXNwb25zZSIIirUYBAECAwQSUwoIR2V0U2hpZnQSHS5wb3NfaWZhY2UudjEuR2V0U2hpZnRSZXF1ZXN0Gh4ucG9zX2lmYWNlLnYxLkdldFNoaWZ0UmVzcG9uc2UiCIq1GAQBAgMEElcKCkxpc3RTaGlmdHMSHy5wb3NfaWZhY2UudjEuTGlzdFNoaWZ0c1JlcXVlc3QaIC5wb3NfaWZhY2UudjEuTGlzdFNoaWZ0c1Jlc3BvbnNlIgaKtRgCAQISawoQR2V0U2hpZnRTZXR0aW5ncxIlLnBvc19pZmFjZS52MS5HZXRTaGlmdFNldHRpbmdzUmVxdWVzdBomLnBvc19pZmFjZS52MS5HZXRTaGlmdFNldHRpbmdzUmVzcG9uc2UiCIq1GAQBAgMEEmgKEFNldFNoaWZ0U2V0dGluZ3MSJS5wb3NfaWZhY2UudjEuU2V0U2hpZnRTZXR0aW5nc1JlcXVlc3QaJi5wb3NfaWZhY2UudjEuU2V0U2hpZnRTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBAUI5WjdnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3Bvc19pZmFjZS92MTtwb3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
 
 /**
  * @generated from message pos_iface.v1.CashDrawer
@@ -849,6 +849,228 @@ export type SetShiftSettingsResponse = Message<"pos_iface.v1.SetShiftSettingsRes
  */
 export const SetShiftSettingsResponseSchema: GenMessage<SetShiftSettingsResponse> = /*@__PURE__*/
   messageDesc(file_pos_iface_v1_shift, 26);
+
+/**
+ * @generated from message pos_iface.v1.ShiftRequiredErr
+ */
+export type ShiftRequiredErr = Message<"pos_iface.v1.ShiftRequiredErr"> & {
+};
+
+/**
+ * Describes the message pos_iface.v1.ShiftRequiredErr.
+ * Use `create(ShiftRequiredErrSchema)` to create a new message.
+ */
+export const ShiftRequiredErrSchema: GenMessage<ShiftRequiredErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 27);
+
+/**
+ * @generated from message pos_iface.v1.ShiftNotOpenErr
+ */
+export type ShiftNotOpenErr = Message<"pos_iface.v1.ShiftNotOpenErr"> & {
+  /**
+   * @generated from field: string shift_id = 1;
+   */
+  shiftId: string;
+
+  /**
+   * @generated from field: string drawer_name = 2;
+   */
+  drawerName: string;
+
+  /**
+   * @generated from field: int64 closed_unix = 3;
+   */
+  closedUnix: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.ShiftNotOpenErr.
+ * Use `create(ShiftNotOpenErrSchema)` to create a new message.
+ */
+export const ShiftNotOpenErrSchema: GenMessage<ShiftNotOpenErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 28);
+
+/**
+ * @generated from message pos_iface.v1.ShiftWrongWarehouseErr
+ */
+export type ShiftWrongWarehouseErr = Message<"pos_iface.v1.ShiftWrongWarehouseErr"> & {
+  /**
+   * @generated from field: string shift_id = 1;
+   */
+  shiftId: string;
+
+  /**
+   * @generated from field: string warehouse_name = 2;
+   */
+  warehouseName: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.ShiftWrongWarehouseErr.
+ * Use `create(ShiftWrongWarehouseErrSchema)` to create a new message.
+ */
+export const ShiftWrongWarehouseErrSchema: GenMessage<ShiftWrongWarehouseErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 29);
+
+/**
+ * @generated from message pos_iface.v1.NoDrawerErr
+ */
+export type NoDrawerErr = Message<"pos_iface.v1.NoDrawerErr"> & {
+};
+
+/**
+ * Describes the message pos_iface.v1.NoDrawerErr.
+ * Use `create(NoDrawerErrSchema)` to create a new message.
+ */
+export const NoDrawerErrSchema: GenMessage<NoDrawerErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 30);
+
+/**
+ * The drawer already has an open shift.
+ *
+ * @generated from message pos_iface.v1.DrawerBusyErr
+ */
+export type DrawerBusyErr = Message<"pos_iface.v1.DrawerBusyErr"> & {
+  /**
+   * @generated from field: string drawer_id = 1;
+   */
+  drawerId: string;
+
+  /**
+   * @generated from field: string drawer_name = 2;
+   */
+  drawerName: string;
+
+  /**
+   * @generated from field: string cashier_name = 3;
+   */
+  cashierName: string;
+
+  /**
+   * @generated from field: int64 opened_unix = 4;
+   */
+  openedUnix: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.DrawerBusyErr.
+ * Use `create(DrawerBusyErrSchema)` to create a new message.
+ */
+export const DrawerBusyErrSchema: GenMessage<DrawerBusyErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 31);
+
+/**
+ * An amount outside [min_amount, max_amount]; field = the request field.
+ *
+ * @generated from message pos_iface.v1.CashAmountInvalidErr
+ */
+export type CashAmountInvalidErr = Message<"pos_iface.v1.CashAmountInvalidErr"> & {
+  /**
+   * @generated from field: string field = 1;
+   */
+  field: string;
+
+  /**
+   * @generated from field: int64 min_amount = 2;
+   */
+  minAmount: bigint;
+
+  /**
+   * @generated from field: int64 max_amount = 3;
+   */
+  maxAmount: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.CashAmountInvalidErr.
+ * Use `create(CashAmountInvalidErrSchema)` to create a new message.
+ */
+export const CashAmountInvalidErrSchema: GenMessage<CashAmountInvalidErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 32);
+
+/**
+ * A close's count: each note once, 0-100,000 of each, total at most max_amount.
+ * denomination_amount = the offending note (0 = the coins or the total).
+ *
+ * @generated from message pos_iface.v1.CashCountInvalidErr
+ */
+export type CashCountInvalidErr = Message<"pos_iface.v1.CashCountInvalidErr"> & {
+  /**
+   * @generated from field: int64 denomination_amount = 1;
+   */
+  denominationAmount: bigint;
+
+  /**
+   * @generated from field: int64 max_amount = 2;
+   */
+  maxAmount: bigint;
+};
+
+/**
+ * Describes the message pos_iface.v1.CashCountInvalidErr.
+ * Use `create(CashCountInvalidErrSchema)` to create a new message.
+ */
+export const CashCountInvalidErrSchema: GenMessage<CashCountInvalidErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 33);
+
+/**
+ * @generated from message pos_iface.v1.ShiftServiceErr
+ */
+export type ShiftServiceErr = Message<"pos_iface.v1.ShiftServiceErr"> & {
+  /**
+   * @generated from oneof pos_iface.v1.ShiftServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: pos_iface.v1.ShiftRequiredErr shift_required = 1;
+     */
+    value: ShiftRequiredErr;
+    case: "shiftRequired";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.ShiftNotOpenErr shift_not_open = 2;
+     */
+    value: ShiftNotOpenErr;
+    case: "shiftNotOpen";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.ShiftWrongWarehouseErr wrong_warehouse = 3;
+     */
+    value: ShiftWrongWarehouseErr;
+    case: "wrongWarehouse";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.NoDrawerErr no_drawer = 4;
+     */
+    value: NoDrawerErr;
+    case: "noDrawer";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.DrawerBusyErr drawer_busy = 5;
+     */
+    value: DrawerBusyErr;
+    case: "drawerBusy";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.CashAmountInvalidErr amount_invalid = 6;
+     */
+    value: CashAmountInvalidErr;
+    case: "amountInvalid";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.CashCountInvalidErr count_invalid = 7;
+     */
+    value: CashCountInvalidErr;
+    case: "countInvalid";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message pos_iface.v1.ShiftServiceErr.
+ * Use `create(ShiftServiceErrSchema)` to create a new message.
+ */
+export const ShiftServiceErrSchema: GenMessage<ShiftServiceErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_shift, 34);
 
 /**
  * @generated from enum pos_iface.v1.ShiftStatus

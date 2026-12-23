@@ -30,7 +30,7 @@ func (s *SaleService) PayBillPart(
 	}
 	method, ok := tenderMethodToString(req.Msg.Method)
 	if !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.tender_invalid")
+		return nil, errTenderInvalid()
 	}
 	now := time.Now()
 	res := &posifacev1.PayBillPartResponse{}
@@ -38,15 +38,17 @@ func (s *SaleService) PayBillPart(
 		var sale model.Sale
 		if err := common.RowLock(tx).Where("id = ?", req.Msg.SaleId).First(&sale).Error; err != nil {
 			if err == gorm.ErrRecordNotFound {
-				return common.TokenError(connect.CodeNotFound, "sale.not_found")
+				return errSaleNotFound(req.Msg.SaleId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if sale.Status != saleStatusDraft {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.not_draft")
+			return errNotDraft(&sale)
 		}
 		if sale.SplitParts < 2 {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.not_split_equal")
+			return saleErr(connect.CodeFailedPrecondition, "sale.not_split_equal", &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_NotSplitEqual{NotSplitEqual: &posifacev1.NotSplitEqualErr{}},
+			})
 		}
 		// The shift is checked on every part: each part's cash goes into
 		// a drawer now.
@@ -70,7 +72,7 @@ func (s *SaleService) PayBillPart(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if n == 0 {
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.cart_empty")
+				return errCartEmpty()
 			}
 			if err := recomputeSaleTotals(tx, sale.ID); err != nil {
 				return err
@@ -88,7 +90,7 @@ func (s *SaleService) PayBillPart(
 		received := amount
 		if method == tenderCash && req.Msg.Received != 0 {
 			if req.Msg.Received < amount {
-				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
+				return errPaidTooLow(req.Msg.Received, amount)
 			}
 			received = req.Msg.Received
 		}
@@ -146,7 +148,7 @@ func checkSavedTenders(tx *gorm.DB, sale *model.Sale, tenders []model.SaleTender
 		paid += t.Received
 	}
 	if sum != total {
-		return 0, common.TokenError(connect.CodeFailedPrecondition, "sale.split_sum_mismatch")
+		return 0, errSplitSumMismatch(connect.CodeFailedPrecondition, sum, total)
 	}
 	sale.Tenders = tenders
 	return paid, nil

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -33,17 +34,17 @@ func (s *ShiftService) RecordCashMove(
 	case posifacev1.CashMoveDirection_CASH_MOVE_DIRECTION_OUT:
 		dir = directionOut
 	default:
-		return nil, common.TokenError(connect.CodeInvalidArgument, "shift.direction_required")
+		return nil, errs.Required("shift.direction_required", "direction")
 	}
 	if req.Msg.Amount <= 0 || req.Msg.Amount > maxCash {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "shift.amount_invalid")
+		return nil, errAmountInvalid("amount", 1)
 	}
 	note, err := cleanNote(req.Msg.Note)
 	if err != nil {
 		return nil, err
 	}
 	if note == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "shift.note_required")
+		return nil, errs.Required("shift.note_required", "note")
 	}
 	var out *posifacev1.Shift
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -52,10 +53,10 @@ func (s *ShiftService) RecordCashMove(
 			return err
 		}
 		if sh.WarehouseID != wh {
-			return common.TokenError(connect.CodeNotFound, "shift.not_found")
+			return errShiftNotFound(req.Msg.ShiftId)
 		}
 		if sh.Status != common.ShiftStatusOpen {
-			return common.TokenError(connect.CodeFailedPrecondition, "shift.not_open")
+			return errShiftNotOpen(tx, sh)
 		}
 		now := time.Now()
 		m := model.CashShiftMove{ShiftID: sh.ID, Direction: dir, Amount: req.Msg.Amount, Note: note, UserID: caller.UserID, CreatedAt: now}

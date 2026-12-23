@@ -279,7 +279,7 @@ func lineShare(total int64, qty, lineQty int32) int64 {
 // checkReason bounds a BATAL reason.
 func checkReason(reason string) error {
 	if len([]rune(strings.TrimSpace(reason))) > common.MaxVoidReasonLen {
-		return common.TokenError(connect.CodeInvalidArgument, "kitchen.reason_too_long")
+		return errMaxLen("kitchen.reason_too_long", "reason", common.MaxVoidReasonLen)
 	}
 	return nil
 }

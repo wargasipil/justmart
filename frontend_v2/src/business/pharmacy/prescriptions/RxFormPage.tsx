@@ -8,7 +8,7 @@ import type { Prescription } from "@gen/prescription_iface/v1/prescription_pb";
 
 import { describeError, errorCode } from "../../../core/lib/errors";
 import { serverFieldError } from "../../../core/lib/formErrors";
-import { canEditRx, checkRx, formOf, lineErrors, newForm, patientErrors, requestOf, type RxErrors, type RxForm } from "../../../core/lib/rx";
+import { canEditRx, checkRx, formOf, lineErrors, newForm, patientErrors, requestOf, rxErrorsOfServerField, type RxErrors, type RxForm } from "../../../core/lib/rx";
 import { LinesSection, MoreSection, PatientSection } from "./parts/FormSections";
 import { K, statusText } from "./parts/rows";
 import { useCreateRx, useCustomerPhone, useProductUnits, useRx, useUpdateRx } from "./queries";
@@ -142,7 +142,10 @@ function RxFormView({ editing }: { editing: { id: string; no: string; form: RxFo
             setDirty(false);
             navigate(action === "keep" ? `${LIST}/${saved.id}` : fillHref(saved.id));
           } catch (err) {
-            throw new Error(serverFieldError(err).message);
+            const fe = serverFieldError(err);
+            const onField = rxErrorsOfServerField(fe.field);
+            if (patientErrors(onField) + lineErrors(onField) > 0) setErrors(onField);
+            throw new Error(fe.message);
           }
         }}
         data-testid="rx-form"

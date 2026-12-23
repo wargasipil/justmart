@@ -9,6 +9,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -45,7 +46,7 @@ func (s *SaleService) CompleteSale(
 		// A credit sale with no down payment takes no money now, so it
 		// needs no payment source.
 		if !credit || req.Msg.DownPayment != 0 {
-			return nil, connect.NewError(connect.CodeInvalidArgument, err)
+			return nil, errs.Required("sale.payment_source_required", "payment_source")
 		}
 		paymentStr = ""
 	}
@@ -103,7 +104,7 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if len(items) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "sale.cart_empty")
+			return errCartEmpty()
 		}
 
 		// Pharmacy: re-assert Rx coverage at completion (per distinct product) so
@@ -133,7 +134,9 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 		}
 		if ch != nil {
 			if split || credit {
-				return common.TokenError(connect.CodeFailedPrecondition, ChannelPaidByPlatformToken)
+				return saleErr(connect.CodeFailedPrecondition, ChannelPaidByPlatformToken, &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_ChannelPaidByPlatform{ChannelPaidByPlatform: &posifacev1.ChannelPaidByPlatformErr{ChannelName: ch.Name}},
+				})
 			}
 			paymentStr = paymentNonCash
 		}
@@ -144,20 +147,26 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 		var dueDate string
 		if credit {
 			if common.Deref(sale.CustomerID) == "" {
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.credit_customer_required")
+				return saleErr(connect.CodeFailedPrecondition, "sale.credit_customer_required", &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_CreditCustomerRequired{CreditCustomerRequired: &posifacev1.CreditCustomerRequiredErr{}},
+				})
 			}
 			if dueDate, err = parseDueDate(in.dueDate, now); err != nil {
 				return err
 			}
 			if in.downPayment < 0 || in.downPayment >= sale.Total {
-				return common.TokenError(connect.CodeInvalidArgument, "sale.credit_down_payment_invalid")
+				return saleErr(connect.CodeInvalidArgument, "sale.credit_down_payment_invalid", &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_CreditDownPaymentInvalid{CreditDownPaymentInvalid: &posifacev1.CreditDownPaymentInvalidErr{
+						DownPaymentAmount: in.downPayment, TotalAmount: sale.Total,
+					}},
+				})
 			}
 			if paymentStr == paymentCash && in.paidAmount < in.downPayment {
-				return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
+				return errPaidTooLow(in.paidAmount, in.downPayment)
 			}
 		} else if !split && paymentStr == paymentCash && in.paidAmount < sale.Total {
 			// Cash requires paid_amount >= total. Non-cash settles externally.
-			return common.TokenError(connect.CodeInvalidArgument, "sale.paid_too_low")
+			return errPaidTooLow(in.paidAmount, sale.Total)
 		}
 
 		// FEFO consumes stock from the sale's warehouse only.

@@ -8,7 +8,9 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -34,20 +36,22 @@ func (s *SaleService) SetOrderInfo(
 ) (*connect.Response[posifacev1.SetOrderInfoResponse], error) {
 	name := strings.TrimSpace(req.Msg.OrderName)
 	if len([]rune(name)) > maxOrderName {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.order_name_too_long")
+		return nil, errMaxLen("sale.order_name_too_long", "order_name", maxOrderName)
 	}
 	typ := ""
 	if req.Msg.OrderType != posifacev1.OrderType_ORDER_TYPE_UNSPECIFIED {
 		var ok bool
 		if typ, ok = orderTypeToString(req.Msg.OrderType); !ok {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.order_type_invalid")
+			return nil, errs.Invalid("sale.order_type_invalid", &errorifacev1.InvalidFieldErr{
+				Field: "order_type", Rule: "allowed", Allowed: []string{orderTypeDineIn, orderTypeTakeaway, orderTypeOjol},
+			})
 		}
 	}
 	var ref *string
 	if req.Msg.ChannelRef != nil {
 		r := strings.TrimSpace(*req.Msg.ChannelRef)
 		if len([]rune(r)) > maxChannelRef {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "sale.channel_ref_too_long")
+			return nil, errMaxLen("sale.channel_ref_too_long", "channel_ref", maxChannelRef)
 		}
 		ref = &r
 	}
@@ -76,7 +80,9 @@ func (s *SaleService) SetOrderInfo(
 		var ch *model.SalesChannel
 		if newCh != "" {
 			if sale.TableID != nil {
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.channel_on_table")
+				return saleErr(connect.CodeFailedPrecondition, "sale.channel_on_table", &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_ChannelOnTable{ChannelOnTable: &posifacev1.ChannelOnTableErr{}},
+				})
 			}
 			var c model.SalesChannel
 			if err := tx.Where("id = ? AND warehouse_id = ? AND active = ? AND enabled = ?", newCh, common.Deref(sale.WarehouseID), true, true).
@@ -87,7 +93,7 @@ func (s *SaleService) SetOrderInfo(
 				// A channel archived or switched off since it was picked keeps
 				// the order it is already on.
 				if newCh != curCh {
-					return common.TokenError(connect.CodeNotFound, "channel.not_found")
+					return errs.NotFound("channel.not_found", "channel", newCh, "")
 				}
 				if err := tx.Where("id = ?", newCh).First(&c).Error; err != nil {
 					return connect.NewError(connect.CodeInternal, err)

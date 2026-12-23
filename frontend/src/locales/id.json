@@ -1551,7 +1551,10 @@
     },
     "prescription": {
       "expiresBeforeIssued": "Tanggal kedaluwarsa harus sama atau setelah tanggal terbit",
-      "alreadyDispensed": "Resep ini sudah pernah dilayani dan tidak bisa diubah"
+      "alreadyDispensed": "Resep ini sudah pernah dilayani dan tidak bisa diubah",
+      "notFound": "Resep tidak ditemukan",
+      "dateInvalid": "Tanggal harus berupa tanggal (TTTT-BB-HH)",
+      "notActive": "Hanya resep yang masih aktif yang bisa diubah"
     },
     "purchasing": {
       "poVoided": "Tidak bisa membayar PO yang dibatalkan",
@@ -1642,7 +1645,20 @@
       "onTable": "Pesanan ada di meja: bayar atau tutup mejanya",
       "channelRefTooLong": "Nomor pesanan ojol paling banyak 40 huruf",
       "channelOnTable": "Pesanan di meja tidak bisa lewat saluran ojol",
-      "channelPaidByPlatform": "Pesanan ojol dibayar oleh aplikasinya, tidak bisa bagi bayar atau tempo"
+      "channelPaidByPlatform": "Pesanan ojol dibayar oleh aplikasinya, tidak bisa bagi bayar atau tempo",
+      "unitNotSellable": "Satuan ini tidak bisa dijual",
+      "notCompleted": "Hanya transaksi yang sudah selesai yang bisa dikembalikan atau dicetak",
+      "refundWindowPassed": "Batas waktu pengembalian untuk transaksi ini sudah lewat",
+      "rxRequired": "Obat ini wajib dengan resep. Lampirkan resep dulu.",
+      "rxNotActive": "Resep ini sudah tidak berlaku",
+      "rxNotCovering": "Resep ini tidak memuat obat ini",
+      "rxCoversLess": "Jumlah di keranjang melebihi sisa resep",
+      "rxPatientDiffers": "Resep ini milik pasien lain",
+      "rxItemsInCart": "Hapus dulu obat wajib resep dari keranjang sebelum melepas resep",
+      "notOwn": "Anda hanya bisa melihat transaksi Anda sendiri",
+      "paymentSourceRequired": "Pilih cara bayar",
+      "productNotFound": "$t(glossary.productCap) ini tidak ditemukan",
+      "productArchived": "$t(glossary.productCap) ini sudah diarsipkan"
     },
     "avatar": {
       "imageRequired": "Pilih gambar untuk diunggah.",
@@ -1799,6 +1815,9 @@
       "notFound": "Saluran itu tidak ada atau sedang tidak aktif",
       "productNotFound": "Menu tidak ditemukan",
       "priceInvalid": "Harga tidak boleh minus"
+    },
+    "customer": {
+      "notFound": "Pelanggan tidak ditemukan"
     }
   },
   "credit": {

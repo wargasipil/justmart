@@ -3,13 +3,13 @@ package sale
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -19,7 +19,7 @@ func (s *SaleService) AddItem(
 	req *connect.Request[posifacev1.AddItemRequest],
 ) (*connect.Response[posifacev1.AddItemResponse], error) {
 	if req.Msg.Qty <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.qty_invalid")
+		return nil, errs.Min("sale.qty_invalid", "qty", 1)
 	}
 
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -32,33 +32,39 @@ func (s *SaleService) AddItem(
 		var med model.Product
 		if err := tx.Where("id = ?", req.Msg.ProductId).First(&med).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, fmt.Errorf("product %s not found", req.Msg.ProductId))
+				return errs.NotFound("product.not_found", "product", req.Msg.ProductId, "")
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if !med.Active {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("product is archived"))
+			return errs.Archived("product.archived", "product", med.ID, med.Name)
 		}
 		// An ingredient (bahan baku) is stocked but never sold at the till.
 		if !common.IsSellableKind(med.ProductKind) {
-			return common.TokenError(connect.CodeFailedPrecondition, ProductNotSellableToken)
+			return saleErr(connect.CodeFailedPrecondition, ProductNotSellableToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_ProductNotSellable{ProductNotSellable: &posifacev1.ProductNotSellableErr{ProductId: med.ID, ProductName: med.Name}},
+			})
 		}
 		// Ketersediaan (card R2): marked "Habis", or outside its days/hours.
 		if med.SoldOut {
-			return common.TokenError(connect.CodeFailedPrecondition, ProductSoldOutToken)
+			return saleErr(connect.CodeFailedPrecondition, ProductSoldOutToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_ProductSoldOut{ProductSoldOut: &posifacev1.ProductSoldOutErr{ProductId: med.ID, ProductName: med.Name}},
+			})
 		}
 		if !common.InSellWindow(&med, time.Now()) {
-			return common.TokenError(connect.CodeFailedPrecondition, ProductNotSoldNowToken)
+			return saleErr(connect.CodeFailedPrecondition, ProductNotSoldNowToken, &posifacev1.SaleServiceErr{
+				Error: &posifacev1.SaleServiceErr_ProductNotSoldNow{ProductNotSoldNow: &posifacev1.ProductNotSoldNowErr{ProductId: med.ID, ProductName: med.Name}},
+			})
 		}
 
 		// Resolve the selling unit (box/strip/tablet, …) — default base.
-		unit, err := resolveSellUnit(tx, med.ID, req.Msg.ProductUnitId)
+		unit, err := resolveSellUnit(tx, &med, req.Msg.ProductUnitId)
 		if err != nil {
 			return err
 		}
 		// Menu options + kitchen note (card R6): checked against the dish's
 		// groups and frozen; the same dish with other picks is another line.
-		picks, err := resolvePicks(ctx, tx, med.ID, req.Msg.OptionIds, req.Msg.OptionsChosen, req.Msg.Note)
+		picks, err := resolvePicks(ctx, tx, &med, req.Msg.OptionIds, req.Msg.OptionsChosen, req.Msg.Note)
 		if err != nil {
 			return err
 		}

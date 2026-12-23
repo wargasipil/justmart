@@ -1554,7 +1554,10 @@
     },
     "prescription": {
       "expiresBeforeIssued": "Expiry must be on or after the issue date",
-      "alreadyDispensed": "This prescription has already been dispensed and can't be edited"
+      "alreadyDispensed": "This prescription has already been dispensed and can't be edited",
+      "notFound": "Prescription not found",
+      "dateInvalid": "Must be a date (YYYY-MM-DD)",
+      "notActive": "Only an active prescription can be changed"
     },
     "purchasing": {
       "poVoided": "Cannot pay a voided purchase order",
@@ -1645,7 +1648,20 @@
       "onTable": "The order is on a table: pay it or close the table",
       "channelRefTooLong": "An ojol order number is at most 40 characters",
       "channelOnTable": "A table bill cannot go through an ojol channel",
-      "channelPaidByPlatform": "An ojol order is paid by its app: no split payment or credit"
+      "channelPaidByPlatform": "An ojol order is paid by its app: no split payment or credit",
+      "unitNotSellable": "This unit cannot be sold",
+      "notCompleted": "Only a completed sale can be refunded or printed",
+      "refundWindowPassed": "The refund window for this sale has passed",
+      "rxRequired": "This medicine needs a prescription. Attach one first.",
+      "rxNotActive": "This prescription is no longer valid",
+      "rxNotCovering": "This prescription does not include this medicine",
+      "rxCoversLess": "The cart has more than the prescription still covers",
+      "rxPatientDiffers": "This prescription belongs to another patient",
+      "rxItemsInCart": "Remove the prescription-only items from the cart before detaching the prescription",
+      "notOwn": "You can only see your own sales",
+      "paymentSourceRequired": "Pick a payment method",
+      "productNotFound": "This $t(glossary.product) was not found",
+      "productArchived": "This $t(glossary.product) is archived"
     },
     "avatar": {
       "imageRequired": "Pick an image to upload.",
@@ -1802,6 +1818,9 @@
       "notFound": "That channel does not exist or is switched off",
       "productNotFound": "Menu item not found",
       "priceInvalid": "The price cannot be negative"
+    },
+    "customer": {
+      "notFound": "Customer not found"
     }
   },
   "credit": {

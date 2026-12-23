@@ -27,7 +27,7 @@ func (s *ShiftService) GetShift(
 		return nil, err
 	}
 	if !mayRead(caller, wh, sh) {
-		return nil, common.TokenError(connect.CodeNotFound, "shift.not_found")
+		return nil, errShiftNotFound(req.Msg.Id)
 	}
 	out, err := toProto(tx, sh, true)
 	if err != nil {

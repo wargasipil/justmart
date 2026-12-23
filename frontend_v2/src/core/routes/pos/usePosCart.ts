@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { type PaymentSource, type Sale, type SaleItem, SaleStatus } from "@gen/pos_iface/v1/sale_pb";
 
 import { saleClient } from "../../lib/clients";
+import { errorCode } from "../../lib/errors";
 import { serverFieldError, tokenOf } from "../../lib/formErrors";
 import { type DeferredAdd, keepOpenCart, keptCartFits } from "../../lib/posStorage";
 import { type DiscountType, discountToWire } from "./model/cart";
@@ -91,7 +92,7 @@ export function usePosCart() {
     keepOpenCart(next && next.status === SaleStatus.DRAFT && !sent(next) ? next.id : null);
   }, []);
 
-  const fail = useCallback((err: unknown) => notify.failed({ title: t("v2.pos.failed"), description: serverFieldError(err).message, error: err }), [t]);
+  const fail = useCallback((err: unknown) => notify.failed({ title: t("v2.pos.failed"), description: serverFieldError(err).message, code: errorCode(err), error: err }), [t]);
 
   const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const next = tailRef.current.then(task);

@@ -988,6 +988,269 @@ func (x *VoidPrescriptionResponse) GetPrescription() *Prescription {
 	return nil
 }
 
+type ExpiresBeforeIssuedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IssuedUnix    int64                  `protobuf:"varint,1,opt,name=issued_unix,json=issuedUnix,proto3" json:"issued_unix,omitempty"`
+	ExpiresUnix   int64                  `protobuf:"varint,2,opt,name=expires_unix,json=expiresUnix,proto3" json:"expires_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExpiresBeforeIssuedErr) Reset() {
+	*x = ExpiresBeforeIssuedErr{}
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExpiresBeforeIssuedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExpiresBeforeIssuedErr) ProtoMessage() {}
+
+func (x *ExpiresBeforeIssuedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExpiresBeforeIssuedErr.ProtoReflect.Descriptor instead.
+func (*ExpiresBeforeIssuedErr) Descriptor() ([]byte, []int) {
+	return file_prescription_iface_v1_prescription_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ExpiresBeforeIssuedErr) GetIssuedUnix() int64 {
+	if x != nil {
+		return x.IssuedUnix
+	}
+	return 0
+}
+
+func (x *ExpiresBeforeIssuedErr) GetExpiresUnix() int64 {
+	if x != nil {
+		return x.ExpiresUnix
+	}
+	return 0
+}
+
+type AlreadyDispensedErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PrescriptionId string                 `protobuf:"bytes,1,opt,name=prescription_id,json=prescriptionId,proto3" json:"prescription_id,omitempty"`
+	RxNo           string                 `protobuf:"bytes,2,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AlreadyDispensedErr) Reset() {
+	*x = AlreadyDispensedErr{}
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AlreadyDispensedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AlreadyDispensedErr) ProtoMessage() {}
+
+func (x *AlreadyDispensedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AlreadyDispensedErr.ProtoReflect.Descriptor instead.
+func (*AlreadyDispensedErr) Descriptor() ([]byte, []int) {
+	return file_prescription_iface_v1_prescription_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *AlreadyDispensedErr) GetPrescriptionId() string {
+	if x != nil {
+		return x.PrescriptionId
+	}
+	return ""
+}
+
+func (x *AlreadyDispensedErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+// Only an ACTIVE prescription can be edited.
+type PrescriptionNotEditableErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PrescriptionId string                 `protobuf:"bytes,1,opt,name=prescription_id,json=prescriptionId,proto3" json:"prescription_id,omitempty"`
+	RxNo           string                 `protobuf:"bytes,2,opt,name=rx_no,json=rxNo,proto3" json:"rx_no,omitempty"`
+	Status         string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PrescriptionNotEditableErr) Reset() {
+	*x = PrescriptionNotEditableErr{}
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrescriptionNotEditableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrescriptionNotEditableErr) ProtoMessage() {}
+
+func (x *PrescriptionNotEditableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrescriptionNotEditableErr.ProtoReflect.Descriptor instead.
+func (*PrescriptionNotEditableErr) Descriptor() ([]byte, []int) {
+	return file_prescription_iface_v1_prescription_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *PrescriptionNotEditableErr) GetPrescriptionId() string {
+	if x != nil {
+		return x.PrescriptionId
+	}
+	return ""
+}
+
+func (x *PrescriptionNotEditableErr) GetRxNo() string {
+	if x != nil {
+		return x.RxNo
+	}
+	return ""
+}
+
+func (x *PrescriptionNotEditableErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+type PrescriptionServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PrescriptionServiceErr_ExpiresBeforeIssued
+	//	*PrescriptionServiceErr_AlreadyDispensed
+	//	*PrescriptionServiceErr_NotEditable
+	Error         isPrescriptionServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrescriptionServiceErr) Reset() {
+	*x = PrescriptionServiceErr{}
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrescriptionServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrescriptionServiceErr) ProtoMessage() {}
+
+func (x *PrescriptionServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_prescription_iface_v1_prescription_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrescriptionServiceErr.ProtoReflect.Descriptor instead.
+func (*PrescriptionServiceErr) Descriptor() ([]byte, []int) {
+	return file_prescription_iface_v1_prescription_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *PrescriptionServiceErr) GetError() isPrescriptionServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PrescriptionServiceErr) GetExpiresBeforeIssued() *ExpiresBeforeIssuedErr {
+	if x != nil {
+		if x, ok := x.Error.(*PrescriptionServiceErr_ExpiresBeforeIssued); ok {
+			return x.ExpiresBeforeIssued
+		}
+	}
+	return nil
+}
+
+func (x *PrescriptionServiceErr) GetAlreadyDispensed() *AlreadyDispensedErr {
+	if x != nil {
+		if x, ok := x.Error.(*PrescriptionServiceErr_AlreadyDispensed); ok {
+			return x.AlreadyDispensed
+		}
+	}
+	return nil
+}
+
+func (x *PrescriptionServiceErr) GetNotEditable() *PrescriptionNotEditableErr {
+	if x != nil {
+		if x, ok := x.Error.(*PrescriptionServiceErr_NotEditable); ok {
+			return x.NotEditable
+		}
+	}
+	return nil
+}
+
+type isPrescriptionServiceErr_Error interface {
+	isPrescriptionServiceErr_Error()
+}
+
+type PrescriptionServiceErr_ExpiresBeforeIssued struct {
+	ExpiresBeforeIssued *ExpiresBeforeIssuedErr `protobuf:"bytes,1,opt,name=expires_before_issued,json=expiresBeforeIssued,proto3,oneof"`
+}
+
+type PrescriptionServiceErr_AlreadyDispensed struct {
+	AlreadyDispensed *AlreadyDispensedErr `protobuf:"bytes,2,opt,name=already_dispensed,json=alreadyDispensed,proto3,oneof"`
+}
+
+type PrescriptionServiceErr_NotEditable struct {
+	NotEditable *PrescriptionNotEditableErr `protobuf:"bytes,3,opt,name=not_editable,json=notEditable,proto3,oneof"`
+}
+
+func (*PrescriptionServiceErr_ExpiresBeforeIssued) isPrescriptionServiceErr_Error() {}
+
+func (*PrescriptionServiceErr_AlreadyDispensed) isPrescriptionServiceErr_Error() {}
+
+func (*PrescriptionServiceErr_NotEditable) isPrescriptionServiceErr_Error() {}
+
 var File_prescription_iface_v1_prescription_proto protoreflect.FileDescriptor
 
 const file_prescription_iface_v1_prescription_proto_rawDesc = "" +
@@ -1088,7 +1351,23 @@ const file_prescription_iface_v1_prescription_proto_rawDesc = "" +
 	"\x17VoidPrescriptionRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"c\n" +
 	"\x18VoidPrescriptionResponse\x12G\n" +
-	"\fprescription\x18\x01 \x01(\v2#.prescription_iface.v1.PrescriptionR\fprescription2\x9c\x05\n" +
+	"\fprescription\x18\x01 \x01(\v2#.prescription_iface.v1.PrescriptionR\fprescription\"\\\n" +
+	"\x16ExpiresBeforeIssuedErr\x12\x1f\n" +
+	"\vissued_unix\x18\x01 \x01(\x03R\n" +
+	"issuedUnix\x12!\n" +
+	"\fexpires_unix\x18\x02 \x01(\x03R\vexpiresUnix\"S\n" +
+	"\x13AlreadyDispensedErr\x12'\n" +
+	"\x0fprescription_id\x18\x01 \x01(\tR\x0eprescriptionId\x12\x13\n" +
+	"\x05rx_no\x18\x02 \x01(\tR\x04rxNo\"r\n" +
+	"\x1aPrescriptionNotEditableErr\x12'\n" +
+	"\x0fprescription_id\x18\x01 \x01(\tR\x0eprescriptionId\x12\x13\n" +
+	"\x05rx_no\x18\x02 \x01(\tR\x04rxNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\xb9\x02\n" +
+	"\x16PrescriptionServiceErr\x12c\n" +
+	"\x15expires_before_issued\x18\x01 \x01(\v2-.prescription_iface.v1.ExpiresBeforeIssuedErrH\x00R\x13expiresBeforeIssued\x12Y\n" +
+	"\x11already_dispensed\x18\x02 \x01(\v2*.prescription_iface.v1.AlreadyDispensedErrH\x00R\x10alreadyDispensed\x12V\n" +
+	"\fnot_editable\x18\x03 \x01(\v21.prescription_iface.v1.PrescriptionNotEditableErrH\x00R\vnotEditableB\a\n" +
+	"\x05error2\x9c\x05\n" +
 	"\x13PrescriptionService\x12\x80\x01\n" +
 	"\x11ListPrescriptions\x12/.prescription_iface.v1.ListPrescriptionsRequest\x1a0.prescription_iface.v1.ListPrescriptionsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12z\n" +
 	"\x0fGetPrescription\x12-.prescription_iface.v1.GetPrescriptionRequest\x1a..prescription_iface.v1.GetPrescriptionResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x82\x01\n" +
@@ -1108,7 +1387,7 @@ func file_prescription_iface_v1_prescription_proto_rawDescGZIP() []byte {
 	return file_prescription_iface_v1_prescription_proto_rawDescData
 }
 
-var file_prescription_iface_v1_prescription_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_prescription_iface_v1_prescription_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_prescription_iface_v1_prescription_proto_goTypes = []any{
 	(*Prescription)(nil),               // 0: prescription_iface.v1.Prescription
 	(*PrescriptionItem)(nil),           // 1: prescription_iface.v1.PrescriptionItem
@@ -1123,6 +1402,10 @@ var file_prescription_iface_v1_prescription_proto_goTypes = []any{
 	(*UpdatePrescriptionResponse)(nil), // 10: prescription_iface.v1.UpdatePrescriptionResponse
 	(*VoidPrescriptionRequest)(nil),    // 11: prescription_iface.v1.VoidPrescriptionRequest
 	(*VoidPrescriptionResponse)(nil),   // 12: prescription_iface.v1.VoidPrescriptionResponse
+	(*ExpiresBeforeIssuedErr)(nil),     // 13: prescription_iface.v1.ExpiresBeforeIssuedErr
+	(*AlreadyDispensedErr)(nil),        // 14: prescription_iface.v1.AlreadyDispensedErr
+	(*PrescriptionNotEditableErr)(nil), // 15: prescription_iface.v1.PrescriptionNotEditableErr
+	(*PrescriptionServiceErr)(nil),     // 16: prescription_iface.v1.PrescriptionServiceErr
 }
 var file_prescription_iface_v1_prescription_proto_depIdxs = []int32{
 	1,  // 0: prescription_iface.v1.Prescription.items:type_name -> prescription_iface.v1.PrescriptionItem
@@ -1133,21 +1416,24 @@ var file_prescription_iface_v1_prescription_proto_depIdxs = []int32{
 	2,  // 5: prescription_iface.v1.UpdatePrescriptionRequest.items:type_name -> prescription_iface.v1.PrescriptionItemInput
 	0,  // 6: prescription_iface.v1.UpdatePrescriptionResponse.prescription:type_name -> prescription_iface.v1.Prescription
 	0,  // 7: prescription_iface.v1.VoidPrescriptionResponse.prescription:type_name -> prescription_iface.v1.Prescription
-	3,  // 8: prescription_iface.v1.PrescriptionService.ListPrescriptions:input_type -> prescription_iface.v1.ListPrescriptionsRequest
-	5,  // 9: prescription_iface.v1.PrescriptionService.GetPrescription:input_type -> prescription_iface.v1.GetPrescriptionRequest
-	7,  // 10: prescription_iface.v1.PrescriptionService.CreatePrescription:input_type -> prescription_iface.v1.CreatePrescriptionRequest
-	9,  // 11: prescription_iface.v1.PrescriptionService.UpdatePrescription:input_type -> prescription_iface.v1.UpdatePrescriptionRequest
-	11, // 12: prescription_iface.v1.PrescriptionService.VoidPrescription:input_type -> prescription_iface.v1.VoidPrescriptionRequest
-	4,  // 13: prescription_iface.v1.PrescriptionService.ListPrescriptions:output_type -> prescription_iface.v1.ListPrescriptionsResponse
-	6,  // 14: prescription_iface.v1.PrescriptionService.GetPrescription:output_type -> prescription_iface.v1.GetPrescriptionResponse
-	8,  // 15: prescription_iface.v1.PrescriptionService.CreatePrescription:output_type -> prescription_iface.v1.CreatePrescriptionResponse
-	10, // 16: prescription_iface.v1.PrescriptionService.UpdatePrescription:output_type -> prescription_iface.v1.UpdatePrescriptionResponse
-	12, // 17: prescription_iface.v1.PrescriptionService.VoidPrescription:output_type -> prescription_iface.v1.VoidPrescriptionResponse
-	13, // [13:18] is the sub-list for method output_type
-	8,  // [8:13] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	13, // 8: prescription_iface.v1.PrescriptionServiceErr.expires_before_issued:type_name -> prescription_iface.v1.ExpiresBeforeIssuedErr
+	14, // 9: prescription_iface.v1.PrescriptionServiceErr.already_dispensed:type_name -> prescription_iface.v1.AlreadyDispensedErr
+	15, // 10: prescription_iface.v1.PrescriptionServiceErr.not_editable:type_name -> prescription_iface.v1.PrescriptionNotEditableErr
+	3,  // 11: prescription_iface.v1.PrescriptionService.ListPrescriptions:input_type -> prescription_iface.v1.ListPrescriptionsRequest
+	5,  // 12: prescription_iface.v1.PrescriptionService.GetPrescription:input_type -> prescription_iface.v1.GetPrescriptionRequest
+	7,  // 13: prescription_iface.v1.PrescriptionService.CreatePrescription:input_type -> prescription_iface.v1.CreatePrescriptionRequest
+	9,  // 14: prescription_iface.v1.PrescriptionService.UpdatePrescription:input_type -> prescription_iface.v1.UpdatePrescriptionRequest
+	11, // 15: prescription_iface.v1.PrescriptionService.VoidPrescription:input_type -> prescription_iface.v1.VoidPrescriptionRequest
+	4,  // 16: prescription_iface.v1.PrescriptionService.ListPrescriptions:output_type -> prescription_iface.v1.ListPrescriptionsResponse
+	6,  // 17: prescription_iface.v1.PrescriptionService.GetPrescription:output_type -> prescription_iface.v1.GetPrescriptionResponse
+	8,  // 18: prescription_iface.v1.PrescriptionService.CreatePrescription:output_type -> prescription_iface.v1.CreatePrescriptionResponse
+	10, // 19: prescription_iface.v1.PrescriptionService.UpdatePrescription:output_type -> prescription_iface.v1.UpdatePrescriptionResponse
+	12, // 20: prescription_iface.v1.PrescriptionService.VoidPrescription:output_type -> prescription_iface.v1.VoidPrescriptionResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_prescription_iface_v1_prescription_proto_init() }
@@ -1155,13 +1441,18 @@ func file_prescription_iface_v1_prescription_proto_init() {
 	if File_prescription_iface_v1_prescription_proto != nil {
 		return
 	}
+	file_prescription_iface_v1_prescription_proto_msgTypes[16].OneofWrappers = []any{
+		(*PrescriptionServiceErr_ExpiresBeforeIssued)(nil),
+		(*PrescriptionServiceErr_AlreadyDispensed)(nil),
+		(*PrescriptionServiceErr_NotEditable)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_prescription_iface_v1_prescription_proto_rawDesc), len(file_prescription_iface_v1_prescription_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

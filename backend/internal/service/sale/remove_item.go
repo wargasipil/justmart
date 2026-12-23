@@ -2,7 +2,6 @@ package sale
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"connectrpc.com/connect"
@@ -43,7 +42,7 @@ func (s *SaleService) RemoveItem(
 			return connect.NewError(connect.CodeInternal, res.Error)
 		}
 		if res.RowsAffected == 0 {
-			return connect.NewError(connect.CodeNotFound, errors.New("item not found"))
+			return errItemNotFound(req.Msg.ItemId)
 		}
 		return recomputeSaleTotals(tx, sale.ID)
 	})

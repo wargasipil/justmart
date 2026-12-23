@@ -10,6 +10,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -19,7 +20,7 @@ func (s *SaleService) SetItemQuantity(
 	req *connect.Request[posifacev1.SetItemQuantityRequest],
 ) (*connect.Response[posifacev1.SetItemQuantityResponse], error) {
 	if req.Msg.Qty <= 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "sale.qty_invalid")
+		return nil, errs.Min("sale.qty_invalid", "qty", 1)
 	}
 	if err := checkReason(req.Msg.Reason); err != nil {
 		return nil, err
@@ -36,7 +37,7 @@ func (s *SaleService) SetItemQuantity(
 		var item model.SaleItem
 		if err := tx.Where("id = ? AND sale_id = ?", req.Msg.ItemId, sale.ID).First(&item).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("item not found"))
+				return errItemNotFound(req.Msg.ItemId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}

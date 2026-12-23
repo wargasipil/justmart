@@ -2,7 +2,6 @@ package sale
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"connectrpc.com/connect"
@@ -25,8 +24,7 @@ func (s *SaleService) PrintReceipt(
 		return nil, err
 	}
 	if sale.Status != saleStatusCompleted {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("only completed sales can be printed"))
+		return nil, errNotCompleted(sale)
 	}
 
 	// Resolve product names.

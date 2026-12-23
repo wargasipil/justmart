@@ -2,7 +2,6 @@ package prescription
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"time"
 
@@ -10,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	prescriptionifacev1 "github.com/justmart/backend/gen/prescription_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -24,8 +24,7 @@ func (s *PrescriptionService) UpdatePrescription(
 			return err
 		}
 		if rx.Status != rxStatusActive {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("only ACTIVE prescriptions can be edited; this one is %s", rx.Status))
+			return errNotEditable(rx)
 		}
 		// Block edits once any dispensing has happened.
 		var dispensed int64
@@ -35,30 +34,30 @@ func (s *PrescriptionService) UpdatePrescription(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if dispensed > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "prescription.already_dispensed")
+			return errAlreadyDispensed(rx)
 		}
 
 		issuer := strings.TrimSpace(req.Msg.IssuerName)
 		if issuer == "" {
-			return common.TokenError(connect.CodeInvalidArgument, "prescription.issuer_required")
+			return errs.Required("prescription.issuer_required", "issuer_name")
 		}
 		issued, err := parseDateRequired(req.Msg.IssuedAt, "issued_at")
 		if err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+			return err
 		}
-		expires, err := parseDateMaybe(req.Msg.ExpiresAt)
+		expires, err := parseDateMaybe(req.Msg.ExpiresAt, "expires_at")
 		if err != nil {
-			return connect.NewError(connect.CodeInvalidArgument, err)
+			return err
 		}
 		if expires == nil {
 			d := issued.AddDate(0, 0, defaultRxValidityDays)
 			expires = &d
 		}
 		if expires.Before(issued) {
-			return common.TokenError(connect.CodeInvalidArgument, "prescription.expires_before_issued")
+			return errExpiresBeforeIssued(issued, *expires)
 		}
 		if req.Msg.BiayaJasa < 0 {
-			return common.TokenError(connect.CodeInvalidArgument, "prescription.fee_negative")
+			return errs.Min("prescription.fee_negative", "biaya_jasa", 0)
 		}
 
 		updates := map[string]any{
@@ -82,10 +81,10 @@ func (s *PrescriptionService) UpdatePrescription(
 			items := make([]model.PrescriptionItem, 0, len(req.Msg.Items))
 			for _, in := range req.Msg.Items {
 				if in.PrescribedQty <= 0 {
-					return common.TokenError(connect.CodeInvalidArgument, "prescription.qty_invalid")
+					return errs.Min("prescription.qty_invalid", "prescribed_qty", 1)
 				}
 				if strings.TrimSpace(in.ProductId) == "" {
-					return common.TokenError(connect.CodeInvalidArgument, "prescription.item_product_required")
+					return errs.Required("prescription.item_product_required", "product_id")
 				}
 				items = append(items, model.PrescriptionItem{
 					PrescriptionID:     rx.ID,

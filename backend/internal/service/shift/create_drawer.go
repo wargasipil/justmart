@@ -33,12 +33,12 @@ func (s *ShiftService) CreateDrawer(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "shift.drawer_name_taken")
+			return errDrawerNameTaken(name)
 		}
 		now := time.Now()
 		d := model.CashDrawer{WarehouseID: wh, Name: name, Active: true, CreatedAt: now, UpdatedAt: now}
 		if err := tx.Create(&d).Error; err != nil {
-			return common.TokenError(connect.CodeAlreadyExists, "shift.drawer_name_taken")
+			return errDrawerNameTaken(name)
 		}
 		ps, err := drawersToProto(tx, []model.CashDrawer{d})
 		if err != nil {
