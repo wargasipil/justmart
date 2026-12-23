@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -15,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -364,7 +366,11 @@ func withFailingMigration(driver string) fs.FS {
 func requireNoMarker(t *testing.T, s *shop) {
 	t.Helper()
 	_, err := os.Stat(markerPath(s))
-	require.ErrorIs(t, err, os.ErrNotExist, "the upgrade marker must be gone")
+	// Linux answers ENOTDIR when the backup folder is a file (UPG-5); there is
+	// no marker either way.
+	if !errors.Is(err, syscall.ENOTDIR) {
+		require.ErrorIs(t, err, os.ErrNotExist, "the upgrade marker must be gone")
+	}
 }
 
 func ctxBG() context.Context { return context.Background() }
