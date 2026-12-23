@@ -2,7 +2,6 @@ package product
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"connectrpc.com/connect"
@@ -10,6 +9,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -22,7 +22,7 @@ func (s *ProductService) ListProductRestockLogs(
 	req *connect.Request[inventoryifacev1.ListProductRestockLogsRequest],
 ) (*connect.Response[inventoryifacev1.ListProductRestockLogsResponse], error) {
 	if req.Msg.ProductId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("product_id required"))
+		return nil, errs.Required("product.required", "product_id")
 	}
 	caller, err := auth.MustPrincipal(ctx)
 	if err != nil {

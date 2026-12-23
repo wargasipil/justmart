@@ -98,8 +98,17 @@ function treeFor(lang: "en" | "id"): Tree {
     ...v2,
     ...pack,
     v2: { ...((v2.v2 as Tree | undefined) ?? {}), ...screenTexts(lang) },
+    // core/lib/i18n.ts merges serverErrors per group (typed errors' texts
+    // next to the shared token texts).
+    serverErrors: mergeGroups(old.serverErrors as Tree | undefined, v2.serverErrors as Tree | undefined),
     glossary: retailPack.glossary[lang],
   };
+}
+
+function mergeGroups(a: Tree = {}, b: Tree = {}): Tree {
+  const out: Tree = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = { ...((a[k] as Tree | undefined) ?? {}), ...(v as Tree) };
+  return out;
 }
 
 function lookup(tree: Tree, key: string): unknown {

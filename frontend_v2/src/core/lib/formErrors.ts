@@ -3,6 +3,7 @@ import { SERVER_ERRORS } from "@serverErrorCatalog";
 
 import i18n from "./i18n";
 import { describeError } from "./errors";
+import { formatTypedError, typedErrors } from "./typedErrors";
 
 // serverFieldError reads a failed save the way a form needs it: which field
 // the server blamed (from the shared token catalog the old frontend uses too)
@@ -17,6 +18,11 @@ export interface ServerFieldError {
 
 export function serverFieldError(err: unknown): ServerFieldError {
   const token = err instanceof ConnectError ? err.rawMessage.trim() : "";
+  // A typed error (docs/errors.md) names its field itself (InvalidFieldErr /
+  // TakenErr `field`, in the catalog's lowerCamel form); a service's own case
+  // without one keeps the catalog's field for its token.
+  const typed = typedErrors(err)[0];
+  if (typed) return { field: typed.field ?? SERVER_ERRORS[token]?.field, message: formatTypedError(typed) };
   const entry = token ? SERVER_ERRORS[token] : undefined;
   if (entry) return { field: entry.field, message: i18n.t(entry.i18nKey) };
   return { message: describeError(err) };

@@ -30,6 +30,7 @@ import (
 	"github.com/justmart/backend/internal/business"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/maintenance"
 	authsvc "github.com/justmart/backend/internal/service/auth"
@@ -372,9 +373,15 @@ func provideLoginLimiter() *auth.LoginLimiter {
 // pack's APIs are refused, internal/business) + the audit log, applied to every
 // handler. A role the pack does not have acts as its alias (a leftover
 // APOTEKER outside a pharmacy = CASHIER).
+//
+// The error gate (internal/errs, "no verbose errors") sits twice: outermost,
+// so the auth interceptor's own refusals are covered, and right inside it,
+// where the caller is known for the log line. See docs/errors.md.
 func provideInterceptors(issuer *auth.Issuer, policy map[string]auth.Policy, gormDB *gorm.DB, bt business.Type) connect.HandlerOption {
 	return connect.WithInterceptors(
+		errs.NewInterceptor(),
 		auth.NewInterceptor(issuer, policy, auth.WithRoleAliases(business.RoleAliases(bt))),
+		errs.NewInterceptor(),
 		business.NewGate(bt),
 		auth.NewAuditInterceptor(gormDB),
 	)

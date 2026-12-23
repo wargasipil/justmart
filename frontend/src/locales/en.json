@@ -1595,7 +1595,8 @@
     },
     "stocktake": {
       "dispositionInvalid": "Disposition must be Adjustment or Write-off",
-      "writeOffKindRequired": "Choose a write-off reason"
+      "writeOffKindRequired": "Choose a write-off reason",
+      "draftOpen": "A stocktake is still running in this warehouse. Finish or cancel it first."
     },
     "unit": {
       "factorInvalid": "Factor must be greater than 1"

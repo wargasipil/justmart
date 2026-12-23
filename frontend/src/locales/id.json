@@ -1592,7 +1592,8 @@
     },
     "stocktake": {
       "dispositionInvalid": "Disposisi harus Penyesuaian atau Write-off",
-      "writeOffKindRequired": "Pilih alasan write-off"
+      "writeOffKindRequired": "Pilih alasan write-off",
+      "draftOpen": "Masih ada opname berjalan di gudang ini. Selesaikan atau batalkan dulu."
     },
     "unit": {
       "factorInvalid": "Faktor harus lebih dari 1"

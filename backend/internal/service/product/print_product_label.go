@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/printer"
 	"github.com/justmart/backend/internal/service/common"
@@ -24,8 +25,7 @@ func (s *ProductService) PrintProductLabel(
 	req *connect.Request[inventoryifacev1.PrintProductLabelRequest],
 ) (*connect.Response[inventoryifacev1.PrintProductLabelResponse], error) {
 	if s.print == nil {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("printing is not wired on this server"))
+		return nil, errPrintingNotWired()
 	}
 	if err := s.print.EnsureConfigured(); err != nil {
 		return nil, err
@@ -44,7 +44,7 @@ func (s *ProductService) PrintProductLabel(
 	// printer into a symbol that scans back as something else. Refuse rather
 	// than emit a label that silently rings up the wrong product.
 	if !printer.Code128Encodable(prod.SKU) {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "product.sku_not_printable")
+		return nil, errSkuNotPrintable(prod)
 	}
 
 	unitName, price, err := s.labelUnit(ctx, prod, req.Msg.ProductUnitId)
@@ -98,7 +98,7 @@ func labelRun(prod *model.Product, unitName string, price int64, mode printer.La
 	if mode == printer.LabelQR {
 		qr, err := printer.QRBitmap(prod.SKU, printer.PaperDots(width))
 		if err != nil {
-			return run, common.TokenError(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper")
+			return run, errSkuTooWide(prod, width)
 		}
 		run.QR = qr
 		return run, nil
@@ -108,7 +108,7 @@ func labelRun(prod *model.Product, unitName string, price int64, mode printer.La
 	// the symbol — a label that looks right and scans as nothing. Refuse instead.
 	barWidth, fits := printer.FitModuleWidth(len(prod.SKU), printer.PaperDots(width))
 	if !fits {
-		return run, common.TokenError(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper")
+		return run, errSkuTooWide(prod, width)
 	}
 	run.BarcodeWidth = barWidth
 	return run, nil
@@ -120,7 +120,7 @@ func labelRun(prod *model.Product, unitName string, price int64, mode printer.La
 // default, so it is rejected.
 func normLabelCopies(n int32) (int, error) {
 	if n < 0 {
-		return 0, connect.NewError(connect.CodeInvalidArgument, errors.New("copies must not be negative"))
+		return 0, errs.Min("product.label_copies_negative", "copies", 0)
 	}
 	if n == 0 {
 		return 1, nil
@@ -152,8 +152,7 @@ func (s *ProductService) labelUnit(
 		if unitID != "" {
 			// An explicit id that isn't this product's unit — never silently fall
 			// back to the base price, that would mislabel the shelf.
-			return "", 0, connect.NewError(connect.CodeNotFound,
-				errors.New("unit not found for this product"))
+			return "", 0, errs.NotFound("product.unit_not_found", "unit", unitID, "")
 		}
 		return prod.Unit, prod.UnitPrice, nil
 	}
@@ -161,7 +160,7 @@ func (s *ProductService) labelUnit(
 		return "", 0, connect.NewError(connect.CodeInternal, err)
 	}
 	if !unit.Active {
-		return "", 0, common.TokenError(connect.CodeFailedPrecondition, "product.unit_archived")
+		return "", 0, errs.Archived("product.unit_archived", "unit", unit.ID, unit.Name)
 	}
 	return unit.Name, unit.SellPrice, nil
 }

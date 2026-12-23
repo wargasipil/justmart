@@ -7,8 +7,8 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // categoryRef turns the wire's string into the column's nullable form: "" =
@@ -29,13 +29,13 @@ func assertCategoryAssignable(tx *gorm.DB, id string) error {
 	var c model.Category
 	err := tx.Where("id = ?", id).First(&c).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return common.TokenError(connect.CodeNotFound, "category.not_found")
+		return errs.NotFound("category.not_found", "category", id, "")
 	}
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !c.Active {
-		return common.TokenError(connect.CodeFailedPrecondition, "category.archived")
+		return errs.Archived("category.archived", "category", c.ID, c.Name)
 	}
 	return nil
 }

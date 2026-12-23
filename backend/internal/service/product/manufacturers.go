@@ -3,14 +3,13 @@ package product
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // A product's approved-source list: who MAY make this item.
@@ -31,13 +30,13 @@ func assertAssignable(tx *gorm.DB, id string) error {
 	var maker model.Manufacturer
 	err := tx.Where("id = ?", id).First(&maker).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return connect.NewError(connect.CodeNotFound, fmt.Errorf("manufacturer %s not found", id))
+		return errs.NotFound("manufacturer.not_found", "manufacturer", id, "")
 	}
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !maker.Active {
-		return common.TokenError(connect.CodeFailedPrecondition, "manufacturer.archived")
+		return errs.Archived("manufacturer.archived", "manufacturer", maker.ID, maker.Name)
 	}
 	return nil
 }
@@ -95,7 +94,7 @@ func (s *ProductService) AddProductManufacturer(
 		return nil, err
 	}
 	if req.Msg.ManufacturerId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "manufacturer.required")
+		return nil, errs.Required("manufacturer.required", "manufacturer_id")
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -157,7 +156,11 @@ func (s *ProductService) SetProductManufacturers(
 	if primary != "" && !seen[primary] {
 		// A primary outside its own list is the one inconsistency this RPC could
 		// be asked to create, so it is the one it refuses.
-		return nil, common.TokenError(connect.CodeInvalidArgument, "manufacturer.primary_not_listed")
+		return nil, errs.New(connect.CodeInvalidArgument, "manufacturer.primary_not_listed", &inventoryifacev1.ProductServiceErr{
+			Error: &inventoryifacev1.ProductServiceErr_PrimaryManufacturerNotListed{
+				PrimaryManufacturerNotListed: &inventoryifacev1.PrimaryManufacturerNotListedErr{ManufacturerId: primary},
+			},
+		})
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

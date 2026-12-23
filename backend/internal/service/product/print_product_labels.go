@@ -7,6 +7,7 @@ import (
 	"connectrpc.com/connect"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/printer"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -25,21 +26,25 @@ func (s *ProductService) PrintProductLabels(
 	req *connect.Request[inventoryifacev1.PrintProductLabelsRequest],
 ) (*connect.Response[inventoryifacev1.PrintProductLabelsResponse], error) {
 	if s.print == nil {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "product.printing_not_wired")
+		return nil, errPrintingNotWired()
 	}
 	items := req.Msg.Items
 	if len(items) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product.labels_none")
+		return nil, errs.Required("product.labels_none", "items")
 	}
 	total := 0
 	for _, it := range items {
 		if it.Copies < 0 {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "product.label_copies_negative")
+			return nil, errs.Min("product.label_copies_negative", "copies", 0)
 		}
 		total += max(1, int(it.Copies))
-		if total > printer.MaxLabelsPerJob {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "product.labels_over_limit")
-		}
+	}
+	if total > printer.MaxLabelsPerJob {
+		return nil, errs.New(connect.CodeInvalidArgument, "product.labels_over_limit", &inventoryifacev1.ProductServiceErr{
+			Error: &inventoryifacev1.ProductServiceErr_LabelsOverLimit{
+				LabelsOverLimit: &inventoryifacev1.LabelsOverLimitErr{Requested: int64(total), Max: printer.MaxLabelsPerJob},
+			},
+		})
 	}
 	if err := s.print.EnsureConfigured(); err != nil {
 		return nil, err
@@ -58,7 +63,7 @@ func (s *ProductService) PrintProductLabels(
 			return nil, err
 		}
 		if !printer.Code128Encodable(prod.SKU) {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "product.sku_not_printable")
+			return nil, errSkuNotPrintable(prod)
 		}
 		unitName, price, err := s.labelUnit(ctx, prod, it.ProductUnitId)
 		if err != nil {

@@ -112,9 +112,14 @@ export function statusBadge(status: string): "running" | "passed" | "skipped" {
 export const isReadOnly = (status: string) => status !== "DRAFT";
 
 // isDraftConflict: StartStocktake refuses a second DRAFT in one warehouse
-// with FailedPrecondition "a draft stocktake is already open in this warehouse".
+// with FailedPrecondition "stocktake.draft_open" (an older server: the prose
+// "a draft stocktake is already open in this warehouse").
 export function isDraftConflict(err: unknown): boolean {
-  return err instanceof ConnectError && err.code === Code.FailedPrecondition && /draft/i.test(err.rawMessage);
+  return (
+    err instanceof ConnectError &&
+    err.code === Code.FailedPrecondition &&
+    (err.rawMessage === "stocktake.draft_open" || /draft/i.test(err.rawMessage))
+  );
 }
 
 // isoDay is a local date as YYYY-MM-DD, used in the default session name.

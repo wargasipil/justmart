@@ -12,6 +12,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -33,11 +34,14 @@ func (s *ProductService) UpdateProduct(
 	name := strings.TrimSpace(req.Msg.Name)
 	unit := strings.TrimSpace(req.Msg.Unit)
 	sku := strings.TrimSpace(req.Msg.Sku)
-	if name == "" || unit == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product.required")
+	if name == "" {
+		return nil, errs.Required("product.required", "name")
+	}
+	if unit == "" {
+		return nil, errs.Required("product.required", "unit")
 	}
 	if req.Msg.UnitPrice < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product.unit_price_negative")
+		return nil, errs.Min("product.unit_price_negative", "unit_price", 0)
 	}
 	expiryDefault, expiryMonths, err := expiryDefaultFromProto(req.Msg.ExpiryDefault, req.Msg.ExpiryDefaultMonths)
 	if err != nil {
@@ -77,10 +81,8 @@ func (s *ProductService) UpdateProduct(
 		// Pre-check uniqueness excluding this row (products.sku unique index
 		// backstops the race).
 		if sku != "" && sku != med.SKU {
-			if taken, e := common.ExistsBy(tx, &model.Product{}, "sku = ? AND id <> ?", sku, med.ID); e != nil {
-				return connect.NewError(connect.CodeInternal, e)
-			} else if taken {
-				return common.TokenError(connect.CodeAlreadyExists, "product.sku_taken")
+			if err := skuTakenErr(tx, sku, med.ID); err != nil {
+				return err
 			}
 			updates["sku"] = sku
 		}

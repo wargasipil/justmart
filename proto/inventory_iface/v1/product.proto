@@ -3,6 +3,7 @@ syntax = "proto3";
 package inventory_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "error_iface/v1/error.proto";
 import "inventory_iface/v1/product_price_tier.proto";
 
 option go_package = "github.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1";
@@ -475,6 +476,11 @@ message ImportProductResult {
   // UPDATED: what the row changes, as stable tokens: "name", "price",
   // "units", "prescription".
   repeated string changes = 6;
+  // ERROR: the same typed error the single-product RPC would send as a
+  // Connect error detail (docs/errors.md). message stays the token. At most
+  // one of the two is set.
+  error_iface.v1.CommonErr common_error = 7;
+  ProductServiceErr product_error = 8;
 }
 // Reuses CreateProductRequest as the row type — the client builds one per CSV row.
 message ImportProductsRequest {
@@ -662,4 +668,79 @@ message ListLowStockResponse {
   repeated Product products = 1;     // ready_stock set (active warehouse)
   int32 threshold = 2;                 // the current low_stock_threshold setting
   int32 total = 3;                     // ALL matching products, ignoring the page window (bell badge)
+}
+
+// ---- Typed errors (docs/errors.md) ------------------------------------------
+// ProductService's own refusals, sent as a Connect error detail next to the
+// stable token. Errors every service has (not found, archived, an invalid
+// field, ...) are error_iface.v1.CommonErr instead.
+
+// SkuTakenErr: another product already has this SKU (token product.sku_taken).
+message SkuTakenErr {
+  string sku = 1;
+  string product_id = 2; // the product that has it
+  string product_name = 3;
+}
+
+// SkuNotPrintableErr: the SKU holds a character a CODE128 barcode cannot carry
+// (token product.sku_not_printable).
+message SkuNotPrintableErr {
+  string sku = 1;
+  string product_id = 2;
+  string product_name = 3;
+}
+
+// SkuTooWideForPaperErr: the code does not fit the paper at a scannable size
+// (token product.sku_too_wide_for_paper).
+message SkuTooWideForPaperErr {
+  string sku = 1;
+  string product_id = 2;
+  string product_name = 3;
+  int32 paper_width_mm = 4;
+}
+
+// LabelsOverLimitErr: one print job asks for more labels than the cap
+// (token product.labels_over_limit).
+message LabelsOverLimitErr {
+  int64 requested = 1;
+  int64 max = 2;
+}
+
+// PrintingNotWiredErr: this server has no printer dispatch at all
+// (token product.printing_not_wired).
+message PrintingNotWiredErr {}
+
+// PrimaryManufacturerNotListedErr: the primary pabrik is not one of the
+// approved list sent with it (token manufacturer.primary_not_listed).
+message PrimaryManufacturerNotListedErr {
+  string manufacturer_id = 1;
+}
+
+// BaseUnitDiffersErr: a re-import row names another base unit than the
+// product has (token import.base_unit_differs).
+message BaseUnitDiffersErr {
+  string sku = 1;
+  string current_unit = 2;
+  string file_unit = 3;
+}
+
+// UnitFactorDiffersErr: a re-import row gives a known pack unit another
+// factor (token import.unit_factor_differs).
+message UnitFactorDiffersErr {
+  string unit_name = 1;
+  int64 current_factor = 2;
+  int64 file_factor = 3;
+}
+
+message ProductServiceErr {
+  oneof error {
+    SkuTakenErr sku_taken = 1;
+    SkuNotPrintableErr sku_not_printable = 2;
+    SkuTooWideForPaperErr sku_too_wide_for_paper = 3;
+    LabelsOverLimitErr labels_over_limit = 4;
+    PrintingNotWiredErr printing_not_wired = 5;
+    PrimaryManufacturerNotListedErr primary_manufacturer_not_listed = 6;
+    BaseUnitDiffersErr base_unit_differs = 7;
+    UnitFactorDiffersErr unit_factor_differs = 8;
+  }
 }

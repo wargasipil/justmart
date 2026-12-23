@@ -1,9 +1,9 @@
 package product
 
 import (
-	"connectrpc.com/connect"
-
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -19,13 +19,15 @@ func expiryDefaultFromProto(d inventoryifacev1.ExpiryDefault, months int32) (str
 		return common.ExpiryDefaultManual, 0, nil
 	case inventoryifacev1.ExpiryDefault_EXPIRY_DEFAULT_MONTHS:
 		if months < 1 || months > common.MaxExpiryDefaultMonths {
-			return "", 0, common.TokenError(connect.CodeInvalidArgument, "product.expiry_months_invalid")
+			return "", 0, errs.Invalid("product.expiry_months_invalid", &errorifacev1.InvalidFieldErr{
+				Field: "expiry_default_months", Rule: "range", Min: 1, Max: common.MaxExpiryDefaultMonths,
+			})
 		}
 		return common.ExpiryDefaultMonths, months, nil
 	case inventoryifacev1.ExpiryDefault_EXPIRY_DEFAULT_NONE:
 		return common.ExpiryDefaultNone, 0, nil
 	default:
-		return "", 0, common.TokenError(connect.CodeInvalidArgument, "product.expiry_default_invalid")
+		return "", 0, errs.Invalid("product.expiry_default_invalid", &errorifacev1.InvalidFieldErr{Field: "expiry_default", Rule: "allowed"})
 	}
 }
 

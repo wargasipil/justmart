@@ -3,27 +3,28 @@ package product
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
 
 func (s *ProductService) load(ctx context.Context, id string) (*model.Product, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("product.required", "id")
 	}
 	var med model.Product
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&med).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("product %s not found", id))
+		return nil, errs.NotFound("product.not_found", "product", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -65,8 +66,8 @@ func parseProductFilters(
 	}
 	if f.opnameBefore != "" {
 		if _, err := time.Parse(common.DateLayout, f.opnameBefore); err != nil {
-			return f, connect.NewError(connect.CodeInvalidArgument,
-				fmt.Errorf("opname_before must be YYYY-MM-DD: %w", err))
+			return f, errs.Invalid("product.opname_before_invalid",
+				&errorifacev1.InvalidFieldErr{Field: "opname_before", Rule: "date", Value: f.opnameBefore})
 		}
 	}
 	// Resolved once: both the opname predicate and the downstream stock reads

@@ -2,12 +2,12 @@ package product
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -20,7 +20,7 @@ func (s *ProductService) ListProductPrices(
 	req *connect.Request[inventoryifacev1.ListProductPricesRequest],
 ) (*connect.Response[inventoryifacev1.ListProductPricesResponse], error) {
 	if req.Msg.ProductId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("product_id required"))
+		return nil, errs.Required("product.required", "product_id")
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 

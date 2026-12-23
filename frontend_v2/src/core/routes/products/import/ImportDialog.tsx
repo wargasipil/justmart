@@ -9,6 +9,7 @@ import { CodeText } from "../../../app/CodeText";
 import { productClient } from "../../../lib/clients";
 import { downloadCsv } from "../../../lib/csv";
 import { describeError } from "../../../lib/errors";
+import { formatTypedError, typedErrorFromMessages } from "../../../lib/typedErrors";
 import { readSheet } from "../../../lib/sheet";
 import { type ProductCheckRow, productCheckRows } from "./check";
 import { downloadTemplate, type ParsedRow, parseProducts } from "./parse";
@@ -82,7 +83,10 @@ export function ImportDialog({ open, onOpenChange, pharmacy }: { open: boolean; 
           products: sent.map(toRequest),
         })
       : null;
-    const rows = productCheckRows(parsed.rows, sent, res, t, values, (m) => describeError(new Error(m)));
+    const rows = productCheckRows(parsed.rows, sent, res, t, values, (m) => describeError(new Error(m)), (r) => {
+      const te = typedErrorFromMessages(r.commonError, r.productError);
+      return te ? formatTypedError(te) : undefined;
+    });
     checked.current = { rows, headers: sheet.headers, prescriptionColumn: parsed.prescriptionColumn };
     return { fileName: file.name, rows };
   };

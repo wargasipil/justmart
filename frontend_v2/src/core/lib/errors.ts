@@ -1,6 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 
 import i18n from "./i18n";
+import { formatTypedError, typedErrors } from "./typedErrors";
 
 // A backend validation failure arrives as a stable machine token
 // ("product.sku_taken", see common.TokenError on the Go side). Shapes like that,
@@ -17,12 +18,15 @@ export function errorCode(err: unknown): string | undefined {
   return undefined;
 }
 
-// describeError is the one sentence a toast shows for a failure. A token with
-// a translation under serverErrors.* in the shared locales uses it; any other
-// token or database text becomes the generic message. Field-level errors on
-// forms (the old frontend's serverErrors.ts catalog) arrive with the first
-// form card (F2).
+// describeError is the one sentence a toast shows for a failure. A typed error
+// (a Connect error detail, docs/errors.md) is formatted with its data in the
+// user's language first; an older stable token with a translation under
+// serverErrors.* uses that; a hidden server error reads "Terjadi kesalahan
+// (kode A1B2C3)". A server's own words are never shown: anything else from the
+// server becomes the generic message.
 export function describeError(err: unknown): string {
+  const typed = typedErrors(err)[0];
+  if (typed) return formatTypedError(typed);
   const raw = err instanceof ConnectError ? err.rawMessage : err instanceof Error ? err.message : String(err ?? "");
   const message = raw.trim();
   if (TOKEN.test(message)) {
@@ -36,6 +40,8 @@ export function describeError(err: unknown): string {
   if (err instanceof ConnectError && err.code === Code.NotFound) return i18n.t("v2.errors.notFound");
   if (err instanceof ConnectError && err.code === Code.PermissionDenied) return i18n.t("v2.errors.permissionDenied");
   if (!message || RAW_DB.test(message)) return i18n.t("errors.generic");
+  // Prose from the server (an older build, a proxy): never shown as is.
+  if (err instanceof ConnectError) return i18n.t("errors.generic");
   return message;
 }
 

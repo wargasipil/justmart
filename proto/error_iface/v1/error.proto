@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package error_iface.v1;
+
+option go_package = "github.com/justmart/backend/gen/error_iface/v1;errorifacev1";
+
+// Typed errors (docs/errors.md). A refusal the user should understand travels
+// as a Connect ERROR DETAIL: the Connect message stays the stable token
+// ("product.sku_taken"), so the old screens at /lama keep working, and the
+// detail carries the data the new screens format in the user's language.
+//
+// Each service declares `message <Service>Err { oneof error { ... } }` for its
+// own special cases; the errors every service has live here, in CommonErr.
+// Naming: one message per error, `<Thing>Err`; ids are string UUIDs and an id
+// travels with the name a person reads (never image bytes).
+//
+// The frontend's text is serverErrors.<wrapper>.<case> (wrapper = the message
+// name minus "Err" in lowerCamel: CommonErr -> "common", ProductServiceErr ->
+// "productService"; case = the oneof field in lowerCamel). Its {{placeholders}}
+// are this message's field names in lowerCamel. A guard test fails when a case
+// has no id or en text, or a text names a field the message does not have.
+
+// NotFoundErr: a record the request names is not there (or no longer).
+// entity is a stable word: "product", "category", "manufacturer", "unit", ...
+message NotFoundErr {
+  string entity = 1;
+  string id = 2;
+  string name = 3;
+}
+
+// TakenErr: a unique value is already used by another record.
+message TakenErr {
+  string entity = 1;
+  string field = 2; // the request field, snake_case ("sku", "code", "name")
+  string value = 3;
+  string other_id = 4;
+  string other_name = 5;
+}
+
+// InvalidFieldErr: one request field breaks a rule. rule is a stable word the
+// frontend picks the sentence by: "required", "min", "max", "range",
+// "allowed", "date", "max_bytes", "format".
+message InvalidFieldErr {
+  string field = 1; // the request field, snake_case
+  string rule = 2;
+  int64 min = 3;
+  int64 max = 4;
+  repeated string allowed = 5;
+  string value = 6;
+}
+
+// ArchivedErr: the record exists but is archived, so it cannot be used here.
+message ArchivedErr {
+  string entity = 1;
+  string id = 2;
+  string name = 3;
+}
+
+// NotAllowedErr: the caller may not do this (role, ownership).
+message NotAllowedErr {
+  string action = 1;
+}
+
+// InsufficientStockErr: less stock than the request needs. Quantities are in
+// the unit named by unit_name.
+message InsufficientStockErr {
+  string product_id = 1;
+  string product_name = 2;
+  string unit_name = 3;
+  int64 available = 4;
+  int64 requested = 5;
+}
+
+// LotInsufficientStockErr: one LOT (batch) holds less in a warehouse than the
+// request takes out of it (a transfer line, a stock correction, an opname
+// line). InsufficientStockErr plus the lot and the warehouse (card E3).
+// Quantities are in unit_name; batch_number may be empty (a lot without one).
+message LotInsufficientStockErr {
+  string product_id = 1;
+  string product_name = 2;
+  string batch_id = 3;
+  string batch_number = 4;
+  string warehouse_id = 5;
+  string warehouse_name = 6;
+  string unit_name = 7;
+  int64 available = 8;
+  int64 requested = 9;
+}
+
+// InternalErr: something failed that the user cannot fix. The server logged
+// the original error with this reference; the screen shows only the reference
+// ("Terjadi kesalahan (kode A1B2C3)") so the shop can read it out to support.
+message InternalErr {
+  string reference = 1;
+}
+
+// UnauthenticatedErr: the request carries no valid session (no token, an
+// expired or revoked one). reason: missing | invalid | expired | reused |
+// required (card E5). The screens sign the user in again.
+message UnauthenticatedErr {
+  string reason = 1;
+}
+
+// NotInPackErr: the API belongs to another business type's pack (the shop runs
+// business_type: pharmacy | retail | restaurant; card E5).
+message NotInPackErr {
+  string business_type = 1;
+}
+
+message CommonErr {
+  oneof error {
+    NotFoundErr not_found = 1;
+    TakenErr taken = 2;
+    InvalidFieldErr invalid_field = 3;
+    ArchivedErr archived = 4;
+    NotAllowedErr not_allowed = 5;
+    InsufficientStockErr insufficient_stock = 6;
+    InternalErr internal = 7;
+    LotInsufficientStockErr lot_insufficient_stock = 8;
+    UnauthenticatedErr unauthenticated = 9;
+    NotInPackErr not_in_pack = 10;
+  }
+}

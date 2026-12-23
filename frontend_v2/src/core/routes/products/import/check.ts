@@ -1,7 +1,7 @@
 import type { ImportRow } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
 
-import { type ImportProductsResponse, ImportProductStatus } from "@gen/inventory_iface/v1/product_pb";
+import { type ImportProductResult, type ImportProductsResponse, ImportProductStatus } from "@gen/inventory_iface/v1/product_pb";
 
 import type { ParsedRow } from "./parse";
 
@@ -43,6 +43,9 @@ export function productCheckRows(
   t: TFunction,
   values: (r: ParsedRow) => ImportRow["values"],
   fallback: (m: string) => string,
+  // A refused row's typed error (commonError / productError, docs/errors.md)
+  // formatted with its data; undefined = none, the token words apply.
+  typed?: (r: ImportProductResult) => string | undefined,
 ): ProductCheckRow[] {
   const verdict = new Map<number, ImportProductsResponse["results"][number]>();
   for (const r of res?.results ?? []) {
@@ -65,7 +68,7 @@ export function productCheckRows(
         return { ...base, status: "error", reason, reasonText: reason };
       }
       default: {
-        const reason = v ? serverReason(v.message, t, fallback) : t("v2.products.imp.err.unknown");
+        const reason = v ? (typed?.(v) ?? serverReason(v.message, t, fallback)) : t("v2.products.imp.err.unknown");
         return { ...base, status: "error", reason, reasonText: reason };
       }
     }

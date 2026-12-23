@@ -12,8 +12,8 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 func (s *ProductService) CreateProduct(
@@ -32,10 +32,8 @@ func (s *ProductService) CreateProduct(
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Pre-check uniqueness so we can emit a specific field token instead of
 		// decoding a raw, engine-specific constraint error.
-		if taken, e := common.ExistsBy(tx, &model.Product{}, "sku = ?", strings.TrimSpace(req.Msg.Sku)); e != nil {
-			return connect.NewError(connect.CodeInternal, e)
-		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "product.sku_taken")
+		if err := skuTakenErr(tx, strings.TrimSpace(req.Msg.Sku), ""); err != nil {
+			return err
 		}
 		m, err := createProductTx(tx, req.Msg, caller.UserID)
 		if err != nil {
@@ -49,8 +47,13 @@ func (s *ProductService) CreateProduct(
 		if errors.As(err, &ce) {
 			return nil, err // unit validation / sku_taken — keep its code/token
 		}
-		// Backstop: a rare race lost the pre-check; never leak the raw constraint.
-		return nil, common.TokenError(connect.CodeAlreadyExists, "product.sku_taken")
+		// Backstop: a rare race lost the pre-check. Name the product that won
+		// it; any other failure goes out as itself and the error gate
+		// (internal/errs) hides its text behind a reference.
+		if serr := skuTakenErr(s.db.WithContext(ctx), strings.TrimSpace(req.Msg.Sku), ""); serr != nil {
+			return nil, serr
+		}
+		return nil, err
 	}
 	out := productToProto(med)
 	if err := s.attachUnits(ctx, []*inventoryifacev1.Product{out}); err != nil {
@@ -63,11 +66,13 @@ func (s *ProductService) CreateProduct(
 // required, unit_price >= 0). Used by both CreateProduct and ImportProducts so
 // validation is identical. Returns InvalidArgument with a clear message.
 func validateCreate(msg *inventoryifacev1.CreateProductRequest) error {
-	if strings.TrimSpace(msg.Sku) == "" || strings.TrimSpace(msg.Name) == "" || strings.TrimSpace(msg.Unit) == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "product.required")
+	for _, f := range []struct{ field, value string }{{"sku", msg.Sku}, {"name", msg.Name}, {"unit", msg.Unit}} {
+		if strings.TrimSpace(f.value) == "" {
+			return errs.Required("product.required", f.field)
+		}
 	}
 	if msg.UnitPrice < 0 {
-		return common.TokenError(connect.CodeInvalidArgument, "product.unit_price_negative")
+		return errs.Min("product.unit_price_negative", "unit_price", 0)
 	}
 	if _, _, err := expiryDefaultFromProto(msg.ExpiryDefault, msg.ExpiryDefaultMonths); err != nil {
 		return err

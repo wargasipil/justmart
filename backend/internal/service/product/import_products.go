@@ -4,14 +4,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/gen/inventory_iface/v1/inventoryifacev1connect"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -43,11 +47,12 @@ func (s *ProductService) ImportProducts(
 	}
 	rows := req.Msg.Products
 	if len(rows) == 0 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("no products to import"))
+		return nil, errs.Required("import.no_rows", "products")
 	}
 	if len(rows) > maxImportProducts {
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			fmt.Errorf("too many rows: %d (max %d)", len(rows), maxImportProducts))
+		return nil, errs.Invalid("import.too_many_rows", &errorifacev1.InvalidFieldErr{
+			Field: "products", Rule: "max", Max: maxImportProducts, Value: strconv.Itoa(len(rows)),
+		})
 	}
 	dryRun := req.Msg.DryRun
 	update := req.Msg.UpdateExisting
@@ -57,15 +62,15 @@ func (s *ProductService) ImportProducts(
 
 	for i, p := range rows {
 		res := &inventoryifacev1.ImportProductResult{Row: int32(i), Sku: strings.TrimSpace(p.Sku)}
-		fail := func(msg string) {
+		fail := func(err error) {
 			res.Status = inventoryifacev1.ImportProductStatus_IMPORT_PRODUCT_STATUS_ERROR
-			res.Message = msg
+			setImportRowError(ctx, res, err)
 			out.Errored++
 			out.Results = append(out.Results, res)
 		}
 
 		if verr := validateCreate(p); verr != nil {
-			fail(importErrMessage(verr))
+			fail(verr)
 			continue
 		}
 		key := strings.ToLower(res.Sku)
@@ -139,7 +144,7 @@ func (s *ProductService) ImportProducts(
 			res.Status = inventoryifacev1.ImportProductStatus_IMPORT_PRODUCT_STATUS_SKIPPED_DUPLICATE
 			out.Skipped++
 		default:
-			fail(importErrMessage(txErr))
+			fail(txErr)
 			continue
 		}
 		out.Results = append(out.Results, res)
@@ -160,7 +165,11 @@ func updateFromImportTx(tx *gorm.DB, med *model.Product, row *inventoryifacev1.C
 	var changes []string
 	name := strings.TrimSpace(row.Name)
 	if !strings.EqualFold(strings.TrimSpace(row.Unit), med.Unit) {
-		return nil, errors.New("import.base_unit_differs")
+		return nil, productErr(connect.CodeFailedPrecondition, "import.base_unit_differs", &inventoryifacev1.ProductServiceErr{
+			Error: &inventoryifacev1.ProductServiceErr_BaseUnitDiffers{BaseUnitDiffers: &inventoryifacev1.BaseUnitDiffersErr{
+				Sku: med.SKU, CurrentUnit: med.Unit, FileUnit: strings.TrimSpace(row.Unit),
+			}},
+		})
 	}
 
 	updates := map[string]any{}
@@ -215,8 +224,13 @@ func updateFromImportTx(tx *gorm.DB, med *model.Product, row *inventoryifacev1.C
 	unitsChanged := false
 	for _, in := range row.Units {
 		uname := strings.TrimSpace(in.Name)
-		if uname == "" || in.Factor <= 1 || in.SellPrice < 0 {
-			return nil, errors.New("import.unit_invalid")
+		switch {
+		case uname == "":
+			return nil, errs.Required("import.unit_invalid", "unit_name")
+		case in.Factor <= 1:
+			return nil, errs.Invalid("import.unit_invalid", &errorifacev1.InvalidFieldErr{Field: "unit_factor", Rule: "min", Min: 2, Value: uname})
+		case in.SellPrice < 0:
+			return nil, errs.Invalid("import.unit_invalid", &errorifacev1.InvalidFieldErr{Field: "unit_sell_price", Rule: "min", Min: 0, Value: uname})
 		}
 		var match *model.ProductUnit
 		for i := range units {
@@ -239,7 +253,11 @@ func updateFromImportTx(tx *gorm.DB, med *model.Product, row *inventoryifacev1.C
 			units = append(units, nu)
 			unitsChanged = true
 		case match.Factor != in.Factor:
-			return nil, errors.New("import.unit_factor_differs")
+			return nil, productErr(connect.CodeFailedPrecondition, "import.unit_factor_differs", &inventoryifacev1.ProductServiceErr{
+				Error: &inventoryifacev1.ProductServiceErr_UnitFactorDiffers{UnitFactorDiffers: &inventoryifacev1.UnitFactorDiffersErr{
+					UnitName: match.Name, CurrentFactor: int64(match.Factor), FileFactor: int64(in.Factor),
+				}},
+			})
 		case match.SellPrice != in.SellPrice || !match.Active:
 			if err := tx.Model(&model.ProductUnit{}).Where("id = ?", match.ID).
 				Updates(map[string]any{"sell_price": in.SellPrice, "active": true}).Error; err != nil {
@@ -260,12 +278,23 @@ func updateFromImportTx(tx *gorm.DB, med *model.Product, row *inventoryifacev1.C
 	return changes, nil
 }
 
-// importErrMessage extracts a human-readable reason from a row error (the connect
-// message when present, else the raw error).
-func importErrMessage(err error) string {
-	var ce *connect.Error
-	if errors.As(err, &ce) {
-		return ce.Message()
+// setImportRowError puts a row's refusal on its result the way a single-product
+// RPC would send it (docs/errors.md): message = the stable token, plus the
+// typed error. Anything that is not one of ours (a database error) is hidden
+// like the error gate hides it: logged with a reference, and the row carries
+// only internal.error + InternalErr{reference}.
+func setImportRowError(ctx context.Context, res *inventoryifacev1.ImportProductResult, err error) {
+	if errs.HasDetail(err) {
+		res.Message = errs.Token(err)
+		if c, ok := errs.Detail[*errorifacev1.CommonErr](err); ok {
+			res.CommonError = c
+		}
+		if p, ok := errs.Detail[*inventoryifacev1.ProductServiceErr](err); ok {
+			res.ProductError = p
+		}
+		return
 	}
-	return err.Error()
+	hidden := errs.Sanitize(ctx, inventoryifacev1connect.ProductServiceImportProductsProcedure, err)
+	res.Message = errs.Token(hidden)
+	res.CommonError = errs.CommonOf(hidden)
 }

@@ -2,14 +2,14 @@ package product
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -49,13 +49,13 @@ func syncProductUnits(tx *gorm.DB, med *model.Product, inputs []*inventoryifacev
 	for _, in := range inputs {
 		name := strings.TrimSpace(in.Name)
 		if name == "" {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("unit name required"))
+			return errs.Required("product.unit_invalid", "unit_name")
 		}
 		if in.Factor <= 1 {
-			return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("unit %q factor must be > 1", name))
+			return errs.Invalid("product.unit_invalid", &errorifacev1.InvalidFieldErr{Field: "unit_factor", Rule: "min", Min: 2, Value: name})
 		}
 		if in.SellPrice < 0 {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("sell_price must be >= 0"))
+			return errs.Invalid("product.unit_invalid", &errorifacev1.InvalidFieldErr{Field: "unit_sell_price", Rule: "min", Min: 0, Value: name})
 		}
 		if in.Id != "" {
 			var existing model.ProductUnit

@@ -30,6 +30,17 @@ function withScreens(base: Tree, lang: "en" | "id"): Tree {
   return { ...base, v2: { ...v2, ...screensFor(lang) } };
 }
 
+// The typed errors' texts (docs/errors.md) live in this app's locales under
+// serverErrors.<group>, next to the shared locales' serverErrors.* token texts:
+// merged per group, so neither side replaces the other's keys.
+function withServerErrors(shared: Tree, own: Tree): Tree {
+  const a = (shared.serverErrors as Record<string, Tree> | undefined) ?? {};
+  const b = (own.serverErrors as Record<string, Tree> | undefined) ?? {};
+  const out: Record<string, Tree> = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = { ...(a[k] ?? {}), ...v };
+  return out;
+}
+
 // The translations are the old frontend's locales/ (shared, not copied), with
 // a small `v2.*` layer on top for texts only the new look has. Kit parts carry
 // their own texts; SanProvider gets the same language (see app/Providers).
@@ -41,8 +52,8 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: { ...en, ...withScreens(v2en, "en") } },
-      id: { translation: { ...id, ...withScreens(v2id, "id") } },
+      en: { translation: { ...en, ...withScreens(v2en, "en"), serverErrors: withServerErrors(en, v2en) } },
+      id: { translation: { ...id, ...withScreens(v2id, "id"), serverErrors: withServerErrors(id, v2id) } },
     },
     fallbackLng: "id",
     supportedLngs: ["en", "id"],

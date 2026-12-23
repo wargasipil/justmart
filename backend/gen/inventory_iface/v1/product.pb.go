@@ -8,6 +8,7 @@ package inventoryifacev1
 
 import (
 	_ "github.com/justmart/backend/gen/auth_iface/v1"
+	v1 "github.com/justmart/backend/gen/error_iface/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -2331,7 +2332,12 @@ type ImportProductResult struct {
 	Message   string                 `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`                      // reason when ERROR
 	// UPDATED: what the row changes, as stable tokens: "name", "price",
 	// "units", "prescription".
-	Changes       []string `protobuf:"bytes,6,rep,name=changes,proto3" json:"changes,omitempty"`
+	Changes []string `protobuf:"bytes,6,rep,name=changes,proto3" json:"changes,omitempty"`
+	// ERROR: the same typed error the single-product RPC would send as a
+	// Connect error detail (docs/errors.md). message stays the token. At most
+	// one of the two is set.
+	CommonError   *v1.CommonErr      `protobuf:"bytes,7,opt,name=common_error,json=commonError,proto3" json:"common_error,omitempty"`
+	ProductError  *ProductServiceErr `protobuf:"bytes,8,opt,name=product_error,json=productError,proto3" json:"product_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2404,6 +2410,20 @@ func (x *ImportProductResult) GetMessage() string {
 func (x *ImportProductResult) GetChanges() []string {
 	if x != nil {
 		return x.Changes
+	}
+	return nil
+}
+
+func (x *ImportProductResult) GetCommonError() *v1.CommonErr {
+	if x != nil {
+		return x.CommonError
+	}
+	return nil
+}
+
+func (x *ImportProductResult) GetProductError() *ProductServiceErr {
+	if x != nil {
+		return x.ProductError
 	}
 	return nil
 }
@@ -4173,11 +4193,644 @@ func (x *ListLowStockResponse) GetTotal() int32 {
 	return 0
 }
 
+// SkuTakenErr: another product already has this SKU (token product.sku_taken).
+type SkuTakenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sku           string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
+	ProductId     string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"` // the product that has it
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SkuTakenErr) Reset() {
+	*x = SkuTakenErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SkuTakenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SkuTakenErr) ProtoMessage() {}
+
+func (x *SkuTakenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SkuTakenErr.ProtoReflect.Descriptor instead.
+func (*SkuTakenErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *SkuTakenErr) GetSku() string {
+	if x != nil {
+		return x.Sku
+	}
+	return ""
+}
+
+func (x *SkuTakenErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *SkuTakenErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// SkuNotPrintableErr: the SKU holds a character a CODE128 barcode cannot carry
+// (token product.sku_not_printable).
+type SkuNotPrintableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sku           string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
+	ProductId     string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SkuNotPrintableErr) Reset() {
+	*x = SkuNotPrintableErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SkuNotPrintableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SkuNotPrintableErr) ProtoMessage() {}
+
+func (x *SkuNotPrintableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SkuNotPrintableErr.ProtoReflect.Descriptor instead.
+func (*SkuNotPrintableErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *SkuNotPrintableErr) GetSku() string {
+	if x != nil {
+		return x.Sku
+	}
+	return ""
+}
+
+func (x *SkuNotPrintableErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *SkuNotPrintableErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// SkuTooWideForPaperErr: the code does not fit the paper at a scannable size
+// (token product.sku_too_wide_for_paper).
+type SkuTooWideForPaperErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sku           string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
+	ProductId     string                 `protobuf:"bytes,2,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	PaperWidthMm  int32                  `protobuf:"varint,4,opt,name=paper_width_mm,json=paperWidthMm,proto3" json:"paper_width_mm,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SkuTooWideForPaperErr) Reset() {
+	*x = SkuTooWideForPaperErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SkuTooWideForPaperErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SkuTooWideForPaperErr) ProtoMessage() {}
+
+func (x *SkuTooWideForPaperErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SkuTooWideForPaperErr.ProtoReflect.Descriptor instead.
+func (*SkuTooWideForPaperErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *SkuTooWideForPaperErr) GetSku() string {
+	if x != nil {
+		return x.Sku
+	}
+	return ""
+}
+
+func (x *SkuTooWideForPaperErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *SkuTooWideForPaperErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *SkuTooWideForPaperErr) GetPaperWidthMm() int32 {
+	if x != nil {
+		return x.PaperWidthMm
+	}
+	return 0
+}
+
+// LabelsOverLimitErr: one print job asks for more labels than the cap
+// (token product.labels_over_limit).
+type LabelsOverLimitErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Requested     int64                  `protobuf:"varint,1,opt,name=requested,proto3" json:"requested,omitempty"`
+	Max           int64                  `protobuf:"varint,2,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LabelsOverLimitErr) Reset() {
+	*x = LabelsOverLimitErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LabelsOverLimitErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LabelsOverLimitErr) ProtoMessage() {}
+
+func (x *LabelsOverLimitErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LabelsOverLimitErr.ProtoReflect.Descriptor instead.
+func (*LabelsOverLimitErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *LabelsOverLimitErr) GetRequested() int64 {
+	if x != nil {
+		return x.Requested
+	}
+	return 0
+}
+
+func (x *LabelsOverLimitErr) GetMax() int64 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+// PrintingNotWiredErr: this server has no printer dispatch at all
+// (token product.printing_not_wired).
+type PrintingNotWiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintingNotWiredErr) Reset() {
+	*x = PrintingNotWiredErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintingNotWiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintingNotWiredErr) ProtoMessage() {}
+
+func (x *PrintingNotWiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintingNotWiredErr.ProtoReflect.Descriptor instead.
+func (*PrintingNotWiredErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{58}
+}
+
+// PrimaryManufacturerNotListedErr: the primary pabrik is not one of the
+// approved list sent with it (token manufacturer.primary_not_listed).
+type PrimaryManufacturerNotListedErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ManufacturerId string                 `protobuf:"bytes,1,opt,name=manufacturer_id,json=manufacturerId,proto3" json:"manufacturer_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PrimaryManufacturerNotListedErr) Reset() {
+	*x = PrimaryManufacturerNotListedErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrimaryManufacturerNotListedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrimaryManufacturerNotListedErr) ProtoMessage() {}
+
+func (x *PrimaryManufacturerNotListedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrimaryManufacturerNotListedErr.ProtoReflect.Descriptor instead.
+func (*PrimaryManufacturerNotListedErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *PrimaryManufacturerNotListedErr) GetManufacturerId() string {
+	if x != nil {
+		return x.ManufacturerId
+	}
+	return ""
+}
+
+// BaseUnitDiffersErr: a re-import row names another base unit than the
+// product has (token import.base_unit_differs).
+type BaseUnitDiffersErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sku           string                 `protobuf:"bytes,1,opt,name=sku,proto3" json:"sku,omitempty"`
+	CurrentUnit   string                 `protobuf:"bytes,2,opt,name=current_unit,json=currentUnit,proto3" json:"current_unit,omitempty"`
+	FileUnit      string                 `protobuf:"bytes,3,opt,name=file_unit,json=fileUnit,proto3" json:"file_unit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BaseUnitDiffersErr) Reset() {
+	*x = BaseUnitDiffersErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BaseUnitDiffersErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BaseUnitDiffersErr) ProtoMessage() {}
+
+func (x *BaseUnitDiffersErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BaseUnitDiffersErr.ProtoReflect.Descriptor instead.
+func (*BaseUnitDiffersErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *BaseUnitDiffersErr) GetSku() string {
+	if x != nil {
+		return x.Sku
+	}
+	return ""
+}
+
+func (x *BaseUnitDiffersErr) GetCurrentUnit() string {
+	if x != nil {
+		return x.CurrentUnit
+	}
+	return ""
+}
+
+func (x *BaseUnitDiffersErr) GetFileUnit() string {
+	if x != nil {
+		return x.FileUnit
+	}
+	return ""
+}
+
+// UnitFactorDiffersErr: a re-import row gives a known pack unit another
+// factor (token import.unit_factor_differs).
+type UnitFactorDiffersErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UnitName      string                 `protobuf:"bytes,1,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	CurrentFactor int64                  `protobuf:"varint,2,opt,name=current_factor,json=currentFactor,proto3" json:"current_factor,omitempty"`
+	FileFactor    int64                  `protobuf:"varint,3,opt,name=file_factor,json=fileFactor,proto3" json:"file_factor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnitFactorDiffersErr) Reset() {
+	*x = UnitFactorDiffersErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnitFactorDiffersErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnitFactorDiffersErr) ProtoMessage() {}
+
+func (x *UnitFactorDiffersErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnitFactorDiffersErr.ProtoReflect.Descriptor instead.
+func (*UnitFactorDiffersErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *UnitFactorDiffersErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *UnitFactorDiffersErr) GetCurrentFactor() int64 {
+	if x != nil {
+		return x.CurrentFactor
+	}
+	return 0
+}
+
+func (x *UnitFactorDiffersErr) GetFileFactor() int64 {
+	if x != nil {
+		return x.FileFactor
+	}
+	return 0
+}
+
+type ProductServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*ProductServiceErr_SkuTaken
+	//	*ProductServiceErr_SkuNotPrintable
+	//	*ProductServiceErr_SkuTooWideForPaper
+	//	*ProductServiceErr_LabelsOverLimit
+	//	*ProductServiceErr_PrintingNotWired
+	//	*ProductServiceErr_PrimaryManufacturerNotListed
+	//	*ProductServiceErr_BaseUnitDiffers
+	//	*ProductServiceErr_UnitFactorDiffers
+	Error         isProductServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProductServiceErr) Reset() {
+	*x = ProductServiceErr{}
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProductServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProductServiceErr) ProtoMessage() {}
+
+func (x *ProductServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProductServiceErr.ProtoReflect.Descriptor instead.
+func (*ProductServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *ProductServiceErr) GetError() isProductServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetSkuTaken() *SkuTakenErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_SkuTaken); ok {
+			return x.SkuTaken
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetSkuNotPrintable() *SkuNotPrintableErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_SkuNotPrintable); ok {
+			return x.SkuNotPrintable
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetSkuTooWideForPaper() *SkuTooWideForPaperErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_SkuTooWideForPaper); ok {
+			return x.SkuTooWideForPaper
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetLabelsOverLimit() *LabelsOverLimitErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_LabelsOverLimit); ok {
+			return x.LabelsOverLimit
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetPrintingNotWired() *PrintingNotWiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_PrintingNotWired); ok {
+			return x.PrintingNotWired
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetPrimaryManufacturerNotListed() *PrimaryManufacturerNotListedErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_PrimaryManufacturerNotListed); ok {
+			return x.PrimaryManufacturerNotListed
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetBaseUnitDiffers() *BaseUnitDiffersErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_BaseUnitDiffers); ok {
+			return x.BaseUnitDiffers
+		}
+	}
+	return nil
+}
+
+func (x *ProductServiceErr) GetUnitFactorDiffers() *UnitFactorDiffersErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductServiceErr_UnitFactorDiffers); ok {
+			return x.UnitFactorDiffers
+		}
+	}
+	return nil
+}
+
+type isProductServiceErr_Error interface {
+	isProductServiceErr_Error()
+}
+
+type ProductServiceErr_SkuTaken struct {
+	SkuTaken *SkuTakenErr `protobuf:"bytes,1,opt,name=sku_taken,json=skuTaken,proto3,oneof"`
+}
+
+type ProductServiceErr_SkuNotPrintable struct {
+	SkuNotPrintable *SkuNotPrintableErr `protobuf:"bytes,2,opt,name=sku_not_printable,json=skuNotPrintable,proto3,oneof"`
+}
+
+type ProductServiceErr_SkuTooWideForPaper struct {
+	SkuTooWideForPaper *SkuTooWideForPaperErr `protobuf:"bytes,3,opt,name=sku_too_wide_for_paper,json=skuTooWideForPaper,proto3,oneof"`
+}
+
+type ProductServiceErr_LabelsOverLimit struct {
+	LabelsOverLimit *LabelsOverLimitErr `protobuf:"bytes,4,opt,name=labels_over_limit,json=labelsOverLimit,proto3,oneof"`
+}
+
+type ProductServiceErr_PrintingNotWired struct {
+	PrintingNotWired *PrintingNotWiredErr `protobuf:"bytes,5,opt,name=printing_not_wired,json=printingNotWired,proto3,oneof"`
+}
+
+type ProductServiceErr_PrimaryManufacturerNotListed struct {
+	PrimaryManufacturerNotListed *PrimaryManufacturerNotListedErr `protobuf:"bytes,6,opt,name=primary_manufacturer_not_listed,json=primaryManufacturerNotListed,proto3,oneof"`
+}
+
+type ProductServiceErr_BaseUnitDiffers struct {
+	BaseUnitDiffers *BaseUnitDiffersErr `protobuf:"bytes,7,opt,name=base_unit_differs,json=baseUnitDiffers,proto3,oneof"`
+}
+
+type ProductServiceErr_UnitFactorDiffers struct {
+	UnitFactorDiffers *UnitFactorDiffersErr `protobuf:"bytes,8,opt,name=unit_factor_differs,json=unitFactorDiffers,proto3,oneof"`
+}
+
+func (*ProductServiceErr_SkuTaken) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_SkuNotPrintable) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_SkuTooWideForPaper) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_LabelsOverLimit) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_PrintingNotWired) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_PrimaryManufacturerNotListed) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_BaseUnitDiffers) isProductServiceErr_Error() {}
+
+func (*ProductServiceErr_UnitFactorDiffers) isProductServiceErr_Error() {}
+
 var File_inventory_iface_v1_product_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
-	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xf5\x0e\n" +
+	" inventory_iface/v1/product.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1aerror_iface/v1/error.proto\x1a+inventory_iface/v1/product_price_tier.proto\"\xf5\x0e\n" +
 	"\aProduct\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12\x12\n" +
@@ -4378,7 +5031,7 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"categoryId\x123\n" +
 	"\x04kind\x18\f \x01(\x0e2\x1f.inventory_iface.v1.ProductKindR\x04kindJ\x04\b\x03\x10\x04R\fmanufacturer\"N\n" +
 	"\x15CreateProductResponse\x125\n" +
-	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xcd\x01\n" +
+	"\aproduct\x18\x01 \x01(\v2\x1b.inventory_iface.v1.ProductR\aproduct\"\xd7\x02\n" +
 	"\x13ImportProductResult\x12\x10\n" +
 	"\x03row\x18\x01 \x01(\x05R\x03row\x12\x10\n" +
 	"\x03sku\x18\x02 \x01(\tR\x03sku\x12?\n" +
@@ -4386,7 +5039,9 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x04 \x01(\tR\tproductId\x12\x18\n" +
 	"\amessage\x18\x05 \x01(\tR\amessage\x12\x18\n" +
-	"\achanges\x18\x06 \x03(\tR\achanges\"\xd0\x01\n" +
+	"\achanges\x18\x06 \x03(\tR\achanges\x12<\n" +
+	"\fcommon_error\x18\a \x01(\v2\x19.error_iface.v1.CommonErrR\vcommonError\x12J\n" +
+	"\rproduct_error\x18\b \x01(\v2%.inventory_iface.v1.ProductServiceErrR\fproductError\"\xd0\x01\n" +
 	"\x15ImportProductsRequest\x12D\n" +
 	"\bproducts\x18\x01 \x03(\v2(.inventory_iface.v1.CreateProductRequestR\bproducts\x12\x17\n" +
 	"\adry_run\x18\x02 \x01(\bR\x06dryRun\x12'\n" +
@@ -4510,7 +5165,48 @@ const file_inventory_iface_v1_product_proto_rawDesc = "" +
 	"\x14ListLowStockResponse\x127\n" +
 	"\bproducts\x18\x01 \x03(\v2\x1b.inventory_iface.v1.ProductR\bproducts\x12\x1c\n" +
 	"\tthreshold\x18\x02 \x01(\x05R\tthreshold\x12\x14\n" +
-	"\x05total\x18\x03 \x01(\x05R\x05total*_\n" +
+	"\x05total\x18\x03 \x01(\x05R\x05total\"a\n" +
+	"\vSkuTakenErr\x12\x10\n" +
+	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\"h\n" +
+	"\x12SkuNotPrintableErr\x12\x10\n" +
+	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\"\x91\x01\n" +
+	"\x15SkuTooWideForPaperErr\x12\x10\n" +
+	"\x03sku\x18\x01 \x01(\tR\x03sku\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x02 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12$\n" +
+	"\x0epaper_width_mm\x18\x04 \x01(\x05R\fpaperWidthMm\"D\n" +
+	"\x12LabelsOverLimitErr\x12\x1c\n" +
+	"\trequested\x18\x01 \x01(\x03R\trequested\x12\x10\n" +
+	"\x03max\x18\x02 \x01(\x03R\x03max\"\x15\n" +
+	"\x13PrintingNotWiredErr\"J\n" +
+	"\x1fPrimaryManufacturerNotListedErr\x12'\n" +
+	"\x0fmanufacturer_id\x18\x01 \x01(\tR\x0emanufacturerId\"f\n" +
+	"\x12BaseUnitDiffersErr\x12\x10\n" +
+	"\x03sku\x18\x01 \x01(\tR\x03sku\x12!\n" +
+	"\fcurrent_unit\x18\x02 \x01(\tR\vcurrentUnit\x12\x1b\n" +
+	"\tfile_unit\x18\x03 \x01(\tR\bfileUnit\"{\n" +
+	"\x14UnitFactorDiffersErr\x12\x1b\n" +
+	"\tunit_name\x18\x01 \x01(\tR\bunitName\x12%\n" +
+	"\x0ecurrent_factor\x18\x02 \x01(\x03R\rcurrentFactor\x12\x1f\n" +
+	"\vfile_factor\x18\x03 \x01(\x03R\n" +
+	"fileFactor\"\xf2\x05\n" +
+	"\x11ProductServiceErr\x12>\n" +
+	"\tsku_taken\x18\x01 \x01(\v2\x1f.inventory_iface.v1.SkuTakenErrH\x00R\bskuTaken\x12T\n" +
+	"\x11sku_not_printable\x18\x02 \x01(\v2&.inventory_iface.v1.SkuNotPrintableErrH\x00R\x0fskuNotPrintable\x12_\n" +
+	"\x16sku_too_wide_for_paper\x18\x03 \x01(\v2).inventory_iface.v1.SkuTooWideForPaperErrH\x00R\x12skuTooWideForPaper\x12T\n" +
+	"\x11labels_over_limit\x18\x04 \x01(\v2&.inventory_iface.v1.LabelsOverLimitErrH\x00R\x0flabelsOverLimit\x12W\n" +
+	"\x12printing_not_wired\x18\x05 \x01(\v2'.inventory_iface.v1.PrintingNotWiredErrH\x00R\x10printingNotWired\x12|\n" +
+	"\x1fprimary_manufacturer_not_listed\x18\x06 \x01(\v23.inventory_iface.v1.PrimaryManufacturerNotListedErrH\x00R\x1cprimaryManufacturerNotListed\x12T\n" +
+	"\x11base_unit_differs\x18\a \x01(\v2&.inventory_iface.v1.BaseUnitDiffersErrH\x00R\x0fbaseUnitDiffers\x12Z\n" +
+	"\x13unit_factor_differs\x18\b \x01(\v2(.inventory_iface.v1.UnitFactorDiffersErrH\x00R\x11unitFactorDiffersB\a\n" +
+	"\x05error*_\n" +
 	"\vProductKind\x12\x1c\n" +
 	"\x18PRODUCT_KIND_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11PRODUCT_KIND_ITEM\x10\x01\x12\x1b\n" +
@@ -4573,7 +5269,7 @@ func file_inventory_iface_v1_product_proto_rawDescGZIP() []byte {
 }
 
 var file_inventory_iface_v1_product_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_inventory_iface_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
+var file_inventory_iface_v1_product_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
 var file_inventory_iface_v1_product_proto_goTypes = []any{
 	(ProductKind)(0),                         // 0: inventory_iface.v1.ProductKind
 	(ExpiryDefault)(0),                       // 1: inventory_iface.v1.ExpiryDefault
@@ -4634,11 +5330,21 @@ var file_inventory_iface_v1_product_proto_goTypes = []any{
 	(*DeleteProductImageResponse)(nil),       // 56: inventory_iface.v1.DeleteProductImageResponse
 	(*ListLowStockRequest)(nil),              // 57: inventory_iface.v1.ListLowStockRequest
 	(*ListLowStockResponse)(nil),             // 58: inventory_iface.v1.ListLowStockResponse
-	(*ProductPriceTier)(nil),                 // 59: inventory_iface.v1.ProductPriceTier
+	(*SkuTakenErr)(nil),                      // 59: inventory_iface.v1.SkuTakenErr
+	(*SkuNotPrintableErr)(nil),               // 60: inventory_iface.v1.SkuNotPrintableErr
+	(*SkuTooWideForPaperErr)(nil),            // 61: inventory_iface.v1.SkuTooWideForPaperErr
+	(*LabelsOverLimitErr)(nil),               // 62: inventory_iface.v1.LabelsOverLimitErr
+	(*PrintingNotWiredErr)(nil),              // 63: inventory_iface.v1.PrintingNotWiredErr
+	(*PrimaryManufacturerNotListedErr)(nil),  // 64: inventory_iface.v1.PrimaryManufacturerNotListedErr
+	(*BaseUnitDiffersErr)(nil),               // 65: inventory_iface.v1.BaseUnitDiffersErr
+	(*UnitFactorDiffersErr)(nil),             // 66: inventory_iface.v1.UnitFactorDiffersErr
+	(*ProductServiceErr)(nil),                // 67: inventory_iface.v1.ProductServiceErr
+	(*ProductPriceTier)(nil),                 // 68: inventory_iface.v1.ProductPriceTier
+	(*v1.CommonErr)(nil),                     // 69: error_iface.v1.CommonErr
 }
 var file_inventory_iface_v1_product_proto_depIdxs = []int32{
 	9,  // 0: inventory_iface.v1.Product.units:type_name -> inventory_iface.v1.ProductUnit
-	59, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
+	68, // 1: inventory_iface.v1.Product.price_tiers:type_name -> inventory_iface.v1.ProductPriceTier
 	1,  // 2: inventory_iface.v1.Product.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
 	0,  // 3: inventory_iface.v1.Product.kind:type_name -> inventory_iface.v1.ProductKind
 	1,  // 4: inventory_iface.v1.ProductExpiryDefault.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
@@ -4655,74 +5361,84 @@ var file_inventory_iface_v1_product_proto_depIdxs = []int32{
 	0,  // 15: inventory_iface.v1.CreateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
 	5,  // 16: inventory_iface.v1.CreateProductResponse.product:type_name -> inventory_iface.v1.Product
 	3,  // 17: inventory_iface.v1.ImportProductResult.status:type_name -> inventory_iface.v1.ImportProductStatus
-	25, // 18: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
-	27, // 19: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
-	10, // 20: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
-	1,  // 21: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
-	0,  // 22: inventory_iface.v1.UpdateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	5,  // 23: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
-	5,  // 24: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
-	5,  // 25: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
-	5,  // 26: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	5,  // 27: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
-	11, // 28: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
-	12, // 29: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
-	13, // 30: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
-	0,  // 31: inventory_iface.v1.SearchProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
-	5,  // 32: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
-	48, // 33: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
-	4,  // 34: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	4,  // 35: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
-	5,  // 36: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
-	19, // 37: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
-	21, // 38: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
-	23, // 39: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
-	25, // 40: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
-	28, // 41: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
-	30, // 42: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
-	32, // 43: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
-	34, // 44: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
-	36, // 45: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
-	38, // 46: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
-	40, // 47: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
-	42, // 48: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
-	44, // 49: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
-	46, // 50: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
-	49, // 51: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
-	7,  // 52: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
-	57, // 53: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
-	51, // 54: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
-	53, // 55: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
-	55, // 56: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
-	17, // 57: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
-	15, // 58: inventory_iface.v1.ProductService.PrintProductLabels:input_type -> inventory_iface.v1.PrintProductLabelsRequest
-	20, // 59: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
-	22, // 60: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
-	24, // 61: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
-	26, // 62: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
-	29, // 63: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
-	31, // 64: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
-	33, // 65: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
-	35, // 66: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
-	37, // 67: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
-	39, // 68: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
-	41, // 69: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
-	43, // 70: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
-	45, // 71: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
-	47, // 72: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
-	50, // 73: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
-	8,  // 74: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
-	58, // 75: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
-	52, // 76: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
-	54, // 77: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
-	56, // 78: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
-	18, // 79: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
-	16, // 80: inventory_iface.v1.ProductService.PrintProductLabels:output_type -> inventory_iface.v1.PrintProductLabelsResponse
-	59, // [59:81] is the sub-list for method output_type
-	37, // [37:59] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	69, // 18: inventory_iface.v1.ImportProductResult.common_error:type_name -> error_iface.v1.CommonErr
+	67, // 19: inventory_iface.v1.ImportProductResult.product_error:type_name -> inventory_iface.v1.ProductServiceErr
+	25, // 20: inventory_iface.v1.ImportProductsRequest.products:type_name -> inventory_iface.v1.CreateProductRequest
+	27, // 21: inventory_iface.v1.ImportProductsResponse.results:type_name -> inventory_iface.v1.ImportProductResult
+	10, // 22: inventory_iface.v1.UpdateProductRequest.units:type_name -> inventory_iface.v1.ProductUnitInput
+	1,  // 23: inventory_iface.v1.UpdateProductRequest.expiry_default:type_name -> inventory_iface.v1.ExpiryDefault
+	0,  // 24: inventory_iface.v1.UpdateProductRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 25: inventory_iface.v1.UpdateProductResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 26: inventory_iface.v1.AddProductManufacturerResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 27: inventory_iface.v1.SetProductManufacturersResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 28: inventory_iface.v1.ArchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	5,  // 29: inventory_iface.v1.UnarchiveProductResponse.product:type_name -> inventory_iface.v1.Product
+	11, // 30: inventory_iface.v1.ListProductPricesResponse.prices:type_name -> inventory_iface.v1.ProductPrice
+	12, // 31: inventory_iface.v1.ListProductUnitPricesResponse.prices:type_name -> inventory_iface.v1.ProductUnitPrice
+	13, // 32: inventory_iface.v1.ListProductRestockLogsResponse.logs:type_name -> inventory_iface.v1.ProductRestockLog
+	0,  // 33: inventory_iface.v1.SearchProductsRequest.kind:type_name -> inventory_iface.v1.ProductKind
+	5,  // 34: inventory_iface.v1.SearchProductsResponse.products:type_name -> inventory_iface.v1.Product
+	48, // 35: inventory_iface.v1.ResolveProductsResponse.products:type_name -> inventory_iface.v1.ProductRef
+	4,  // 36: inventory_iface.v1.GetProductImageRequest.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	4,  // 37: inventory_iface.v1.GetProductImageResponse.variant:type_name -> inventory_iface.v1.ProductImageVariant
+	5,  // 38: inventory_iface.v1.ListLowStockResponse.products:type_name -> inventory_iface.v1.Product
+	59, // 39: inventory_iface.v1.ProductServiceErr.sku_taken:type_name -> inventory_iface.v1.SkuTakenErr
+	60, // 40: inventory_iface.v1.ProductServiceErr.sku_not_printable:type_name -> inventory_iface.v1.SkuNotPrintableErr
+	61, // 41: inventory_iface.v1.ProductServiceErr.sku_too_wide_for_paper:type_name -> inventory_iface.v1.SkuTooWideForPaperErr
+	62, // 42: inventory_iface.v1.ProductServiceErr.labels_over_limit:type_name -> inventory_iface.v1.LabelsOverLimitErr
+	63, // 43: inventory_iface.v1.ProductServiceErr.printing_not_wired:type_name -> inventory_iface.v1.PrintingNotWiredErr
+	64, // 44: inventory_iface.v1.ProductServiceErr.primary_manufacturer_not_listed:type_name -> inventory_iface.v1.PrimaryManufacturerNotListedErr
+	65, // 45: inventory_iface.v1.ProductServiceErr.base_unit_differs:type_name -> inventory_iface.v1.BaseUnitDiffersErr
+	66, // 46: inventory_iface.v1.ProductServiceErr.unit_factor_differs:type_name -> inventory_iface.v1.UnitFactorDiffersErr
+	19, // 47: inventory_iface.v1.ProductService.ListProducts:input_type -> inventory_iface.v1.ListProductsRequest
+	21, // 48: inventory_iface.v1.ProductService.GetProductsSummary:input_type -> inventory_iface.v1.GetProductsSummaryRequest
+	23, // 49: inventory_iface.v1.ProductService.GetProduct:input_type -> inventory_iface.v1.GetProductRequest
+	25, // 50: inventory_iface.v1.ProductService.CreateProduct:input_type -> inventory_iface.v1.CreateProductRequest
+	28, // 51: inventory_iface.v1.ProductService.ImportProducts:input_type -> inventory_iface.v1.ImportProductsRequest
+	30, // 52: inventory_iface.v1.ProductService.UpdateProduct:input_type -> inventory_iface.v1.UpdateProductRequest
+	32, // 53: inventory_iface.v1.ProductService.AddProductManufacturer:input_type -> inventory_iface.v1.AddProductManufacturerRequest
+	34, // 54: inventory_iface.v1.ProductService.SetProductManufacturers:input_type -> inventory_iface.v1.SetProductManufacturersRequest
+	36, // 55: inventory_iface.v1.ProductService.ArchiveProduct:input_type -> inventory_iface.v1.ArchiveProductRequest
+	38, // 56: inventory_iface.v1.ProductService.UnarchiveProduct:input_type -> inventory_iface.v1.UnarchiveProductRequest
+	40, // 57: inventory_iface.v1.ProductService.ListProductPrices:input_type -> inventory_iface.v1.ListProductPricesRequest
+	42, // 58: inventory_iface.v1.ProductService.ListProductUnitPrices:input_type -> inventory_iface.v1.ListProductUnitPricesRequest
+	44, // 59: inventory_iface.v1.ProductService.ListProductRestockLogs:input_type -> inventory_iface.v1.ListProductRestockLogsRequest
+	46, // 60: inventory_iface.v1.ProductService.SearchProducts:input_type -> inventory_iface.v1.SearchProductsRequest
+	49, // 61: inventory_iface.v1.ProductService.ResolveProducts:input_type -> inventory_iface.v1.ResolveProductsRequest
+	7,  // 62: inventory_iface.v1.ProductService.GetProductExpiryDefaults:input_type -> inventory_iface.v1.GetProductExpiryDefaultsRequest
+	57, // 63: inventory_iface.v1.ProductService.ListLowStock:input_type -> inventory_iface.v1.ListLowStockRequest
+	51, // 64: inventory_iface.v1.ProductService.UploadProductImage:input_type -> inventory_iface.v1.UploadProductImageRequest
+	53, // 65: inventory_iface.v1.ProductService.GetProductImage:input_type -> inventory_iface.v1.GetProductImageRequest
+	55, // 66: inventory_iface.v1.ProductService.DeleteProductImage:input_type -> inventory_iface.v1.DeleteProductImageRequest
+	17, // 67: inventory_iface.v1.ProductService.PrintProductLabel:input_type -> inventory_iface.v1.PrintProductLabelRequest
+	15, // 68: inventory_iface.v1.ProductService.PrintProductLabels:input_type -> inventory_iface.v1.PrintProductLabelsRequest
+	20, // 69: inventory_iface.v1.ProductService.ListProducts:output_type -> inventory_iface.v1.ListProductsResponse
+	22, // 70: inventory_iface.v1.ProductService.GetProductsSummary:output_type -> inventory_iface.v1.GetProductsSummaryResponse
+	24, // 71: inventory_iface.v1.ProductService.GetProduct:output_type -> inventory_iface.v1.GetProductResponse
+	26, // 72: inventory_iface.v1.ProductService.CreateProduct:output_type -> inventory_iface.v1.CreateProductResponse
+	29, // 73: inventory_iface.v1.ProductService.ImportProducts:output_type -> inventory_iface.v1.ImportProductsResponse
+	31, // 74: inventory_iface.v1.ProductService.UpdateProduct:output_type -> inventory_iface.v1.UpdateProductResponse
+	33, // 75: inventory_iface.v1.ProductService.AddProductManufacturer:output_type -> inventory_iface.v1.AddProductManufacturerResponse
+	35, // 76: inventory_iface.v1.ProductService.SetProductManufacturers:output_type -> inventory_iface.v1.SetProductManufacturersResponse
+	37, // 77: inventory_iface.v1.ProductService.ArchiveProduct:output_type -> inventory_iface.v1.ArchiveProductResponse
+	39, // 78: inventory_iface.v1.ProductService.UnarchiveProduct:output_type -> inventory_iface.v1.UnarchiveProductResponse
+	41, // 79: inventory_iface.v1.ProductService.ListProductPrices:output_type -> inventory_iface.v1.ListProductPricesResponse
+	43, // 80: inventory_iface.v1.ProductService.ListProductUnitPrices:output_type -> inventory_iface.v1.ListProductUnitPricesResponse
+	45, // 81: inventory_iface.v1.ProductService.ListProductRestockLogs:output_type -> inventory_iface.v1.ListProductRestockLogsResponse
+	47, // 82: inventory_iface.v1.ProductService.SearchProducts:output_type -> inventory_iface.v1.SearchProductsResponse
+	50, // 83: inventory_iface.v1.ProductService.ResolveProducts:output_type -> inventory_iface.v1.ResolveProductsResponse
+	8,  // 84: inventory_iface.v1.ProductService.GetProductExpiryDefaults:output_type -> inventory_iface.v1.GetProductExpiryDefaultsResponse
+	58, // 85: inventory_iface.v1.ProductService.ListLowStock:output_type -> inventory_iface.v1.ListLowStockResponse
+	52, // 86: inventory_iface.v1.ProductService.UploadProductImage:output_type -> inventory_iface.v1.UploadProductImageResponse
+	54, // 87: inventory_iface.v1.ProductService.GetProductImage:output_type -> inventory_iface.v1.GetProductImageResponse
+	56, // 88: inventory_iface.v1.ProductService.DeleteProductImage:output_type -> inventory_iface.v1.DeleteProductImageResponse
+	18, // 89: inventory_iface.v1.ProductService.PrintProductLabel:output_type -> inventory_iface.v1.PrintProductLabelResponse
+	16, // 90: inventory_iface.v1.ProductService.PrintProductLabels:output_type -> inventory_iface.v1.PrintProductLabelsResponse
+	69, // [69:91] is the sub-list for method output_type
+	47, // [47:69] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_product_proto_init() }
@@ -4732,13 +5448,23 @@ func file_inventory_iface_v1_product_proto_init() {
 	}
 	file_inventory_iface_v1_product_price_tier_proto_init()
 	file_inventory_iface_v1_product_proto_msgTypes[25].OneofWrappers = []any{}
+	file_inventory_iface_v1_product_proto_msgTypes[62].OneofWrappers = []any{
+		(*ProductServiceErr_SkuTaken)(nil),
+		(*ProductServiceErr_SkuNotPrintable)(nil),
+		(*ProductServiceErr_SkuTooWideForPaper)(nil),
+		(*ProductServiceErr_LabelsOverLimit)(nil),
+		(*ProductServiceErr_PrintingNotWired)(nil),
+		(*ProductServiceErr_PrimaryManufacturerNotListed)(nil),
+		(*ProductServiceErr_BaseUnitDiffers)(nil),
+		(*ProductServiceErr_UnitFactorDiffers)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_product_proto_rawDesc), len(file_inventory_iface_v1_product_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   54,
+			NumMessages:   63,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

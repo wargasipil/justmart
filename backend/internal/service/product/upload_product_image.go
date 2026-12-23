@@ -8,7 +8,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -33,19 +35,21 @@ func (s *ProductService) UploadProductImage(
 	image := req.Msg.ImageData
 	thumb := req.Msg.ThumbData
 	if len(image) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_image.image_required")
+		return nil, errs.Required("product_image.image_required", "image")
 	}
 	if len(thumb) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_image.thumb_required")
+		return nil, errs.Required("product_image.thumb_required", "thumb")
 	}
 	if len(image) > MaxProductImageBytes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_image.image_too_large")
+		return nil, errs.Invalid("product_image.image_too_large", &errorifacev1.InvalidFieldErr{Field: "image", Rule: "max_bytes", Max: MaxProductImageBytes})
 	}
 	if len(thumb) > MaxProductImageThumbBytes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_image.thumb_too_large")
+		return nil, errs.Invalid("product_image.thumb_too_large", &errorifacev1.InvalidFieldErr{Field: "thumb", Rule: "max_bytes", Max: MaxProductImageThumbBytes})
 	}
 	if !allowedProductImageTypes[req.Msg.ContentType] {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_image.content_type_invalid")
+		return nil, errs.Invalid("product_image.content_type_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "content_type", Rule: "allowed", Value: req.Msg.ContentType, Allowed: allowedProductImageTypeList(),
+		})
 	}
 
 	now := time.Now()
