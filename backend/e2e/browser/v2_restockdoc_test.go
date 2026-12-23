@@ -131,7 +131,7 @@ func TestV2RestockDoc_DeliveriesReturnsPayments(t *testing.T) {
 	p.Role("button", "Bayar").First().Click()
 	pay := p.Role("dialog", "Catat pembayaran")
 	san_e2e.Expect(pay).ToBeVisible()
-	pay.CSS(`button[role="combobox"]`).First().Click()
+	pay.Role("combobox", "/^Dari akun/").Click() // the bill picker is a combobox too
 	p.Role("option", "/Di luar akun/").Click()
 	san_e2e.Expect(pay).ToContainText("tidak ada saldo akun yang berkurang")
 	stinShot(p, "restock29-pay-outside-desktop")
@@ -178,7 +178,7 @@ func TestV2RestockDoc_AdminPaysFromAnAccount(t *testing.T) {
 	p.Role("button", "Bayar").First().Click()
 	pay := p.Role("dialog", "Catat pembayaran")
 	san_e2e.Expect(pay).ToBeVisible()
-	pay.CSS(`button[role="combobox"]`).First().Click()
+	pay.Role("combobox", "/^Dari akun/").Click() // the bill picker is a combobox too
 	san_e2e.Expect(p.Role("option", "/Bank Admin/")).ToBeVisible()
 	san_e2e.Expect(p.Role("option", "/Di luar akun/")).ToHaveCount(0)
 	stinShot(p, "restock30-admin-pay-desktop")
@@ -237,7 +237,7 @@ func TestV2RestockDoc_FormKeptAndBaseCost(t *testing.T) {
 	san_e2e.Expect(p.TestID("po-kept")).ToHaveCount(0)
 	p.TestID("po-line-search").Fill(a.GetName())
 	p.TestID("po-line-results").Role("button", "/"+a.GetName()+"/").Click()
-	p.TestID("po-line-1-unit").SelectOption(docUnitID(t, a, "box"))
+	chooseValue(p.TestID("po-line-1-unit"), docUnitID(t, a, "box"))
 	p.TestID("po-line-1-qty").Fill("3")
 	p.TestID("po-line-1-price").Fill("60000")
 	// Harga / satuan dasar: 60 000 a box of 30 = 2 000 a tablet.

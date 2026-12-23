@@ -1,4 +1,4 @@
-import { Button, Field, HStack, Input, NativeSelect, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Button, Field, HStack, Input, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import { DatePicker, formatMoney, FormDialog, fromIsoDate, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import { useCreateBatch } from "../mutations";
 import { useManufacturerRefs, useSupplierRefs } from "../queries";
 import { FormField } from "./Fields";
 import { PickSearch } from "./PickSearch";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface AddBatchTarget {
   warehouseId: string;
@@ -168,24 +169,19 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
                 data-testid="add-batch-qty"
               />
               {units.length > 1 && (
-                <NativeSelect.Root w="36" flexShrink={0}>
-                  <NativeSelect.Field
-                    value={form.unitId || units.find((u) => u.isBase)?.id || ""}
-                    onChange={(e) => {
-                      const u = units.find((x) => x.id === e.target.value);
-                      set({ unitId: u && !u.isBase ? u.id : "", factor: u ? Number(u.factor) || 1 : 1 });
-                    }}
-                    aria-label={t("v2.stock.add.unit")}
-                    data-testid="add-batch-unit"
-                  >
-                    {units.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.isBase ? u.name : `${u.name} (${num(u.factor, lang)})`}
-                      </option>
-                    ))}
-                  </NativeSelect.Field>
-                  <NativeSelect.Indicator />
-                </NativeSelect.Root>
+                <ChoiceSelect
+                  w="36"
+                  flexShrink={0}
+                  sameWidth={false}
+                  value={form.unitId || units.find((u) => u.isBase)?.id || ""}
+                  onChange={(v) => {
+                    const u = units.find((x) => x.id === v);
+                    set({ unitId: u && !u.isBase ? u.id : "", factor: u ? Number(u.factor) || 1 : 1 });
+                  }}
+                  ariaLabel={t("v2.stock.add.unit")}
+                  testId="add-batch-unit"
+                  items={units.map((u) => ({ value: u.id, label: u.isBase ? u.name : `${u.name} (${num(u.factor, lang)})` }))}
+                />
               )}
               {units.length <= 1 && base && (
                 <Text textStyle="sm" color="ink.muted" flexShrink={0}>

@@ -1,4 +1,4 @@
-import { Button, chakra, NativeSelect, Popover, Portal, RadioGroup, Stack, Text } from "@chakra-ui/react";
+import { Button, chakra, Popover, Portal, RadioGroup, Stack, Text } from "@chakra-ui/react";
 import { DatePicker, fromIsoDate, icons, toDateValue } from "@wargasipil/san-ui-kit";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import type { Category } from "@gen/inventory_iface/v1/category_pb";
 
 import { categoryTree } from "../categories";
 import type { ProductListFilter } from "../queries";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // The filters the panel sets (the search stays in the toolbar).
 export type PanelFilter = Pick<ProductListFilter, "categoryId" | "opnameBefore" | "archived">;
@@ -61,26 +62,19 @@ export function FilterButton({
                   <chakra.label htmlFor="prod-filter-category" textStyle="xs" fontWeight="semibold" color="ink.muted">
                     {t("v2.products.col.category")}
                   </chakra.label>
-                  <NativeSelect.Root size="sm">
-                    <NativeSelect.Field
-                      id="prod-filter-category"
-                      value={draft.categoryId}
-                      onChange={(e) => setDraft((d) => ({ ...d, categoryId: e.target.value }))}
-                    >
-                      <option value="">{t("v2.products.filter.allCategories")}</option>
-                      {tree.map(({ group, subs }) => (
-                        <optgroup key={group.id} label={group.label}>
-                          <option value={group.id}>{t("v2.products.filter.wholeGroup", { name: group.label })}</option>
-                          {subs.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.label}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </NativeSelect.Field>
-                    <NativeSelect.Indicator />
-                  </NativeSelect.Root>
+                  <ChoiceSelect
+                    size="sm"
+                    id="prod-filter-category"
+                    value={draft.categoryId}
+                    onChange={(v) => setDraft((d) => ({ ...d, categoryId: v }))}
+                    items={[
+                      { value: "", label: t("v2.products.filter.allCategories") },
+                      ...tree.flatMap(({ group, subs }) => [
+                        { value: group.id, label: t("v2.products.filter.wholeGroup", { name: group.label }), group: group.label },
+                        ...subs.map((s) => ({ value: s.id, label: s.label, group: group.label })),
+                      ]),
+                    ]}
+                  />
                 </Stack>
                 <RadioGroup.Root
                   colorPalette="brand"

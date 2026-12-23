@@ -1,4 +1,4 @@
-import { Input, NativeSelect, Text } from "@chakra-ui/react";
+import { Input, Text } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DatePicker, FormDialog, fromIsoDate, MoneyInput, notify, SanSkeleton, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
 import { useEffect, useMemo, useState } from "react";
@@ -21,6 +21,7 @@ import { dayText, dueOf, money, useLang } from "../format";
 import { accountIdOf, accountMissing, payAccountRule } from "../model/payAccount";
 import { usePayPurchase, useSupplierBills } from "../queries";
 import { FormField } from "./FormField";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // byDue puts the bill due first on top (no due day last, then the oldest PO).
 export function byDue(a: PurchaseOrder, b: PurchaseOrder): number {
@@ -146,28 +147,20 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
       ) : (
         <>
           <FormField label={t("v2.suppliers.pay.bill")} required error={errors.bill}>
-            <NativeSelect.Root>
-              <NativeSelect.Field
-                value={billId}
-                onChange={(e) => {
-                  const next = bills.find((b) => b.id === e.target.value);
-                  setBillId(e.target.value);
-                  if (next) setAmount(Number(next.outstanding));
-                }}
-              >
-                {bills.map((b) => {
-                  const due = dueOf(b.dueAt);
-                  const parts = [b.poNo, t("v2.suppliers.pay.left", { amount: money(b.outstanding, lang) })];
-                  if (due.day) parts.push(t("v2.suppliers.pay.due", { date: dayText(due.day, lang) }));
-                  return (
-                    <option key={b.id} value={b.id}>
-                      {parts.join(" · ")}
-                    </option>
-                  );
-                })}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              value={billId}
+              onChange={(v) => {
+                const next = bills.find((b) => b.id === v);
+                setBillId(v);
+                if (next) setAmount(Number(next.outstanding));
+              }}
+              items={bills.map((b) => {
+                const due = dueOf(b.dueAt);
+                const parts = [b.poNo, t("v2.suppliers.pay.left", { amount: money(b.outstanding, lang) })];
+                if (due.day) parts.push(t("v2.suppliers.pay.due", { date: dayText(due.day, lang) }));
+                return { value: b.id, label: parts.join(" · ") };
+              })}
+            />
           </FormField>
           <FormField
             label={t("purchasing.amount")}

@@ -294,14 +294,14 @@ func TestV2Money_AnalyticsFiltersAndRefunds(t *testing.T) {
 
 	// Kasir: only the cashier's sale.
 	p.TestID("ana-filter").Click()
-	p.TestID("filter-user").SelectOption("Kasir Filter " + m)
+	choose(p.TestID("filter-user"), "Kasir Filter "+m)
 	p.ExpectURL(`[?&]user=` + regexp.QuoteMeta(u.ID))
 	san_e2e.Expect(p.TestID("tile-sales")).ToContainText(dashMoney(20_000))
 	san_e2e.Expect(p.TestID("tile-refunds")).ToContainText(dashMoney(0))
 	san_e2e.Expect(p.TestID("chip-user")).ToContainText("Kasir: Kasir Filter " + m)
 
 	// Produk B (with the cashier cleared): its lines, refunds not narrowed.
-	p.TestID("filter-user").SelectOption("Semua kasir")
+	choose(p.TestID("filter-user"), "Semua kasir")
 	p.TestID("filter-product").Fill("Obat Filter B " + m)
 	p.TestID("filter-product-option").First().Click()
 	p.Press("Escape")
@@ -336,7 +336,7 @@ func TestV2Money_AnalyticsFiltersAndRefunds(t *testing.T) {
 	san_e2e.Expect(ph.TestID("chip-user")).ToContainText("Kasir Filter " + m)
 	ph.TestID("phone-filter").Click()
 	san_e2e.Expect(ph.TestID("filter-sheet")).ToBeVisible()
-	san_e2e.Expect(ph.TestID("filter-sheet").TestID("filter-user")).ToHaveValue(u.ID)
+	san_e2e.Expect(ph.TestID("filter-sheet").TestID("filter-user-trigger")).ToHaveText("Kasir Filter " + m)
 	ph.Press("Escape")
 	NoSideScroll(t, ph)
 	stinShot(ph, "ana11-phone")

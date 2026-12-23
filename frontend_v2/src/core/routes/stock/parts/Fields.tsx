@@ -1,8 +1,9 @@
-import { Field, NativeSelect } from "@chakra-ui/react";
+import { Field } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { kindKey, writeOffKinds } from "../model/dispose";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // FormField: label (star when required), control, hint, the check's answer.
 export function FormField({ label, required, hint, error, children }: { label: string; required?: boolean; hint?: ReactNode; error?: string; children: ReactNode }) {
@@ -24,17 +25,15 @@ export function FormField({ label, required, hint, error, children }: { label: s
 export function KindSelect({ value, onChange, empty }: { value: string; onChange(v: string): void; empty?: boolean }) {
   const { t } = useTranslation();
   return (
-    <NativeSelect.Root>
-      <NativeSelect.Field value={value} onChange={(e) => onChange(e.target.value)} data-testid="write-off-kind">
-        {empty && <option value="">{t("inventory.stocktake.selectKind")}</option>}
-        {writeOffKinds.map((k) => (
-          <option key={k} value={k}>
-            {t(`inventory.stocktake.writeOffKinds.${kindKey(k)}`)}
-          </option>
-        ))}
-      </NativeSelect.Field>
-      <NativeSelect.Indicator />
-    </NativeSelect.Root>
+    <ChoiceSelect
+      value={value}
+      onChange={onChange}
+      testId="write-off-kind"
+      items={[
+        ...(empty ? [{ value: "", label: t("inventory.stocktake.selectKind") }] : []),
+        ...writeOffKinds.map((k) => ({ value: k, label: t(`inventory.stocktake.writeOffKinds.${kindKey(k)}`) })),
+      ]}
+    />
   );
 }
 

@@ -63,7 +63,7 @@ func TestV2Fin_RecordExpenseThenCancelIt(t *testing.T) {
 	san_e2e.Expect(dlg).ToBeVisible()
 	san_e2e.Expect(dlg.Role("button", "Keluar")).ToHaveAttr("aria-pressed", "true")
 	dlg.Label("/^Jumlah/").Fill("150000")
-	dlg.Label("Kategori").SelectOption(cat.GetName())
+	chooseNamed(dlg, "Kategori", cat.GetName())
 	dlg.Placeholder("Tagihan PLN November").Fill(note)
 	dlg.Role("button", "Simpan").Click()
 	san_e2e.Expect(p.Text("/150[.,]000 dicatat di " + acc.GetName() + "/").First()).ToBeVisible()

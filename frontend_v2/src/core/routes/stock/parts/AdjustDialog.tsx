@@ -1,4 +1,4 @@
-import { Button, Group, HStack, Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
+import { Button, Group, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { FormDialog, notify } from "@wargasipil/san-ui-kit";
 import { useQuery } from "@tanstack/react-query";
 import { MinusIcon, PlusIcon } from "lucide-react";
@@ -17,6 +17,7 @@ import { readQty } from "../model/dispose";
 import { useAdjustStock } from "../mutations";
 import { levelOf } from "./ExpiryBadge";
 import { FormField } from "./Fields";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface AdjustTarget {
   warehouseId: string;
@@ -121,17 +122,17 @@ export function AdjustDialog({ target, onClose }: { target: AdjustTarget | null;
               {lotText(target.batch)}
             </Text>
           ) : (
-            <NativeSelect.Root disabled={!lots.data?.length}>
-              <NativeSelect.Field value={batchId} onChange={(e) => setBatchId(e.target.value)} data-testid="adjust-lot">
-                {!lots.data?.length && <option value="">{lots.isPending ? t("common.loading") : t("v2.stock.adj.noLots")}</option>}
-                {lots.data?.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {lotText(b)}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              disabled={!lots.data?.length}
+              value={batchId}
+              onChange={setBatchId}
+              testId="adjust-lot"
+              items={
+                lots.data?.length
+                  ? lots.data.map((b) => ({ value: b.id, label: lotText(b) }))
+                  : [{ value: "", label: lots.isPending ? t("common.loading") : t("v2.stock.adj.noLots") }]
+              }
+            />
           )}
         </FormField>
         <FormField label={t("v2.stock.adj.direction")} required>
@@ -167,16 +168,12 @@ export function AdjustDialog({ target, onClose }: { target: AdjustTarget | null;
         </FormField>
         <HStack gap="4" align="start" flexWrap={{ base: "wrap", md: "nowrap" }}>
           <FormField label={t("v2.stock.adj.reason")} required>
-            <NativeSelect.Root>
-              <NativeSelect.Field value={reason} onChange={(e) => setReason(e.target.value as AdjustReason)} data-testid="adjust-reason">
-                {adjustReasons.map((r) => (
-                  <option key={r} value={r}>
-                    {label(r)}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              value={reason}
+              onChange={(v) => setReason(v as AdjustReason)}
+              testId="adjust-reason"
+              items={adjustReasons.map((r) => ({ value: r, label: label(r) }))}
+            />
           </FormField>
           <FormField label={t("v2.stock.adj.note")} required={reason === "OTHER"} error={shown && problem?.note ? t("v2.stock.adj.noteRequired") : undefined}>
             <Input value={note} onChange={(e) => setNote(e.target.value)} data-testid="adjust-note" />

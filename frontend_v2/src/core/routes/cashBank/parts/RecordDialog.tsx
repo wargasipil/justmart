@@ -1,4 +1,4 @@
-import { Input, NativeSelect, SimpleGrid } from "@chakra-ui/react";
+import { Input, SimpleGrid } from "@chakra-ui/react";
 import { DatePicker, FormDialog, fromIsoDate, MoneyInput, notify, toDateValue } from "@wargasipil/san-ui-kit";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { momentOfDay, todayYmd } from "../time";
 import { AccountSelect } from "./AccountSelect";
 import { FormField } from "./FormField";
 import { SegmentSwitch } from "./SegmentSwitch";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 type Errors = Partial<Record<"account" | "amount" | "category" | "day", string>>;
 
@@ -125,24 +126,20 @@ export function RecordDialog({ open, onOpenChange, accounts, account }: RecordDi
       </FormField>
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
         <FormField label={t(`${K}form.category`)} required error={errors.category}>
-          <NativeSelect.Root>
-            <NativeSelect.Field
-              value={form.category}
-              onChange={(e) => set({ category: e.target.value })}
-              placeholder={t(`${K}form.pickCategory`)}
-              aria-label={t(`${K}form.category`)}
-            >
-              {list.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-              <optgroup label={t(`${K}form.ownerMoney`)}>
-                <option value={CAPITAL}>{t(form.direction === "in" ? `${K}cat.ownerCapital` : `${K}cat.ownerDrawing`)}</option>
-              </optgroup>
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <ChoiceSelect
+            value={form.category}
+            onChange={(v) => set({ category: v })}
+            placeholder={t(`${K}form.pickCategory`)}
+            ariaLabel={t(`${K}form.category`)}
+            items={[
+              ...list.map((c) => ({ value: c.id, label: c.name })),
+              {
+                value: CAPITAL,
+                label: t(form.direction === "in" ? `${K}cat.ownerCapital` : `${K}cat.ownerDrawing`),
+                group: t(`${K}form.ownerMoney`),
+              },
+            ]}
+          />
         </FormField>
         <FormField label={t(`${K}form.day`)} required error={errors.day}>
           <DatePicker

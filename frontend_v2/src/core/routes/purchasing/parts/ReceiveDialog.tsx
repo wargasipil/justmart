@@ -1,4 +1,4 @@
-import { Box, Field, Grid, HStack, Input, NativeSelect, Text } from "@chakra-ui/react";
+import { Box, Field, Grid, HStack, Input, Text } from "@chakra-ui/react";
 import { DatePicker, FormDialog, fromIsoDate, isoDate, notify, SanSkeleton, toDateValue, todayOf } from "@wargasipil/san-ui-kit";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,6 +26,7 @@ import {
 } from "../model/receive";
 import { useExpiryRules, useProducts, useReceive } from "../queries";
 import { K, num, useLang } from "../words";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface ReceiveDialogProps {
   o: PurchaseOrder;
@@ -234,21 +235,16 @@ function ReceiveRow({ row, line, errors, warnPast, onChange, onUnit }: RowProps)
             {...nav("qty")}
           />
           {pick && (
-            <NativeSelect.Root w="28" flexShrink={0}>
-              <NativeSelect.Field
-                value={line.unitId}
-                onChange={(e) => onUnit(e.target.value)}
-                aria-label={what(`${K}recv.unit`)}
-                data-testid={`recv-${line.itemId}-unit`}
-              >
-                {line.units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.factor > 1 ? `${u.name} (${num(u.factor, lang)})` : u.name}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              w="28"
+              flexShrink={0}
+              sameWidth={false}
+              value={line.unitId}
+              onChange={onUnit}
+              ariaLabel={what(`${K}recv.unit`)}
+              testId={`recv-${line.itemId}-unit`}
+              items={line.units.map((u) => ({ value: u.id, label: u.factor > 1 ? `${u.name} (${num(u.factor, lang)})` : u.name }))}
+            />
           )}
         </HStack>
         {line.factor > 1 && base > 0 && !errors.qty && (

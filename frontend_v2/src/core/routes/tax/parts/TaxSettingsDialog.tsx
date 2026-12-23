@@ -1,4 +1,4 @@
-import { Flex, Heading, Input, NativeSelect, Separator, SimpleGrid, Switch, Textarea } from "@chakra-ui/react";
+import { Flex, Heading, Input, Separator, SimpleGrid, Switch, Textarea } from "@chakra-ui/react";
 import { dateNames, FormDialog, MoneyInput, notify } from "@wargasipil/san-ui-kit";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import { FormField } from "../../cashBank/parts/FormField";
 import { showServerError } from "../../cashBank/serverErrors";
 import { useSaveStatementSettings } from "../../reports/queries";
 import { parseRate, rateInput } from "../model";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 const K = "v2.tax.settingsForm.";
 
@@ -102,35 +103,28 @@ export function TaxSettingsDialog({ open, onOpenChange, settings }: TaxSettingsD
       </FormField>
       <FormField label={t(`${K}start`)} error={errors.start}>
         <SimpleGrid columns={2} gap="3">
-          <NativeSelect.Root disabled={!enabled}>
-            <NativeSelect.Field
-              value={month}
-              onChange={(e) => {
-                setMonth(e.target.value);
-                if (e.target.value && !year) setYear(String(thisYear));
-              }}
-              aria-label={t(`${K}month`)}
-            >
-              <option value="">{t(`${K}startNow`)}</option>
-              {dateNames[lang].monthsLong.map((name, i) => (
-                <option key={name} value={pad(i + 1)}>
-                  {name}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
-          <NativeSelect.Root disabled={!enabled || !month}>
-            <NativeSelect.Field value={year} onChange={(e) => setYear(e.target.value)} aria-label={t("v2.tax.year")}>
-              <option value="">—</option>
-              {years.map((y) => (
-                <option key={y} value={String(y)}>
-                  {y}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <ChoiceSelect
+            sameWidth={false}
+            disabled={!enabled}
+            value={month}
+            onChange={(v) => {
+              setMonth(v);
+              if (v && !year) setYear(String(thisYear));
+            }}
+            ariaLabel={t(`${K}month`)}
+            items={[
+              { value: "", label: t(`${K}startNow`) },
+              ...dateNames[lang].monthsLong.map((name, i) => ({ value: pad(i + 1), label: name })),
+            ]}
+          />
+          <ChoiceSelect
+            sameWidth={false}
+            disabled={!enabled || !month}
+            value={year}
+            onChange={setYear}
+            ariaLabel={t("v2.tax.year")}
+            items={[{ value: "", label: "—" }, ...years.map((y) => ({ value: String(y), label: String(y) }))]}
+          />
         </SimpleGrid>
       </FormField>
       <FormField label={t(`${K}freeTurnover`)} error={errors.free} hint={t(`${K}freeHint`)}>

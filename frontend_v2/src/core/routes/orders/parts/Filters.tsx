@@ -1,10 +1,11 @@
-import { Button, HStack, IconButton, Menu, NativeSelect, Portal, Tag } from "@chakra-ui/react";
+import { Button, HStack, IconButton, Menu, Portal, Tag } from "@chakra-ui/react";
 import { DataTable, icons } from "@wargasipil/san-ui-kit";
 import { ChevronDownIcon, DownloadIcon, UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { type PeriodPickerProps, PeriodSheetSections } from "../../../app/period/PeriodPicker";
 import { K } from "../words";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface Cashier {
   id: string;
@@ -77,17 +78,14 @@ export function PhoneFilters({ period, periodOn, onResetPeriod, cashiers, cashie
       <PeriodSheetSections {...period} />
       {canFilterCashier && (
         <DataTable.FilterSheetSection title={t(`${K}filterCashier`)}>
-          <NativeSelect.Root size="sm">
-            <NativeSelect.Field value={cashierId} onChange={(e) => onCashier(e.target.value)} data-testid="sheet-cashier">
-              <option value="">{t(`${K}filterAny`)}</option>
-              {cashiers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <ChoiceSelect
+            size="sm"
+            value={cashierId}
+            onChange={onCashier}
+            ariaLabel={t(`${K}filterCashier`)}
+            testId="sheet-cashier"
+            items={[{ value: "", label: t(`${K}filterAny`) }, ...cashiers.map((c) => ({ value: c.id, label: c.name }))]}
+          />
         </DataTable.FilterSheetSection>
       )}
     </DataTable.FilterSheet>

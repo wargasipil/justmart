@@ -1,4 +1,3 @@
-import { NativeSelect } from "@chakra-ui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { notify, SettingsPage } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
@@ -6,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { warehouseClient } from "../../../lib/clients";
 import { describeError, errorCode } from "../../../lib/errors";
 import { useMyWarehouses } from "../../stock/queries";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 const K = "v2.profile.";
 
@@ -31,29 +31,24 @@ export function WarehouseCard() {
   return (
     <SettingsPage.Card title={t(`${K}warehouseCard`)} description={t(`${K}warehouseCardText`)} data-testid="prof-warehouse-card">
       <SettingsPage.Row label={t(`${K}warehouse`)} help={t(`${K}warehouseHelp`)} htmlFor="prof-warehouse">
-        <NativeSelect.Root maxW={{ md: "22rem" }} disabled={save.isPending}>
-          <NativeSelect.Field
-            id="prof-warehouse"
-            value={current}
-            onChange={async (e) => {
-              const id = e.currentTarget.value;
-              try {
-                await save.mutateAsync(id);
-                notify(t(`${K}warehouseSaved`), "success");
-              } catch (err) {
-                notify.failed({ title: t(`${K}warehouseFailed`), description: describeError(err), code: errorCode(err), error: err });
-              }
-            }}
-          >
-            {current === "" && <option value="">—</option>}
-            {list.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.code ? `${w.code} · ${w.name}` : w.name}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          maxW={{ md: "22rem" }}
+          disabled={save.isPending}
+          id="prof-warehouse"
+          value={current}
+          onChange={async (id) => {
+            try {
+              await save.mutateAsync(id);
+              notify(t(`${K}warehouseSaved`), "success");
+            } catch (err) {
+              notify.failed({ title: t(`${K}warehouseFailed`), description: describeError(err), code: errorCode(err), error: err });
+            }
+          }}
+          items={[
+            ...(current === "" ? [{ value: "", label: "—" }] : []),
+            ...list.map((w) => ({ value: w.id, label: w.code ? `${w.code} · ${w.name}` : w.name })),
+          ]}
+        />
       </SettingsPage.Row>
     </SettingsPage.Card>
   );

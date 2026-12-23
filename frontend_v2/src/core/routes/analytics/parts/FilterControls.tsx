@@ -1,4 +1,4 @@
-import { Box, Button, chakra, HStack, NativeSelect, Popover, Portal, Stack, Tag, Text } from '@chakra-ui/react';
+import { Box, Button, chakra, HStack, Popover, Portal, Stack, Tag, Text } from '@chakra-ui/react';
 import { icons, SearchInput } from '@wargasipil/san-ui-kit';
 import { useEffect, useState } from 'react';
 
@@ -7,6 +7,7 @@ import { type AnaFilters, type FilterName, filtersOn, limitsOf } from '../model/
 import { type PickKind, useFilterNames, usePickSearch } from '../queries';
 import { useWords } from '../words';
 import { Sheet } from './Sheet';
+import { ChoiceSelect } from '../../../components/ChoiceSelect';
 
 // Analitik's filters (P7): Kasir, Produk and Pelanggan. Desktop: a Filter
 // button in the toolbar opens a popover with the three; phones: a Filter
@@ -101,22 +102,14 @@ function FilterFields({ filters, onFilter }: Pick<FilterProps, 'filters' | 'onFi
         <Text textStyle="sm" fontWeight="medium">
           {t('ana.filter.user')}
         </Text>
-        <NativeSelect.Root size="sm">
-          <NativeSelect.Field
-            value={filters.user}
-            onChange={(e) => onFilter('user', e.target.value)}
-            aria-label={t('ana.filter.user')}
-            data-testid="filter-user"
-          >
-            <option value="">{t('ana.filter.anyUser')}</option>
-            {cashiers.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name || u.email}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          size="sm"
+          value={filters.user}
+          onChange={(v) => onFilter('user', v)}
+          ariaLabel={t('ana.filter.user')}
+          testId="filter-user"
+          items={[{ value: '', label: t('ana.filter.anyUser') }, ...cashiers.map((u) => ({ value: u.id, label: u.name || u.email }))]}
+        />
       </Stack>
       <Stack gap="1">
         <Text textStyle="sm" fontWeight="medium">

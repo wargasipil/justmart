@@ -1,4 +1,4 @@
-import { Button, Flex, NativeSelect } from "@chakra-ui/react";
+import { Button, Flex } from "@chakra-ui/react";
 import { DataTable, DatePicker, fromIsoDate, icons, toDateValue } from "@wargasipil/san-ui-kit";
 import { CheckIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,7 @@ import type { Category } from "@gen/inventory_iface/v1/category_pb";
 import { categoryTree } from "../categories";
 import type { StockUnitGroup, StockUnitsByBase } from "../model/stockUnit";
 import { filterCount, noPanelFilter, type PanelFilter } from "./FilterButton";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface PhoneFiltersProps {
   filter: PanelFilter;
@@ -68,27 +69,20 @@ export function PhoneFilters({ filter, categories, onChange, groups, stockUnits,
       actions={[{ value: "export", label: t("v2.products.menu.export"), icon: <icons.download aria-hidden />, onSelect: onExport }]}
     >
       <DataTable.FilterSheetSection title={t("v2.products.col.category")}>
-        <NativeSelect.Root size="lg">
-          <NativeSelect.Field
-            aria-label={t("v2.products.col.category")}
-            value={filter.categoryId}
-            onChange={(e) => set({ categoryId: e.target.value })}
-            data-testid="sheet-category"
-          >
-            <option value="">{t("v2.products.filter.allCategories")}</option>
-            {tree.map(({ group, subs }) => (
-              <optgroup key={group.id} label={group.label}>
-                <option value={group.id}>{t("v2.products.filter.wholeGroup", { name: group.label })}</option>
-                {subs.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          size="lg"
+          ariaLabel={t("v2.products.col.category")}
+          value={filter.categoryId}
+          onChange={(v) => set({ categoryId: v })}
+          testId="sheet-category"
+          items={[
+            { value: "", label: t("v2.products.filter.allCategories") },
+            ...tree.flatMap(({ group, subs }) => [
+              { value: group.id, label: t("v2.products.filter.wholeGroup", { name: group.label }), group: group.label },
+              ...subs.map((s) => ({ value: s.id, label: s.label, group: group.label })),
+            ]),
+          ]}
+        />
       </DataTable.FilterSheetSection>
       <DataTable.FilterSheetSection title={t("v2.products.filter.status")}>
         <Chips

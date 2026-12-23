@@ -1,5 +1,5 @@
 import { FactList, FormDialog, notify, PasswordInput } from "@wargasipil/san-ui-kit";
-import { Input, NativeSelect } from "@chakra-ui/react";
+import { Input } from "@chakra-ui/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +12,7 @@ import { roleKey } from "../../../lib/roles";
 import { useCreateUser, useUpdateRole } from "../queries";
 import { nameOf, useRoleOptions } from "../words";
 import { FormField } from "./FormField";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type Field = "name" | "email" | "password" | "role";
@@ -114,16 +115,14 @@ export function UserDialog({ open, onOpenChange, editing, onSaved }: UserDialogP
         </>
       )}
       <FormField label={t("users.role")} hint={t("v2.users.form.roleHint")}>
-        <NativeSelect.Root>
-          <NativeSelect.Field name="role" defaultValue={String(start)}>
-            {roles.map((r) => (
-              <option key={r.value} value={String(r.value)}>
-                {t("v2.users.form.roleOption", { role: r.label, text: t(`v2.users.roleText.${roleKey(r.value)}`) })}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          name="role"
+          defaultValue={String(start)}
+          items={roles.map((r) => ({
+            value: String(r.value),
+            label: t("v2.users.form.roleOption", { role: r.label, text: t(`v2.users.roleText.${roleKey(r.value)}`) }),
+          }))}
+        />
       </FormField>
     </FormDialog>
   );

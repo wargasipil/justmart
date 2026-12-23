@@ -1,5 +1,6 @@
-import { Field, NativeSelect } from "@chakra-ui/react";
+import { Field } from "@chakra-ui/react";
 import type { ReactNode } from "react";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 interface FieldBoxProps {
   label: ReactNode;
@@ -28,20 +29,16 @@ interface SelectProps {
   value: string;
   onChange(value: string): void;
   options: readonly { value: string; label: string }[];
+  ariaLabel?: string;
+  testId?: string;
+  /** Menu wider than a narrow trigger (a unit picker in a table row). */
+  sameWidth?: boolean;
 }
 
-// Select is a short fixed choice (units, discount modes): a native select.
-export function Select({ value, onChange, options }: SelectProps) {
+// Select is a short fixed choice (units, discount modes): the shared
+// ChoiceSelect (Chakra Select), named by the FieldBox around it.
+export function Select({ value, onChange, options, ariaLabel, testId, sameWidth }: SelectProps) {
   return (
-    <NativeSelect.Root>
-      <NativeSelect.Field value={value} onChange={(e) => onChange(e.currentTarget.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </NativeSelect.Field>
-      <NativeSelect.Indicator />
-    </NativeSelect.Root>
+    <ChoiceSelect value={value} onChange={onChange} items={options} ariaLabel={ariaLabel} testId={testId} sameWidth={sameWidth} />
   );
 }

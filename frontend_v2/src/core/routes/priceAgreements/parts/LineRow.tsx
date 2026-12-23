@@ -1,9 +1,10 @@
-import { Box, Field, Grid, IconButton, NativeSelect, Text } from "@chakra-ui/react";
+import { Box, Field, Grid, IconButton, Text } from "@chakra-ui/react";
 import { icons, MoneyInput } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
 import { type AgrLine, type Conflict, lastBuyOf, type LineErrors } from "../form";
 import { K, money, periodText, useLang } from "../words";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface LineRowProps {
   n: number;
@@ -45,21 +46,15 @@ export function LineRow({ n, line, errors, lastPerBase, cols, onChange, onRemove
         </Box>
         <Field.Root invalid={!!errors.unit}>
           {line.units.length > 0 ? (
-            <NativeSelect.Root size="sm">
-              <NativeSelect.Field
-                value={line.unitId}
-                aria-label={t(`${K}form.lineLabel`, { n, what: t("inventory.priceAgreements.unit") })}
-                onChange={(e) => onChange({ unitId: e.target.value })}
-                data-testid={`agr-line-${n}-unit`}
-              >
-                {line.units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.factor > 1n ? `${u.name} ×${u.factor}` : u.name}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              size="sm"
+              sameWidth={false}
+              value={line.unitId}
+              ariaLabel={t(`${K}form.lineLabel`, { n, what: t("inventory.priceAgreements.unit") })}
+              onChange={(v) => onChange({ unitId: v })}
+              testId={`agr-line-${n}-unit`}
+              items={line.units.map((u) => ({ value: u.id, label: u.factor > 1n ? `${u.name} ×${u.factor}` : u.name }))}
+            />
           ) : (
             <Text textStyle="xs" color="red.fg">
               {t(`${K}form.noUnits`)}

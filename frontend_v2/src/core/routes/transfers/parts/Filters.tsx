@@ -1,4 +1,4 @@
-import { Button, HStack, NativeSelect, Popover, Portal, Stack, Tag, Text } from "@chakra-ui/react";
+import { Button, HStack, Popover, Portal, Stack, Tag, Text } from "@chakra-ui/react";
 import { DataTable, type DataTableFilterSheetAction, DateRangePicker, fromIsoDate, icons, toDateValue } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
@@ -6,6 +6,7 @@ import type { Warehouse } from "@gen/warehouse_iface/v1/warehouse_pb";
 
 import { expiryText, useLang } from "../format";
 import type { Period } from "../period";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface FiltersProps {
   warehouses: readonly Warehouse[];
@@ -30,17 +31,14 @@ function FilterFields({ warehouses, warehouseId, onWarehouse, period, onPeriod }
         <Text textStyle="sm" fontWeight="medium">
           {t(`${F}warehouse`)}
         </Text>
-        <NativeSelect.Root size="sm">
-          <NativeSelect.Field value={warehouseId} onChange={(e) => onWarehouse(e.target.value)} data-testid="filter-warehouse">
-            <option value="">{t(`${F}allWarehouses`)}</option>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          size="sm"
+          value={warehouseId}
+          onChange={onWarehouse}
+          ariaLabel={t(`${F}warehouse`)}
+          testId="filter-warehouse"
+          items={[{ value: "", label: t(`${F}allWarehouses`) }, ...warehouses.map((w) => ({ value: w.id, label: w.name }))]}
+        />
         <Text textStyle="xs" color="ink.muted">
           {t(`${F}warehouseHint`)}
         </Text>

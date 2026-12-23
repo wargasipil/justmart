@@ -18,7 +18,7 @@ export interface CategoryGroupOptions {
 
 const byName = (a: Category, b: Category) => a.name.localeCompare(b.name, "id", { sensitivity: "base" });
 
-// categoryTree groups the categories for a <select> with <optgroup>s: each
+// categoryTree groups the categories for a select with groups: each
 // group first (choosable itself), then its sub-categories. With
 // `keep`, an archived category with that id stays in (an edit page naming a
 // product's archived category); other archived ones are left out.

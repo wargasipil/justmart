@@ -73,7 +73,7 @@ func TestV2Labels_BulkA4QRAcrossPages(t *testing.T) {
 	t.Parallel()
 	s := NewShop(t, V2())
 	m := marker()
-	prods := lblCatalog(t, s, "Label Massal "+m, "LM"+m, 42)
+	prods := lblCatalog(t, s, "Label Massal "+m, "LM", 42)
 	a, b, c := prods[0], prods[1], prods[41] // two on page 1, one on page 2
 
 	p := s.OwnerPage(t)
@@ -173,8 +173,8 @@ func TestV2Labels_BulkThermalOneJob(t *testing.T) {
 	addr, jobs := logoPrinter(t)
 	s := NewShop(t, V2(), NetworkPrinter(addr))
 	m := marker()
-	a := s.Product(t, "TJ-"+m+"-1", "Termal Satu "+m, "tablet", 1500, Unit("strip", 10, 14000))
-	b := s.Product(t, "TJ-"+m+"-2", "Termal Dua "+m, "pcs", 2500)
+	a := s.Product(t, "TJ-1", "Termal Satu "+m, "tablet", 1500, Unit("strip", 10, 14000))
+	b := s.Product(t, "TJ-2", "Termal Dua "+m, "pcs", 2500)
 
 	p := s.OwnerPage(t)
 	p.Goto("/products")
@@ -186,7 +186,7 @@ func TestV2Labels_BulkThermalOneJob(t *testing.T) {
 	dlg.TestID("label-destination").Text("Printer termal").Click()
 	dlg.TestID("bulk-label-copies").Fill("2")
 	// the strip product prints its strip price
-	dlg.TestID("bulk-label-line").Filter(a.GetSku()).CSS("select").SelectOption("strip · Rp 14.000")
+	choose(dlg.TestID("bulk-label-line").Filter(a.GetSku()).TestID("bulk-label-unit"), "strip · Rp 14.000")
 	dlg.Role("button", "Cetak 4 label").Click()
 	san_e2e.Expect(p.Text("4 label (2 produk) dikirim ke printer")).ToBeVisible()
 
@@ -210,8 +210,8 @@ func TestV2Labels_CashierPrintsBulk(t *testing.T) {
 	addr, jobs := logoPrinter(t)
 	s := NewShop(t, V2(), NetworkPrinter(addr))
 	m := marker()
-	a := s.Product(t, "KS-"+m+"-1", "Kasir Label Satu "+m, "pcs", 3000)
-	b := s.Product(t, "KS-"+m+"-2", "Kasir Label Dua "+m, "pcs", 4000)
+	a := s.Product(t, "KS-1", "Kasir Label Satu "+m, "pcs", 3000)
+	b := s.Product(t, "KS-2", "Kasir Label Dua "+m, "pcs", 4000)
 	u := s.User(t, authv1.Role_ROLE_CASHIER, "Kasir Label "+m)
 
 	p := s.Page(t, s.Login(t, u.Email, u.Password), s.MainWarehouse)

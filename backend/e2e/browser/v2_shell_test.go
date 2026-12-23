@@ -237,7 +237,7 @@ func TestV2Shell_DefaultWarehouseInProfile(t *testing.T) {
 	p.Goto("/profile")
 	card := p.TestID("prof-warehouse-card")
 	san_e2e.Expect(card).ToContainText("Tersimpan di akun Anda")
-	card.Label("Gudang default").SelectOption(w2.Code + " · " + w2.Name)
+	chooseNamed(card, "Gudang default", w2.Code+" · "+w2.Name)
 	san_e2e.Expect(p.Text("Gudang default disimpan").First()).ToBeVisible()
 	stinShot(p, "shell-profile-default-warehouse-1280")
 	tok := s.Login(t, u.Email, u.Password)

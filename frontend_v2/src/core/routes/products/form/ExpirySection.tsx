@@ -1,4 +1,4 @@
-import { Field, Input, NativeSelect, SimpleGrid, Stack, Switch, Text } from "@chakra-ui/react";
+import { Field, Input, SimpleGrid, Stack, Switch, Text } from "@chakra-ui/react";
 import { FormPage } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { categoryPath } from "../categories";
 import { errorsIn } from "./checks";
 import { FormField } from "./FormField";
 import type { SectionProps } from "./props";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // ExpirySection is the last card (the kit's "Label & barcode" place): in
 // pharmacy mode "Perlu resep" first (it follows the category until flipped,
@@ -41,18 +42,16 @@ export function ExpirySection({ form, onChange, errors, categories, pharmacy }: 
         )}
         <SimpleGrid columns={{ base: 1, md: months ? 2 : 1 }} gap="4">
           <FormField label={t("inventory.products.expiryDefault")}>
-            <NativeSelect.Root>
-              <NativeSelect.Field
-                name="expiryDefault"
-                value={String(form.expiryDefault)}
-                onChange={(e) => set({ expiryDefault: Number(e.target.value) as ExpiryDefault })}
-              >
-                <option value={ExpiryDefault.MANUAL}>{t("inventory.products.expiryDefaultManual")}</option>
-                <option value={ExpiryDefault.MONTHS}>{t("inventory.products.expiryDefaultMonths")}</option>
-                <option value={ExpiryDefault.NONE}>{t("inventory.products.expiryDefaultNone")}</option>
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              name="expiryDefault"
+              value={String(form.expiryDefault)}
+              onChange={(v) => set({ expiryDefault: Number(v) as ExpiryDefault })}
+              items={[
+                { value: String(ExpiryDefault.MANUAL), label: t("inventory.products.expiryDefaultManual") },
+                { value: String(ExpiryDefault.MONTHS), label: t("inventory.products.expiryDefaultMonths") },
+                { value: String(ExpiryDefault.NONE), label: t("inventory.products.expiryDefaultNone") },
+              ]}
+            />
           </FormField>
           {months && (
             <FormField label={t("inventory.products.expiryDefaultMonthsLabel")} required error={errors.expiryMonths}>

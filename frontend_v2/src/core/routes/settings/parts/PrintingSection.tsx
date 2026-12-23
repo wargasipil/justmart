@@ -1,4 +1,4 @@
-import { Badge, chakra, Flex, NativeSelect, Stack, Textarea } from "@chakra-ui/react";
+import { Badge, chakra, Flex, Stack, Textarea } from "@chakra-ui/react";
 import { SettingsPage } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +7,7 @@ import { useConnectors, usePrintingInfo } from "../queries";
 import type { SettingsForm } from "../useSettingsForm";
 import { Choice, K } from "./Controls";
 import { ReceiptLogoRows } from "./ReceiptLogo";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // PrintingSection is Pengaturan ▸ Pencetakan: where the Print receipt button
 // prints (the server's print mode decides what can be picked: a connector
@@ -67,40 +68,31 @@ export function PrintingSection({ form }: { form: SettingsForm }) {
               )}
             </SettingsPage.Row>
             <SettingsPage.Row label={t(`${k}connector`)} help={t(`${k}connectorHelp`)} htmlFor="set-connector">
-              <NativeSelect.Root maxW={{ md: "22rem" }}>
-                <NativeSelect.Field
-                  id="set-connector"
-                  value={values.connector}
-                  onChange={(e) => {
-                    set("connector", e.currentTarget.value);
-                    set("printer", "");
-                  }}
-                >
-                  <option value="">{t(`${k}auto`)}</option>
-                  {connectors.map((c) => (
-                    <option key={c.deviceId} value={c.deviceId}>
-                      {c.deviceName || c.deviceId}
-                    </option>
-                  ))}
-                  {values.connector && !connectors.some((c) => c.deviceId === values.connector) && (
-                    <option value={values.connector}>{values.connector}</option>
-                  )}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              <ChoiceSelect
+                maxW={{ md: "22rem" }}
+                id="set-connector"
+                value={values.connector}
+                onChange={(v) => {
+                  set("connector", v);
+                  set("printer", "");
+                }}
+                items={[
+                  { value: "", label: t(`${k}auto`) },
+                  ...connectors.map((c) => ({ value: c.deviceId, label: c.deviceName || c.deviceId })),
+                  ...(values.connector && !connectors.some((c) => c.deviceId === values.connector)
+                    ? [{ value: values.connector, label: values.connector }]
+                    : []),
+                ]}
+              />
             </SettingsPage.Row>
             <SettingsPage.Row label={t(`${k}printer`)} help={t(`${k}printerHelp`)} htmlFor="set-printer">
-              <NativeSelect.Root maxW={{ md: "22rem" }}>
-                <NativeSelect.Field id="set-printer" value={values.printer} onChange={(e) => set("printer", e.currentTarget.value)}>
-                  <option value="">{t(`${k}printerDefault`)}</option>
-                  {withSaved(printers, values.printer).map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              <ChoiceSelect
+                maxW={{ md: "22rem" }}
+                id="set-printer"
+                value={values.printer}
+                onChange={(v) => set("printer", v)}
+                items={[{ value: "", label: t(`${k}printerDefault`) }, ...withSaved(printers, values.printer).map((p) => ({ value: p, label: p }))]}
+              />
             </SettingsPage.Row>
           </>
         )}
@@ -111,24 +103,16 @@ export function PrintingSection({ form }: { form: SettingsForm }) {
             help={local.length === 0 ? t(`${k}noLocal`) : t(`${k}usbPrinterHelp`)}
             htmlFor="set-usb"
           >
-            <NativeSelect.Root maxW={{ md: "22rem" }}>
-              <NativeSelect.Field
-                id="set-usb"
-                value={values.printer}
-                onChange={(e) => {
-                  set("connector", "");
-                  set("printer", e.currentTarget.value);
-                }}
-              >
-                <option value="">{t(`${k}hostDefault`)}</option>
-                {withSaved(local, values.printer).map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              maxW={{ md: "22rem" }}
+              id="set-usb"
+              value={values.printer}
+              onChange={(v) => {
+                set("connector", "");
+                set("printer", v);
+              }}
+              items={[{ value: "", label: t(`${k}hostDefault`) }, ...withSaved(local, values.printer).map((p) => ({ value: p, label: p }))]}
+            />
           </SettingsPage.Row>
         )}
       </SettingsPage.Card>

@@ -50,19 +50,17 @@ func unitLot(t *testing.T, s *Shop, p *inventoryv1.Product, no string) *inventor
 	return nil
 }
 
-// unitOpenPicker shows a native unit <select> with its options listed (a
-// native drop-down is drawn by the OS and never lands in a screenshot), takes
-// the shot, then puts it back.
+// unitOpenPicker opens a unit picker (a ChoiceSelect, Chakra's Select) so the
+// shot shows its menu open, takes the shot, then closes it with Escape (which
+// closes only the menu, not the dialog under it).
 func unitOpenPicker(p *san_e2e.Page, testID, shot string) {
-	sel := `document.querySelector('[data-testid="` + testID + `"]')`
+	p.TestID(testID + "-trigger").Click()
+	san_e2e.Expect(p.TestID(testID).Role("listbox", "")).ToBeVisible()
 	var ok bool
-	p.Evaluate(`(() => { const s = `+sel+`; if (!s) return false; s.size = s.options.length; s.style.height = "auto"; s.style.position = "relative"; s.style.zIndex = "5"; s.style.background = "var(--chakra-colors-bg-panel, white)"; s.focus(); return true; })()`, &ok)
-	if !ok {
-		p.T().Fatalf("no unit picker %s", testID)
-	}
 	p.Evaluate(`new Promise((r) => setTimeout(() => r(true), 400))`, &ok)
 	stinShot(p, shot)
-	p.Evaluate(`(() => { const s = `+sel+`; s.removeAttribute("size"); s.style.height = ""; s.style.position = ""; s.style.zIndex = ""; s.style.background = ""; return true; })()`, &ok)
+	p.Press("Escape")
+	san_e2e.Expect(p.TestID(testID).Role("listbox", "")).ToBeHidden()
 }
 
 // acceptance: RESTOCK-36
@@ -93,9 +91,9 @@ func TestV2Restock_ReceiveInAnotherUnit(t *testing.T) {
 	dlg := p.TestID("receive-dialog")
 	san_e2e.Expect(dlg).ToBeVisible()
 	picker := dlg.TestID("recv-" + itemID + "-unit")
-	san_e2e.Expect(picker).ToHaveValue(unitID(t, prod, "box"))
+	san_e2e.Expect(picker.TestID("recv-" + itemID + "-unit-trigger")).ToHaveText("box (100)")
 	san_e2e.Expect(dlg.TestID("recv-" + itemID + "-left")).ToContainText("sisa 2 box")
-	picker.SelectOption("strip (10)")
+	choose(picker, "strip (10)")
 	// 2 box = 20 strip: the amount follows the unit.
 	san_e2e.Expect(dlg.Role("textbox", "Datang "+name)).ToHaveValue("20")
 	san_e2e.Expect(dlg.TestID("recv-" + itemID + "-left")).ToContainText("sisa 20 strip")
@@ -127,11 +125,11 @@ func TestV2Restock_ReceiveInAnotherUnit(t *testing.T) {
 	ph.Role("button", "Terima sisa").First().Click()
 	pd := ph.TestID("receive-dialog")
 	san_e2e.Expect(pd).ToBeVisible()
-	san_e2e.Expect(pd.TestID("recv-" + itemID + "-unit")).ToHaveValue(unitID(t, prod, "strip"))
+	san_e2e.Expect(pd.TestID("recv-" + itemID + "-unit-trigger")).ToHaveText("strip (10)")
 	san_e2e.Expect(pd.Role("textbox", "Datang "+name)).ToHaveValue("15")
-	pd.TestID("recv-" + itemID + "-unit").SelectOption("box (100)")
+	choose(pd.TestID("recv-"+itemID+"-unit"), "box (100)")
 	san_e2e.Expect(pd.TestID("recv-" + itemID + "-left")).ToContainText("sisa 1 box + 5 strip")
-	pd.TestID("recv-" + itemID + "-unit").SelectOption("strip (10)")
+	choose(pd.TestID("recv-"+itemID+"-unit"), "strip (10)")
 	dashReceiveLine(pd, name, "15", "UR2-"+m)
 	NoSideScroll(t, ph)
 	unitOpenPicker(ph, "recv-"+itemID+"-unit", "receive-unit-390")
@@ -160,7 +158,7 @@ func TestV2StockIn_AddBatchInPack(t *testing.T) {
 	dlg.TestID("add-batch-product").Fill(prod.GetSku())
 	dlg.Role("button", "/^"+prod.GetName()+"/").Click()
 	dlg.TestID("add-batch-qty").Fill("2")
-	dlg.TestID("add-batch-unit").SelectOption("box (30)")
+	choose(dlg.TestID("add-batch-unit"), "box (30)")
 	san_e2e.Expect(dlg.Text("= 60 tablet")).ToBeVisible()
 	dlg.TestID("add-batch-number").Fill("AP1-" + m)
 	dlg.TestID("add-batch-expiry").Fill("0330")
@@ -188,7 +186,7 @@ func TestV2StockIn_AddBatchInPack(t *testing.T) {
 	pd.TestID("add-batch-product").Fill(prod.GetSku())
 	pd.Role("button", "/^"+prod.GetName()+"/").Click()
 	pd.TestID("add-batch-qty").Fill("1")
-	pd.TestID("add-batch-unit").SelectOption("box (30)")
+	choose(pd.TestID("add-batch-unit"), "box (30)")
 	pd.TestID("add-batch-number").Fill("AP2-" + m)
 	pd.TestID("add-batch-expiry").Fill("0330")
 	pd.TestID("add-batch-cost").Fill("65000")

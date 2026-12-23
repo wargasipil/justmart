@@ -1,4 +1,4 @@
-import { Box, Button, chakra, Field, Flex, Grid, HStack, IconButton, Input, NativeSelect, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, chakra, Field, Flex, Grid, HStack, IconButton, Input, Stack, Text } from "@chakra-ui/react";
 import { FormPage, icons, MoneyInput, notify, SearchInput } from "@wargasipil/san-ui-kit";
 import { SparklesIcon } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -20,6 +20,7 @@ import {
 } from "../model/lines";
 import { useAddMaker, useMakerNames, useMakerSearch, useProductSearch } from "../queries";
 import { K, money, num, useLang } from "../words";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 // LineSearch adds lines (kit LineSearch): type a name or SKU, or scan a
 // barcode; up to eight products from the server (with their stock in the
@@ -169,25 +170,20 @@ function MakerPicker({ line, onChange }: { line: FormLine; onChange(change: Part
     );
   }
   return (
-    <NativeSelect.Root size="sm">
-      <NativeSelect.Field
-        value={line.manufacturerId}
-        aria-label={label}
-        onChange={(e) => {
-          if (e.target.value === "__other") setOther(true);
-          else onChange({ manufacturerId: e.target.value });
-        }}
-      >
-        <option value="">{t(`${K}form.makerNone`)}</option>
-        {listed.map((id) => (
-          <option key={id} value={id}>
-            {names?.get(id)?.name ?? "…"}
-          </option>
-        ))}
-        <option value="__other">{t("purchasing.otherManufacturer")}</option>
-      </NativeSelect.Field>
-      <NativeSelect.Indicator />
-    </NativeSelect.Root>
+    <ChoiceSelect
+      size="sm"
+      value={line.manufacturerId}
+      ariaLabel={label}
+      onChange={(v) => {
+        if (v === "__other") setOther(true);
+        else onChange({ manufacturerId: v });
+      }}
+      items={[
+        { value: "", label: t(`${K}form.makerNone`) },
+        ...listed.map((id) => ({ value: id, label: names?.get(id)?.name ?? "…" })),
+        { value: "__other", label: t("purchasing.otherManufacturer") },
+      ]}
+    />
   );
 }
 
@@ -247,16 +243,15 @@ export function LineRow({ n, line, errors, agreed, ppnRate, onChange, onUnit, on
           </Text>
         </Box>
         {line.units.length > 1 ? (
-          <NativeSelect.Root size="sm">
-            <NativeSelect.Field value={line.unitId} aria-label={what("purchasing.unit")} onChange={(e) => onUnit(e.target.value)} data-testid={`po-line-${n}-unit`}>
-              {line.units.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.factor > 1 ? `${u.name} ×${u.factor}` : u.name}
-                </option>
-              ))}
-            </NativeSelect.Field>
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
+          <ChoiceSelect
+            size="sm"
+            sameWidth={false}
+            value={line.unitId}
+            ariaLabel={what("purchasing.unit")}
+            onChange={onUnit}
+            testId={`po-line-${n}-unit`}
+            items={line.units.map((u) => ({ value: u.id, label: u.factor > 1 ? `${u.name} ×${u.factor}` : u.name }))}
+          />
         ) : (
           <Text textStyle="sm">{line.units[0]?.name ?? line.baseUnit}</Text>
         )}
@@ -308,20 +303,15 @@ export function LineRow({ n, line, errors, agreed, ppnRate, onChange, onUnit, on
           </Text>
           <Field.Root invalid={errors.discount}>
             <HStack gap="2">
-              <NativeSelect.Root size="sm" w="44" flexShrink={0}>
-                <NativeSelect.Field
-                  value={line.discountMode}
-                  aria-label={what("purchasing.discountType")}
-                  onChange={(e) => onChange({ discountMode: e.target.value as DiscountMode })}
-                >
-                  {DISCOUNT_MODES.map((m) => (
-                    <option key={m} value={m}>
-                      {t(MODE_WORD[m])}
-                    </option>
-                  ))}
-                </NativeSelect.Field>
-                <NativeSelect.Indicator />
-              </NativeSelect.Root>
+              <ChoiceSelect
+                size="sm"
+                w="44"
+                flexShrink={0}
+                value={line.discountMode}
+                ariaLabel={what("purchasing.discountType")}
+                onChange={(v) => onChange({ discountMode: v as DiscountMode })}
+                items={DISCOUNT_MODES.map((m) => ({ value: m, label: t(MODE_WORD[m]) }))}
+              />
               {pct ? (
                 <Input
                   size="sm"

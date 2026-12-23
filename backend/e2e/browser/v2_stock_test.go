@@ -254,7 +254,7 @@ func TestV2Stock_OpnameToCompletion(t *testing.T) {
 	disp := p.Role("dialog", "")
 	san_e2e.Expect(disp).ToContainText("Tindakan selisih " + lotShort)
 	disp.Text(`/^Musnahkan \(write-off\)/`).Click()
-	disp.TestID("write-off-kind").SelectOption("DAMAGED")
+	chooseValue(disp.TestID("write-off-kind"), "DAMAGED")
 	disp.Role("button", "Simpan").Click()
 	san_e2e.Expect(disp).ToBeHidden()
 	san_e2e.Expect(p.TestID("disposition-" + lotShort)).ToHaveText("Musnah · Rusak")

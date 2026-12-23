@@ -1,4 +1,4 @@
-import { Box, Field, Flex, Grid, Input, NativeSelect, Stack, Switch, Text } from "@chakra-ui/react";
+import { Box, Field, Flex, Grid, Input, Stack, Switch, Text } from "@chakra-ui/react";
 import { DatePicker, FormPage, fromIsoDate, MoneyInput, toDateValue } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { SupplierSearch } from "../../priceAgreements/parts/SupplierSearch";
 import { type PoErrors, type PoForm, totalsOf } from "../model/lines";
 import { useSupplierNames } from "../queries";
 import { K, money, useLang } from "../words";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 const dateValue = (iso: string) => {
   const d = iso ? fromIsoDate(iso) : null;
@@ -63,17 +64,12 @@ export function HeadSection({ form, errors, editing, warehouses, serverSupplier,
               {warehouse?.name ?? "…"}
             </Text>
           ) : (
-            <NativeSelect.Root>
-              <NativeSelect.Field value={form.warehouseId} onChange={(e) => onChange({ warehouseId: e.target.value })} data-testid="po-warehouse">
-                <option value="">{t(`${K}form.warehousePick`)}</option>
-                {warehouses.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.name}
-                  </option>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              value={form.warehouseId}
+              onChange={(v) => onChange({ warehouseId: v })}
+              testId="po-warehouse"
+              items={[{ value: "", label: t(`${K}form.warehousePick`) }, ...warehouses.map((w) => ({ value: w.id, label: w.name }))]}
+            />
           )}
           <Field.ErrorText>{t(`${K}form.required`)}</Field.ErrorText>
         </Field.Root>

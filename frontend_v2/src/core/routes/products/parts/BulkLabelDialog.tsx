@@ -172,7 +172,7 @@ function BulkForm({ products, onClose, onPrinted }: { products: readonly Product
                 <HStack gap="2" flexShrink={0}>
                   <Box w={{ base: "full", sm: "44" }}>
                     {units.length > 1 ? (
-                      <Select value={l.unitId} onChange={(v) => setLine(i, { unitId: v })} options={units.map((u) => ({ value: u.id, label: `${u.name} · ${money(u.price)}` }))} />
+                      <Select value={l.unitId} onChange={(v) => setLine(i, { unitId: v })} ariaLabel={t("purchasing.unit")} testId="bulk-label-unit" options={units.map((u) => ({ value: u.id, label: `${u.name} · ${money(u.price)}` }))} />
                     ) : (
                       <Text textStyle="sm" color="ink.muted" truncate>
                         {priceText(lineLabel(l, money))}

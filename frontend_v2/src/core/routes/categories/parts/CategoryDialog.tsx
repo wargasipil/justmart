@@ -1,4 +1,4 @@
-import { Field, Input, NativeSelect, Switch } from "@chakra-ui/react";
+import { Field, Input, Switch } from "@chakra-ui/react";
 import { FormDialog, notify } from "@wargasipil/san-ui-kit";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { useCreateCategory, useUpdateCategory } from "../queries";
 import { friendly } from "../shared";
 import { parentChoices, subsOf } from "../tree";
 import { FormField } from "./cells";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 export interface CategoryDialogProps {
   open: boolean;
@@ -97,17 +98,12 @@ export function CategoryDialog({ open, onOpenChange, list, editing, parent, onSa
         hint={locked ? t("v2.categories.form.parentLocked", { name: editing?.name }) : f("parentHint")}
         error={errors.parent}
       >
-        <NativeSelect.Root disabled={locked}>
-          <NativeSelect.Field name="parent" defaultValue={start.parent}>
-            <option value="">{f("noParent")}</option>
-            {choices.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </NativeSelect.Field>
-          <NativeSelect.Indicator />
-        </NativeSelect.Root>
+        <ChoiceSelect
+          name="parent"
+          defaultValue={start.parent}
+          disabled={locked}
+          items={[{ value: "", label: f("noParent") }, ...choices.map((g) => ({ value: g.id, label: g.name }))]}
+        />
       </FormField>
       <FormField label={f("note")} optional error={errors.note}>
         <Input name="note" defaultValue={start.note} maxLength={NOTE_MAX} placeholder={f("notePlaceholder")} />

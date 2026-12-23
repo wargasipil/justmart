@@ -1,4 +1,4 @@
-import { Flex, Input, NativeSelect, SimpleGrid } from "@chakra-ui/react";
+import { Flex, Input, SimpleGrid } from "@chakra-ui/react";
 import { FormPage } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { FormField } from "./FormField";
 import { type PhotoState, withCategory } from "./form";
 import { PhotoBox } from "./PhotoBox";
 import type { SectionProps } from "./props";
+import { ChoiceSelect } from "../../../components/ChoiceSelect";
 
 interface InfoSectionProps extends SectionProps {
   photo: PhotoState;
@@ -48,28 +49,27 @@ export function InfoSection(props: InfoSectionProps) {
             />
           </FormField>
           <FormField label={t("v2.products.col.category")} optional error={errors.category}>
-            <NativeSelect.Root>
-              <NativeSelect.Field
-                name="categoryId"
-                value={form.categoryId}
-                onChange={(e) => onChange(withCategory(form, e.target.value, categories, pharmacy))}
-              >
-                <option value="">{t("v2.products.form.noCategory")}</option>
-                {tree.map(({ group, subs }) => (
-                  <optgroup key={group.id} label={group.label}>
-                    <option value={group.id} disabled={group.archived && group.id !== form.categoryId}>
-                      {group.archived ? t("v2.products.form.archivedOption", { name: group.label }) : group.label}
-                    </option>
-                    {subs.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.archived ? t("v2.products.form.archivedOption", { name: s.label }) : s.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
+            <ChoiceSelect
+              name="categoryId"
+              value={form.categoryId}
+              onChange={(v) => onChange(withCategory(form, v, categories, pharmacy))}
+              items={[
+                { value: "", label: t("v2.products.form.noCategory") },
+                ...tree.flatMap(({ group, subs }) => [
+                  {
+                    value: group.id,
+                    label: group.archived ? t("v2.products.form.archivedOption", { name: group.label }) : group.label,
+                    disabled: group.archived && group.id !== form.categoryId,
+                    group: group.label,
+                  },
+                  ...subs.map((s) => ({
+                    value: s.id,
+                    label: s.archived ? t("v2.products.form.archivedOption", { name: s.label }) : s.label,
+                    group: group.label,
+                  })),
+                ]),
+              ]}
+            />
           </FormField>
         </SimpleGrid>
       </Flex>
