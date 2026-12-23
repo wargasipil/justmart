@@ -10,8 +10,8 @@ import (
 
 	authifacev1 "github.com/justmart/backend/gen/auth_iface/v1"
 	userifacev1 "github.com/justmart/backend/gen/user_iface/v1"
-	usersvc "github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/servicetest"
+	usersvc "github.com/justmart/backend/internal/service/user"
 )
 
 func TestIssuePasswordResetToken_Success(t *testing.T) {
@@ -32,7 +32,7 @@ func TestIssuePasswordResetToken_Success(t *testing.T) {
 		UserId: target.Msg.User.Id,
 	}))
 	require.NoError(t, err)
-	require.NotEmpty(t, resp.Msg.Token)                                   // raw token returned once
+	require.NotEmpty(t, resp.Msg.Token)                                      // raw token returned once
 	require.Greater(t, resp.Msg.ExpiresAt, time.Now().Add(time.Hour).Unix()) // ~24h TTL
 }
 

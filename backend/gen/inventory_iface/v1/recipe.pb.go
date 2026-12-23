@@ -2307,6 +2307,737 @@ func (x *SetMinStockResponse) GetIngredient() *IngredientRow {
 	return nil
 }
 
+// Shared with ModifierServiceErr (modifier.proto).
+type NotMenuItemErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotMenuItemErr) Reset() {
+	*x = NotMenuItemErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotMenuItemErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotMenuItemErr) ProtoMessage() {}
+
+func (x *NotMenuItemErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotMenuItemErr.ProtoReflect.Descriptor instead.
+func (*NotMenuItemErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *NotMenuItemErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *NotMenuItemErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type NotIngredientErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotIngredientErr) Reset() {
+	*x = NotIngredientErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotIngredientErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotIngredientErr) ProtoMessage() {}
+
+func (x *NotIngredientErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotIngredientErr.ProtoReflect.Descriptor instead.
+func (*NotIngredientErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *NotIngredientErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *NotIngredientErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type ComponentSelfErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ComponentSelfErr) Reset() {
+	*x = ComponentSelfErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComponentSelfErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComponentSelfErr) ProtoMessage() {}
+
+func (x *ComponentSelfErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComponentSelfErr.ProtoReflect.Descriptor instead.
+func (*ComponentSelfErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *ComponentSelfErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *ComponentSelfErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type CopySelfErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CopySelfErr) Reset() {
+	*x = CopySelfErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CopySelfErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CopySelfErr) ProtoMessage() {}
+
+func (x *CopySelfErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CopySelfErr.ProtoReflect.Descriptor instead.
+func (*CopySelfErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *CopySelfErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *CopySelfErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type ComponentHasRecipeErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ComponentId   string                 `protobuf:"bytes,1,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	ComponentName string                 `protobuf:"bytes,2,opt,name=component_name,json=componentName,proto3" json:"component_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ComponentHasRecipeErr) Reset() {
+	*x = ComponentHasRecipeErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComponentHasRecipeErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComponentHasRecipeErr) ProtoMessage() {}
+
+func (x *ComponentHasRecipeErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComponentHasRecipeErr.ProtoReflect.Descriptor instead.
+func (*ComponentHasRecipeErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *ComponentHasRecipeErr) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *ComponentHasRecipeErr) GetComponentName() string {
+	if x != nil {
+		return x.ComponentName
+	}
+	return ""
+}
+
+type UsedAsComponentErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsedAsComponentErr) Reset() {
+	*x = UsedAsComponentErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsedAsComponentErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsedAsComponentErr) ProtoMessage() {}
+
+func (x *UsedAsComponentErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsedAsComponentErr.ProtoReflect.Descriptor instead.
+func (*UsedAsComponentErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *UsedAsComponentErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *UsedAsComponentErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type ComponentTakenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ComponentId   string                 `protobuf:"bytes,1,opt,name=component_id,json=componentId,proto3" json:"component_id,omitempty"`
+	ComponentName string                 `protobuf:"bytes,2,opt,name=component_name,json=componentName,proto3" json:"component_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ComponentTakenErr) Reset() {
+	*x = ComponentTakenErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ComponentTakenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ComponentTakenErr) ProtoMessage() {}
+
+func (x *ComponentTakenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ComponentTakenErr.ProtoReflect.Descriptor instead.
+func (*ComponentTakenErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *ComponentTakenErr) GetComponentId() string {
+	if x != nil {
+		return x.ComponentId
+	}
+	return ""
+}
+
+func (x *ComponentTakenErr) GetComponentName() string {
+	if x != nil {
+		return x.ComponentName
+	}
+	return ""
+}
+
+type RecipeTargetNotEmptyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecipeTargetNotEmptyErr) Reset() {
+	*x = RecipeTargetNotEmptyErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecipeTargetNotEmptyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecipeTargetNotEmptyErr) ProtoMessage() {}
+
+func (x *RecipeTargetNotEmptyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecipeTargetNotEmptyErr.ProtoReflect.Descriptor instead.
+func (*RecipeTargetNotEmptyErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *RecipeTargetNotEmptyErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *RecipeTargetNotEmptyErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type SourceEmptyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SourceEmptyErr) Reset() {
+	*x = SourceEmptyErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SourceEmptyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SourceEmptyErr) ProtoMessage() {}
+
+func (x *SourceEmptyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SourceEmptyErr.ProtoReflect.Descriptor instead.
+func (*SourceEmptyErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *SourceEmptyErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *SourceEmptyErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type SellTimeInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SellFrom      string                 `protobuf:"bytes,1,opt,name=sell_from,json=sellFrom,proto3" json:"sell_from,omitempty"`
+	SellUntil     string                 `protobuf:"bytes,2,opt,name=sell_until,json=sellUntil,proto3" json:"sell_until,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SellTimeInvalidErr) Reset() {
+	*x = SellTimeInvalidErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SellTimeInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SellTimeInvalidErr) ProtoMessage() {}
+
+func (x *SellTimeInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SellTimeInvalidErr.ProtoReflect.Descriptor instead.
+func (*SellTimeInvalidErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *SellTimeInvalidErr) GetSellFrom() string {
+	if x != nil {
+		return x.SellFrom
+	}
+	return ""
+}
+
+func (x *SellTimeInvalidErr) GetSellUntil() string {
+	if x != nil {
+		return x.SellUntil
+	}
+	return ""
+}
+
+type RecipeServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*RecipeServiceErr_NotItem
+	//	*RecipeServiceErr_NotIngredient
+	//	*RecipeServiceErr_Self
+	//	*RecipeServiceErr_CopySelf
+	//	*RecipeServiceErr_ComponentHasRecipe
+	//	*RecipeServiceErr_UsedAsComponent
+	//	*RecipeServiceErr_ComponentTaken
+	//	*RecipeServiceErr_TargetNotEmpty
+	//	*RecipeServiceErr_SourceEmpty
+	//	*RecipeServiceErr_SellTimeInvalid
+	Error         isRecipeServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecipeServiceErr) Reset() {
+	*x = RecipeServiceErr{}
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecipeServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecipeServiceErr) ProtoMessage() {}
+
+func (x *RecipeServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_recipe_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecipeServiceErr.ProtoReflect.Descriptor instead.
+func (*RecipeServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_recipe_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *RecipeServiceErr) GetError() isRecipeServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetNotItem() *NotMenuItemErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_NotItem); ok {
+			return x.NotItem
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetNotIngredient() *NotIngredientErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_NotIngredient); ok {
+			return x.NotIngredient
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetSelf() *ComponentSelfErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_Self); ok {
+			return x.Self
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetCopySelf() *CopySelfErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_CopySelf); ok {
+			return x.CopySelf
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetComponentHasRecipe() *ComponentHasRecipeErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_ComponentHasRecipe); ok {
+			return x.ComponentHasRecipe
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetUsedAsComponent() *UsedAsComponentErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_UsedAsComponent); ok {
+			return x.UsedAsComponent
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetComponentTaken() *ComponentTakenErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_ComponentTaken); ok {
+			return x.ComponentTaken
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetTargetNotEmpty() *RecipeTargetNotEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_TargetNotEmpty); ok {
+			return x.TargetNotEmpty
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetSourceEmpty() *SourceEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_SourceEmpty); ok {
+			return x.SourceEmpty
+		}
+	}
+	return nil
+}
+
+func (x *RecipeServiceErr) GetSellTimeInvalid() *SellTimeInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*RecipeServiceErr_SellTimeInvalid); ok {
+			return x.SellTimeInvalid
+		}
+	}
+	return nil
+}
+
+type isRecipeServiceErr_Error interface {
+	isRecipeServiceErr_Error()
+}
+
+type RecipeServiceErr_NotItem struct {
+	NotItem *NotMenuItemErr `protobuf:"bytes,1,opt,name=not_item,json=notItem,proto3,oneof"`
+}
+
+type RecipeServiceErr_NotIngredient struct {
+	NotIngredient *NotIngredientErr `protobuf:"bytes,2,opt,name=not_ingredient,json=notIngredient,proto3,oneof"`
+}
+
+type RecipeServiceErr_Self struct {
+	Self *ComponentSelfErr `protobuf:"bytes,3,opt,name=self,proto3,oneof"`
+}
+
+type RecipeServiceErr_CopySelf struct {
+	CopySelf *CopySelfErr `protobuf:"bytes,4,opt,name=copy_self,json=copySelf,proto3,oneof"`
+}
+
+type RecipeServiceErr_ComponentHasRecipe struct {
+	ComponentHasRecipe *ComponentHasRecipeErr `protobuf:"bytes,5,opt,name=component_has_recipe,json=componentHasRecipe,proto3,oneof"`
+}
+
+type RecipeServiceErr_UsedAsComponent struct {
+	UsedAsComponent *UsedAsComponentErr `protobuf:"bytes,6,opt,name=used_as_component,json=usedAsComponent,proto3,oneof"`
+}
+
+type RecipeServiceErr_ComponentTaken struct {
+	ComponentTaken *ComponentTakenErr `protobuf:"bytes,7,opt,name=component_taken,json=componentTaken,proto3,oneof"`
+}
+
+type RecipeServiceErr_TargetNotEmpty struct {
+	TargetNotEmpty *RecipeTargetNotEmptyErr `protobuf:"bytes,8,opt,name=target_not_empty,json=targetNotEmpty,proto3,oneof"`
+}
+
+type RecipeServiceErr_SourceEmpty struct {
+	SourceEmpty *SourceEmptyErr `protobuf:"bytes,9,opt,name=source_empty,json=sourceEmpty,proto3,oneof"`
+}
+
+type RecipeServiceErr_SellTimeInvalid struct {
+	SellTimeInvalid *SellTimeInvalidErr `protobuf:"bytes,10,opt,name=sell_time_invalid,json=sellTimeInvalid,proto3,oneof"`
+}
+
+func (*RecipeServiceErr_NotItem) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_NotIngredient) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_Self) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_CopySelf) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_ComponentHasRecipe) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_UsedAsComponent) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_ComponentTaken) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_TargetNotEmpty) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_SourceEmpty) isRecipeServiceErr_Error() {}
+
+func (*RecipeServiceErr_SellTimeInvalid) isRecipeServiceErr_Error() {}
+
 var File_inventory_iface_v1_recipe_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_recipe_proto_rawDesc = "" +
@@ -2479,7 +3210,58 @@ const file_inventory_iface_v1_recipe_proto_rawDesc = "" +
 	"\x13SetMinStockResponse\x12A\n" +
 	"\n" +
 	"ingredient\x18\x01 \x01(\v2!.inventory_iface.v1.IngredientRowR\n" +
-	"ingredient*\x87\x01\n" +
+	"ingredient\"R\n" +
+	"\x0eNotMenuItemErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"T\n" +
+	"\x10NotIngredientErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"T\n" +
+	"\x10ComponentSelfErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"O\n" +
+	"\vCopySelfErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"a\n" +
+	"\x15ComponentHasRecipeErr\x12!\n" +
+	"\fcomponent_id\x18\x01 \x01(\tR\vcomponentId\x12%\n" +
+	"\x0ecomponent_name\x18\x02 \x01(\tR\rcomponentName\"V\n" +
+	"\x12UsedAsComponentErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"]\n" +
+	"\x11ComponentTakenErr\x12!\n" +
+	"\fcomponent_id\x18\x01 \x01(\tR\vcomponentId\x12%\n" +
+	"\x0ecomponent_name\x18\x02 \x01(\tR\rcomponentName\"[\n" +
+	"\x17RecipeTargetNotEmptyErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"R\n" +
+	"\x0eSourceEmptyErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"P\n" +
+	"\x12SellTimeInvalidErr\x12\x1b\n" +
+	"\tsell_from\x18\x01 \x01(\tR\bsellFrom\x12\x1d\n" +
+	"\n" +
+	"sell_until\x18\x02 \x01(\tR\tsellUntil\"\xa6\x06\n" +
+	"\x10RecipeServiceErr\x12?\n" +
+	"\bnot_item\x18\x01 \x01(\v2\".inventory_iface.v1.NotMenuItemErrH\x00R\anotItem\x12M\n" +
+	"\x0enot_ingredient\x18\x02 \x01(\v2$.inventory_iface.v1.NotIngredientErrH\x00R\rnotIngredient\x12:\n" +
+	"\x04self\x18\x03 \x01(\v2$.inventory_iface.v1.ComponentSelfErrH\x00R\x04self\x12>\n" +
+	"\tcopy_self\x18\x04 \x01(\v2\x1f.inventory_iface.v1.CopySelfErrH\x00R\bcopySelf\x12]\n" +
+	"\x14component_has_recipe\x18\x05 \x01(\v2).inventory_iface.v1.ComponentHasRecipeErrH\x00R\x12componentHasRecipe\x12T\n" +
+	"\x11used_as_component\x18\x06 \x01(\v2&.inventory_iface.v1.UsedAsComponentErrH\x00R\x0fusedAsComponent\x12P\n" +
+	"\x0fcomponent_taken\x18\a \x01(\v2%.inventory_iface.v1.ComponentTakenErrH\x00R\x0ecomponentTaken\x12W\n" +
+	"\x10target_not_empty\x18\b \x01(\v2+.inventory_iface.v1.RecipeTargetNotEmptyErrH\x00R\x0etargetNotEmpty\x12G\n" +
+	"\fsource_empty\x18\t \x01(\v2\".inventory_iface.v1.SourceEmptyErrH\x00R\vsourceEmpty\x12T\n" +
+	"\x11sell_time_invalid\x18\n" +
+	" \x01(\v2&.inventory_iface.v1.SellTimeInvalidErrH\x00R\x0fsellTimeInvalidB\a\n" +
+	"\x05error*\x87\x01\n" +
 	"\x10IngredientStatus\x12!\n" +
 	"\x1dINGREDIENT_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14INGREDIENT_STATUS_OK\x10\x01\x12\x19\n" +
@@ -2522,7 +3304,7 @@ func file_inventory_iface_v1_recipe_proto_rawDescGZIP() []byte {
 }
 
 var file_inventory_iface_v1_recipe_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_inventory_iface_v1_recipe_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
+var file_inventory_iface_v1_recipe_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
 var file_inventory_iface_v1_recipe_proto_goTypes = []any{
 	(IngredientStatus)(0),               // 0: inventory_iface.v1.IngredientStatus
 	(IngredientFilter)(0),               // 1: inventory_iface.v1.IngredientFilter
@@ -2562,10 +3344,21 @@ var file_inventory_iface_v1_recipe_proto_goTypes = []any{
 	(*GetIngredientResponse)(nil),       // 35: inventory_iface.v1.GetIngredientResponse
 	(*SetMinStockRequest)(nil),          // 36: inventory_iface.v1.SetMinStockRequest
 	(*SetMinStockResponse)(nil),         // 37: inventory_iface.v1.SetMinStockResponse
-	(ProductKind)(0),                    // 38: inventory_iface.v1.ProductKind
+	(*NotMenuItemErr)(nil),              // 38: inventory_iface.v1.NotMenuItemErr
+	(*NotIngredientErr)(nil),            // 39: inventory_iface.v1.NotIngredientErr
+	(*ComponentSelfErr)(nil),            // 40: inventory_iface.v1.ComponentSelfErr
+	(*CopySelfErr)(nil),                 // 41: inventory_iface.v1.CopySelfErr
+	(*ComponentHasRecipeErr)(nil),       // 42: inventory_iface.v1.ComponentHasRecipeErr
+	(*UsedAsComponentErr)(nil),          // 43: inventory_iface.v1.UsedAsComponentErr
+	(*ComponentTakenErr)(nil),           // 44: inventory_iface.v1.ComponentTakenErr
+	(*RecipeTargetNotEmptyErr)(nil),     // 45: inventory_iface.v1.RecipeTargetNotEmptyErr
+	(*SourceEmptyErr)(nil),              // 46: inventory_iface.v1.SourceEmptyErr
+	(*SellTimeInvalidErr)(nil),          // 47: inventory_iface.v1.SellTimeInvalidErr
+	(*RecipeServiceErr)(nil),            // 48: inventory_iface.v1.RecipeServiceErr
+	(ProductKind)(0),                    // 49: inventory_iface.v1.ProductKind
 }
 var file_inventory_iface_v1_recipe_proto_depIdxs = []int32{
-	38, // 0: inventory_iface.v1.RecipeLine.component_kind:type_name -> inventory_iface.v1.ProductKind
+	49, // 0: inventory_iface.v1.RecipeLine.component_kind:type_name -> inventory_iface.v1.ProductKind
 	2,  // 1: inventory_iface.v1.RecipeCosting.lines:type_name -> inventory_iface.v1.RecipeLine
 	4,  // 2: inventory_iface.v1.MenuItemInfo.availability:type_name -> inventory_iface.v1.MenuAvailability
 	0,  // 3: inventory_iface.v1.IngredientRow.status:type_name -> inventory_iface.v1.IngredientStatus
@@ -2584,39 +3377,49 @@ var file_inventory_iface_v1_recipe_proto_depIdxs = []int32{
 	7,  // 16: inventory_iface.v1.GetIngredientCountsResponse.counts:type_name -> inventory_iface.v1.IngredientCounts
 	6,  // 17: inventory_iface.v1.GetIngredientResponse.ingredient:type_name -> inventory_iface.v1.IngredientRow
 	6,  // 18: inventory_iface.v1.SetMinStockResponse.ingredient:type_name -> inventory_iface.v1.IngredientRow
-	9,  // 19: inventory_iface.v1.RecipeService.GetRecipe:input_type -> inventory_iface.v1.GetRecipeRequest
-	11, // 20: inventory_iface.v1.RecipeService.AddRecipeLine:input_type -> inventory_iface.v1.AddRecipeLineRequest
-	13, // 21: inventory_iface.v1.RecipeService.UpdateRecipeLine:input_type -> inventory_iface.v1.UpdateRecipeLineRequest
-	15, // 22: inventory_iface.v1.RecipeService.RemoveRecipeLine:input_type -> inventory_iface.v1.RemoveRecipeLineRequest
-	17, // 23: inventory_iface.v1.RecipeService.CopyRecipe:input_type -> inventory_iface.v1.CopyRecipeRequest
-	19, // 24: inventory_iface.v1.RecipeService.ListRecipeUses:input_type -> inventory_iface.v1.ListRecipeUsesRequest
-	21, // 25: inventory_iface.v1.RecipeService.GetMenuItem:input_type -> inventory_iface.v1.GetMenuItemRequest
-	23, // 26: inventory_iface.v1.RecipeService.SetSoldOut:input_type -> inventory_iface.v1.SetSoldOutRequest
-	25, // 27: inventory_iface.v1.RecipeService.GetPortions:input_type -> inventory_iface.v1.GetPortionsRequest
-	28, // 28: inventory_iface.v1.RecipeService.SetSellWindow:input_type -> inventory_iface.v1.SetSellWindowRequest
-	30, // 29: inventory_iface.v1.RecipeService.ListIngredients:input_type -> inventory_iface.v1.ListIngredientsRequest
-	32, // 30: inventory_iface.v1.RecipeService.GetIngredientCounts:input_type -> inventory_iface.v1.GetIngredientCountsRequest
-	34, // 31: inventory_iface.v1.RecipeService.GetIngredient:input_type -> inventory_iface.v1.GetIngredientRequest
-	36, // 32: inventory_iface.v1.RecipeService.SetMinStock:input_type -> inventory_iface.v1.SetMinStockRequest
-	10, // 33: inventory_iface.v1.RecipeService.GetRecipe:output_type -> inventory_iface.v1.GetRecipeResponse
-	12, // 34: inventory_iface.v1.RecipeService.AddRecipeLine:output_type -> inventory_iface.v1.AddRecipeLineResponse
-	14, // 35: inventory_iface.v1.RecipeService.UpdateRecipeLine:output_type -> inventory_iface.v1.UpdateRecipeLineResponse
-	16, // 36: inventory_iface.v1.RecipeService.RemoveRecipeLine:output_type -> inventory_iface.v1.RemoveRecipeLineResponse
-	18, // 37: inventory_iface.v1.RecipeService.CopyRecipe:output_type -> inventory_iface.v1.CopyRecipeResponse
-	20, // 38: inventory_iface.v1.RecipeService.ListRecipeUses:output_type -> inventory_iface.v1.ListRecipeUsesResponse
-	22, // 39: inventory_iface.v1.RecipeService.GetMenuItem:output_type -> inventory_iface.v1.GetMenuItemResponse
-	24, // 40: inventory_iface.v1.RecipeService.SetSoldOut:output_type -> inventory_iface.v1.SetSoldOutResponse
-	27, // 41: inventory_iface.v1.RecipeService.GetPortions:output_type -> inventory_iface.v1.GetPortionsResponse
-	29, // 42: inventory_iface.v1.RecipeService.SetSellWindow:output_type -> inventory_iface.v1.SetSellWindowResponse
-	31, // 43: inventory_iface.v1.RecipeService.ListIngredients:output_type -> inventory_iface.v1.ListIngredientsResponse
-	33, // 44: inventory_iface.v1.RecipeService.GetIngredientCounts:output_type -> inventory_iface.v1.GetIngredientCountsResponse
-	35, // 45: inventory_iface.v1.RecipeService.GetIngredient:output_type -> inventory_iface.v1.GetIngredientResponse
-	37, // 46: inventory_iface.v1.RecipeService.SetMinStock:output_type -> inventory_iface.v1.SetMinStockResponse
-	33, // [33:47] is the sub-list for method output_type
-	19, // [19:33] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	38, // 19: inventory_iface.v1.RecipeServiceErr.not_item:type_name -> inventory_iface.v1.NotMenuItemErr
+	39, // 20: inventory_iface.v1.RecipeServiceErr.not_ingredient:type_name -> inventory_iface.v1.NotIngredientErr
+	40, // 21: inventory_iface.v1.RecipeServiceErr.self:type_name -> inventory_iface.v1.ComponentSelfErr
+	41, // 22: inventory_iface.v1.RecipeServiceErr.copy_self:type_name -> inventory_iface.v1.CopySelfErr
+	42, // 23: inventory_iface.v1.RecipeServiceErr.component_has_recipe:type_name -> inventory_iface.v1.ComponentHasRecipeErr
+	43, // 24: inventory_iface.v1.RecipeServiceErr.used_as_component:type_name -> inventory_iface.v1.UsedAsComponentErr
+	44, // 25: inventory_iface.v1.RecipeServiceErr.component_taken:type_name -> inventory_iface.v1.ComponentTakenErr
+	45, // 26: inventory_iface.v1.RecipeServiceErr.target_not_empty:type_name -> inventory_iface.v1.RecipeTargetNotEmptyErr
+	46, // 27: inventory_iface.v1.RecipeServiceErr.source_empty:type_name -> inventory_iface.v1.SourceEmptyErr
+	47, // 28: inventory_iface.v1.RecipeServiceErr.sell_time_invalid:type_name -> inventory_iface.v1.SellTimeInvalidErr
+	9,  // 29: inventory_iface.v1.RecipeService.GetRecipe:input_type -> inventory_iface.v1.GetRecipeRequest
+	11, // 30: inventory_iface.v1.RecipeService.AddRecipeLine:input_type -> inventory_iface.v1.AddRecipeLineRequest
+	13, // 31: inventory_iface.v1.RecipeService.UpdateRecipeLine:input_type -> inventory_iface.v1.UpdateRecipeLineRequest
+	15, // 32: inventory_iface.v1.RecipeService.RemoveRecipeLine:input_type -> inventory_iface.v1.RemoveRecipeLineRequest
+	17, // 33: inventory_iface.v1.RecipeService.CopyRecipe:input_type -> inventory_iface.v1.CopyRecipeRequest
+	19, // 34: inventory_iface.v1.RecipeService.ListRecipeUses:input_type -> inventory_iface.v1.ListRecipeUsesRequest
+	21, // 35: inventory_iface.v1.RecipeService.GetMenuItem:input_type -> inventory_iface.v1.GetMenuItemRequest
+	23, // 36: inventory_iface.v1.RecipeService.SetSoldOut:input_type -> inventory_iface.v1.SetSoldOutRequest
+	25, // 37: inventory_iface.v1.RecipeService.GetPortions:input_type -> inventory_iface.v1.GetPortionsRequest
+	28, // 38: inventory_iface.v1.RecipeService.SetSellWindow:input_type -> inventory_iface.v1.SetSellWindowRequest
+	30, // 39: inventory_iface.v1.RecipeService.ListIngredients:input_type -> inventory_iface.v1.ListIngredientsRequest
+	32, // 40: inventory_iface.v1.RecipeService.GetIngredientCounts:input_type -> inventory_iface.v1.GetIngredientCountsRequest
+	34, // 41: inventory_iface.v1.RecipeService.GetIngredient:input_type -> inventory_iface.v1.GetIngredientRequest
+	36, // 42: inventory_iface.v1.RecipeService.SetMinStock:input_type -> inventory_iface.v1.SetMinStockRequest
+	10, // 43: inventory_iface.v1.RecipeService.GetRecipe:output_type -> inventory_iface.v1.GetRecipeResponse
+	12, // 44: inventory_iface.v1.RecipeService.AddRecipeLine:output_type -> inventory_iface.v1.AddRecipeLineResponse
+	14, // 45: inventory_iface.v1.RecipeService.UpdateRecipeLine:output_type -> inventory_iface.v1.UpdateRecipeLineResponse
+	16, // 46: inventory_iface.v1.RecipeService.RemoveRecipeLine:output_type -> inventory_iface.v1.RemoveRecipeLineResponse
+	18, // 47: inventory_iface.v1.RecipeService.CopyRecipe:output_type -> inventory_iface.v1.CopyRecipeResponse
+	20, // 48: inventory_iface.v1.RecipeService.ListRecipeUses:output_type -> inventory_iface.v1.ListRecipeUsesResponse
+	22, // 49: inventory_iface.v1.RecipeService.GetMenuItem:output_type -> inventory_iface.v1.GetMenuItemResponse
+	24, // 50: inventory_iface.v1.RecipeService.SetSoldOut:output_type -> inventory_iface.v1.SetSoldOutResponse
+	27, // 51: inventory_iface.v1.RecipeService.GetPortions:output_type -> inventory_iface.v1.GetPortionsResponse
+	29, // 52: inventory_iface.v1.RecipeService.SetSellWindow:output_type -> inventory_iface.v1.SetSellWindowResponse
+	31, // 53: inventory_iface.v1.RecipeService.ListIngredients:output_type -> inventory_iface.v1.ListIngredientsResponse
+	33, // 54: inventory_iface.v1.RecipeService.GetIngredientCounts:output_type -> inventory_iface.v1.GetIngredientCountsResponse
+	35, // 55: inventory_iface.v1.RecipeService.GetIngredient:output_type -> inventory_iface.v1.GetIngredientResponse
+	37, // 56: inventory_iface.v1.RecipeService.SetMinStock:output_type -> inventory_iface.v1.SetMinStockResponse
+	43, // [43:57] is the sub-list for method output_type
+	29, // [29:43] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_recipe_proto_init() }
@@ -2625,13 +3428,25 @@ func file_inventory_iface_v1_recipe_proto_init() {
 		return
 	}
 	file_inventory_iface_v1_product_proto_init()
+	file_inventory_iface_v1_recipe_proto_msgTypes[46].OneofWrappers = []any{
+		(*RecipeServiceErr_NotItem)(nil),
+		(*RecipeServiceErr_NotIngredient)(nil),
+		(*RecipeServiceErr_Self)(nil),
+		(*RecipeServiceErr_CopySelf)(nil),
+		(*RecipeServiceErr_ComponentHasRecipe)(nil),
+		(*RecipeServiceErr_UsedAsComponent)(nil),
+		(*RecipeServiceErr_ComponentTaken)(nil),
+		(*RecipeServiceErr_TargetNotEmpty)(nil),
+		(*RecipeServiceErr_SourceEmpty)(nil),
+		(*RecipeServiceErr_SellTimeInvalid)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_recipe_proto_rawDesc), len(file_inventory_iface_v1_recipe_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   36,
+			NumMessages:   47,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

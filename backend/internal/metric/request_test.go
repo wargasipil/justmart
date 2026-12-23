@@ -2,6 +2,7 @@ package metric
 
 import (
 	"fmt"
+	"github.com/justmart/backend/internal/errs"
 	"testing"
 	"time"
 
@@ -143,6 +144,12 @@ func TestParseFilters_DateRange(t *testing.T) {
 	}
 	require.NoError(t, search("2024-01-01", "2024-12-31"), "a leap year is 366 days and fits")
 	requireInvalid(t, search("2025-01-01", "2026-01-02"), "at most 366")
+	// Typed (card E5): the screen reads the field and the limit, never the English reason.
+	long := search("2025-01-01", "2026-01-02")
+	require.Equal(t, TokenBadRequest, errs.Token(long))
+	require.Equal(t, "period", errs.CommonOf(long).GetInvalidField().GetField())
+	require.EqualValues(t, MaxRangeDays, errs.CommonOf(long).GetInvalidField().GetMax())
+	require.Equal(t, "not_before_start", errs.CommonOf(search("2026-12-31", "2026-12-01")).GetInvalidField().GetRule())
 	requireInvalid(t, search("2026-12-31", "2026-12-01"), "ends (2026-12-01) before it starts")
 	requireInvalid(t, search("2026-2-01", "2026-12-01"), "not a day")
 	requireInvalid(t, search("2026-02-30", "2026-03-01"), "not a day")

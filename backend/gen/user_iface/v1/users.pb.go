@@ -1442,6 +1442,348 @@ func (*RedeemPasswordResetTokenResponse) Descriptor() ([]byte, []int) {
 	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{25}
 }
 
+type RoleNotInPackErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Role          string                 `protobuf:"bytes,1,opt,name=role,proto3" json:"role,omitempty"`
+	BusinessType  string                 `protobuf:"bytes,2,opt,name=business_type,json=businessType,proto3" json:"business_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RoleNotInPackErr) Reset() {
+	*x = RoleNotInPackErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RoleNotInPackErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RoleNotInPackErr) ProtoMessage() {}
+
+func (x *RoleNotInPackErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RoleNotInPackErr.ProtoReflect.Descriptor instead.
+func (*RoleNotInPackErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *RoleNotInPackErr) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+func (x *RoleNotInPackErr) GetBusinessType() string {
+	if x != nil {
+		return x.BusinessType
+	}
+	return ""
+}
+
+type CurrentPasswordWrongErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CurrentPasswordWrongErr) Reset() {
+	*x = CurrentPasswordWrongErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CurrentPasswordWrongErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CurrentPasswordWrongErr) ProtoMessage() {}
+
+func (x *CurrentPasswordWrongErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CurrentPasswordWrongErr.ProtoReflect.Descriptor instead.
+func (*CurrentPasswordWrongErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{27}
+}
+
+type ResetTokenInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetTokenInvalidErr) Reset() {
+	*x = ResetTokenInvalidErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetTokenInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetTokenInvalidErr) ProtoMessage() {}
+
+func (x *ResetTokenInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetTokenInvalidErr.ProtoReflect.Descriptor instead.
+func (*ResetTokenInvalidErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{28}
+}
+
+type ResetTokenUsedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UsedUnix      int64                  `protobuf:"varint,1,opt,name=used_unix,json=usedUnix,proto3" json:"used_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetTokenUsedErr) Reset() {
+	*x = ResetTokenUsedErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetTokenUsedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetTokenUsedErr) ProtoMessage() {}
+
+func (x *ResetTokenUsedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetTokenUsedErr.ProtoReflect.Descriptor instead.
+func (*ResetTokenUsedErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ResetTokenUsedErr) GetUsedUnix() int64 {
+	if x != nil {
+		return x.UsedUnix
+	}
+	return 0
+}
+
+type ResetTokenExpiredErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ExpiredUnix   int64                  `protobuf:"varint,1,opt,name=expired_unix,json=expiredUnix,proto3" json:"expired_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetTokenExpiredErr) Reset() {
+	*x = ResetTokenExpiredErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetTokenExpiredErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetTokenExpiredErr) ProtoMessage() {}
+
+func (x *ResetTokenExpiredErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetTokenExpiredErr.ProtoReflect.Descriptor instead.
+func (*ResetTokenExpiredErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *ResetTokenExpiredErr) GetExpiredUnix() int64 {
+	if x != nil {
+		return x.ExpiredUnix
+	}
+	return 0
+}
+
+type UserServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*UserServiceErr_RoleNotInPack
+	//	*UserServiceErr_CurrentPasswordWrong
+	//	*UserServiceErr_ResetTokenInvalid
+	//	*UserServiceErr_ResetTokenUsed
+	//	*UserServiceErr_ResetTokenExpired
+	Error         isUserServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserServiceErr) Reset() {
+	*x = UserServiceErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserServiceErr) ProtoMessage() {}
+
+func (x *UserServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserServiceErr.ProtoReflect.Descriptor instead.
+func (*UserServiceErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *UserServiceErr) GetError() isUserServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *UserServiceErr) GetRoleNotInPack() *RoleNotInPackErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_RoleNotInPack); ok {
+			return x.RoleNotInPack
+		}
+	}
+	return nil
+}
+
+func (x *UserServiceErr) GetCurrentPasswordWrong() *CurrentPasswordWrongErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_CurrentPasswordWrong); ok {
+			return x.CurrentPasswordWrong
+		}
+	}
+	return nil
+}
+
+func (x *UserServiceErr) GetResetTokenInvalid() *ResetTokenInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_ResetTokenInvalid); ok {
+			return x.ResetTokenInvalid
+		}
+	}
+	return nil
+}
+
+func (x *UserServiceErr) GetResetTokenUsed() *ResetTokenUsedErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_ResetTokenUsed); ok {
+			return x.ResetTokenUsed
+		}
+	}
+	return nil
+}
+
+func (x *UserServiceErr) GetResetTokenExpired() *ResetTokenExpiredErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_ResetTokenExpired); ok {
+			return x.ResetTokenExpired
+		}
+	}
+	return nil
+}
+
+type isUserServiceErr_Error interface {
+	isUserServiceErr_Error()
+}
+
+type UserServiceErr_RoleNotInPack struct {
+	RoleNotInPack *RoleNotInPackErr `protobuf:"bytes,1,opt,name=role_not_in_pack,json=roleNotInPack,proto3,oneof"`
+}
+
+type UserServiceErr_CurrentPasswordWrong struct {
+	CurrentPasswordWrong *CurrentPasswordWrongErr `protobuf:"bytes,2,opt,name=current_password_wrong,json=currentPasswordWrong,proto3,oneof"`
+}
+
+type UserServiceErr_ResetTokenInvalid struct {
+	ResetTokenInvalid *ResetTokenInvalidErr `protobuf:"bytes,3,opt,name=reset_token_invalid,json=resetTokenInvalid,proto3,oneof"`
+}
+
+type UserServiceErr_ResetTokenUsed struct {
+	ResetTokenUsed *ResetTokenUsedErr `protobuf:"bytes,4,opt,name=reset_token_used,json=resetTokenUsed,proto3,oneof"`
+}
+
+type UserServiceErr_ResetTokenExpired struct {
+	ResetTokenExpired *ResetTokenExpiredErr `protobuf:"bytes,5,opt,name=reset_token_expired,json=resetTokenExpired,proto3,oneof"`
+}
+
+func (*UserServiceErr_RoleNotInPack) isUserServiceErr_Error() {}
+
+func (*UserServiceErr_CurrentPasswordWrong) isUserServiceErr_Error() {}
+
+func (*UserServiceErr_ResetTokenInvalid) isUserServiceErr_Error() {}
+
+func (*UserServiceErr_ResetTokenUsed) isUserServiceErr_Error() {}
+
+func (*UserServiceErr_ResetTokenExpired) isUserServiceErr_Error() {}
+
 var File_user_iface_v1_users_proto protoreflect.FileDescriptor
 
 const file_user_iface_v1_users_proto_rawDesc = "" +
@@ -1528,7 +1870,23 @@ const file_user_iface_v1_users_proto_rawDesc = "" +
 	"\x1fRedeemPasswordResetTokenRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\x12!\n" +
 	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\"\n" +
-	" RedeemPasswordResetTokenResponse*f\n" +
+	" RedeemPasswordResetTokenResponse\"K\n" +
+	"\x10RoleNotInPackErr\x12\x12\n" +
+	"\x04role\x18\x01 \x01(\tR\x04role\x12#\n" +
+	"\rbusiness_type\x18\x02 \x01(\tR\fbusinessType\"\x19\n" +
+	"\x17CurrentPasswordWrongErr\"\x16\n" +
+	"\x14ResetTokenInvalidErr\"0\n" +
+	"\x11ResetTokenUsedErr\x12\x1b\n" +
+	"\tused_unix\x18\x01 \x01(\x03R\busedUnix\"9\n" +
+	"\x14ResetTokenExpiredErr\x12!\n" +
+	"\fexpired_unix\x18\x01 \x01(\x03R\vexpiredUnix\"\xc1\x03\n" +
+	"\x0eUserServiceErr\x12J\n" +
+	"\x10role_not_in_pack\x18\x01 \x01(\v2\x1f.user_iface.v1.RoleNotInPackErrH\x00R\rroleNotInPack\x12^\n" +
+	"\x16current_password_wrong\x18\x02 \x01(\v2&.user_iface.v1.CurrentPasswordWrongErrH\x00R\x14currentPasswordWrong\x12U\n" +
+	"\x13reset_token_invalid\x18\x03 \x01(\v2#.user_iface.v1.ResetTokenInvalidErrH\x00R\x11resetTokenInvalid\x12L\n" +
+	"\x10reset_token_used\x18\x04 \x01(\v2 .user_iface.v1.ResetTokenUsedErrH\x00R\x0eresetTokenUsed\x12U\n" +
+	"\x13reset_token_expired\x18\x05 \x01(\v2#.user_iface.v1.ResetTokenExpiredErrH\x00R\x11resetTokenExpiredB\a\n" +
+	"\x05error*f\n" +
 	"\rAvatarVariant\x12\x1e\n" +
 	"\x1aAVATAR_VARIANT_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14AVATAR_VARIANT_THUMB\x10\x01\x12\x1b\n" +
@@ -1561,7 +1919,7 @@ func file_user_iface_v1_users_proto_rawDescGZIP() []byte {
 }
 
 var file_user_iface_v1_users_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_user_iface_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_user_iface_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_user_iface_v1_users_proto_goTypes = []any{
 	(AvatarVariant)(0),                       // 0: user_iface.v1.AvatarVariant
 	(*User)(nil),                             // 1: user_iface.v1.User
@@ -1590,50 +1948,61 @@ var file_user_iface_v1_users_proto_goTypes = []any{
 	(*IssuePasswordResetTokenResponse)(nil),  // 24: user_iface.v1.IssuePasswordResetTokenResponse
 	(*RedeemPasswordResetTokenRequest)(nil),  // 25: user_iface.v1.RedeemPasswordResetTokenRequest
 	(*RedeemPasswordResetTokenResponse)(nil), // 26: user_iface.v1.RedeemPasswordResetTokenResponse
-	(v1.Role)(0),                             // 27: auth_iface.v1.Role
+	(*RoleNotInPackErr)(nil),                 // 27: user_iface.v1.RoleNotInPackErr
+	(*CurrentPasswordWrongErr)(nil),          // 28: user_iface.v1.CurrentPasswordWrongErr
+	(*ResetTokenInvalidErr)(nil),             // 29: user_iface.v1.ResetTokenInvalidErr
+	(*ResetTokenUsedErr)(nil),                // 30: user_iface.v1.ResetTokenUsedErr
+	(*ResetTokenExpiredErr)(nil),             // 31: user_iface.v1.ResetTokenExpiredErr
+	(*UserServiceErr)(nil),                   // 32: user_iface.v1.UserServiceErr
+	(v1.Role)(0),                             // 33: auth_iface.v1.Role
 }
 var file_user_iface_v1_users_proto_depIdxs = []int32{
-	27, // 0: user_iface.v1.User.role:type_name -> auth_iface.v1.Role
+	33, // 0: user_iface.v1.User.role:type_name -> auth_iface.v1.Role
 	1,  // 1: user_iface.v1.ListUsersResponse.users:type_name -> user_iface.v1.User
-	27, // 2: user_iface.v1.UserRef.role:type_name -> auth_iface.v1.Role
+	33, // 2: user_iface.v1.UserRef.role:type_name -> auth_iface.v1.Role
 	4,  // 3: user_iface.v1.ResolveUsersResponse.users:type_name -> user_iface.v1.UserRef
 	4,  // 4: user_iface.v1.SearchUsersResponse.users:type_name -> user_iface.v1.UserRef
-	27, // 5: user_iface.v1.CreateUserRequest.role:type_name -> auth_iface.v1.Role
+	33, // 5: user_iface.v1.CreateUserRequest.role:type_name -> auth_iface.v1.Role
 	1,  // 6: user_iface.v1.CreateUserResponse.user:type_name -> user_iface.v1.User
-	27, // 7: user_iface.v1.UpdateUserRoleRequest.role:type_name -> auth_iface.v1.Role
+	33, // 7: user_iface.v1.UpdateUserRoleRequest.role:type_name -> auth_iface.v1.Role
 	1,  // 8: user_iface.v1.UpdateUserRoleResponse.user:type_name -> user_iface.v1.User
 	1,  // 9: user_iface.v1.SetUserActiveResponse.user:type_name -> user_iface.v1.User
 	0,  // 10: user_iface.v1.GetAvatarRequest.variant:type_name -> user_iface.v1.AvatarVariant
 	0,  // 11: user_iface.v1.GetAvatarResponse.variant:type_name -> user_iface.v1.AvatarVariant
-	2,  // 12: user_iface.v1.UserService.ListUsers:input_type -> user_iface.v1.ListUsersRequest
-	5,  // 13: user_iface.v1.UserService.ResolveUsers:input_type -> user_iface.v1.ResolveUsersRequest
-	7,  // 14: user_iface.v1.UserService.SearchUsers:input_type -> user_iface.v1.SearchUsersRequest
-	9,  // 15: user_iface.v1.UserService.CreateUser:input_type -> user_iface.v1.CreateUserRequest
-	11, // 16: user_iface.v1.UserService.UpdateUserRole:input_type -> user_iface.v1.UpdateUserRoleRequest
-	13, // 17: user_iface.v1.UserService.SetUserActive:input_type -> user_iface.v1.SetUserActiveRequest
-	15, // 18: user_iface.v1.UserService.ChangePassword:input_type -> user_iface.v1.ChangePasswordRequest
-	17, // 19: user_iface.v1.UserService.UploadAvatar:input_type -> user_iface.v1.UploadAvatarRequest
-	19, // 20: user_iface.v1.UserService.GetAvatar:input_type -> user_iface.v1.GetAvatarRequest
-	21, // 21: user_iface.v1.UserService.DeleteAvatar:input_type -> user_iface.v1.DeleteAvatarRequest
-	23, // 22: user_iface.v1.UserService.IssuePasswordResetToken:input_type -> user_iface.v1.IssuePasswordResetTokenRequest
-	25, // 23: user_iface.v1.UserService.RedeemPasswordResetToken:input_type -> user_iface.v1.RedeemPasswordResetTokenRequest
-	3,  // 24: user_iface.v1.UserService.ListUsers:output_type -> user_iface.v1.ListUsersResponse
-	6,  // 25: user_iface.v1.UserService.ResolveUsers:output_type -> user_iface.v1.ResolveUsersResponse
-	8,  // 26: user_iface.v1.UserService.SearchUsers:output_type -> user_iface.v1.SearchUsersResponse
-	10, // 27: user_iface.v1.UserService.CreateUser:output_type -> user_iface.v1.CreateUserResponse
-	12, // 28: user_iface.v1.UserService.UpdateUserRole:output_type -> user_iface.v1.UpdateUserRoleResponse
-	14, // 29: user_iface.v1.UserService.SetUserActive:output_type -> user_iface.v1.SetUserActiveResponse
-	16, // 30: user_iface.v1.UserService.ChangePassword:output_type -> user_iface.v1.ChangePasswordResponse
-	18, // 31: user_iface.v1.UserService.UploadAvatar:output_type -> user_iface.v1.UploadAvatarResponse
-	20, // 32: user_iface.v1.UserService.GetAvatar:output_type -> user_iface.v1.GetAvatarResponse
-	22, // 33: user_iface.v1.UserService.DeleteAvatar:output_type -> user_iface.v1.DeleteAvatarResponse
-	24, // 34: user_iface.v1.UserService.IssuePasswordResetToken:output_type -> user_iface.v1.IssuePasswordResetTokenResponse
-	26, // 35: user_iface.v1.UserService.RedeemPasswordResetToken:output_type -> user_iface.v1.RedeemPasswordResetTokenResponse
-	24, // [24:36] is the sub-list for method output_type
-	12, // [12:24] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	27, // 12: user_iface.v1.UserServiceErr.role_not_in_pack:type_name -> user_iface.v1.RoleNotInPackErr
+	28, // 13: user_iface.v1.UserServiceErr.current_password_wrong:type_name -> user_iface.v1.CurrentPasswordWrongErr
+	29, // 14: user_iface.v1.UserServiceErr.reset_token_invalid:type_name -> user_iface.v1.ResetTokenInvalidErr
+	30, // 15: user_iface.v1.UserServiceErr.reset_token_used:type_name -> user_iface.v1.ResetTokenUsedErr
+	31, // 16: user_iface.v1.UserServiceErr.reset_token_expired:type_name -> user_iface.v1.ResetTokenExpiredErr
+	2,  // 17: user_iface.v1.UserService.ListUsers:input_type -> user_iface.v1.ListUsersRequest
+	5,  // 18: user_iface.v1.UserService.ResolveUsers:input_type -> user_iface.v1.ResolveUsersRequest
+	7,  // 19: user_iface.v1.UserService.SearchUsers:input_type -> user_iface.v1.SearchUsersRequest
+	9,  // 20: user_iface.v1.UserService.CreateUser:input_type -> user_iface.v1.CreateUserRequest
+	11, // 21: user_iface.v1.UserService.UpdateUserRole:input_type -> user_iface.v1.UpdateUserRoleRequest
+	13, // 22: user_iface.v1.UserService.SetUserActive:input_type -> user_iface.v1.SetUserActiveRequest
+	15, // 23: user_iface.v1.UserService.ChangePassword:input_type -> user_iface.v1.ChangePasswordRequest
+	17, // 24: user_iface.v1.UserService.UploadAvatar:input_type -> user_iface.v1.UploadAvatarRequest
+	19, // 25: user_iface.v1.UserService.GetAvatar:input_type -> user_iface.v1.GetAvatarRequest
+	21, // 26: user_iface.v1.UserService.DeleteAvatar:input_type -> user_iface.v1.DeleteAvatarRequest
+	23, // 27: user_iface.v1.UserService.IssuePasswordResetToken:input_type -> user_iface.v1.IssuePasswordResetTokenRequest
+	25, // 28: user_iface.v1.UserService.RedeemPasswordResetToken:input_type -> user_iface.v1.RedeemPasswordResetTokenRequest
+	3,  // 29: user_iface.v1.UserService.ListUsers:output_type -> user_iface.v1.ListUsersResponse
+	6,  // 30: user_iface.v1.UserService.ResolveUsers:output_type -> user_iface.v1.ResolveUsersResponse
+	8,  // 31: user_iface.v1.UserService.SearchUsers:output_type -> user_iface.v1.SearchUsersResponse
+	10, // 32: user_iface.v1.UserService.CreateUser:output_type -> user_iface.v1.CreateUserResponse
+	12, // 33: user_iface.v1.UserService.UpdateUserRole:output_type -> user_iface.v1.UpdateUserRoleResponse
+	14, // 34: user_iface.v1.UserService.SetUserActive:output_type -> user_iface.v1.SetUserActiveResponse
+	16, // 35: user_iface.v1.UserService.ChangePassword:output_type -> user_iface.v1.ChangePasswordResponse
+	18, // 36: user_iface.v1.UserService.UploadAvatar:output_type -> user_iface.v1.UploadAvatarResponse
+	20, // 37: user_iface.v1.UserService.GetAvatar:output_type -> user_iface.v1.GetAvatarResponse
+	22, // 38: user_iface.v1.UserService.DeleteAvatar:output_type -> user_iface.v1.DeleteAvatarResponse
+	24, // 39: user_iface.v1.UserService.IssuePasswordResetToken:output_type -> user_iface.v1.IssuePasswordResetTokenResponse
+	26, // 40: user_iface.v1.UserService.RedeemPasswordResetToken:output_type -> user_iface.v1.RedeemPasswordResetTokenResponse
+	29, // [29:41] is the sub-list for method output_type
+	17, // [17:29] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_user_iface_v1_users_proto_init() }
@@ -1641,13 +2010,20 @@ func file_user_iface_v1_users_proto_init() {
 	if File_user_iface_v1_users_proto != nil {
 		return
 	}
+	file_user_iface_v1_users_proto_msgTypes[31].OneofWrappers = []any{
+		(*UserServiceErr_RoleNotInPack)(nil),
+		(*UserServiceErr_CurrentPasswordWrong)(nil),
+		(*UserServiceErr_ResetTokenInvalid)(nil),
+		(*UserServiceErr_ResetTokenUsed)(nil),
+		(*UserServiceErr_ResetTokenExpired)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_iface_v1_users_proto_rawDesc), len(file_user_iface_v1_users_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   26,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

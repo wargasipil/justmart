@@ -37,7 +37,7 @@ func (s *ModifierService) UpdateOptionGroup(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, TokenGroupNameTaken)
+			return errGroupNameTaken(tx, g.ProductID, name, g.ID)
 		}
 		var defaults []model.MenuOption
 		if err := tx.Where("group_id = ? AND is_default = ?", g.ID, true).Order("sort_order, created_at, id").Find(&defaults).Error; err != nil {
@@ -49,7 +49,7 @@ func (s *ModifierService) UpdateOptionGroup(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 		} else if len(defaults) > int(req.Msg.MaxSelect) {
-			return common.TokenError(connect.CodeFailedPrecondition, TokenTooManyDefaults)
+			return errTooManyDefaults(g, req.Msg.MaxSelect)
 		}
 		return tx.Model(g).Updates(map[string]any{"name": name, "required": req.Msg.Required, "max_select": req.Msg.MaxSelect}).Error
 	})

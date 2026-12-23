@@ -1934,6 +1934,940 @@ func (*CloseTableResponse) Descriptor() ([]byte, []int) {
 	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{36}
 }
 
+type TableNotEmptyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	ItemCount     int32                  `protobuf:"varint,3,opt,name=item_count,json=itemCount,proto3" json:"item_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableNotEmptyErr) Reset() {
+	*x = TableNotEmptyErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableNotEmptyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableNotEmptyErr) ProtoMessage() {}
+
+func (x *TableNotEmptyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableNotEmptyErr.ProtoReflect.Descriptor instead.
+func (*TableNotEmptyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *TableNotEmptyErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *TableNotEmptyErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+func (x *TableNotEmptyErr) GetItemCount() int32 {
+	if x != nil {
+		return x.ItemCount
+	}
+	return 0
+}
+
+type AreaNotEmptyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AreaId        string                 `protobuf:"bytes,1,opt,name=area_id,json=areaId,proto3" json:"area_id,omitempty"`
+	AreaName      string                 `protobuf:"bytes,2,opt,name=area_name,json=areaName,proto3" json:"area_name,omitempty"`
+	TableCount    int32                  `protobuf:"varint,3,opt,name=table_count,json=tableCount,proto3" json:"table_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AreaNotEmptyErr) Reset() {
+	*x = AreaNotEmptyErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AreaNotEmptyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AreaNotEmptyErr) ProtoMessage() {}
+
+func (x *AreaNotEmptyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AreaNotEmptyErr.ProtoReflect.Descriptor instead.
+func (*AreaNotEmptyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *AreaNotEmptyErr) GetAreaId() string {
+	if x != nil {
+		return x.AreaId
+	}
+	return ""
+}
+
+func (x *AreaNotEmptyErr) GetAreaName() string {
+	if x != nil {
+		return x.AreaName
+	}
+	return ""
+}
+
+func (x *AreaNotEmptyErr) GetTableCount() int32 {
+	if x != nil {
+		return x.TableCount
+	}
+	return 0
+}
+
+type TableHasOpenBillErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	BillCount     int32                  `protobuf:"varint,3,opt,name=bill_count,json=billCount,proto3" json:"bill_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableHasOpenBillErr) Reset() {
+	*x = TableHasOpenBillErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableHasOpenBillErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableHasOpenBillErr) ProtoMessage() {}
+
+func (x *TableHasOpenBillErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableHasOpenBillErr.ProtoReflect.Descriptor instead.
+func (*TableHasOpenBillErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *TableHasOpenBillErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *TableHasOpenBillErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+func (x *TableHasOpenBillErr) GetBillCount() int32 {
+	if x != nil {
+		return x.BillCount
+	}
+	return 0
+}
+
+type SameTableErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SameTableErr) Reset() {
+	*x = SameTableErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SameTableErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SameTableErr) ProtoMessage() {}
+
+func (x *SameTableErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SameTableErr.ProtoReflect.Descriptor instead.
+func (*SameTableErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *SameTableErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *SameTableErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+type TableNotOpenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableNotOpenErr) Reset() {
+	*x = TableNotOpenErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableNotOpenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableNotOpenErr) ProtoMessage() {}
+
+func (x *TableNotOpenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableNotOpenErr.ProtoReflect.Descriptor instead.
+func (*TableNotOpenErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *TableNotOpenErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *TableNotOpenErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+type TableNotFreeErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableNotFreeErr) Reset() {
+	*x = TableNotFreeErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableNotFreeErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableNotFreeErr) ProtoMessage() {}
+
+func (x *TableNotFreeErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableNotFreeErr.ProtoReflect.Descriptor instead.
+func (*TableNotFreeErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *TableNotFreeErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *TableNotFreeErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+type NotATableBillErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotATableBillErr) Reset() {
+	*x = NotATableBillErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotATableBillErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotATableBillErr) ProtoMessage() {}
+
+func (x *NotATableBillErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotATableBillErr.ProtoReflect.Descriptor instead.
+func (*NotATableBillErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *NotATableBillErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+type SplitNothingErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitNothingErr) Reset() {
+	*x = SplitNothingErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitNothingErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitNothingErr) ProtoMessage() {}
+
+func (x *SplitNothingErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitNothingErr.ProtoReflect.Descriptor instead.
+func (*SplitNothingErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{44}
+}
+
+type SplitEqualSetErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	BillLabel     string                 `protobuf:"bytes,2,opt,name=bill_label,json=billLabel,proto3" json:"bill_label,omitempty"`
+	SplitParts    int32                  `protobuf:"varint,3,opt,name=split_parts,json=splitParts,proto3" json:"split_parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitEqualSetErr) Reset() {
+	*x = SplitEqualSetErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitEqualSetErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitEqualSetErr) ProtoMessage() {}
+
+func (x *SplitEqualSetErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitEqualSetErr.ProtoReflect.Descriptor instead.
+func (*SplitEqualSetErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *SplitEqualSetErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *SplitEqualSetErr) GetBillLabel() string {
+	if x != nil {
+		return x.BillLabel
+	}
+	return ""
+}
+
+func (x *SplitEqualSetErr) GetSplitParts() int32 {
+	if x != nil {
+		return x.SplitParts
+	}
+	return 0
+}
+
+type SplitQtyInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	Requested     int32                  `protobuf:"varint,3,opt,name=requested,proto3" json:"requested,omitempty"`
+	OnBill        int32                  `protobuf:"varint,4,opt,name=on_bill,json=onBill,proto3" json:"on_bill,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitQtyInvalidErr) Reset() {
+	*x = SplitQtyInvalidErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitQtyInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitQtyInvalidErr) ProtoMessage() {}
+
+func (x *SplitQtyInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitQtyInvalidErr.ProtoReflect.Descriptor instead.
+func (*SplitQtyInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *SplitQtyInvalidErr) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *SplitQtyInvalidErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *SplitQtyInvalidErr) GetRequested() int32 {
+	if x != nil {
+		return x.Requested
+	}
+	return 0
+}
+
+func (x *SplitQtyInvalidErr) GetOnBill() int32 {
+	if x != nil {
+		return x.OnBill
+	}
+	return 0
+}
+
+type SplitAllErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitAllErr) Reset() {
+	*x = SplitAllErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitAllErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitAllErr) ProtoMessage() {}
+
+func (x *SplitAllErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitAllErr.ProtoReflect.Descriptor instead.
+func (*SplitAllErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{47}
+}
+
+type SplitTargetInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SplitTargetInvalidErr) Reset() {
+	*x = SplitTargetInvalidErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SplitTargetInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SplitTargetInvalidErr) ProtoMessage() {}
+
+func (x *SplitTargetInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SplitTargetInvalidErr.ProtoReflect.Descriptor instead.
+func (*SplitTargetInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{48}
+}
+
+type TooManyBillsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TableId       string                 `protobuf:"bytes,1,opt,name=table_id,json=tableId,proto3" json:"table_id,omitempty"`
+	TableName     string                 `protobuf:"bytes,2,opt,name=table_name,json=tableName,proto3" json:"table_name,omitempty"`
+	Max           int32                  `protobuf:"varint,3,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TooManyBillsErr) Reset() {
+	*x = TooManyBillsErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TooManyBillsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TooManyBillsErr) ProtoMessage() {}
+
+func (x *TooManyBillsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TooManyBillsErr.ProtoReflect.Descriptor instead.
+func (*TooManyBillsErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *TooManyBillsErr) GetTableId() string {
+	if x != nil {
+		return x.TableId
+	}
+	return ""
+}
+
+func (x *TooManyBillsErr) GetTableName() string {
+	if x != nil {
+		return x.TableName
+	}
+	return ""
+}
+
+func (x *TooManyBillsErr) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+type TableServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*TableServiceErr_NotEmpty
+	//	*TableServiceErr_AreaNotEmpty
+	//	*TableServiceErr_HasOpenBill
+	//	*TableServiceErr_SameTable
+	//	*TableServiceErr_NotOpen
+	//	*TableServiceErr_NotFree
+	//	*TableServiceErr_NotATableBill
+	//	*TableServiceErr_SplitNothing
+	//	*TableServiceErr_SplitEqualSet
+	//	*TableServiceErr_SplitQtyInvalid
+	//	*TableServiceErr_SplitAll
+	//	*TableServiceErr_SplitTargetInvalid
+	//	*TableServiceErr_TooManyBills
+	Error         isTableServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableServiceErr) Reset() {
+	*x = TableServiceErr{}
+	mi := &file_pos_iface_v1_table_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableServiceErr) ProtoMessage() {}
+
+func (x *TableServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_table_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableServiceErr.ProtoReflect.Descriptor instead.
+func (*TableServiceErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_table_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *TableServiceErr) GetError() isTableServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetNotEmpty() *TableNotEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_NotEmpty); ok {
+			return x.NotEmpty
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetAreaNotEmpty() *AreaNotEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_AreaNotEmpty); ok {
+			return x.AreaNotEmpty
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetHasOpenBill() *TableHasOpenBillErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_HasOpenBill); ok {
+			return x.HasOpenBill
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSameTable() *SameTableErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SameTable); ok {
+			return x.SameTable
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetNotOpen() *TableNotOpenErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_NotOpen); ok {
+			return x.NotOpen
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetNotFree() *TableNotFreeErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_NotFree); ok {
+			return x.NotFree
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetNotATableBill() *NotATableBillErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_NotATableBill); ok {
+			return x.NotATableBill
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSplitNothing() *SplitNothingErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SplitNothing); ok {
+			return x.SplitNothing
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSplitEqualSet() *SplitEqualSetErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SplitEqualSet); ok {
+			return x.SplitEqualSet
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSplitQtyInvalid() *SplitQtyInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SplitQtyInvalid); ok {
+			return x.SplitQtyInvalid
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSplitAll() *SplitAllErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SplitAll); ok {
+			return x.SplitAll
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetSplitTargetInvalid() *SplitTargetInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_SplitTargetInvalid); ok {
+			return x.SplitTargetInvalid
+		}
+	}
+	return nil
+}
+
+func (x *TableServiceErr) GetTooManyBills() *TooManyBillsErr {
+	if x != nil {
+		if x, ok := x.Error.(*TableServiceErr_TooManyBills); ok {
+			return x.TooManyBills
+		}
+	}
+	return nil
+}
+
+type isTableServiceErr_Error interface {
+	isTableServiceErr_Error()
+}
+
+type TableServiceErr_NotEmpty struct {
+	NotEmpty *TableNotEmptyErr `protobuf:"bytes,1,opt,name=not_empty,json=notEmpty,proto3,oneof"`
+}
+
+type TableServiceErr_AreaNotEmpty struct {
+	AreaNotEmpty *AreaNotEmptyErr `protobuf:"bytes,2,opt,name=area_not_empty,json=areaNotEmpty,proto3,oneof"`
+}
+
+type TableServiceErr_HasOpenBill struct {
+	HasOpenBill *TableHasOpenBillErr `protobuf:"bytes,3,opt,name=has_open_bill,json=hasOpenBill,proto3,oneof"`
+}
+
+type TableServiceErr_SameTable struct {
+	SameTable *SameTableErr `protobuf:"bytes,4,opt,name=same_table,json=sameTable,proto3,oneof"`
+}
+
+type TableServiceErr_NotOpen struct {
+	NotOpen *TableNotOpenErr `protobuf:"bytes,5,opt,name=not_open,json=notOpen,proto3,oneof"`
+}
+
+type TableServiceErr_NotFree struct {
+	NotFree *TableNotFreeErr `protobuf:"bytes,6,opt,name=not_free,json=notFree,proto3,oneof"`
+}
+
+type TableServiceErr_NotATableBill struct {
+	NotATableBill *NotATableBillErr `protobuf:"bytes,7,opt,name=not_a_table_bill,json=notATableBill,proto3,oneof"`
+}
+
+type TableServiceErr_SplitNothing struct {
+	SplitNothing *SplitNothingErr `protobuf:"bytes,8,opt,name=split_nothing,json=splitNothing,proto3,oneof"`
+}
+
+type TableServiceErr_SplitEqualSet struct {
+	SplitEqualSet *SplitEqualSetErr `protobuf:"bytes,9,opt,name=split_equal_set,json=splitEqualSet,proto3,oneof"`
+}
+
+type TableServiceErr_SplitQtyInvalid struct {
+	SplitQtyInvalid *SplitQtyInvalidErr `protobuf:"bytes,10,opt,name=split_qty_invalid,json=splitQtyInvalid,proto3,oneof"`
+}
+
+type TableServiceErr_SplitAll struct {
+	SplitAll *SplitAllErr `protobuf:"bytes,11,opt,name=split_all,json=splitAll,proto3,oneof"`
+}
+
+type TableServiceErr_SplitTargetInvalid struct {
+	SplitTargetInvalid *SplitTargetInvalidErr `protobuf:"bytes,12,opt,name=split_target_invalid,json=splitTargetInvalid,proto3,oneof"`
+}
+
+type TableServiceErr_TooManyBills struct {
+	TooManyBills *TooManyBillsErr `protobuf:"bytes,13,opt,name=too_many_bills,json=tooManyBills,proto3,oneof"`
+}
+
+func (*TableServiceErr_NotEmpty) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_AreaNotEmpty) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_HasOpenBill) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SameTable) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_NotOpen) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_NotFree) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_NotATableBill) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SplitNothing) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SplitEqualSet) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SplitQtyInvalid) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SplitAll) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_SplitTargetInvalid) isTableServiceErr_Error() {}
+
+func (*TableServiceErr_TooManyBills) isTableServiceErr_Error() {}
+
 var File_pos_iface_v1_table_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_table_proto_rawDesc = "" +
@@ -2061,7 +2995,74 @@ const file_pos_iface_v1_table_proto_rawDesc = "" +
 	"\x04bill\x18\x01 \x01(\v2\x12.pos_iface.v1.SaleR\x04bill\".\n" +
 	"\x11CloseTableRequest\x12\x19\n" +
 	"\btable_id\x18\x01 \x01(\tR\atableId\"\x14\n" +
-	"\x12CloseTableResponse2\x9d\f\n" +
+	"\x12CloseTableResponse\"k\n" +
+	"\x10TableNotEmptyErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\x12\x1d\n" +
+	"\n" +
+	"item_count\x18\x03 \x01(\x05R\titemCount\"h\n" +
+	"\x0fAreaNotEmptyErr\x12\x17\n" +
+	"\aarea_id\x18\x01 \x01(\tR\x06areaId\x12\x1b\n" +
+	"\tarea_name\x18\x02 \x01(\tR\bareaName\x12\x1f\n" +
+	"\vtable_count\x18\x03 \x01(\x05R\n" +
+	"tableCount\"n\n" +
+	"\x13TableHasOpenBillErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\x12\x1d\n" +
+	"\n" +
+	"bill_count\x18\x03 \x01(\x05R\tbillCount\"H\n" +
+	"\fSameTableErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\"K\n" +
+	"\x0fTableNotOpenErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\"K\n" +
+	"\x0fTableNotFreeErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\"+\n" +
+	"\x10NotATableBillErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\"\x11\n" +
+	"\x0fSplitNothingErr\"k\n" +
+	"\x10SplitEqualSetErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x1d\n" +
+	"\n" +
+	"bill_label\x18\x02 \x01(\tR\tbillLabel\x12\x1f\n" +
+	"\vsplit_parts\x18\x03 \x01(\x05R\n" +
+	"splitParts\"\x87\x01\n" +
+	"\x12SplitQtyInvalidErr\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1c\n" +
+	"\trequested\x18\x03 \x01(\x05R\trequested\x12\x17\n" +
+	"\aon_bill\x18\x04 \x01(\x05R\x06onBill\"\r\n" +
+	"\vSplitAllErr\"\x17\n" +
+	"\x15SplitTargetInvalidErr\"]\n" +
+	"\x0fTooManyBillsErr\x12\x19\n" +
+	"\btable_id\x18\x01 \x01(\tR\atableId\x12\x1d\n" +
+	"\n" +
+	"table_name\x18\x02 \x01(\tR\ttableName\x12\x10\n" +
+	"\x03max\x18\x03 \x01(\x05R\x03max\"\xa3\a\n" +
+	"\x0fTableServiceErr\x12=\n" +
+	"\tnot_empty\x18\x01 \x01(\v2\x1e.pos_iface.v1.TableNotEmptyErrH\x00R\bnotEmpty\x12E\n" +
+	"\x0earea_not_empty\x18\x02 \x01(\v2\x1d.pos_iface.v1.AreaNotEmptyErrH\x00R\fareaNotEmpty\x12G\n" +
+	"\rhas_open_bill\x18\x03 \x01(\v2!.pos_iface.v1.TableHasOpenBillErrH\x00R\vhasOpenBill\x12;\n" +
+	"\n" +
+	"same_table\x18\x04 \x01(\v2\x1a.pos_iface.v1.SameTableErrH\x00R\tsameTable\x12:\n" +
+	"\bnot_open\x18\x05 \x01(\v2\x1d.pos_iface.v1.TableNotOpenErrH\x00R\anotOpen\x12:\n" +
+	"\bnot_free\x18\x06 \x01(\v2\x1d.pos_iface.v1.TableNotFreeErrH\x00R\anotFree\x12I\n" +
+	"\x10not_a_table_bill\x18\a \x01(\v2\x1e.pos_iface.v1.NotATableBillErrH\x00R\rnotATableBill\x12D\n" +
+	"\rsplit_nothing\x18\b \x01(\v2\x1d.pos_iface.v1.SplitNothingErrH\x00R\fsplitNothing\x12H\n" +
+	"\x0fsplit_equal_set\x18\t \x01(\v2\x1e.pos_iface.v1.SplitEqualSetErrH\x00R\rsplitEqualSet\x12N\n" +
+	"\x11split_qty_invalid\x18\n" +
+	" \x01(\v2 .pos_iface.v1.SplitQtyInvalidErrH\x00R\x0fsplitQtyInvalid\x128\n" +
+	"\tsplit_all\x18\v \x01(\v2\x19.pos_iface.v1.SplitAllErrH\x00R\bsplitAll\x12W\n" +
+	"\x14split_target_invalid\x18\f \x01(\v2#.pos_iface.v1.SplitTargetInvalidErrH\x00R\x12splitTargetInvalid\x12E\n" +
+	"\x0etoo_many_bills\x18\r \x01(\v2\x1d.pos_iface.v1.TooManyBillsErrH\x00R\ftooManyBillsB\a\n" +
+	"\x05error2\x9d\f\n" +
 	"\fTableService\x12T\n" +
 	"\bGetFloor\x12\x1d.pos_iface.v1.GetFloorRequest\x1a\x1e.pos_iface.v1.GetFloorResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12W\n" +
 	"\n" +
@@ -2098,7 +3099,7 @@ func file_pos_iface_v1_table_proto_rawDescGZIP() []byte {
 	return file_pos_iface_v1_table_proto_rawDescData
 }
 
-var file_pos_iface_v1_table_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_pos_iface_v1_table_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_pos_iface_v1_table_proto_goTypes = []any{
 	(*TableArea)(nil),                // 0: pos_iface.v1.TableArea
 	(*DiningTable)(nil),              // 1: pos_iface.v1.DiningTable
@@ -2137,7 +3138,21 @@ var file_pos_iface_v1_table_proto_goTypes = []any{
 	(*RequestBillResponse)(nil),      // 34: pos_iface.v1.RequestBillResponse
 	(*CloseTableRequest)(nil),        // 35: pos_iface.v1.CloseTableRequest
 	(*CloseTableResponse)(nil),       // 36: pos_iface.v1.CloseTableResponse
-	(*Sale)(nil),                     // 37: pos_iface.v1.Sale
+	(*TableNotEmptyErr)(nil),         // 37: pos_iface.v1.TableNotEmptyErr
+	(*AreaNotEmptyErr)(nil),          // 38: pos_iface.v1.AreaNotEmptyErr
+	(*TableHasOpenBillErr)(nil),      // 39: pos_iface.v1.TableHasOpenBillErr
+	(*SameTableErr)(nil),             // 40: pos_iface.v1.SameTableErr
+	(*TableNotOpenErr)(nil),          // 41: pos_iface.v1.TableNotOpenErr
+	(*TableNotFreeErr)(nil),          // 42: pos_iface.v1.TableNotFreeErr
+	(*NotATableBillErr)(nil),         // 43: pos_iface.v1.NotATableBillErr
+	(*SplitNothingErr)(nil),          // 44: pos_iface.v1.SplitNothingErr
+	(*SplitEqualSetErr)(nil),         // 45: pos_iface.v1.SplitEqualSetErr
+	(*SplitQtyInvalidErr)(nil),       // 46: pos_iface.v1.SplitQtyInvalidErr
+	(*SplitAllErr)(nil),              // 47: pos_iface.v1.SplitAllErr
+	(*SplitTargetInvalidErr)(nil),    // 48: pos_iface.v1.SplitTargetInvalidErr
+	(*TooManyBillsErr)(nil),          // 49: pos_iface.v1.TooManyBillsErr
+	(*TableServiceErr)(nil),          // 50: pos_iface.v1.TableServiceErr
+	(*Sale)(nil),                     // 51: pos_iface.v1.Sale
 }
 var file_pos_iface_v1_table_proto_depIdxs = []int32{
 	0,  // 0: pos_iface.v1.GetFloorResponse.areas:type_name -> pos_iface.v1.TableArea
@@ -2147,56 +3162,69 @@ var file_pos_iface_v1_table_proto_depIdxs = []int32{
 	1,  // 4: pos_iface.v1.CreateTableResponse.table:type_name -> pos_iface.v1.DiningTable
 	1,  // 5: pos_iface.v1.UpdateTableResponse.table:type_name -> pos_iface.v1.DiningTable
 	1,  // 6: pos_iface.v1.OpenTableResponse.table:type_name -> pos_iface.v1.DiningTable
-	37, // 7: pos_iface.v1.OpenTableResponse.bills:type_name -> pos_iface.v1.Sale
+	51, // 7: pos_iface.v1.OpenTableResponse.bills:type_name -> pos_iface.v1.Sale
 	1,  // 8: pos_iface.v1.GetTableResponse.table:type_name -> pos_iface.v1.DiningTable
-	37, // 9: pos_iface.v1.GetTableResponse.bills:type_name -> pos_iface.v1.Sale
+	51, // 9: pos_iface.v1.GetTableResponse.bills:type_name -> pos_iface.v1.Sale
 	1,  // 10: pos_iface.v1.SetGuestsResponse.table:type_name -> pos_iface.v1.DiningTable
 	1,  // 11: pos_iface.v1.MoveTableResponse.table:type_name -> pos_iface.v1.DiningTable
 	1,  // 12: pos_iface.v1.MergeTablesResponse.table:type_name -> pos_iface.v1.DiningTable
-	37, // 13: pos_iface.v1.MergeTablesResponse.bills:type_name -> pos_iface.v1.Sale
+	51, // 13: pos_iface.v1.MergeTablesResponse.bills:type_name -> pos_iface.v1.Sale
 	28, // 14: pos_iface.v1.SplitBillRequest.lines:type_name -> pos_iface.v1.SplitLine
-	37, // 15: pos_iface.v1.SplitBillResponse.bills:type_name -> pos_iface.v1.Sale
-	37, // 16: pos_iface.v1.SplitEqualResponse.bill:type_name -> pos_iface.v1.Sale
-	37, // 17: pos_iface.v1.RequestBillResponse.bill:type_name -> pos_iface.v1.Sale
-	2,  // 18: pos_iface.v1.TableService.GetFloor:input_type -> pos_iface.v1.GetFloorRequest
-	4,  // 19: pos_iface.v1.TableService.CreateArea:input_type -> pos_iface.v1.CreateAreaRequest
-	6,  // 20: pos_iface.v1.TableService.UpdateArea:input_type -> pos_iface.v1.UpdateAreaRequest
-	8,  // 21: pos_iface.v1.TableService.DeleteArea:input_type -> pos_iface.v1.DeleteAreaRequest
-	10, // 22: pos_iface.v1.TableService.CreateTable:input_type -> pos_iface.v1.CreateTableRequest
-	12, // 23: pos_iface.v1.TableService.UpdateTable:input_type -> pos_iface.v1.UpdateTableRequest
-	14, // 24: pos_iface.v1.TableService.DeleteTable:input_type -> pos_iface.v1.DeleteTableRequest
-	16, // 25: pos_iface.v1.TableService.SetTableSettings:input_type -> pos_iface.v1.SetTableSettingsRequest
-	18, // 26: pos_iface.v1.TableService.OpenTable:input_type -> pos_iface.v1.OpenTableRequest
-	20, // 27: pos_iface.v1.TableService.GetTable:input_type -> pos_iface.v1.GetTableRequest
-	22, // 28: pos_iface.v1.TableService.SetGuests:input_type -> pos_iface.v1.SetGuestsRequest
-	24, // 29: pos_iface.v1.TableService.MoveTable:input_type -> pos_iface.v1.MoveTableRequest
-	26, // 30: pos_iface.v1.TableService.MergeTables:input_type -> pos_iface.v1.MergeTablesRequest
-	29, // 31: pos_iface.v1.TableService.SplitBill:input_type -> pos_iface.v1.SplitBillRequest
-	31, // 32: pos_iface.v1.TableService.SplitEqual:input_type -> pos_iface.v1.SplitEqualRequest
-	33, // 33: pos_iface.v1.TableService.RequestBill:input_type -> pos_iface.v1.RequestBillRequest
-	35, // 34: pos_iface.v1.TableService.CloseTable:input_type -> pos_iface.v1.CloseTableRequest
-	3,  // 35: pos_iface.v1.TableService.GetFloor:output_type -> pos_iface.v1.GetFloorResponse
-	5,  // 36: pos_iface.v1.TableService.CreateArea:output_type -> pos_iface.v1.CreateAreaResponse
-	7,  // 37: pos_iface.v1.TableService.UpdateArea:output_type -> pos_iface.v1.UpdateAreaResponse
-	9,  // 38: pos_iface.v1.TableService.DeleteArea:output_type -> pos_iface.v1.DeleteAreaResponse
-	11, // 39: pos_iface.v1.TableService.CreateTable:output_type -> pos_iface.v1.CreateTableResponse
-	13, // 40: pos_iface.v1.TableService.UpdateTable:output_type -> pos_iface.v1.UpdateTableResponse
-	15, // 41: pos_iface.v1.TableService.DeleteTable:output_type -> pos_iface.v1.DeleteTableResponse
-	17, // 42: pos_iface.v1.TableService.SetTableSettings:output_type -> pos_iface.v1.SetTableSettingsResponse
-	19, // 43: pos_iface.v1.TableService.OpenTable:output_type -> pos_iface.v1.OpenTableResponse
-	21, // 44: pos_iface.v1.TableService.GetTable:output_type -> pos_iface.v1.GetTableResponse
-	23, // 45: pos_iface.v1.TableService.SetGuests:output_type -> pos_iface.v1.SetGuestsResponse
-	25, // 46: pos_iface.v1.TableService.MoveTable:output_type -> pos_iface.v1.MoveTableResponse
-	27, // 47: pos_iface.v1.TableService.MergeTables:output_type -> pos_iface.v1.MergeTablesResponse
-	30, // 48: pos_iface.v1.TableService.SplitBill:output_type -> pos_iface.v1.SplitBillResponse
-	32, // 49: pos_iface.v1.TableService.SplitEqual:output_type -> pos_iface.v1.SplitEqualResponse
-	34, // 50: pos_iface.v1.TableService.RequestBill:output_type -> pos_iface.v1.RequestBillResponse
-	36, // 51: pos_iface.v1.TableService.CloseTable:output_type -> pos_iface.v1.CloseTableResponse
-	35, // [35:52] is the sub-list for method output_type
-	18, // [18:35] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	51, // 15: pos_iface.v1.SplitBillResponse.bills:type_name -> pos_iface.v1.Sale
+	51, // 16: pos_iface.v1.SplitEqualResponse.bill:type_name -> pos_iface.v1.Sale
+	51, // 17: pos_iface.v1.RequestBillResponse.bill:type_name -> pos_iface.v1.Sale
+	37, // 18: pos_iface.v1.TableServiceErr.not_empty:type_name -> pos_iface.v1.TableNotEmptyErr
+	38, // 19: pos_iface.v1.TableServiceErr.area_not_empty:type_name -> pos_iface.v1.AreaNotEmptyErr
+	39, // 20: pos_iface.v1.TableServiceErr.has_open_bill:type_name -> pos_iface.v1.TableHasOpenBillErr
+	40, // 21: pos_iface.v1.TableServiceErr.same_table:type_name -> pos_iface.v1.SameTableErr
+	41, // 22: pos_iface.v1.TableServiceErr.not_open:type_name -> pos_iface.v1.TableNotOpenErr
+	42, // 23: pos_iface.v1.TableServiceErr.not_free:type_name -> pos_iface.v1.TableNotFreeErr
+	43, // 24: pos_iface.v1.TableServiceErr.not_a_table_bill:type_name -> pos_iface.v1.NotATableBillErr
+	44, // 25: pos_iface.v1.TableServiceErr.split_nothing:type_name -> pos_iface.v1.SplitNothingErr
+	45, // 26: pos_iface.v1.TableServiceErr.split_equal_set:type_name -> pos_iface.v1.SplitEqualSetErr
+	46, // 27: pos_iface.v1.TableServiceErr.split_qty_invalid:type_name -> pos_iface.v1.SplitQtyInvalidErr
+	47, // 28: pos_iface.v1.TableServiceErr.split_all:type_name -> pos_iface.v1.SplitAllErr
+	48, // 29: pos_iface.v1.TableServiceErr.split_target_invalid:type_name -> pos_iface.v1.SplitTargetInvalidErr
+	49, // 30: pos_iface.v1.TableServiceErr.too_many_bills:type_name -> pos_iface.v1.TooManyBillsErr
+	2,  // 31: pos_iface.v1.TableService.GetFloor:input_type -> pos_iface.v1.GetFloorRequest
+	4,  // 32: pos_iface.v1.TableService.CreateArea:input_type -> pos_iface.v1.CreateAreaRequest
+	6,  // 33: pos_iface.v1.TableService.UpdateArea:input_type -> pos_iface.v1.UpdateAreaRequest
+	8,  // 34: pos_iface.v1.TableService.DeleteArea:input_type -> pos_iface.v1.DeleteAreaRequest
+	10, // 35: pos_iface.v1.TableService.CreateTable:input_type -> pos_iface.v1.CreateTableRequest
+	12, // 36: pos_iface.v1.TableService.UpdateTable:input_type -> pos_iface.v1.UpdateTableRequest
+	14, // 37: pos_iface.v1.TableService.DeleteTable:input_type -> pos_iface.v1.DeleteTableRequest
+	16, // 38: pos_iface.v1.TableService.SetTableSettings:input_type -> pos_iface.v1.SetTableSettingsRequest
+	18, // 39: pos_iface.v1.TableService.OpenTable:input_type -> pos_iface.v1.OpenTableRequest
+	20, // 40: pos_iface.v1.TableService.GetTable:input_type -> pos_iface.v1.GetTableRequest
+	22, // 41: pos_iface.v1.TableService.SetGuests:input_type -> pos_iface.v1.SetGuestsRequest
+	24, // 42: pos_iface.v1.TableService.MoveTable:input_type -> pos_iface.v1.MoveTableRequest
+	26, // 43: pos_iface.v1.TableService.MergeTables:input_type -> pos_iface.v1.MergeTablesRequest
+	29, // 44: pos_iface.v1.TableService.SplitBill:input_type -> pos_iface.v1.SplitBillRequest
+	31, // 45: pos_iface.v1.TableService.SplitEqual:input_type -> pos_iface.v1.SplitEqualRequest
+	33, // 46: pos_iface.v1.TableService.RequestBill:input_type -> pos_iface.v1.RequestBillRequest
+	35, // 47: pos_iface.v1.TableService.CloseTable:input_type -> pos_iface.v1.CloseTableRequest
+	3,  // 48: pos_iface.v1.TableService.GetFloor:output_type -> pos_iface.v1.GetFloorResponse
+	5,  // 49: pos_iface.v1.TableService.CreateArea:output_type -> pos_iface.v1.CreateAreaResponse
+	7,  // 50: pos_iface.v1.TableService.UpdateArea:output_type -> pos_iface.v1.UpdateAreaResponse
+	9,  // 51: pos_iface.v1.TableService.DeleteArea:output_type -> pos_iface.v1.DeleteAreaResponse
+	11, // 52: pos_iface.v1.TableService.CreateTable:output_type -> pos_iface.v1.CreateTableResponse
+	13, // 53: pos_iface.v1.TableService.UpdateTable:output_type -> pos_iface.v1.UpdateTableResponse
+	15, // 54: pos_iface.v1.TableService.DeleteTable:output_type -> pos_iface.v1.DeleteTableResponse
+	17, // 55: pos_iface.v1.TableService.SetTableSettings:output_type -> pos_iface.v1.SetTableSettingsResponse
+	19, // 56: pos_iface.v1.TableService.OpenTable:output_type -> pos_iface.v1.OpenTableResponse
+	21, // 57: pos_iface.v1.TableService.GetTable:output_type -> pos_iface.v1.GetTableResponse
+	23, // 58: pos_iface.v1.TableService.SetGuests:output_type -> pos_iface.v1.SetGuestsResponse
+	25, // 59: pos_iface.v1.TableService.MoveTable:output_type -> pos_iface.v1.MoveTableResponse
+	27, // 60: pos_iface.v1.TableService.MergeTables:output_type -> pos_iface.v1.MergeTablesResponse
+	30, // 61: pos_iface.v1.TableService.SplitBill:output_type -> pos_iface.v1.SplitBillResponse
+	32, // 62: pos_iface.v1.TableService.SplitEqual:output_type -> pos_iface.v1.SplitEqualResponse
+	34, // 63: pos_iface.v1.TableService.RequestBill:output_type -> pos_iface.v1.RequestBillResponse
+	36, // 64: pos_iface.v1.TableService.CloseTable:output_type -> pos_iface.v1.CloseTableResponse
+	48, // [48:65] is the sub-list for method output_type
+	31, // [31:48] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_table_proto_init() }
@@ -2206,13 +3234,28 @@ func file_pos_iface_v1_table_proto_init() {
 	}
 	file_pos_iface_v1_sale_proto_init()
 	file_pos_iface_v1_table_proto_msgTypes[6].OneofWrappers = []any{}
+	file_pos_iface_v1_table_proto_msgTypes[50].OneofWrappers = []any{
+		(*TableServiceErr_NotEmpty)(nil),
+		(*TableServiceErr_AreaNotEmpty)(nil),
+		(*TableServiceErr_HasOpenBill)(nil),
+		(*TableServiceErr_SameTable)(nil),
+		(*TableServiceErr_NotOpen)(nil),
+		(*TableServiceErr_NotFree)(nil),
+		(*TableServiceErr_NotATableBill)(nil),
+		(*TableServiceErr_SplitNothing)(nil),
+		(*TableServiceErr_SplitEqualSet)(nil),
+		(*TableServiceErr_SplitQtyInvalid)(nil),
+		(*TableServiceErr_SplitAll)(nil),
+		(*TableServiceErr_SplitTargetInvalid)(nil),
+		(*TableServiceErr_TooManyBills)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_table_proto_rawDesc), len(file_pos_iface_v1_table_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   37,
+			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

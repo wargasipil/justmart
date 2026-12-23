@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file user_iface/v1/auth.proto.
  */
 export const file_user_iface_v1_auth: GenFile = /*@__PURE__*/
-  fileDesc("Chh1c2VyX2lmYWNlL3YxL2F1dGgucHJvdG8SDXVzZXJfaWZhY2UudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIpYBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEiEKBHVzZXIYAyABKAsyEy51c2VyX2lmYWNlLnYxLlVzZXISGQoRYWNjZXNzX2V4cGlyZXNfYXQYBCABKAMSGgoScmVmcmVzaF9leHBpcmVzX2F0GAUgASgDIicKDlJlZnJlc2hSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkidQoPUmVmcmVzaFJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEhkKEWFjY2Vzc19leHBpcmVzX2F0GAMgASgDEhoKEnJlZnJlc2hfZXhwaXJlc19hdBgEIAEoAyImCg1Mb2dvdXRSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiEAoOTG9nb3V0UmVzcG9uc2UiCwoJTWVSZXF1ZXN0Ii8KCk1lUmVzcG9uc2USIQoEdXNlchgBIAEoCzITLnVzZXJfaWZhY2UudjEuVXNlciItChRHZXRNeVNlc3Npb25zUmVxdWVzdBIVCg1yZWZyZXNoX3Rva2VuGAEgASgJIjcKFUdldE15U2Vzc2lvbnNSZXNwb25zZRINCgVjb3VudBgBIAEoBRIPCgdjdXJyZW50GAIgASgIIjMKGkxvZ291dE90aGVyU2Vzc2lvbnNSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiLgobTG9nb3V0T3RoZXJTZXNzaW9uc1Jlc3BvbnNlEg8KB3Jldm9rZWQYASABKAUy8wMKC0F1dGhTZXJ2aWNlEkgKBUxvZ2luEhsudXNlcl9pZmFjZS52MS5Mb2dpblJlcXVlc3QaHC51c2VyX2lmYWNlLnYxLkxvZ2luUmVzcG9uc2UiBIC1GAESTgoHUmVmcmVzaBIdLnVzZXJfaWZhY2UudjEuUmVmcmVzaFJlcXVlc3QaHi51c2VyX2lmYWNlLnYxLlJlZnJlc2hSZXNwb25zZSIEgLUYARJFCgZMb2dvdXQSHC51c2VyX2lmYWNlLnYxLkxvZ291dFJlcXVlc3QaHS51c2VyX2lmYWNlLnYxLkxvZ291dFJlc3BvbnNlEjkKAk1lEhgudXNlcl9pZmFjZS52MS5NZVJlcXVlc3QaGS51c2VyX2lmYWNlLnYxLk1lUmVzcG9uc2USWgoNR2V0TXlTZXNzaW9ucxIjLnVzZXJfaWZhY2UudjEuR2V0TXlTZXNzaW9uc1JlcXVlc3QaJC51c2VyX2lmYWNlLnYxLkdldE15U2Vzc2lvbnNSZXNwb25zZRJsChNMb2dvdXRPdGhlclNlc3Npb25zEikudXNlcl9pZmFjZS52MS5Mb2dvdXRPdGhlclNlc3Npb25zUmVxdWVzdBoqLnVzZXJfaWZhY2UudjEuTG9nb3V0T3RoZXJTZXNzaW9uc1Jlc3BvbnNlQjtaOWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vdXNlcl9pZmFjZS92MTt1c2VyaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy, file_user_iface_v1_users]);
+  fileDesc("Chh1c2VyX2lmYWNlL3YxL2F1dGgucHJvdG8SDXVzZXJfaWZhY2UudjEiLwoMTG9naW5SZXF1ZXN0Eg0KBWVtYWlsGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIpYBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEiEKBHVzZXIYAyABKAsyEy51c2VyX2lmYWNlLnYxLlVzZXISGQoRYWNjZXNzX2V4cGlyZXNfYXQYBCABKAMSGgoScmVmcmVzaF9leHBpcmVzX2F0GAUgASgDIicKDlJlZnJlc2hSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkidQoPUmVmcmVzaFJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEhkKEWFjY2Vzc19leHBpcmVzX2F0GAMgASgDEhoKEnJlZnJlc2hfZXhwaXJlc19hdBgEIAEoAyImCg1Mb2dvdXRSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiEAoOTG9nb3V0UmVzcG9uc2UiCwoJTWVSZXF1ZXN0Ii8KCk1lUmVzcG9uc2USIQoEdXNlchgBIAEoCzITLnVzZXJfaWZhY2UudjEuVXNlciItChRHZXRNeVNlc3Npb25zUmVxdWVzdBIVCg1yZWZyZXNoX3Rva2VuGAEgASgJIjcKFUdldE15U2Vzc2lvbnNSZXNwb25zZRINCgVjb3VudBgBIAEoBRIPCgdjdXJyZW50GAIgASgIIjMKGkxvZ291dE90aGVyU2Vzc2lvbnNSZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiLgobTG9nb3V0T3RoZXJTZXNzaW9uc1Jlc3BvbnNlEg8KB3Jldm9rZWQYASABKAUiFwoVSW52YWxpZENyZWRlbnRpYWxzRXJyIhQKEkFjY291bnREaXNhYmxlZEVyciIxChJUb29NYW55QXR0ZW1wdHNFcnISGwoTcmV0cnlfYWZ0ZXJfc2Vjb25kcxgBIAEoBSLdAQoOQXV0aFNlcnZpY2VFcnISQwoTaW52YWxpZF9jcmVkZW50aWFscxgBIAEoCzIkLnVzZXJfaWZhY2UudjEuSW52YWxpZENyZWRlbnRpYWxzRXJySAASPQoQYWNjb3VudF9kaXNhYmxlZBgCIAEoCzIhLnVzZXJfaWZhY2UudjEuQWNjb3VudERpc2FibGVkRXJySAASPgoRdG9vX21hbnlfYXR0ZW1wdHMYAyABKAsyIS51c2VyX2lmYWNlLnYxLlRvb01hbnlBdHRlbXB0c0VyckgAQgcKBWVycm9yMvMDCgtBdXRoU2VydmljZRJICgVMb2dpbhIbLnVzZXJfaWZhY2UudjEuTG9naW5SZXF1ZXN0GhwudXNlcl9pZmFjZS52MS5Mb2dpblJlc3BvbnNlIgSAtRgBEk4KB1JlZnJlc2gSHS51c2VyX2lmYWNlLnYxLlJlZnJlc2hSZXF1ZXN0Gh4udXNlcl9pZmFjZS52MS5SZWZyZXNoUmVzcG9uc2UiBIC1GAESRQoGTG9nb3V0EhwudXNlcl9pZmFjZS52MS5Mb2dvdXRSZXF1ZXN0Gh0udXNlcl9pZmFjZS52MS5Mb2dvdXRSZXNwb25zZRI5CgJNZRIYLnVzZXJfaWZhY2UudjEuTWVSZXF1ZXN0GhkudXNlcl9pZmFjZS52MS5NZVJlc3BvbnNlEloKDUdldE15U2Vzc2lvbnMSIy51c2VyX2lmYWNlLnYxLkdldE15U2Vzc2lvbnNSZXF1ZXN0GiQudXNlcl9pZmFjZS52MS5HZXRNeVNlc3Npb25zUmVzcG9uc2USbAoTTG9nb3V0T3RoZXJTZXNzaW9ucxIpLnVzZXJfaWZhY2UudjEuTG9nb3V0T3RoZXJTZXNzaW9uc1JlcXVlc3QaKi51c2VyX2lmYWNlLnYxLkxvZ291dE90aGVyU2Vzc2lvbnNSZXNwb25zZUI7WjlnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3VzZXJfaWZhY2UvdjE7dXNlcmlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_user_iface_v1_users]);
 
 /**
  * @generated from message user_iface.v1.LoginRequest
@@ -261,6 +261,84 @@ export type LogoutOtherSessionsResponse = Message<"user_iface.v1.LogoutOtherSess
  */
 export const LogoutOtherSessionsResponseSchema: GenMessage<LogoutOtherSessionsResponse> = /*@__PURE__*/
   messageDesc(file_user_iface_v1_auth, 11);
+
+/**
+ * @generated from message user_iface.v1.InvalidCredentialsErr
+ */
+export type InvalidCredentialsErr = Message<"user_iface.v1.InvalidCredentialsErr"> & {
+};
+
+/**
+ * Describes the message user_iface.v1.InvalidCredentialsErr.
+ * Use `create(InvalidCredentialsErrSchema)` to create a new message.
+ */
+export const InvalidCredentialsErrSchema: GenMessage<InvalidCredentialsErr> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 12);
+
+/**
+ * @generated from message user_iface.v1.AccountDisabledErr
+ */
+export type AccountDisabledErr = Message<"user_iface.v1.AccountDisabledErr"> & {
+};
+
+/**
+ * Describes the message user_iface.v1.AccountDisabledErr.
+ * Use `create(AccountDisabledErrSchema)` to create a new message.
+ */
+export const AccountDisabledErrSchema: GenMessage<AccountDisabledErr> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 13);
+
+/**
+ * @generated from message user_iface.v1.TooManyAttemptsErr
+ */
+export type TooManyAttemptsErr = Message<"user_iface.v1.TooManyAttemptsErr"> & {
+  /**
+   * @generated from field: int32 retry_after_seconds = 1;
+   */
+  retryAfterSeconds: number;
+};
+
+/**
+ * Describes the message user_iface.v1.TooManyAttemptsErr.
+ * Use `create(TooManyAttemptsErrSchema)` to create a new message.
+ */
+export const TooManyAttemptsErrSchema: GenMessage<TooManyAttemptsErr> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 14);
+
+/**
+ * @generated from message user_iface.v1.AuthServiceErr
+ */
+export type AuthServiceErr = Message<"user_iface.v1.AuthServiceErr"> & {
+  /**
+   * @generated from oneof user_iface.v1.AuthServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: user_iface.v1.InvalidCredentialsErr invalid_credentials = 1;
+     */
+    value: InvalidCredentialsErr;
+    case: "invalidCredentials";
+  } | {
+    /**
+     * @generated from field: user_iface.v1.AccountDisabledErr account_disabled = 2;
+     */
+    value: AccountDisabledErr;
+    case: "accountDisabled";
+  } | {
+    /**
+     * @generated from field: user_iface.v1.TooManyAttemptsErr too_many_attempts = 3;
+     */
+    value: TooManyAttemptsErr;
+    case: "tooManyAttempts";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message user_iface.v1.AuthServiceErr.
+ * Use `create(AuthServiceErrSchema)` to create a new message.
+ */
+export const AuthServiceErrSchema: GenMessage<AuthServiceErr> = /*@__PURE__*/
+  messageDesc(file_user_iface_v1_auth, 15);
 
 /**
  * @generated from service user_iface.v1.AuthService

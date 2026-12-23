@@ -19,7 +19,7 @@ func (s *ModifierService) AddOptionIngredient(
 	req *connect.Request[inventoryifacev1.AddOptionIngredientRequest],
 ) (*connect.Response[inventoryifacev1.AddOptionIngredientResponse], error) {
 	if req.Msg.QtyBase <= 0 || req.Msg.QtyBase > MaxQtyBase {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenQtyInvalid)
+		return nil, errQty()
 	}
 	var productID string
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -37,7 +37,7 @@ func (s *ModifierService) AddOptionIngredient(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, TokenComponentTaken)
+			return errComponentTaken(c)
 		}
 		next, err := nextSort(tx, &model.MenuOptionIngredient{}, "option_id = ?", o.ID)
 		if err != nil {

@@ -3,6 +3,8 @@ package common
 import (
 	"context"
 	"errors"
+	connectorifacev1 "github.com/justmart/backend/gen/connector_iface/v1"
+	"log/slog"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -63,8 +65,9 @@ func (d *PrintDispatcher) PrinterWidth() int { return d.printerCfg.Width }
 func (d *PrintDispatcher) EnsureConfigured() error {
 	mode := d.connectorCfg.Mode
 	if mode != "connector" && mode != "usb" && !d.printerCfg.Enabled {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("printing is not configured (set printer.enabled, or connector.mode to connector/usb, in config.yaml)"))
+		return PrintErr(connect.CodeFailedPrecondition, "print.not_configured", &connectorifacev1.ConnectorServiceErr{
+			Error: &connectorifacev1.ConnectorServiceErr_PrintingNotConfigured{PrintingNotConfigured: &connectorifacev1.PrintingNotConfiguredErr{}},
+		})
 	}
 	return nil
 }
@@ -83,8 +86,7 @@ func (d *PrintDispatcher) Dispatch(
 	switch d.connectorCfg.Mode {
 	case "connector":
 		if d.connector == nil {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				errors.New("connector mode is on but no print connector registry is wired"))
+			return errors.New("connector mode is on but no print connector registry is wired")
 		}
 		// No explicit target on the request → fall back to the saved default.
 		if deviceID == "" {
@@ -117,11 +119,13 @@ func (d *PrintDispatcher) Dispatch(
 			printerName = d.connectorCfg.PrinterName
 		}
 		if err := d.spool(printerName, payload, jobID); err != nil {
-			return connect.NewError(connect.CodeUnavailable, err)
+			slog.Warn("print: spooler refused the job", "printer", printerName, "error", err)
+			return ErrPrinterUnreachable(printerName)
 		}
 	default: // "tcp"
 		if err := printer.DispatchTCP(d.printerCfg.Address, payload, d.printerCfg.Timeout); err != nil {
-			return connect.NewError(connect.CodeUnavailable, err)
+			slog.Warn("print: printer did not take the job", "address", d.printerCfg.Address, "error", err)
+			return ErrPrinterUnreachable(d.printerCfg.Address)
 		}
 	}
 	return nil

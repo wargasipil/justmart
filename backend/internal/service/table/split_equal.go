@@ -28,7 +28,7 @@ func (s *TableService) SplitEqual(
 		parts = 0
 	}
 	if parts < 0 || parts > common.MaxSplitParts {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "table.parts_invalid")
+		return nil, errRange("table.parts_invalid", "parts", 2, int64(common.MaxSplitParts))
 	}
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		bill, err := findBill(tx, wh, req.Msg.SaleId)
@@ -44,7 +44,7 @@ func (s *TableService) SplitEqual(
 				return connect.NewError(connect.CodeInternal, err)
 			}
 			if n == 0 {
-				return common.TokenError(connect.CodeFailedPrecondition, "sale.cart_empty")
+				return errCartEmpty()
 			}
 		}
 		return tx.Model(bill).Update("split_parts", parts).Error

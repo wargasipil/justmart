@@ -2,6 +2,8 @@ package settings
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"strconv"
 	"strings"
 	"time"
@@ -32,18 +34,18 @@ func (s *SettingsService) UpdateSettings(
 	req *connect.Request[settingsifacev1.UpdateSettingsRequest],
 ) (*connect.Response[settingsifacev1.UpdateSettingsResponse], error) {
 	if req.Msg.LowStockThreshold < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.threshold_negative")
+		return nil, errs.Min("settings.threshold_negative", "low_stock_threshold", 0)
 	}
 	if req.Msg.RefundWindowDays < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.refund_window_negative")
+		return nil, errs.Min("settings.refund_window_negative", "refund_window_days", 0)
 	}
 	title := strings.TrimSpace(req.Msg.AppTitle)
 	if len([]rune(title)) > MaxAppTitleLen {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.app_title_too_long")
+		return nil, errs.Invalid("settings.app_title_too_long", &errorifacev1.InvalidFieldErr{Field: "app_title", Rule: "max_len", Max: MaxAppTitleLen})
 	}
 	bt := req.Msg.BusinessType
 	if _, ok := settingsifacev1.BussinessType_name[int32(bt)]; !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.business_type_invalid")
+		return nil, errs.Invalid("settings.business_type_invalid", &errorifacev1.InvalidFieldErr{Field: "business_type", Rule: "allowed", Allowed: []string{"pharmacy", "retail", "restaurant"}})
 	}
 	current, err := common.GetBussinessType(ctx, s.db)
 	if err != nil {
@@ -53,7 +55,9 @@ func (s *SettingsService) UpdateSettings(
 	same := int32(bt) == current ||
 		(current == common.BussinessTypeUnspecified && int32(bt) == common.BussinessTypeRetail)
 	if bt != settingsifacev1.BussinessType_BUSSINESS_TYPE_UNSPECIFIED && !same {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "settings.business_type_in_config")
+		return nil, errs.New(connect.CodeFailedPrecondition, "settings.business_type_in_config", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_BusinessTypeInConfig{BusinessTypeInConfig: &settingsifacev1.BusinessTypeInConfigErr{BusinessType: businessTypeWord(current)}},
+		})
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

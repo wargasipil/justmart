@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -47,7 +50,7 @@ type input struct {
 
 func checkInput(m *posifacev1.ChannelInput) (input, error) {
 	if m == nil {
-		return input{}, common.TokenError(connect.CodeInvalidArgument, "channel.name_required")
+		return input{}, errs.Required("channel.name_required", "name")
 	}
 	in := input{
 		name: strings.TrimSpace(m.Name), markupBP: m.MarkupBp, commissionBP: m.CommissionBp,
@@ -56,24 +59,28 @@ func checkInput(m *posifacev1.ChannelInput) (input, error) {
 	}
 	switch {
 	case in.name == "":
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.name_required")
+		return in, errs.Required("channel.name_required", "name")
 	case len([]rune(in.name)) > maxName:
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.name_too_long")
+		return in, errs.Invalid("channel.name_too_long", &errorifacev1.InvalidFieldErr{Field: "name", Rule: "max_len", Max: maxName})
 	case in.markupBP < 0 || in.markupBP > common.MaxChannelMarkupBP:
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.markup_invalid")
+		return in, errs.Invalid("channel.markup_invalid", &errorifacev1.InvalidFieldErr{Field: "markup", Rule: "range", Min: 0, Max: common.MaxChannelMarkupBP / 100})
 	case in.commissionBP < 0 || in.commissionBP > 10000:
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.commission_invalid")
+		return in, errs.Invalid("channel.commission_invalid", &errorifacev1.InvalidFieldErr{Field: "commission", Rule: "range", Min: 0, Max: 100})
 	case in.fee < 0 || in.fee > 1_000_000:
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.fee_invalid")
+		return in, errs.Invalid("channel.fee_invalid", &errorifacev1.InvalidFieldErr{Field: "fee", Rule: "range", Min: 0, Max: 1_000_000})
 	}
 	if in.roundTo == 0 {
 		in.roundTo = defaultRoundTo
 	}
 	if !slices.Contains(common.RoundToChoices, in.roundTo) {
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.round_invalid")
+		allowed := make([]string, 0, len(common.RoundToChoices))
+		for _, c := range common.RoundToChoices {
+			allowed = append(allowed, strconv.FormatInt(c, 10))
+		}
+		return in, errs.Invalid("channel.round_invalid", &errorifacev1.InvalidFieldErr{Field: "round_to", Rule: "allowed", Allowed: allowed, Value: strconv.FormatInt(in.roundTo, 10)})
 	}
 	if in.accountID == "" && !in.newAccount {
-		return in, common.TokenError(connect.CodeInvalidArgument, "channel.account_required")
+		return in, errs.Required("channel.account_required", "account")
 	}
 	return in, nil
 }
@@ -99,7 +106,7 @@ func resolveAccount(tx *gorm.DB, caller auth.Principal, in input) (string, error
 			return "", internal(err)
 		}
 		if acc.ID == "" || acc.Status != "ACTIVE" {
-			return "", common.TokenError(connect.CodeNotFound, "channel.account_not_found")
+			return "", errs.NotFound("channel.account_not_found", "account", in.accountID, acc.Name)
 		}
 		return acc.ID, nil
 	}
@@ -114,7 +121,7 @@ func resolveAccount(tx *gorm.DB, caller auth.Principal, in input) (string, error
 			break
 		}
 		if i > 50 {
-			return "", common.TokenError(connect.CodeAlreadyExists, "channel.account_name_taken")
+			return "", errs.Taken("channel.account_name_taken", "account", "account", base, "", base)
 		}
 		name = fmt.Sprintf("%s %d", base, i)
 	}
@@ -134,7 +141,7 @@ func findChannel(tx *gorm.DB, wh, id string) (*model.SalesChannel, error) {
 	var ch model.SalesChannel
 	err := tx.Where("id = ? AND warehouse_id = ? AND active = ?", id, wh, true).First(&ch).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "channel.not_found")
+		return nil, errs.NotFound("channel.not_found", "channel", id, "")
 	}
 	if err != nil {
 		return nil, internal(err)
@@ -253,7 +260,7 @@ func loadMenuItem(tx *gorm.DB, id string) (*model.Product, error) {
 	var p model.Product
 	err := tx.Where("id = ?", id).First(&p).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "channel.product_not_found")
+		return nil, errs.NotFound("channel.product_not_found", "product", id, "")
 	}
 	if err != nil {
 		return nil, internal(err)

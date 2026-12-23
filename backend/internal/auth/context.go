@@ -2,9 +2,6 @@ package auth
 
 import (
 	"context"
-	"fmt"
-
-	"connectrpc.com/connect"
 )
 
 type Principal struct {
@@ -28,7 +25,7 @@ func PrincipalFromContext(ctx context.Context) (Principal, bool) {
 func MustPrincipal(ctx context.Context) (Principal, error) {
 	p, ok := PrincipalFromContext(ctx)
 	if !ok {
-		return Principal{}, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("not authenticated"))
+		return Principal{}, ErrUnauthenticated("missing")
 	}
 	return p, nil
 }

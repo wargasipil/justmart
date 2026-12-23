@@ -3,6 +3,7 @@ package branch
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -26,7 +27,7 @@ func (s *BranchService) SetDefaultBranch(
 		target = caller.UserID
 	}
 	if target != caller.UserID && caller.Role != "OWNER" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("can only set own default"))
+		return nil, errs.NotAllowed("branch.not_own", "set_default_branch")
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -34,8 +35,7 @@ func (s *BranchService) SetDefaultBranch(
 		if err := tx.Where("user_id = ? AND branch_id = ?", target, req.Msg.BranchId).
 			First(&mem).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodePermissionDenied,
-					errors.New("user has no access to that branch"))
+				return errs.NotAllowed("branch.no_access", "use_branch")
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}

@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 	"time"
 
@@ -15,7 +16,7 @@ import (
 	"github.com/justmart/backend/internal/service/common"
 )
 
-// Reset-token refusals are stable tokens (common.TokenError) so the sign-in
+// Reset-token refusals are typed errors (UserServiceErr) so the sign-in
 // side's /reset page can tell the person what happened: a token it does not
 // know, one already used, one past its 24 hours. They are FailedPrecondition,
 // not Unauthenticated: the RPC is public, and Unauthenticated would make a
@@ -34,25 +35,31 @@ func (s *UserService) RedeemPasswordResetToken(
 ) (*connect.Response[userifacev1.RedeemPasswordResetTokenResponse], error) {
 	token := strings.TrimSpace(req.Msg.Token)
 	if token == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, ResetTokenRequired)
+		return nil, errs.Required(ResetTokenRequired, "token")
 	}
-	if len(req.Msg.NewPassword) < 8 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, ResetPasswordShort)
+	if len(req.Msg.NewPassword) < MinPasswordLen {
+		return nil, errPasswordShort(ResetPasswordShort, "next")
 	}
 	hash := hashResetToken(token)
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var row model.PasswordResetToken
 		if err := tx.Where("token_hash = ?", hash).First(&row).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeFailedPrecondition, ResetTokenInvalid)
+				return errResetToken(ResetTokenInvalid, &userifacev1.UserServiceErr{
+					Error: &userifacev1.UserServiceErr_ResetTokenInvalid{ResetTokenInvalid: &userifacev1.ResetTokenInvalidErr{}},
+				})
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if row.UsedAt != nil {
-			return common.TokenError(connect.CodeFailedPrecondition, ResetTokenUsed)
+			return errResetToken(ResetTokenUsed, &userifacev1.UserServiceErr{
+				Error: &userifacev1.UserServiceErr_ResetTokenUsed{ResetTokenUsed: &userifacev1.ResetTokenUsedErr{UsedUnix: unixOrZero(row.UsedAt)}},
+			})
 		}
 		if time.Now().After(row.ExpiresAt) {
-			return common.TokenError(connect.CodeFailedPrecondition, ResetTokenExpired)
+			return errResetToken(ResetTokenExpired, &userifacev1.UserServiceErr{
+				Error: &userifacev1.UserServiceErr_ResetTokenExpired{ResetTokenExpired: &userifacev1.ResetTokenExpiredErr{ExpiredUnix: row.ExpiresAt.Unix()}},
+			})
 		}
 		newHash, err := auth.HashPassword(req.Msg.NewPassword)
 		if err != nil {

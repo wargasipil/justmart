@@ -305,3 +305,32 @@ message SetMinStockRequest {
   int64 min_stock = 2;             // base units, >= 0
 }
 message SetMinStockResponse { IngredientRow ingredient = 1; }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+// Shared with ModifierServiceErr (modifier.proto).
+message NotMenuItemErr { string product_id = 1; string product_name = 2; }
+message NotIngredientErr { string product_id = 1; string product_name = 2; }
+message ComponentSelfErr { string product_id = 1; string product_name = 2; }
+message CopySelfErr { string product_id = 1; string product_name = 2; }
+message ComponentHasRecipeErr { string component_id = 1; string component_name = 2; }
+message UsedAsComponentErr { string product_id = 1; string product_name = 2; }
+message ComponentTakenErr { string component_id = 1; string component_name = 2; }
+message RecipeTargetNotEmptyErr { string product_id = 1; string product_name = 2; }
+message SourceEmptyErr { string product_id = 1; string product_name = 2; }
+message SellTimeInvalidErr { string sell_from = 1; string sell_until = 2; }
+
+message RecipeServiceErr {
+  oneof error {
+    NotMenuItemErr not_item = 1;
+    NotIngredientErr not_ingredient = 2;
+    ComponentSelfErr self = 3;
+    CopySelfErr copy_self = 4;
+    ComponentHasRecipeErr component_has_recipe = 5;
+    UsedAsComponentErr used_as_component = 6;
+    ComponentTakenErr component_taken = 7;
+    RecipeTargetNotEmptyErr target_not_empty = 8;
+    SourceEmptyErr source_empty = 9;
+    SellTimeInvalidErr sell_time_invalid = 10;
+  }
+}

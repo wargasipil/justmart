@@ -34,14 +34,16 @@ func (s *KitchenService) CreateStation(
 		if taken, err := nameTaken(tx, wh, in.name, ""); err != nil {
 			return internal(err)
 		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "kitchen.name_taken")
+			return errStationNameTaken(tx, wh, in.name, "")
 		}
 		var n int64
 		if err := tx.Model(&model.KitchenStation{}).Where("warehouse_id = ? AND active = ?", wh, true).Count(&n).Error; err != nil {
 			return internal(err)
 		}
 		if n >= maxStations {
-			return common.TokenError(connect.CodeFailedPrecondition, "kitchen.too_many_stations")
+			return kitchenErr(connect.CodeFailedPrecondition, "kitchen.too_many_stations", &posifacev1.KitchenServiceErr{
+				Error: &posifacev1.KitchenServiceErr_TooManyStations{TooManyStations: &posifacev1.TooManyStationsErr{Max: maxStations}},
+			})
 		}
 		var last struct{ N int32 }
 		if err := tx.Model(&model.KitchenStation{}).Select("COALESCE(MAX(sort_order),0) AS n").

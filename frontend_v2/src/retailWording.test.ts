@@ -46,6 +46,11 @@ const ALLOWED: Record<string, string> = {
   // The recipe engine (card R2): only a recipe item (a restaurant's menu)
   // shows them, and only the restaurant pack calls RecipeService.
   "serverErrors.recipe.": "RecipeService refusals, restaurant recipe screens only",
+  // Card E5: the typed forms of the same refusals (docs/errors.md). RecipeService
+  // and ModifierService are restaurant-only in the server's pack gate.
+  "serverErrors.recipeService.": "RecipeService refusals, restaurant only",
+  "serverErrors.modifierService.componentHasRecipe": "ModifierService refusal, restaurant only",
+  "serverErrors.entities.recipeLine": "only a RecipeService refusal names this entity (restaurant only)",
   "v2.pos.fromRecipe": "till row of an item with a recipe, restaurant only",
   "v2.categories.detail.factRule": "category Resep fact row, pharmacy only",
   "v2.categories.detail.rxYes": "category Resep fact row, pharmacy only",

@@ -147,3 +147,13 @@ message SetProductChannelPricesResponse {
   int64 kasir_price = 1;
   repeated ProductChannelPrice prices = 2;
 }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message TooManyChannelsErr { int32 max = 1; }
+
+message ChannelServiceErr {
+  oneof error {
+    TooManyChannelsErr too_many = 1;
+  }
+}

@@ -73,3 +73,17 @@ message LogoutOtherSessionsRequest {
 message LogoutOtherSessionsResponse {
   int32 revoked = 1;  // sessions signed out
 }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message InvalidCredentialsErr {}               // wrong email or password: never says which
+message AccountDisabledErr {}                  // only after the right password
+message TooManyAttemptsErr { int32 retry_after_seconds = 1; }
+
+message AuthServiceErr {
+  oneof error {
+    InvalidCredentialsErr invalid_credentials = 1;
+    AccountDisabledErr account_disabled = 2;
+    TooManyAttemptsErr too_many_attempts = 3;
+  }
+}

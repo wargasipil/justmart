@@ -5,6 +5,7 @@ package connector
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
 	"sync"
 	"testing"
 
@@ -98,6 +99,16 @@ func TestPush_NotConnected(t *testing.T) {
 	s := NewConnectorService(true)
 	_, err := s.Push("ghost", "", nil)
 	require.Equal(t, connect.CodeUnavailable, connect.CodeOf(err))
+	// Typed (card E5): the device the job was for.
+	require.Equal(t, "print.connector_not_connected", errs.Token(err))
+	d, ok := errs.Detail[*connectorifacev1.ConnectorServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, "ghost", d.GetConnectorNotConnected().GetDeviceId())
+
+	_, err = s.Push("", "", nil)
+	require.Equal(t, "print.no_connector", errs.Token(err))
+	d, _ = errs.Detail[*connectorifacev1.ConnectorServiceErr](err)
+	require.NotNil(t, d.GetNoConnector())
 }
 
 func TestReconnect_SameIDReplacesAndSurvivesStaleUnregister(t *testing.T) {
@@ -109,8 +120,8 @@ func TestReconnect_SameIDReplacesAndSurvivesStaleUnregister(t *testing.T) {
 	fresh := fakeConn("dev", ch2)
 
 	s.register(old)
-	s.register(fresh)  // reconnect supersedes old
-	s.unregister(old)  // stale unregister must NOT evict fresh
+	s.register(fresh) // reconnect supersedes old
+	s.unregister(old) // stale unregister must NOT evict fresh
 
 	_, err := s.Push("dev", "", []byte("y"))
 	require.NoError(t, err)

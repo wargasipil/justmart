@@ -35,7 +35,9 @@ func (s *KitchenService) DeleteStation(
 			return internal(err)
 		}
 		if open > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "kitchen.station_busy")
+			return kitchenErr(connect.CodeFailedPrecondition, "kitchen.station_busy", &posifacev1.KitchenServiceErr{
+				Error: &posifacev1.KitchenServiceErr_StationBusy{StationBusy: &posifacev1.StationBusyErr{StationId: st.ID, StationName: st.Name, OpenTickets: int32(open)}},
+			})
 		}
 		if err := tx.Where("station_id = ?", st.ID).Delete(&model.KitchenStationCategory{}).Error; err != nil {
 			return internal(err)

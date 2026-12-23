@@ -46,7 +46,7 @@ func (s *TableService) UpdateTable(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "table.name_taken")
+			return errTableNameTaken(tx, wh, name, t.ID)
 		}
 		t.Name, t.Seats, t.AreaID = name, req.Msg.Seats, area
 		if err := tx.Model(t).Updates(map[string]any{"name": t.Name, "seats": t.Seats, "area_id": t.AreaID}).Error; err != nil {

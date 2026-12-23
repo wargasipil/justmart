@@ -25,7 +25,7 @@ func (s *TableService) MergeTables(
 		return nil, err
 	}
 	if req.Msg.FromTableId == req.Msg.IntoTableId {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "table.same_table")
+		return nil, errSameTable(s.db.WithContext(ctx), wh, req.Msg.FromTableId)
 	}
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		from, err := findTable(tx, wh, req.Msg.FromTableId)
@@ -44,8 +44,11 @@ func (s *TableService) MergeTables(
 		if err != nil {
 			return err
 		}
-		if len(src) == 0 || len(dst) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.not_open")
+		if len(src) == 0 {
+			return errTableNotOpen(from)
+		}
+		if len(dst) == 0 {
+			return errTableNotOpen(into)
 		}
 		ids := []string{dst[0].ID}
 		var guests int32

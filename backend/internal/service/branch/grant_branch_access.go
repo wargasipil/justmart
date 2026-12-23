@@ -2,7 +2,7 @@ package branch
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -16,8 +16,11 @@ func (s *BranchService) GrantBranchAccess(
 	ctx context.Context,
 	req *connect.Request[branchifacev1.GrantBranchAccessRequest],
 ) (*connect.Response[branchifacev1.GrantBranchAccessResponse], error) {
-	if req.Msg.UserId == "" || req.Msg.BranchId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("user_id and branch_id required"))
+	if req.Msg.UserId == "" {
+		return nil, errs.Required("branch.required", "user_id")
+	}
+	if req.Msg.BranchId == "" {
+		return nil, errs.Required("branch.required", "branch_id")
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Upsert membership.

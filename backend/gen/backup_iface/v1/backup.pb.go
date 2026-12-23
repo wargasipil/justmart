@@ -1304,6 +1304,872 @@ func (x *GetRestoreStatusResponse) GetStartedAt() int64 {
 	return 0
 }
 
+type BackupEngineMismatchErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	BackupEngine  string                 `protobuf:"bytes,2,opt,name=backup_engine,json=backupEngine,proto3" json:"backup_engine,omitempty"`
+	ServerEngine  string                 `protobuf:"bytes,3,opt,name=server_engine,json=serverEngine,proto3" json:"server_engine,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupEngineMismatchErr) Reset() {
+	*x = BackupEngineMismatchErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupEngineMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupEngineMismatchErr) ProtoMessage() {}
+
+func (x *BackupEngineMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupEngineMismatchErr.ProtoReflect.Descriptor instead.
+func (*BackupEngineMismatchErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *BackupEngineMismatchErr) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BackupEngineMismatchErr) GetBackupEngine() string {
+	if x != nil {
+		return x.BackupEngine
+	}
+	return ""
+}
+
+func (x *BackupEngineMismatchErr) GetServerEngine() string {
+	if x != nil {
+		return x.ServerEngine
+	}
+	return ""
+}
+
+type BackupInvalidFileErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupInvalidFileErr) Reset() {
+	*x = BackupInvalidFileErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupInvalidFileErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupInvalidFileErr) ProtoMessage() {}
+
+func (x *BackupInvalidFileErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupInvalidFileErr.ProtoReflect.Descriptor instead.
+func (*BackupInvalidFileErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *BackupInvalidFileErr) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type BackupTooNewErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	BackupSchema  int64                  `protobuf:"varint,2,opt,name=backup_schema,json=backupSchema,proto3" json:"backup_schema,omitempty"`
+	ServerSchema  int64                  `protobuf:"varint,3,opt,name=server_schema,json=serverSchema,proto3" json:"server_schema,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupTooNewErr) Reset() {
+	*x = BackupTooNewErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupTooNewErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupTooNewErr) ProtoMessage() {}
+
+func (x *BackupTooNewErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupTooNewErr.ProtoReflect.Descriptor instead.
+func (*BackupTooNewErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *BackupTooNewErr) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BackupTooNewErr) GetBackupSchema() int64 {
+	if x != nil {
+		return x.BackupSchema
+	}
+	return 0
+}
+
+func (x *BackupTooNewErr) GetServerSchema() int64 {
+	if x != nil {
+		return x.ServerSchema
+	}
+	return 0
+}
+
+type BackupConfirmMismatchErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Expected      string                 `protobuf:"bytes,1,opt,name=expected,proto3" json:"expected,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupConfirmMismatchErr) Reset() {
+	*x = BackupConfirmMismatchErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupConfirmMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupConfirmMismatchErr) ProtoMessage() {}
+
+func (x *BackupConfirmMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupConfirmMismatchErr.ProtoReflect.Descriptor instead.
+func (*BackupConfirmMismatchErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *BackupConfirmMismatchErr) GetExpected() string {
+	if x != nil {
+		return x.Expected
+	}
+	return ""
+}
+
+type RestoreNoPgToolsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreNoPgToolsErr) Reset() {
+	*x = RestoreNoPgToolsErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreNoPgToolsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreNoPgToolsErr) ProtoMessage() {}
+
+func (x *RestoreNoPgToolsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreNoPgToolsErr.ProtoReflect.Descriptor instead.
+func (*RestoreNoPgToolsErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{26}
+}
+
+type RestoreOldPgToolsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreOldPgToolsErr) Reset() {
+	*x = RestoreOldPgToolsErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreOldPgToolsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreOldPgToolsErr) ProtoMessage() {}
+
+func (x *RestoreOldPgToolsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreOldPgToolsErr.ProtoReflect.Descriptor instead.
+func (*RestoreOldPgToolsErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{27}
+}
+
+type RestoreNoCreatedbErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreNoCreatedbErr) Reset() {
+	*x = RestoreNoCreatedbErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreNoCreatedbErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreNoCreatedbErr) ProtoMessage() {}
+
+func (x *RestoreNoCreatedbErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreNoCreatedbErr.ProtoReflect.Descriptor instead.
+func (*RestoreNoCreatedbErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{28}
+}
+
+type RestoreNotOwnerErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreNotOwnerErr) Reset() {
+	*x = RestoreNotOwnerErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreNotOwnerErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreNotOwnerErr) ProtoMessage() {}
+
+func (x *RestoreNotOwnerErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreNotOwnerErr.ProtoReflect.Descriptor instead.
+func (*RestoreNotOwnerErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{29}
+}
+
+type BackupBusyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupBusyErr) Reset() {
+	*x = BackupBusyErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupBusyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupBusyErr) ProtoMessage() {}
+
+func (x *BackupBusyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupBusyErr.ProtoReflect.Descriptor instead.
+func (*BackupBusyErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{30}
+}
+
+type RequestsRunningErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestsRunningErr) Reset() {
+	*x = RequestsRunningErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestsRunningErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestsRunningErr) ProtoMessage() {}
+
+func (x *RequestsRunningErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestsRunningErr.ProtoReflect.Descriptor instead.
+func (*RequestsRunningErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{31}
+}
+
+type SafetyBackupFailedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SafetyBackupFailedErr) Reset() {
+	*x = SafetyBackupFailedErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SafetyBackupFailedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SafetyBackupFailedErr) ProtoMessage() {}
+
+func (x *SafetyBackupFailedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SafetyBackupFailedErr.ProtoReflect.Descriptor instead.
+func (*SafetyBackupFailedErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{32}
+}
+
+type RestoreFailedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RestoreFailedErr) Reset() {
+	*x = RestoreFailedErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RestoreFailedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RestoreFailedErr) ProtoMessage() {}
+
+func (x *RestoreFailedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RestoreFailedErr.ProtoReflect.Descriptor instead.
+func (*RestoreFailedErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *RestoreFailedErr) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type RollbackFailedErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	PreRestoreName string                 `protobuf:"bytes,2,opt,name=pre_restore_name,json=preRestoreName,proto3" json:"pre_restore_name,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *RollbackFailedErr) Reset() {
+	*x = RollbackFailedErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RollbackFailedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RollbackFailedErr) ProtoMessage() {}
+
+func (x *RollbackFailedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RollbackFailedErr.ProtoReflect.Descriptor instead.
+func (*RollbackFailedErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RollbackFailedErr) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RollbackFailedErr) GetPreRestoreName() string {
+	if x != nil {
+		return x.PreRestoreName
+	}
+	return ""
+}
+
+type PgDumpMissingErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PgDumpMissingErr) Reset() {
+	*x = PgDumpMissingErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PgDumpMissingErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PgDumpMissingErr) ProtoMessage() {}
+
+func (x *PgDumpMissingErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PgDumpMissingErr.ProtoReflect.Descriptor instead.
+func (*PgDumpMissingErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{35}
+}
+
+type BackupServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*BackupServiceErr_EngineMismatch
+	//	*BackupServiceErr_InvalidFile
+	//	*BackupServiceErr_TooNew
+	//	*BackupServiceErr_ConfirmMismatch
+	//	*BackupServiceErr_RestoreNoPgTools
+	//	*BackupServiceErr_RestoreOldPgTools
+	//	*BackupServiceErr_RestoreNoCreatedb
+	//	*BackupServiceErr_RestoreNotOwner
+	//	*BackupServiceErr_Busy
+	//	*BackupServiceErr_RequestsRunning
+	//	*BackupServiceErr_SafetyBackupFailed
+	//	*BackupServiceErr_RestoreFailed
+	//	*BackupServiceErr_RollbackFailed
+	//	*BackupServiceErr_PgDumpMissing
+	Error         isBackupServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BackupServiceErr) Reset() {
+	*x = BackupServiceErr{}
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BackupServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BackupServiceErr) ProtoMessage() {}
+
+func (x *BackupServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_backup_iface_v1_backup_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BackupServiceErr.ProtoReflect.Descriptor instead.
+func (*BackupServiceErr) Descriptor() ([]byte, []int) {
+	return file_backup_iface_v1_backup_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *BackupServiceErr) GetError() isBackupServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetEngineMismatch() *BackupEngineMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_EngineMismatch); ok {
+			return x.EngineMismatch
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetInvalidFile() *BackupInvalidFileErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_InvalidFile); ok {
+			return x.InvalidFile
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetTooNew() *BackupTooNewErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_TooNew); ok {
+			return x.TooNew
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetConfirmMismatch() *BackupConfirmMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_ConfirmMismatch); ok {
+			return x.ConfirmMismatch
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRestoreNoPgTools() *RestoreNoPgToolsErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RestoreNoPgTools); ok {
+			return x.RestoreNoPgTools
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRestoreOldPgTools() *RestoreOldPgToolsErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RestoreOldPgTools); ok {
+			return x.RestoreOldPgTools
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRestoreNoCreatedb() *RestoreNoCreatedbErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RestoreNoCreatedb); ok {
+			return x.RestoreNoCreatedb
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRestoreNotOwner() *RestoreNotOwnerErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RestoreNotOwner); ok {
+			return x.RestoreNotOwner
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetBusy() *BackupBusyErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_Busy); ok {
+			return x.Busy
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRequestsRunning() *RequestsRunningErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RequestsRunning); ok {
+			return x.RequestsRunning
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetSafetyBackupFailed() *SafetyBackupFailedErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_SafetyBackupFailed); ok {
+			return x.SafetyBackupFailed
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRestoreFailed() *RestoreFailedErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RestoreFailed); ok {
+			return x.RestoreFailed
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetRollbackFailed() *RollbackFailedErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_RollbackFailed); ok {
+			return x.RollbackFailed
+		}
+	}
+	return nil
+}
+
+func (x *BackupServiceErr) GetPgDumpMissing() *PgDumpMissingErr {
+	if x != nil {
+		if x, ok := x.Error.(*BackupServiceErr_PgDumpMissing); ok {
+			return x.PgDumpMissing
+		}
+	}
+	return nil
+}
+
+type isBackupServiceErr_Error interface {
+	isBackupServiceErr_Error()
+}
+
+type BackupServiceErr_EngineMismatch struct {
+	EngineMismatch *BackupEngineMismatchErr `protobuf:"bytes,1,opt,name=engine_mismatch,json=engineMismatch,proto3,oneof"`
+}
+
+type BackupServiceErr_InvalidFile struct {
+	InvalidFile *BackupInvalidFileErr `protobuf:"bytes,2,opt,name=invalid_file,json=invalidFile,proto3,oneof"`
+}
+
+type BackupServiceErr_TooNew struct {
+	TooNew *BackupTooNewErr `protobuf:"bytes,3,opt,name=too_new,json=tooNew,proto3,oneof"`
+}
+
+type BackupServiceErr_ConfirmMismatch struct {
+	ConfirmMismatch *BackupConfirmMismatchErr `protobuf:"bytes,4,opt,name=confirm_mismatch,json=confirmMismatch,proto3,oneof"`
+}
+
+type BackupServiceErr_RestoreNoPgTools struct {
+	RestoreNoPgTools *RestoreNoPgToolsErr `protobuf:"bytes,5,opt,name=restore_no_pg_tools,json=restoreNoPgTools,proto3,oneof"`
+}
+
+type BackupServiceErr_RestoreOldPgTools struct {
+	RestoreOldPgTools *RestoreOldPgToolsErr `protobuf:"bytes,6,opt,name=restore_old_pg_tools,json=restoreOldPgTools,proto3,oneof"`
+}
+
+type BackupServiceErr_RestoreNoCreatedb struct {
+	RestoreNoCreatedb *RestoreNoCreatedbErr `protobuf:"bytes,7,opt,name=restore_no_createdb,json=restoreNoCreatedb,proto3,oneof"`
+}
+
+type BackupServiceErr_RestoreNotOwner struct {
+	RestoreNotOwner *RestoreNotOwnerErr `protobuf:"bytes,8,opt,name=restore_not_owner,json=restoreNotOwner,proto3,oneof"`
+}
+
+type BackupServiceErr_Busy struct {
+	Busy *BackupBusyErr `protobuf:"bytes,9,opt,name=busy,proto3,oneof"`
+}
+
+type BackupServiceErr_RequestsRunning struct {
+	RequestsRunning *RequestsRunningErr `protobuf:"bytes,10,opt,name=requests_running,json=requestsRunning,proto3,oneof"`
+}
+
+type BackupServiceErr_SafetyBackupFailed struct {
+	SafetyBackupFailed *SafetyBackupFailedErr `protobuf:"bytes,11,opt,name=safety_backup_failed,json=safetyBackupFailed,proto3,oneof"`
+}
+
+type BackupServiceErr_RestoreFailed struct {
+	RestoreFailed *RestoreFailedErr `protobuf:"bytes,12,opt,name=restore_failed,json=restoreFailed,proto3,oneof"`
+}
+
+type BackupServiceErr_RollbackFailed struct {
+	RollbackFailed *RollbackFailedErr `protobuf:"bytes,13,opt,name=rollback_failed,json=rollbackFailed,proto3,oneof"`
+}
+
+type BackupServiceErr_PgDumpMissing struct {
+	PgDumpMissing *PgDumpMissingErr `protobuf:"bytes,14,opt,name=pg_dump_missing,json=pgDumpMissing,proto3,oneof"`
+}
+
+func (*BackupServiceErr_EngineMismatch) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_InvalidFile) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_TooNew) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_ConfirmMismatch) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RestoreNoPgTools) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RestoreOldPgTools) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RestoreNoCreatedb) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RestoreNotOwner) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_Busy) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RequestsRunning) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_SafetyBackupFailed) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RestoreFailed) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_RollbackFailed) isBackupServiceErr_Error() {}
+
+func (*BackupServiceErr_PgDumpMissing) isBackupServiceErr_Error() {}
+
 var File_backup_iface_v1_backup_proto protoreflect.FileDescriptor
 
 const file_backup_iface_v1_backup_proto_rawDesc = "" +
@@ -1378,7 +2244,49 @@ const file_backup_iface_v1_backup_proto_rawDesc = "" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x120\n" +
 	"\x04step\x18\x02 \x01(\x0e2\x1c.backup_iface.v1.RestoreStepR\x04step\x12\x1d\n" +
 	"\n" +
-	"started_at\x18\x03 \x01(\x03R\tstartedAt*\xa9\x01\n" +
+	"started_at\x18\x03 \x01(\x03R\tstartedAt\"w\n" +
+	"\x17BackupEngineMismatchErr\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\rbackup_engine\x18\x02 \x01(\tR\fbackupEngine\x12#\n" +
+	"\rserver_engine\x18\x03 \x01(\tR\fserverEngine\"*\n" +
+	"\x14BackupInvalidFileErr\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"o\n" +
+	"\x0fBackupTooNewErr\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\rbackup_schema\x18\x02 \x01(\x03R\fbackupSchema\x12#\n" +
+	"\rserver_schema\x18\x03 \x01(\x03R\fserverSchema\"6\n" +
+	"\x18BackupConfirmMismatchErr\x12\x1a\n" +
+	"\bexpected\x18\x01 \x01(\tR\bexpected\"\x15\n" +
+	"\x13RestoreNoPgToolsErr\"\x16\n" +
+	"\x14RestoreOldPgToolsErr\"\x16\n" +
+	"\x14RestoreNoCreatedbErr\"\x14\n" +
+	"\x12RestoreNotOwnerErr\"\x0f\n" +
+	"\rBackupBusyErr\"\x14\n" +
+	"\x12RequestsRunningErr\"\x17\n" +
+	"\x15SafetyBackupFailedErr\"&\n" +
+	"\x10RestoreFailedErr\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"Q\n" +
+	"\x11RollbackFailedErr\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12(\n" +
+	"\x10pre_restore_name\x18\x02 \x01(\tR\x0epreRestoreName\"\x12\n" +
+	"\x10PgDumpMissingErr\"\xfa\b\n" +
+	"\x10BackupServiceErr\x12S\n" +
+	"\x0fengine_mismatch\x18\x01 \x01(\v2(.backup_iface.v1.BackupEngineMismatchErrH\x00R\x0eengineMismatch\x12J\n" +
+	"\finvalid_file\x18\x02 \x01(\v2%.backup_iface.v1.BackupInvalidFileErrH\x00R\vinvalidFile\x12;\n" +
+	"\atoo_new\x18\x03 \x01(\v2 .backup_iface.v1.BackupTooNewErrH\x00R\x06tooNew\x12V\n" +
+	"\x10confirm_mismatch\x18\x04 \x01(\v2).backup_iface.v1.BackupConfirmMismatchErrH\x00R\x0fconfirmMismatch\x12U\n" +
+	"\x13restore_no_pg_tools\x18\x05 \x01(\v2$.backup_iface.v1.RestoreNoPgToolsErrH\x00R\x10restoreNoPgTools\x12X\n" +
+	"\x14restore_old_pg_tools\x18\x06 \x01(\v2%.backup_iface.v1.RestoreOldPgToolsErrH\x00R\x11restoreOldPgTools\x12W\n" +
+	"\x13restore_no_createdb\x18\a \x01(\v2%.backup_iface.v1.RestoreNoCreatedbErrH\x00R\x11restoreNoCreatedb\x12Q\n" +
+	"\x11restore_not_owner\x18\b \x01(\v2#.backup_iface.v1.RestoreNotOwnerErrH\x00R\x0frestoreNotOwner\x124\n" +
+	"\x04busy\x18\t \x01(\v2\x1e.backup_iface.v1.BackupBusyErrH\x00R\x04busy\x12P\n" +
+	"\x10requests_running\x18\n" +
+	" \x01(\v2#.backup_iface.v1.RequestsRunningErrH\x00R\x0frequestsRunning\x12Z\n" +
+	"\x14safety_backup_failed\x18\v \x01(\v2&.backup_iface.v1.SafetyBackupFailedErrH\x00R\x12safetyBackupFailed\x12J\n" +
+	"\x0erestore_failed\x18\f \x01(\v2!.backup_iface.v1.RestoreFailedErrH\x00R\rrestoreFailed\x12M\n" +
+	"\x0frollback_failed\x18\r \x01(\v2\".backup_iface.v1.RollbackFailedErrH\x00R\x0erollbackFailed\x12K\n" +
+	"\x0fpg_dump_missing\x18\x0e \x01(\v2!.backup_iface.v1.PgDumpMissingErrH\x00R\rpgDumpMissingB\a\n" +
+	"\x05error*\xa9\x01\n" +
 	"\n" +
 	"BackupKind\x12\x1b\n" +
 	"\x17BACKUP_KIND_UNSPECIFIED\x10\x00\x12\x16\n" +
@@ -1418,7 +2326,7 @@ func file_backup_iface_v1_backup_proto_rawDescGZIP() []byte {
 }
 
 var file_backup_iface_v1_backup_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_backup_iface_v1_backup_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_backup_iface_v1_backup_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_backup_iface_v1_backup_proto_goTypes = []any{
 	(BackupKind)(0),                   // 0: backup_iface.v1.BackupKind
 	(RestoreStep)(0),                  // 1: backup_iface.v1.RestoreStep
@@ -1444,6 +2352,21 @@ var file_backup_iface_v1_backup_proto_goTypes = []any{
 	(*RestoreBackupResponse)(nil),     // 21: backup_iface.v1.RestoreBackupResponse
 	(*GetRestoreStatusRequest)(nil),   // 22: backup_iface.v1.GetRestoreStatusRequest
 	(*GetRestoreStatusResponse)(nil),  // 23: backup_iface.v1.GetRestoreStatusResponse
+	(*BackupEngineMismatchErr)(nil),   // 24: backup_iface.v1.BackupEngineMismatchErr
+	(*BackupInvalidFileErr)(nil),      // 25: backup_iface.v1.BackupInvalidFileErr
+	(*BackupTooNewErr)(nil),           // 26: backup_iface.v1.BackupTooNewErr
+	(*BackupConfirmMismatchErr)(nil),  // 27: backup_iface.v1.BackupConfirmMismatchErr
+	(*RestoreNoPgToolsErr)(nil),       // 28: backup_iface.v1.RestoreNoPgToolsErr
+	(*RestoreOldPgToolsErr)(nil),      // 29: backup_iface.v1.RestoreOldPgToolsErr
+	(*RestoreNoCreatedbErr)(nil),      // 30: backup_iface.v1.RestoreNoCreatedbErr
+	(*RestoreNotOwnerErr)(nil),        // 31: backup_iface.v1.RestoreNotOwnerErr
+	(*BackupBusyErr)(nil),             // 32: backup_iface.v1.BackupBusyErr
+	(*RequestsRunningErr)(nil),        // 33: backup_iface.v1.RequestsRunningErr
+	(*SafetyBackupFailedErr)(nil),     // 34: backup_iface.v1.SafetyBackupFailedErr
+	(*RestoreFailedErr)(nil),          // 35: backup_iface.v1.RestoreFailedErr
+	(*RollbackFailedErr)(nil),         // 36: backup_iface.v1.RollbackFailedErr
+	(*PgDumpMissingErr)(nil),          // 37: backup_iface.v1.PgDumpMissingErr
+	(*BackupServiceErr)(nil),          // 38: backup_iface.v1.BackupServiceErr
 }
 var file_backup_iface_v1_backup_proto_depIdxs = []int32{
 	0,  // 0: backup_iface.v1.Backup.kind:type_name -> backup_iface.v1.BackupKind
@@ -1456,29 +2379,43 @@ var file_backup_iface_v1_backup_proto_depIdxs = []int32{
 	13, // 7: backup_iface.v1.SetBackupScheduleRequest.schedule:type_name -> backup_iface.v1.BackupSchedule
 	13, // 8: backup_iface.v1.SetBackupScheduleResponse.schedule:type_name -> backup_iface.v1.BackupSchedule
 	1,  // 9: backup_iface.v1.GetRestoreStatusResponse.step:type_name -> backup_iface.v1.RestoreStep
-	3,  // 10: backup_iface.v1.BackupService.CreateBackup:input_type -> backup_iface.v1.CreateBackupRequest
-	5,  // 11: backup_iface.v1.BackupService.ListBackups:input_type -> backup_iface.v1.ListBackupsRequest
-	7,  // 12: backup_iface.v1.BackupService.DeleteBackup:input_type -> backup_iface.v1.DeleteBackupRequest
-	9,  // 13: backup_iface.v1.BackupService.DownloadBackup:input_type -> backup_iface.v1.DownloadBackupRequest
-	11, // 14: backup_iface.v1.BackupService.UploadBackup:input_type -> backup_iface.v1.UploadBackupRequest
-	16, // 15: backup_iface.v1.BackupService.GetBackupSettings:input_type -> backup_iface.v1.GetBackupSettingsRequest
-	18, // 16: backup_iface.v1.BackupService.SetBackupSchedule:input_type -> backup_iface.v1.SetBackupScheduleRequest
-	20, // 17: backup_iface.v1.BackupService.RestoreBackup:input_type -> backup_iface.v1.RestoreBackupRequest
-	22, // 18: backup_iface.v1.BackupService.GetRestoreStatus:input_type -> backup_iface.v1.GetRestoreStatusRequest
-	4,  // 19: backup_iface.v1.BackupService.CreateBackup:output_type -> backup_iface.v1.CreateBackupResponse
-	6,  // 20: backup_iface.v1.BackupService.ListBackups:output_type -> backup_iface.v1.ListBackupsResponse
-	8,  // 21: backup_iface.v1.BackupService.DeleteBackup:output_type -> backup_iface.v1.DeleteBackupResponse
-	10, // 22: backup_iface.v1.BackupService.DownloadBackup:output_type -> backup_iface.v1.DownloadBackupResponse
-	12, // 23: backup_iface.v1.BackupService.UploadBackup:output_type -> backup_iface.v1.UploadBackupResponse
-	17, // 24: backup_iface.v1.BackupService.GetBackupSettings:output_type -> backup_iface.v1.GetBackupSettingsResponse
-	19, // 25: backup_iface.v1.BackupService.SetBackupSchedule:output_type -> backup_iface.v1.SetBackupScheduleResponse
-	21, // 26: backup_iface.v1.BackupService.RestoreBackup:output_type -> backup_iface.v1.RestoreBackupResponse
-	23, // 27: backup_iface.v1.BackupService.GetRestoreStatus:output_type -> backup_iface.v1.GetRestoreStatusResponse
-	19, // [19:28] is the sub-list for method output_type
-	10, // [10:19] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	24, // 10: backup_iface.v1.BackupServiceErr.engine_mismatch:type_name -> backup_iface.v1.BackupEngineMismatchErr
+	25, // 11: backup_iface.v1.BackupServiceErr.invalid_file:type_name -> backup_iface.v1.BackupInvalidFileErr
+	26, // 12: backup_iface.v1.BackupServiceErr.too_new:type_name -> backup_iface.v1.BackupTooNewErr
+	27, // 13: backup_iface.v1.BackupServiceErr.confirm_mismatch:type_name -> backup_iface.v1.BackupConfirmMismatchErr
+	28, // 14: backup_iface.v1.BackupServiceErr.restore_no_pg_tools:type_name -> backup_iface.v1.RestoreNoPgToolsErr
+	29, // 15: backup_iface.v1.BackupServiceErr.restore_old_pg_tools:type_name -> backup_iface.v1.RestoreOldPgToolsErr
+	30, // 16: backup_iface.v1.BackupServiceErr.restore_no_createdb:type_name -> backup_iface.v1.RestoreNoCreatedbErr
+	31, // 17: backup_iface.v1.BackupServiceErr.restore_not_owner:type_name -> backup_iface.v1.RestoreNotOwnerErr
+	32, // 18: backup_iface.v1.BackupServiceErr.busy:type_name -> backup_iface.v1.BackupBusyErr
+	33, // 19: backup_iface.v1.BackupServiceErr.requests_running:type_name -> backup_iface.v1.RequestsRunningErr
+	34, // 20: backup_iface.v1.BackupServiceErr.safety_backup_failed:type_name -> backup_iface.v1.SafetyBackupFailedErr
+	35, // 21: backup_iface.v1.BackupServiceErr.restore_failed:type_name -> backup_iface.v1.RestoreFailedErr
+	36, // 22: backup_iface.v1.BackupServiceErr.rollback_failed:type_name -> backup_iface.v1.RollbackFailedErr
+	37, // 23: backup_iface.v1.BackupServiceErr.pg_dump_missing:type_name -> backup_iface.v1.PgDumpMissingErr
+	3,  // 24: backup_iface.v1.BackupService.CreateBackup:input_type -> backup_iface.v1.CreateBackupRequest
+	5,  // 25: backup_iface.v1.BackupService.ListBackups:input_type -> backup_iface.v1.ListBackupsRequest
+	7,  // 26: backup_iface.v1.BackupService.DeleteBackup:input_type -> backup_iface.v1.DeleteBackupRequest
+	9,  // 27: backup_iface.v1.BackupService.DownloadBackup:input_type -> backup_iface.v1.DownloadBackupRequest
+	11, // 28: backup_iface.v1.BackupService.UploadBackup:input_type -> backup_iface.v1.UploadBackupRequest
+	16, // 29: backup_iface.v1.BackupService.GetBackupSettings:input_type -> backup_iface.v1.GetBackupSettingsRequest
+	18, // 30: backup_iface.v1.BackupService.SetBackupSchedule:input_type -> backup_iface.v1.SetBackupScheduleRequest
+	20, // 31: backup_iface.v1.BackupService.RestoreBackup:input_type -> backup_iface.v1.RestoreBackupRequest
+	22, // 32: backup_iface.v1.BackupService.GetRestoreStatus:input_type -> backup_iface.v1.GetRestoreStatusRequest
+	4,  // 33: backup_iface.v1.BackupService.CreateBackup:output_type -> backup_iface.v1.CreateBackupResponse
+	6,  // 34: backup_iface.v1.BackupService.ListBackups:output_type -> backup_iface.v1.ListBackupsResponse
+	8,  // 35: backup_iface.v1.BackupService.DeleteBackup:output_type -> backup_iface.v1.DeleteBackupResponse
+	10, // 36: backup_iface.v1.BackupService.DownloadBackup:output_type -> backup_iface.v1.DownloadBackupResponse
+	12, // 37: backup_iface.v1.BackupService.UploadBackup:output_type -> backup_iface.v1.UploadBackupResponse
+	17, // 38: backup_iface.v1.BackupService.GetBackupSettings:output_type -> backup_iface.v1.GetBackupSettingsResponse
+	19, // 39: backup_iface.v1.BackupService.SetBackupSchedule:output_type -> backup_iface.v1.SetBackupScheduleResponse
+	21, // 40: backup_iface.v1.BackupService.RestoreBackup:output_type -> backup_iface.v1.RestoreBackupResponse
+	23, // 41: backup_iface.v1.BackupService.GetRestoreStatus:output_type -> backup_iface.v1.GetRestoreStatusResponse
+	33, // [33:42] is the sub-list for method output_type
+	24, // [24:33] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_backup_iface_v1_backup_proto_init() }
@@ -1486,13 +2423,29 @@ func file_backup_iface_v1_backup_proto_init() {
 	if File_backup_iface_v1_backup_proto != nil {
 		return
 	}
+	file_backup_iface_v1_backup_proto_msgTypes[36].OneofWrappers = []any{
+		(*BackupServiceErr_EngineMismatch)(nil),
+		(*BackupServiceErr_InvalidFile)(nil),
+		(*BackupServiceErr_TooNew)(nil),
+		(*BackupServiceErr_ConfirmMismatch)(nil),
+		(*BackupServiceErr_RestoreNoPgTools)(nil),
+		(*BackupServiceErr_RestoreOldPgTools)(nil),
+		(*BackupServiceErr_RestoreNoCreatedb)(nil),
+		(*BackupServiceErr_RestoreNotOwner)(nil),
+		(*BackupServiceErr_Busy)(nil),
+		(*BackupServiceErr_RequestsRunning)(nil),
+		(*BackupServiceErr_SafetyBackupFailed)(nil),
+		(*BackupServiceErr_RestoreFailed)(nil),
+		(*BackupServiceErr_RollbackFailed)(nil),
+		(*BackupServiceErr_PgDumpMissing)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_backup_iface_v1_backup_proto_rawDesc), len(file_backup_iface_v1_backup_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   22,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

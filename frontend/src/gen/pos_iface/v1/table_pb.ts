@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file pos_iface/v1/table.proto.
  */
 export const file_pos_iface_v1_table: GenFile = /*@__PURE__*/
-  fileDesc("Chhwb3NfaWZhY2UvdjEvdGFibGUucHJvdG8SDHBvc19pZmFjZS52MSJOCglUYWJsZUFyZWESCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRISCgpzb3J0X29yZGVyGAMgASgFEhMKC3RhYmxlX2NvdW50GAQgASgFIpICCgtEaW5pbmdUYWJsZRIKCgJpZBgBIAEoCRIPCgdhcmVhX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSDQoFc2VhdHMYBCABKAUSEgoKc29ydF9vcmRlchgFIAEoBRISCgpiaWxsX2NvdW50GAYgASgFEhMKC2d1ZXN0X2NvdW50GAcgASgFEg0KBXRvdGFsGAggASgDEhEKCW9wZW5lZF9hdBgJIAEoAxITCgt3YWl0ZXJfbmFtZRgKIAEoCRISCgppdGVtX2NvdW50GAsgASgFEhQKDHVuc2VudF9jb3VudBgMIAEoBRIWCg5iaWxsX3JlcXVlc3RlZBgNIAEoCBITCgtyZWFkeV9jb3VudBgOIAEoBSIRCg9HZXRGbG9vclJlcXVlc3QirgEKEEdldEZsb29yUmVzcG9uc2USJgoFYXJlYXMYASADKAsyFy5wb3NfaWZhY2UudjEuVGFibGVBcmVhEikKBnRhYmxlcxgCIAMoCzIZLnBvc19pZmFjZS52MS5EaW5pbmdUYWJsZRIdChVvcGVuX3Rvb19sb25nX21pbnV0ZXMYAyABKAUSFQoNdGFrZWF3YXlfb3BlbhgEIAEoBRIRCglvam9sX29wZW4YBSABKAUiIQoRQ3JlYXRlQXJlYVJlcXVlc3QSDAoEbmFtZRgBIAEoCSI7ChJDcmVhdGVBcmVhUmVzcG9uc2USJQoEYXJlYRgBIAEoCzIXLnBvc19pZmFjZS52MS5UYWJsZUFyZWEiVQoRVXBkYXRlQXJlYVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIXCgpzb3J0X29yZGVyGAMgASgFSACIAQFCDQoLX3NvcnRfb3JkZXIiOwoSVXBkYXRlQXJlYVJlc3BvbnNlEiUKBGFyZWEYASABKAsyFy5wb3NfaWZhY2UudjEuVGFibGVBcmVhIh8KEURlbGV0ZUFyZWFSZXF1ZXN0EgoKAmlkGAEgASgJIhQKEkRlbGV0ZUFyZWFSZXNwb25zZSJCChJDcmVhdGVUYWJsZVJlcXVlc3QSDwoHYXJlYV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBXNlYXRzGAMgASgFIj8KE0NyZWF0ZVRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUiTgoSVXBkYXRlVGFibGVSZXF1ZXN0EgoKAmlkGAEgASgJEg8KB2FyZWFfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRINCgVzZWF0cxgEIAEoBSI/ChNVcGRhdGVUYWJsZVJlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlIiAKEkRlbGV0ZVRhYmxlUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNEZWxldGVUYWJsZVJlc3BvbnNlIjgKF1NldFRhYmxlU2V0dGluZ3NSZXF1ZXN0Eh0KFW9wZW5fdG9vX2xvbmdfbWludXRlcxgBIAEoBSI5ChhTZXRUYWJsZVNldHRpbmdzUmVzcG9uc2USHQoVb3Blbl90b29fbG9uZ19taW51dGVzGAEgASgFIjkKEE9wZW5UYWJsZVJlcXVlc3QSEAoIdGFibGVfaWQYASABKAkSEwoLZ3Vlc3RfY291bnQYAiABKAUicQoRT3BlblRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUSIQoFYmlsbHMYAiADKAsyEi5wb3NfaWZhY2UudjEuU2FsZRIPCgdyZXN1bWVkGAMgASgIIiMKD0dldFRhYmxlUmVxdWVzdBIQCgh0YWJsZV9pZBgBIAEoCSJfChBHZXRUYWJsZVJlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlEiEKBWJpbGxzGAIgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiOQoQU2V0R3Vlc3RzUmVxdWVzdBIQCgh0YWJsZV9pZBgBIAEoCRITCgtndWVzdF9jb3VudBgCIAEoBSI9ChFTZXRHdWVzdHNSZXNwb25zZRIoCgV0YWJsZRgBIAEoCzIZLnBvc19pZmFjZS52MS5EaW5pbmdUYWJsZSI+ChBNb3ZlVGFibGVSZXF1ZXN0EhUKDWZyb21fdGFibGVfaWQYASABKAkSEwoLdG9fdGFibGVfaWQYAiABKAkiPQoRTW92ZVRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUiQgoSTWVyZ2VUYWJsZXNSZXF1ZXN0EhUKDWZyb21fdGFibGVfaWQYASABKAkSFQoNaW50b190YWJsZV9pZBgCIAEoCSJiChNNZXJnZVRhYmxlc1Jlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlEiEKBWJpbGxzGAIgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiKQoJU3BsaXRMaW5lEg8KB2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFImEKEFNwbGl0QmlsbFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRImCgVsaW5lcxgCIAMoCzIXLnBvc19pZmFjZS52MS5TcGxpdExpbmUSFAoMaW50b19zYWxlX2lkGAMgASgJIjYKEVNwbGl0QmlsbFJlc3BvbnNlEiEKBWJpbGxzGAEgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiMwoRU3BsaXRFcXVhbFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRINCgVwYXJ0cxgCIAEoBSI2ChJTcGxpdEVxdWFsUmVzcG9uc2USIAoEYmlsbBgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIiUKElJlcXVlc3RCaWxsUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJIjcKE1JlcXVlc3RCaWxsUmVzcG9uc2USIAoEYmlsbBgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIiUKEUNsb3NlVGFibGVSZXF1ZXN0EhAKCHRhYmxlX2lkGAEgASgJIhQKEkNsb3NlVGFibGVSZXNwb25zZTKdDAoMVGFibGVTZXJ2aWNlElQKCEdldEZsb29yEh0ucG9zX2lmYWNlLnYxLkdldEZsb29yUmVxdWVzdBoeLnBvc19pZmFjZS52MS5HZXRGbG9vclJlc3BvbnNlIgmKtRgFAQIDBAUSVwoKQ3JlYXRlQXJlYRIfLnBvc19pZmFjZS52MS5DcmVhdGVBcmVhUmVxdWVzdBogLnBvc19pZmFjZS52MS5DcmVhdGVBcmVhUmVzcG9uc2UiBoq1GAIBAhJXCgpVcGRhdGVBcmVhEh8ucG9zX2lmYWNlLnYxLlVwZGF0ZUFyZWFSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLlVwZGF0ZUFyZWFSZXNwb25zZSIGirUYAgECElcKCkRlbGV0ZUFyZWESHy5wb3NfaWZhY2UudjEuRGVsZXRlQXJlYVJlcXVlc3QaIC5wb3NfaWZhY2UudjEuRGVsZXRlQXJlYVJlc3BvbnNlIgaKtRgCAQISWgoLQ3JlYXRlVGFibGUSIC5wb3NfaWZhY2UudjEuQ3JlYXRlVGFibGVSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLkNyZWF0ZVRhYmxlUmVzcG9uc2UiBoq1GAIBAhJaCgtVcGRhdGVUYWJsZRIgLnBvc19pZmFjZS52MS5VcGRhdGVUYWJsZVJlcXVlc3QaIS5wb3NfaWZhY2UudjEuVXBkYXRlVGFibGVSZXNwb25zZSIGirUYAgECEloKC0RlbGV0ZVRhYmxlEiAucG9zX2lmYWNlLnYxLkRlbGV0ZVRhYmxlUmVxdWVzdBohLnBvc19pZmFjZS52MS5EZWxldGVUYWJsZVJlc3BvbnNlIgaKtRgCAQISaAoQU2V0VGFibGVTZXR0aW5ncxIlLnBvc19pZmFjZS52MS5TZXRUYWJsZVNldHRpbmdzUmVxdWVzdBomLnBvc19pZmFjZS52MS5TZXRUYWJsZVNldHRpbmdzUmVzcG9uc2UiBYq1GAEBElcKCU9wZW5UYWJsZRIeLnBvc19pZmFjZS52MS5PcGVuVGFibGVSZXF1ZXN0Gh8ucG9zX2lmYWNlLnYxLk9wZW5UYWJsZVJlc3BvbnNlIgmKtRgFAQIDBAUSVAoIR2V0VGFibGUSHS5wb3NfaWZhY2UudjEuR2V0VGFibGVSZXF1ZXN0Gh4ucG9zX2lmYWNlLnYxLkdldFRhYmxlUmVzcG9uc2UiCYq1GAUBAgMEBRJXCglTZXRHdWVzdHMSHi5wb3NfaWZhY2UudjEuU2V0R3Vlc3RzUmVxdWVzdBofLnBvc19pZmFjZS52MS5TZXRHdWVzdHNSZXNwb25zZSIJirUYBQECAwQFElcKCU1vdmVUYWJsZRIeLnBvc19pZmFjZS52MS5Nb3ZlVGFibGVSZXF1ZXN0Gh8ucG9zX2lmYWNlLnYxLk1vdmVUYWJsZVJlc3BvbnNlIgmKtRgFAQIDBAUSXQoLTWVyZ2VUYWJsZXMSIC5wb3NfaWZhY2UudjEuTWVyZ2VUYWJsZXNSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLk1lcmdlVGFibGVzUmVzcG9uc2UiCYq1GAUBAgMEBRJXCglTcGxpdEJpbGwSHi5wb3NfaWZhY2UudjEuU3BsaXRCaWxsUmVxdWVzdBofLnBvc19pZmFjZS52MS5TcGxpdEJpbGxSZXNwb25zZSIJirUYBQECAwQFEloKClNwbGl0RXF1YWwSHy5wb3NfaWZhY2UudjEuU3BsaXRFcXVhbFJlcXVlc3QaIC5wb3NfaWZhY2UudjEuU3BsaXRFcXVhbFJlc3BvbnNlIgmKtRgFAQIDBAUSXQoLUmVxdWVzdEJpbGwSIC5wb3NfaWZhY2UudjEuUmVxdWVzdEJpbGxSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLlJlcXVlc3RCaWxsUmVzcG9uc2UiCYq1GAUBAgMEBRJaCgpDbG9zZVRhYmxlEh8ucG9zX2lmYWNlLnYxLkNsb3NlVGFibGVSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLkNsb3NlVGFibGVSZXNwb25zZSIJirUYBQECAwQFQjlaN2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vcG9zX2lmYWNlL3YxO3Bvc2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_pos_iface_v1_sale]);
+  fileDesc("Chhwb3NfaWZhY2UvdjEvdGFibGUucHJvdG8SDHBvc19pZmFjZS52MSJOCglUYWJsZUFyZWESCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRISCgpzb3J0X29yZGVyGAMgASgFEhMKC3RhYmxlX2NvdW50GAQgASgFIpICCgtEaW5pbmdUYWJsZRIKCgJpZBgBIAEoCRIPCgdhcmVhX2lkGAIgASgJEgwKBG5hbWUYAyABKAkSDQoFc2VhdHMYBCABKAUSEgoKc29ydF9vcmRlchgFIAEoBRISCgpiaWxsX2NvdW50GAYgASgFEhMKC2d1ZXN0X2NvdW50GAcgASgFEg0KBXRvdGFsGAggASgDEhEKCW9wZW5lZF9hdBgJIAEoAxITCgt3YWl0ZXJfbmFtZRgKIAEoCRISCgppdGVtX2NvdW50GAsgASgFEhQKDHVuc2VudF9jb3VudBgMIAEoBRIWCg5iaWxsX3JlcXVlc3RlZBgNIAEoCBITCgtyZWFkeV9jb3VudBgOIAEoBSIRCg9HZXRGbG9vclJlcXVlc3QirgEKEEdldEZsb29yUmVzcG9uc2USJgoFYXJlYXMYASADKAsyFy5wb3NfaWZhY2UudjEuVGFibGVBcmVhEikKBnRhYmxlcxgCIAMoCzIZLnBvc19pZmFjZS52MS5EaW5pbmdUYWJsZRIdChVvcGVuX3Rvb19sb25nX21pbnV0ZXMYAyABKAUSFQoNdGFrZWF3YXlfb3BlbhgEIAEoBRIRCglvam9sX29wZW4YBSABKAUiIQoRQ3JlYXRlQXJlYVJlcXVlc3QSDAoEbmFtZRgBIAEoCSI7ChJDcmVhdGVBcmVhUmVzcG9uc2USJQoEYXJlYRgBIAEoCzIXLnBvc19pZmFjZS52MS5UYWJsZUFyZWEiVQoRVXBkYXRlQXJlYVJlcXVlc3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIXCgpzb3J0X29yZGVyGAMgASgFSACIAQFCDQoLX3NvcnRfb3JkZXIiOwoSVXBkYXRlQXJlYVJlc3BvbnNlEiUKBGFyZWEYASABKAsyFy5wb3NfaWZhY2UudjEuVGFibGVBcmVhIh8KEURlbGV0ZUFyZWFSZXF1ZXN0EgoKAmlkGAEgASgJIhQKEkRlbGV0ZUFyZWFSZXNwb25zZSJCChJDcmVhdGVUYWJsZVJlcXVlc3QSDwoHYXJlYV9pZBgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBXNlYXRzGAMgASgFIj8KE0NyZWF0ZVRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUiTgoSVXBkYXRlVGFibGVSZXF1ZXN0EgoKAmlkGAEgASgJEg8KB2FyZWFfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRINCgVzZWF0cxgEIAEoBSI/ChNVcGRhdGVUYWJsZVJlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlIiAKEkRlbGV0ZVRhYmxlUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNEZWxldGVUYWJsZVJlc3BvbnNlIjgKF1NldFRhYmxlU2V0dGluZ3NSZXF1ZXN0Eh0KFW9wZW5fdG9vX2xvbmdfbWludXRlcxgBIAEoBSI5ChhTZXRUYWJsZVNldHRpbmdzUmVzcG9uc2USHQoVb3Blbl90b29fbG9uZ19taW51dGVzGAEgASgFIjkKEE9wZW5UYWJsZVJlcXVlc3QSEAoIdGFibGVfaWQYASABKAkSEwoLZ3Vlc3RfY291bnQYAiABKAUicQoRT3BlblRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUSIQoFYmlsbHMYAiADKAsyEi5wb3NfaWZhY2UudjEuU2FsZRIPCgdyZXN1bWVkGAMgASgIIiMKD0dldFRhYmxlUmVxdWVzdBIQCgh0YWJsZV9pZBgBIAEoCSJfChBHZXRUYWJsZVJlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlEiEKBWJpbGxzGAIgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiOQoQU2V0R3Vlc3RzUmVxdWVzdBIQCgh0YWJsZV9pZBgBIAEoCRITCgtndWVzdF9jb3VudBgCIAEoBSI9ChFTZXRHdWVzdHNSZXNwb25zZRIoCgV0YWJsZRgBIAEoCzIZLnBvc19pZmFjZS52MS5EaW5pbmdUYWJsZSI+ChBNb3ZlVGFibGVSZXF1ZXN0EhUKDWZyb21fdGFibGVfaWQYASABKAkSEwoLdG9fdGFibGVfaWQYAiABKAkiPQoRTW92ZVRhYmxlUmVzcG9uc2USKAoFdGFibGUYASABKAsyGS5wb3NfaWZhY2UudjEuRGluaW5nVGFibGUiQgoSTWVyZ2VUYWJsZXNSZXF1ZXN0EhUKDWZyb21fdGFibGVfaWQYASABKAkSFQoNaW50b190YWJsZV9pZBgCIAEoCSJiChNNZXJnZVRhYmxlc1Jlc3BvbnNlEigKBXRhYmxlGAEgASgLMhkucG9zX2lmYWNlLnYxLkRpbmluZ1RhYmxlEiEKBWJpbGxzGAIgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiKQoJU3BsaXRMaW5lEg8KB2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFImEKEFNwbGl0QmlsbFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRImCgVsaW5lcxgCIAMoCzIXLnBvc19pZmFjZS52MS5TcGxpdExpbmUSFAoMaW50b19zYWxlX2lkGAMgASgJIjYKEVNwbGl0QmlsbFJlc3BvbnNlEiEKBWJpbGxzGAEgAygLMhIucG9zX2lmYWNlLnYxLlNhbGUiMwoRU3BsaXRFcXVhbFJlcXVlc3QSDwoHc2FsZV9pZBgBIAEoCRINCgVwYXJ0cxgCIAEoBSI2ChJTcGxpdEVxdWFsUmVzcG9uc2USIAoEYmlsbBgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIiUKElJlcXVlc3RCaWxsUmVxdWVzdBIPCgdzYWxlX2lkGAEgASgJIjcKE1JlcXVlc3RCaWxsUmVzcG9uc2USIAoEYmlsbBgBIAEoCzISLnBvc19pZmFjZS52MS5TYWxlIiUKEUNsb3NlVGFibGVSZXF1ZXN0EhAKCHRhYmxlX2lkGAEgASgJIhQKEkNsb3NlVGFibGVSZXNwb25zZSJMChBUYWJsZU5vdEVtcHR5RXJyEhAKCHRhYmxlX2lkGAEgASgJEhIKCnRhYmxlX25hbWUYAiABKAkSEgoKaXRlbV9jb3VudBgDIAEoBSJKCg9BcmVhTm90RW1wdHlFcnISDwoHYXJlYV9pZBgBIAEoCRIRCglhcmVhX25hbWUYAiABKAkSEwoLdGFibGVfY291bnQYAyABKAUiTwoTVGFibGVIYXNPcGVuQmlsbEVychIQCgh0YWJsZV9pZBgBIAEoCRISCgp0YWJsZV9uYW1lGAIgASgJEhIKCmJpbGxfY291bnQYAyABKAUiNAoMU2FtZVRhYmxlRXJyEhAKCHRhYmxlX2lkGAEgASgJEhIKCnRhYmxlX25hbWUYAiABKAkiNwoPVGFibGVOb3RPcGVuRXJyEhAKCHRhYmxlX2lkGAEgASgJEhIKCnRhYmxlX25hbWUYAiABKAkiNwoPVGFibGVOb3RGcmVlRXJyEhAKCHRhYmxlX2lkGAEgASgJEhIKCnRhYmxlX25hbWUYAiABKAkiIwoQTm90QVRhYmxlQmlsbEVychIPCgdzYWxlX2lkGAEgASgJIhEKD1NwbGl0Tm90aGluZ0VyciJMChBTcGxpdEVxdWFsU2V0RXJyEg8KB3NhbGVfaWQYASABKAkSEgoKYmlsbF9sYWJlbBgCIAEoCRITCgtzcGxpdF9wYXJ0cxgDIAEoBSJfChJTcGxpdFF0eUludmFsaWRFcnISDwoHaXRlbV9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkSEQoJcmVxdWVzdGVkGAMgASgFEg8KB29uX2JpbGwYBCABKAUiDQoLU3BsaXRBbGxFcnIiFwoVU3BsaXRUYXJnZXRJbnZhbGlkRXJyIkQKD1Rvb01hbnlCaWxsc0VychIQCgh0YWJsZV9pZBgBIAEoCRISCgp0YWJsZV9uYW1lGAIgASgJEgsKA21heBgDIAEoBSL4BQoPVGFibGVTZXJ2aWNlRXJyEjMKCW5vdF9lbXB0eRgBIAEoCzIeLnBvc19pZmFjZS52MS5UYWJsZU5vdEVtcHR5RXJySAASNwoOYXJlYV9ub3RfZW1wdHkYAiABKAsyHS5wb3NfaWZhY2UudjEuQXJlYU5vdEVtcHR5RXJySAASOgoNaGFzX29wZW5fYmlsbBgDIAEoCzIhLnBvc19pZmFjZS52MS5UYWJsZUhhc09wZW5CaWxsRXJySAASMAoKc2FtZV90YWJsZRgEIAEoCzIaLnBvc19pZmFjZS52MS5TYW1lVGFibGVFcnJIABIxCghub3Rfb3BlbhgFIAEoCzIdLnBvc19pZmFjZS52MS5UYWJsZU5vdE9wZW5FcnJIABIxCghub3RfZnJlZRgGIAEoCzIdLnBvc19pZmFjZS52MS5UYWJsZU5vdEZyZWVFcnJIABI6ChBub3RfYV90YWJsZV9iaWxsGAcgASgLMh4ucG9zX2lmYWNlLnYxLk5vdEFUYWJsZUJpbGxFcnJIABI2Cg1zcGxpdF9ub3RoaW5nGAggASgLMh0ucG9zX2lmYWNlLnYxLlNwbGl0Tm90aGluZ0VyckgAEjkKD3NwbGl0X2VxdWFsX3NldBgJIAEoCzIeLnBvc19pZmFjZS52MS5TcGxpdEVxdWFsU2V0RXJySAASPQoRc3BsaXRfcXR5X2ludmFsaWQYCiABKAsyIC5wb3NfaWZhY2UudjEuU3BsaXRRdHlJbnZhbGlkRXJySAASLgoJc3BsaXRfYWxsGAsgASgLMhkucG9zX2lmYWNlLnYxLlNwbGl0QWxsRXJySAASQwoUc3BsaXRfdGFyZ2V0X2ludmFsaWQYDCABKAsyIy5wb3NfaWZhY2UudjEuU3BsaXRUYXJnZXRJbnZhbGlkRXJySAASNwoOdG9vX21hbnlfYmlsbHMYDSABKAsyHS5wb3NfaWZhY2UudjEuVG9vTWFueUJpbGxzRXJySABCBwoFZXJyb3IynQwKDFRhYmxlU2VydmljZRJUCghHZXRGbG9vchIdLnBvc19pZmFjZS52MS5HZXRGbG9vclJlcXVlc3QaHi5wb3NfaWZhY2UudjEuR2V0Rmxvb3JSZXNwb25zZSIJirUYBQECAwQFElcKCkNyZWF0ZUFyZWESHy5wb3NfaWZhY2UudjEuQ3JlYXRlQXJlYVJlcXVlc3QaIC5wb3NfaWZhY2UudjEuQ3JlYXRlQXJlYVJlc3BvbnNlIgaKtRgCAQISVwoKVXBkYXRlQXJlYRIfLnBvc19pZmFjZS52MS5VcGRhdGVBcmVhUmVxdWVzdBogLnBvc19pZmFjZS52MS5VcGRhdGVBcmVhUmVzcG9uc2UiBoq1GAIBAhJXCgpEZWxldGVBcmVhEh8ucG9zX2lmYWNlLnYxLkRlbGV0ZUFyZWFSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLkRlbGV0ZUFyZWFSZXNwb25zZSIGirUYAgECEloKC0NyZWF0ZVRhYmxlEiAucG9zX2lmYWNlLnYxLkNyZWF0ZVRhYmxlUmVxdWVzdBohLnBvc19pZmFjZS52MS5DcmVhdGVUYWJsZVJlc3BvbnNlIgaKtRgCAQISWgoLVXBkYXRlVGFibGUSIC5wb3NfaWZhY2UudjEuVXBkYXRlVGFibGVSZXF1ZXN0GiEucG9zX2lmYWNlLnYxLlVwZGF0ZVRhYmxlUmVzcG9uc2UiBoq1GAIBAhJaCgtEZWxldGVUYWJsZRIgLnBvc19pZmFjZS52MS5EZWxldGVUYWJsZVJlcXVlc3QaIS5wb3NfaWZhY2UudjEuRGVsZXRlVGFibGVSZXNwb25zZSIGirUYAgECEmgKEFNldFRhYmxlU2V0dGluZ3MSJS5wb3NfaWZhY2UudjEuU2V0VGFibGVTZXR0aW5nc1JlcXVlc3QaJi5wb3NfaWZhY2UudjEuU2V0VGFibGVTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJXCglPcGVuVGFibGUSHi5wb3NfaWZhY2UudjEuT3BlblRhYmxlUmVxdWVzdBofLnBvc19pZmFjZS52MS5PcGVuVGFibGVSZXNwb25zZSIJirUYBQECAwQFElQKCEdldFRhYmxlEh0ucG9zX2lmYWNlLnYxLkdldFRhYmxlUmVxdWVzdBoeLnBvc19pZmFjZS52MS5HZXRUYWJsZVJlc3BvbnNlIgmKtRgFAQIDBAUSVwoJU2V0R3Vlc3RzEh4ucG9zX2lmYWNlLnYxLlNldEd1ZXN0c1JlcXVlc3QaHy5wb3NfaWZhY2UudjEuU2V0R3Vlc3RzUmVzcG9uc2UiCYq1GAUBAgMEBRJXCglNb3ZlVGFibGUSHi5wb3NfaWZhY2UudjEuTW92ZVRhYmxlUmVxdWVzdBofLnBvc19pZmFjZS52MS5Nb3ZlVGFibGVSZXNwb25zZSIJirUYBQECAwQFEl0KC01lcmdlVGFibGVzEiAucG9zX2lmYWNlLnYxLk1lcmdlVGFibGVzUmVxdWVzdBohLnBvc19pZmFjZS52MS5NZXJnZVRhYmxlc1Jlc3BvbnNlIgmKtRgFAQIDBAUSVwoJU3BsaXRCaWxsEh4ucG9zX2lmYWNlLnYxLlNwbGl0QmlsbFJlcXVlc3QaHy5wb3NfaWZhY2UudjEuU3BsaXRCaWxsUmVzcG9uc2UiCYq1GAUBAgMEBRJaCgpTcGxpdEVxdWFsEh8ucG9zX2lmYWNlLnYxLlNwbGl0RXF1YWxSZXF1ZXN0GiAucG9zX2lmYWNlLnYxLlNwbGl0RXF1YWxSZXNwb25zZSIJirUYBQECAwQFEl0KC1JlcXVlc3RCaWxsEiAucG9zX2lmYWNlLnYxLlJlcXVlc3RCaWxsUmVxdWVzdBohLnBvc19pZmFjZS52MS5SZXF1ZXN0QmlsbFJlc3BvbnNlIgmKtRgFAQIDBAUSWgoKQ2xvc2VUYWJsZRIfLnBvc19pZmFjZS52MS5DbG9zZVRhYmxlUmVxdWVzdBogLnBvc19pZmFjZS52MS5DbG9zZVRhYmxlUmVzcG9uc2UiCYq1GAUBAgMEBUI5WjdnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3Bvc19pZmFjZS92MTtwb3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_pos_iface_v1_sale]);
 
 /**
  * @generated from message pos_iface.v1.TableArea
@@ -855,6 +855,390 @@ export type CloseTableResponse = Message<"pos_iface.v1.CloseTableResponse"> & {
  */
 export const CloseTableResponseSchema: GenMessage<CloseTableResponse> = /*@__PURE__*/
   messageDesc(file_pos_iface_v1_table, 36);
+
+/**
+ * @generated from message pos_iface.v1.TableNotEmptyErr
+ */
+export type TableNotEmptyErr = Message<"pos_iface.v1.TableNotEmptyErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+
+  /**
+   * @generated from field: int32 item_count = 3;
+   */
+  itemCount: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.TableNotEmptyErr.
+ * Use `create(TableNotEmptyErrSchema)` to create a new message.
+ */
+export const TableNotEmptyErrSchema: GenMessage<TableNotEmptyErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 37);
+
+/**
+ * @generated from message pos_iface.v1.AreaNotEmptyErr
+ */
+export type AreaNotEmptyErr = Message<"pos_iface.v1.AreaNotEmptyErr"> & {
+  /**
+   * @generated from field: string area_id = 1;
+   */
+  areaId: string;
+
+  /**
+   * @generated from field: string area_name = 2;
+   */
+  areaName: string;
+
+  /**
+   * @generated from field: int32 table_count = 3;
+   */
+  tableCount: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.AreaNotEmptyErr.
+ * Use `create(AreaNotEmptyErrSchema)` to create a new message.
+ */
+export const AreaNotEmptyErrSchema: GenMessage<AreaNotEmptyErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 38);
+
+/**
+ * @generated from message pos_iface.v1.TableHasOpenBillErr
+ */
+export type TableHasOpenBillErr = Message<"pos_iface.v1.TableHasOpenBillErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+
+  /**
+   * @generated from field: int32 bill_count = 3;
+   */
+  billCount: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.TableHasOpenBillErr.
+ * Use `create(TableHasOpenBillErrSchema)` to create a new message.
+ */
+export const TableHasOpenBillErrSchema: GenMessage<TableHasOpenBillErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 39);
+
+/**
+ * @generated from message pos_iface.v1.SameTableErr
+ */
+export type SameTableErr = Message<"pos_iface.v1.SameTableErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.SameTableErr.
+ * Use `create(SameTableErrSchema)` to create a new message.
+ */
+export const SameTableErrSchema: GenMessage<SameTableErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 40);
+
+/**
+ * @generated from message pos_iface.v1.TableNotOpenErr
+ */
+export type TableNotOpenErr = Message<"pos_iface.v1.TableNotOpenErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.TableNotOpenErr.
+ * Use `create(TableNotOpenErrSchema)` to create a new message.
+ */
+export const TableNotOpenErrSchema: GenMessage<TableNotOpenErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 41);
+
+/**
+ * @generated from message pos_iface.v1.TableNotFreeErr
+ */
+export type TableNotFreeErr = Message<"pos_iface.v1.TableNotFreeErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.TableNotFreeErr.
+ * Use `create(TableNotFreeErrSchema)` to create a new message.
+ */
+export const TableNotFreeErrSchema: GenMessage<TableNotFreeErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 42);
+
+/**
+ * @generated from message pos_iface.v1.NotATableBillErr
+ */
+export type NotATableBillErr = Message<"pos_iface.v1.NotATableBillErr"> & {
+  /**
+   * @generated from field: string sale_id = 1;
+   */
+  saleId: string;
+};
+
+/**
+ * Describes the message pos_iface.v1.NotATableBillErr.
+ * Use `create(NotATableBillErrSchema)` to create a new message.
+ */
+export const NotATableBillErrSchema: GenMessage<NotATableBillErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 43);
+
+/**
+ * @generated from message pos_iface.v1.SplitNothingErr
+ */
+export type SplitNothingErr = Message<"pos_iface.v1.SplitNothingErr"> & {
+};
+
+/**
+ * Describes the message pos_iface.v1.SplitNothingErr.
+ * Use `create(SplitNothingErrSchema)` to create a new message.
+ */
+export const SplitNothingErrSchema: GenMessage<SplitNothingErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 44);
+
+/**
+ * @generated from message pos_iface.v1.SplitEqualSetErr
+ */
+export type SplitEqualSetErr = Message<"pos_iface.v1.SplitEqualSetErr"> & {
+  /**
+   * @generated from field: string sale_id = 1;
+   */
+  saleId: string;
+
+  /**
+   * @generated from field: string bill_label = 2;
+   */
+  billLabel: string;
+
+  /**
+   * @generated from field: int32 split_parts = 3;
+   */
+  splitParts: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.SplitEqualSetErr.
+ * Use `create(SplitEqualSetErrSchema)` to create a new message.
+ */
+export const SplitEqualSetErrSchema: GenMessage<SplitEqualSetErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 45);
+
+/**
+ * @generated from message pos_iface.v1.SplitQtyInvalidErr
+ */
+export type SplitQtyInvalidErr = Message<"pos_iface.v1.SplitQtyInvalidErr"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: int32 requested = 3;
+   */
+  requested: number;
+
+  /**
+   * @generated from field: int32 on_bill = 4;
+   */
+  onBill: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.SplitQtyInvalidErr.
+ * Use `create(SplitQtyInvalidErrSchema)` to create a new message.
+ */
+export const SplitQtyInvalidErrSchema: GenMessage<SplitQtyInvalidErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 46);
+
+/**
+ * @generated from message pos_iface.v1.SplitAllErr
+ */
+export type SplitAllErr = Message<"pos_iface.v1.SplitAllErr"> & {
+};
+
+/**
+ * Describes the message pos_iface.v1.SplitAllErr.
+ * Use `create(SplitAllErrSchema)` to create a new message.
+ */
+export const SplitAllErrSchema: GenMessage<SplitAllErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 47);
+
+/**
+ * @generated from message pos_iface.v1.SplitTargetInvalidErr
+ */
+export type SplitTargetInvalidErr = Message<"pos_iface.v1.SplitTargetInvalidErr"> & {
+};
+
+/**
+ * Describes the message pos_iface.v1.SplitTargetInvalidErr.
+ * Use `create(SplitTargetInvalidErrSchema)` to create a new message.
+ */
+export const SplitTargetInvalidErrSchema: GenMessage<SplitTargetInvalidErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 48);
+
+/**
+ * @generated from message pos_iface.v1.TooManyBillsErr
+ */
+export type TooManyBillsErr = Message<"pos_iface.v1.TooManyBillsErr"> & {
+  /**
+   * @generated from field: string table_id = 1;
+   */
+  tableId: string;
+
+  /**
+   * @generated from field: string table_name = 2;
+   */
+  tableName: string;
+
+  /**
+   * @generated from field: int32 max = 3;
+   */
+  max: number;
+};
+
+/**
+ * Describes the message pos_iface.v1.TooManyBillsErr.
+ * Use `create(TooManyBillsErrSchema)` to create a new message.
+ */
+export const TooManyBillsErrSchema: GenMessage<TooManyBillsErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 49);
+
+/**
+ * @generated from message pos_iface.v1.TableServiceErr
+ */
+export type TableServiceErr = Message<"pos_iface.v1.TableServiceErr"> & {
+  /**
+   * @generated from oneof pos_iface.v1.TableServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: pos_iface.v1.TableNotEmptyErr not_empty = 1;
+     */
+    value: TableNotEmptyErr;
+    case: "notEmpty";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.AreaNotEmptyErr area_not_empty = 2;
+     */
+    value: AreaNotEmptyErr;
+    case: "areaNotEmpty";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.TableHasOpenBillErr has_open_bill = 3;
+     */
+    value: TableHasOpenBillErr;
+    case: "hasOpenBill";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SameTableErr same_table = 4;
+     */
+    value: SameTableErr;
+    case: "sameTable";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.TableNotOpenErr not_open = 5;
+     */
+    value: TableNotOpenErr;
+    case: "notOpen";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.TableNotFreeErr not_free = 6;
+     */
+    value: TableNotFreeErr;
+    case: "notFree";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.NotATableBillErr not_a_table_bill = 7;
+     */
+    value: NotATableBillErr;
+    case: "notATableBill";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SplitNothingErr split_nothing = 8;
+     */
+    value: SplitNothingErr;
+    case: "splitNothing";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SplitEqualSetErr split_equal_set = 9;
+     */
+    value: SplitEqualSetErr;
+    case: "splitEqualSet";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SplitQtyInvalidErr split_qty_invalid = 10;
+     */
+    value: SplitQtyInvalidErr;
+    case: "splitQtyInvalid";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SplitAllErr split_all = 11;
+     */
+    value: SplitAllErr;
+    case: "splitAll";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.SplitTargetInvalidErr split_target_invalid = 12;
+     */
+    value: SplitTargetInvalidErr;
+    case: "splitTargetInvalid";
+  } | {
+    /**
+     * @generated from field: pos_iface.v1.TooManyBillsErr too_many_bills = 13;
+     */
+    value: TooManyBillsErr;
+    case: "tooManyBills";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message pos_iface.v1.TableServiceErr.
+ * Use `create(TableServiceErrSchema)` to create a new message.
+ */
+export const TableServiceErrSchema: GenMessage<TableServiceErr> = /*@__PURE__*/
+  messageDesc(file_pos_iface_v1_table, 50);
 
 /**
  * Meja (card R7, mockups resto_meja_1 + resto_split_1): the restaurant's

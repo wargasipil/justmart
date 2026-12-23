@@ -2,11 +2,11 @@ package business
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
-
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // Packs that may call an API that belongs to a pack. ONE table for the whole
@@ -87,7 +87,9 @@ func NewGate(t Type) connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
 			if !Allowed(t, req.Spec().Procedure) {
-				return nil, common.TokenError(connect.CodeUnimplemented, GateToken)
+				return nil, errs.Common(connect.CodeUnimplemented, GateToken, &errorifacev1.CommonErr{
+					Error: &errorifacev1.CommonErr_NotInPack{NotInPack: &errorifacev1.NotInPackErr{BusinessType: string(t)}},
+				})
 			}
 			return next(ctx, req)
 		}

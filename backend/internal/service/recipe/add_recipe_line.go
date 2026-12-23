@@ -2,6 +2,8 @@ package recipe
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
+	"strings"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -24,7 +26,7 @@ func (s *RecipeService) AddRecipeLine(
 		return nil, err
 	}
 	if req.Msg.QtyBase <= 0 || req.Msg.QtyBase > MaxQtyBase {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenQtyInvalid)
+		return nil, errQty()
 	}
 	var item *model.Product
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -42,7 +44,7 @@ func (s *RecipeService) AddRecipeLine(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, TokenComponentTaken)
+			return errComponentTaken(c)
 		}
 		var next int32
 		if err := tx.Model(&model.ProductRecipeItem{}).Where("product_id = ?", p.ID).
@@ -71,29 +73,29 @@ func checkComponent(tx *gorm.DB, itemID, componentID string) (*model.Product, er
 	c, err := loadProduct(tx, componentID)
 	if err != nil {
 		if connect.CodeOf(err) == connect.CodeNotFound {
-			return nil, common.TokenError(connect.CodeNotFound, TokenComponentNotFound)
+			return nil, errs.NotFound(TokenComponentNotFound, "product", strings.TrimSpace(componentID), "")
 		}
 		return nil, err
 	}
 	if c.ID == itemID {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenSelf)
+		return nil, errSelf(c)
 	}
 	if !c.Active {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenComponentArchived)
+		return nil, errs.Archived(TokenComponentArchived, "product", c.ID, c.Name)
 	}
 	has, err := hasRecipe(tx, c.ID)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if has {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenComponentHasRecipe)
+		return nil, errComponentHasRecipe(c)
 	}
 	used, err := usedAsComponent(tx, itemID)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if used {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenUsedAsComponent)
+		return nil, errUsedAsComponent(tx, itemID)
 	}
 	return c, nil
 }

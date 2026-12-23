@@ -27,7 +27,7 @@ func (s *KitchenService) StrikeLine(
 		var line model.KitchenTicketLine
 		if err := tx.Where("id = ?", req.Msg.LineId).First(&line).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return common.TokenError(connect.CodeNotFound, "kitchen.ticket_not_found")
+				return errTicketNotFound(req.Msg.LineId)
 			}
 			return internal(err)
 		}

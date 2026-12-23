@@ -2,6 +2,9 @@ package user
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
+	"sort"
 	"time"
 
 	"connectrpc.com/connect"
@@ -33,19 +36,24 @@ func (s *UserService) UploadAvatar(
 	image := req.Msg.ImageData
 	thumb := req.Msg.ThumbData
 	if len(image) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "avatar.image_required")
+		return nil, errs.Required("avatar.image_required", "image")
 	}
 	if len(thumb) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "avatar.thumb_required")
+		return nil, errs.Required("avatar.thumb_required", "thumb")
 	}
 	if len(image) > MaxAvatarBytes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "avatar.image_too_large")
+		return nil, errs.Invalid("avatar.image_too_large", &errorifacev1.InvalidFieldErr{Field: "image", Rule: "max_bytes", Max: MaxAvatarBytes})
 	}
 	if len(thumb) > MaxAvatarThumbBytes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "avatar.thumb_too_large")
+		return nil, errs.Invalid("avatar.thumb_too_large", &errorifacev1.InvalidFieldErr{Field: "thumb", Rule: "max_bytes", Max: MaxAvatarThumbBytes})
 	}
 	if !allowedAvatarTypes[req.Msg.ContentType] {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "avatar.content_type_invalid")
+		allowed := make([]string, 0, len(allowedAvatarTypes))
+		for ct := range allowedAvatarTypes {
+			allowed = append(allowed, ct)
+		}
+		sort.Strings(allowed)
+		return nil, errs.Invalid("avatar.content_type_invalid", &errorifacev1.InvalidFieldErr{Field: "content_type", Rule: "allowed", Allowed: allowed, Value: req.Msg.ContentType})
 	}
 
 	now := time.Now()

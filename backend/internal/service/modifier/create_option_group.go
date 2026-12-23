@@ -34,7 +34,7 @@ func (s *ModifierService) CreateOptionGroup(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, TokenGroupNameTaken)
+			return errGroupNameTaken(tx, p.ID, name, "")
 		}
 		next, err := nextSort(tx, &model.MenuOptionGroup{}, "product_id = ?", p.ID)
 		if err != nil {

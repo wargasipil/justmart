@@ -32,7 +32,7 @@ func (s *TableService) CreateArea(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "table.area_name_taken")
+			return errAreaNameTaken(tx, wh, name, "")
 		}
 		var last int32
 		if err := tx.Model(&model.TableArea{}).Where("warehouse_id = ? AND active = ?", wh, true).

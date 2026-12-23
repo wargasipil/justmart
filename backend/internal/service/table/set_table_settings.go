@@ -17,7 +17,7 @@ func (s *TableService) SetTableSettings(
 ) (*connect.Response[posifacev1.SetTableSettingsResponse], error) {
 	m := req.Msg.OpenTooLongMinutes
 	if m < common.MinTableTooLongMin || m > common.MaxTableTooLongMin {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "table.too_long_invalid")
+		return nil, errRange("table.too_long_invalid", "minutes", int64(common.MinTableTooLongMin), int64(common.MaxTableTooLongMin))
 	}
 	if err := common.SetTableTooLongMin(ctx, s.db, m); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

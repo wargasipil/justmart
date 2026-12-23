@@ -13,6 +13,7 @@ import (
 
 	backupifacev1 "github.com/justmart/backend/gen/backup_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/servicetest"
 )
@@ -109,6 +110,11 @@ func TestRestoreBackup_NewerSchemaRefused(t *testing.T) {
 
 	_, err := svc.RestoreBackup(ctx, connect.NewRequest(&backupifacev1.RestoreBackupRequest{Name: name, Confirm: "Apotek Sehat"}))
 	require.Equal(t, "backup.too_new", tokenOf(t, err))
+	tn, ok := errs.Detail[*backupifacev1.BackupServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, name, tn.GetTooNew().GetName())
+	require.EqualValues(t, 99999, tn.GetTooNew().GetBackupSchema())
+	require.Less(t, tn.GetTooNew().GetServerSchema(), int64(99999))
 	require.Equal(t, before, snapshot(t, gormDB))
 
 	list, err := svc.ListBackups(ctx, connect.NewRequest(&backupifacev1.ListBackupsRequest{}))
@@ -138,6 +144,9 @@ func TestRestoreBackup_FailureRollsBack(t *testing.T) {
 
 	_, err := svc.RestoreBackup(ctx, connect.NewRequest(&backupifacev1.RestoreBackupRequest{Name: name, Confirm: "Apotek Sehat"}))
 	require.Equal(t, "backup.restore_failed", tokenOf(t, err))
+	rf, ok := errs.Detail[*backupifacev1.BackupServiceErr](err)
+	require.True(t, ok, "the owner is told which restore failed, not a reference")
+	require.Equal(t, name, rf.GetRestoreFailed().GetName())
 
 	// The data is as it was, at this app's schema, and writable.
 	require.Equal(t, before, snapshot(t, gormDB))

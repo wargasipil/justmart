@@ -4,9 +4,8 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"path/filepath"
 	"time"
-
-	"connectrpc.com/connect"
 
 	backupifacev1 "github.com/justmart/backend/gen/backup_iface/v1"
 	"github.com/justmart/backend/internal/dbmigrate"
@@ -47,20 +46,21 @@ func (s *Backups) restoreSupport(ctx context.Context) *backupifacev1.RestoreSupp
 // validateDump checks a backup file can be restored by this app: same engine,
 // readable, schema not newer than this binary. Returns the dump path.
 func (s *Backups) validateDump(dir string) (string, error) {
+	name := filepath.Base(dir)
 	dump, engine, err := dumpFile(dir)
 	if err != nil {
-		return "", common.TokenError(connect.CodeNotFound, "backup.not_found")
+		return "", errNotFound(name)
 	}
 	if engine != s.engineName() {
-		return "", common.TokenError(connect.CodeFailedPrecondition, "backup.engine_mismatch")
+		return "", errEngineMismatch(name, engine, s.engineName())
 	}
 	ver, err := inspectDump(dump, engine)
 	if err != nil {
 		slog.Warn("backup file is not restorable", "path", dump, "error", err)
-		return "", common.TokenError(connect.CodeInvalidArgument, "backup.invalid_file")
+		return "", errInvalidFile(name)
 	}
 	if ver > dbmigrate.LatestVersion(engine) {
-		return "", common.TokenError(connect.CodeFailedPrecondition, "backup.too_new")
+		return "", errTooNew(name, ver, dbmigrate.LatestVersion(engine))
 	}
 	return dump, nil
 }

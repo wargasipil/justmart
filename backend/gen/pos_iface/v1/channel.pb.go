@@ -992,6 +992,116 @@ func (x *SetProductChannelPricesResponse) GetPrices() []*ProductChannelPrice {
 	return nil
 }
 
+type TooManyChannelsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Max           int32                  `protobuf:"varint,1,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TooManyChannelsErr) Reset() {
+	*x = TooManyChannelsErr{}
+	mi := &file_pos_iface_v1_channel_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TooManyChannelsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TooManyChannelsErr) ProtoMessage() {}
+
+func (x *TooManyChannelsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_channel_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TooManyChannelsErr.ProtoReflect.Descriptor instead.
+func (*TooManyChannelsErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_channel_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *TooManyChannelsErr) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+type ChannelServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*ChannelServiceErr_TooMany
+	Error         isChannelServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChannelServiceErr) Reset() {
+	*x = ChannelServiceErr{}
+	mi := &file_pos_iface_v1_channel_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChannelServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChannelServiceErr) ProtoMessage() {}
+
+func (x *ChannelServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_channel_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChannelServiceErr.ProtoReflect.Descriptor instead.
+func (*ChannelServiceErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_channel_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ChannelServiceErr) GetError() isChannelServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ChannelServiceErr) GetTooMany() *TooManyChannelsErr {
+	if x != nil {
+		if x, ok := x.Error.(*ChannelServiceErr_TooMany); ok {
+			return x.TooMany
+		}
+	}
+	return nil
+}
+
+type isChannelServiceErr_Error interface {
+	isChannelServiceErr_Error()
+}
+
+type ChannelServiceErr_TooMany struct {
+	TooMany *TooManyChannelsErr `protobuf:"bytes,1,opt,name=too_many,json=tooMany,proto3,oneof"`
+}
+
+func (*ChannelServiceErr_TooMany) isChannelServiceErr_Error() {}
+
 var File_pos_iface_v1_channel_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_channel_proto_rawDesc = "" +
@@ -1072,7 +1182,12 @@ const file_pos_iface_v1_channel_proto_rawDesc = "" +
 	"\x1fSetProductChannelPricesResponse\x12\x1f\n" +
 	"\vkasir_price\x18\x01 \x01(\x03R\n" +
 	"kasirPrice\x129\n" +
-	"\x06prices\x18\x02 \x03(\v2!.pos_iface.v1.ProductChannelPriceR\x06prices2\x9a\x05\n" +
+	"\x06prices\x18\x02 \x03(\v2!.pos_iface.v1.ProductChannelPriceR\x06prices\"&\n" +
+	"\x12TooManyChannelsErr\x12\x10\n" +
+	"\x03max\x18\x01 \x01(\x05R\x03max\"[\n" +
+	"\x11ChannelServiceErr\x12=\n" +
+	"\btoo_many\x18\x01 \x01(\v2 .pos_iface.v1.TooManyChannelsErrH\x00R\atooManyB\a\n" +
+	"\x05error2\x9a\x05\n" +
 	"\x0eChannelService\x12_\n" +
 	"\fListChannels\x12!.pos_iface.v1.ListChannelsRequest\x1a\".pos_iface.v1.ListChannelsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12`\n" +
 	"\rCreateChannel\x12\".pos_iface.v1.CreateChannelRequest\x1a#.pos_iface.v1.CreateChannelResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12`\n" +
@@ -1093,7 +1208,7 @@ func file_pos_iface_v1_channel_proto_rawDescGZIP() []byte {
 	return file_pos_iface_v1_channel_proto_rawDescData
 }
 
-var file_pos_iface_v1_channel_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_pos_iface_v1_channel_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_pos_iface_v1_channel_proto_goTypes = []any{
 	(*SalesChannel)(nil),                    // 0: pos_iface.v1.SalesChannel
 	(*ListChannelsRequest)(nil),             // 1: pos_iface.v1.ListChannelsRequest
@@ -1111,6 +1226,8 @@ var file_pos_iface_v1_channel_proto_goTypes = []any{
 	(*ChannelPriceInput)(nil),               // 13: pos_iface.v1.ChannelPriceInput
 	(*SetProductChannelPricesRequest)(nil),  // 14: pos_iface.v1.SetProductChannelPricesRequest
 	(*SetProductChannelPricesResponse)(nil), // 15: pos_iface.v1.SetProductChannelPricesResponse
+	(*TooManyChannelsErr)(nil),              // 16: pos_iface.v1.TooManyChannelsErr
+	(*ChannelServiceErr)(nil),               // 17: pos_iface.v1.ChannelServiceErr
 }
 var file_pos_iface_v1_channel_proto_depIdxs = []int32{
 	0,  // 0: pos_iface.v1.ListChannelsResponse.channels:type_name -> pos_iface.v1.SalesChannel
@@ -1121,23 +1238,24 @@ var file_pos_iface_v1_channel_proto_depIdxs = []int32{
 	10, // 5: pos_iface.v1.GetProductChannelPricesResponse.prices:type_name -> pos_iface.v1.ProductChannelPrice
 	13, // 6: pos_iface.v1.SetProductChannelPricesRequest.prices:type_name -> pos_iface.v1.ChannelPriceInput
 	10, // 7: pos_iface.v1.SetProductChannelPricesResponse.prices:type_name -> pos_iface.v1.ProductChannelPrice
-	1,  // 8: pos_iface.v1.ChannelService.ListChannels:input_type -> pos_iface.v1.ListChannelsRequest
-	4,  // 9: pos_iface.v1.ChannelService.CreateChannel:input_type -> pos_iface.v1.CreateChannelRequest
-	6,  // 10: pos_iface.v1.ChannelService.UpdateChannel:input_type -> pos_iface.v1.UpdateChannelRequest
-	8,  // 11: pos_iface.v1.ChannelService.DeleteChannel:input_type -> pos_iface.v1.DeleteChannelRequest
-	11, // 12: pos_iface.v1.ChannelService.GetProductChannelPrices:input_type -> pos_iface.v1.GetProductChannelPricesRequest
-	14, // 13: pos_iface.v1.ChannelService.SetProductChannelPrices:input_type -> pos_iface.v1.SetProductChannelPricesRequest
-	2,  // 14: pos_iface.v1.ChannelService.ListChannels:output_type -> pos_iface.v1.ListChannelsResponse
-	5,  // 15: pos_iface.v1.ChannelService.CreateChannel:output_type -> pos_iface.v1.CreateChannelResponse
-	7,  // 16: pos_iface.v1.ChannelService.UpdateChannel:output_type -> pos_iface.v1.UpdateChannelResponse
-	9,  // 17: pos_iface.v1.ChannelService.DeleteChannel:output_type -> pos_iface.v1.DeleteChannelResponse
-	12, // 18: pos_iface.v1.ChannelService.GetProductChannelPrices:output_type -> pos_iface.v1.GetProductChannelPricesResponse
-	15, // 19: pos_iface.v1.ChannelService.SetProductChannelPrices:output_type -> pos_iface.v1.SetProductChannelPricesResponse
-	14, // [14:20] is the sub-list for method output_type
-	8,  // [8:14] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	16, // 8: pos_iface.v1.ChannelServiceErr.too_many:type_name -> pos_iface.v1.TooManyChannelsErr
+	1,  // 9: pos_iface.v1.ChannelService.ListChannels:input_type -> pos_iface.v1.ListChannelsRequest
+	4,  // 10: pos_iface.v1.ChannelService.CreateChannel:input_type -> pos_iface.v1.CreateChannelRequest
+	6,  // 11: pos_iface.v1.ChannelService.UpdateChannel:input_type -> pos_iface.v1.UpdateChannelRequest
+	8,  // 12: pos_iface.v1.ChannelService.DeleteChannel:input_type -> pos_iface.v1.DeleteChannelRequest
+	11, // 13: pos_iface.v1.ChannelService.GetProductChannelPrices:input_type -> pos_iface.v1.GetProductChannelPricesRequest
+	14, // 14: pos_iface.v1.ChannelService.SetProductChannelPrices:input_type -> pos_iface.v1.SetProductChannelPricesRequest
+	2,  // 15: pos_iface.v1.ChannelService.ListChannels:output_type -> pos_iface.v1.ListChannelsResponse
+	5,  // 16: pos_iface.v1.ChannelService.CreateChannel:output_type -> pos_iface.v1.CreateChannelResponse
+	7,  // 17: pos_iface.v1.ChannelService.UpdateChannel:output_type -> pos_iface.v1.UpdateChannelResponse
+	9,  // 18: pos_iface.v1.ChannelService.DeleteChannel:output_type -> pos_iface.v1.DeleteChannelResponse
+	12, // 19: pos_iface.v1.ChannelService.GetProductChannelPrices:output_type -> pos_iface.v1.GetProductChannelPricesResponse
+	15, // 20: pos_iface.v1.ChannelService.SetProductChannelPrices:output_type -> pos_iface.v1.SetProductChannelPricesResponse
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_channel_proto_init() }
@@ -1145,13 +1263,16 @@ func file_pos_iface_v1_channel_proto_init() {
 	if File_pos_iface_v1_channel_proto != nil {
 		return
 	}
+	file_pos_iface_v1_channel_proto_msgTypes[17].OneofWrappers = []any{
+		(*ChannelServiceErr_TooMany)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_channel_proto_rawDesc), len(file_pos_iface_v1_channel_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

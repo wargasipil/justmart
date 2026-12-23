@@ -181,6 +181,7 @@
       "optionGroup": "Option group",
       "option": "Option",
       "optionIngredient": "Option ingredient",
+      "recipeLine": "Recipe line",
       "backup": "Backup",
       "user": "User",
       "branch": "Branch",
@@ -500,6 +501,101 @@
       "receivable": "receivable payment",
       "fixed_asset": "fixed asset",
       "tax_payment": "tax payment"
+    },
+    "authService": {
+      "invalidCredentials": "Wrong email or password.",
+      "accountDisabled": "This account is disabled. Ask the shop owner.",
+      "tooManyAttempts": "Too many sign-in attempts. Try again in {{retryAfterSeconds}} seconds."
+    },
+    "userService": {
+      "roleNotInPack": "The {{role}} role is not available for this business type.",
+      "currentPasswordWrong": "The current password is wrong.",
+      "resetTokenInvalid": "Unknown token. Check it again, or ask the shop owner for a new one.",
+      "resetTokenUsed": "This token was already used on {{usedUnix}}. Ask the shop owner for a new one.",
+      "resetTokenExpired": "This token expired on {{expiredUnix}} (it lasts 24 hours). Ask the shop owner for a new one."
+    },
+    "settingsService": {
+      "businessTypeInConfig": "This shop's business type ({{businessType}}) is set in config.yaml (business.type), not in Settings.",
+      "logoTooLarge": "The logo image is too large. At most {{maxMb}} MB and {{maxMegapixels}} million pixels.",
+      "logoBlank": "That image is empty (all white): there is nothing to print.",
+      "logoNotImage": "That file is not a PNG or JPG image.",
+      "updateNotSupported": "Updating from the app works only on the Windows portable build.",
+      "updatesDisabled": "Automatic updates are turned off in config.yaml.",
+      "updateServerUnreachable": "The update server cannot be reached. Check the internet and try again.",
+      "alreadyUpToDate": "The app is already up to date ({{version}}).",
+      "updateDownloadFailed": "Version {{version}} could not be downloaded. Check the internet and try again.",
+      "noPreviousVersion": "There is no previous version to go back to."
+    },
+    "backupService": {
+      "engineMismatch": "This file is a {{backupEngine}} backup, but this server uses {{serverEngine}}. It cannot be restored here.",
+      "invalidFile": "This file is not a readable Justmart backup.",
+      "tooNew": "This backup was made by a newer Justmart (schema {{backupSchema}}, this app {{serverSchema}}). Update the app first.",
+      "confirmMismatch": "The shop name typed does not match. Type: {{expected}}",
+      "restoreNoPgTools": "The PostgreSQL tools (pg_dump and psql) are not on this server, so restoring from the app is not possible.",
+      "restoreOldPgTools": "This server's PostgreSQL tools (pg_dump) are older than its database, so restoring from the app is not possible.",
+      "restoreNoCreatedb": "The database user may not create databases, so restoring from the app is not possible.",
+      "restoreNotOwner": "The database user does not own the Justmart database, so restoring from the app is not possible.",
+      "busy": "Another backup or restore is running. Try again in a moment.",
+      "requestsRunning": "Transactions are still running. Try again in a moment.",
+      "safetyBackupFailed": "The safety backup could not be made, so nothing was changed.",
+      "restoreFailed": "Restoring {{name}} failed. The data is back as it was before.",
+      "rollbackFailed": "Restoring {{name}} failed and the data could not be put back automatically. Restore the backup {{preRestoreName}} (Before restore).",
+      "pgDumpMissing": "pg_dump was not found on this server, so a backup cannot be made."
+    },
+    "connectorService": {
+      "printingNotConfigured": "Printing is not set up on the server (printer.enabled or connector.mode in config.yaml).",
+      "connectorModeOff": "Print connector mode is off on this server.",
+      "noConnector": "No print connector is connected. Start Justmart Connector on the printer's computer.",
+      "connectorNotConnected": "Print connector {{deviceId}} is not connected.",
+      "printerUnreachable": "Printer {{printer}} does not answer. Check its cable and power, then try again."
+    },
+    "tableService": {
+      "notEmpty": "Table {{tableName}} still has {{itemCount}} dishes: pay its bill first.",
+      "areaNotEmpty": "Area {{areaName}} still has {{tableCount}} tables: move or delete them first.",
+      "hasOpenBill": "Table {{tableName}} still has {{billCount}} open bills.",
+      "sameTable": "Pick a table other than {{tableName}}.",
+      "notOpen": "Table {{tableName}} is not open.",
+      "notFree": "Table {{tableName}} is taken: pick a free table.",
+      "notATableBill": "This order is not on a table.",
+      "splitNothing": "Move at least one dish.",
+      "splitEqualSet": "Bill {{billLabel}} is split equally ({{splitParts}} parts): undo the equal split first.",
+      "splitQtyInvalid": "{{productName}}: {{requested}} portions asked, the bill has only {{onBill}}.",
+      "splitAll": "Leave at least one dish on this bill.",
+      "splitTargetInvalid": "Pick another bill of this table.",
+      "tooManyBills": "Table {{tableName}} already has {{max}} bills."
+    },
+    "kitchenService": {
+      "tooManyStations": "At most {{max}} kitchen stations.",
+      "stationBusy": "Station {{stationName}} still has {{openTickets}} tickets on the kitchen screen: finish them first.",
+      "notReady": "Order {{orderName}} is not ready yet.",
+      "notOnScreen": "This ticket is not on the kitchen screen.",
+      "noPrinter": "Station {{stationName}} has no printer.",
+      "printFailed": "The printer of station {{stationName}} does not answer: check it, then reprint.",
+      "minutesInvalid": "Amber 1 to {{max}} minutes and sooner than red (now amber {{warnMinutes}}, red {{lateMinutes}})."
+    },
+    "channelService": {
+      "tooMany": "At most {{max}} channels per warehouse."
+    },
+    "recipeService": {
+      "notItem": "{{productName}} is not a menu item sold at the till, so it has no recipe.",
+      "notIngredient": "{{productName}} is not an ingredient.",
+      "self": "{{productName}} cannot be its own ingredient.",
+      "copySelf": "Pick a menu item other than {{productName}} to copy.",
+      "componentHasRecipe": "{{componentName}} has its own recipe; recipes are one level deep.",
+      "usedAsComponent": "{{productName}} is an ingredient of another recipe, so it cannot have a recipe.",
+      "componentTaken": "{{componentName}} is already in this recipe.",
+      "targetNotEmpty": "The recipe of {{productName}} is not empty.",
+      "sourceEmpty": "The recipe of {{productName}} is empty.",
+      "sellTimeInvalid": "Selling hours are not valid ({{sellFrom}}–{{sellUntil}}): use HH:MM, with different start and end."
+    },
+    "modifierService": {
+      "notItem": "{{productName}} is not a menu item sold at the till, so it has no options.",
+      "self": "{{productName}} cannot be its own ingredient.",
+      "copySelf": "Pick a menu item other than {{productName}} to copy.",
+      "componentHasRecipe": "{{componentName}} has its own recipe; option ingredients are one level deep.",
+      "componentTaken": "{{componentName}} is already in this option.",
+      "tooManyDefaults": "Group {{groupName}} may have at most {{maxSelect}} default options.",
+      "sourceEmpty": "{{productName}} has no options yet."
     }
   }
 }

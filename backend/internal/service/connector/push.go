@@ -1,8 +1,8 @@
 package connector
 
 import (
-	"errors"
-	"fmt"
+	"github.com/justmart/backend/internal/service/common"
+	"log/slog"
 
 	"connectrpc.com/connect"
 	"github.com/google/uuid"
@@ -22,9 +22,13 @@ func (s *ConnectorService) Push(deviceID, printerName string, payload []byte) (s
 	s.mu.RUnlock()
 	if !ok {
 		if deviceID == "" {
-			return "", connect.NewError(connect.CodeUnavailable, errors.New("no print connector is connected"))
+			return "", common.PrintErr(connect.CodeUnavailable, "print.no_connector", &connectorifacev1.ConnectorServiceErr{
+				Error: &connectorifacev1.ConnectorServiceErr_NoConnector{NoConnector: &connectorifacev1.NoConnectorErr{}},
+			})
 		}
-		return "", connect.NewError(connect.CodeUnavailable, fmt.Errorf("print connector %q is not connected", deviceID))
+		return "", common.PrintErr(connect.CodeUnavailable, "print.connector_not_connected", &connectorifacev1.ConnectorServiceErr{
+			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{DeviceId: deviceID}},
+		})
 	}
 
 	jobID := uuid.NewString()
@@ -35,7 +39,10 @@ func (s *ConnectorService) Push(deviceID, printerName string, payload []byte) (s
 			PrintJob: &connectorifacev1.PrintJob{JobId: jobID, PrinterName: printerName, Payload: payload},
 		},
 	}); err != nil {
-		return "", connect.NewError(connect.CodeUnavailable, err)
+		slog.Warn("print connector: send failed", "device", c.deviceID, "error", err)
+		return "", common.PrintErr(connect.CodeUnavailable, "print.connector_not_connected", &connectorifacev1.ConnectorServiceErr{
+			Error: &connectorifacev1.ConnectorServiceErr_ConnectorNotConnected{ConnectorNotConnected: &connectorifacev1.ConnectorNotConnectedErr{DeviceId: c.deviceID}},
+		})
 	}
 	return jobID, nil
 }

@@ -10,8 +10,8 @@ import (
 	authifacev1 "github.com/justmart/backend/gen/auth_iface/v1"
 	userifacev1 "github.com/justmart/backend/gen/user_iface/v1"
 	"github.com/justmart/backend/internal/service/common"
-	usersvc "github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/servicetest"
+	usersvc "github.com/justmart/backend/internal/service/user"
 )
 
 func TestListUsers_ReturnsCreated(t *testing.T) {

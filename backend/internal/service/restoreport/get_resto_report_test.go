@@ -1,6 +1,7 @@
 package restoreport_test
 
 import (
+	"github.com/justmart/backend/internal/errs"
 	"testing"
 	"time"
 
@@ -28,7 +29,7 @@ func TestGetRestoReport_PerMenuFoodCostAgainstCategoryTarget(t *testing.T) {
 	e := newEnv(t)
 	kopi := e.category(t, "Kopi", 2500)
 	makanan := e.category(t, "Makanan", 3500)
-	es := e.dish(t, "Es Kopi Susu", kopi, 22_000, 5_000)   // 22.7%
+	es := e.dish(t, "Es Kopi Susu", kopi, 22_000, 5_000)      // 22.7%
 	ayam := e.dish(t, "Ayam Geprek", makanan, 27_000, 10_260) // 38%
 	e.order(t, orderOpt{kind: dineIn}, dishQty{es, 2}, dishQty{ayam, 1})
 	e.order(t, orderOpt{kind: takeaway}, dishQty{es, 1})
@@ -130,9 +131,14 @@ func TestGetRestoReport_RangeChecked(t *testing.T) {
 	t.Parallel()
 	e := newEnv(t)
 	from, _ := today()
-	for _, r := range [][2]int64{{0, from}, {from, from}, {from, from + 400*86400}} {
+	// Typed (card E5): the field and the rule it broke.
+	want := [][2]string{{"from_unix", "required"}, {"to_unix", "not_before_start"}, {"period", "max_days"}}
+	for i, r := range [][2]int64{{0, from}, {from, from}, {from, from + 400*86400}} {
 		_, err := e.svc.GetRestoReport(e.ctx, connect.NewRequest(&posifacev1.GetRestoReportRequest{FromUnix: r[0], ToUnix: r[1]}))
 		require.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
 		require.Equal(t, "resto_report.bad_range", tokenOf(err))
+		f := errs.CommonOf(err).GetInvalidField()
+		require.Equal(t, want[i][0], f.GetField())
+		require.Equal(t, want[i][1], f.GetRule())
 	}
 }

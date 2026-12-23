@@ -35,7 +35,7 @@ func (s *ModifierService) UpdateOption(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, TokenOptionNameTaken)
+			return errOptionNameTaken(tx, g.ID, name, o.ID)
 		}
 		if err := tx.Model(o).Updates(map[string]any{"name": name, "price_delta": req.Msg.PriceDelta, "is_default": req.Msg.IsDefault}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)

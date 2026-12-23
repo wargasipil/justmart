@@ -2,6 +2,7 @@ package metric
 
 import (
 	"fmt"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	"time"
 
 	"github.com/google/uuid"
@@ -307,17 +308,17 @@ func filterTypeOf(item *metricifacev1.FilterItem) (metricifacev1.FilterType, err
 func (f *Filters) setRange(r *metricifacev1.DateRangeFilter) error {
 	from, err := parseDay(r.GetDateMin())
 	if err != nil {
-		return invalid("date_min: %v", err)
+		return invalidField(&errorifacev1.InvalidFieldErr{Field: "date_min", Rule: "date", Value: r.GetDateMin()}, "date_min: %v", err)
 	}
 	to, err := parseDay(r.GetDateMax())
 	if err != nil {
-		return invalid("date_max: %v", err)
+		return invalidField(&errorifacev1.InvalidFieldErr{Field: "date_max", Rule: "date", Value: r.GetDateMax()}, "date_max: %v", err)
 	}
 	if to.Before(from) {
-		return invalid("the range ends (%s) before it starts (%s)", r.GetDateMax(), r.GetDateMin())
+		return invalidField(&errorifacev1.InvalidFieldErr{Field: "date_max", Rule: "not_before_start", Value: r.GetDateMax()}, "the range ends (%s) before it starts (%s)", r.GetDateMax(), r.GetDateMin())
 	}
 	if days := int(to.Sub(from).Hours()/24) + 1; days > MaxRangeDays {
-		return invalid("%s to %s is %d days; a metric reads at most %d", r.GetDateMin(), r.GetDateMax(), days, MaxRangeDays)
+		return invalidField(&errorifacev1.InvalidFieldErr{Field: "period", Rule: "max_days", Max: MaxRangeDays}, "%s to %s is %d days; a metric reads at most %d", r.GetDateMin(), r.GetDateMax(), days, MaxRangeDays)
 	}
 	f.DateMin, f.DateMax = r.GetDateMin(), r.GetDateMax()
 	f.From = time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, time.Local)

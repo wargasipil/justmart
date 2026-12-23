@@ -42,7 +42,7 @@ func loadProduct(db *gorm.DB, id string) (*model.Product, error) {
 	var p model.Product
 	if err := db.Where("id = ?", strings.TrimSpace(id)).First(&p).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeNotFound, TokenProductNotFound)
+			return nil, errProductNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -56,7 +56,7 @@ func loadItem(db *gorm.DB, id string) (*model.Product, error) {
 		return nil, err
 	}
 	if common.NormalizeProductKind(p.ProductKind) != common.ProductKindItem {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenNotItem)
+		return nil, errNotItem(p)
 	}
 	return p, nil
 }
@@ -326,7 +326,7 @@ func oneIngredient(ctx context.Context, db *gorm.DB, caller auth.Principal, id s
 		return nil, err
 	}
 	if common.NormalizeProductKind(p.ProductKind) != common.ProductKindIngredient {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenNotIngredient)
+		return nil, errNotIngredient(p)
 	}
 	wh, err := common.ResolveWarehouse(ctx, db, caller)
 	if err != nil {
@@ -341,7 +341,7 @@ func oneIngredient(ctx context.Context, db *gorm.DB, caller auth.Principal, id s
 		return nil, err
 	}
 	if len(out) == 0 {
-		return nil, common.TokenError(connect.CodeNotFound, TokenProductNotFound)
+		return nil, errProductNotFound(id)
 	}
 	return out[0], nil
 }

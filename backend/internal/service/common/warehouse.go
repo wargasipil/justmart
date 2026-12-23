@@ -3,6 +3,8 @@ package common
 import (
 	"context"
 	"errors"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -29,8 +31,9 @@ func ResolveWarehouse(ctx context.Context, db *gorm.DB, caller auth.Principal) (
 	}
 	var def model.Warehouse
 	if err := db.WithContext(ctx).Where("is_default").First(&def).Error; err != nil {
-		return "", connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("no warehouse configured"))
+		return "", errs.Common(connect.CodeFailedPrecondition, "warehouse.none_configured", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "warehouse"}},
+		})
 	}
 	return def.ID, nil
 }

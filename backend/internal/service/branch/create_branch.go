@@ -2,7 +2,7 @@ package branch
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -17,8 +17,11 @@ func (s *BranchService) CreateBranch(
 ) (*connect.Response[branchifacev1.CreateBranchResponse], error) {
 	code := strings.TrimSpace(strings.ToUpper(req.Msg.Code))
 	name := strings.TrimSpace(req.Msg.Name)
-	if code == "" || name == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("code and name required"))
+	if code == "" {
+		return nil, errs.Required("branch.required", "code")
+	}
+	if name == "" {
+		return nil, errs.Required("branch.required", "name")
 	}
 	row := model.Branch{
 		Code:    code,

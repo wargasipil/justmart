@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file backup_iface/v1/backup.proto.
  */
 export const file_backup_iface_v1_backup: GenFile = /*@__PURE__*/
-  fileDesc("ChxiYWNrdXBfaWZhY2UvdjEvYmFja3VwLnByb3RvEg9iYWNrdXBfaWZhY2UudjEixAEKBkJhY2t1cBIMCgRuYW1lGAEgASgJEhIKCmNyZWF0ZWRfYXQYAiABKAMSEgoKc2l6ZV9ieXRlcxgDIAEoAxIWCg5zY2hlbWFfdmVyc2lvbhgEIAEoBRIpCgRraW5kGAUgASgOMhsuYmFja3VwX2lmYWNlLnYxLkJhY2t1cEtpbmQSFwoPY3JlYXRlZF9ieV9uYW1lGAYgASgJEhQKDHVwZ3JhZGVfZnJvbRgHIAEoCRISCgp1cGdyYWRlX3RvGAggASgJIhUKE0NyZWF0ZUJhY2t1cFJlcXVlc3QiPwoUQ3JlYXRlQmFja3VwUmVzcG9uc2USJwoGYmFja3VwGAEgASgLMhcuYmFja3VwX2lmYWNlLnYxLkJhY2t1cCIzChJMaXN0QmFja3Vwc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFIk4KE0xpc3RCYWNrdXBzUmVzcG9uc2USKAoHYmFja3VwcxgBIAMoCzIXLmJhY2t1cF9pZmFjZS52MS5CYWNrdXASDQoFdG90YWwYAiABKAUiIwoTRGVsZXRlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIhYKFERlbGV0ZUJhY2t1cFJlc3BvbnNlIiUKFURvd25sb2FkQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIjwKFkRvd25sb2FkQmFja3VwUmVzcG9uc2USEQoJZmlsZV9uYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAwiOQoTVXBsb2FkQmFja3VwUmVxdWVzdBIRCglmaWxlX25hbWUYASABKAkSDwoHY29udGVudBgCIAEoDCI/ChRVcGxvYWRCYWNrdXBSZXNwb25zZRInCgZiYWNrdXAYASABKAsyFy5iYWNrdXBfaWZhY2UudjEuQmFja3VwIkIKDkJhY2t1cFNjaGVkdWxlEg8KB2VuYWJsZWQYASABKAgSDAoEdGltZRgCIAEoCRIRCglrZWVwX2RheXMYAyABKAUiSQoJQmFja3VwUnVuEgoKAmF0GAEgASgDEgoKAm9rGAIgASgIEg8KB21lc3NhZ2UYAyABKAkSEwoLYmFja3VwX25hbWUYBCABKAkiQwoOUmVzdG9yZVN1cHBvcnQSEQoJc3VwcG9ydGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIOCgZlbmdpbmUYAyABKAkiGgoYR2V0QmFja3VwU2V0dGluZ3NSZXF1ZXN0It8BChlHZXRCYWNrdXBTZXR0aW5nc1Jlc3BvbnNlEjEKCHNjaGVkdWxlGAEgASgLMh8uYmFja3VwX2lmYWNlLnYxLkJhY2t1cFNjaGVkdWxlEiwKCGxhc3RfcnVuGAIgASgLMhouYmFja3VwX2lmYWNlLnYxLkJhY2t1cFJ1bhITCgtuZXh0X3J1bl9hdBgDIAEoAxIwCgdyZXN0b3JlGAQgASgLMh8uYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVTdXBwb3J0EhoKEmFwcF9zY2hlbWFfdmVyc2lvbhgFIAEoBSJNChhTZXRCYWNrdXBTY2hlZHVsZVJlcXVlc3QSMQoIc2NoZWR1bGUYASABKAsyHy5iYWNrdXBfaWZhY2UudjEuQmFja3VwU2NoZWR1bGUiTgoZU2V0QmFja3VwU2NoZWR1bGVSZXNwb25zZRIxCghzY2hlZHVsZRgBIAEoCzIfLmJhY2t1cF9pZmFjZS52MS5CYWNrdXBTY2hlZHVsZSI1ChRSZXN0b3JlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB2NvbmZpcm0YAiABKAkiMwoVUmVzdG9yZUJhY2t1cFJlc3BvbnNlEhoKEnByZV9yZXN0b3JlX2JhY2t1cBgBIAEoCSIZChdHZXRSZXN0b3JlU3RhdHVzUmVxdWVzdCJqChhHZXRSZXN0b3JlU3RhdHVzUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEioKBHN0ZXAYAiABKA4yHC5iYWNrdXBfaWZhY2UudjEuUmVzdG9yZVN0ZXASEgoKc3RhcnRlZF9hdBgDIAEoAyqpAQoKQmFja3VwS2luZBIbChdCQUNLVVBfS0lORF9VTlNQRUNJRklFRBAAEhYKEkJBQ0tVUF9LSU5EX01BTlVBTBABEhQKEEJBQ0tVUF9LSU5EX0FVVE8QAhIbChdCQUNLVVBfS0lORF9QUkVfUkVTVE9SRRADEhYKEkJBQ0tVUF9LSU5EX1VQTE9BRBAEEhsKF0JBQ0tVUF9LSU5EX1BSRV9VUEdSQURFEAUquwEKC1Jlc3RvcmVTdGVwEhwKGFJFU1RPUkVfU1RFUF9VTlNQRUNJRklFRBAAEhgKFFJFU1RPUkVfU1RFUF9XQUlUSU5HEAESHgoaUkVTVE9SRV9TVEVQX1NBRkVUWV9CQUNLVVAQAhIaChZSRVNUT1JFX1NURVBfUkVTVE9SSU5HEAMSGgoWUkVTVE9SRV9TVEVQX01JR1JBVElORxAEEhwKGFJFU1RPUkVfU1RFUF9TSUdOSU5HX09VVBAFMsIHCg1CYWNrdXBTZXJ2aWNlEmIKDENyZWF0ZUJhY2t1cBIkLmJhY2t1cF9pZmFjZS52MS5DcmVhdGVCYWNrdXBSZXF1ZXN0GiUuYmFja3VwX2lmYWNlLnYxLkNyZWF0ZUJhY2t1cFJlc3BvbnNlIgWKtRgBARJfCgtMaXN0QmFja3VwcxIjLmJhY2t1cF9pZmFjZS52MS5MaXN0QmFja3Vwc1JlcXVlc3QaJC5iYWNrdXBfaWZhY2UudjEuTGlzdEJhY2t1cHNSZXNwb25zZSIFirUYAQESYgoMRGVsZXRlQmFja3VwEiQuYmFja3VwX2lmYWNlLnYxLkRlbGV0ZUJhY2t1cFJlcXVlc3QaJS5iYWNrdXBfaWZhY2UudjEuRGVsZXRlQmFja3VwUmVzcG9uc2UiBYq1GAEBEmgKDkRvd25sb2FkQmFja3VwEiYuYmFja3VwX2lmYWNlLnYxLkRvd25sb2FkQmFja3VwUmVxdWVzdBonLmJhY2t1cF9pZmFjZS52MS5Eb3dubG9hZEJhY2t1cFJlc3BvbnNlIgWKtRgBARJiCgxVcGxvYWRCYWNrdXASJC5iYWNrdXBfaWZhY2UudjEuVXBsb2FkQmFja3VwUmVxdWVzdBolLmJhY2t1cF9pZmFjZS52MS5VcGxvYWRCYWNrdXBSZXNwb25zZSIFirUYAQEScQoRR2V0QmFja3VwU2V0dGluZ3MSKS5iYWNrdXBfaWZhY2UudjEuR2V0QmFja3VwU2V0dGluZ3NSZXF1ZXN0GiouYmFja3VwX2lmYWNlLnYxLkdldEJhY2t1cFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEnEKEVNldEJhY2t1cFNjaGVkdWxlEikuYmFja3VwX2lmYWNlLnYxLlNldEJhY2t1cFNjaGVkdWxlUmVxdWVzdBoqLmJhY2t1cF9pZmFjZS52MS5TZXRCYWNrdXBTY2hlZHVsZVJlc3BvbnNlIgWKtRgBARJlCg1SZXN0b3JlQmFja3VwEiUuYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVCYWNrdXBSZXF1ZXN0GiYuYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVCYWNrdXBSZXNwb25zZSIFirUYAQESbQoQR2V0UmVzdG9yZVN0YXR1cxIoLmJhY2t1cF9pZmFjZS52MS5HZXRSZXN0b3JlU3RhdHVzUmVxdWVzdBopLmJhY2t1cF9pZmFjZS52MS5HZXRSZXN0b3JlU3RhdHVzUmVzcG9uc2UiBIC1GAFCP1o9Z2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9iYWNrdXBfaWZhY2UvdjE7YmFja3VwaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("ChxiYWNrdXBfaWZhY2UvdjEvYmFja3VwLnByb3RvEg9iYWNrdXBfaWZhY2UudjEixAEKBkJhY2t1cBIMCgRuYW1lGAEgASgJEhIKCmNyZWF0ZWRfYXQYAiABKAMSEgoKc2l6ZV9ieXRlcxgDIAEoAxIWCg5zY2hlbWFfdmVyc2lvbhgEIAEoBRIpCgRraW5kGAUgASgOMhsuYmFja3VwX2lmYWNlLnYxLkJhY2t1cEtpbmQSFwoPY3JlYXRlZF9ieV9uYW1lGAYgASgJEhQKDHVwZ3JhZGVfZnJvbRgHIAEoCRISCgp1cGdyYWRlX3RvGAggASgJIhUKE0NyZWF0ZUJhY2t1cFJlcXVlc3QiPwoUQ3JlYXRlQmFja3VwUmVzcG9uc2USJwoGYmFja3VwGAEgASgLMhcuYmFja3VwX2lmYWNlLnYxLkJhY2t1cCIzChJMaXN0QmFja3Vwc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGb2Zmc2V0GAIgASgFIk4KE0xpc3RCYWNrdXBzUmVzcG9uc2USKAoHYmFja3VwcxgBIAMoCzIXLmJhY2t1cF9pZmFjZS52MS5CYWNrdXASDQoFdG90YWwYAiABKAUiIwoTRGVsZXRlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIhYKFERlbGV0ZUJhY2t1cFJlc3BvbnNlIiUKFURvd25sb2FkQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJIjwKFkRvd25sb2FkQmFja3VwUmVzcG9uc2USEQoJZmlsZV9uYW1lGAEgASgJEg8KB2NvbnRlbnQYAiABKAwiOQoTVXBsb2FkQmFja3VwUmVxdWVzdBIRCglmaWxlX25hbWUYASABKAkSDwoHY29udGVudBgCIAEoDCI/ChRVcGxvYWRCYWNrdXBSZXNwb25zZRInCgZiYWNrdXAYASABKAsyFy5iYWNrdXBfaWZhY2UudjEuQmFja3VwIkIKDkJhY2t1cFNjaGVkdWxlEg8KB2VuYWJsZWQYASABKAgSDAoEdGltZRgCIAEoCRIRCglrZWVwX2RheXMYAyABKAUiSQoJQmFja3VwUnVuEgoKAmF0GAEgASgDEgoKAm9rGAIgASgIEg8KB21lc3NhZ2UYAyABKAkSEwoLYmFja3VwX25hbWUYBCABKAkiQwoOUmVzdG9yZVN1cHBvcnQSEQoJc3VwcG9ydGVkGAEgASgIEg4KBnJlYXNvbhgCIAEoCRIOCgZlbmdpbmUYAyABKAkiGgoYR2V0QmFja3VwU2V0dGluZ3NSZXF1ZXN0It8BChlHZXRCYWNrdXBTZXR0aW5nc1Jlc3BvbnNlEjEKCHNjaGVkdWxlGAEgASgLMh8uYmFja3VwX2lmYWNlLnYxLkJhY2t1cFNjaGVkdWxlEiwKCGxhc3RfcnVuGAIgASgLMhouYmFja3VwX2lmYWNlLnYxLkJhY2t1cFJ1bhITCgtuZXh0X3J1bl9hdBgDIAEoAxIwCgdyZXN0b3JlGAQgASgLMh8uYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVTdXBwb3J0EhoKEmFwcF9zY2hlbWFfdmVyc2lvbhgFIAEoBSJNChhTZXRCYWNrdXBTY2hlZHVsZVJlcXVlc3QSMQoIc2NoZWR1bGUYASABKAsyHy5iYWNrdXBfaWZhY2UudjEuQmFja3VwU2NoZWR1bGUiTgoZU2V0QmFja3VwU2NoZWR1bGVSZXNwb25zZRIxCghzY2hlZHVsZRgBIAEoCzIfLmJhY2t1cF9pZmFjZS52MS5CYWNrdXBTY2hlZHVsZSI1ChRSZXN0b3JlQmFja3VwUmVxdWVzdBIMCgRuYW1lGAEgASgJEg8KB2NvbmZpcm0YAiABKAkiMwoVUmVzdG9yZUJhY2t1cFJlc3BvbnNlEhoKEnByZV9yZXN0b3JlX2JhY2t1cBgBIAEoCSIZChdHZXRSZXN0b3JlU3RhdHVzUmVxdWVzdCJqChhHZXRSZXN0b3JlU3RhdHVzUmVzcG9uc2USDgoGYWN0aXZlGAEgASgIEioKBHN0ZXAYAiABKA4yHC5iYWNrdXBfaWZhY2UudjEuUmVzdG9yZVN0ZXASEgoKc3RhcnRlZF9hdBgDIAEoAyJVChdCYWNrdXBFbmdpbmVNaXNtYXRjaEVychIMCgRuYW1lGAEgASgJEhUKDWJhY2t1cF9lbmdpbmUYAiABKAkSFQoNc2VydmVyX2VuZ2luZRgDIAEoCSIkChRCYWNrdXBJbnZhbGlkRmlsZUVychIMCgRuYW1lGAEgASgJIk0KD0JhY2t1cFRvb05ld0VychIMCgRuYW1lGAEgASgJEhUKDWJhY2t1cF9zY2hlbWEYAiABKAMSFQoNc2VydmVyX3NjaGVtYRgDIAEoAyIsChhCYWNrdXBDb25maXJtTWlzbWF0Y2hFcnISEAoIZXhwZWN0ZWQYASABKAkiFQoTUmVzdG9yZU5vUGdUb29sc0VyciIWChRSZXN0b3JlT2xkUGdUb29sc0VyciIWChRSZXN0b3JlTm9DcmVhdGVkYkVyciIUChJSZXN0b3JlTm90T3duZXJFcnIiDwoNQmFja3VwQnVzeUVyciIUChJSZXF1ZXN0c1J1bm5pbmdFcnIiFwoVU2FmZXR5QmFja3VwRmFpbGVkRXJyIiAKEFJlc3RvcmVGYWlsZWRFcnISDAoEbmFtZRgBIAEoCSI7ChFSb2xsYmFja0ZhaWxlZEVychIMCgRuYW1lGAEgASgJEhgKEHByZV9yZXN0b3JlX25hbWUYAiABKAkiEgoQUGdEdW1wTWlzc2luZ0VyciKiBwoQQmFja3VwU2VydmljZUVychJDCg9lbmdpbmVfbWlzbWF0Y2gYASABKAsyKC5iYWNrdXBfaWZhY2UudjEuQmFja3VwRW5naW5lTWlzbWF0Y2hFcnJIABI9CgxpbnZhbGlkX2ZpbGUYAiABKAsyJS5iYWNrdXBfaWZhY2UudjEuQmFja3VwSW52YWxpZEZpbGVFcnJIABIzCgd0b29fbmV3GAMgASgLMiAuYmFja3VwX2lmYWNlLnYxLkJhY2t1cFRvb05ld0VyckgAEkUKEGNvbmZpcm1fbWlzbWF0Y2gYBCABKAsyKS5iYWNrdXBfaWZhY2UudjEuQmFja3VwQ29uZmlybU1pc21hdGNoRXJySAASQwoTcmVzdG9yZV9ub19wZ190b29scxgFIAEoCzIkLmJhY2t1cF9pZmFjZS52MS5SZXN0b3JlTm9QZ1Rvb2xzRXJySAASRQoUcmVzdG9yZV9vbGRfcGdfdG9vbHMYBiABKAsyJS5iYWNrdXBfaWZhY2UudjEuUmVzdG9yZU9sZFBnVG9vbHNFcnJIABJEChNyZXN0b3JlX25vX2NyZWF0ZWRiGAcgASgLMiUuYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVOb0NyZWF0ZWRiRXJySAASQAoRcmVzdG9yZV9ub3Rfb3duZXIYCCABKAsyIy5iYWNrdXBfaWZhY2UudjEuUmVzdG9yZU5vdE93bmVyRXJySAASLgoEYnVzeRgJIAEoCzIeLmJhY2t1cF9pZmFjZS52MS5CYWNrdXBCdXN5RXJySAASPwoQcmVxdWVzdHNfcnVubmluZxgKIAEoCzIjLmJhY2t1cF9pZmFjZS52MS5SZXF1ZXN0c1J1bm5pbmdFcnJIABJGChRzYWZldHlfYmFja3VwX2ZhaWxlZBgLIAEoCzImLmJhY2t1cF9pZmFjZS52MS5TYWZldHlCYWNrdXBGYWlsZWRFcnJIABI7Cg5yZXN0b3JlX2ZhaWxlZBgMIAEoCzIhLmJhY2t1cF9pZmFjZS52MS5SZXN0b3JlRmFpbGVkRXJySAASPQoPcm9sbGJhY2tfZmFpbGVkGA0gASgLMiIuYmFja3VwX2lmYWNlLnYxLlJvbGxiYWNrRmFpbGVkRXJySAASPAoPcGdfZHVtcF9taXNzaW5nGA4gASgLMiEuYmFja3VwX2lmYWNlLnYxLlBnRHVtcE1pc3NpbmdFcnJIAEIHCgVlcnJvciqpAQoKQmFja3VwS2luZBIbChdCQUNLVVBfS0lORF9VTlNQRUNJRklFRBAAEhYKEkJBQ0tVUF9LSU5EX01BTlVBTBABEhQKEEJBQ0tVUF9LSU5EX0FVVE8QAhIbChdCQUNLVVBfS0lORF9QUkVfUkVTVE9SRRADEhYKEkJBQ0tVUF9LSU5EX1VQTE9BRBAEEhsKF0JBQ0tVUF9LSU5EX1BSRV9VUEdSQURFEAUquwEKC1Jlc3RvcmVTdGVwEhwKGFJFU1RPUkVfU1RFUF9VTlNQRUNJRklFRBAAEhgKFFJFU1RPUkVfU1RFUF9XQUlUSU5HEAESHgoaUkVTVE9SRV9TVEVQX1NBRkVUWV9CQUNLVVAQAhIaChZSRVNUT1JFX1NURVBfUkVTVE9SSU5HEAMSGgoWUkVTVE9SRV9TVEVQX01JR1JBVElORxAEEhwKGFJFU1RPUkVfU1RFUF9TSUdOSU5HX09VVBAFMsIHCg1CYWNrdXBTZXJ2aWNlEmIKDENyZWF0ZUJhY2t1cBIkLmJhY2t1cF9pZmFjZS52MS5DcmVhdGVCYWNrdXBSZXF1ZXN0GiUuYmFja3VwX2lmYWNlLnYxLkNyZWF0ZUJhY2t1cFJlc3BvbnNlIgWKtRgBARJfCgtMaXN0QmFja3VwcxIjLmJhY2t1cF9pZmFjZS52MS5MaXN0QmFja3Vwc1JlcXVlc3QaJC5iYWNrdXBfaWZhY2UudjEuTGlzdEJhY2t1cHNSZXNwb25zZSIFirUYAQESYgoMRGVsZXRlQmFja3VwEiQuYmFja3VwX2lmYWNlLnYxLkRlbGV0ZUJhY2t1cFJlcXVlc3QaJS5iYWNrdXBfaWZhY2UudjEuRGVsZXRlQmFja3VwUmVzcG9uc2UiBYq1GAEBEmgKDkRvd25sb2FkQmFja3VwEiYuYmFja3VwX2lmYWNlLnYxLkRvd25sb2FkQmFja3VwUmVxdWVzdBonLmJhY2t1cF9pZmFjZS52MS5Eb3dubG9hZEJhY2t1cFJlc3BvbnNlIgWKtRgBARJiCgxVcGxvYWRCYWNrdXASJC5iYWNrdXBfaWZhY2UudjEuVXBsb2FkQmFja3VwUmVxdWVzdBolLmJhY2t1cF9pZmFjZS52MS5VcGxvYWRCYWNrdXBSZXNwb25zZSIFirUYAQEScQoRR2V0QmFja3VwU2V0dGluZ3MSKS5iYWNrdXBfaWZhY2UudjEuR2V0QmFja3VwU2V0dGluZ3NSZXF1ZXN0GiouYmFja3VwX2lmYWNlLnYxLkdldEJhY2t1cFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEnEKEVNldEJhY2t1cFNjaGVkdWxlEikuYmFja3VwX2lmYWNlLnYxLlNldEJhY2t1cFNjaGVkdWxlUmVxdWVzdBoqLmJhY2t1cF9pZmFjZS52MS5TZXRCYWNrdXBTY2hlZHVsZVJlc3BvbnNlIgWKtRgBARJlCg1SZXN0b3JlQmFja3VwEiUuYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVCYWNrdXBSZXF1ZXN0GiYuYmFja3VwX2lmYWNlLnYxLlJlc3RvcmVCYWNrdXBSZXNwb25zZSIFirUYAQESbQoQR2V0UmVzdG9yZVN0YXR1cxIoLmJhY2t1cF9pZmFjZS52MS5HZXRSZXN0b3JlU3RhdHVzUmVxdWVzdBopLmJhY2t1cF9pZmFjZS52MS5HZXRSZXN0b3JlU3RhdHVzUmVzcG9uc2UiBIC1GAFCP1o9Z2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9iYWNrdXBfaWZhY2UvdjE7YmFja3VwaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
 
 /**
  * One backup directory on disk:
@@ -545,6 +545,338 @@ export type GetRestoreStatusResponse = Message<"backup_iface.v1.GetRestoreStatus
  */
 export const GetRestoreStatusResponseSchema: GenMessage<GetRestoreStatusResponse> = /*@__PURE__*/
   messageDesc(file_backup_iface_v1_backup, 21);
+
+/**
+ * @generated from message backup_iface.v1.BackupEngineMismatchErr
+ */
+export type BackupEngineMismatchErr = Message<"backup_iface.v1.BackupEngineMismatchErr"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string backup_engine = 2;
+   */
+  backupEngine: string;
+
+  /**
+   * @generated from field: string server_engine = 3;
+   */
+  serverEngine: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupEngineMismatchErr.
+ * Use `create(BackupEngineMismatchErrSchema)` to create a new message.
+ */
+export const BackupEngineMismatchErrSchema: GenMessage<BackupEngineMismatchErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 22);
+
+/**
+ * @generated from message backup_iface.v1.BackupInvalidFileErr
+ */
+export type BackupInvalidFileErr = Message<"backup_iface.v1.BackupInvalidFileErr"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupInvalidFileErr.
+ * Use `create(BackupInvalidFileErrSchema)` to create a new message.
+ */
+export const BackupInvalidFileErrSchema: GenMessage<BackupInvalidFileErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 23);
+
+/**
+ * @generated from message backup_iface.v1.BackupTooNewErr
+ */
+export type BackupTooNewErr = Message<"backup_iface.v1.BackupTooNewErr"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: int64 backup_schema = 2;
+   */
+  backupSchema: bigint;
+
+  /**
+   * @generated from field: int64 server_schema = 3;
+   */
+  serverSchema: bigint;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupTooNewErr.
+ * Use `create(BackupTooNewErrSchema)` to create a new message.
+ */
+export const BackupTooNewErrSchema: GenMessage<BackupTooNewErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 24);
+
+/**
+ * @generated from message backup_iface.v1.BackupConfirmMismatchErr
+ */
+export type BackupConfirmMismatchErr = Message<"backup_iface.v1.BackupConfirmMismatchErr"> & {
+  /**
+   * @generated from field: string expected = 1;
+   */
+  expected: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupConfirmMismatchErr.
+ * Use `create(BackupConfirmMismatchErrSchema)` to create a new message.
+ */
+export const BackupConfirmMismatchErrSchema: GenMessage<BackupConfirmMismatchErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 25);
+
+/**
+ * @generated from message backup_iface.v1.RestoreNoPgToolsErr
+ */
+export type RestoreNoPgToolsErr = Message<"backup_iface.v1.RestoreNoPgToolsErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreNoPgToolsErr.
+ * Use `create(RestoreNoPgToolsErrSchema)` to create a new message.
+ */
+export const RestoreNoPgToolsErrSchema: GenMessage<RestoreNoPgToolsErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 26);
+
+/**
+ * @generated from message backup_iface.v1.RestoreOldPgToolsErr
+ */
+export type RestoreOldPgToolsErr = Message<"backup_iface.v1.RestoreOldPgToolsErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreOldPgToolsErr.
+ * Use `create(RestoreOldPgToolsErrSchema)` to create a new message.
+ */
+export const RestoreOldPgToolsErrSchema: GenMessage<RestoreOldPgToolsErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 27);
+
+/**
+ * @generated from message backup_iface.v1.RestoreNoCreatedbErr
+ */
+export type RestoreNoCreatedbErr = Message<"backup_iface.v1.RestoreNoCreatedbErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreNoCreatedbErr.
+ * Use `create(RestoreNoCreatedbErrSchema)` to create a new message.
+ */
+export const RestoreNoCreatedbErrSchema: GenMessage<RestoreNoCreatedbErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 28);
+
+/**
+ * @generated from message backup_iface.v1.RestoreNotOwnerErr
+ */
+export type RestoreNotOwnerErr = Message<"backup_iface.v1.RestoreNotOwnerErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreNotOwnerErr.
+ * Use `create(RestoreNotOwnerErrSchema)` to create a new message.
+ */
+export const RestoreNotOwnerErrSchema: GenMessage<RestoreNotOwnerErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 29);
+
+/**
+ * @generated from message backup_iface.v1.BackupBusyErr
+ */
+export type BackupBusyErr = Message<"backup_iface.v1.BackupBusyErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupBusyErr.
+ * Use `create(BackupBusyErrSchema)` to create a new message.
+ */
+export const BackupBusyErrSchema: GenMessage<BackupBusyErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 30);
+
+/**
+ * @generated from message backup_iface.v1.RequestsRunningErr
+ */
+export type RequestsRunningErr = Message<"backup_iface.v1.RequestsRunningErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.RequestsRunningErr.
+ * Use `create(RequestsRunningErrSchema)` to create a new message.
+ */
+export const RequestsRunningErrSchema: GenMessage<RequestsRunningErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 31);
+
+/**
+ * @generated from message backup_iface.v1.SafetyBackupFailedErr
+ */
+export type SafetyBackupFailedErr = Message<"backup_iface.v1.SafetyBackupFailedErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.SafetyBackupFailedErr.
+ * Use `create(SafetyBackupFailedErrSchema)` to create a new message.
+ */
+export const SafetyBackupFailedErrSchema: GenMessage<SafetyBackupFailedErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 32);
+
+/**
+ * @generated from message backup_iface.v1.RestoreFailedErr
+ */
+export type RestoreFailedErr = Message<"backup_iface.v1.RestoreFailedErr"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.RestoreFailedErr.
+ * Use `create(RestoreFailedErrSchema)` to create a new message.
+ */
+export const RestoreFailedErrSchema: GenMessage<RestoreFailedErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 33);
+
+/**
+ * @generated from message backup_iface.v1.RollbackFailedErr
+ */
+export type RollbackFailedErr = Message<"backup_iface.v1.RollbackFailedErr"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string pre_restore_name = 2;
+   */
+  preRestoreName: string;
+};
+
+/**
+ * Describes the message backup_iface.v1.RollbackFailedErr.
+ * Use `create(RollbackFailedErrSchema)` to create a new message.
+ */
+export const RollbackFailedErrSchema: GenMessage<RollbackFailedErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 34);
+
+/**
+ * @generated from message backup_iface.v1.PgDumpMissingErr
+ */
+export type PgDumpMissingErr = Message<"backup_iface.v1.PgDumpMissingErr"> & {
+};
+
+/**
+ * Describes the message backup_iface.v1.PgDumpMissingErr.
+ * Use `create(PgDumpMissingErrSchema)` to create a new message.
+ */
+export const PgDumpMissingErrSchema: GenMessage<PgDumpMissingErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 35);
+
+/**
+ * @generated from message backup_iface.v1.BackupServiceErr
+ */
+export type BackupServiceErr = Message<"backup_iface.v1.BackupServiceErr"> & {
+  /**
+   * @generated from oneof backup_iface.v1.BackupServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: backup_iface.v1.BackupEngineMismatchErr engine_mismatch = 1;
+     */
+    value: BackupEngineMismatchErr;
+    case: "engineMismatch";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.BackupInvalidFileErr invalid_file = 2;
+     */
+    value: BackupInvalidFileErr;
+    case: "invalidFile";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.BackupTooNewErr too_new = 3;
+     */
+    value: BackupTooNewErr;
+    case: "tooNew";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.BackupConfirmMismatchErr confirm_mismatch = 4;
+     */
+    value: BackupConfirmMismatchErr;
+    case: "confirmMismatch";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RestoreNoPgToolsErr restore_no_pg_tools = 5;
+     */
+    value: RestoreNoPgToolsErr;
+    case: "restoreNoPgTools";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RestoreOldPgToolsErr restore_old_pg_tools = 6;
+     */
+    value: RestoreOldPgToolsErr;
+    case: "restoreOldPgTools";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RestoreNoCreatedbErr restore_no_createdb = 7;
+     */
+    value: RestoreNoCreatedbErr;
+    case: "restoreNoCreatedb";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RestoreNotOwnerErr restore_not_owner = 8;
+     */
+    value: RestoreNotOwnerErr;
+    case: "restoreNotOwner";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.BackupBusyErr busy = 9;
+     */
+    value: BackupBusyErr;
+    case: "busy";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RequestsRunningErr requests_running = 10;
+     */
+    value: RequestsRunningErr;
+    case: "requestsRunning";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.SafetyBackupFailedErr safety_backup_failed = 11;
+     */
+    value: SafetyBackupFailedErr;
+    case: "safetyBackupFailed";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RestoreFailedErr restore_failed = 12;
+     */
+    value: RestoreFailedErr;
+    case: "restoreFailed";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.RollbackFailedErr rollback_failed = 13;
+     */
+    value: RollbackFailedErr;
+    case: "rollbackFailed";
+  } | {
+    /**
+     * @generated from field: backup_iface.v1.PgDumpMissingErr pg_dump_missing = 14;
+     */
+    value: PgDumpMissingErr;
+    case: "pgDumpMissing";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message backup_iface.v1.BackupServiceErr.
+ * Use `create(BackupServiceErrSchema)` to create a new message.
+ */
+export const BackupServiceErrSchema: GenMessage<BackupServiceErr> = /*@__PURE__*/
+  messageDesc(file_backup_iface_v1_backup, 36);
 
 /**
  * @generated from enum backup_iface.v1.BackupKind

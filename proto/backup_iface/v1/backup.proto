@@ -188,3 +188,39 @@ message GetRestoreStatusResponse {
   RestoreStep step = 2;
   int64 started_at = 3;
 }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message BackupEngineMismatchErr { string name = 1; string backup_engine = 2; string server_engine = 3; }
+message BackupInvalidFileErr { string name = 1; }
+message BackupTooNewErr { string name = 1; int64 backup_schema = 2; int64 server_schema = 3; }
+message BackupConfirmMismatchErr { string expected = 1; } // the shop name to type
+message RestoreNoPgToolsErr {}
+message RestoreOldPgToolsErr {}
+message RestoreNoCreatedbErr {}
+message RestoreNotOwnerErr {}
+message BackupBusyErr {}
+message RequestsRunningErr {}
+message SafetyBackupFailedErr {}
+message RestoreFailedErr { string name = 1; }
+message RollbackFailedErr { string name = 1; string pre_restore_name = 2; }
+message PgDumpMissingErr {}
+
+message BackupServiceErr {
+  oneof error {
+    BackupEngineMismatchErr engine_mismatch = 1;
+    BackupInvalidFileErr invalid_file = 2;
+    BackupTooNewErr too_new = 3;
+    BackupConfirmMismatchErr confirm_mismatch = 4;
+    RestoreNoPgToolsErr restore_no_pg_tools = 5;
+    RestoreOldPgToolsErr restore_old_pg_tools = 6;
+    RestoreNoCreatedbErr restore_no_createdb = 7;
+    RestoreNotOwnerErr restore_not_owner = 8;
+    BackupBusyErr busy = 9;
+    RequestsRunningErr requests_running = 10;
+    SafetyBackupFailedErr safety_backup_failed = 11;
+    RestoreFailedErr restore_failed = 12;
+    RollbackFailedErr rollback_failed = 13;
+    PgDumpMissingErr pg_dump_missing = 14;
+  }
+}

@@ -31,7 +31,7 @@ func (s *Backups) RestoreBackup(
 ) (*connect.Response[backupifacev1.RestoreBackupResponse], error) {
 	name := req.Msg.Name
 	if !backupNameRe.MatchString(name) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.not_found")
+		return nil, errBadName(name)
 	}
 	title, err := common.GetAppTitle(ctx, s.db)
 	if err != nil {
@@ -41,16 +41,18 @@ func (s *Backups) RestoreBackup(
 		title = defaultShopName
 	}
 	if !strings.EqualFold(strings.TrimSpace(req.Msg.Confirm), strings.TrimSpace(title)) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.confirm_mismatch")
+		return nil, backupErr(connect.CodeInvalidArgument, "backup.confirm_mismatch", &backupifacev1.BackupServiceErr{
+			Error: &backupifacev1.BackupServiceErr_ConfirmMismatch{ConfirmMismatch: &backupifacev1.BackupConfirmMismatchErr{Expected: strings.TrimSpace(title)}},
+		})
 	}
 	// An unknown backup is "not found" on every host, before the engine's
 	// tool check (a PC without pg_dump/psql would otherwise answer
 	// "no pg tools" for a name that does not exist).
 	if _, err := os.Stat(filepath.Join(s.directory, name)); err != nil {
-		return nil, common.TokenError(connect.CodeNotFound, "backup.not_found")
+		return nil, errNotFound(name)
 	}
 	if sup := s.restoreSupport(ctx); !sup.Supported {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, sup.Reason)
+		return nil, errRestoreUnsupported(sup.Reason)
 	}
 	dump, err := s.validateDump(filepath.Join(s.directory, name))
 	if err != nil {
@@ -61,7 +63,7 @@ func (s *Backups) RestoreBackup(
 	// The work must finish even if the browser goes away mid-restore.
 	work := context.WithoutCancel(ctx)
 	if !s.runMu.TryLock() {
-		return nil, common.TokenError(connect.CodeAborted, "backup.busy")
+		return nil, errBusy()
 	}
 	defer s.runMu.Unlock()
 
@@ -77,9 +79,11 @@ func (s *Backups) RestoreBackup(
 	if s.gate != nil {
 		if err := s.gate.Close(work, drainWait); err != nil {
 			if errors.Is(err, maintenance.ErrBusy) {
-				return nil, common.TokenError(connect.CodeAborted, "backup.busy")
+				return nil, errBusy()
 			}
-			return nil, common.TokenError(connect.CodeUnavailable, "backup.requests_running")
+			return nil, backupErr(connect.CodeUnavailable, "backup.requests_running", &backupifacev1.BackupServiceErr{
+				Error: &backupifacev1.BackupServiceErr_RequestsRunning{RequestsRunning: &backupifacev1.RequestsRunningErr{}},
+			})
 		}
 		defer s.gate.Open()
 	}
@@ -88,7 +92,9 @@ func (s *Backups) RestoreBackup(
 	pre, err := s.createBackup(work, kindPreRestore, by, nil)
 	if err != nil {
 		slog.Error("restore: pre-restore backup failed; nothing was changed", "error", err)
-		return nil, common.TokenError(connect.CodeInternal, "backup.safety_backup_failed")
+		return nil, backupErr(connect.CodeInternal, "backup.safety_backup_failed", &backupifacev1.BackupServiceErr{
+			Error: &backupifacev1.BackupServiceErr_SafetyBackupFailed{SafetyBackupFailed: &backupifacev1.SafetyBackupFailedErr{}},
+		})
 	}
 	preDump, _, _ := dumpFile(filepath.Join(s.directory, pre.Name))
 
@@ -98,9 +104,13 @@ func (s *Backups) RestoreBackup(
 		if rerr := s.rollback(work, preDump); rerr != nil {
 			slog.Error("restore: ROLLBACK FAILED; restore the pre-restore backup by hand",
 				"pre_restore_backup", pre.Name, "error", rerr)
-			return nil, common.TokenError(connect.CodeInternal, "backup.rollback_failed")
+			return nil, backupErr(connect.CodeInternal, "backup.rollback_failed", &backupifacev1.BackupServiceErr{
+				Error: &backupifacev1.BackupServiceErr_RollbackFailed{RollbackFailed: &backupifacev1.RollbackFailedErr{Name: name, PreRestoreName: pre.Name}},
+			})
 		}
-		return nil, common.TokenError(connect.CodeInternal, "backup.restore_failed")
+		return nil, backupErr(connect.CodeInternal, "backup.restore_failed", &backupifacev1.BackupServiceErr{
+			Error: &backupifacev1.BackupServiceErr_RestoreFailed{RestoreFailed: &backupifacev1.RestoreFailedErr{Name: name}},
+		})
 	}
 
 	s.setStep(backupifacev1.RestoreStep_RESTORE_STEP_SIGNING_OUT)

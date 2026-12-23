@@ -337,3 +337,31 @@ message ApplyUpdateResponse {
 
 message RevertUpdateRequest {}
 message RevertUpdateResponse { bool staged = 1; }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message BusinessTypeInConfigErr { string business_type = 1; } // the shop's current type
+message LogoTooLargeErr { int32 max_mb = 1; int32 max_megapixels = 2; }
+message LogoBlankErr {}
+message LogoNotImageErr {}
+message UpdateNotSupportedErr {}   // self-update / revert: Windows portable build only
+message UpdatesDisabledErr {}
+message UpdateServerUnreachableErr {}
+message AlreadyUpToDateErr { string version = 1; }
+message UpdateDownloadFailedErr { string version = 1; }
+message NoPreviousVersionErr {}
+
+message SettingsServiceErr {
+  oneof error {
+    BusinessTypeInConfigErr business_type_in_config = 1;
+    LogoTooLargeErr logo_too_large = 2;
+    LogoBlankErr logo_blank = 3;
+    LogoNotImageErr logo_not_image = 4;
+    UpdateNotSupportedErr update_not_supported = 5;
+    UpdatesDisabledErr updates_disabled = 6;
+    UpdateServerUnreachableErr update_server_unreachable = 7;
+    AlreadyUpToDateErr already_up_to_date = 8;
+    UpdateDownloadFailedErr update_download_failed = 9;
+    NoPreviousVersionErr no_previous_version = 10;
+  }
+}

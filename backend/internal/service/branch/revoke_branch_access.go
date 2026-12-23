@@ -2,7 +2,7 @@ package branch
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -20,7 +20,7 @@ func (s *BranchService) RevokeBranchAccess(
 		return nil, connect.NewError(connect.CodeInternal, res.Error)
 	}
 	if res.RowsAffected == 0 {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("membership not found"))
+		return nil, errs.NotFound("branch.access_not_found", "branch_access", req.Msg.BranchId, "")
 	}
 	return connect.NewResponse(&branchifacev1.RevokeBranchAccessResponse{}), nil
 }

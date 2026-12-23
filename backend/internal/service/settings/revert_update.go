@@ -24,8 +24,7 @@ func (s *SettingsService) RevertUpdate(
 	_ *connect.Request[settingsifacev1.RevertUpdateRequest],
 ) (*connect.Response[settingsifacev1.RevertUpdateResponse], error) {
 	if runtime.GOOS != "windows" {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("revert is only supported on the Windows portable build"))
+		return nil, errUpdateNotSupported()
 	}
 
 	exePath, err := os.Executable()
@@ -34,8 +33,9 @@ func (s *SettingsService) RevertUpdate(
 	}
 	if err := update.StageRevert(filepath.Dir(exePath)); err != nil {
 		if errors.Is(err, update.ErrNoBackup) {
-			return nil, connect.NewError(connect.CodeFailedPrecondition,
-				errors.New("no previous version to revert to"))
+			return nil, settingsErr(connect.CodeFailedPrecondition, "settings.no_previous_version", &settingsifacev1.SettingsServiceErr{
+				Error: &settingsifacev1.SettingsServiceErr_NoPreviousVersion{NoPreviousVersion: &settingsifacev1.NoPreviousVersionErr{}},
+			})
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

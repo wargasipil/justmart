@@ -2,7 +2,7 @@ package user
 
 import (
 	"context"
-	"errors"
+	userifacev1 "github.com/justmart/backend/gen/user_iface/v1"
 
 	"connectrpc.com/connect"
 
@@ -35,8 +35,9 @@ func (s *UserService) validateRoleForMode(ctx context.Context, roleStr string) e
 		allowed = rolesByMode[common.BussinessTypeRetail] // unknown value → retail set
 	}
 	if !allowed[roleStr] {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("the "+roleStr+" role is not available in the current business mode"))
+		return userErr(connect.CodeFailedPrecondition, "user.role_not_in_pack", &userifacev1.UserServiceErr{
+			Error: &userifacev1.UserServiceErr_RoleNotInPack{RoleNotInPack: &userifacev1.RoleNotInPackErr{Role: roleStr, BusinessType: modeWord(mode)}},
+		})
 	}
 	return nil
 }

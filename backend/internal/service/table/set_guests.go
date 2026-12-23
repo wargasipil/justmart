@@ -35,7 +35,7 @@ func (s *TableService) SetGuests(
 			return err
 		}
 		if len(bills) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.not_open")
+			return errTableNotOpen(t)
 		}
 		ids := make([]string, 0, len(bills))
 		for _, b := range bills[1:] {

@@ -8,7 +8,6 @@ import (
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	kit "github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
 )
 
@@ -25,7 +24,7 @@ func (s *KitchenService) ListSaleTickets(
 	db := s.db.WithContext(ctx)
 	var sl model.Sale
 	if err := db.Where("id = ?", req.Msg.SaleId).First(&sl).Error; err != nil {
-		return nil, common.TokenError(connect.CodeNotFound, "sale.not_found")
+		return nil, errSaleNotFound(req.Msg.SaleId)
 	}
 	var rows []model.KitchenTicket
 	if err := withLines(db).Where("sale_id = ? AND warehouse_id = ?", sl.ID, wh).Order("created_at, id").Find(&rows).Error; err != nil {

@@ -259,3 +259,37 @@ message RequestBillRequest { string sale_id = 1; }
 message RequestBillResponse { Sale bill = 1; }
 message CloseTableRequest { string table_id = 1; }
 message CloseTableResponse {}
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message TableNotEmptyErr { string table_id = 1; string table_name = 2; int32 item_count = 3; }
+message AreaNotEmptyErr { string area_id = 1; string area_name = 2; int32 table_count = 3; }
+message TableHasOpenBillErr { string table_id = 1; string table_name = 2; int32 bill_count = 3; }
+message SameTableErr { string table_id = 1; string table_name = 2; }
+message TableNotOpenErr { string table_id = 1; string table_name = 2; }
+message TableNotFreeErr { string table_id = 1; string table_name = 2; }
+message NotATableBillErr { string sale_id = 1; }
+message SplitNothingErr {}
+message SplitEqualSetErr { string sale_id = 1; string bill_label = 2; int32 split_parts = 3; }
+message SplitQtyInvalidErr { string item_id = 1; string product_name = 2; int32 requested = 3; int32 on_bill = 4; }
+message SplitAllErr {}
+message SplitTargetInvalidErr {}
+message TooManyBillsErr { string table_id = 1; string table_name = 2; int32 max = 3; }
+
+message TableServiceErr {
+  oneof error {
+    TableNotEmptyErr not_empty = 1;
+    AreaNotEmptyErr area_not_empty = 2;
+    TableHasOpenBillErr has_open_bill = 3;
+    SameTableErr same_table = 4;
+    TableNotOpenErr not_open = 5;
+    TableNotFreeErr not_free = 6;
+    NotATableBillErr not_a_table_bill = 7;
+    SplitNothingErr split_nothing = 8;
+    SplitEqualSetErr split_equal_set = 9;
+    SplitQtyInvalidErr split_qty_invalid = 10;
+    SplitAllErr split_all = 11;
+    SplitTargetInvalidErr split_target_invalid = 12;
+    TooManyBillsErr too_many_bills = 13;
+  }
+}

@@ -2515,6 +2515,516 @@ func (x *VoidByActor) GetCount() int32 {
 	return 0
 }
 
+type TooManyStationsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Max           int32                  `protobuf:"varint,1,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TooManyStationsErr) Reset() {
+	*x = TooManyStationsErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TooManyStationsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TooManyStationsErr) ProtoMessage() {}
+
+func (x *TooManyStationsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TooManyStationsErr.ProtoReflect.Descriptor instead.
+func (*TooManyStationsErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *TooManyStationsErr) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+type StationBusyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StationId     string                 `protobuf:"bytes,1,opt,name=station_id,json=stationId,proto3" json:"station_id,omitempty"`
+	StationName   string                 `protobuf:"bytes,2,opt,name=station_name,json=stationName,proto3" json:"station_name,omitempty"`
+	OpenTickets   int32                  `protobuf:"varint,3,opt,name=open_tickets,json=openTickets,proto3" json:"open_tickets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StationBusyErr) Reset() {
+	*x = StationBusyErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StationBusyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StationBusyErr) ProtoMessage() {}
+
+func (x *StationBusyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StationBusyErr.ProtoReflect.Descriptor instead.
+func (*StationBusyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *StationBusyErr) GetStationId() string {
+	if x != nil {
+		return x.StationId
+	}
+	return ""
+}
+
+func (x *StationBusyErr) GetStationName() string {
+	if x != nil {
+		return x.StationName
+	}
+	return ""
+}
+
+func (x *StationBusyErr) GetOpenTickets() int32 {
+	if x != nil {
+		return x.OpenTickets
+	}
+	return 0
+}
+
+type OrderNotReadyErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SaleId        string                 `protobuf:"bytes,1,opt,name=sale_id,json=saleId,proto3" json:"sale_id,omitempty"`
+	OrderName     string                 `protobuf:"bytes,2,opt,name=order_name,json=orderName,proto3" json:"order_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrderNotReadyErr) Reset() {
+	*x = OrderNotReadyErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrderNotReadyErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrderNotReadyErr) ProtoMessage() {}
+
+func (x *OrderNotReadyErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrderNotReadyErr.ProtoReflect.Descriptor instead.
+func (*OrderNotReadyErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *OrderNotReadyErr) GetSaleId() string {
+	if x != nil {
+		return x.SaleId
+	}
+	return ""
+}
+
+func (x *OrderNotReadyErr) GetOrderName() string {
+	if x != nil {
+		return x.OrderName
+	}
+	return ""
+}
+
+type TicketNotOnScreenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TicketId      string                 `protobuf:"bytes,1,opt,name=ticket_id,json=ticketId,proto3" json:"ticket_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TicketNotOnScreenErr) Reset() {
+	*x = TicketNotOnScreenErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TicketNotOnScreenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TicketNotOnScreenErr) ProtoMessage() {}
+
+func (x *TicketNotOnScreenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TicketNotOnScreenErr.ProtoReflect.Descriptor instead.
+func (*TicketNotOnScreenErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *TicketNotOnScreenErr) GetTicketId() string {
+	if x != nil {
+		return x.TicketId
+	}
+	return ""
+}
+
+type NoTicketPrinterErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StationName   string                 `protobuf:"bytes,1,opt,name=station_name,json=stationName,proto3" json:"station_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NoTicketPrinterErr) Reset() {
+	*x = NoTicketPrinterErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NoTicketPrinterErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NoTicketPrinterErr) ProtoMessage() {}
+
+func (x *NoTicketPrinterErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NoTicketPrinterErr.ProtoReflect.Descriptor instead.
+func (*NoTicketPrinterErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *NoTicketPrinterErr) GetStationName() string {
+	if x != nil {
+		return x.StationName
+	}
+	return ""
+}
+
+type TicketPrintFailedErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StationName   string                 `protobuf:"bytes,1,opt,name=station_name,json=stationName,proto3" json:"station_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TicketPrintFailedErr) Reset() {
+	*x = TicketPrintFailedErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TicketPrintFailedErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TicketPrintFailedErr) ProtoMessage() {}
+
+func (x *TicketPrintFailedErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TicketPrintFailedErr.ProtoReflect.Descriptor instead.
+func (*TicketPrintFailedErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *TicketPrintFailedErr) GetStationName() string {
+	if x != nil {
+		return x.StationName
+	}
+	return ""
+}
+
+type KitchenMinutesInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WarnMinutes   int32                  `protobuf:"varint,1,opt,name=warn_minutes,json=warnMinutes,proto3" json:"warn_minutes,omitempty"`
+	LateMinutes   int32                  `protobuf:"varint,2,opt,name=late_minutes,json=lateMinutes,proto3" json:"late_minutes,omitempty"`
+	Max           int32                  `protobuf:"varint,3,opt,name=max,proto3" json:"max,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KitchenMinutesInvalidErr) Reset() {
+	*x = KitchenMinutesInvalidErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KitchenMinutesInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KitchenMinutesInvalidErr) ProtoMessage() {}
+
+func (x *KitchenMinutesInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KitchenMinutesInvalidErr.ProtoReflect.Descriptor instead.
+func (*KitchenMinutesInvalidErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *KitchenMinutesInvalidErr) GetWarnMinutes() int32 {
+	if x != nil {
+		return x.WarnMinutes
+	}
+	return 0
+}
+
+func (x *KitchenMinutesInvalidErr) GetLateMinutes() int32 {
+	if x != nil {
+		return x.LateMinutes
+	}
+	return 0
+}
+
+func (x *KitchenMinutesInvalidErr) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
+}
+
+type KitchenServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*KitchenServiceErr_TooManyStations
+	//	*KitchenServiceErr_StationBusy
+	//	*KitchenServiceErr_NotReady
+	//	*KitchenServiceErr_NotOnScreen
+	//	*KitchenServiceErr_NoPrinter
+	//	*KitchenServiceErr_PrintFailed
+	//	*KitchenServiceErr_MinutesInvalid
+	Error         isKitchenServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KitchenServiceErr) Reset() {
+	*x = KitchenServiceErr{}
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KitchenServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KitchenServiceErr) ProtoMessage() {}
+
+func (x *KitchenServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_pos_iface_v1_kitchen_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KitchenServiceErr.ProtoReflect.Descriptor instead.
+func (*KitchenServiceErr) Descriptor() ([]byte, []int) {
+	return file_pos_iface_v1_kitchen_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *KitchenServiceErr) GetError() isKitchenServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetTooManyStations() *TooManyStationsErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_TooManyStations); ok {
+			return x.TooManyStations
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetStationBusy() *StationBusyErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_StationBusy); ok {
+			return x.StationBusy
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetNotReady() *OrderNotReadyErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_NotReady); ok {
+			return x.NotReady
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetNotOnScreen() *TicketNotOnScreenErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_NotOnScreen); ok {
+			return x.NotOnScreen
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetNoPrinter() *NoTicketPrinterErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_NoPrinter); ok {
+			return x.NoPrinter
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetPrintFailed() *TicketPrintFailedErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_PrintFailed); ok {
+			return x.PrintFailed
+		}
+	}
+	return nil
+}
+
+func (x *KitchenServiceErr) GetMinutesInvalid() *KitchenMinutesInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*KitchenServiceErr_MinutesInvalid); ok {
+			return x.MinutesInvalid
+		}
+	}
+	return nil
+}
+
+type isKitchenServiceErr_Error interface {
+	isKitchenServiceErr_Error()
+}
+
+type KitchenServiceErr_TooManyStations struct {
+	TooManyStations *TooManyStationsErr `protobuf:"bytes,1,opt,name=too_many_stations,json=tooManyStations,proto3,oneof"`
+}
+
+type KitchenServiceErr_StationBusy struct {
+	StationBusy *StationBusyErr `protobuf:"bytes,2,opt,name=station_busy,json=stationBusy,proto3,oneof"`
+}
+
+type KitchenServiceErr_NotReady struct {
+	NotReady *OrderNotReadyErr `protobuf:"bytes,3,opt,name=not_ready,json=notReady,proto3,oneof"`
+}
+
+type KitchenServiceErr_NotOnScreen struct {
+	NotOnScreen *TicketNotOnScreenErr `protobuf:"bytes,4,opt,name=not_on_screen,json=notOnScreen,proto3,oneof"`
+}
+
+type KitchenServiceErr_NoPrinter struct {
+	NoPrinter *NoTicketPrinterErr `protobuf:"bytes,5,opt,name=no_printer,json=noPrinter,proto3,oneof"`
+}
+
+type KitchenServiceErr_PrintFailed struct {
+	PrintFailed *TicketPrintFailedErr `protobuf:"bytes,6,opt,name=print_failed,json=printFailed,proto3,oneof"`
+}
+
+type KitchenServiceErr_MinutesInvalid struct {
+	MinutesInvalid *KitchenMinutesInvalidErr `protobuf:"bytes,7,opt,name=minutes_invalid,json=minutesInvalid,proto3,oneof"`
+}
+
+func (*KitchenServiceErr_TooManyStations) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_StationBusy) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_NotReady) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_NotOnScreen) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_NoPrinter) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_PrintFailed) isKitchenServiceErr_Error() {}
+
+func (*KitchenServiceErr_MinutesInvalid) isKitchenServiceErr_Error() {}
+
 var File_pos_iface_v1_kitchen_proto protoreflect.FileDescriptor
 
 const file_pos_iface_v1_kitchen_proto_rawDesc = "" +
@@ -2707,7 +3217,38 @@ const file_pos_iface_v1_kitchen_proto_rawDesc = "" +
 	"\bby_actor\x18\x04 \x03(\v2\x19.pos_iface.v1.VoidByActorR\abyActor\"7\n" +
 	"\vVoidByActor\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05count\x18\x02 \x01(\x05R\x05count*\x9b\x01\n" +
+	"\x05count\x18\x02 \x01(\x05R\x05count\"&\n" +
+	"\x12TooManyStationsErr\x12\x10\n" +
+	"\x03max\x18\x01 \x01(\x05R\x03max\"u\n" +
+	"\x0eStationBusyErr\x12\x1d\n" +
+	"\n" +
+	"station_id\x18\x01 \x01(\tR\tstationId\x12!\n" +
+	"\fstation_name\x18\x02 \x01(\tR\vstationName\x12!\n" +
+	"\fopen_tickets\x18\x03 \x01(\x05R\vopenTickets\"J\n" +
+	"\x10OrderNotReadyErr\x12\x17\n" +
+	"\asale_id\x18\x01 \x01(\tR\x06saleId\x12\x1d\n" +
+	"\n" +
+	"order_name\x18\x02 \x01(\tR\torderName\"3\n" +
+	"\x14TicketNotOnScreenErr\x12\x1b\n" +
+	"\tticket_id\x18\x01 \x01(\tR\bticketId\"7\n" +
+	"\x12NoTicketPrinterErr\x12!\n" +
+	"\fstation_name\x18\x01 \x01(\tR\vstationName\"9\n" +
+	"\x14TicketPrintFailedErr\x12!\n" +
+	"\fstation_name\x18\x01 \x01(\tR\vstationName\"r\n" +
+	"\x18KitchenMinutesInvalidErr\x12!\n" +
+	"\fwarn_minutes\x18\x01 \x01(\x05R\vwarnMinutes\x12!\n" +
+	"\flate_minutes\x18\x02 \x01(\x05R\vlateMinutes\x12\x10\n" +
+	"\x03max\x18\x03 \x01(\x05R\x03max\"\x97\x04\n" +
+	"\x11KitchenServiceErr\x12N\n" +
+	"\x11too_many_stations\x18\x01 \x01(\v2 .pos_iface.v1.TooManyStationsErrH\x00R\x0ftooManyStations\x12A\n" +
+	"\fstation_busy\x18\x02 \x01(\v2\x1c.pos_iface.v1.StationBusyErrH\x00R\vstationBusy\x12=\n" +
+	"\tnot_ready\x18\x03 \x01(\v2\x1e.pos_iface.v1.OrderNotReadyErrH\x00R\bnotReady\x12H\n" +
+	"\rnot_on_screen\x18\x04 \x01(\v2\".pos_iface.v1.TicketNotOnScreenErrH\x00R\vnotOnScreen\x12A\n" +
+	"\n" +
+	"no_printer\x18\x05 \x01(\v2 .pos_iface.v1.NoTicketPrinterErrH\x00R\tnoPrinter\x12G\n" +
+	"\fprint_failed\x18\x06 \x01(\v2\".pos_iface.v1.TicketPrintFailedErrH\x00R\vprintFailed\x12Q\n" +
+	"\x0fminutes_invalid\x18\a \x01(\v2&.pos_iface.v1.KitchenMinutesInvalidErrH\x00R\x0eminutesInvalidB\a\n" +
+	"\x05error*\x9b\x01\n" +
 	"\x12StationPrinterKind\x12$\n" +
 	" STATION_PRINTER_KIND_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cSTATION_PRINTER_KIND_RECEIPT\x10\x01\x12\x1f\n" +
@@ -2764,7 +3305,7 @@ func file_pos_iface_v1_kitchen_proto_rawDescGZIP() []byte {
 }
 
 var file_pos_iface_v1_kitchen_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_pos_iface_v1_kitchen_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_pos_iface_v1_kitchen_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_pos_iface_v1_kitchen_proto_goTypes = []any{
 	(StationPrinterKind)(0),            // 0: pos_iface.v1.StationPrinterKind
 	(TicketKind)(0),                    // 1: pos_iface.v1.TicketKind
@@ -2807,14 +3348,22 @@ var file_pos_iface_v1_kitchen_proto_goTypes = []any{
 	(*ListVoidLogRequest)(nil),         // 38: pos_iface.v1.ListVoidLogRequest
 	(*ListVoidLogResponse)(nil),        // 39: pos_iface.v1.ListVoidLogResponse
 	(*VoidByActor)(nil),                // 40: pos_iface.v1.VoidByActor
-	nil,                                // 41: pos_iface.v1.ListTicketsResponse.OpenByStationEntry
-	(OrderType)(0),                     // 42: pos_iface.v1.OrderType
-	(KitchenStatus)(0),                 // 43: pos_iface.v1.KitchenStatus
+	(*TooManyStationsErr)(nil),         // 41: pos_iface.v1.TooManyStationsErr
+	(*StationBusyErr)(nil),             // 42: pos_iface.v1.StationBusyErr
+	(*OrderNotReadyErr)(nil),           // 43: pos_iface.v1.OrderNotReadyErr
+	(*TicketNotOnScreenErr)(nil),       // 44: pos_iface.v1.TicketNotOnScreenErr
+	(*NoTicketPrinterErr)(nil),         // 45: pos_iface.v1.NoTicketPrinterErr
+	(*TicketPrintFailedErr)(nil),       // 46: pos_iface.v1.TicketPrintFailedErr
+	(*KitchenMinutesInvalidErr)(nil),   // 47: pos_iface.v1.KitchenMinutesInvalidErr
+	(*KitchenServiceErr)(nil),          // 48: pos_iface.v1.KitchenServiceErr
+	nil,                                // 49: pos_iface.v1.ListTicketsResponse.OpenByStationEntry
+	(OrderType)(0),                     // 50: pos_iface.v1.OrderType
+	(KitchenStatus)(0),                 // 51: pos_iface.v1.KitchenStatus
 }
 var file_pos_iface_v1_kitchen_proto_depIdxs = []int32{
 	0,  // 0: pos_iface.v1.KitchenStation.printer_kind:type_name -> pos_iface.v1.StationPrinterKind
 	1,  // 1: pos_iface.v1.KitchenTicket.kind:type_name -> pos_iface.v1.TicketKind
-	42, // 2: pos_iface.v1.KitchenTicket.order_type:type_name -> pos_iface.v1.OrderType
+	50, // 2: pos_iface.v1.KitchenTicket.order_type:type_name -> pos_iface.v1.OrderType
 	2,  // 3: pos_iface.v1.KitchenTicket.status:type_name -> pos_iface.v1.TicketStatus
 	3,  // 4: pos_iface.v1.KitchenTicket.print_state:type_name -> pos_iface.v1.TicketPrintState
 	7,  // 5: pos_iface.v1.KitchenTicket.lines:type_name -> pos_iface.v1.KitchenTicketLine
@@ -2829,53 +3378,60 @@ var file_pos_iface_v1_kitchen_proto_depIdxs = []int32{
 	6,  // 14: pos_iface.v1.SetKitchenSettingsResponse.settings:type_name -> pos_iface.v1.KitchenSettings
 	2,  // 15: pos_iface.v1.ListTicketsRequest.status:type_name -> pos_iface.v1.TicketStatus
 	8,  // 16: pos_iface.v1.ListTicketsResponse.tickets:type_name -> pos_iface.v1.KitchenTicket
-	41, // 17: pos_iface.v1.ListTicketsResponse.open_by_station:type_name -> pos_iface.v1.ListTicketsResponse.OpenByStationEntry
+	49, // 17: pos_iface.v1.ListTicketsResponse.open_by_station:type_name -> pos_iface.v1.ListTicketsResponse.OpenByStationEntry
 	8,  // 18: pos_iface.v1.FinishTicketResponse.ticket:type_name -> pos_iface.v1.KitchenTicket
 	8,  // 19: pos_iface.v1.ReopenTicketResponse.ticket:type_name -> pos_iface.v1.KitchenTicket
 	8,  // 20: pos_iface.v1.StrikeLineResponse.ticket:type_name -> pos_iface.v1.KitchenTicket
 	8,  // 21: pos_iface.v1.ReprintTicketResponse.ticket:type_name -> pos_iface.v1.KitchenTicket
 	8,  // 22: pos_iface.v1.ListSaleTicketsResponse.tickets:type_name -> pos_iface.v1.KitchenTicket
-	43, // 23: pos_iface.v1.ListSaleTicketsResponse.status:type_name -> pos_iface.v1.KitchenStatus
-	42, // 24: pos_iface.v1.ReadyOrder.order_type:type_name -> pos_iface.v1.OrderType
+	51, // 23: pos_iface.v1.ListSaleTicketsResponse.status:type_name -> pos_iface.v1.KitchenStatus
+	50, // 24: pos_iface.v1.ReadyOrder.order_type:type_name -> pos_iface.v1.OrderType
 	33, // 25: pos_iface.v1.ListReadyResponse.orders:type_name -> pos_iface.v1.ReadyOrder
-	43, // 26: pos_iface.v1.MarkServedResponse.status:type_name -> pos_iface.v1.KitchenStatus
+	51, // 26: pos_iface.v1.MarkServedResponse.status:type_name -> pos_iface.v1.KitchenStatus
 	8,  // 27: pos_iface.v1.ListVoidLogResponse.tickets:type_name -> pos_iface.v1.KitchenTicket
 	40, // 28: pos_iface.v1.ListVoidLogResponse.by_actor:type_name -> pos_iface.v1.VoidByActor
-	9,  // 29: pos_iface.v1.KitchenService.GetKitchenSetup:input_type -> pos_iface.v1.GetKitchenSetupRequest
-	11, // 30: pos_iface.v1.KitchenService.CreateStation:input_type -> pos_iface.v1.CreateStationRequest
-	13, // 31: pos_iface.v1.KitchenService.UpdateStation:input_type -> pos_iface.v1.UpdateStationRequest
-	15, // 32: pos_iface.v1.KitchenService.DeleteStation:input_type -> pos_iface.v1.DeleteStationRequest
-	17, // 33: pos_iface.v1.KitchenService.SetProductStation:input_type -> pos_iface.v1.SetProductStationRequest
-	19, // 34: pos_iface.v1.KitchenService.SetKitchenSettings:input_type -> pos_iface.v1.SetKitchenSettingsRequest
-	21, // 35: pos_iface.v1.KitchenService.ListTickets:input_type -> pos_iface.v1.ListTicketsRequest
-	23, // 36: pos_iface.v1.KitchenService.FinishTicket:input_type -> pos_iface.v1.FinishTicketRequest
-	25, // 37: pos_iface.v1.KitchenService.ReopenTicket:input_type -> pos_iface.v1.ReopenTicketRequest
-	27, // 38: pos_iface.v1.KitchenService.StrikeLine:input_type -> pos_iface.v1.StrikeLineRequest
-	29, // 39: pos_iface.v1.KitchenService.ReprintTicket:input_type -> pos_iface.v1.ReprintTicketRequest
-	31, // 40: pos_iface.v1.KitchenService.ListSaleTickets:input_type -> pos_iface.v1.ListSaleTicketsRequest
-	34, // 41: pos_iface.v1.KitchenService.ListReady:input_type -> pos_iface.v1.ListReadyRequest
-	36, // 42: pos_iface.v1.KitchenService.MarkServed:input_type -> pos_iface.v1.MarkServedRequest
-	38, // 43: pos_iface.v1.KitchenService.ListVoidLog:input_type -> pos_iface.v1.ListVoidLogRequest
-	10, // 44: pos_iface.v1.KitchenService.GetKitchenSetup:output_type -> pos_iface.v1.GetKitchenSetupResponse
-	12, // 45: pos_iface.v1.KitchenService.CreateStation:output_type -> pos_iface.v1.CreateStationResponse
-	14, // 46: pos_iface.v1.KitchenService.UpdateStation:output_type -> pos_iface.v1.UpdateStationResponse
-	16, // 47: pos_iface.v1.KitchenService.DeleteStation:output_type -> pos_iface.v1.DeleteStationResponse
-	18, // 48: pos_iface.v1.KitchenService.SetProductStation:output_type -> pos_iface.v1.SetProductStationResponse
-	20, // 49: pos_iface.v1.KitchenService.SetKitchenSettings:output_type -> pos_iface.v1.SetKitchenSettingsResponse
-	22, // 50: pos_iface.v1.KitchenService.ListTickets:output_type -> pos_iface.v1.ListTicketsResponse
-	24, // 51: pos_iface.v1.KitchenService.FinishTicket:output_type -> pos_iface.v1.FinishTicketResponse
-	26, // 52: pos_iface.v1.KitchenService.ReopenTicket:output_type -> pos_iface.v1.ReopenTicketResponse
-	28, // 53: pos_iface.v1.KitchenService.StrikeLine:output_type -> pos_iface.v1.StrikeLineResponse
-	30, // 54: pos_iface.v1.KitchenService.ReprintTicket:output_type -> pos_iface.v1.ReprintTicketResponse
-	32, // 55: pos_iface.v1.KitchenService.ListSaleTickets:output_type -> pos_iface.v1.ListSaleTicketsResponse
-	35, // 56: pos_iface.v1.KitchenService.ListReady:output_type -> pos_iface.v1.ListReadyResponse
-	37, // 57: pos_iface.v1.KitchenService.MarkServed:output_type -> pos_iface.v1.MarkServedResponse
-	39, // 58: pos_iface.v1.KitchenService.ListVoidLog:output_type -> pos_iface.v1.ListVoidLogResponse
-	44, // [44:59] is the sub-list for method output_type
-	29, // [29:44] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	41, // 29: pos_iface.v1.KitchenServiceErr.too_many_stations:type_name -> pos_iface.v1.TooManyStationsErr
+	42, // 30: pos_iface.v1.KitchenServiceErr.station_busy:type_name -> pos_iface.v1.StationBusyErr
+	43, // 31: pos_iface.v1.KitchenServiceErr.not_ready:type_name -> pos_iface.v1.OrderNotReadyErr
+	44, // 32: pos_iface.v1.KitchenServiceErr.not_on_screen:type_name -> pos_iface.v1.TicketNotOnScreenErr
+	45, // 33: pos_iface.v1.KitchenServiceErr.no_printer:type_name -> pos_iface.v1.NoTicketPrinterErr
+	46, // 34: pos_iface.v1.KitchenServiceErr.print_failed:type_name -> pos_iface.v1.TicketPrintFailedErr
+	47, // 35: pos_iface.v1.KitchenServiceErr.minutes_invalid:type_name -> pos_iface.v1.KitchenMinutesInvalidErr
+	9,  // 36: pos_iface.v1.KitchenService.GetKitchenSetup:input_type -> pos_iface.v1.GetKitchenSetupRequest
+	11, // 37: pos_iface.v1.KitchenService.CreateStation:input_type -> pos_iface.v1.CreateStationRequest
+	13, // 38: pos_iface.v1.KitchenService.UpdateStation:input_type -> pos_iface.v1.UpdateStationRequest
+	15, // 39: pos_iface.v1.KitchenService.DeleteStation:input_type -> pos_iface.v1.DeleteStationRequest
+	17, // 40: pos_iface.v1.KitchenService.SetProductStation:input_type -> pos_iface.v1.SetProductStationRequest
+	19, // 41: pos_iface.v1.KitchenService.SetKitchenSettings:input_type -> pos_iface.v1.SetKitchenSettingsRequest
+	21, // 42: pos_iface.v1.KitchenService.ListTickets:input_type -> pos_iface.v1.ListTicketsRequest
+	23, // 43: pos_iface.v1.KitchenService.FinishTicket:input_type -> pos_iface.v1.FinishTicketRequest
+	25, // 44: pos_iface.v1.KitchenService.ReopenTicket:input_type -> pos_iface.v1.ReopenTicketRequest
+	27, // 45: pos_iface.v1.KitchenService.StrikeLine:input_type -> pos_iface.v1.StrikeLineRequest
+	29, // 46: pos_iface.v1.KitchenService.ReprintTicket:input_type -> pos_iface.v1.ReprintTicketRequest
+	31, // 47: pos_iface.v1.KitchenService.ListSaleTickets:input_type -> pos_iface.v1.ListSaleTicketsRequest
+	34, // 48: pos_iface.v1.KitchenService.ListReady:input_type -> pos_iface.v1.ListReadyRequest
+	36, // 49: pos_iface.v1.KitchenService.MarkServed:input_type -> pos_iface.v1.MarkServedRequest
+	38, // 50: pos_iface.v1.KitchenService.ListVoidLog:input_type -> pos_iface.v1.ListVoidLogRequest
+	10, // 51: pos_iface.v1.KitchenService.GetKitchenSetup:output_type -> pos_iface.v1.GetKitchenSetupResponse
+	12, // 52: pos_iface.v1.KitchenService.CreateStation:output_type -> pos_iface.v1.CreateStationResponse
+	14, // 53: pos_iface.v1.KitchenService.UpdateStation:output_type -> pos_iface.v1.UpdateStationResponse
+	16, // 54: pos_iface.v1.KitchenService.DeleteStation:output_type -> pos_iface.v1.DeleteStationResponse
+	18, // 55: pos_iface.v1.KitchenService.SetProductStation:output_type -> pos_iface.v1.SetProductStationResponse
+	20, // 56: pos_iface.v1.KitchenService.SetKitchenSettings:output_type -> pos_iface.v1.SetKitchenSettingsResponse
+	22, // 57: pos_iface.v1.KitchenService.ListTickets:output_type -> pos_iface.v1.ListTicketsResponse
+	24, // 58: pos_iface.v1.KitchenService.FinishTicket:output_type -> pos_iface.v1.FinishTicketResponse
+	26, // 59: pos_iface.v1.KitchenService.ReopenTicket:output_type -> pos_iface.v1.ReopenTicketResponse
+	28, // 60: pos_iface.v1.KitchenService.StrikeLine:output_type -> pos_iface.v1.StrikeLineResponse
+	30, // 61: pos_iface.v1.KitchenService.ReprintTicket:output_type -> pos_iface.v1.ReprintTicketResponse
+	32, // 62: pos_iface.v1.KitchenService.ListSaleTickets:output_type -> pos_iface.v1.ListSaleTicketsResponse
+	35, // 63: pos_iface.v1.KitchenService.ListReady:output_type -> pos_iface.v1.ListReadyResponse
+	37, // 64: pos_iface.v1.KitchenService.MarkServed:output_type -> pos_iface.v1.MarkServedResponse
+	39, // 65: pos_iface.v1.KitchenService.ListVoidLog:output_type -> pos_iface.v1.ListVoidLogResponse
+	51, // [51:66] is the sub-list for method output_type
+	36, // [36:51] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_pos_iface_v1_kitchen_proto_init() }
@@ -2884,13 +3440,22 @@ func file_pos_iface_v1_kitchen_proto_init() {
 		return
 	}
 	file_pos_iface_v1_sale_proto_init()
+	file_pos_iface_v1_kitchen_proto_msgTypes[44].OneofWrappers = []any{
+		(*KitchenServiceErr_TooManyStations)(nil),
+		(*KitchenServiceErr_StationBusy)(nil),
+		(*KitchenServiceErr_NotReady)(nil),
+		(*KitchenServiceErr_NotOnScreen)(nil),
+		(*KitchenServiceErr_NoPrinter)(nil),
+		(*KitchenServiceErr_PrintFailed)(nil),
+		(*KitchenServiceErr_MinutesInvalid)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pos_iface_v1_kitchen_proto_rawDesc), len(file_pos_iface_v1_kitchen_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   38,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

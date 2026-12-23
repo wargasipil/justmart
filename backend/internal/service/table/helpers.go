@@ -37,24 +37,24 @@ func (s *TableService) scope(ctx context.Context) (auth.Principal, string, error
 func cleanName(name string, max int) (string, error) {
 	n := strings.Join(strings.Fields(name), " ")
 	if n == "" {
-		return "", common.TokenError(connect.CodeInvalidArgument, "table.name_required")
+		return "", errNameRequired()
 	}
 	if len([]rune(n)) > max {
-		return "", common.TokenError(connect.CodeInvalidArgument, "table.name_too_long")
+		return "", errNameTooLong(max)
 	}
 	return n, nil
 }
 
 func checkSeats(n int32) error {
 	if n < 0 || n > maxSeats {
-		return common.TokenError(connect.CodeInvalidArgument, "table.seats_invalid")
+		return errRange("table.seats_invalid", "seats", 0, maxSeats)
 	}
 	return nil
 }
 
 func checkGuests(n int32) error {
 	if n < 0 || n > common.MaxGuests {
-		return common.TokenError(connect.CodeInvalidArgument, "table.guests_invalid")
+		return errRange("table.guests_invalid", "guests", 0, int64(common.MaxGuests))
 	}
 	return nil
 }
@@ -76,7 +76,7 @@ func findArea(tx *gorm.DB, wh, id string) (*model.TableArea, error) {
 	var a model.TableArea
 	err := tx.Where("id = ? AND warehouse_id = ? AND active = ?", id, wh, true).First(&a).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) || id == "" {
-		return nil, common.TokenError(connect.CodeNotFound, "table.area_not_found")
+		return nil, errAreaNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -88,12 +88,12 @@ func findArea(tx *gorm.DB, wh, id string) (*model.TableArea, error) {
 // two waiters tapping the same table at once serialize on it).
 func findTable(tx *gorm.DB, wh, id string) (*model.DiningTable, error) {
 	if id == "" {
-		return nil, common.TokenError(connect.CodeNotFound, "table.not_found")
+		return nil, errTableNotFound(id)
 	}
 	var t model.DiningTable
 	err := common.RowLock(tx).Where("id = ? AND warehouse_id = ? AND active = ?", id, wh, true).First(&t).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, common.TokenError(connect.CodeNotFound, "table.not_found")
+		return nil, errTableNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -117,16 +117,16 @@ func findBill(tx *gorm.DB, wh, saleID string) (*model.Sale, error) {
 	var sl model.Sale
 	err := common.RowLock(tx).Where("id = ?", saleID).First(&sl).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) || saleID == "" {
-		return nil, common.TokenError(connect.CodeNotFound, "sale.not_found")
+		return nil, errSaleNotFound(saleID)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if sl.TableID == nil || common.Deref(sl.WarehouseID) != wh {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "table.not_a_table_bill")
+		return nil, errNotATableBill(sl.ID)
 	}
 	if sl.Status != common.SaleStatusDraft {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "sale.not_draft")
+		return nil, errSaleNotDraft(&sl)
 	}
 	return &sl, nil
 }
@@ -139,7 +139,9 @@ func refuseIfPartPaid(tx *gorm.DB, saleIDs ...string) error {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if n > 0 {
-		return common.TokenError(connect.CodeFailedPrecondition, "sale.bill_part_paid")
+		var parts int32
+		_ = tx.Model(&model.Sale{}).Where("id IN ?", saleIDs).Select("COALESCE(MAX(split_parts), 0)").Scan(&parts).Error
+		return errBillPartPaid(n, parts)
 	}
 	return nil
 }

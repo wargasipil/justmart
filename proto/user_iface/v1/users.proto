@@ -206,3 +206,21 @@ message RedeemPasswordResetTokenRequest {
   string new_password = 2;
 }
 message RedeemPasswordResetTokenResponse {}
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message RoleNotInPackErr { string role = 1; string business_type = 2; }
+message CurrentPasswordWrongErr {}
+message ResetTokenInvalidErr {}
+message ResetTokenUsedErr { int64 used_unix = 1; }
+message ResetTokenExpiredErr { int64 expired_unix = 1; }
+
+message UserServiceErr {
+  oneof error {
+    RoleNotInPackErr role_not_in_pack = 1;
+    CurrentPasswordWrongErr current_password_wrong = 2;
+    ResetTokenInvalidErr reset_token_invalid = 3;
+    ResetTokenUsedErr reset_token_used = 4;
+    ResetTokenExpiredErr reset_token_expired = 5;
+  }
+}

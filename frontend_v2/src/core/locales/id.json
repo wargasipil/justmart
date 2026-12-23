@@ -181,6 +181,7 @@
       "optionGroup": "Grup pilihan",
       "option": "Pilihan",
       "optionIngredient": "Bahan pilihan",
+      "recipeLine": "Baris resep",
       "backup": "Cadangan",
       "user": "Pengguna",
       "branch": "Cabang",
@@ -500,6 +501,101 @@
       "receivable": "pelunasan piutang",
       "fixed_asset": "aset tetap",
       "tax_payment": "pembayaran pajak"
+    },
+    "authService": {
+      "invalidCredentials": "Email atau kata sandi salah.",
+      "accountDisabled": "Akun ini dinonaktifkan. Hubungi pemilik toko.",
+      "tooManyAttempts": "Terlalu banyak percobaan masuk. Coba lagi dalam {{retryAfterSeconds}} detik."
+    },
+    "userService": {
+      "roleNotInPack": "Peran {{role}} tidak tersedia untuk jenis usaha ini.",
+      "currentPasswordWrong": "Kata sandi saat ini salah.",
+      "resetTokenInvalid": "Token tidak dikenal. Periksa lagi, atau minta token baru kepada pemilik toko.",
+      "resetTokenUsed": "Token ini sudah dipakai pada {{usedUnix}}. Minta token baru kepada pemilik toko.",
+      "resetTokenExpired": "Token ini kedaluwarsa pada {{expiredUnix}} (berlaku 24 jam). Minta token baru kepada pemilik toko."
+    },
+    "settingsService": {
+      "businessTypeInConfig": "Jenis usaha toko ini ({{businessType}}) diatur di config.yaml (business.type), bukan di Pengaturan.",
+      "logoTooLarge": "Gambar logo terlalu besar. Maksimal {{maxMb}} MB dan {{maxMegapixels}} juta piksel.",
+      "logoBlank": "Gambar itu kosong (putih semua), tidak ada yang bisa dicetak.",
+      "logoNotImage": "Berkas itu bukan gambar PNG atau JPG.",
+      "updateNotSupported": "Pembaruan dari aplikasi hanya bisa di versi portable Windows.",
+      "updatesDisabled": "Pembaruan otomatis dimatikan di config.yaml.",
+      "updateServerUnreachable": "Server pembaruan tidak bisa dihubungi. Periksa internet lalu coba lagi.",
+      "alreadyUpToDate": "Aplikasi sudah versi terbaru ({{version}}).",
+      "updateDownloadFailed": "Versi {{version}} gagal diunduh. Periksa internet lalu coba lagi.",
+      "noPreviousVersion": "Tidak ada versi sebelumnya untuk dikembalikan."
+    },
+    "backupService": {
+      "engineMismatch": "Berkas ini cadangan database {{backupEngine}}, sedangkan server ini memakai {{serverEngine}}. Tidak bisa dipulihkan di sini.",
+      "invalidFile": "Berkas ini bukan cadangan Justmart yang bisa dibaca.",
+      "tooNew": "Cadangan ini dibuat oleh versi Justmart yang lebih baru (skema {{backupSchema}}, aplikasi ini {{serverSchema}}). Perbarui aplikasi dulu.",
+      "confirmMismatch": "Nama toko yang diketik tidak cocok. Ketik: {{expected}}",
+      "restoreNoPgTools": "Alat PostgreSQL (pg_dump dan psql) tidak ada di server ini, jadi pemulihan tidak bisa dari aplikasi.",
+      "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya, jadi pemulihan tidak bisa dari aplikasi.",
+      "restoreNoCreatedb": "Pengguna database tidak boleh membuat database baru, jadi pemulihan tidak bisa dari aplikasi.",
+      "restoreNotOwner": "Pengguna database bukan pemilik database Justmart, jadi pemulihan tidak bisa dari aplikasi.",
+      "busy": "Cadangan atau pemulihan lain sedang berjalan. Coba lagi sebentar lagi.",
+      "requestsRunning": "Masih ada transaksi yang berjalan. Coba lagi sebentar lagi.",
+      "safetyBackupFailed": "Cadangan pengaman gagal dibuat, jadi data tidak diubah.",
+      "restoreFailed": "Pemulihan {{name}} gagal. Data dikembalikan seperti sebelum pemulihan.",
+      "rollbackFailed": "Pemulihan {{name}} gagal dan data tidak bisa dikembalikan otomatis. Pulihkan cadangan {{preRestoreName}} (Sebelum pulihkan).",
+      "pgDumpMissing": "pg_dump tidak ditemukan di server ini, jadi cadangan tidak bisa dibuat."
+    },
+    "connectorService": {
+      "printingNotConfigured": "Printer belum diatur di server (printer.enabled atau connector.mode di config.yaml).",
+      "connectorModeOff": "Mode konektor cetak tidak aktif di server ini.",
+      "noConnector": "Tidak ada konektor cetak yang tersambung. Nyalakan Justmart Connector di komputer printer.",
+      "connectorNotConnected": "Konektor cetak {{deviceId}} tidak tersambung.",
+      "printerUnreachable": "Printer {{printer}} tidak menjawab. Periksa kabel dan dayanya lalu coba lagi."
+    },
+    "tableService": {
+      "notEmpty": "Meja {{tableName}} masih ada {{itemCount}} menu: bayar bill-nya dulu.",
+      "areaNotEmpty": "Area {{areaName}} masih punya {{tableCount}} meja: pindahkan atau hapus mejanya dulu.",
+      "hasOpenBill": "Meja {{tableName}} masih punya {{billCount}} bill terbuka.",
+      "sameTable": "Pilih meja selain {{tableName}}.",
+      "notOpen": "Meja {{tableName}} belum dibuka.",
+      "notFree": "Meja {{tableName}} terisi: pilih meja kosong.",
+      "notATableBill": "Pesanan ini bukan di meja.",
+      "splitNothing": "Pindahkan minimal satu menu.",
+      "splitEqualSet": "Bill {{billLabel}} sudah dibagi rata ({{splitParts}} bagian): batalkan Bagi rata dulu.",
+      "splitQtyInvalid": "{{productName}}: diminta {{requested}} porsi, di bill hanya ada {{onBill}}.",
+      "splitAll": "Sisakan minimal satu menu di bill ini.",
+      "splitTargetInvalid": "Pilih bill lain di meja ini.",
+      "tooManyBills": "Meja {{tableName}} sudah punya {{max}} bill, tidak bisa ditambah."
+    },
+    "kitchenService": {
+      "tooManyStations": "Maksimal {{max}} stasiun dapur.",
+      "stationBusy": "Stasiun {{stationName}} masih punya {{openTickets}} tiket di layar dapur: selesaikan dulu.",
+      "notReady": "Pesanan {{orderName}} belum siap.",
+      "notOnScreen": "Tiket ini tidak tampil di layar dapur.",
+      "noPrinter": "Stasiun {{stationName}} tidak punya printer.",
+      "printFailed": "Printer stasiun {{stationName}} tidak menjawab: cek printernya lalu cetak ulang.",
+      "minutesInvalid": "Kuning 1 sampai {{max}} menit dan lebih cepat dari merah (sekarang kuning {{warnMinutes}}, merah {{lateMinutes}})."
+    },
+    "channelService": {
+      "tooMany": "Paling banyak {{max}} saluran per gudang."
+    },
+    "recipeService": {
+      "notItem": "{{productName}} bukan menu yang dijual di kasir, jadi tidak punya resep.",
+      "notIngredient": "{{productName}} bukan bahan baku.",
+      "self": "{{productName}} tidak bisa menjadi bahannya sendiri.",
+      "copySelf": "Pilih menu selain {{productName}} untuk disalin.",
+      "componentHasRecipe": "{{componentName}} punya resep sendiri; resep hanya satu tingkat.",
+      "usedAsComponent": "{{productName}} dipakai sebagai bahan di resep lain, jadi tidak bisa punya resep.",
+      "componentTaken": "{{componentName}} sudah ada di resep ini.",
+      "targetNotEmpty": "Resep {{productName}} sudah berisi.",
+      "sourceEmpty": "Resep {{productName}} masih kosong.",
+      "sellTimeInvalid": "Jam jual tidak valid ({{sellFrom}}–{{sellUntil}}): pakai JJ:MM, jam mulai dan selesai berbeda."
+    },
+    "modifierService": {
+      "notItem": "{{productName}} bukan menu yang dijual di kasir, jadi tidak punya pilihan.",
+      "self": "{{productName}} tidak bisa menjadi bahannya sendiri.",
+      "copySelf": "Pilih menu selain {{productName}} untuk disalin.",
+      "componentHasRecipe": "{{componentName}} punya resep sendiri; bahan pilihan hanya satu tingkat.",
+      "componentTaken": "{{componentName}} sudah ada di pilihan ini.",
+      "tooManyDefaults": "Grup {{groupName}} hanya boleh punya {{maxSelect}} pilihan bawaan.",
+      "sourceEmpty": "{{productName}} belum punya pilihan."
     }
   }
 }

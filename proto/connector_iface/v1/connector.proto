@@ -68,3 +68,21 @@ message ListConnectorsRequest {}
 message ListConnectorsResponse {
   repeated Connector connectors = 1;
 }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message PrintingNotConfiguredErr {}
+message ConnectorModeOffErr {}
+message NoConnectorErr {}
+message ConnectorNotConnectedErr { string device_id = 1; }
+message PrinterUnreachableErr { string printer = 1; } // the address or printer name
+
+message ConnectorServiceErr {
+  oneof error {
+    PrintingNotConfiguredErr printing_not_configured = 1;
+    ConnectorModeOffErr connector_mode_off = 2;
+    NoConnectorErr no_connector = 3;
+    ConnectorNotConnectedErr connector_not_connected = 4;
+    PrinterUnreachableErr printer_unreachable = 5;
+  }
+}

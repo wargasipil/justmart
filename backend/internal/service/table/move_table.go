@@ -24,7 +24,7 @@ func (s *TableService) MoveTable(
 		return nil, err
 	}
 	if req.Msg.FromTableId == req.Msg.ToTableId {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "table.same_table")
+		return nil, errSameTable(s.db.WithContext(ctx), wh, req.Msg.FromTableId)
 	}
 	var out *posifacev1.DiningTable
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -41,14 +41,16 @@ func (s *TableService) MoveTable(
 			return err
 		}
 		if len(bills) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.not_open")
+			return errTableNotOpen(from)
 		}
 		taken, err := openBills(tx, to.ID)
 		if err != nil {
 			return err
 		}
 		if len(taken) > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.not_free")
+			return tableErr(connect.CodeFailedPrecondition, "table.not_free", &posifacev1.TableServiceErr{
+				Error: &posifacev1.TableServiceErr_NotFree{NotFree: &posifacev1.TableNotFreeErr{TableId: to.ID, TableName: to.Name}},
+			})
 		}
 		if err := tx.Model(&model.Sale{}).Where("table_id = ? AND status = ?", from.ID, common.SaleStatusDraft).
 			Update("table_id", to.ID).Error; err != nil {

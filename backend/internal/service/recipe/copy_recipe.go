@@ -32,14 +32,14 @@ func (s *RecipeService) CopyRecipe(
 			return err
 		}
 		if from.ID == to.ID {
-			return common.TokenError(connect.CodeInvalidArgument, TokenSelf)
+			return errCopySelf(from)
 		}
 		has, err := hasRecipe(tx, to.ID)
 		if err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if has {
-			return common.TokenError(connect.CodeFailedPrecondition, TokenTargetNotEmpty)
+			return errTargetNotEmpty(to)
 		}
 		recipes, err := common.RecipesFor(tx, []string{from.ID})
 		if err != nil {
@@ -47,7 +47,7 @@ func (s *RecipeService) CopyRecipe(
 		}
 		lines := recipes[from.ID]
 		if len(lines) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, TokenSourceEmpty)
+			return errSourceEmpty(from)
 		}
 		for _, l := range lines {
 			if _, err := checkComponent(tx, to.ID, l.ComponentProductID); err != nil {

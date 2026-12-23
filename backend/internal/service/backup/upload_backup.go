@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
-	"errors"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"time"
@@ -13,7 +13,6 @@ import (
 
 	backupifacev1 "github.com/justmart/backend/gen/backup_iface/v1"
 	"github.com/justmart/backend/internal/dbmigrate"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // UploadBackup stores an uploaded dump as a new backup (kind upload) after
@@ -24,12 +23,16 @@ func (s *Backups) UploadBackup(
 ) (*connect.Response[backupifacev1.UploadBackupResponse], error) {
 	content := req.Msg.Content
 	if len(content) == 0 || len(content) > MaxUploadBytes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.invalid_file")
+		return nil, errInvalidFile("")
 	}
 	engine := s.engineName()
 	isSQLite := bytes.HasPrefix(content, sqliteMagic)
 	if isSQLite != (engine == "sqlite") {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "backup.engine_mismatch")
+		other := "postgres"
+		if isSQLite {
+			other = "sqlite"
+		}
+		return nil, errEngineMismatch("", other, engine)
 	}
 
 	s.runMu.Lock()
@@ -67,13 +70,11 @@ func (s *Backups) UploadBackup(
 	}
 	ver, err := inspectDump(dump, engine)
 	if err != nil {
-		if errors.Is(err, errInvalidBackup) {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "backup.invalid_file")
-		}
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.invalid_file")
+		slog.Warn("uploaded backup is not restorable", "error", err)
+		return nil, errInvalidFile("")
 	}
 	if ver > dbmigrate.LatestVersion(engine) {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "backup.too_new")
+		return nil, errTooNew("", ver, dbmigrate.LatestVersion(engine))
 	}
 	info, _ := os.Stat(dump)
 	if err := writeManifest(filepath.Join(dir, manifestFileName), manifest{

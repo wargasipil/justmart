@@ -39,7 +39,7 @@ func (s *KitchenService) UpdateStation(
 		if taken, err := nameTaken(tx, wh, in.name, st.ID); err != nil {
 			return internal(err)
 		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "kitchen.name_taken")
+			return errStationNameTaken(tx, wh, in.name, st.ID)
 		}
 		if err := tx.Model(&model.KitchenStation{}).Where("id = ?", st.ID).Updates(map[string]any{
 			"name": in.name, "printer_kind": in.kind, "printer_device_id": in.device, "printer_name": in.printerName,

@@ -9,7 +9,6 @@ import (
 	"connectrpc.com/connect"
 
 	backupifacev1 "github.com/justmart/backend/gen/backup_iface/v1"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // MaxUploadBytes caps an uploaded backup (the whole file rides in one request).
@@ -22,11 +21,11 @@ func (s *Backups) DownloadBackup(
 ) (*connect.Response[backupifacev1.DownloadBackupResponse], error) {
 	name := req.Msg.Name
 	if !backupNameRe.MatchString(name) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.not_found")
+		return nil, errBadName(name)
 	}
 	dump, _, err := dumpFile(filepath.Join(s.directory, name))
 	if err != nil {
-		return nil, common.TokenError(connect.CodeNotFound, "backup.not_found")
+		return nil, errNotFound(name)
 	}
 	content, err := os.ReadFile(dump)
 	if err != nil {

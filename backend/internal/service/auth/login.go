@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -19,28 +20,33 @@ func (s *AuthService) Login(
 	req *connect.Request[userifacev1.LoginRequest],
 ) (*connect.Response[userifacev1.LoginResponse], error) {
 	email := strings.TrimSpace(req.Msg.Email)
-	if email == "" || req.Msg.Password == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("email and password required"))
+	if email == "" {
+		return nil, errs.Required("auth.credentials_required", "email")
+	}
+	if req.Msg.Password == "" {
+		return nil, errs.Required("auth.credentials_required", "password")
 	}
 
 	if s.limiter != nil && !s.limiter.Allow(email) {
-		return nil, connect.NewError(connect.CodeResourceExhausted,
-			errors.New("too many login attempts; try again in a minute"))
+		return nil, coreauth.ErrTooManyAttempts(s.limiter.RetryAfter(email))
 	}
 
+	// A wrong password and an unknown email answer the same, so the page never
+	// tells whether an email has an account; a disabled account is said only
+	// to someone who knows its password.
 	var user model.User
 	err := s.db.WithContext(ctx).Where("email = ?", email).First(&user).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid credentials"))
+		return nil, coreauth.ErrInvalidCredentials()
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
-	if !user.Active {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("account disabled"))
-	}
 	if err := coreauth.VerifyPassword(user.PasswordHash, req.Msg.Password); err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid credentials"))
+		return nil, coreauth.ErrInvalidCredentials()
+	}
+	if !user.Active {
+		return nil, coreauth.ErrAccountDisabled()
 	}
 
 	accessTok, accessExp, err := s.access.Issue(user.ID, user.Role)

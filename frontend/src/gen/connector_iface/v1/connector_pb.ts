@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file connector_iface/v1/connector.proto.
  */
 export const file_connector_iface_v1_connector: GenFile = /*@__PURE__*/
-  fileDesc("CiJjb25uZWN0b3JfaWZhY2UvdjEvY29ubmVjdG9yLnByb3RvEhJjb25uZWN0b3JfaWZhY2UudjEiVQoOQ29ubmVjdFJlcXVlc3QSEQoJZGV2aWNlX2lkGAIgASgJEhMKC2RldmljZV9uYW1lGAMgASgJEhUKDXByaW50ZXJfbmFtZXMYBCADKAlKBAgBEAIifwoLU2VydmVyRXZlbnQSNAoKcmVnaXN0ZXJlZBgBIAEoCzIeLmNvbm5lY3Rvcl9pZmFjZS52MS5SZWdpc3RlcmVkSAASMQoJcHJpbnRfam9iGAIgASgLMhwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50Sm9iSABCBwoFZXZlbnQiHwoKUmVnaXN0ZXJlZBIRCglkZXZpY2VfaWQYASABKAkiQQoIUHJpbnRKb2ISDgoGam9iX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCRIPCgdwYXlsb2FkGAMgASgMIkoKCUNvbm5lY3RvchIRCglkZXZpY2VfaWQYASABKAkSEwoLZGV2aWNlX25hbWUYAiABKAkSFQoNcHJpbnRlcl9uYW1lcxgDIAMoCSIXChVMaXN0Q29ubmVjdG9yc1JlcXVlc3QiSwoWTGlzdENvbm5lY3RvcnNSZXNwb25zZRIxCgpjb25uZWN0b3JzGAEgAygLMh0uY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RvcjLdAQoQQ29ubmVjdG9yU2VydmljZRJWCgdDb25uZWN0EiIuY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RSZXF1ZXN0Gh8uY29ubmVjdG9yX2lmYWNlLnYxLlNlcnZlckV2ZW50IgSAtRgBMAEScQoOTGlzdENvbm5lY3RvcnMSKS5jb25uZWN0b3JfaWZhY2UudjEuTGlzdENvbm5lY3RvcnNSZXF1ZXN0GiouY29ubmVjdG9yX2lmYWNlLnYxLkxpc3RDb25uZWN0b3JzUmVzcG9uc2UiCIq1GAQBAgMEQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vY29ubmVjdG9yX2lmYWNlL3YxO2Nvbm5lY3RvcmlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
+  fileDesc("CiJjb25uZWN0b3JfaWZhY2UvdjEvY29ubmVjdG9yLnByb3RvEhJjb25uZWN0b3JfaWZhY2UudjEiVQoOQ29ubmVjdFJlcXVlc3QSEQoJZGV2aWNlX2lkGAIgASgJEhMKC2RldmljZV9uYW1lGAMgASgJEhUKDXByaW50ZXJfbmFtZXMYBCADKAlKBAgBEAIifwoLU2VydmVyRXZlbnQSNAoKcmVnaXN0ZXJlZBgBIAEoCzIeLmNvbm5lY3Rvcl9pZmFjZS52MS5SZWdpc3RlcmVkSAASMQoJcHJpbnRfam9iGAIgASgLMhwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50Sm9iSABCBwoFZXZlbnQiHwoKUmVnaXN0ZXJlZBIRCglkZXZpY2VfaWQYASABKAkiQQoIUHJpbnRKb2ISDgoGam9iX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCRIPCgdwYXlsb2FkGAMgASgMIkoKCUNvbm5lY3RvchIRCglkZXZpY2VfaWQYASABKAkSEwoLZGV2aWNlX25hbWUYAiABKAkSFQoNcHJpbnRlcl9uYW1lcxgDIAMoCSIXChVMaXN0Q29ubmVjdG9yc1JlcXVlc3QiSwoWTGlzdENvbm5lY3RvcnNSZXNwb25zZRIxCgpjb25uZWN0b3JzGAEgAygLMh0uY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RvciIaChhQcmludGluZ05vdENvbmZpZ3VyZWRFcnIiFQoTQ29ubmVjdG9yTW9kZU9mZkVyciIQCg5Ob0Nvbm5lY3RvckVyciItChhDb25uZWN0b3JOb3RDb25uZWN0ZWRFcnISEQoJZGV2aWNlX2lkGAEgASgJIigKFVByaW50ZXJVbnJlYWNoYWJsZUVychIPCgdwcmludGVyGAEgASgJIo0DChNDb25uZWN0b3JTZXJ2aWNlRXJyEk8KF3ByaW50aW5nX25vdF9jb25maWd1cmVkGAEgASgLMiwuY29ubmVjdG9yX2lmYWNlLnYxLlByaW50aW5nTm90Q29uZmlndXJlZEVyckgAEkUKEmNvbm5lY3Rvcl9tb2RlX29mZhgCIAEoCzInLmNvbm5lY3Rvcl9pZmFjZS52MS5Db25uZWN0b3JNb2RlT2ZmRXJySAASOgoMbm9fY29ubmVjdG9yGAMgASgLMiIuY29ubmVjdG9yX2lmYWNlLnYxLk5vQ29ubmVjdG9yRXJySAASTwoXY29ubmVjdG9yX25vdF9jb25uZWN0ZWQYBCABKAsyLC5jb25uZWN0b3JfaWZhY2UudjEuQ29ubmVjdG9yTm90Q29ubmVjdGVkRXJySAASSAoTcHJpbnRlcl91bnJlYWNoYWJsZRgFIAEoCzIpLmNvbm5lY3Rvcl9pZmFjZS52MS5QcmludGVyVW5yZWFjaGFibGVFcnJIAEIHCgVlcnJvcjLdAQoQQ29ubmVjdG9yU2VydmljZRJWCgdDb25uZWN0EiIuY29ubmVjdG9yX2lmYWNlLnYxLkNvbm5lY3RSZXF1ZXN0Gh8uY29ubmVjdG9yX2lmYWNlLnYxLlNlcnZlckV2ZW50IgSAtRgBMAEScQoOTGlzdENvbm5lY3RvcnMSKS5jb25uZWN0b3JfaWZhY2UudjEuTGlzdENvbm5lY3RvcnNSZXF1ZXN0GiouY29ubmVjdG9yX2lmYWNlLnYxLkxpc3RDb25uZWN0b3JzUmVzcG9uc2UiCIq1GAQBAgMEQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vY29ubmVjdG9yX2lmYWNlL3YxO2Nvbm5lY3RvcmlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
 
 /**
  * @generated from message connector_iface.v1.ConnectRequest
@@ -189,6 +189,126 @@ export type ListConnectorsResponse = Message<"connector_iface.v1.ListConnectorsR
  */
 export const ListConnectorsResponseSchema: GenMessage<ListConnectorsResponse> = /*@__PURE__*/
   messageDesc(file_connector_iface_v1_connector, 6);
+
+/**
+ * @generated from message connector_iface.v1.PrintingNotConfiguredErr
+ */
+export type PrintingNotConfiguredErr = Message<"connector_iface.v1.PrintingNotConfiguredErr"> & {
+};
+
+/**
+ * Describes the message connector_iface.v1.PrintingNotConfiguredErr.
+ * Use `create(PrintingNotConfiguredErrSchema)` to create a new message.
+ */
+export const PrintingNotConfiguredErrSchema: GenMessage<PrintingNotConfiguredErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 7);
+
+/**
+ * @generated from message connector_iface.v1.ConnectorModeOffErr
+ */
+export type ConnectorModeOffErr = Message<"connector_iface.v1.ConnectorModeOffErr"> & {
+};
+
+/**
+ * Describes the message connector_iface.v1.ConnectorModeOffErr.
+ * Use `create(ConnectorModeOffErrSchema)` to create a new message.
+ */
+export const ConnectorModeOffErrSchema: GenMessage<ConnectorModeOffErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 8);
+
+/**
+ * @generated from message connector_iface.v1.NoConnectorErr
+ */
+export type NoConnectorErr = Message<"connector_iface.v1.NoConnectorErr"> & {
+};
+
+/**
+ * Describes the message connector_iface.v1.NoConnectorErr.
+ * Use `create(NoConnectorErrSchema)` to create a new message.
+ */
+export const NoConnectorErrSchema: GenMessage<NoConnectorErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 9);
+
+/**
+ * @generated from message connector_iface.v1.ConnectorNotConnectedErr
+ */
+export type ConnectorNotConnectedErr = Message<"connector_iface.v1.ConnectorNotConnectedErr"> & {
+  /**
+   * @generated from field: string device_id = 1;
+   */
+  deviceId: string;
+};
+
+/**
+ * Describes the message connector_iface.v1.ConnectorNotConnectedErr.
+ * Use `create(ConnectorNotConnectedErrSchema)` to create a new message.
+ */
+export const ConnectorNotConnectedErrSchema: GenMessage<ConnectorNotConnectedErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 10);
+
+/**
+ * @generated from message connector_iface.v1.PrinterUnreachableErr
+ */
+export type PrinterUnreachableErr = Message<"connector_iface.v1.PrinterUnreachableErr"> & {
+  /**
+   * @generated from field: string printer = 1;
+   */
+  printer: string;
+};
+
+/**
+ * Describes the message connector_iface.v1.PrinterUnreachableErr.
+ * Use `create(PrinterUnreachableErrSchema)` to create a new message.
+ */
+export const PrinterUnreachableErrSchema: GenMessage<PrinterUnreachableErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 11);
+
+/**
+ * @generated from message connector_iface.v1.ConnectorServiceErr
+ */
+export type ConnectorServiceErr = Message<"connector_iface.v1.ConnectorServiceErr"> & {
+  /**
+   * @generated from oneof connector_iface.v1.ConnectorServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: connector_iface.v1.PrintingNotConfiguredErr printing_not_configured = 1;
+     */
+    value: PrintingNotConfiguredErr;
+    case: "printingNotConfigured";
+  } | {
+    /**
+     * @generated from field: connector_iface.v1.ConnectorModeOffErr connector_mode_off = 2;
+     */
+    value: ConnectorModeOffErr;
+    case: "connectorModeOff";
+  } | {
+    /**
+     * @generated from field: connector_iface.v1.NoConnectorErr no_connector = 3;
+     */
+    value: NoConnectorErr;
+    case: "noConnector";
+  } | {
+    /**
+     * @generated from field: connector_iface.v1.ConnectorNotConnectedErr connector_not_connected = 4;
+     */
+    value: ConnectorNotConnectedErr;
+    case: "connectorNotConnected";
+  } | {
+    /**
+     * @generated from field: connector_iface.v1.PrinterUnreachableErr printer_unreachable = 5;
+     */
+    value: PrinterUnreachableErr;
+    case: "printerUnreachable";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message connector_iface.v1.ConnectorServiceErr.
+ * Use `create(ConnectorServiceErrSchema)` to create a new message.
+ */
+export const ConnectorServiceErrSchema: GenMessage<ConnectorServiceErr> = /*@__PURE__*/
+  messageDesc(file_connector_iface_v1_connector, 12);
 
 /**
  * ConnectorService is the server side of the print-connector link. A connector

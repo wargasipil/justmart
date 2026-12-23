@@ -2,7 +2,8 @@ package connector
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/service/common"
 
 	"connectrpc.com/connect"
 
@@ -25,13 +26,14 @@ func (s *ConnectorService) Connect(
 	stream *connect.ServerStream[connectorifacev1.ServerEvent],
 ) error {
 	if !s.enabled {
-		return connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("print connector mode is not enabled on this server"))
+		return common.PrintErr(connect.CodeFailedPrecondition, "print.connector_mode_off", &connectorifacev1.ConnectorServiceErr{
+			Error: &connectorifacev1.ConnectorServiceErr_ConnectorModeOff{ConnectorModeOff: &connectorifacev1.ConnectorModeOffErr{}},
+		})
 	}
 
 	id := req.Msg.DeviceId
 	if id == "" {
-		return connect.NewError(connect.CodeInvalidArgument, errors.New("device_id is required"))
+		return errs.Required("print.device_id_required", "device_id")
 	}
 
 	c := &conn{

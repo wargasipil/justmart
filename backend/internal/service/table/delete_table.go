@@ -30,7 +30,9 @@ func (s *TableService) DeleteTable(
 			return err
 		}
 		if len(bills) > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.has_open_bill")
+			return tableErr(connect.CodeFailedPrecondition, "table.has_open_bill", &posifacev1.TableServiceErr{
+				Error: &posifacev1.TableServiceErr_HasOpenBill{HasOpenBill: &posifacev1.TableHasOpenBillErr{TableId: t.ID, TableName: t.Name, BillCount: int32(len(bills))}},
+			})
 		}
 		return tx.Model(t).Update("active", false).Error
 	})

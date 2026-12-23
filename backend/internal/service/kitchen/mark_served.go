@@ -28,14 +28,16 @@ func (s *KitchenService) MarkServed(
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var sl model.Sale
 		if err := common.RowLock(tx).Where("id = ? AND warehouse_id = ?", req.Msg.SaleId, wh).First(&sl).Error; err != nil {
-			return common.TokenError(connect.CodeNotFound, "sale.not_found")
+			return errSaleNotFound(req.Msg.SaleId)
 		}
 		st, err := kit.Statuses(tx, []model.Sale{sl})
 		if err != nil {
 			return internal(err)
 		}
 		if st[sl.ID] != kit.OrderReady {
-			return common.TokenError(connect.CodeFailedPrecondition, "kitchen.not_ready")
+			return kitchenErr(connect.CodeFailedPrecondition, "kitchen.not_ready", &posifacev1.KitchenServiceErr{
+				Error: &posifacev1.KitchenServiceErr_NotReady{NotReady: &posifacev1.OrderNotReadyErr{SaleId: sl.ID, OrderName: sl.OrderName}},
+			})
 		}
 		return tx.Model(&model.Sale{}).Where("id = ?", sl.ID).Update("served_at", time.Now()).Error
 	})

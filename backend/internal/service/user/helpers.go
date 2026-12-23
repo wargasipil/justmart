@@ -59,12 +59,12 @@ func grantDefaultWarehouse(tx *gorm.DB, userID string) error {
 
 func (s *UserService) loadByID(ctx context.Context, id string) (*model.User, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("user_id required"))
+		return nil, errUserIDRequired()
 	}
 	var user model.User
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&user).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("user %s not found", id))
+		return nil, errUserNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

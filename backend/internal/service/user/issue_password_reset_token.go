@@ -22,12 +22,12 @@ func (s *UserService) IssuePasswordResetToken(
 		return nil, err
 	}
 	if req.Msg.UserId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("user_id required"))
+		return nil, errUserIDRequired()
 	}
 	var target model.User
 	if err := s.db.WithContext(ctx).Where("id = ?", req.Msg.UserId).First(&target).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("user not found"))
+			return nil, errUserNotFound(req.Msg.UserId)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

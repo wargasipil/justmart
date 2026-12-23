@@ -2,7 +2,7 @@ package branch
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -25,7 +25,7 @@ func (s *BranchService) ListUserBranches(
 	}
 	// Non-owners can only ask about themselves.
 	if target != caller.UserID && caller.Role != "OWNER" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("can only list own memberships"))
+		return nil, errs.NotAllowed("branch.not_own", "list_user_branches")
 	}
 
 	var mems []model.UserBranch

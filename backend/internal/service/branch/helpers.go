@@ -3,6 +3,7 @@ package branch
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -13,12 +14,12 @@ import (
 
 func (s *BranchService) load(ctx context.Context, id string) (*model.Branch, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("branch.required", "id")
 	}
 	var row model.Branch
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&row).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("branch not found"))
+		return nil, errs.NotFound("branch.not_found", "branch", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

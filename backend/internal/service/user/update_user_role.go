@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -14,7 +15,7 @@ func (s *UserService) UpdateUserRole(
 ) (*connect.Response[userifacev1.UpdateUserRoleResponse], error) {
 	roleStr, err := roleFromProto(req.Msg.Role)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, errs.Required("user.role_required", "role")
 	}
 	if err := s.validateRoleForMode(ctx, roleStr); err != nil {
 		return nil, err

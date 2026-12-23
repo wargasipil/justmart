@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"fmt"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -20,14 +21,14 @@ func (s *UserService) CreateUser(
 	m := req.Msg
 	email := strings.TrimSpace(m.Email)
 	if email == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "user.email_required")
+		return nil, errs.Required("user.email_required", "email")
 	}
-	if len(m.Password) < 8 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "user.password_too_short")
+	if len(m.Password) < MinPasswordLen {
+		return nil, errPasswordShort("user.password_too_short", "password")
 	}
 	roleStr, err := roleFromProto(m.Role)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+		return nil, errs.Required("user.role_required", "role")
 	}
 	if err := s.validateRoleForMode(ctx, roleStr); err != nil {
 		return nil, err
@@ -43,7 +44,7 @@ func (s *UserService) CreateUser(
 	if taken, e := common.ExistsBy(s.db.WithContext(ctx), &model.User{}, "email = ?", email); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "user.email_taken")
+		return nil, errEmailTaken(s.db.WithContext(ctx), email)
 	}
 
 	user := model.User{
@@ -54,13 +55,13 @@ func (s *UserService) CreateUser(
 		Active:       true,
 	}
 	if err := s.db.WithContext(ctx).Create(&user).Error; err != nil {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "user.email_taken")
+		return nil, errEmailTaken(s.db.WithContext(ctx), email)
 	}
 	// Grant the new user access to the default warehouse (their first usable
 	// location). Owners can later grant access to additional warehouses via
 	// the /warehouses admin UI.
 	if err := grantDefaultWarehouse(s.db.WithContext(ctx), user.ID); err != nil {
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("grant default warehouse: %w", err))
+		return nil, fmt.Errorf("grant default warehouse: %w", err)
 	}
 
 	return connect.NewResponse(&userifacev1.CreateUserResponse{User: UserToProto(&user)}), nil

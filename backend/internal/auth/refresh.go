@@ -89,7 +89,7 @@ func (r *RefreshIssuer) Rotate(
 	userAgent string,
 ) (newRaw string, newExp time.Time, userID string, role string, err error) {
 	if raw == "" {
-		err = connect.NewError(connect.CodeUnauthenticated, errors.New("refresh_token required"))
+		err = ErrUnauthenticated("required")
 		return
 	}
 	hash := hashToken(raw)
@@ -97,7 +97,7 @@ func (r *RefreshIssuer) Rotate(
 	var row model.RefreshToken
 	err = r.DB.WithContext(ctx).Where("token_hash = ?", hash).First(&row).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		err = connect.NewError(connect.CodeUnauthenticated, errors.New("invalid refresh_token"))
+		err = ErrUnauthenticated("invalid")
 		return
 	}
 	if err != nil {
@@ -107,7 +107,7 @@ func (r *RefreshIssuer) Rotate(
 
 	now := time.Now()
 	if row.ExpiresAt.Before(now) {
-		err = connect.NewError(connect.CodeUnauthenticated, errors.New("refresh_token expired"))
+		err = ErrUnauthenticated("expired")
 		return
 	}
 
@@ -118,7 +118,7 @@ func (r *RefreshIssuer) Rotate(
 			Model(&model.RefreshToken{}).
 			Where("family_id = ? AND revoked_at IS NULL", row.FamilyID).
 			Update("revoked_at", now).Error
-		err = connect.NewError(connect.CodeUnauthenticated, errors.New("refresh_token reuse detected"))
+		err = ErrUnauthenticated("reused")
 		return
 	}
 
@@ -134,7 +134,7 @@ func (r *RefreshIssuer) Rotate(
 			Model(&model.RefreshToken{}).
 			Where("family_id = ? AND revoked_at IS NULL", row.FamilyID).
 			Update("revoked_at", now).Error
-		err = connect.NewError(connect.CodePermissionDenied, errors.New("account disabled"))
+		err = ErrAccountDisabled()
 		return
 	}
 

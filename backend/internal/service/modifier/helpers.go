@@ -3,6 +3,8 @@ package modifier
 import (
 	"context"
 	"errors"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 	"unicode/utf8"
 
@@ -49,7 +51,7 @@ const (
 func cleanName(s, token string) (string, error) {
 	n := strings.Join(strings.Fields(s), " ")
 	if n == "" || utf8.RuneCountInString(n) > MaxNameLen {
-		return "", common.TokenError(connect.CodeInvalidArgument, token)
+		return "", errName(token, n)
 	}
 	return n, nil
 }
@@ -58,7 +60,7 @@ func loadProduct(db *gorm.DB, id string) (*model.Product, error) {
 	var p model.Product
 	if err := db.Where("id = ?", strings.TrimSpace(id)).First(&p).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeNotFound, TokenProductNotFound)
+			return nil, errProductNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -72,7 +74,7 @@ func loadDish(db *gorm.DB, id string) (*model.Product, error) {
 		return nil, err
 	}
 	if common.NormalizeProductKind(p.ProductKind) != common.ProductKindItem {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenNotItem)
+		return nil, errNotItem(p)
 	}
 	return p, nil
 }
@@ -81,7 +83,7 @@ func loadGroup(db *gorm.DB, id string) (*model.MenuOptionGroup, error) {
 	var g model.MenuOptionGroup
 	if err := db.Where("id = ?", strings.TrimSpace(id)).First(&g).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeNotFound, TokenGroupNotFound)
+			return nil, errs.NotFound(TokenGroupNotFound, "option_group", strings.TrimSpace(id), "")
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -92,7 +94,7 @@ func loadOption(db *gorm.DB, id string) (*model.MenuOption, *model.MenuOptionGro
 	var o model.MenuOption
 	if err := db.Where("id = ?", strings.TrimSpace(id)).First(&o).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, nil, common.TokenError(connect.CodeNotFound, TokenOptionNotFound)
+			return nil, nil, errs.NotFound(TokenOptionNotFound, "option", strings.TrimSpace(id), "")
 		}
 		return nil, nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -152,7 +154,7 @@ func applyDefault(tx *gorm.DB, g *model.MenuOptionGroup, optionID string) error 
 		return err
 	}
 	if n > int64(g.MaxSelect) {
-		return common.TokenError(connect.CodeFailedPrecondition, TokenTooManyDefaults)
+		return errTooManyDefaults(g, g.MaxSelect)
 	}
 	return nil
 }
@@ -165,14 +167,14 @@ func nextSort(db *gorm.DB, m any, where string, arg any) (int32, error) {
 
 func checkPrice(p int64) error {
 	if p < 0 || p > MaxPriceDelta {
-		return common.TokenError(connect.CodeInvalidArgument, TokenPriceInvalid)
+		return errs.Invalid(TokenPriceInvalid, &errorifacev1.InvalidFieldErr{Field: "price", Rule: "range", Min: 0, Max: MaxPriceDelta})
 	}
 	return nil
 }
 
 func checkMax(m int32) error {
 	if m < 1 || m > MaxSelect {
-		return common.TokenError(connect.CodeInvalidArgument, TokenMaxInvalid)
+		return errs.Invalid(TokenMaxInvalid, &errorifacev1.InvalidFieldErr{Field: "max", Rule: "range", Min: 1, Max: MaxSelect})
 	}
 	return nil
 }
@@ -183,22 +185,22 @@ func checkComponent(tx *gorm.DB, dishID, componentID string) (*model.Product, er
 	c, err := loadProduct(tx, componentID)
 	if err != nil {
 		if connect.CodeOf(err) == connect.CodeNotFound {
-			return nil, common.TokenError(connect.CodeNotFound, TokenComponentNotFound)
+			return nil, errComponentNotFound(componentID)
 		}
 		return nil, err
 	}
 	if c.ID == dishID {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenSelf)
+		return nil, errSelf(c)
 	}
 	if !c.Active {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenComponentArchived)
+		return nil, errs.Archived(TokenComponentArchived, "product", c.ID, c.Name)
 	}
 	has, err := common.ExistsBy(tx, &model.ProductRecipeItem{}, "product_id = ?", c.ID)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if has {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenComponentHasRecipe)
+		return nil, errComponentHasRecipe(c)
 	}
 	return c, nil
 }

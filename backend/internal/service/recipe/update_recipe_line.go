@@ -3,6 +3,7 @@ package recipe
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -10,14 +11,13 @@ import (
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 func loadLine(db *gorm.DB, id string) (*model.ProductRecipeItem, error) {
 	var l model.ProductRecipeItem
 	if err := db.Where("id = ?", id).First(&l).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, common.TokenError(connect.CodeNotFound, TokenLineNotFound)
+			return nil, errs.NotFound(TokenLineNotFound, "recipe_line", id, "")
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -34,7 +34,7 @@ func (s *RecipeService) UpdateRecipeLine(
 		return nil, err
 	}
 	if req.Msg.QtyBase <= 0 || req.Msg.QtyBase > MaxQtyBase {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenQtyInvalid)
+		return nil, errQty()
 	}
 	db := s.db.WithContext(ctx)
 	l, err := loadLine(db, req.Msg.Id)

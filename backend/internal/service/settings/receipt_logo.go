@@ -79,11 +79,19 @@ func (s *SettingsService) DeleteReceiptLogo(
 func logoError(err error) error {
 	switch {
 	case errors.Is(err, printer.ErrLogoTooLarge):
-		return common.TokenError(connect.CodeInvalidArgument, "receipt_logo.too_large")
+		return settingsErr(connect.CodeInvalidArgument, "receipt_logo.too_large", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_LogoTooLarge{LogoTooLarge: &settingsifacev1.LogoTooLargeErr{
+				MaxMb: int32(printer.MaxLogoUploadBytes >> 20), MaxMegapixels: int32(printer.MaxLogoPixels / 1_000_000),
+			}},
+		})
 	case errors.Is(err, printer.ErrLogoBlank):
-		return common.TokenError(connect.CodeInvalidArgument, "receipt_logo.blank")
+		return settingsErr(connect.CodeInvalidArgument, "receipt_logo.blank", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_LogoBlank{LogoBlank: &settingsifacev1.LogoBlankErr{}},
+		})
 	default:
-		return common.TokenError(connect.CodeInvalidArgument, "receipt_logo.not_an_image")
+		return settingsErr(connect.CodeInvalidArgument, "receipt_logo.not_an_image", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_LogoNotImage{LogoNotImage: &settingsifacev1.LogoNotImageErr{}},
+		})
 	}
 }
 

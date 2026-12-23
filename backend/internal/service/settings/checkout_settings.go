@@ -2,6 +2,8 @@ package settings
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -38,7 +40,7 @@ func (s *SettingsService) SetCheckoutSettings(
 		in = &settingsifacev1.CheckoutSettings{}
 	}
 	if in.ServiceChargeBp < 0 || in.ServiceChargeBp > common.MaxServiceChargeBP {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.service_charge_invalid")
+		return nil, errs.Invalid("settings.service_charge_invalid", &errorifacev1.InvalidFieldErr{Field: "service_charge", Rule: "range", Min: 0, Max: int64(common.MaxServiceChargeBP / 100)})
 	}
 	flow := common.CounterFlowPayFirst
 	switch in.CounterFlow {
@@ -46,7 +48,7 @@ func (s *SettingsService) SetCheckoutSettings(
 	case settingsifacev1.CounterFlow_COUNTER_FLOW_PAY_LATER:
 		flow = common.CounterFlowPayLater
 	default:
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.counter_flow_invalid")
+		return nil, errs.Invalid("settings.counter_flow_invalid", &errorifacev1.InvalidFieldErr{Field: "counter_flow", Rule: "allowed", Value: in.CounterFlow.String()})
 	}
 	if err := common.SetCheckoutSettings(ctx, s.db, in.ServiceChargeBp, flow); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

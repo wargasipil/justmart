@@ -20,13 +20,12 @@ func (s *Backups) DeleteBackup(
 ) (*connect.Response[backupifacev1.DeleteBackupResponse], error) {
 	name := req.Msg.Name
 	if !backupNameRe.MatchString(name) {
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			errors.New("invalid backup name"))
+		return nil, errBadName(name)
 	}
 	dir := filepath.Join(s.directory, name)
 	if _, err := os.Stat(dir); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("backup not found"))
+			return nil, errNotFound(name)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

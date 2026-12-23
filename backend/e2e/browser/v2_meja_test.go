@@ -282,7 +282,7 @@ func TestV2Resto_SettingsMejaArea(t *testing.T) {
 	// An area with tables cannot go.
 	area.TestID("setup-area-delete").Click()
 	p.Role("alertdialog", "").Role("button", "Hapus").Click()
-	san_e2e.Expect(p.Text("Pindahkan atau hapus meja di area ini dulu").First()).ToBeVisible()
+	san_e2e.Expect(p.Text("Area Teras masih punya 2 meja: pindahkan atau hapus mejanya dulu.").First()).ToBeVisible()
 
 	floor := rpc(mejTables(s, s.Owner.Access).GetFloor(context.Background(), connect.NewRequest(&posv1.GetFloorRequest{}))).Must(t, "GetFloor")
 	if len(floor.GetTables()) != 2 || floor.GetOpenTooLongMinutes() != 120 {

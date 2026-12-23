@@ -1560,10 +1560,16 @@
       "noneConfigured": "Belum ada gudang utama."
     },
     "user": {
-      "emailTaken": "Email ini sudah terdaftar"
+      "emailTaken": "Email ini sudah terdaftar",
+      "roleNotInPack": "Peran ini tidak tersedia untuk jenis usaha toko ini.",
+      "notFound": "Pengguna tidak ditemukan.",
+      "changePasswordNotAllowed": "Hanya pemilik yang bisa mengganti kata sandi pengguna lain."
     },
     "auth": {
-      "currentPasswordWrong": "Kata sandi saat ini salah"
+      "currentPasswordWrong": "Kata sandi saat ini salah",
+      "accountDisabled": "Akun ini dinonaktifkan. Hubungi pemilik toko.",
+      "tooManyAttempts": "Terlalu banyak percobaan masuk. Tunggu sebentar, lalu coba lagi.",
+      "unauthenticated": "Sesi Anda sudah berakhir. Silakan masuk lagi."
     },
     "passwordReset": {
       "tokenInvalid": "Token tidak dikenal. Periksa lagi, atau minta token baru kepada pemilik toko.",
@@ -1749,12 +1755,19 @@
       "restoreNoPgTools": "Alat PostgreSQL (pg_dump dan psql) tidak ada di server ini.",
       "restoreNoCreatedb": "Pengguna database tidak boleh membuat database baru.",
       "restoreNotOwner": "Pengguna database bukan pemilik database Justmart.",
-      "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya."
+      "restoreOldPgTools": "Versi alat PostgreSQL (pg_dump) di server ini lebih lama dari database-nya.",
+      "pgDumpMissing": "pg_dump tidak ditemukan di server ini, jadi cadangan tidak bisa dibuat."
     },
     "settings": {
       "businessTypeInConfig": "Jenis usaha diatur di config.yaml (business.type), bukan di Pengaturan.",
       "serviceChargeInvalid": "Servis harus antara 0% dan 100%",
-      "counterFlowInvalid": "Pilih Bayar dulu atau Bayar nanti"
+      "counterFlowInvalid": "Pilih Bayar dulu atau Bayar nanti",
+      "updateNotSupported": "Pembaruan dari aplikasi hanya bisa di versi portable Windows.",
+      "updatesDisabled": "Pembaruan otomatis dimatikan di config.yaml.",
+      "updateUnreachable": "Server pembaruan tidak bisa dihubungi. Periksa internet lalu coba lagi.",
+      "upToDate": "Aplikasi sudah versi terbaru.",
+      "updateDownloadFailed": "Versi baru gagal diunduh. Periksa internet lalu coba lagi.",
+      "noPreviousVersion": "Tidak ada versi sebelumnya untuk dikembalikan."
     },
     "business": {
       "notInPack": "Fitur ini tidak ada di jenis usaha toko ini."
@@ -1858,6 +1871,21 @@
     },
     "customer": {
       "notFound": "Pelanggan tidak ditemukan"
+    },
+    "print": {
+      "notConfigured": "Printer belum diatur di server.",
+      "connectorModeOff": "Mode konektor cetak tidak aktif di server ini.",
+      "noConnector": "Tidak ada konektor cetak yang tersambung.",
+      "connectorNotConnected": "Konektor cetak itu tidak tersambung.",
+      "printerUnreachable": "Printer tidak menjawab. Periksa kabel dan dayanya lalu coba lagi."
+    },
+    "metric": {
+      "badRequest": "Permintaan laporan tidak valid.",
+      "notServed": "Laporan ini belum tersedia."
+    },
+    "branch": {
+      "notFound": "Cabang tidak ditemukan.",
+      "notOwn": "Anda tidak punya akses untuk ini."
     }
   },
   "credit": {

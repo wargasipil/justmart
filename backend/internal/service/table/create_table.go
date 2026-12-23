@@ -38,7 +38,7 @@ func (s *TableService) CreateTable(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "table.name_taken")
+			return errTableNameTaken(tx, wh, name, "")
 		}
 		t = model.DiningTable{WarehouseID: wh, AreaID: req.Msg.AreaId, Name: name, Seats: req.Msg.Seats, Active: true}
 		if err := tx.Create(&t).Error; err != nil {

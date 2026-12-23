@@ -40,26 +40,11 @@ import (
 	_ "github.com/justmart/backend/gen/warehouse_iface/v1"
 )
 
-// notMigrated lists the service packages still sending legacy token / prose
-// errors (common.TokenError, connect.NewError with errors.New / fmt.Errorf).
-// Cards E2..E5 migrate them and DELETE their line here; the list must be empty
-// after E5, when common.TokenError is deleted too. A package listed here that
-// is already clean fails the test (so the list only shrinks).
-var notMigrated = map[string]bool{
-	"auth":             true,
-	"backup":           true,
-	"branch":           true,
-	"channel":          true,
-	"common":           true,
-	"connector":        true,
-	"kitchen":          true,
-	"modifier":         true,
-	"recipe":           true,
-	"restoreport":      true,
-	"settings":         true,
-	"table":            true,
-	"user":             true,
-}
+// notMigrated listed the packages still sending legacy token / prose errors
+// (common.TokenError, connect.NewError with errors.New / fmt.Errorf) while
+// cards E2..E5 migrated them. It is EMPTY since E5 deleted common.TokenError;
+// keep it empty: a new refusal is typed from its first line.
+var notMigrated = map[string]bool{}
 
 func backendDir(t *testing.T) string {
 	t.Helper()
@@ -180,19 +165,28 @@ func TestGuard_EveryGenPackageImported(t *testing.T) {
 	}
 }
 
-// No service package outside notMigrated sends prose or a legacy token:
+// No service package (nor internal/auth, metric, business) sends prose or a
+// legacy token; notMigrated is empty since card E5 removed common.TokenError:
 // connect.NewError(code, errors.New(...) / fmt.Errorf(...)) and
 // common.TokenError(...) are refused.
 // acceptance: ERR-7
 func TestGuard_NoVerboseErrorsInMigratedServices(t *testing.T) {
-	root := filepath.Join(backendDir(t), "internal", "service")
+	internal := filepath.Join(backendDir(t), "internal")
+	root := filepath.Join(internal, "service")
 	offenders := map[string][]string{}
-	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+	// Every service package, plus the session gate (internal/auth), the
+	// analytics request parser (internal/metric) and the pack gate
+	// (internal/business): all of them answer RPCs.
+	walk := func(path string, d os.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return err
 		}
 		rel, _ := filepath.Rel(root, filepath.Dir(path))
 		pkg := strings.SplitN(filepath.ToSlash(rel), "/", 2)[0]
+		if strings.HasPrefix(pkg, "..") {
+			r, _ := filepath.Rel(internal, filepath.Dir(path))
+			pkg = "internal/" + filepath.ToSlash(r)
+		}
 		fset := token.NewFileSet()
 		f, perr := parser.ParseFile(fset, path, nil, 0)
 		if perr != nil {
@@ -215,8 +209,10 @@ func TestGuard_NoVerboseErrorsInMigratedServices(t *testing.T) {
 			return true
 		})
 		return nil
-	})
-	require.NoError(t, err)
+	}
+	for _, dir := range []string{root, filepath.Join(internal, "auth"), filepath.Join(internal, "metric"), filepath.Join(internal, "business")} {
+		require.NoError(t, filepath.WalkDir(dir, walk))
+	}
 
 	for pkg, where := range offenders {
 		if !notMigrated[pkg] {

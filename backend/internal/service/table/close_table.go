@@ -44,7 +44,9 @@ func (s *TableService) CloseTable(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if n > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.not_empty")
+			return tableErr(connect.CodeFailedPrecondition, "table.not_empty", &posifacev1.TableServiceErr{
+				Error: &posifacev1.TableServiceErr_NotEmpty{NotEmpty: &posifacev1.TableNotEmptyErr{TableId: t.ID, TableName: t.Name, ItemCount: int32(n)}},
+			})
 		}
 		if err := refuseIfPartPaid(tx, ids...); err != nil {
 			return err

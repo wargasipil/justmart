@@ -2,7 +2,7 @@ package settings
 
 import (
 	"context"
-	"errors"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -24,19 +24,24 @@ func (s *SettingsService) ApplyUpdate(
 	_ *connect.Request[settingsifacev1.ApplyUpdateRequest],
 ) (*connect.Response[settingsifacev1.ApplyUpdateResponse], error) {
 	if runtime.GOOS != "windows" {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("self-apply is only supported on the Windows portable build"))
+		return nil, errUpdateNotSupported()
 	}
 	if s.updateCfg.Disabled {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("updates are disabled"))
+		return nil, settingsErr(connect.CodeFailedPrecondition, "settings.updates_disabled", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_UpdatesDisabled{UpdatesDisabled: &settingsifacev1.UpdatesDisabledErr{}},
+		})
 	}
 
 	info, err := update.Check(ctx, updateHTTPClient, s.updateAPIBase, s.updateCfg.Repo, s.currentVersion())
 	if err != nil || !info.Checked {
-		return nil, connect.NewError(connect.CodeUnavailable, errors.New("couldn't reach the update server"))
+		return nil, settingsErr(connect.CodeUnavailable, "settings.update_unreachable", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_UpdateServerUnreachable{UpdateServerUnreachable: &settingsifacev1.UpdateServerUnreachableErr{}},
+		})
 	}
 	if !info.UpdateAvailable {
-		return nil, connect.NewError(connect.CodeFailedPrecondition, errors.New("already up to date"))
+		return nil, settingsErr(connect.CodeFailedPrecondition, "settings.up_to_date", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_AlreadyUpToDate{AlreadyUpToDate: &settingsifacev1.AlreadyUpToDateErr{Version: s.currentVersion()}},
+		})
 	}
 
 	exePath, err := os.Executable()
@@ -45,7 +50,10 @@ func (s *SettingsService) ApplyUpdate(
 	}
 	staged, err := update.Apply(ctx, updateHTTPClient, info, filepath.Dir(exePath))
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnavailable, err)
+		slog.Warn("update: download failed", "error", err)
+		return nil, settingsErr(connect.CodeUnavailable, "settings.update_download_failed", &settingsifacev1.SettingsServiceErr{
+			Error: &settingsifacev1.SettingsServiceErr_UpdateDownloadFailed{UpdateDownloadFailed: &settingsifacev1.UpdateDownloadFailedErr{Version: info.Latest}},
+		})
 	}
 	// Best-effort: the current version becomes justmart.exe.bak after the launcher
 	// swap, so record it as the rollback target for the Updates "Revert" action.

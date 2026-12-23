@@ -1,21 +1,31 @@
 import { createRegistry, type DescMessage, type Message } from "@bufbuild/protobuf";
 import { ConnectError } from "@connectrpc/connect";
 
+import { BackupServiceErrSchema } from "@gen/backup_iface/v1/backup_pb";
+import { ConnectorServiceErrSchema } from "@gen/connector_iface/v1/connector_pb";
 import { CommonErrSchema } from "@gen/error_iface/v1/error_pb";
 import { FinanceServiceErrSchema } from "@gen/finance_iface/v1/finance_pb";
 import { BatchServiceErrSchema } from "@gen/inventory_iface/v1/batch_pb";
 import { CategoryServiceErrSchema } from "@gen/inventory_iface/v1/category_pb";
+import { ModifierServiceErrSchema } from "@gen/inventory_iface/v1/modifier_pb";
 import { PriceAgreementServiceErrSchema } from "@gen/inventory_iface/v1/price_agreement_pb";
 import { ProductServiceErrSchema } from "@gen/inventory_iface/v1/product_pb";
 import { ProductPriceTierServiceErrSchema } from "@gen/inventory_iface/v1/product_price_tier_pb";
+import { RecipeServiceErrSchema } from "@gen/inventory_iface/v1/recipe_pb";
+import { ChannelServiceErrSchema } from "@gen/pos_iface/v1/channel_pb";
+import { KitchenServiceErrSchema } from "@gen/pos_iface/v1/kitchen_pb";
 import { SaleServiceErrSchema } from "@gen/pos_iface/v1/sale_pb";
 import { ShiftServiceErrSchema } from "@gen/pos_iface/v1/shift_pb";
+import { TableServiceErrSchema } from "@gen/pos_iface/v1/table_pb";
 import { PrescriptionServiceErrSchema } from "@gen/prescription_iface/v1/prescription_pb";
 import { PurchaseOrderServiceErrSchema } from "@gen/purchasing_iface/v1/order_pb";
 import { PurchasePaymentServiceErrSchema } from "@gen/purchasing_iface/v1/payment_pb";
 import { PurchaseReceiptServiceErrSchema } from "@gen/purchasing_iface/v1/receipt_pb";
 import { PurchaseReturnServiceErrSchema } from "@gen/purchasing_iface/v1/return_pb";
+import { SettingsServiceErrSchema } from "@gen/settings_iface/v1/settings_pb";
 import { StocktakeServiceErrSchema } from "@gen/stocktake_iface/v1/stocktake_pb";
+import { AuthServiceErrSchema } from "@gen/user_iface/v1/auth_pb";
+import { UserServiceErrSchema } from "@gen/user_iface/v1/users_pb";
 import { StockTransferServiceErrSchema } from "@gen/warehouse_iface/v1/transfer_pb";
 import { TransferRequestServiceErrSchema } from "@gen/warehouse_iface/v1/transfer_request_pb";
 import { WarehouseServiceErrSchema } from "@gen/warehouse_iface/v1/warehouse_pb";
@@ -54,6 +64,17 @@ export const TYPED_ERRORS: readonly DescMessage[] = [
   PurchaseReturnServiceErrSchema,
   PurchasePaymentServiceErrSchema,
   FinanceServiceErrSchema,
+  // card E5: the rest (sign-in, users, settings, backup, printing, restaurant)
+  AuthServiceErrSchema,
+  UserServiceErrSchema,
+  SettingsServiceErrSchema,
+  BackupServiceErrSchema,
+  ConnectorServiceErrSchema,
+  TableServiceErrSchema,
+  KitchenServiceErrSchema,
+  ChannelServiceErrSchema,
+  RecipeServiceErrSchema,
+  ModifierServiceErrSchema,
 ];
 
 const registry = createRegistry(...TYPED_ERRORS);

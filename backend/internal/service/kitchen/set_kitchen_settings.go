@@ -18,7 +18,15 @@ func (s *KitchenService) SetKitchenSettings(
 ) (*connect.Response[posifacev1.SetKitchenSettingsResponse], error) {
 	in := req.Msg.Settings
 	if in == nil || in.WarnMinutes < 1 || in.LateMinutes > common.MaxKitchenMinutes || in.WarnMinutes >= in.LateMinutes {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "kitchen.minutes_invalid")
+		var warn, late int32
+		if in != nil {
+			warn, late = in.WarnMinutes, in.LateMinutes
+		}
+		return nil, kitchenErr(connect.CodeInvalidArgument, "kitchen.minutes_invalid", &posifacev1.KitchenServiceErr{
+			Error: &posifacev1.KitchenServiceErr_MinutesInvalid{MinutesInvalid: &posifacev1.KitchenMinutesInvalidErr{
+				WarnMinutes: warn, LateMinutes: late, Max: common.MaxKitchenMinutes,
+			}},
+		})
 	}
 	set := common.KitchenSettings{PrintOnSend: in.PrintOnSend, PrintVoid: in.PrintVoid, WarnMin: in.WarnMinutes, LateMin: in.LateMinutes}
 	if err := common.SetKitchenSettings(ctx, s.db, set); err != nil {

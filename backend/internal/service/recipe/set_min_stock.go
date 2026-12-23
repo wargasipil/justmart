@@ -2,6 +2,8 @@ package recipe
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -21,7 +23,7 @@ func (s *RecipeService) SetMinStock(
 		return nil, err
 	}
 	if req.Msg.MinStock < 0 || req.Msg.MinStock > 1_000_000_000 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenMinStockInvalid)
+		return nil, errs.Invalid(TokenMinStockInvalid, &errorifacev1.InvalidFieldErr{Field: "min_stock", Rule: "range", Min: 0, Max: 1_000_000_000})
 	}
 	db := s.db.WithContext(ctx)
 	p, err := loadProduct(db, req.Msg.ProductId)
@@ -29,7 +31,7 @@ func (s *RecipeService) SetMinStock(
 		return nil, err
 	}
 	if common.NormalizeProductKind(p.ProductKind) != common.ProductKindIngredient {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, TokenNotIngredient)
+		return nil, errNotIngredient(p)
 	}
 	if err := db.Model(p).Update("min_stock", req.Msg.MinStock).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

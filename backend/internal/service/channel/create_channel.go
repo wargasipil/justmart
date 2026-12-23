@@ -2,6 +2,7 @@ package channel
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
 	"time"
 
 	"connectrpc.com/connect"
@@ -31,14 +32,16 @@ func (s *ChannelService) CreateChannel(
 		if taken, err := nameTaken(tx, wh, in.name, ""); err != nil {
 			return internal(err)
 		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "channel.name_taken")
+			return errChannelNameTaken(tx, wh, in.name, "")
 		}
 		var n int64
 		if err := tx.Model(&model.SalesChannel{}).Where("warehouse_id = ? AND active = ?", wh, true).Count(&n).Error; err != nil {
 			return internal(err)
 		}
 		if n >= maxChannels {
-			return common.TokenError(connect.CodeFailedPrecondition, "channel.too_many")
+			return errs.New(connect.CodeFailedPrecondition, "channel.too_many", &posifacev1.ChannelServiceErr{
+				Error: &posifacev1.ChannelServiceErr_TooMany{TooMany: &posifacev1.TooManyChannelsErr{Max: maxChannels}},
+			})
 		}
 		acc, err := resolveAccount(tx, caller, in)
 		if err != nil {

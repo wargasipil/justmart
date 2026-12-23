@@ -2,6 +2,8 @@ package recipe
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 	"time"
 
@@ -19,13 +21,13 @@ func (s *RecipeService) SetSellWindow(
 ) (*connect.Response[inventoryifacev1.SetSellWindowResponse], error) {
 	m := req.Msg
 	if m.SellDays < 0 || m.SellDays > common.AllSellDays {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenSellDaysInvalid)
+		return nil, errs.Invalid(TokenSellDaysInvalid, &errorifacev1.InvalidFieldErr{Field: "sell_days", Rule: "format"})
 	}
 	from, until := strings.TrimSpace(m.SellFrom), strings.TrimSpace(m.SellUntil)
 	f, ok1 := common.ParseClock(from)
 	u, ok2 := common.ParseClock(until)
 	if !ok1 || !ok2 || (f >= 0 && f == u) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenSellTimeInvalid)
+		return nil, errSellTime(from, until)
 	}
 	days := m.SellDays
 	if days == common.AllSellDays {

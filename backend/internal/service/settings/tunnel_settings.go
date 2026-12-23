@@ -2,6 +2,8 @@ package settings
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"runtime"
 
 	"connectrpc.com/connect"
@@ -43,7 +45,7 @@ func (s *SettingsService) SetTunnelSettings(
 ) (*connect.Response[settingsifacev1.SetTunnelSettingsResponse], error) {
 	token, ok := common.NormalizeTunnelToken(req.Msg.Token)
 	if !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "settings.tunnel_token_invalid")
+		return nil, errs.Invalid("settings.tunnel_token_invalid", &errorifacev1.InvalidFieldErr{Field: "token", Rule: "format"})
 	}
 	if err := common.SetCloudflareTunnelToken(ctx, s.db, token); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

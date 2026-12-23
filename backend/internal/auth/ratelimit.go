@@ -72,3 +72,19 @@ func (l *LoginLimiter) Allow(email string) bool {
 	b.tokens--
 	return true
 }
+
+// RetryAfter is how long until the email may try again (0 when it may now).
+func (l *LoginLimiter) RetryAfter(email string) time.Duration {
+	key := strings.ToLower(strings.TrimSpace(email))
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	b, ok := l.buckets[key]
+	if !ok {
+		return 0
+	}
+	tokens := b.tokens + time.Since(b.lastFill).Seconds()/l.refill.Seconds()
+	if tokens >= 1 {
+		return 0
+	}
+	return time.Duration((1 - tokens) * float64(l.refill))
+}

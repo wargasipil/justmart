@@ -35,7 +35,7 @@ func (s *TableService) UpdateArea(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "table.area_name_taken")
+			return errAreaNameTaken(tx, wh, name, a.ID)
 		}
 		a.Name = name
 		if req.Msg.SortOrder != nil {

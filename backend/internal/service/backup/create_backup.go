@@ -3,6 +3,7 @@ package backup
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -54,7 +55,7 @@ func (s *Backups) createBackup(ctx context.Context, kind, by string, up *Upgrade
 	if common.IsSQLite(s.db) {
 		dumpPath = filepath.Join(dir, sqliteDumpFileName)
 		if err := s.db.WithContext(ctx).Exec("VACUUM INTO ?", dumpPath).Error; err != nil {
-			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("sqlite backup: %w", err))
+			return nil, fmt.Errorf("sqlite backup: %w", err)
 		}
 	} else {
 		dumpPath = filepath.Join(dir, dumpFileName)
@@ -65,7 +66,7 @@ func (s *Backups) createBackup(ctx context.Context, kind, by string, up *Upgrade
 
 	info, err := os.Stat(dumpPath)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("stat dump: %w", err))
+		return nil, fmt.Errorf("stat dump: %w", err)
 	}
 	m := manifest{
 		CreatedAt:     now.Unix(),
@@ -82,7 +83,7 @@ func (s *Backups) createBackup(ctx context.Context, kind, by string, up *Upgrade
 		m.UpgradeFromApp, m.UpgradeToApp = up.FromApp, up.ToApp
 	}
 	if err := writeManifest(filepath.Join(dir, manifestFileName), m); err != nil {
-		return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("write manifest: %w", err))
+		return nil, fmt.Errorf("write manifest: %w", err)
 	}
 	committed = true
 	return backupFromDir(dir, name), nil
@@ -94,7 +95,10 @@ func (s *Backups) pgDump(ctx context.Context, dbName, file string) error {
 	// download -> (Windows + autoFetch) auto-download EDB binaries -> error.
 	pgDumpPath, err := resolvePgDump(ctx, s.pgToolsDir, s.autoFetchPgDump)
 	if err != nil {
-		return connect.NewError(connect.CodeFailedPrecondition, err)
+		slog.Warn("backup: pg_dump not found", "error", err)
+		return backupErr(connect.CodeFailedPrecondition, "backup.pg_dump_missing", &backupifacev1.BackupServiceErr{
+			Error: &backupifacev1.BackupServiceErr_PgDumpMissing{PgDumpMissing: &backupifacev1.PgDumpMissingErr{}},
+		})
 	}
 	db := s.cfg.Database
 	cmd := exec.CommandContext(ctx, pgDumpPath,
@@ -116,7 +120,7 @@ func (s *Backups) pgDump(ctx context.Context, dbName, file string) error {
 		if msg == "" {
 			msg = err.Error()
 		}
-		return connect.NewError(connect.CodeInternal, fmt.Errorf("pg_dump: %s", msg))
+		return fmt.Errorf("pg_dump: %s", msg)
 	}
 	return nil
 }

@@ -1794,11 +1794,233 @@ func (x *ListNoteChipsResponse) GetNotes() []string {
 	return nil
 }
 
+type TooManyDefaultsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	GroupName     string                 `protobuf:"bytes,2,opt,name=group_name,json=groupName,proto3" json:"group_name,omitempty"`
+	MaxSelect     int32                  `protobuf:"varint,3,opt,name=max_select,json=maxSelect,proto3" json:"max_select,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TooManyDefaultsErr) Reset() {
+	*x = TooManyDefaultsErr{}
+	mi := &file_inventory_iface_v1_modifier_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TooManyDefaultsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TooManyDefaultsErr) ProtoMessage() {}
+
+func (x *TooManyDefaultsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_modifier_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TooManyDefaultsErr.ProtoReflect.Descriptor instead.
+func (*TooManyDefaultsErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_modifier_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *TooManyDefaultsErr) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+func (x *TooManyDefaultsErr) GetGroupName() string {
+	if x != nil {
+		return x.GroupName
+	}
+	return ""
+}
+
+func (x *TooManyDefaultsErr) GetMaxSelect() int32 {
+	if x != nil {
+		return x.MaxSelect
+	}
+	return 0
+}
+
+type ModifierServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*ModifierServiceErr_NotItem
+	//	*ModifierServiceErr_Self
+	//	*ModifierServiceErr_CopySelf
+	//	*ModifierServiceErr_ComponentHasRecipe
+	//	*ModifierServiceErr_ComponentTaken
+	//	*ModifierServiceErr_TooManyDefaults
+	//	*ModifierServiceErr_SourceEmpty
+	Error         isModifierServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ModifierServiceErr) Reset() {
+	*x = ModifierServiceErr{}
+	mi := &file_inventory_iface_v1_modifier_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModifierServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModifierServiceErr) ProtoMessage() {}
+
+func (x *ModifierServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_modifier_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModifierServiceErr.ProtoReflect.Descriptor instead.
+func (*ModifierServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_modifier_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ModifierServiceErr) GetError() isModifierServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetNotItem() *NotMenuItemErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_NotItem); ok {
+			return x.NotItem
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetSelf() *ComponentSelfErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_Self); ok {
+			return x.Self
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetCopySelf() *CopySelfErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_CopySelf); ok {
+			return x.CopySelf
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetComponentHasRecipe() *ComponentHasRecipeErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_ComponentHasRecipe); ok {
+			return x.ComponentHasRecipe
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetComponentTaken() *ComponentTakenErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_ComponentTaken); ok {
+			return x.ComponentTaken
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetTooManyDefaults() *TooManyDefaultsErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_TooManyDefaults); ok {
+			return x.TooManyDefaults
+		}
+	}
+	return nil
+}
+
+func (x *ModifierServiceErr) GetSourceEmpty() *SourceEmptyErr {
+	if x != nil {
+		if x, ok := x.Error.(*ModifierServiceErr_SourceEmpty); ok {
+			return x.SourceEmpty
+		}
+	}
+	return nil
+}
+
+type isModifierServiceErr_Error interface {
+	isModifierServiceErr_Error()
+}
+
+type ModifierServiceErr_NotItem struct {
+	NotItem *NotMenuItemErr `protobuf:"bytes,1,opt,name=not_item,json=notItem,proto3,oneof"`
+}
+
+type ModifierServiceErr_Self struct {
+	Self *ComponentSelfErr `protobuf:"bytes,2,opt,name=self,proto3,oneof"`
+}
+
+type ModifierServiceErr_CopySelf struct {
+	CopySelf *CopySelfErr `protobuf:"bytes,3,opt,name=copy_self,json=copySelf,proto3,oneof"`
+}
+
+type ModifierServiceErr_ComponentHasRecipe struct {
+	ComponentHasRecipe *ComponentHasRecipeErr `protobuf:"bytes,4,opt,name=component_has_recipe,json=componentHasRecipe,proto3,oneof"`
+}
+
+type ModifierServiceErr_ComponentTaken struct {
+	ComponentTaken *ComponentTakenErr `protobuf:"bytes,5,opt,name=component_taken,json=componentTaken,proto3,oneof"`
+}
+
+type ModifierServiceErr_TooManyDefaults struct {
+	TooManyDefaults *TooManyDefaultsErr `protobuf:"bytes,6,opt,name=too_many_defaults,json=tooManyDefaults,proto3,oneof"`
+}
+
+type ModifierServiceErr_SourceEmpty struct {
+	SourceEmpty *SourceEmptyErr `protobuf:"bytes,7,opt,name=source_empty,json=sourceEmpty,proto3,oneof"`
+}
+
+func (*ModifierServiceErr_NotItem) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_Self) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_CopySelf) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_ComponentHasRecipe) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_ComponentTaken) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_TooManyDefaults) isModifierServiceErr_Error() {}
+
+func (*ModifierServiceErr_SourceEmpty) isModifierServiceErr_Error() {}
+
 var File_inventory_iface_v1_modifier_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_modifier_proto_rawDesc = "" +
 	"\n" +
-	"!inventory_iface/v1/modifier.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\"\xd9\x01\n" +
+	"!inventory_iface/v1/modifier.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1finventory_iface/v1/recipe.proto\"\xd9\x01\n" +
 	"\x14MenuOptionIngredient\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\toption_id\x18\x02 \x01(\tR\boptionId\x12!\n" +
@@ -1923,7 +2145,22 @@ const file_inventory_iface_v1_modifier_proto_rawDesc = "" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\"-\n" +
 	"\x15ListNoteChipsResponse\x12\x14\n" +
-	"\x05notes\x18\x01 \x03(\tR\x05notes2\x82\r\n" +
+	"\x05notes\x18\x01 \x03(\tR\x05notes\"m\n" +
+	"\x12TooManyDefaultsErr\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x1d\n" +
+	"\n" +
+	"group_name\x18\x02 \x01(\tR\tgroupName\x12\x1d\n" +
+	"\n" +
+	"max_select\x18\x03 \x01(\x05R\tmaxSelect\"\xaa\x04\n" +
+	"\x12ModifierServiceErr\x12?\n" +
+	"\bnot_item\x18\x01 \x01(\v2\".inventory_iface.v1.NotMenuItemErrH\x00R\anotItem\x12:\n" +
+	"\x04self\x18\x02 \x01(\v2$.inventory_iface.v1.ComponentSelfErrH\x00R\x04self\x12>\n" +
+	"\tcopy_self\x18\x03 \x01(\v2\x1f.inventory_iface.v1.CopySelfErrH\x00R\bcopySelf\x12]\n" +
+	"\x14component_has_recipe\x18\x04 \x01(\v2).inventory_iface.v1.ComponentHasRecipeErrH\x00R\x12componentHasRecipe\x12P\n" +
+	"\x0fcomponent_taken\x18\x05 \x01(\v2%.inventory_iface.v1.ComponentTakenErrH\x00R\x0ecomponentTaken\x12T\n" +
+	"\x11too_many_defaults\x18\x06 \x01(\v2&.inventory_iface.v1.TooManyDefaultsErrH\x00R\x0ftooManyDefaults\x12G\n" +
+	"\fsource_empty\x18\a \x01(\v2\".inventory_iface.v1.SourceEmptyErrH\x00R\vsourceEmptyB\a\n" +
+	"\x05error2\x82\r\n" +
 	"\x0fModifierService\x12f\n" +
 	"\n" +
 	"GetOptions\x12%.inventory_iface.v1.GetOptionsRequest\x1a&.inventory_iface.v1.GetOptionsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12x\n" +
@@ -1953,7 +2190,7 @@ func file_inventory_iface_v1_modifier_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_modifier_proto_rawDescData
 }
 
-var file_inventory_iface_v1_modifier_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_inventory_iface_v1_modifier_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_inventory_iface_v1_modifier_proto_goTypes = []any{
 	(*MenuOptionIngredient)(nil),           // 0: inventory_iface.v1.MenuOptionIngredient
 	(*MenuOption)(nil),                     // 1: inventory_iface.v1.MenuOption
@@ -1987,6 +2224,14 @@ var file_inventory_iface_v1_modifier_proto_goTypes = []any{
 	(*CopyOptionsResponse)(nil),            // 29: inventory_iface.v1.CopyOptionsResponse
 	(*ListNoteChipsRequest)(nil),           // 30: inventory_iface.v1.ListNoteChipsRequest
 	(*ListNoteChipsResponse)(nil),          // 31: inventory_iface.v1.ListNoteChipsResponse
+	(*TooManyDefaultsErr)(nil),             // 32: inventory_iface.v1.TooManyDefaultsErr
+	(*ModifierServiceErr)(nil),             // 33: inventory_iface.v1.ModifierServiceErr
+	(*NotMenuItemErr)(nil),                 // 34: inventory_iface.v1.NotMenuItemErr
+	(*ComponentSelfErr)(nil),               // 35: inventory_iface.v1.ComponentSelfErr
+	(*CopySelfErr)(nil),                    // 36: inventory_iface.v1.CopySelfErr
+	(*ComponentHasRecipeErr)(nil),          // 37: inventory_iface.v1.ComponentHasRecipeErr
+	(*ComponentTakenErr)(nil),              // 38: inventory_iface.v1.ComponentTakenErr
+	(*SourceEmptyErr)(nil),                 // 39: inventory_iface.v1.SourceEmptyErr
 }
 var file_inventory_iface_v1_modifier_proto_depIdxs = []int32{
 	0,  // 0: inventory_iface.v1.MenuOption.ingredients:type_name -> inventory_iface.v1.MenuOptionIngredient
@@ -2005,39 +2250,46 @@ var file_inventory_iface_v1_modifier_proto_depIdxs = []int32{
 	3,  // 13: inventory_iface.v1.UpdateOptionIngredientResponse.options:type_name -> inventory_iface.v1.MenuOptions
 	3,  // 14: inventory_iface.v1.RemoveOptionIngredientResponse.options:type_name -> inventory_iface.v1.MenuOptions
 	3,  // 15: inventory_iface.v1.CopyOptionsResponse.options:type_name -> inventory_iface.v1.MenuOptions
-	4,  // 16: inventory_iface.v1.ModifierService.GetOptions:input_type -> inventory_iface.v1.GetOptionsRequest
-	6,  // 17: inventory_iface.v1.ModifierService.CreateOptionGroup:input_type -> inventory_iface.v1.CreateOptionGroupRequest
-	8,  // 18: inventory_iface.v1.ModifierService.UpdateOptionGroup:input_type -> inventory_iface.v1.UpdateOptionGroupRequest
-	10, // 19: inventory_iface.v1.ModifierService.DeleteOptionGroup:input_type -> inventory_iface.v1.DeleteOptionGroupRequest
-	12, // 20: inventory_iface.v1.ModifierService.MoveOptionGroup:input_type -> inventory_iface.v1.MoveOptionGroupRequest
-	14, // 21: inventory_iface.v1.ModifierService.CreateOption:input_type -> inventory_iface.v1.CreateOptionRequest
-	16, // 22: inventory_iface.v1.ModifierService.UpdateOption:input_type -> inventory_iface.v1.UpdateOptionRequest
-	18, // 23: inventory_iface.v1.ModifierService.DeleteOption:input_type -> inventory_iface.v1.DeleteOptionRequest
-	20, // 24: inventory_iface.v1.ModifierService.SetOptionSoldOut:input_type -> inventory_iface.v1.SetOptionSoldOutRequest
-	22, // 25: inventory_iface.v1.ModifierService.AddOptionIngredient:input_type -> inventory_iface.v1.AddOptionIngredientRequest
-	24, // 26: inventory_iface.v1.ModifierService.UpdateOptionIngredient:input_type -> inventory_iface.v1.UpdateOptionIngredientRequest
-	26, // 27: inventory_iface.v1.ModifierService.RemoveOptionIngredient:input_type -> inventory_iface.v1.RemoveOptionIngredientRequest
-	28, // 28: inventory_iface.v1.ModifierService.CopyOptions:input_type -> inventory_iface.v1.CopyOptionsRequest
-	30, // 29: inventory_iface.v1.ModifierService.ListNoteChips:input_type -> inventory_iface.v1.ListNoteChipsRequest
-	5,  // 30: inventory_iface.v1.ModifierService.GetOptions:output_type -> inventory_iface.v1.GetOptionsResponse
-	7,  // 31: inventory_iface.v1.ModifierService.CreateOptionGroup:output_type -> inventory_iface.v1.CreateOptionGroupResponse
-	9,  // 32: inventory_iface.v1.ModifierService.UpdateOptionGroup:output_type -> inventory_iface.v1.UpdateOptionGroupResponse
-	11, // 33: inventory_iface.v1.ModifierService.DeleteOptionGroup:output_type -> inventory_iface.v1.DeleteOptionGroupResponse
-	13, // 34: inventory_iface.v1.ModifierService.MoveOptionGroup:output_type -> inventory_iface.v1.MoveOptionGroupResponse
-	15, // 35: inventory_iface.v1.ModifierService.CreateOption:output_type -> inventory_iface.v1.CreateOptionResponse
-	17, // 36: inventory_iface.v1.ModifierService.UpdateOption:output_type -> inventory_iface.v1.UpdateOptionResponse
-	19, // 37: inventory_iface.v1.ModifierService.DeleteOption:output_type -> inventory_iface.v1.DeleteOptionResponse
-	21, // 38: inventory_iface.v1.ModifierService.SetOptionSoldOut:output_type -> inventory_iface.v1.SetOptionSoldOutResponse
-	23, // 39: inventory_iface.v1.ModifierService.AddOptionIngredient:output_type -> inventory_iface.v1.AddOptionIngredientResponse
-	25, // 40: inventory_iface.v1.ModifierService.UpdateOptionIngredient:output_type -> inventory_iface.v1.UpdateOptionIngredientResponse
-	27, // 41: inventory_iface.v1.ModifierService.RemoveOptionIngredient:output_type -> inventory_iface.v1.RemoveOptionIngredientResponse
-	29, // 42: inventory_iface.v1.ModifierService.CopyOptions:output_type -> inventory_iface.v1.CopyOptionsResponse
-	31, // 43: inventory_iface.v1.ModifierService.ListNoteChips:output_type -> inventory_iface.v1.ListNoteChipsResponse
-	30, // [30:44] is the sub-list for method output_type
-	16, // [16:30] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	34, // 16: inventory_iface.v1.ModifierServiceErr.not_item:type_name -> inventory_iface.v1.NotMenuItemErr
+	35, // 17: inventory_iface.v1.ModifierServiceErr.self:type_name -> inventory_iface.v1.ComponentSelfErr
+	36, // 18: inventory_iface.v1.ModifierServiceErr.copy_self:type_name -> inventory_iface.v1.CopySelfErr
+	37, // 19: inventory_iface.v1.ModifierServiceErr.component_has_recipe:type_name -> inventory_iface.v1.ComponentHasRecipeErr
+	38, // 20: inventory_iface.v1.ModifierServiceErr.component_taken:type_name -> inventory_iface.v1.ComponentTakenErr
+	32, // 21: inventory_iface.v1.ModifierServiceErr.too_many_defaults:type_name -> inventory_iface.v1.TooManyDefaultsErr
+	39, // 22: inventory_iface.v1.ModifierServiceErr.source_empty:type_name -> inventory_iface.v1.SourceEmptyErr
+	4,  // 23: inventory_iface.v1.ModifierService.GetOptions:input_type -> inventory_iface.v1.GetOptionsRequest
+	6,  // 24: inventory_iface.v1.ModifierService.CreateOptionGroup:input_type -> inventory_iface.v1.CreateOptionGroupRequest
+	8,  // 25: inventory_iface.v1.ModifierService.UpdateOptionGroup:input_type -> inventory_iface.v1.UpdateOptionGroupRequest
+	10, // 26: inventory_iface.v1.ModifierService.DeleteOptionGroup:input_type -> inventory_iface.v1.DeleteOptionGroupRequest
+	12, // 27: inventory_iface.v1.ModifierService.MoveOptionGroup:input_type -> inventory_iface.v1.MoveOptionGroupRequest
+	14, // 28: inventory_iface.v1.ModifierService.CreateOption:input_type -> inventory_iface.v1.CreateOptionRequest
+	16, // 29: inventory_iface.v1.ModifierService.UpdateOption:input_type -> inventory_iface.v1.UpdateOptionRequest
+	18, // 30: inventory_iface.v1.ModifierService.DeleteOption:input_type -> inventory_iface.v1.DeleteOptionRequest
+	20, // 31: inventory_iface.v1.ModifierService.SetOptionSoldOut:input_type -> inventory_iface.v1.SetOptionSoldOutRequest
+	22, // 32: inventory_iface.v1.ModifierService.AddOptionIngredient:input_type -> inventory_iface.v1.AddOptionIngredientRequest
+	24, // 33: inventory_iface.v1.ModifierService.UpdateOptionIngredient:input_type -> inventory_iface.v1.UpdateOptionIngredientRequest
+	26, // 34: inventory_iface.v1.ModifierService.RemoveOptionIngredient:input_type -> inventory_iface.v1.RemoveOptionIngredientRequest
+	28, // 35: inventory_iface.v1.ModifierService.CopyOptions:input_type -> inventory_iface.v1.CopyOptionsRequest
+	30, // 36: inventory_iface.v1.ModifierService.ListNoteChips:input_type -> inventory_iface.v1.ListNoteChipsRequest
+	5,  // 37: inventory_iface.v1.ModifierService.GetOptions:output_type -> inventory_iface.v1.GetOptionsResponse
+	7,  // 38: inventory_iface.v1.ModifierService.CreateOptionGroup:output_type -> inventory_iface.v1.CreateOptionGroupResponse
+	9,  // 39: inventory_iface.v1.ModifierService.UpdateOptionGroup:output_type -> inventory_iface.v1.UpdateOptionGroupResponse
+	11, // 40: inventory_iface.v1.ModifierService.DeleteOptionGroup:output_type -> inventory_iface.v1.DeleteOptionGroupResponse
+	13, // 41: inventory_iface.v1.ModifierService.MoveOptionGroup:output_type -> inventory_iface.v1.MoveOptionGroupResponse
+	15, // 42: inventory_iface.v1.ModifierService.CreateOption:output_type -> inventory_iface.v1.CreateOptionResponse
+	17, // 43: inventory_iface.v1.ModifierService.UpdateOption:output_type -> inventory_iface.v1.UpdateOptionResponse
+	19, // 44: inventory_iface.v1.ModifierService.DeleteOption:output_type -> inventory_iface.v1.DeleteOptionResponse
+	21, // 45: inventory_iface.v1.ModifierService.SetOptionSoldOut:output_type -> inventory_iface.v1.SetOptionSoldOutResponse
+	23, // 46: inventory_iface.v1.ModifierService.AddOptionIngredient:output_type -> inventory_iface.v1.AddOptionIngredientResponse
+	25, // 47: inventory_iface.v1.ModifierService.UpdateOptionIngredient:output_type -> inventory_iface.v1.UpdateOptionIngredientResponse
+	27, // 48: inventory_iface.v1.ModifierService.RemoveOptionIngredient:output_type -> inventory_iface.v1.RemoveOptionIngredientResponse
+	29, // 49: inventory_iface.v1.ModifierService.CopyOptions:output_type -> inventory_iface.v1.CopyOptionsResponse
+	31, // 50: inventory_iface.v1.ModifierService.ListNoteChips:output_type -> inventory_iface.v1.ListNoteChipsResponse
+	37, // [37:51] is the sub-list for method output_type
+	23, // [23:37] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_modifier_proto_init() }
@@ -2045,13 +2297,23 @@ func file_inventory_iface_v1_modifier_proto_init() {
 	if File_inventory_iface_v1_modifier_proto != nil {
 		return
 	}
+	file_inventory_iface_v1_recipe_proto_init()
+	file_inventory_iface_v1_modifier_proto_msgTypes[33].OneofWrappers = []any{
+		(*ModifierServiceErr_NotItem)(nil),
+		(*ModifierServiceErr_Self)(nil),
+		(*ModifierServiceErr_CopySelf)(nil),
+		(*ModifierServiceErr_ComponentHasRecipe)(nil),
+		(*ModifierServiceErr_ComponentTaken)(nil),
+		(*ModifierServiceErr_TooManyDefaults)(nil),
+		(*ModifierServiceErr_SourceEmpty)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_modifier_proto_rawDesc), len(file_inventory_iface_v1_modifier_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

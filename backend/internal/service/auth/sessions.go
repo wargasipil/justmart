@@ -50,7 +50,7 @@ func (s *AuthService) GetMySessions(
 ) (*connect.Response[userifacev1.GetMySessionsResponse], error) {
 	p, err := coreauth.MustPrincipal(ctx)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, err
 	}
 	families, err := s.liveFamilies(ctx, p.UserID)
 	if err != nil {
@@ -82,7 +82,7 @@ func (s *AuthService) LogoutOtherSessions(
 ) (*connect.Response[userifacev1.LogoutOtherSessionsResponse], error) {
 	p, err := coreauth.MustPrincipal(ctx)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, err)
+		return nil, err
 	}
 	mine, err := s.familyOf(ctx, p.UserID, req.Msg.RefreshToken)
 	if err != nil {

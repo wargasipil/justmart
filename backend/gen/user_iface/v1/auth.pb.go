@@ -606,6 +606,220 @@ func (x *LogoutOtherSessionsResponse) GetRevoked() int32 {
 	return 0
 }
 
+type InvalidCredentialsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InvalidCredentialsErr) Reset() {
+	*x = InvalidCredentialsErr{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InvalidCredentialsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InvalidCredentialsErr) ProtoMessage() {}
+
+func (x *InvalidCredentialsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InvalidCredentialsErr.ProtoReflect.Descriptor instead.
+func (*InvalidCredentialsErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{12}
+}
+
+type AccountDisabledErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccountDisabledErr) Reset() {
+	*x = AccountDisabledErr{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountDisabledErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountDisabledErr) ProtoMessage() {}
+
+func (x *AccountDisabledErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountDisabledErr.ProtoReflect.Descriptor instead.
+func (*AccountDisabledErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{13}
+}
+
+type TooManyAttemptsErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	RetryAfterSeconds int32                  `protobuf:"varint,1,opt,name=retry_after_seconds,json=retryAfterSeconds,proto3" json:"retry_after_seconds,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *TooManyAttemptsErr) Reset() {
+	*x = TooManyAttemptsErr{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TooManyAttemptsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TooManyAttemptsErr) ProtoMessage() {}
+
+func (x *TooManyAttemptsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TooManyAttemptsErr.ProtoReflect.Descriptor instead.
+func (*TooManyAttemptsErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *TooManyAttemptsErr) GetRetryAfterSeconds() int32 {
+	if x != nil {
+		return x.RetryAfterSeconds
+	}
+	return 0
+}
+
+type AuthServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*AuthServiceErr_InvalidCredentials
+	//	*AuthServiceErr_AccountDisabled
+	//	*AuthServiceErr_TooManyAttempts
+	Error         isAuthServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthServiceErr) Reset() {
+	*x = AuthServiceErr{}
+	mi := &file_user_iface_v1_auth_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthServiceErr) ProtoMessage() {}
+
+func (x *AuthServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_auth_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthServiceErr.ProtoReflect.Descriptor instead.
+func (*AuthServiceErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_auth_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AuthServiceErr) GetError() isAuthServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *AuthServiceErr) GetInvalidCredentials() *InvalidCredentialsErr {
+	if x != nil {
+		if x, ok := x.Error.(*AuthServiceErr_InvalidCredentials); ok {
+			return x.InvalidCredentials
+		}
+	}
+	return nil
+}
+
+func (x *AuthServiceErr) GetAccountDisabled() *AccountDisabledErr {
+	if x != nil {
+		if x, ok := x.Error.(*AuthServiceErr_AccountDisabled); ok {
+			return x.AccountDisabled
+		}
+	}
+	return nil
+}
+
+func (x *AuthServiceErr) GetTooManyAttempts() *TooManyAttemptsErr {
+	if x != nil {
+		if x, ok := x.Error.(*AuthServiceErr_TooManyAttempts); ok {
+			return x.TooManyAttempts
+		}
+	}
+	return nil
+}
+
+type isAuthServiceErr_Error interface {
+	isAuthServiceErr_Error()
+}
+
+type AuthServiceErr_InvalidCredentials struct {
+	InvalidCredentials *InvalidCredentialsErr `protobuf:"bytes,1,opt,name=invalid_credentials,json=invalidCredentials,proto3,oneof"`
+}
+
+type AuthServiceErr_AccountDisabled struct {
+	AccountDisabled *AccountDisabledErr `protobuf:"bytes,2,opt,name=account_disabled,json=accountDisabled,proto3,oneof"`
+}
+
+type AuthServiceErr_TooManyAttempts struct {
+	TooManyAttempts *TooManyAttemptsErr `protobuf:"bytes,3,opt,name=too_many_attempts,json=tooManyAttempts,proto3,oneof"`
+}
+
+func (*AuthServiceErr_InvalidCredentials) isAuthServiceErr_Error() {}
+
+func (*AuthServiceErr_AccountDisabled) isAuthServiceErr_Error() {}
+
+func (*AuthServiceErr_TooManyAttempts) isAuthServiceErr_Error() {}
+
 var File_user_iface_v1_auth_proto protoreflect.FileDescriptor
 
 const file_user_iface_v1_auth_proto_rawDesc = "" +
@@ -642,7 +856,16 @@ const file_user_iface_v1_auth_proto_rawDesc = "" +
 	"\x1aLogoutOtherSessionsRequest\x12#\n" +
 	"\rrefresh_token\x18\x01 \x01(\tR\frefreshToken\"7\n" +
 	"\x1bLogoutOtherSessionsResponse\x12\x18\n" +
-	"\arevoked\x18\x01 \x01(\x05R\arevoked2\xf3\x03\n" +
+	"\arevoked\x18\x01 \x01(\x05R\arevoked\"\x17\n" +
+	"\x15InvalidCredentialsErr\"\x14\n" +
+	"\x12AccountDisabledErr\"D\n" +
+	"\x12TooManyAttemptsErr\x12.\n" +
+	"\x13retry_after_seconds\x18\x01 \x01(\x05R\x11retryAfterSeconds\"\x93\x02\n" +
+	"\x0eAuthServiceErr\x12W\n" +
+	"\x13invalid_credentials\x18\x01 \x01(\v2$.user_iface.v1.InvalidCredentialsErrH\x00R\x12invalidCredentials\x12N\n" +
+	"\x10account_disabled\x18\x02 \x01(\v2!.user_iface.v1.AccountDisabledErrH\x00R\x0faccountDisabled\x12O\n" +
+	"\x11too_many_attempts\x18\x03 \x01(\v2!.user_iface.v1.TooManyAttemptsErrH\x00R\x0ftooManyAttemptsB\a\n" +
+	"\x05error2\xf3\x03\n" +
 	"\vAuthService\x12H\n" +
 	"\x05Login\x12\x1b.user_iface.v1.LoginRequest\x1a\x1c.user_iface.v1.LoginResponse\"\x04\x80\xb5\x18\x01\x12N\n" +
 	"\aRefresh\x12\x1d.user_iface.v1.RefreshRequest\x1a\x1e.user_iface.v1.RefreshResponse\"\x04\x80\xb5\x18\x01\x12E\n" +
@@ -663,7 +886,7 @@ func file_user_iface_v1_auth_proto_rawDescGZIP() []byte {
 	return file_user_iface_v1_auth_proto_rawDescData
 }
 
-var file_user_iface_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_user_iface_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_user_iface_v1_auth_proto_goTypes = []any{
 	(*LoginRequest)(nil),                // 0: user_iface.v1.LoginRequest
 	(*LoginResponse)(nil),               // 1: user_iface.v1.LoginResponse
@@ -677,28 +900,35 @@ var file_user_iface_v1_auth_proto_goTypes = []any{
 	(*GetMySessionsResponse)(nil),       // 9: user_iface.v1.GetMySessionsResponse
 	(*LogoutOtherSessionsRequest)(nil),  // 10: user_iface.v1.LogoutOtherSessionsRequest
 	(*LogoutOtherSessionsResponse)(nil), // 11: user_iface.v1.LogoutOtherSessionsResponse
-	(*User)(nil),                        // 12: user_iface.v1.User
+	(*InvalidCredentialsErr)(nil),       // 12: user_iface.v1.InvalidCredentialsErr
+	(*AccountDisabledErr)(nil),          // 13: user_iface.v1.AccountDisabledErr
+	(*TooManyAttemptsErr)(nil),          // 14: user_iface.v1.TooManyAttemptsErr
+	(*AuthServiceErr)(nil),              // 15: user_iface.v1.AuthServiceErr
+	(*User)(nil),                        // 16: user_iface.v1.User
 }
 var file_user_iface_v1_auth_proto_depIdxs = []int32{
-	12, // 0: user_iface.v1.LoginResponse.user:type_name -> user_iface.v1.User
-	12, // 1: user_iface.v1.MeResponse.user:type_name -> user_iface.v1.User
-	0,  // 2: user_iface.v1.AuthService.Login:input_type -> user_iface.v1.LoginRequest
-	2,  // 3: user_iface.v1.AuthService.Refresh:input_type -> user_iface.v1.RefreshRequest
-	4,  // 4: user_iface.v1.AuthService.Logout:input_type -> user_iface.v1.LogoutRequest
-	6,  // 5: user_iface.v1.AuthService.Me:input_type -> user_iface.v1.MeRequest
-	8,  // 6: user_iface.v1.AuthService.GetMySessions:input_type -> user_iface.v1.GetMySessionsRequest
-	10, // 7: user_iface.v1.AuthService.LogoutOtherSessions:input_type -> user_iface.v1.LogoutOtherSessionsRequest
-	1,  // 8: user_iface.v1.AuthService.Login:output_type -> user_iface.v1.LoginResponse
-	3,  // 9: user_iface.v1.AuthService.Refresh:output_type -> user_iface.v1.RefreshResponse
-	5,  // 10: user_iface.v1.AuthService.Logout:output_type -> user_iface.v1.LogoutResponse
-	7,  // 11: user_iface.v1.AuthService.Me:output_type -> user_iface.v1.MeResponse
-	9,  // 12: user_iface.v1.AuthService.GetMySessions:output_type -> user_iface.v1.GetMySessionsResponse
-	11, // 13: user_iface.v1.AuthService.LogoutOtherSessions:output_type -> user_iface.v1.LogoutOtherSessionsResponse
-	8,  // [8:14] is the sub-list for method output_type
-	2,  // [2:8] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	16, // 0: user_iface.v1.LoginResponse.user:type_name -> user_iface.v1.User
+	16, // 1: user_iface.v1.MeResponse.user:type_name -> user_iface.v1.User
+	12, // 2: user_iface.v1.AuthServiceErr.invalid_credentials:type_name -> user_iface.v1.InvalidCredentialsErr
+	13, // 3: user_iface.v1.AuthServiceErr.account_disabled:type_name -> user_iface.v1.AccountDisabledErr
+	14, // 4: user_iface.v1.AuthServiceErr.too_many_attempts:type_name -> user_iface.v1.TooManyAttemptsErr
+	0,  // 5: user_iface.v1.AuthService.Login:input_type -> user_iface.v1.LoginRequest
+	2,  // 6: user_iface.v1.AuthService.Refresh:input_type -> user_iface.v1.RefreshRequest
+	4,  // 7: user_iface.v1.AuthService.Logout:input_type -> user_iface.v1.LogoutRequest
+	6,  // 8: user_iface.v1.AuthService.Me:input_type -> user_iface.v1.MeRequest
+	8,  // 9: user_iface.v1.AuthService.GetMySessions:input_type -> user_iface.v1.GetMySessionsRequest
+	10, // 10: user_iface.v1.AuthService.LogoutOtherSessions:input_type -> user_iface.v1.LogoutOtherSessionsRequest
+	1,  // 11: user_iface.v1.AuthService.Login:output_type -> user_iface.v1.LoginResponse
+	3,  // 12: user_iface.v1.AuthService.Refresh:output_type -> user_iface.v1.RefreshResponse
+	5,  // 13: user_iface.v1.AuthService.Logout:output_type -> user_iface.v1.LogoutResponse
+	7,  // 14: user_iface.v1.AuthService.Me:output_type -> user_iface.v1.MeResponse
+	9,  // 15: user_iface.v1.AuthService.GetMySessions:output_type -> user_iface.v1.GetMySessionsResponse
+	11, // 16: user_iface.v1.AuthService.LogoutOtherSessions:output_type -> user_iface.v1.LogoutOtherSessionsResponse
+	11, // [11:17] is the sub-list for method output_type
+	5,  // [5:11] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_user_iface_v1_auth_proto_init() }
@@ -707,13 +937,18 @@ func file_user_iface_v1_auth_proto_init() {
 		return
 	}
 	file_user_iface_v1_users_proto_init()
+	file_user_iface_v1_auth_proto_msgTypes[15].OneofWrappers = []any{
+		(*AuthServiceErr_InvalidCredentials)(nil),
+		(*AuthServiceErr_AccountDisabled)(nil),
+		(*AuthServiceErr_TooManyAttempts)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_iface_v1_auth_proto_rawDesc), len(file_user_iface_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file inventory_iface/v1/recipe.proto.
  */
 export const file_inventory_iface_v1_recipe: GenFile = /*@__PURE__*/
-  fileDesc("Ch9pbnZlbnRvcnlfaWZhY2UvdjEvcmVjaXBlLnByb3RvEhJpbnZlbnRvcnlfaWZhY2UudjEi/gIKClJlY2lwZUxpbmUSCgoCaWQYASABKAkSEgoKcHJvZHVjdF9pZBgCIAEoCRIUCgxjb21wb25lbnRfaWQYAyABKAkSFQoNY29tcG9uZW50X3NrdRgEIAEoCRIWCg5jb21wb25lbnRfbmFtZRgFIAEoCRI3Cg5jb21wb25lbnRfa2luZBgGIAEoDjIfLmludmVudG9yeV9pZmFjZS52MS5Qcm9kdWN0S2luZBIdChVjb21wb25lbnRfY2F0ZWdvcnlfaWQYByABKAkSDAoEdW5pdBgIIAEoCRIQCghxdHlfYmFzZRgJIAEoAxIQCghjb3N0X251bRgKIAEoAxIQCghjb3N0X2RlbhgLIAEoAxIRCglsaW5lX2Nvc3QYDCABKAMSDQoFc3RvY2sYDSABKAMSEQoJbWluX3N0b2NrGA4gASgDEhEKCXBhY2tfdW5pdBgPIAEoCRITCgtwYWNrX2ZhY3RvchgQIAEoAxISCgpzb3J0X29yZGVyGBEgASgFIskBCg1SZWNpcGVDb3N0aW5nEhIKCnByb2R1Y3RfaWQYASABKAkSLQoFbGluZXMYAiADKAsyHi5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlTGluZRINCgVwcmljZRgDIAEoAxILCgNocHAYBCABKAMSFAoMZm9vZF9jb3N0X2JwGAUgASgFEhEKCXRhcmdldF9icBgGIAEoBRIUCgxjb3N0X21pc3NpbmcYByABKAgSGgoSdGFyZ2V0X2NhdGVnb3J5X2lkGAggASgJInUKEE1lbnVBdmFpbGFiaWxpdHkSEAoIc29sZF9vdXQYASABKAgSEQoJc2VsbF9kYXlzGAIgASgFEhEKCXNlbGxfZnJvbRgDIAEoCRISCgpzZWxsX3VudGlsGAQgASgJEhUKDWF2YWlsYWJsZV9ub3cYBSABKAginQEKDE1lbnVJdGVtSW5mbxISCgpwcm9kdWN0X2lkGAEgASgJEhAKCHNvbGRfMzBkGAIgASgDEhUKDXNvbGRfcHJldl8zMGQYAyABKAMSOgoMYXZhaWxhYmlsaXR5GAQgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLk1lbnVBdmFpbGFiaWxpdHkSFAoMcmVjaXBlX2xpbmVzGAUgASgFIsoCCg1JbmdyZWRpZW50Um93EgoKAmlkGAEgASgJEgsKA3NrdRgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2NhdGVnb3J5X2lkGAQgASgJEgwKBHVuaXQYBSABKAkSEQoJcGFja191bml0GAYgASgJEhMKC3BhY2tfZmFjdG9yGAcgASgDEg0KBXN0b2NrGAggASgDEhEKCW1pbl9zdG9jaxgJIAEoAxIQCghjb3N0X251bRgKIAEoAxIQCghjb3N0X2RlbhgLIAEoAxIPCgd1c2VkX2luGAwgASgFEjQKBnN0YXR1cxgNIAEoDjIkLmludmVudG9yeV9pZmFjZS52MS5JbmdyZWRpZW50U3RhdHVzEg4KBmFjdGl2ZRgOIAEoCBIYChBpbWFnZV91cGRhdGVkX2F0GA8gASgDEhAKCHVzZWRfMzBkGBAgASgDImAKEEluZ3JlZGllbnRDb3VudHMSCwoDYWxsGAEgASgFEg4KBnRvX2J1eRgCIAEoBRINCgVtaW51cxgDIAEoBRIOCgZ1bnVzZWQYBCABKAUSEAoIYXJjaGl2ZWQYBSABKAUiXAoJUmVjaXBlVXNlEhIKCnByb2R1Y3RfaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcXR5X2Jhc2UYBCABKAMSDgoGYWN0aXZlGAUgASgIIiYKEEdldFJlY2lwZVJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJGChFHZXRSZWNpcGVSZXNwb25zZRIxCgZyZWNpcGUYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlQ29zdGluZyJSChRBZGRSZWNpcGVMaW5lUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhQKDGNvbXBvbmVudF9pZBgCIAEoCRIQCghxdHlfYmFzZRgDIAEoAyJKChVBZGRSZWNpcGVMaW5lUmVzcG9uc2USMQoGcmVjaXBlGAEgASgLMiEuaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZUNvc3RpbmciNwoXVXBkYXRlUmVjaXBlTGluZVJlcXVlc3QSCgoCaWQYASABKAkSEAoIcXR5X2Jhc2UYAiABKAMiTQoYVXBkYXRlUmVjaXBlTGluZVJlc3BvbnNlEjEKBnJlY2lwZRgBIAEoCzIhLmludmVudG9yeV9pZmFjZS52MS5SZWNpcGVDb3N0aW5nIiUKF1JlbW92ZVJlY2lwZUxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJIk0KGFJlbW92ZVJlY2lwZUxpbmVSZXNwb25zZRIxCgZyZWNpcGUYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlQ29zdGluZyJDChFDb3B5UmVjaXBlUmVxdWVzdBIXCg9mcm9tX3Byb2R1Y3RfaWQYASABKAkSFQoNdG9fcHJvZHVjdF9pZBgCIAEoCSJHChJDb3B5UmVjaXBlUmVzcG9uc2USMQoGcmVjaXBlGAEgASgLMiEuaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZUNvc3RpbmciTAoVTGlzdFJlY2lwZVVzZXNSZXF1ZXN0EhQKDGNvbXBvbmVudF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUiVAoWTGlzdFJlY2lwZVVzZXNSZXNwb25zZRIrCgR1c2VzGAEgAygLMh0uaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZVVzZRINCgV0b3RhbBgCIAEoBSIoChJHZXRNZW51SXRlbVJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJFChNHZXRNZW51SXRlbVJlc3BvbnNlEi4KBGl0ZW0YASABKAsyIC5pbnZlbnRvcnlfaWZhY2UudjEuTWVudUl0ZW1JbmZvIjkKEVNldFNvbGRPdXRSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSEAoIc29sZF9vdXQYAiABKAgiUAoSU2V0U29sZE91dFJlc3BvbnNlEjoKDGF2YWlsYWJpbGl0eRgBIAEoCzIkLmludmVudG9yeV9pZmFjZS52MS5NZW51QXZhaWxhYmlsaXR5IhQKEkdldFBvcnRpb25zUmVxdWVzdCI0CgxJdGVtUG9ydGlvbnMSEgoKcHJvZHVjdF9pZBgBIAEoCRIQCghwb3J0aW9ucxgCIAEoAyJGChNHZXRQb3J0aW9uc1Jlc3BvbnNlEi8KBWl0ZW1zGAEgAygLMiAuaW52ZW50b3J5X2lmYWNlLnYxLkl0ZW1Qb3J0aW9ucyJkChRTZXRTZWxsV2luZG93UmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhEKCXNlbGxfZGF5cxgCIAEoBRIRCglzZWxsX2Zyb20YAyABKAkSEgoKc2VsbF91bnRpbBgEIAEoCSJTChVTZXRTZWxsV2luZG93UmVzcG9uc2USOgoMYXZhaWxhYmlsaXR5GAEgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLk1lbnVBdmFpbGFiaWxpdHkifAoWTGlzdEluZ3JlZGllbnRzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRI0CgZmaWx0ZXIYAiABKA4yJC5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudEZpbHRlchINCgVsaW1pdBgDIAEoBRIOCgZvZmZzZXQYBCABKAUiYAoXTGlzdEluZ3JlZGllbnRzUmVzcG9uc2USNgoLaW5ncmVkaWVudHMYASADKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudFJvdxINCgV0b3RhbBgCIAEoBSIrChpHZXRJbmdyZWRpZW50Q291bnRzUmVxdWVzdBINCgVxdWVyeRgBIAEoCSJTChtHZXRJbmdyZWRpZW50Q291bnRzUmVzcG9uc2USNAoGY291bnRzGAEgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLkluZ3JlZGllbnRDb3VudHMiKgoUR2V0SW5ncmVkaWVudFJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJOChVHZXRJbmdyZWRpZW50UmVzcG9uc2USNQoKaW5ncmVkaWVudBgBIAEoCzIhLmludmVudG9yeV9pZmFjZS52MS5JbmdyZWRpZW50Um93IjsKElNldE1pblN0b2NrUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhEKCW1pbl9zdG9jaxgCIAEoAyJMChNTZXRNaW5TdG9ja1Jlc3BvbnNlEjUKCmluZ3JlZGllbnQYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudFJvdyqHAQoQSW5ncmVkaWVudFN0YXR1cxIhCh1JTkdSRURJRU5UX1NUQVRVU19VTlNQRUNJRklFRBAAEhgKFElOR1JFRElFTlRfU1RBVFVTX09LEAESGQoVSU5HUkVESUVOVF9TVEFUVVNfTE9XEAISGwoXSU5HUkVESUVOVF9TVEFUVVNfTUlOVVMQAyqmAQoQSW5ncmVkaWVudEZpbHRlchIZChVJTkdSRURJRU5UX0ZJTFRFUl9BTEwQABIcChhJTkdSRURJRU5UX0ZJTFRFUl9UT19CVVkQARIbChdJTkdSRURJRU5UX0ZJTFRFUl9NSU5VUxACEhwKGElOR1JFRElFTlRfRklMVEVSX1VOVVNFRBADEh4KGklOR1JFRElFTlRfRklMVEVSX0FSQ0hJVkVEEAQymQwKDVJlY2lwZVNlcnZpY2USYgoJR2V0UmVjaXBlEiQuaW52ZW50b3J5X2lmYWNlLnYxLkdldFJlY2lwZVJlcXVlc3QaJS5pbnZlbnRvcnlfaWZhY2UudjEuR2V0UmVjaXBlUmVzcG9uc2UiCIq1GAQBAgMEEmwKDUFkZFJlY2lwZUxpbmUSKC5pbnZlbnRvcnlfaWZhY2UudjEuQWRkUmVjaXBlTGluZVJlcXVlc3QaKS5pbnZlbnRvcnlfaWZhY2UudjEuQWRkUmVjaXBlTGluZVJlc3BvbnNlIgaKtRgCAQISdQoQVXBkYXRlUmVjaXBlTGluZRIrLmludmVudG9yeV9pZmFjZS52MS5VcGRhdGVSZWNpcGVMaW5lUmVxdWVzdBosLmludmVudG9yeV9pZmFjZS52MS5VcGRhdGVSZWNpcGVMaW5lUmVzcG9uc2UiBoq1GAIBAhJ1ChBSZW1vdmVSZWNpcGVMaW5lEisuaW52ZW50b3J5X2lmYWNlLnYxLlJlbW92ZVJlY2lwZUxpbmVSZXF1ZXN0GiwuaW52ZW50b3J5X2lmYWNlLnYxLlJlbW92ZVJlY2lwZUxpbmVSZXNwb25zZSIGirUYAgECEmMKCkNvcHlSZWNpcGUSJS5pbnZlbnRvcnlfaWZhY2UudjEuQ29weVJlY2lwZVJlcXVlc3QaJi5pbnZlbnRvcnlfaWZhY2UudjEuQ29weVJlY2lwZVJlc3BvbnNlIgaKtRgCAQISbwoOTGlzdFJlY2lwZVVzZXMSKS5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdFJlY2lwZVVzZXNSZXF1ZXN0GiouaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RSZWNpcGVVc2VzUmVzcG9uc2UiBoq1GAIBAhJoCgtHZXRNZW51SXRlbRImLmludmVudG9yeV9pZmFjZS52MS5HZXRNZW51SXRlbVJlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuR2V0TWVudUl0ZW1SZXNwb25zZSIIirUYBAECAwQSZQoKU2V0U29sZE91dBIlLmludmVudG9yeV9pZmFjZS52MS5TZXRTb2xkT3V0UmVxdWVzdBomLmludmVudG9yeV9pZmFjZS52MS5TZXRTb2xkT3V0UmVzcG9uc2UiCIq1GAQBAgMEEmkKC0dldFBvcnRpb25zEiYuaW52ZW50b3J5X2lmYWNlLnYxLkdldFBvcnRpb25zUmVxdWVzdBonLmludmVudG9yeV9pZmFjZS52MS5HZXRQb3J0aW9uc1Jlc3BvbnNlIgmKtRgFAQIDBAUSbAoNU2V0U2VsbFdpbmRvdxIoLmludmVudG9yeV9pZmFjZS52MS5TZXRTZWxsV2luZG93UmVxdWVzdBopLmludmVudG9yeV9pZmFjZS52MS5TZXRTZWxsV2luZG93UmVzcG9uc2UiBoq1GAIBAhJyCg9MaXN0SW5ncmVkaWVudHMSKi5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdEluZ3JlZGllbnRzUmVxdWVzdBorLmludmVudG9yeV9pZmFjZS52MS5MaXN0SW5ncmVkaWVudHNSZXNwb25zZSIGirUYAgECEn4KE0dldEluZ3JlZGllbnRDb3VudHMSLi5pbnZlbnRvcnlfaWZhY2UudjEuR2V0SW5ncmVkaWVudENvdW50c1JlcXVlc3QaLy5pbnZlbnRvcnlfaWZhY2UudjEuR2V0SW5ncmVkaWVudENvdW50c1Jlc3BvbnNlIgaKtRgCAQISbAoNR2V0SW5ncmVkaWVudBIoLmludmVudG9yeV9pZmFjZS52MS5HZXRJbmdyZWRpZW50UmVxdWVzdBopLmludmVudG9yeV9pZmFjZS52MS5HZXRJbmdyZWRpZW50UmVzcG9uc2UiBoq1GAIBAhJmCgtTZXRNaW5TdG9jaxImLmludmVudG9yeV9pZmFjZS52MS5TZXRNaW5TdG9ja1JlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuU2V0TWluU3RvY2tSZXNwb25zZSIGirUYAgECQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vaW52ZW50b3J5X2lmYWNlL3YxO2ludmVudG9yeWlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_inventory_iface_v1_product]);
+  fileDesc("Ch9pbnZlbnRvcnlfaWZhY2UvdjEvcmVjaXBlLnByb3RvEhJpbnZlbnRvcnlfaWZhY2UudjEi/gIKClJlY2lwZUxpbmUSCgoCaWQYASABKAkSEgoKcHJvZHVjdF9pZBgCIAEoCRIUCgxjb21wb25lbnRfaWQYAyABKAkSFQoNY29tcG9uZW50X3NrdRgEIAEoCRIWCg5jb21wb25lbnRfbmFtZRgFIAEoCRI3Cg5jb21wb25lbnRfa2luZBgGIAEoDjIfLmludmVudG9yeV9pZmFjZS52MS5Qcm9kdWN0S2luZBIdChVjb21wb25lbnRfY2F0ZWdvcnlfaWQYByABKAkSDAoEdW5pdBgIIAEoCRIQCghxdHlfYmFzZRgJIAEoAxIQCghjb3N0X251bRgKIAEoAxIQCghjb3N0X2RlbhgLIAEoAxIRCglsaW5lX2Nvc3QYDCABKAMSDQoFc3RvY2sYDSABKAMSEQoJbWluX3N0b2NrGA4gASgDEhEKCXBhY2tfdW5pdBgPIAEoCRITCgtwYWNrX2ZhY3RvchgQIAEoAxISCgpzb3J0X29yZGVyGBEgASgFIskBCg1SZWNpcGVDb3N0aW5nEhIKCnByb2R1Y3RfaWQYASABKAkSLQoFbGluZXMYAiADKAsyHi5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlTGluZRINCgVwcmljZRgDIAEoAxILCgNocHAYBCABKAMSFAoMZm9vZF9jb3N0X2JwGAUgASgFEhEKCXRhcmdldF9icBgGIAEoBRIUCgxjb3N0X21pc3NpbmcYByABKAgSGgoSdGFyZ2V0X2NhdGVnb3J5X2lkGAggASgJInUKEE1lbnVBdmFpbGFiaWxpdHkSEAoIc29sZF9vdXQYASABKAgSEQoJc2VsbF9kYXlzGAIgASgFEhEKCXNlbGxfZnJvbRgDIAEoCRISCgpzZWxsX3VudGlsGAQgASgJEhUKDWF2YWlsYWJsZV9ub3cYBSABKAginQEKDE1lbnVJdGVtSW5mbxISCgpwcm9kdWN0X2lkGAEgASgJEhAKCHNvbGRfMzBkGAIgASgDEhUKDXNvbGRfcHJldl8zMGQYAyABKAMSOgoMYXZhaWxhYmlsaXR5GAQgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLk1lbnVBdmFpbGFiaWxpdHkSFAoMcmVjaXBlX2xpbmVzGAUgASgFIsoCCg1JbmdyZWRpZW50Um93EgoKAmlkGAEgASgJEgsKA3NrdRgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2NhdGVnb3J5X2lkGAQgASgJEgwKBHVuaXQYBSABKAkSEQoJcGFja191bml0GAYgASgJEhMKC3BhY2tfZmFjdG9yGAcgASgDEg0KBXN0b2NrGAggASgDEhEKCW1pbl9zdG9jaxgJIAEoAxIQCghjb3N0X251bRgKIAEoAxIQCghjb3N0X2RlbhgLIAEoAxIPCgd1c2VkX2luGAwgASgFEjQKBnN0YXR1cxgNIAEoDjIkLmludmVudG9yeV9pZmFjZS52MS5JbmdyZWRpZW50U3RhdHVzEg4KBmFjdGl2ZRgOIAEoCBIYChBpbWFnZV91cGRhdGVkX2F0GA8gASgDEhAKCHVzZWRfMzBkGBAgASgDImAKEEluZ3JlZGllbnRDb3VudHMSCwoDYWxsGAEgASgFEg4KBnRvX2J1eRgCIAEoBRINCgVtaW51cxgDIAEoBRIOCgZ1bnVzZWQYBCABKAUSEAoIYXJjaGl2ZWQYBSABKAUiXAoJUmVjaXBlVXNlEhIKCnByb2R1Y3RfaWQYASABKAkSCwoDc2t1GAIgASgJEgwKBG5hbWUYAyABKAkSEAoIcXR5X2Jhc2UYBCABKAMSDgoGYWN0aXZlGAUgASgIIiYKEEdldFJlY2lwZVJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJGChFHZXRSZWNpcGVSZXNwb25zZRIxCgZyZWNpcGUYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlQ29zdGluZyJSChRBZGRSZWNpcGVMaW5lUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhQKDGNvbXBvbmVudF9pZBgCIAEoCRIQCghxdHlfYmFzZRgDIAEoAyJKChVBZGRSZWNpcGVMaW5lUmVzcG9uc2USMQoGcmVjaXBlGAEgASgLMiEuaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZUNvc3RpbmciNwoXVXBkYXRlUmVjaXBlTGluZVJlcXVlc3QSCgoCaWQYASABKAkSEAoIcXR5X2Jhc2UYAiABKAMiTQoYVXBkYXRlUmVjaXBlTGluZVJlc3BvbnNlEjEKBnJlY2lwZRgBIAEoCzIhLmludmVudG9yeV9pZmFjZS52MS5SZWNpcGVDb3N0aW5nIiUKF1JlbW92ZVJlY2lwZUxpbmVSZXF1ZXN0EgoKAmlkGAEgASgJIk0KGFJlbW92ZVJlY2lwZUxpbmVSZXNwb25zZRIxCgZyZWNpcGUYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuUmVjaXBlQ29zdGluZyJDChFDb3B5UmVjaXBlUmVxdWVzdBIXCg9mcm9tX3Byb2R1Y3RfaWQYASABKAkSFQoNdG9fcHJvZHVjdF9pZBgCIAEoCSJHChJDb3B5UmVjaXBlUmVzcG9uc2USMQoGcmVjaXBlGAEgASgLMiEuaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZUNvc3RpbmciTAoVTGlzdFJlY2lwZVVzZXNSZXF1ZXN0EhQKDGNvbXBvbmVudF9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUiVAoWTGlzdFJlY2lwZVVzZXNSZXNwb25zZRIrCgR1c2VzGAEgAygLMh0uaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZVVzZRINCgV0b3RhbBgCIAEoBSIoChJHZXRNZW51SXRlbVJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJFChNHZXRNZW51SXRlbVJlc3BvbnNlEi4KBGl0ZW0YASABKAsyIC5pbnZlbnRvcnlfaWZhY2UudjEuTWVudUl0ZW1JbmZvIjkKEVNldFNvbGRPdXRSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSEAoIc29sZF9vdXQYAiABKAgiUAoSU2V0U29sZE91dFJlc3BvbnNlEjoKDGF2YWlsYWJpbGl0eRgBIAEoCzIkLmludmVudG9yeV9pZmFjZS52MS5NZW51QXZhaWxhYmlsaXR5IhQKEkdldFBvcnRpb25zUmVxdWVzdCI0CgxJdGVtUG9ydGlvbnMSEgoKcHJvZHVjdF9pZBgBIAEoCRIQCghwb3J0aW9ucxgCIAEoAyJGChNHZXRQb3J0aW9uc1Jlc3BvbnNlEi8KBWl0ZW1zGAEgAygLMiAuaW52ZW50b3J5X2lmYWNlLnYxLkl0ZW1Qb3J0aW9ucyJkChRTZXRTZWxsV2luZG93UmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhEKCXNlbGxfZGF5cxgCIAEoBRIRCglzZWxsX2Zyb20YAyABKAkSEgoKc2VsbF91bnRpbBgEIAEoCSJTChVTZXRTZWxsV2luZG93UmVzcG9uc2USOgoMYXZhaWxhYmlsaXR5GAEgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLk1lbnVBdmFpbGFiaWxpdHkifAoWTGlzdEluZ3JlZGllbnRzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRI0CgZmaWx0ZXIYAiABKA4yJC5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudEZpbHRlchINCgVsaW1pdBgDIAEoBRIOCgZvZmZzZXQYBCABKAUiYAoXTGlzdEluZ3JlZGllbnRzUmVzcG9uc2USNgoLaW5ncmVkaWVudHMYASADKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudFJvdxINCgV0b3RhbBgCIAEoBSIrChpHZXRJbmdyZWRpZW50Q291bnRzUmVxdWVzdBINCgVxdWVyeRgBIAEoCSJTChtHZXRJbmdyZWRpZW50Q291bnRzUmVzcG9uc2USNAoGY291bnRzGAEgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLkluZ3JlZGllbnRDb3VudHMiKgoUR2V0SW5ncmVkaWVudFJlcXVlc3QSEgoKcHJvZHVjdF9pZBgBIAEoCSJOChVHZXRJbmdyZWRpZW50UmVzcG9uc2USNQoKaW5ncmVkaWVudBgBIAEoCzIhLmludmVudG9yeV9pZmFjZS52MS5JbmdyZWRpZW50Um93IjsKElNldE1pblN0b2NrUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhEKCW1pbl9zdG9jaxgCIAEoAyJMChNTZXRNaW5TdG9ja1Jlc3BvbnNlEjUKCmluZ3JlZGllbnQYASABKAsyIS5pbnZlbnRvcnlfaWZhY2UudjEuSW5ncmVkaWVudFJvdyI6Cg5Ob3RNZW51SXRlbUVychISCgpwcm9kdWN0X2lkGAEgASgJEhQKDHByb2R1Y3RfbmFtZRgCIAEoCSI8ChBOb3RJbmdyZWRpZW50RXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJIjwKEENvbXBvbmVudFNlbGZFcnISEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkiNwoLQ29weVNlbGZFcnISEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkiRQoVQ29tcG9uZW50SGFzUmVjaXBlRXJyEhQKDGNvbXBvbmVudF9pZBgBIAEoCRIWCg5jb21wb25lbnRfbmFtZRgCIAEoCSI+ChJVc2VkQXNDb21wb25lbnRFcnISEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkiQQoRQ29tcG9uZW50VGFrZW5FcnISFAoMY29tcG9uZW50X2lkGAEgASgJEhYKDmNvbXBvbmVudF9uYW1lGAIgASgJIkMKF1JlY2lwZVRhcmdldE5vdEVtcHR5RXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJIjoKDlNvdXJjZUVtcHR5RXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJIjsKElNlbGxUaW1lSW52YWxpZEVychIRCglzZWxsX2Zyb20YASABKAkSEgoKc2VsbF91bnRpbBgCIAEoCSKbBQoQUmVjaXBlU2VydmljZUVychI2Cghub3RfaXRlbRgBIAEoCzIiLmludmVudG9yeV9pZmFjZS52MS5Ob3RNZW51SXRlbUVyckgAEj4KDm5vdF9pbmdyZWRpZW50GAIgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLk5vdEluZ3JlZGllbnRFcnJIABI0CgRzZWxmGAMgASgLMiQuaW52ZW50b3J5X2lmYWNlLnYxLkNvbXBvbmVudFNlbGZFcnJIABI0Cgljb3B5X3NlbGYYBCABKAsyHy5pbnZlbnRvcnlfaWZhY2UudjEuQ29weVNlbGZFcnJIABJJChRjb21wb25lbnRfaGFzX3JlY2lwZRgFIAEoCzIpLmludmVudG9yeV9pZmFjZS52MS5Db21wb25lbnRIYXNSZWNpcGVFcnJIABJDChF1c2VkX2FzX2NvbXBvbmVudBgGIAEoCzImLmludmVudG9yeV9pZmFjZS52MS5Vc2VkQXNDb21wb25lbnRFcnJIABJACg9jb21wb25lbnRfdGFrZW4YByABKAsyJS5pbnZlbnRvcnlfaWZhY2UudjEuQ29tcG9uZW50VGFrZW5FcnJIABJHChB0YXJnZXRfbm90X2VtcHR5GAggASgLMisuaW52ZW50b3J5X2lmYWNlLnYxLlJlY2lwZVRhcmdldE5vdEVtcHR5RXJySAASOgoMc291cmNlX2VtcHR5GAkgASgLMiIuaW52ZW50b3J5X2lmYWNlLnYxLlNvdXJjZUVtcHR5RXJySAASQwoRc2VsbF90aW1lX2ludmFsaWQYCiABKAsyJi5pbnZlbnRvcnlfaWZhY2UudjEuU2VsbFRpbWVJbnZhbGlkRXJySABCBwoFZXJyb3IqhwEKEEluZ3JlZGllbnRTdGF0dXMSIQodSU5HUkVESUVOVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIYChRJTkdSRURJRU5UX1NUQVRVU19PSxABEhkKFUlOR1JFRElFTlRfU1RBVFVTX0xPVxACEhsKF0lOR1JFRElFTlRfU1RBVFVTX01JTlVTEAMqpgEKEEluZ3JlZGllbnRGaWx0ZXISGQoVSU5HUkVESUVOVF9GSUxURVJfQUxMEAASHAoYSU5HUkVESUVOVF9GSUxURVJfVE9fQlVZEAESGwoXSU5HUkVESUVOVF9GSUxURVJfTUlOVVMQAhIcChhJTkdSRURJRU5UX0ZJTFRFUl9VTlVTRUQQAxIeChpJTkdSRURJRU5UX0ZJTFRFUl9BUkNISVZFRBAEMpkMCg1SZWNpcGVTZXJ2aWNlEmIKCUdldFJlY2lwZRIkLmludmVudG9yeV9pZmFjZS52MS5HZXRSZWNpcGVSZXF1ZXN0GiUuaW52ZW50b3J5X2lmYWNlLnYxLkdldFJlY2lwZVJlc3BvbnNlIgiKtRgEAQIDBBJsCg1BZGRSZWNpcGVMaW5lEiguaW52ZW50b3J5X2lmYWNlLnYxLkFkZFJlY2lwZUxpbmVSZXF1ZXN0GikuaW52ZW50b3J5X2lmYWNlLnYxLkFkZFJlY2lwZUxpbmVSZXNwb25zZSIGirUYAgECEnUKEFVwZGF0ZVJlY2lwZUxpbmUSKy5pbnZlbnRvcnlfaWZhY2UudjEuVXBkYXRlUmVjaXBlTGluZVJlcXVlc3QaLC5pbnZlbnRvcnlfaWZhY2UudjEuVXBkYXRlUmVjaXBlTGluZVJlc3BvbnNlIgaKtRgCAQISdQoQUmVtb3ZlUmVjaXBlTGluZRIrLmludmVudG9yeV9pZmFjZS52MS5SZW1vdmVSZWNpcGVMaW5lUmVxdWVzdBosLmludmVudG9yeV9pZmFjZS52MS5SZW1vdmVSZWNpcGVMaW5lUmVzcG9uc2UiBoq1GAIBAhJjCgpDb3B5UmVjaXBlEiUuaW52ZW50b3J5X2lmYWNlLnYxLkNvcHlSZWNpcGVSZXF1ZXN0GiYuaW52ZW50b3J5X2lmYWNlLnYxLkNvcHlSZWNpcGVSZXNwb25zZSIGirUYAgECEm8KDkxpc3RSZWNpcGVVc2VzEikuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RSZWNpcGVVc2VzUmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5MaXN0UmVjaXBlVXNlc1Jlc3BvbnNlIgaKtRgCAQISaAoLR2V0TWVudUl0ZW0SJi5pbnZlbnRvcnlfaWZhY2UudjEuR2V0TWVudUl0ZW1SZXF1ZXN0GicuaW52ZW50b3J5X2lmYWNlLnYxLkdldE1lbnVJdGVtUmVzcG9uc2UiCIq1GAQBAgMEEmUKClNldFNvbGRPdXQSJS5pbnZlbnRvcnlfaWZhY2UudjEuU2V0U29sZE91dFJlcXVlc3QaJi5pbnZlbnRvcnlfaWZhY2UudjEuU2V0U29sZE91dFJlc3BvbnNlIgiKtRgEAQIDBBJpCgtHZXRQb3J0aW9ucxImLmludmVudG9yeV9pZmFjZS52MS5HZXRQb3J0aW9uc1JlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuR2V0UG9ydGlvbnNSZXNwb25zZSIJirUYBQECAwQFEmwKDVNldFNlbGxXaW5kb3cSKC5pbnZlbnRvcnlfaWZhY2UudjEuU2V0U2VsbFdpbmRvd1JlcXVlc3QaKS5pbnZlbnRvcnlfaWZhY2UudjEuU2V0U2VsbFdpbmRvd1Jlc3BvbnNlIgaKtRgCAQIScgoPTGlzdEluZ3JlZGllbnRzEiouaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RJbmdyZWRpZW50c1JlcXVlc3QaKy5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdEluZ3JlZGllbnRzUmVzcG9uc2UiBoq1GAIBAhJ+ChNHZXRJbmdyZWRpZW50Q291bnRzEi4uaW52ZW50b3J5X2lmYWNlLnYxLkdldEluZ3JlZGllbnRDb3VudHNSZXF1ZXN0Gi8uaW52ZW50b3J5X2lmYWNlLnYxLkdldEluZ3JlZGllbnRDb3VudHNSZXNwb25zZSIGirUYAgECEmwKDUdldEluZ3JlZGllbnQSKC5pbnZlbnRvcnlfaWZhY2UudjEuR2V0SW5ncmVkaWVudFJlcXVlc3QaKS5pbnZlbnRvcnlfaWZhY2UudjEuR2V0SW5ncmVkaWVudFJlc3BvbnNlIgaKtRgCAQISZgoLU2V0TWluU3RvY2sSJi5pbnZlbnRvcnlfaWZhY2UudjEuU2V0TWluU3RvY2tSZXF1ZXN0GicuaW52ZW50b3J5X2lmYWNlLnYxLlNldE1pblN0b2NrUmVzcG9uc2UiBoq1GAIBAkJFWkNnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL2ludmVudG9yeV9pZmFjZS92MTtpbnZlbnRvcnlpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_inventory_iface_v1_product]);
 
 /**
  * The recipe engine (card R2; core, decision 14 — the restaurant's UI first,
@@ -1076,6 +1076,305 @@ export type SetMinStockResponse = Message<"inventory_iface.v1.SetMinStockRespons
  */
 export const SetMinStockResponseSchema: GenMessage<SetMinStockResponse> = /*@__PURE__*/
   messageDesc(file_inventory_iface_v1_recipe, 35);
+
+/**
+ * Shared with ModifierServiceErr (modifier.proto).
+ *
+ * @generated from message inventory_iface.v1.NotMenuItemErr
+ */
+export type NotMenuItemErr = Message<"inventory_iface.v1.NotMenuItemErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.NotMenuItemErr.
+ * Use `create(NotMenuItemErrSchema)` to create a new message.
+ */
+export const NotMenuItemErrSchema: GenMessage<NotMenuItemErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 36);
+
+/**
+ * @generated from message inventory_iface.v1.NotIngredientErr
+ */
+export type NotIngredientErr = Message<"inventory_iface.v1.NotIngredientErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.NotIngredientErr.
+ * Use `create(NotIngredientErrSchema)` to create a new message.
+ */
+export const NotIngredientErrSchema: GenMessage<NotIngredientErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 37);
+
+/**
+ * @generated from message inventory_iface.v1.ComponentSelfErr
+ */
+export type ComponentSelfErr = Message<"inventory_iface.v1.ComponentSelfErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ComponentSelfErr.
+ * Use `create(ComponentSelfErrSchema)` to create a new message.
+ */
+export const ComponentSelfErrSchema: GenMessage<ComponentSelfErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 38);
+
+/**
+ * @generated from message inventory_iface.v1.CopySelfErr
+ */
+export type CopySelfErr = Message<"inventory_iface.v1.CopySelfErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.CopySelfErr.
+ * Use `create(CopySelfErrSchema)` to create a new message.
+ */
+export const CopySelfErrSchema: GenMessage<CopySelfErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 39);
+
+/**
+ * @generated from message inventory_iface.v1.ComponentHasRecipeErr
+ */
+export type ComponentHasRecipeErr = Message<"inventory_iface.v1.ComponentHasRecipeErr"> & {
+  /**
+   * @generated from field: string component_id = 1;
+   */
+  componentId: string;
+
+  /**
+   * @generated from field: string component_name = 2;
+   */
+  componentName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ComponentHasRecipeErr.
+ * Use `create(ComponentHasRecipeErrSchema)` to create a new message.
+ */
+export const ComponentHasRecipeErrSchema: GenMessage<ComponentHasRecipeErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 40);
+
+/**
+ * @generated from message inventory_iface.v1.UsedAsComponentErr
+ */
+export type UsedAsComponentErr = Message<"inventory_iface.v1.UsedAsComponentErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.UsedAsComponentErr.
+ * Use `create(UsedAsComponentErrSchema)` to create a new message.
+ */
+export const UsedAsComponentErrSchema: GenMessage<UsedAsComponentErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 41);
+
+/**
+ * @generated from message inventory_iface.v1.ComponentTakenErr
+ */
+export type ComponentTakenErr = Message<"inventory_iface.v1.ComponentTakenErr"> & {
+  /**
+   * @generated from field: string component_id = 1;
+   */
+  componentId: string;
+
+  /**
+   * @generated from field: string component_name = 2;
+   */
+  componentName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ComponentTakenErr.
+ * Use `create(ComponentTakenErrSchema)` to create a new message.
+ */
+export const ComponentTakenErrSchema: GenMessage<ComponentTakenErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 42);
+
+/**
+ * @generated from message inventory_iface.v1.RecipeTargetNotEmptyErr
+ */
+export type RecipeTargetNotEmptyErr = Message<"inventory_iface.v1.RecipeTargetNotEmptyErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.RecipeTargetNotEmptyErr.
+ * Use `create(RecipeTargetNotEmptyErrSchema)` to create a new message.
+ */
+export const RecipeTargetNotEmptyErrSchema: GenMessage<RecipeTargetNotEmptyErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 43);
+
+/**
+ * @generated from message inventory_iface.v1.SourceEmptyErr
+ */
+export type SourceEmptyErr = Message<"inventory_iface.v1.SourceEmptyErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.SourceEmptyErr.
+ * Use `create(SourceEmptyErrSchema)` to create a new message.
+ */
+export const SourceEmptyErrSchema: GenMessage<SourceEmptyErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 44);
+
+/**
+ * @generated from message inventory_iface.v1.SellTimeInvalidErr
+ */
+export type SellTimeInvalidErr = Message<"inventory_iface.v1.SellTimeInvalidErr"> & {
+  /**
+   * @generated from field: string sell_from = 1;
+   */
+  sellFrom: string;
+
+  /**
+   * @generated from field: string sell_until = 2;
+   */
+  sellUntil: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.SellTimeInvalidErr.
+ * Use `create(SellTimeInvalidErrSchema)` to create a new message.
+ */
+export const SellTimeInvalidErrSchema: GenMessage<SellTimeInvalidErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 45);
+
+/**
+ * @generated from message inventory_iface.v1.RecipeServiceErr
+ */
+export type RecipeServiceErr = Message<"inventory_iface.v1.RecipeServiceErr"> & {
+  /**
+   * @generated from oneof inventory_iface.v1.RecipeServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: inventory_iface.v1.NotMenuItemErr not_item = 1;
+     */
+    value: NotMenuItemErr;
+    case: "notItem";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.NotIngredientErr not_ingredient = 2;
+     */
+    value: NotIngredientErr;
+    case: "notIngredient";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ComponentSelfErr self = 3;
+     */
+    value: ComponentSelfErr;
+    case: "self";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.CopySelfErr copy_self = 4;
+     */
+    value: CopySelfErr;
+    case: "copySelf";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ComponentHasRecipeErr component_has_recipe = 5;
+     */
+    value: ComponentHasRecipeErr;
+    case: "componentHasRecipe";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.UsedAsComponentErr used_as_component = 6;
+     */
+    value: UsedAsComponentErr;
+    case: "usedAsComponent";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ComponentTakenErr component_taken = 7;
+     */
+    value: ComponentTakenErr;
+    case: "componentTaken";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.RecipeTargetNotEmptyErr target_not_empty = 8;
+     */
+    value: RecipeTargetNotEmptyErr;
+    case: "targetNotEmpty";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.SourceEmptyErr source_empty = 9;
+     */
+    value: SourceEmptyErr;
+    case: "sourceEmpty";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.SellTimeInvalidErr sell_time_invalid = 10;
+     */
+    value: SellTimeInvalidErr;
+    case: "sellTimeInvalid";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message inventory_iface.v1.RecipeServiceErr.
+ * Use `create(RecipeServiceErrSchema)` to create a new message.
+ */
+export const RecipeServiceErrSchema: GenMessage<RecipeServiceErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_recipe, 46);
 
 /**
  * @generated from enum inventory_iface.v1.IngredientStatus

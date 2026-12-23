@@ -8,6 +8,7 @@ import { Navigate, Link as RouterLink, useLocation, useNavigate } from "react-ro
 import { AppIcon } from "../app/AppIcon";
 import { useAuth } from "../lib/auth";
 import { describeError, errorCode } from "../lib/errors";
+import { formatTypedError, typedErrors } from "../lib/typedErrors";
 import { useAppTitle } from "../queries/settings";
 
 // Login is the kit's sign-in page (AuthLayout: no shell, a centred card on
@@ -37,6 +38,14 @@ export default function Login() {
       await login(String(data.get("email") ?? "").trim(), String(data.get("password") ?? ""));
       navigate(back, { replace: true });
     } catch (err) {
+      // A typed refusal (docs/errors.md) says itself, with its data (how long
+      // a locked-out email waits). Wrong email and wrong password read the
+      // same, so the form never tells whether an email has an account.
+      const typed = typedErrors(err)[0];
+      if (typed && typed.group === "authService") {
+        setError({ text: formatTypedError(typed), password: typed.case === "invalidCredentials" });
+        return;
+      }
       const code = err instanceof ConnectError ? err.code : undefined;
       if (code === Code.Unauthenticated || code === Code.InvalidArgument) {
         setError({ text: t("auth.invalidCredentials"), password: true });

@@ -36,7 +36,7 @@ func (s *ChannelService) UpdateChannel(
 		if taken, err := nameTaken(tx, wh, in.name, ch.ID); err != nil {
 			return internal(err)
 		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "channel.name_taken")
+			return errChannelNameTaken(tx, wh, in.name, ch.ID)
 		}
 		acc := common.Deref(ch.AccountID)
 		if in.newAccount || in.accountID != acc {

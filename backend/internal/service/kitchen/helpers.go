@@ -2,6 +2,8 @@ package kitchen
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"net"
 	"strings"
 	"time"
@@ -71,17 +73,17 @@ func kindToProto(k string) posifacev1.StationPrinterKind {
 func checkStation(tx *gorm.DB, in *stationInput) error {
 	in.name = strings.Join(strings.Fields(in.name), " ")
 	if in.name == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "kitchen.name_required")
+		return errs.Required("kitchen.name_required", "name")
 	}
 	if len([]rune(in.name)) > maxStationName {
-		return common.TokenError(connect.CodeInvalidArgument, "kitchen.name_too_long")
+		return errs.Invalid("kitchen.name_too_long", &errorifacev1.InvalidFieldErr{Field: "name", Rule: "max_len", Max: maxStationName})
 	}
 	in.device = strings.TrimSpace(in.device)
 	in.printerName = strings.TrimSpace(in.printerName)
 	in.address = strings.TrimSpace(in.address)
 	for _, v := range []string{in.device, in.printerName, in.address} {
 		if len(v) > maxPrinterText {
-			return common.TokenError(connect.CodeInvalidArgument, "kitchen.printer_invalid")
+			return errPrinterTooLong()
 		}
 	}
 	switch in.kind {
@@ -90,19 +92,19 @@ func checkStation(tx *gorm.DB, in *stationInput) error {
 	case kit.PrinterDevice:
 		in.address = ""
 		if in.device == "" && in.printerName == "" {
-			return common.TokenError(connect.CodeInvalidArgument, "kitchen.printer_required")
+			return errs.Required("kitchen.printer_required", "printer")
 		}
 	case kit.PrinterLAN:
 		in.device, in.printerName = "", ""
 		if in.address == "" {
-			return common.TokenError(connect.CodeInvalidArgument, "kitchen.printer_required")
+			return errs.Required("kitchen.printer_required", "printer")
 		}
 		if !strings.Contains(in.address, ":") {
 			in.address += ":9100"
 		}
 		host, port, err := net.SplitHostPort(in.address)
 		if err != nil || host == "" || port == "" {
-			return common.TokenError(connect.CodeInvalidArgument, "kitchen.address_invalid")
+			return errs.Invalid("kitchen.address_invalid", &errorifacev1.InvalidFieldErr{Field: "printer", Rule: "format", Value: in.address})
 		}
 	}
 	seen := map[string]bool{}
@@ -121,7 +123,9 @@ func checkStation(tx *gorm.DB, in *stationInput) error {
 			return internal(err)
 		}
 		if int(n) != len(cats) {
-			return common.TokenError(connect.CodeInvalidArgument, "kitchen.category_invalid")
+			return errs.Common(connect.CodeInvalidArgument, "kitchen.category_invalid", &errorifacev1.CommonErr{Error: &errorifacev1.CommonErr_NotFound{
+				NotFound: &errorifacev1.NotFoundErr{Entity: "category"},
+			}})
 		}
 	}
 	in.categories = cats
@@ -165,7 +169,7 @@ func findStation(tx *gorm.DB, wh, id string) (*model.KitchenStation, error) {
 	var st model.KitchenStation
 	err := tx.Where("id = ? AND warehouse_id = ? AND active = ?", id, wh, true).First(&st).Error
 	if err == gorm.ErrRecordNotFound {
-		return nil, common.TokenError(connect.CodeNotFound, "kitchen.station_not_found")
+		return nil, errs.NotFound("kitchen.station_not_found", "kitchen_station", id, "")
 	}
 	if err != nil {
 		return nil, internal(err)
@@ -311,7 +315,7 @@ func findTicket(tx *gorm.DB, wh, id string) (*model.KitchenTicket, error) {
 	var t model.KitchenTicket
 	err := withLines(tx).Where("id = ? AND warehouse_id = ?", id, wh).First(&t).Error
 	if err == gorm.ErrRecordNotFound {
-		return nil, common.TokenError(connect.CodeNotFound, "kitchen.ticket_not_found")
+		return nil, errTicketNotFound(id)
 	}
 	if err != nil {
 		return nil, internal(err)

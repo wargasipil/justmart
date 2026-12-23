@@ -2,6 +2,7 @@ package table
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -28,7 +29,9 @@ func (s *TableService) SplitBill(
 		return nil, err
 	}
 	if len(req.Msg.Lines) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "table.split_nothing")
+		return nil, tableErr(connect.CodeInvalidArgument, "table.split_nothing", &posifacev1.TableServiceErr{
+			Error: &posifacev1.TableServiceErr_SplitNothing{SplitNothing: &posifacev1.SplitNothingErr{}},
+		})
 	}
 	var tableID string
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -38,7 +41,7 @@ func (s *TableService) SplitBill(
 		}
 		tableID = common.Deref(src.TableID)
 		if src.SplitParts > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.split_equal_set")
+			return errSplitEqualSet(src)
 		}
 		var items []model.SaleItem
 		if err := tx.Where("sale_id = ?", src.ID).Order("created_at, id").Find(&items).Error; err != nil {
@@ -54,16 +57,22 @@ func (s *TableService) SplitBill(
 		for _, l := range req.Msg.Lines {
 			it, ok := byID[l.ItemId]
 			if !ok {
-				return common.TokenError(connect.CodeNotFound, "sale.item_not_found")
+				return errs.NotFound("sale.item_not_found", "sale_item", l.ItemId, "")
 			}
 			want[l.ItemId] += l.Qty
 			if l.Qty <= 0 || want[l.ItemId] > it.Qty {
-				return common.TokenError(connect.CodeInvalidArgument, "table.split_qty_invalid")
+				return tableErr(connect.CodeInvalidArgument, "table.split_qty_invalid", &posifacev1.TableServiceErr{
+					Error: &posifacev1.TableServiceErr_SplitQtyInvalid{SplitQtyInvalid: &posifacev1.SplitQtyInvalidErr{
+						ItemId: it.ID, ProductName: productNameOf(tx, it.ProductID), Requested: want[l.ItemId], OnBill: it.Qty,
+					}},
+				})
 			}
 			left -= l.Qty
 		}
 		if left <= 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.split_all")
+			return tableErr(connect.CodeFailedPrecondition, "table.split_all", &posifacev1.TableServiceErr{
+				Error: &posifacev1.TableServiceErr_SplitAll{SplitAll: &posifacev1.SplitAllErr{}},
+			})
 		}
 		var dst *model.Sale
 		if req.Msg.IntoSaleId != "" {
@@ -71,10 +80,12 @@ func (s *TableService) SplitBill(
 				return err
 			}
 			if dst.ID == src.ID || common.Deref(dst.TableID) != tableID {
-				return common.TokenError(connect.CodeInvalidArgument, "table.split_target_invalid")
+				return tableErr(connect.CodeInvalidArgument, "table.split_target_invalid", &posifacev1.TableServiceErr{
+					Error: &posifacev1.TableServiceErr_SplitTargetInvalid{SplitTargetInvalid: &posifacev1.SplitTargetInvalidErr{}},
+				})
 			}
 			if dst.SplitParts > 0 {
-				return common.TokenError(connect.CodeFailedPrecondition, "table.split_equal_set")
+				return errSplitEqualSet(dst)
 			}
 		} else {
 			bills, err := openBills(tx, tableID)
@@ -83,7 +94,11 @@ func (s *TableService) SplitBill(
 			}
 			label := nextLabel(bills)
 			if label == "" {
-				return common.TokenError(connect.CodeFailedPrecondition, "table.too_many_bills")
+				var tb model.DiningTable
+				_ = tx.Select("id", "name").Where("id = ?", tableID).Limit(1).Find(&tb).Error
+				return tableErr(connect.CodeFailedPrecondition, "table.too_many_bills", &posifacev1.TableServiceErr{
+					Error: &posifacev1.TableServiceErr_TooManyBills{TooManyBills: &posifacev1.TooManyBillsErr{TableId: tableID, TableName: tb.Name, Max: 26}},
+				})
 			}
 			uid := caller.UserID
 			dst = &model.Sale{

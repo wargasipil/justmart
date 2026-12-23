@@ -3,6 +3,7 @@ package modifier
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -18,7 +19,7 @@ func loadIngredient(tx *gorm.DB, id string) (*model.MenuOptionIngredient, string
 	var l model.MenuOptionIngredient
 	if err := tx.Where("id = ?", strings.TrimSpace(id)).First(&l).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, "", common.TokenError(connect.CodeNotFound, TokenIngredientNotFound)
+			return nil, "", errs.NotFound(TokenIngredientNotFound, "option_ingredient", strings.TrimSpace(id), "")
 		}
 		return nil, "", connect.NewError(connect.CodeInternal, err)
 	}
@@ -35,7 +36,7 @@ func (s *ModifierService) UpdateOptionIngredient(
 	req *connect.Request[inventoryifacev1.UpdateOptionIngredientRequest],
 ) (*connect.Response[inventoryifacev1.UpdateOptionIngredientResponse], error) {
 	if req.Msg.QtyBase <= 0 || req.Msg.QtyBase > MaxQtyBase {
-		return nil, common.TokenError(connect.CodeInvalidArgument, TokenQtyInvalid)
+		return nil, errQty()
 	}
 	var productID string
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

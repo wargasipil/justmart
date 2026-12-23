@@ -8,7 +8,6 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	kit "github.com/justmart/backend/internal/kitchen"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // ReprintTicket prints a ticket again now on its station's printer ("Cetak
@@ -29,9 +28,13 @@ func (s *KitchenService) ReprintTicket(
 	}
 	if perr := s.printer.Reprint(ctx, req.Msg.Id); perr != nil {
 		if errors.Is(perr, kit.ErrNoPrinter) {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "kitchen.no_printer")
+			return nil, kitchenErr(connect.CodeFailedPrecondition, "kitchen.no_printer", &posifacev1.KitchenServiceErr{
+				Error: &posifacev1.KitchenServiceErr_NoPrinter{NoPrinter: &posifacev1.NoTicketPrinterErr{StationName: stationNameOf(db, req.Msg.Id)}},
+			})
 		}
-		return nil, common.TokenError(connect.CodeUnavailable, "kitchen.print_failed")
+		return nil, kitchenErr(connect.CodeUnavailable, "kitchen.print_failed", &posifacev1.KitchenServiceErr{
+			Error: &posifacev1.KitchenServiceErr_PrintFailed{PrintFailed: &posifacev1.TicketPrintFailedErr{StationName: stationNameOf(db, req.Msg.Id)}},
+		})
 	}
 	v, err := ticketView(db, wh, req.Msg.Id)
 	if err != nil {

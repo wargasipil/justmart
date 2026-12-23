@@ -10,6 +10,8 @@ package metric
 import (
 	"errors"
 	"fmt"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -21,9 +23,29 @@ import (
 	metricifacev1 "github.com/justmart/backend/gen/metric_iface/v1"
 )
 
+// TokenBadRequest is the token of every request that does not fit a metric.
+const TokenBadRequest = "metric.bad_request"
+
+// requestError is a typed refusal (docs/errors.md) that keeps, for the server
+// log and the tests, the English reason the screen never sees: on the wire it
+// is the Connect error alone (token + InvalidFieldErr).
+type requestError struct {
+	ce  *connect.Error
+	why string
+}
+
+func (e *requestError) Error() string { return e.ce.Error() + ": " + e.why }
+func (e *requestError) Unwrap() error { return e.ce }
+
 // invalid is a request that does not fit what the metric declared: the caller's mistake, never the server's.
+// The screens build these requests, so a person meets it only through a bug: the field is "request".
 func invalid(format string, args ...any) error {
-	return connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("metric: "+format, args...))
+	return invalidField(&errorifacev1.InvalidFieldErr{Field: "request", Rule: "format"}, format, args...)
+}
+
+// invalidField is a refusal a person can cause (a date range), with its field and rule.
+func invalidField(f *errorifacev1.InvalidFieldErr, format string, args ...any) error {
+	return &requestError{ce: errs.Invalid(TokenBadRequest, f), why: fmt.Sprintf("metric: "+format, args...)}
 }
 
 // ErrNotServed marks a metric that is declared in proto but whose numbers are not built yet.
@@ -31,7 +53,12 @@ var ErrNotServed = errors.New("metric: not served yet")
 
 // NotServed answers a request for a declared metric whose provider has not landed yet.
 func NotServed(m *Metric) error {
-	return connect.NewError(connect.CodeUnimplemented, fmt.Errorf("%w: %s", ErrNotServed, m.ID))
+	return &requestError{
+		ce: errs.Common(connect.CodeUnimplemented, "metric.not_served", &errorifacev1.CommonErr{Error: &errorifacev1.CommonErr_NotFound{
+			NotFound: &errorifacev1.NotFoundErr{Entity: "metric", Id: m.ID},
+		}}),
+		why: fmt.Sprintf("%v: %s", ErrNotServed, m.ID),
+	}
 }
 
 // OptionOf reads the (metric) option off a message. nil means the message is not a metric.

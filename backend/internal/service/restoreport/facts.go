@@ -2,6 +2,8 @@ package restoreport
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"time"
 
 	"connectrpc.com/connect"
@@ -52,8 +54,13 @@ func (o *order) hpp() int64 {
 
 // checkRange: a range with a start before its end, at most a year.
 func checkRange(from, to int64) error {
-	if from <= 0 || to <= from || to-from > maxRangeDays*24*3600+3600 {
-		return common.TokenError(connect.CodeInvalidArgument, "resto_report.bad_range")
+	switch {
+	case from <= 0:
+		return errs.Required("resto_report.bad_range", "from_unix")
+	case to <= from:
+		return errs.Invalid("resto_report.bad_range", &errorifacev1.InvalidFieldErr{Field: "to_unix", Rule: "not_before_start"})
+	case to-from > maxRangeDays*24*3600+3600:
+		return errs.Invalid("resto_report.bad_range", &errorifacev1.InvalidFieldErr{Field: "period", Rule: "max_days", Max: maxRangeDays})
 	}
 	return nil
 }

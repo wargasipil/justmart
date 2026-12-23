@@ -31,7 +31,9 @@ func (s *TableService) DeleteArea(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if n > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "table.area_not_empty")
+			return tableErr(connect.CodeFailedPrecondition, "table.area_not_empty", &posifacev1.TableServiceErr{
+				Error: &posifacev1.TableServiceErr_AreaNotEmpty{AreaNotEmpty: &posifacev1.AreaNotEmptyErr{AreaId: a.ID, AreaName: a.Name, TableCount: int32(n)}},
+			})
 		}
 		return tx.Model(a).Update("active", false).Error
 	})

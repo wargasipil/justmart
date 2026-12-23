@@ -30,7 +30,9 @@ func (s *KitchenService) ReopenTicket(
 			return err
 		}
 		if !t.OnScreen {
-			return common.TokenError(connect.CodeFailedPrecondition, "kitchen.not_on_screen")
+			return kitchenErr(connect.CodeFailedPrecondition, "kitchen.not_on_screen", &posifacev1.KitchenServiceErr{
+				Error: &posifacev1.KitchenServiceErr_NotOnScreen{NotOnScreen: &posifacev1.TicketNotOnScreenErr{TicketId: t.ID}},
+			})
 		}
 		if t.Status == kit.StatusDone {
 			if err := tx.Model(&model.KitchenTicket{}).Where("id = ?", t.ID).Updates(map[string]any{

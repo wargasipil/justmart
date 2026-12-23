@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"fmt"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -53,8 +52,7 @@ func NewInterceptor(issuer *Issuer, policy map[string]Policy, opts ...Option) co
 
 			if len(pol.AllowedRoles) > 0 {
 				if _, ok := pol.AllowedRoles[role]; !ok {
-					return nil, connect.NewError(connect.CodePermissionDenied,
-						fmt.Errorf("role %q not permitted", role))
+					return nil, ErrNotAllowed(procedureName(req.Spec().Procedure))
 				}
 			}
 
@@ -72,11 +70,11 @@ func NewInterceptor(issuer *Issuer, policy map[string]Policy, opts ...Option) co
 func parseBearer(header string, issuer *Issuer) (*Claims, error) {
 	token := strings.TrimPrefix(header, "Bearer ")
 	if token == "" || token == header {
-		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("missing bearer token"))
+		return nil, ErrUnauthenticated("missing")
 	}
 	claims, err := issuer.Parse(token)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeUnauthenticated, fmt.Errorf("invalid token: %w", err))
+		return nil, ErrUnauthenticated("invalid")
 	}
 	return claims, nil
 }

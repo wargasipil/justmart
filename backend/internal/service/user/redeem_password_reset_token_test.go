@@ -3,6 +3,7 @@ package user_test
 import (
 	"context"
 	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"testing"
 	"time"
 
@@ -107,7 +108,12 @@ func TestRedeemPasswordResetToken_Expired(t *testing.T) {
 	require.NoError(t, gormDB.Model(&model.PasswordResetToken{}).Where("user_id = ?", userID).
 		Update("expires_at", time.Now().Add(-time.Minute)).Error)
 
-	requireToken(t, redeem(svc, raw, "the-new-password1"), connect.CodeFailedPrecondition, usersvc.ResetTokenExpired)
+	err := redeem(svc, raw, "the-new-password1")
+	requireToken(t, err, connect.CodeFailedPrecondition, usersvc.ResetTokenExpired)
+	// Typed (card E5): when it expired.
+	d, ok := errs.Detail[*userifacev1.UserServiceErr](err)
+	require.True(t, ok)
+	require.Greater(t, d.GetResetTokenExpired().GetExpiredUnix(), time.Now().Add(-time.Hour).Unix())
 	require.NoError(t, auth.VerifyPassword(passwordHashOf(t, gormDB, userID), "supersecret"))
 }
 
@@ -125,6 +131,10 @@ func TestRedeemPasswordResetToken_ShortPasswordOrNoToken(t *testing.T) {
 	t.Parallel()
 	svc := usersvc.NewUserService(servicetest.NewDB(t, servicetest.NewConfig(t)))
 
-	requireToken(t, redeem(svc, "anything", "short"), connect.CodeInvalidArgument, usersvc.ResetPasswordShort)
+	err := redeem(svc, "anything", "short")
+	requireToken(t, err, connect.CodeInvalidArgument, usersvc.ResetPasswordShort)
+	// Typed (card E5): the field the form shows it on and the minimum.
+	require.Equal(t, "next", errs.CommonOf(err).GetInvalidField().GetField())
+	require.EqualValues(t, 8, errs.CommonOf(err).GetInvalidField().GetMin())
 	requireToken(t, redeem(svc, "   ", "the-new-password1"), connect.CodeInvalidArgument, usersvc.ResetTokenRequired)
 }

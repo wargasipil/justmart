@@ -32,7 +32,7 @@ func (s *ModifierService) CopyOptions(
 			return err
 		}
 		if from.ID == to.ID {
-			return common.TokenError(connect.CodeInvalidArgument, TokenSelf)
+			return errCopySelf(from)
 		}
 		targetID = to.ID
 		var groups []model.MenuOptionGroup
@@ -40,7 +40,7 @@ func (s *ModifierService) CopyOptions(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if len(groups) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, TokenSourceEmpty)
+			return errSourceEmpty(from)
 		}
 		var have []string
 		if err := tx.Model(&model.MenuOptionGroup{}).Where("product_id = ?", to.ID).Pluck("name", &have).Error; err != nil {

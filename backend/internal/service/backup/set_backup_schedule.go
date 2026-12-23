@@ -2,6 +2,8 @@ package backup
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 
@@ -16,13 +18,13 @@ func (s *Backups) SetBackupSchedule(
 ) (*connect.Response[backupifacev1.SetBackupScheduleResponse], error) {
 	in := req.Msg.Schedule
 	if in == nil {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.time_invalid")
+		return nil, errs.Required("backup.time_invalid", "backup_time")
 	}
 	if _, _, ok := common.ParseBackupTime(in.Time); !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.time_invalid")
+		return nil, errs.Invalid("backup.time_invalid", &errorifacev1.InvalidFieldErr{Field: "backup_time", Rule: "format", Value: in.Time})
 	}
 	if in.KeepDays < 1 || in.KeepDays > common.MaxBackupKeepDays {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "backup.keep_days_invalid")
+		return nil, errs.Invalid("backup.keep_days_invalid", &errorifacev1.InvalidFieldErr{Field: "backup_keep", Rule: "range", Min: 1, Max: common.MaxBackupKeepDays})
 	}
 	sch := common.BackupSchedule{Enabled: in.Enabled, Time: in.Time, KeepDays: in.KeepDays}
 	if err := common.SetBackupSchedule(ctx, s.db, sch); err != nil {

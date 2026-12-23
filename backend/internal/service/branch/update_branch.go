@@ -2,7 +2,7 @@ package branch
 
 import (
 	"context"
-	"errors"
+	"github.com/justmart/backend/internal/errs"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -20,7 +20,7 @@ func (s *BranchService) UpdateBranch(
 	}
 	name := strings.TrimSpace(req.Msg.Name)
 	if name == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("name required"))
+		return nil, errs.Required("branch.required", "name")
 	}
 	updates := map[string]any{
 		"name":    name,

@@ -344,3 +344,25 @@ message VoidByActor {
   string name = 1;
   int32 count = 2; // BATAL tickets
 }
+
+// ---- E5 typed errors (docs/errors.md): sent as a Connect error detail ----
+
+message TooManyStationsErr { int32 max = 1; }
+message StationBusyErr { string station_id = 1; string station_name = 2; int32 open_tickets = 3; }
+message OrderNotReadyErr { string sale_id = 1; string order_name = 2; }
+message TicketNotOnScreenErr { string ticket_id = 1; }
+message NoTicketPrinterErr { string station_name = 1; }
+message TicketPrintFailedErr { string station_name = 1; }
+message KitchenMinutesInvalidErr { int32 warn_minutes = 1; int32 late_minutes = 2; int32 max = 3; }
+
+message KitchenServiceErr {
+  oneof error {
+    TooManyStationsErr too_many_stations = 1;
+    StationBusyErr station_busy = 2;
+    OrderNotReadyErr not_ready = 3;
+    TicketNotOnScreenErr not_on_screen = 4;
+    NoTicketPrinterErr no_printer = 5;
+    TicketPrintFailedErr print_failed = 6;
+    KitchenMinutesInvalidErr minutes_invalid = 7;
+  }
+}

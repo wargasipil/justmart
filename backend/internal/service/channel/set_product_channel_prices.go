@@ -2,6 +2,8 @@ package channel
 
 import (
 	"context"
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"time"
 
 	"connectrpc.com/connect"
@@ -29,7 +31,7 @@ func (s *ChannelService) SetProductChannelPrices(
 	}
 	for _, in := range req.Msg.Prices {
 		if in.Price < 0 || in.Price > maxPrice {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "channel.price_invalid")
+			return nil, errs.Invalid("channel.price_invalid", &errorifacev1.InvalidFieldErr{Field: "price", Rule: "range", Min: 0, Max: maxPrice})
 		}
 	}
 	var kasir int64

@@ -1563,10 +1563,16 @@
       "noneConfigured": "There is no main warehouse yet."
     },
     "user": {
-      "emailTaken": "This email is already registered"
+      "emailTaken": "This email is already registered",
+      "roleNotInPack": "This role is not available for this shop's business type.",
+      "notFound": "User not found.",
+      "changePasswordNotAllowed": "Only the owner can change another user's password."
     },
     "auth": {
-      "currentPasswordWrong": "Current password is incorrect"
+      "currentPasswordWrong": "Current password is incorrect",
+      "accountDisabled": "This account is disabled. Ask the shop owner.",
+      "tooManyAttempts": "Too many sign-in attempts. Wait a moment, then try again.",
+      "unauthenticated": "Your session has ended. Please sign in again."
     },
     "passwordReset": {
       "tokenInvalid": "This token is not known. Check it again, or ask the shop owner for a new one.",
@@ -1752,12 +1758,19 @@
       "restoreNoPgTools": "The PostgreSQL tools (pg_dump and psql) are not on this server.",
       "restoreNoCreatedb": "The database user may not create databases.",
       "restoreNotOwner": "The database user does not own the Justmart database.",
-      "restoreOldPgTools": "The PostgreSQL tools (pg_dump) on this server are older than the database."
+      "restoreOldPgTools": "The PostgreSQL tools (pg_dump) on this server are older than the database.",
+      "pgDumpMissing": "pg_dump was not found on this server, so a backup cannot be made."
     },
     "settings": {
       "businessTypeInConfig": "The business type is set in config.yaml (business.type), not in Settings.",
       "serviceChargeInvalid": "The service charge must be between 0% and 100%",
-      "counterFlowInvalid": "Pick Pay first or Pay later"
+      "counterFlowInvalid": "Pick Pay first or Pay later",
+      "updateNotSupported": "Updating from the app works only on the Windows portable build.",
+      "updatesDisabled": "Automatic updates are turned off in config.yaml.",
+      "updateUnreachable": "The update server cannot be reached. Check the internet and try again.",
+      "upToDate": "The app is already up to date.",
+      "updateDownloadFailed": "The new version could not be downloaded. Check the internet and try again.",
+      "noPreviousVersion": "There is no previous version to go back to."
     },
     "business": {
       "notInPack": "This feature is not part of this shop's business type."
@@ -1861,6 +1874,21 @@
     },
     "customer": {
       "notFound": "Customer not found"
+    },
+    "print": {
+      "notConfigured": "Printing is not set up on the server.",
+      "connectorModeOff": "Print connector mode is off on this server.",
+      "noConnector": "No print connector is connected.",
+      "connectorNotConnected": "That print connector is not connected.",
+      "printerUnreachable": "The printer does not answer. Check its cable and power, then try again."
+    },
+    "metric": {
+      "badRequest": "The report request is not valid.",
+      "notServed": "This report is not available yet."
+    },
+    "branch": {
+      "notFound": "Branch not found.",
+      "notOwn": "You don't have access to this."
     }
   },
   "credit": {

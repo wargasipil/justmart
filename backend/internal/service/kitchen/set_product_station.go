@@ -2,6 +2,7 @@ package kitchen
 
 import (
 	"context"
+	"github.com/justmart/backend/internal/errs"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -27,7 +28,7 @@ func (s *KitchenService) SetProductStation(
 			return internal(err)
 		}
 		if n == 0 {
-			return common.TokenError(connect.CodeNotFound, "kitchen.product_not_found")
+			return errs.NotFound("kitchen.product_not_found", "product", req.Msg.ProductId, "")
 		}
 		if req.Msg.StationId != "" {
 			if _, err := findStation(tx, wh, req.Msg.StationId); err != nil {
