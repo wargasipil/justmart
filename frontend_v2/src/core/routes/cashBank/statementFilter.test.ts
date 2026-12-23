@@ -1,4 +1,5 @@
 import { create } from "@bufbuild/protobuf";
+import { pageRange } from "@wargasipil/san-ui-kit";
 import { describe, expect, it } from "vitest";
 
 import { AccountEntrySchema, FinanceReportRowSchema } from "@gen/finance_iface/v1/finance_pb";
@@ -6,7 +7,7 @@ import { AccountEntrySchema, FinanceReportRowSchema } from "@gen/finance_iface/v
 import { CUSTOM } from "../../lib/period";
 import { EntryKind, txnOf } from "./model";
 import { MOVEMENTS, periodName, recapCsv, recapTotals, recapWindow, shownMovements } from "./recap";
-import { docLinkOf, emptyHintKey, kindsOf, statementWindow } from "./statementFilter";
+import { changeFilter, docLinkOf, emptyHintKey, kindsOf, type StatementPeriod, statementPage, statementWindow } from "./statementFilter";
 import { unixAt } from "./time";
 
 const today = { year: 2026, month: 12, day: 18 };
@@ -97,5 +98,21 @@ describe("Rekap", () => {
     expect(long.from).toBe(at(2025, 12, 18));
     const year = recapWindow({ preset: "thisYear", range: null }, today);
     expect(year.capped).toBe(false);
+  });
+});
+
+describe("Mutasi pages", () => {
+  it("pages 40 rows at a time and any filter change goes back to the first page @FIN-48", () => {
+    // 50 movements: page 1 = the 40 newest, page 2 = the 10 older ones.
+    expect(statementPage(0, 40)).toEqual({ limit: 40, offset: 0 });
+    expect(statementPage(1, 40)).toEqual({ limit: 40, offset: 40 });
+    expect(pageRange(1, 40, 50)).toEqual({ from: 1, to: 40, total: 50 });
+    expect(pageRange(2, 40, 50)).toEqual({ from: 41, to: 50, total: 50 });
+    // a negative page never asks for a negative offset
+    expect(statementPage(-1, 40).offset).toBe(0);
+    // on page 2, a new Jenis or a new period starts again at page 1
+    const filter: { period: StatementPeriod; kind: string | null } = { period: { preset: "thisMonth", range: null }, kind: null };
+    expect(changeFilter(filter, { kind: "transfer" })).toEqual({ filter: { ...filter, kind: "transfer" }, page: 0 });
+    expect(changeFilter(filter, { period: { preset: "all", range: null } }).page).toBe(0);
   });
 });

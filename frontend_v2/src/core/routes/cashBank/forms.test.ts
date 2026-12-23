@@ -1,6 +1,7 @@
+import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 
-import { AccountType, EntryKind } from "@gen/finance_iface/v1/finance_pb";
+import { AccountEntrySchema, AccountType, EntryKind, ListAccountEntriesResponseSchema } from "@gen/finance_iface/v1/finance_pb";
 
 import { balancesAfter, CAPITAL, checkAccount, checkCategoryName, checkRecord, checkTransfer, recordKindOf, type RecordForm, type TransferForm } from "./forms";
 import { monthFlows, reconcileDue, reversible } from "./model";
@@ -134,10 +135,18 @@ describe("checkAccount", () => {
 });
 
 describe("account figures", () => {
-  it("adds a month's movements into money in and out", () => {
-    expect(monthFlows([{ amount: 500n }, { amount: -200n }, { amount: 100n }])).toEqual({ monthIn: 600n, monthOut: 200n });
-    // a cancelled expense and its cancellation count neither way
-    expect(monthFlows([{ amount: -450n, reversedById: "r" }, { amount: 450n, reversalOfId: "e" }, { amount: -15n }])).toEqual({ monthIn: 0n, monthOut: 15n });
+  it("takes the month's money in and out from the server's sums, not the rows it was sent @FIN-47", () => {
+    // A busy till: 1200 movements this month, the response carries one row
+    // (the page) and the sums over all 1200.
+    const res = create(ListAccountEntriesResponseSchema, {
+      entries: [create(AccountEntrySchema, { amount: 400n })],
+      total: 1200,
+      sumIn: 2_628_000n,
+      sumOut: 1_000_000n,
+    });
+    expect(monthFlows(res)).toEqual({ monthIn: 2_628_000n, monthOut: 1_000_000n });
+    // A quiet month: nothing moved.
+    expect(monthFlows(create(ListAccountEntriesResponseSchema, {}))).toEqual({ monthIn: 0n, monthOut: 0n });
   });
 
   it("is due for a check after 7 days for cash, 30 for a bank", () => {

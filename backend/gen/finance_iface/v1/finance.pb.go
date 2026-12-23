@@ -3005,9 +3005,15 @@ func (x *ListAccountEntriesRequest) GetToUnix() int64 {
 }
 
 type ListAccountEntriesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*AccountEntry        `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"` // newest first (seq DESC)
-	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Entries []*AccountEntry        `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"` // newest first (seq DESC)
+	Total   int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// Money in and money out (out as a positive number) of EVERY row the
+	// filter matches, not only this page, so a total never depends on the
+	// page cap. A cancelled row and its cancellation are left out: they undo
+	// each other. The account page's "Masuk / Keluar bulan ini" (v2.0.2).
+	SumIn         int64 `protobuf:"varint,3,opt,name=sum_in,json=sumIn,proto3" json:"sum_in,omitempty"`
+	SumOut        int64 `protobuf:"varint,4,opt,name=sum_out,json=sumOut,proto3" json:"sum_out,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3052,6 +3058,20 @@ func (x *ListAccountEntriesResponse) GetEntries() []*AccountEntry {
 func (x *ListAccountEntriesResponse) GetTotal() int32 {
 	if x != nil {
 		return x.Total
+	}
+	return 0
+}
+
+func (x *ListAccountEntriesResponse) GetSumIn() int64 {
+	if x != nil {
+		return x.SumIn
+	}
+	return 0
+}
+
+func (x *ListAccountEntriesResponse) GetSumOut() int64 {
+	if x != nil {
+		return x.SumOut
 	}
 	return 0
 }
@@ -7558,10 +7578,12 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x06offset\x18\x03 \x01(\x05R\x06offset\x121\n" +
 	"\x05kinds\x18\x04 \x03(\x0e2\x1b.finance_iface.v1.EntryKindR\x05kinds\x12\x1b\n" +
 	"\tfrom_unix\x18\x05 \x01(\x03R\bfromUnix\x12\x17\n" +
-	"\ato_unix\x18\x06 \x01(\x03R\x06toUnix\"l\n" +
+	"\ato_unix\x18\x06 \x01(\x03R\x06toUnix\"\x9c\x01\n" +
 	"\x1aListAccountEntriesResponse\x128\n" +
 	"\aentries\x18\x01 \x03(\v2\x1e.finance_iface.v1.AccountEntryR\aentries\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xb7\x01\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\x12\x15\n" +
+	"\x06sum_in\x18\x03 \x01(\x03R\x05sumIn\x12\x17\n" +
+	"\asum_out\x18\x04 \x01(\x03R\x06sumOut\"\xb7\x01\n" +
 	"\x17GetFinanceReportRequest\x12\x1b\n" +
 	"\tfrom_unix\x18\x01 \x01(\x03R\bfromUnix\x12\x17\n" +
 	"\ato_unix\x18\x02 \x01(\x03R\x06toUnix\x12\x1f\n" +

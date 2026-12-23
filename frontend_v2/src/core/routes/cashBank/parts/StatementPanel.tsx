@@ -15,6 +15,7 @@ import type { EntryKind, MoneyTxn } from "../model";
 import { type AccountData, useStatement } from "../queries";
 import { type StatementColumn, statementColumnsOf, type StatementRow } from "../statementColumns";
 import {
+  changeFilter,
   DEFAULT_PRESET,
   docLinkOf,
   emptyHintKey,
@@ -71,8 +72,9 @@ export function StatementPanel({ data, filter, onFilterChange, window: win, kind
   const statementQ = useStatement(account.id, { from: win.from, to: win.to, page, kinds });
 
   const set = (part: Partial<StatementFilter>) => {
-    onFilterChange({ ...filter, ...part });
-    setPage(0);
+    const next = changeFilter(filter, part);
+    onFilterChange(next.filter);
+    setPage(next.page);
   };
 
   const rows = useMemo<StatementRow[]>(

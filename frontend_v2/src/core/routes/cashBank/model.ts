@@ -7,6 +7,7 @@ import {
   type FinanceCategory,
   type FinancialAccount,
   type GetAccountsSummaryResponse,
+  type ListAccountEntriesResponse,
   type WarehouseAccounts,
 } from "@gen/finance_iface/v1/finance_pb";
 
@@ -173,20 +174,14 @@ export const totalsOf = (s: GetAccountsSummaryResponse): Totals => ({
   wallet: s.ewalletBalance,
 });
 
-// monthFlows adds a month's movements into money in and money out (out as a
-// positive number). A cancelled row and its cancellation are left out: they
-// undo each other (Batalkan transaksi).
-export function monthFlows(
-  entries: readonly (Pick<AccountEntry, "amount"> & Partial<Pick<AccountEntry, "reversalOfId" | "reversedById">>)[],
-): { monthIn: bigint; monthOut: bigint } {
-  let monthIn = 0n;
-  let monthOut = 0n;
-  for (const e of entries) {
-    if (e.reversalOfId || e.reversedById) continue;
-    if (e.amount >= 0n) monthIn += e.amount;
-    else monthOut -= e.amount;
-  }
-  return { monthIn, monthOut };
+// monthFlows is a month's money in and money out (out as a positive number),
+// as the server adds them up over EVERY movement of the month
+// (ListAccountEntries sum_in / sum_out), never from a page of rows: a page is
+// capped at 1000 and a busy till moves more than that in a month (v2.0.2).
+// The server leaves a cancelled row and its cancellation out: they undo each
+// other (Batalkan transaksi).
+export function monthFlows(res: Pick<ListAccountEntriesResponse, "sumIn" | "sumOut">): { monthIn: bigint; monthOut: bigint } {
+  return { monthIn: res.sumIn, monthOut: res.sumOut };
 }
 
 const DAY = 24 * 60 * 60;

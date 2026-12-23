@@ -33,6 +33,7 @@ import {
   txnOf,
   wireCategoryKind,
 } from "./model";
+import { statementPage } from "./statementFilter";
 import { monthWindow, todayYmd, unixOfDate } from "./time";
 
 // The Kas & bank screens' server state, read from accounting's Keuangan
@@ -44,7 +45,11 @@ import { monthWindow, todayYmd, unixOfDate } from "./time";
 // and groups it by type on the client instead of paging (the old frontend's
 // ALL_LIMIT; the server's page cap).
 const ALL_LIMIT = 1000;
-// The likely causes of a difference look back over about two months.
+// The likely causes of a difference (useLedger) read the movements of the
+// checked day and the day before, newest first, and keep at most the 3 newest
+// that are not an opening or an adjustment (reconcile.ts likelyCauses). The
+// 500 newest rows of those two days always hold those 3, however busy the
+// till, so this one page is enough and is deliberately not paged.
 const LEDGER_LIMIT = 500;
 
 export interface StatementOpts {
@@ -138,14 +143,16 @@ export function useMoneyAccount(id: string) {
         takingsAccounts(),
         financeClient.listAccountEntries({ accountId: id, limit: 1 }),
         financeClient.listAccountEntries({ accountId: id, kinds: [EntryKind.OPENING_BALANCE], limit: 1 }),
-        financeClient.listAccountEntries({ accountId: id, fromUnix: BigInt(month.from), toUnix: BigInt(month.to), limit: ALL_LIMIT }),
+        // One row is enough: the month's in / out come as the server's sums
+        // over every movement of the month (monthFlows), not from the rows.
+        financeClient.listAccountEntries({ accountId: id, fromUnix: BigInt(month.from), toUnix: BigInt(month.to), limit: 1 }),
       ]);
       if (!res.account) throw new Error("account not found");
       const account = accountOf(res.account, takings, all.entries[0]?.occurredAt ?? 0n);
       const open = opening.entries[0];
       return {
         account,
-        ...monthFlows(thisMonth.entries),
+        ...monthFlows(thisMonth),
         txnCount: all.total,
         openingBalance: open?.amount ?? 0n,
         openingAt: open?.occurredAt ?? account.createdAt,
@@ -175,8 +182,7 @@ export function useStatement(accountId: string, o: StatementOpts) {
         fromUnix: BigInt(o.from),
         toUnix: BigInt(o.to),
         kinds: [...(o.kinds ?? [])],
-        limit: PAGE_SIZE,
-        offset: o.page * PAGE_SIZE,
+        ...statementPage(o.page, PAGE_SIZE),
       });
       return { rows: await statementRows(res.entries), total: res.total };
     },

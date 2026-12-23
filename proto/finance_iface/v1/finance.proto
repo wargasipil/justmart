@@ -474,6 +474,12 @@ message ListAccountEntriesRequest {
 message ListAccountEntriesResponse {
   repeated AccountEntry entries = 1;  // newest first (seq DESC)
   int32 total = 2;
+  // Money in and money out (out as a positive number) of EVERY row the
+  // filter matches, not only this page, so a total never depends on the
+  // page cap. A cancelled row and its cancellation are left out: they undo
+  // each other. The account page's "Masuk / Keluar bulan ini" (v2.0.2).
+  int64 sum_in = 3;
+  int64 sum_out = 4;
 }
 
 message GetFinanceReportRequest {

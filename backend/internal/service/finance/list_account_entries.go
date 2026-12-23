@@ -51,6 +51,10 @@ func (s *FinanceService) ListAccountEntries(
 	if err := base().Count(&total).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	sumIn, sumOut, err := entrySums(base())
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	var rows []model.FinancialAccountEntry
 	if err := base().Order("occurred_at DESC, seq DESC").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -66,7 +70,28 @@ func (s *FinanceService) ListAccountEntries(
 	for i := range rows {
 		out[i] = entryToProto(&rows[i], docs)
 	}
-	return connect.NewResponse(&financeifacev1.ListAccountEntriesResponse{Entries: out, Total: int32(total)}), nil
+	return connect.NewResponse(&financeifacev1.ListAccountEntriesResponse{
+		Entries: out, Total: int32(total), SumIn: sumIn, SumOut: sumOut,
+	}), nil
+}
+
+// entrySums adds up money in and money out (out as a positive number) over
+// every row q matches, not only the page: the account page's "Masuk / Keluar
+// bulan ini" read it, and a page (capped at 1000 rows) undercounted a busy
+// till. A cancelled row and its cancellation are left out, as they undo each
+// other (the frontend's old monthFlows rule).
+func entrySums(q *gorm.DB) (in, out int64, err error) {
+	var sums struct {
+		SumIn  int64
+		SumOut int64
+	}
+	err = q.
+		Where("reversal_of IS NULL").
+		Where("NOT EXISTS (SELECT 1 FROM financial_account_entries r WHERE r.reversal_of = financial_account_entries.id)").
+		Select("COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), 0) AS sum_in, " +
+			"COALESCE(SUM(CASE WHEN amount < 0 THEN -amount ELSE 0 END), 0) AS sum_out").
+		Scan(&sums).Error
+	return sums.SumIn, sums.SumOut, err
 }
 
 // entryBefore orders two entries by when the money moved, then by seq.

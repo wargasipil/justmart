@@ -22,6 +22,18 @@ export interface StatementPeriod {
 
 export const firstPeriod: StatementPeriod = { preset: DEFAULT_PRESET, range: null };
 
+// statementPage is a 0-based page of the Mutasi tab as the server's limit /
+// offset: the server pages the rows (newest first) and counts the total, so
+// the tab never holds more than one page.
+export const statementPage = (page: number, size: number) => ({ limit: size, offset: Math.max(0, page) * size });
+
+// changeFilter is the filter after a change of the period or Jenis, and the
+// page to show: always the first, since the total changes with the filter (a
+// page 2 of the old filter may not exist in the new one).
+export function changeFilter<F extends object>(filter: F, part: Partial<F>): { filter: F; page: number } {
+  return { filter: { ...filter, ...part }, page: 0 };
+}
+
 // statementWindow is the period as the server's [from, to) unix window; 0 is
 // an open end ("all": every movement the account ever had).
 export function statementWindow(p: StatementPeriod, today: Ymd): { from: number; to: number } {
