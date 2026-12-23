@@ -14,6 +14,17 @@ server:
   host: 0.0.0.0
   port: 8080
 
+# Web UI. The app is at "/" (the new screens). The old screens stay in the
+# binary at /lama ("tampilan lama di /lama, cadangan darurat"): if the new
+# screens ever get in the way, a cashier opens http://<this PC>:8080/lama and
+# keeps selling with the same login, warehouse, printer and open cart.
+#   legacy_ui: true   = /lama serves the old screens (the default; a config
+#                       file without this key, like every v1.x one, is true)
+#   legacy_ui: false  = /lama just opens the new screens at "/"
+# Env: JUSTMART_LEGACY_UI=false (wins over this file; Docker / Fly).
+web:
+  legacy_ui: true
+
 database:
   # driver: database engine. "postgres" (default) or "sqlite".
   #   postgres = multi-user / server deploy (host/port/user/... below).

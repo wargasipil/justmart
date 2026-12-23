@@ -199,6 +199,47 @@ func TestDetectRecipe_OldFrontend(t *testing.T) {
 	require.True(t, rec.PortableLicensedSwitch)
 	require.Equal(t, "packaging/windows/build-windows.ps1", rec.InstallerScript)
 	require.Empty(t, rec.Notes)
+	require.Empty(t, rec.LegacyDir, "a v1.x commit embeds one SPA")
+}
+
+// v2.0.0's embed-web builds two SPAs: frontend_v2 at "/" and the old frontend
+// built for /lama. The recipe must read both, and still read a v1.x commit
+// (above) as the single old SPA. The real Makefile of this checkout is read
+// too, so the shipped recipe cannot drift from what justdev understands.
+//
+// acceptance: SHIP-6
+func TestDetectRecipe_TwoSPAs(t *testing.T) {
+	files := baseTree()
+	files["frontend_v2/package.json"] = "{}"
+	files["backend/internal/web/dist_lama/.gitkeep"] = ""
+	mf := strings.ReplaceAll(oldMakefile, "npm --prefix frontend run build", "npm --prefix frontend_v2 run build")
+	mf = strings.ReplaceAll(mf, "cp -r frontend/dist/. backend/internal/web/dist/",
+		"cp -r frontend_v2/dist/. backend/internal/web/dist/\r\n\tnpm --prefix frontend run build:lama\r\n\tcp -r frontend/dist-lama/. backend/internal/web/dist_lama/")
+	files["Makefile"] = mf
+	rec, err := DetectRecipe(writeTree(t, files))
+	require.NoError(t, err)
+	require.Equal(t, "frontend_v2", rec.FrontendDir)
+	require.Equal(t, "backend/internal/web/dist", rec.EmbedDir)
+	require.Equal(t, "frontend", rec.LegacyDir)
+	require.Equal(t, "build:lama", rec.LegacyScript)
+	require.Equal(t, "dist-lama", rec.LegacyOut)
+	require.Equal(t, "backend/internal/web/dist_lama", rec.LegacyEmbedDir)
+
+	// The embed dir must exist at the commit (its .gitkeep is committed).
+	delete(files, "backend/internal/web/dist_lama/.gitkeep")
+	_, err = DetectRecipe(writeTree(t, files))
+	require.ErrorContains(t, err, "dist_lama")
+
+	// This checkout's own Makefile.
+	root, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	require.NoError(t, err)
+	rec, err = DetectRecipe(root)
+	require.NoError(t, err)
+	require.Equal(t, "frontend_v2", rec.FrontendDir)
+	require.Equal(t, "frontend", rec.LegacyDir)
+	require.Equal(t, "build:lama", rec.LegacyScript)
+	require.Equal(t, "dist-lama", rec.LegacyOut)
+	require.Equal(t, "backend/internal/web/dist_lama", rec.LegacyEmbedDir)
 }
 
 // acceptance: JUSTDEV-3

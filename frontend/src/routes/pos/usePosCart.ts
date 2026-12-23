@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import type { DiscountType } from "../../components/DiscountField";
 import { PaymentSource, Sale, SaleStatus, type SaleItem } from "../../gen/pos_iface/v1/sale_pb";
 import { saleClient } from "../../lib/clients";
-import type { DeferredAdd } from "../../lib/posStorage";
+import { type DeferredAdd, keepOpenCart, keptCartFits } from "../../lib/posStorage";
 import { connectMessage } from "../../lib/serverErrors";
 import { toast } from "../../lib/toaster";
 import {
@@ -96,6 +96,9 @@ export function usePosCart() {
   const apply = useCallback((next: Sale | null) => {
     saleRef.current = next;
     setSale(next);
+    // Keep the open cart's id (lib/posStorage keepOpenCart): a reload, or the
+    // new screens at "/", take the same cart back.
+    keepOpenCart(next && next.status === SaleStatus.DRAFT ? next.id : null);
   }, []);
 
   // Run task after every op queued before it has finished.
@@ -312,11 +315,11 @@ export function usePosCart() {
   // re-add the deferred Rx-required product in one op. Resolves true when the
   // attach was attempted (the caller then strips ?attachRx).
   const restore = useCallback(
-    async (persistedSaleId: string, attachRxId: string, deferred: DeferredAdd | null) => {
+    async (persistedSaleId: string, attachRxId: string, deferred: DeferredAdd | null, me = { userId: "", warehouseId: "" }) => {
       const restored = await enqueue(async () => {
         if (persistedSaleId) {
           const res = await saleClient.getSale({ id: persistedSaleId }).catch(() => null);
-          if (res?.sale && res.sale.status === SaleStatus.DRAFT) {
+          if (res?.sale && res.sale.status === SaleStatus.DRAFT && keptCartFits(res.sale, me)) {
             apply(res.sale);
             return true;
           }
@@ -358,6 +361,7 @@ export function usePosCart() {
       const s = saleRef.current;
       if (s && s.status === SaleStatus.DRAFT) {
         void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+        keepOpenCart(null);
       }
     };
   }, []);

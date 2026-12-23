@@ -630,13 +630,18 @@ async function main() {
     const cs = goCarriers("e2e_test");
     if (cs.length) {
       // The Go browser tests serve vite builds from disk (no dev server): the old
-      // SPA (NewShop(t)) and frontend_v2 (NewShop(t, V2())). Rebuild each one whose
-      // source is newer; the harness refuses a stale build anyway.
+      // SPA (NewShop(t)), frontend_v2 (NewShop(t, V2())) and the old SPA as a
+      // release ships it under /lama (NewShop(t, Shipped(...)): built with
+      // --base=/lama/ into frontend/dist-lama). Rebuild each one whose source is
+      // newer; the harness refuses a stale build anyway.
       const builds = [["JUSTMART_E2E_DIST", process.env.JUSTMART_E2E_DIST || "frontend/dist"]];
       if (hasV2()) builds.push(["JUSTMART_E2E_DIST_V2", process.env.JUSTMART_E2E_DIST_V2 || "frontend_v2/dist"]);
+      if (fs.existsSync(path.join(BACKEND, "internal", "web", "dist_lama"))) {
+        builds.push(["JUSTMART_E2E_DIST_LAMA", process.env.JUSTMART_E2E_DIST_LAMA || "frontend/dist-lama", "/lama/"]);
+      }
       const distEnv = {};
       let buildOk = true;
-      for (const [envName, distRel] of builds) {
+      for (const [envName, distRel, base] of builds) {
         const dist = path.resolve(ROOT, distRel);
         distEnv[envName] = dist;
         const stale = spaStaleness(dist);
@@ -644,7 +649,8 @@ async function main() {
         console.log(`\nSPA build ${rel(dist)}: ${stale}; rebuilding it.`);
         const appDir = path.dirname(dist);
         const vite = path.join(appDir, "node_modules", "vite", "bin", "vite.js");
-        const b = await run(process.execPath, [vite, "build", "--outDir", dist, "--emptyOutDir"], { cwd: appDir, label: `vite build (${rel(appDir)})` });
+        const baseArgs = base ? ["--base", base] : [];
+        const b = await run(process.execPath, [vite, "build", ...baseArgs, "--outDir", dist, "--emptyOutDir"], { cwd: appDir, label: `vite build (${rel(dist)})` });
         buildOk = b.code === 0;
         if (!buildOk) fatal.e2e_test = `vite build of ${rel(appDir)} failed (exit ${b.code})`;
       }

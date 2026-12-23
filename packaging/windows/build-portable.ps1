@@ -5,7 +5,7 @@
   and run with no PostgreSQL, no services, and no install step:
 
     dist\justmart-portable-<version>\
-      justmart.exe          (SPA + migrations embedded)
+      justmart.exe          (web UI at / + old screens at /lama + migrations embedded)
       config.yaml           (SQLite; host 127.0.0.1; generated JWT secret)
       Start Justmart.bat    (launcher: runs the exe, opens the browser)
       README.txt
@@ -54,7 +54,6 @@ $here     = $PSScriptRoot
 $root     = (Resolve-Path (Join-Path $here "..\..")).Path
 $dist     = Join-Path $root "dist"
 $template = Join-Path $here "portable-template"
-$embedDir = Join-Path $root "backend\internal\web\dist"
 
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
@@ -75,18 +74,13 @@ $exe = Join-Path $dist $exeName
 if ($SkipExeBuild -and (Test-Path $exe)) {
   Write-Host "Reusing existing $exe (-SkipExeBuild)."
 } else {
-  Write-Host "Building frontend + Windows binary..."
+  Write-Host "Building the web UIs + Windows binary..."
   # NOTE: $ErrorActionPreference="Stop" only catches cmdlet errors, NOT native-exe
   # exit codes. Check $LASTEXITCODE after each tool so a failed build can never be
   # silently packaged as if it succeeded.
-  Push-Location (Join-Path $root "frontend")
-  npm ci
-  if ($LASTEXITCODE -ne 0) { Pop-Location; throw "npm ci failed (exit $LASTEXITCODE). If this is an EPERM unlink on a rollup *.node file, stop any running 'make web' / Vite dev server first -- it locks node_modules on Windows." }
-  npm run build
-  if ($LASTEXITCODE -ne 0) { Pop-Location; throw "npm run build failed (exit $LASTEXITCODE)." }
-  Pop-Location
-  Remove-Item -Recurse -Force (Join-Path $embedDir "assets") -ErrorAction SilentlyContinue
-  Copy-Item -Recurse -Force (Join-Path $root "frontend\dist\*") $embedDir
+  # frontend_v2 at / and the old screens at /lama (embed-web.ps1, = Makefile embed-web).
+  . (Join-Path $here "embed-web.ps1")
+  Build-EmbeddedWeb $root
   Push-Location (Join-Path $root "backend")
   $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
   go build @tagArgs -ldflags "-s -w -X main.version=$AppVersion" -o $exe ./cmd/server

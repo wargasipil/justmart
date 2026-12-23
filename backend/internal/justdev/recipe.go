@@ -19,6 +19,15 @@ type Recipe struct {
 	FrontendSource string `json:"frontend_source"` // where FrontendDir was read from
 	EmbedDir       string `json:"embed_dir"`       // where the SPA build is copied (backend/internal/web/dist)
 
+	// A second SPA the commit embeds beside the main one: since v2.0.0 the old
+	// frontend built for /lama (`npm --prefix frontend run build:lama`, copied
+	// from frontend/dist-lama into backend/internal/web/dist_lama). Empty on
+	// every older commit, which embeds one SPA.
+	LegacyDir      string `json:"legacy_dir,omitempty"`       // e.g. "frontend"
+	LegacyScript   string `json:"legacy_script,omitempty"`    // npm script, e.g. "build:lama"
+	LegacyOut      string `json:"legacy_out,omitempty"`       // its output folder in LegacyDir, e.g. "dist-lama"
+	LegacyEmbedDir string `json:"legacy_embed_dir,omitempty"` // e.g. backend/internal/web/dist_lama
+
 	ServerPkg string `json:"server_pkg"` // relative to backend/, e.g. ./cmd/server
 	// LDFlags is the server's -ldflags with the version left as {{VERSION}}.
 	LDFlags       string `json:"ldflags"`
@@ -88,14 +97,18 @@ func parseMakefile(b []byte) makefile {
 }
 
 var (
-	npmBuildRE = regexp.MustCompile(`npm\s+--prefix\s+(\S+)\s+run\s+build`)
-	cdBuildRE  = regexp.MustCompile(`cd\s+(\S+)\s*&&\s*npm\s+run\s+build`)
-	cpDistRE   = regexp.MustCompile(`cp\s+-r\s+(\S+?)/dist/\.?\s+(\S+?)/?$`)
-	goPkgRE    = regexp.MustCompile(`\bbuild\b.*?-o\s+\S+\s+(\./cmd/\S+)`)
-	ldflagsRE  = regexp.MustCompile(`-ldflags\s+"([^"]*)"`)
-	tagsRE     = regexp.MustCompile(`-tags\s+(\S+)`)
-	cpConnRE   = regexp.MustCompile(`^cp\s+(backend/\S+)\s+dist/connector/?$`)
-	xSymbolRE  = regexp.MustCompile(`-X\s+([^\s=]+)=`)
+	npmBuildRE = regexp.MustCompile(`npm\s+--prefix\s+(\S+)\s+run\s+build(?:\s|$)`)
+	// npmScriptRE: a second SPA's own build script (build:lama).
+	npmScriptRE = regexp.MustCompile(`npm\s+--prefix\s+(\S+)\s+run\s+(build:[A-Za-z0-9_\-]+)(?:\s|$)`)
+	// cpOutRE: copying that SPA's output folder (dist-lama) into its embed dir.
+	cpOutRE   = regexp.MustCompile(`cp\s+-r\s+(\S+?)/(dist-[A-Za-z0-9_\-]+)/\.?\s+(\S+?)/?$`)
+	cdBuildRE = regexp.MustCompile(`cd\s+(\S+)\s*&&\s*npm\s+run\s+build`)
+	cpDistRE  = regexp.MustCompile(`cp\s+-r\s+(\S+?)/dist/\.?\s+(\S+?)/?$`)
+	goPkgRE   = regexp.MustCompile(`\bbuild\b.*?-o\s+\S+\s+(\./cmd/\S+)`)
+	ldflagsRE = regexp.MustCompile(`-ldflags\s+"([^"]*)"`)
+	tagsRE    = regexp.MustCompile(`-tags\s+(\S+)`)
+	cpConnRE  = regexp.MustCompile(`^cp\s+(backend/\S+)\s+dist/connector/?$`)
+	xSymbolRE = regexp.MustCompile(`-X\s+([^\s=]+)=`)
 )
 
 // DetectRecipe reads the recipe of the commit checked out at root.
@@ -119,6 +132,27 @@ func DetectRecipe(root string) (Recipe, error) {
 				r.FrontendDir, r.FrontendSource = m[1], "Makefile embed-web"
 			}
 			r.EmbedDir = m[2]
+		}
+		if m := npmScriptRE.FindStringSubmatch(line); m != nil {
+			r.LegacyDir, r.LegacyScript = m[1], m[2]
+		}
+		if m := cpOutRE.FindStringSubmatch(line); m != nil {
+			if r.LegacyDir == "" {
+				r.LegacyDir = m[1]
+			}
+			r.LegacyOut, r.LegacyEmbedDir = m[2], m[3]
+		}
+	}
+	if r.LegacyDir != "" {
+		if r.LegacyScript == "" || r.LegacyOut == "" || r.LegacyEmbedDir == "" {
+			return r, fmt.Errorf("Makefile embed-web builds a second SPA from %s but its script / output / embed dir could not be read (script %q, out %q, embed %q)",
+				r.LegacyDir, r.LegacyScript, r.LegacyOut, r.LegacyEmbedDir)
+		}
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(r.LegacyDir), "package.json")); err != nil {
+			return r, fmt.Errorf("second frontend %q has no package.json at this commit", r.LegacyDir)
+		}
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(r.LegacyEmbedDir))); err != nil {
+			return r, fmt.Errorf("embed dir %q does not exist at this commit", r.LegacyEmbedDir)
 		}
 	}
 	if r.FrontendDir == "" {

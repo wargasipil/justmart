@@ -104,7 +104,7 @@ func Seed(ctx context.Context, o Options) (sum *Summary, err error) {
 	defer slog.SetDefault(prevLog)
 	gormlogger.Default = gormlogger.Default.LogMode(gormlogger.Silent)
 
-	app, cleanup, err := server.InitApp(server.ConfigPath(cfg), "justdev-seed", server.SPAHandler(http.NotFoundHandler()))
+	app, cleanup, err := server.InitApp(server.ConfigPath(cfg), "justdev-seed", server.SPAHandler(http.NotFoundHandler()), nil)
 	if err != nil {
 		return nil, fmt.Errorf("open the dev shop: %w", err)
 	}

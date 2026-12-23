@@ -1,22 +1,28 @@
 # Justmart — single self-contained image.
-# Multi-stage: build the SPA, embed it + migrations into one Go binary, ship a
-# tiny final image. The binary serves the UI + /api on one port and runs goose
-# migrations on boot.
+# Multi-stage: build the two SPAs, embed them + migrations into one Go binary,
+# ship a small final image. The binary serves the UI (frontend_v2 at /, the old
+# screens at /lama while web.legacy_ui / JUSTMART_LEGACY_UI is on) + /api on one
+# port and runs goose migrations on boot.
 
-# --- Stage 1: build the React SPA --------------------------------------------
+# --- Stage 1: build the React SPAs (= Makefile embed-web) ---------------------
 FROM node:20-alpine AS web
-WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
-COPY frontend/ ./
-RUN npm run build
+WORKDIR /app
+# frontend/ first: frontend_v2 compiles its generated clients from
+# frontend/src/gen (the @gen alias), resolved from frontend/node_modules.
+COPY frontend/package.json frontend/package-lock.json ./frontend/
+COPY frontend_v2/package.json frontend_v2/package-lock.json ./frontend_v2/
+RUN cd frontend && npm ci && cd ../frontend_v2 && npm ci
+COPY frontend/ ./frontend/
+COPY frontend_v2/ ./frontend_v2/
+RUN cd frontend_v2 && npm run build && cd ../frontend && npm run build:lama
 
 # --- Stage 2: build the Go binary (SPA + migrations embedded) -----------------
 FROM golang:1.26 AS build
 WORKDIR /src
 COPY backend/ ./backend/
-# Drop the real SPA build into the embed dir (overlays the committed stub).
-COPY --from=web /app/frontend/dist/ ./backend/internal/web/dist/
+# Drop the real SPA builds into the embed dirs (overlay the committed stubs).
+COPY --from=web /app/frontend_v2/dist/ ./backend/internal/web/dist/
+COPY --from=web /app/frontend/dist-lama/ ./backend/internal/web/dist_lama/
 # No separate `go mod download` layer: a bare download fetches EVERY module in
 # go.mod, including github.com/wargasipil/getresolved_license — a PRIVATE module
 # only the `-tags license` portable flavor links. Builders with no GitHub

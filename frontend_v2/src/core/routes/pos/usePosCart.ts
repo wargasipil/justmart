@@ -19,7 +19,7 @@ import { type PaymentSource, type Sale, type SaleItem, SaleStatus } from "@gen/p
 
 import { saleClient } from "../../lib/clients";
 import { serverFieldError, tokenOf } from "../../lib/formErrors";
-import type { DeferredAdd } from "../../lib/posStorage";
+import { type DeferredAdd, keepOpenCart, keptCartFits } from "../../lib/posStorage";
 import { type DiscountType, discountToWire } from "./model/cart";
 
 const NOT_FOUND = "sale.not_found";
@@ -85,6 +85,10 @@ export function usePosCart() {
   const apply = useCallback((next: Sale | null) => {
     saleRef.current = next;
     setSale(next);
+    // The open cart's id stays in this browser (lib/posStorage), so a reload
+    // or the old screens at /lama take the same cart back. A sent order or a
+    // table's bill is not the till's cart: those reopen from their lists.
+    keepOpenCart(next && next.status === SaleStatus.DRAFT && !sent(next) ? next.id : null);
   }, []);
 
   const fail = useCallback((err: unknown) => notify.failed({ title: t("v2.pos.failed"), description: serverFieldError(err).message, error: err }), [t]);
@@ -325,11 +329,11 @@ export function usePosCart() {
   // start fresh; with a just-created prescription attach it and add the
   // product that waited for it. True when an attach was tried.
   const restore = useCallback(
-    async (keptSaleId: string, attachRxId: string, deferred: DeferredAdd | null) => {
+    async (keptSaleId: string, attachRxId: string, deferred: DeferredAdd | null, me = { userId: "", warehouseId: "" }) => {
       await enqueue(async () => {
         if (keptSaleId) {
           const res = await saleClient.getSale({ id: keptSaleId }).catch(() => null);
-          if (res?.sale && res.sale.status === SaleStatus.DRAFT) {
+          if (res?.sale && res.sale.status === SaleStatus.DRAFT && !sent(res.sale) && keptCartFits(res.sale, me)) {
             apply(res.sale);
             return;
           }
@@ -376,7 +380,10 @@ export function usePosCart() {
       aliveRef.current = false;
       if (keepDraftRef.current) return;
       const s = saleRef.current;
-      if (s && s.status === SaleStatus.DRAFT && !sent(s)) void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+      if (s && s.status === SaleStatus.DRAFT && !sent(s)) {
+        void saleClient.discardSale({ saleId: s.id }).catch(() => {});
+        keepOpenCart(null);
+      }
     };
   }, []);
 

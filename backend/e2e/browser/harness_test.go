@@ -71,6 +71,7 @@ const (
 type spaBuild struct {
 	env, def string   // env var naming it, default path (both relative to the repo root)
 	extra    []string // more source dirs the bundle includes (repo-relative)
+	hint     string   // how to build it, when not `npx vite build`
 	once     sync.Once
 	dir      string
 	err      error
@@ -83,6 +84,10 @@ var (
 	// generated clients (the @gen alias) and its translations (locales/).
 	buildV2 = &spaBuild{env: "JUSTMART_E2E_DIST_V2", def: filepath.Join("frontend_v2", "dist"),
 		extra: []string{filepath.Join("frontend", "src", "gen"), filepath.Join("frontend", "src", "locales")}}
+	// buildLama is the old frontend as a release ships it: built with base
+	// /lama/ (npm run build:lama -> frontend/dist-lama) and served under /lama.
+	buildLama = &spaBuild{env: "JUSTMART_E2E_DIST_LAMA", def: filepath.Join("frontend", "dist-lama"),
+		hint: "cd frontend && npm run build:lama"}
 )
 
 // path returns the build's directory or fails t with how to build it.
@@ -111,7 +116,7 @@ func TestMain(m *testing.M) {
 	// config.Load applies (make test-e2e-sqlite exports JUSTMART_DB_*, a shell may
 	// hold others) must not point a test shop at someone else's database.
 	for _, kv := range os.Environ() {
-		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "JUSTMART_") && k != "JUSTMART_E2E_DIST" {
+		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "JUSTMART_") && !strings.HasPrefix(k, "JUSTMART_E2E_DIST") {
 			_ = os.Unsetenv(k)
 		}
 	}
@@ -155,6 +160,9 @@ func spaDist(b *spaBuild) (string, error) {
 	}
 	app := filepath.Dir(dist) // frontend/ for frontend/dist
 	hint := fmt.Sprintf("build it first: cd %s && npx vite build (make acceptance does this for you)", filepath.Base(app))
+	if b.hint != "" {
+		hint = "build it first: " + b.hint + " (make acceptance does this for you)"
+	}
 	built, err := os.Stat(filepath.Join(dist, "index.html"))
 	if err != nil {
 		return "", fmt.Errorf("no SPA build at %s: %s", dist, hint)
@@ -213,11 +221,22 @@ type ShopOption func(*shopConfig)
 type shopConfig struct {
 	build    *spaBuild
 	business string
+	// legacy is the /lama build and legacyUI the shop's web.legacy_ui (nil =
+	// key left out of config.yaml, as in a v1.x shop); set by Shipped.
+	legacy   *spaBuild
+	legacyUI *bool
 }
 
 // V2 serves frontend_v2 instead of the old SPA. Its pages open in Indonesian
 // (the acceptance rows name its screens in the shop's words).
 func V2() ShopOption { return func(c *shopConfig) { c.build = buildV2 } }
+
+// Shipped serves the web UI as a release binary does: frontend_v2 at "/" and
+// the old screens (frontend/dist-lama) at /lama, with web.legacy_ui set to
+// legacyUI (nil = the key left out). Pages open in Indonesian, like V2.
+func Shipped(legacyUI *bool) ShopOption {
+	return func(c *shopConfig) { c.build, c.legacy, c.legacyUI = buildV2, buildLama, legacyUI }
+}
 
 // Business sets the shop's business pack (config business.type): "retail"
 // (the default) or "pharmacy". The type is fixed for the shop's life, as in a
@@ -270,11 +289,18 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"update:", "  disabled: true",
 		"business:", "  type: " + sc.business, "",
 	}, "\n")
+	if sc.legacyUI != nil {
+		cfg += fmt.Sprintf("web:\n  legacy_ui: %v\n", *sc.legacyUI)
+	}
+	var legacy server.LegacySPAHandler
+	if sc.legacy != nil {
+		legacy = web.HandlerFS(os.DirFS(sc.legacy.path(t)))
+	}
 	if err := os.WriteFile(cfgPath, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
-	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), "e2e", server.SPAHandler(web.HandlerFS(os.DirFS(distDir))))
+	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), "e2e", server.SPAHandler(web.HandlerFS(os.DirFS(distDir))), legacy)
 	if err != nil {
 		t.Fatalf("init shop: %v", err)
 	}

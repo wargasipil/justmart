@@ -18,6 +18,7 @@ import type { Sale } from "../gen/pos_iface/v1/sale_pb";
 import { toast } from "../lib/toaster";
 import { useAuth } from "../lib/auth";
 import { takeResepRoundTrip } from "../lib/posStorage";
+import { WAREHOUSE_KEY } from "../lib/transport";
 import { useBusinessMode } from "../queries/settings";
 import {
   CustomerPickerDialog,
@@ -82,7 +83,8 @@ export default function Pos() {
 
     const attachRx = searchParams.get("attachRx") ?? "";
     const { saleId: persistedSaleId, deferred: deferredInfo } = takeResepRoundTrip();
-    void cart.restore(persistedSaleId, attachRx, deferredInfo).then((attempted) => {
+    const me = { userId: user?.id ?? "", warehouseId: localStorage.getItem(WAREHOUSE_KEY) ?? "" };
+    void cart.restore(persistedSaleId, attachRx, deferredInfo, me).then((attempted) => {
       // Strip ?attachRx so a manual refresh doesn't re-trigger the attach.
       if (attempted) setSearchParams({}, { replace: true });
     });

@@ -4,6 +4,12 @@ server:
   host: 127.0.0.1
   port: __PORT__
 
+# The old screens stay at http://127.0.0.1:__PORT__/lama as an emergency
+# fallback (tampilan lama, cadangan darurat): same login, warehouse, printer
+# and open cart as the new screens at "/". false = /lama opens "/" instead.
+web:
+  legacy_ui: true
+
 database:
   # Portable edition uses SQLite: zero dependencies, no PostgreSQL, no Docker.
   # The whole database is the single file below, created next to justmart.exe.

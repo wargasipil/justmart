@@ -16,6 +16,22 @@ type Server struct {
 	Port int    `yaml:"port"`
 }
 
+// Web configures the web UI the binary serves. The main app (frontend_v2) is
+// always at "/"; the old screens (frontend/) are embedded too and served at
+// /lama as an emergency fallback while v2 is new.
+type Web struct {
+	// LegacyUI serves the old screens at /lama. nil (the key left out, as in
+	// every config.yaml written before v2.0.0) = ON, so an upgraded shop keeps
+	// the fallback without editing its file. false = /lama redirects to "/".
+	// Env JUSTMART_LEGACY_UI overrides (Docker / Fly bake config read-only).
+	LegacyUI *bool `yaml:"legacy_ui"`
+}
+
+// LegacyUIEnabled reports whether /lama serves the old screens (default on).
+func (w Web) LegacyUIEnabled() bool {
+	return w.LegacyUI == nil || *w.LegacyUI
+}
+
 type Database struct {
 	// Driver selects the database engine: "postgres" (default) or "sqlite".
 	// Postgres is the multi-user/server deployment; sqlite is the turnkey,
@@ -235,6 +251,7 @@ type Config struct {
 	CloudflareTunnelDisabledByEnv bool `yaml:"-"`
 
 	Server    Server    `yaml:"server"`
+	Web       Web       `yaml:"web"`
 	Database  Database  `yaml:"database"`
 	Auth      Auth      `yaml:"auth"`
 	Bootstrap Bootstrap `yaml:"bootstrap"`
@@ -331,6 +348,10 @@ func applyEnvOverrides(c *Config) {
 	}
 	if v := os.Getenv("JUSTMART_EVENTS_DIR"); v != "" {
 		c.Events.Dir = v
+	}
+	if v := os.Getenv("JUSTMART_LEGACY_UI"); v != "" {
+		on := !strings.EqualFold(v, "false") && v != "0" && !strings.EqualFold(v, "off")
+		c.Web.LegacyUI = &on
 	}
 	// The business type may come from the environment (a Docker image bakes its
 	// config.yaml read-only). It then wins over the file and is never written.

@@ -97,6 +97,10 @@ server:
   host: $BindHost
   port: $AppPort
 
+# Old screens at /lama, the emergency fallback (false = /lama opens "/").
+web:
+  legacy_ui: true
+
 database:
   host: 127.0.0.1
   port: $PgPort

@@ -68,6 +68,7 @@ import (
 	"github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/warehouse"
 	cloudflaretunnel "github.com/justmart/backend/pkgs/cloudflare_tunnel"
+	"github.com/justmart/backend/internal/web"
 )
 
 // ConfigPath is the --config flag value, as its own type so Wire can tell it
@@ -83,6 +84,12 @@ type BuildVersion string
 // passes web.HandlerFS over a vite build on disk, so its tests run this same
 // root mux without re-embedding the bundle.
 type SPAHandler http.Handler
+
+// LegacySPAHandler serves the old screens under /lama (web.Site), the
+// emergency fallback config web.legacy_ui switches. The binary passes
+// web.LegacyHandler() (nil when it was built without them); the e2e harness
+// passes web.HandlerFS over frontend/dist-lama, or nil.
+type LegacySPAHandler http.Handler
 
 // Handlers aggregates every ConnectRPC service implementation. Wire fills it
 // with wire.Struct(new(Handlers), "*"), so adding a service is: add a field
@@ -418,8 +425,8 @@ func provideSettingsService(
 
 // provideRootHandler mounts the Connect handlers under /api (so the embedded
 // SPA can share the same origin — frontend transport baseUrl="/api"), adds the
-// /healthz liveness probe, and serves the SPA from everything else.
-func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate, spa SPAHandler) http.Handler {
+// /healthz liveness probe, and serves the web UI (web.Site) from everything else.
+func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate, spa SPAHandler, legacy LegacySPAHandler, cfg *config.Config) http.Handler {
 	apiMux := http.NewServeMux()
 	apiMux.Handle(healthifacev1connect.NewHealthServiceHandler(h.Health, interceptors))
 	apiMux.Handle(userifacev1connect.NewAuthServiceHandler(h.Auth, interceptors))
@@ -468,7 +475,8 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))
 	})
-	root.Handle("/", spa)
+	// frontend_v2 at "/", the old screens at /lama while web.legacy_ui is on.
+	root.Handle("/", web.Site(spa, legacy, cfg.Web.LegacyUIEnabled()))
 	return root
 }
 

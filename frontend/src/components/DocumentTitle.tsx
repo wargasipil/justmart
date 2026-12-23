@@ -17,7 +17,8 @@ export default function DocumentTitle() {
   }, [title]);
   useEffect(() => {
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = isPharmacy ? "/favicon-pharmacy.svg" : "/favicon.svg";
+    // BASE_URL: under /lama (the release build) the icons are /lama/favicon*.svg.
+    if (icon) icon.href = `${import.meta.env.BASE_URL}${isPharmacy ? "favicon-pharmacy.svg" : "favicon.svg"}`;
   }, [isPharmacy]);
   return null;
 }

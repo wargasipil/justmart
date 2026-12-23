@@ -166,3 +166,41 @@ jobs:
         run: npx vitest --project=unit --run
       - name: Build
         run: npm run build
+      # What a release embeds: the old screens built for /lama (vite
+      # --base=/lama/, react-router basename), served as the fallback.
+      - name: Build for /lama
+        run: npm run build:lama
+
+  # frontend_v2 is the app a release serves at "/". Its generated clients live
+  # in ../frontend/src/gen (the @gen alias), whose bare imports resolve from
+  # ../frontend/node_modules, so both folders are installed.
+  frontend-v2:
+    name: Frontend v2 build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            frontend_v2/package-lock.json
+      - name: Install (frontend, for the shared generated clients)
+        run: npm ci
+        working-directory: frontend
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc -b
+      # The business-pack import rule (src/packs.test.ts): core never imports a
+      # pack, a pack never another.
+      - name: Packs rule
+        run: npm run lint
+      - name: Unit tests
+        run: npx vitest --run
+      - name: Build
+        run: npx vite build

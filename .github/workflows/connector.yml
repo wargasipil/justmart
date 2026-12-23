@@ -4,7 +4,7 @@
 # (publishing a GitHub Release with the zip) and on manual dispatch (artifact
 # only) — ordinary pushes/PRs don't build.
 #
-# Trigger a release:  git tag v1.2.0 && git push origin v1.2.0
+# Trigger a release:  git tag v2.0.0 && git push origin v2.0.0
 # Build on demand:    Actions tab -> "Connector (Windows)" -> Run workflow
 name: Connector (Windows)
 
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version label (e.g. 1.2.0). Blank => dev label."
+        description: "Version label (e.g. 2.0.0). Blank => dev label."
         required: false
         default: ""
 

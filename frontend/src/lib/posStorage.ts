@@ -44,6 +44,35 @@ export function takeResepRoundTrip(): { saleId: string; deferred: DeferredAdd | 
   return { saleId, deferred };
 }
 
+/**
+ * Keep the open cart's id under the draft key while the cashier works (not only
+ * across create-resep): v2.0.0 serves this app at /lama beside the new one at
+ * "/", and a cashier who moves between them mid-sale (or reloads) must find the
+ * same cart. Plain id, the format both apps write and read. null forgets it.
+ */
+export function keepOpenCart(saleId: string | null) {
+  try {
+    if (saleId) localStorage.setItem(POS_DRAFT_KEY, saleId);
+    else localStorage.removeItem(POS_DRAFT_KEY);
+  } catch {
+    /* storage disabled: the cart just is not carried over */
+  }
+}
+
+/**
+ * A kept cart is taken back only by its own cashier in its own warehouse (a shop
+ * PC is shared; the key is per browser). An unknown side ("") is not held
+ * against it.
+ */
+export function keptCartFits(
+  sale: { cashierUserId: string; warehouseId: string },
+  me: { userId: string; warehouseId: string },
+): boolean {
+  if (me.userId && sale.cashierUserId && sale.cashierUserId !== me.userId) return false;
+  if (me.warehouseId && sale.warehouseId && sale.warehouseId !== me.warehouseId) return false;
+  return true;
+}
+
 export function loadShowOutOfStock(): boolean {
   return localStorage.getItem(POS_SHOW_OOS_KEY) !== "0";
 }

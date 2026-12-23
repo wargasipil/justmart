@@ -27,20 +27,16 @@ $root     = (Resolve-Path (Join-Path $here "..\..")).Path
 $dist     = Join-Path $root "dist"
 $payload  = Join-Path $here "payload"
 $cache    = Join-Path $here ".cache"
-$embedDir = Join-Path $root "backend\internal\web\dist"
 
 New-Item -ItemType Directory -Force -Path $dist,$cache | Out-Null
 
 # --- 1. Build justmart.exe (SPA + migrations embedded) ------------------------
 $exe = Join-Path $dist "justmart.exe"
 if (-not $SkipExeBuild -or -not (Test-Path $exe)) {
-  Write-Host "Building frontend + Windows binary..."
-  Push-Location (Join-Path $root "frontend")
-  npm ci
-  npm run build
-  Pop-Location
-  Remove-Item -Recurse -Force (Join-Path $embedDir "assets") -ErrorAction SilentlyContinue
-  Copy-Item -Recurse -Force (Join-Path $root "frontend\dist\*") $embedDir
+  Write-Host "Building the web UIs + Windows binary..."
+  # frontend_v2 at / and the old screens at /lama (embed-web.ps1, = Makefile embed-web).
+  . (Join-Path $here "embed-web.ps1")
+  Build-EmbeddedWeb $root
   Push-Location (Join-Path $root "backend")
   $env:GOOS = "windows"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
   go build -ldflags "-s -w -X main.version=$AppVersion" -o $exe ./cmd/server

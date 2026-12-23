@@ -32,7 +32,7 @@ import {
 import { CostSection, HeadSection } from "./parts/FormHead";
 import { LinesSection } from "./parts/FormLines";
 import { KeptOffer } from "./parts/KeptOffer";
-import { dropPo, type KeptPo, keepPo, keptPo } from "./model/draft";
+import { adoptOldDraft, dropPo, type KeptPo, keepPo, keptPo } from "./model/draft";
 import { useAuth } from "../../lib/auth";
 import { asLike, NO_AGREED, useAgreed, useAllWarehouses, useCreatePo, useLowStock, usePo, useProducts, useSendPo, useUpdatePo } from "./queries";
 import { K, LIST, money, useLang } from "./words";
@@ -120,7 +120,13 @@ function FormView({ start, editing, warehouses, suggest, keepFor }: FormViewProp
   // A form kept from an earlier visit is OFFERED (Lanjutkan / Buang), never
   // applied unasked; while the offer is open nothing is kept, so ignoring it
   // cannot overwrite it.
-  const [offer, setOffer] = useState<KeptPo | null>(() => (keepFor ? keptPo(localStorage, keepFor) : null));
+  // An unfinished order the old screens kept (before v2.0.0, or at /lama) is
+  // moved over once, then offered like this form's own.
+  const [offer, setOffer] = useState<KeptPo | null>(() => {
+    if (!keepFor) return null;
+    adoptOldDraft(localStorage, keepFor, start.warehouseId);
+    return keptPo(localStorage, keepFor);
+  });
   useEffect(() => {
     if (keepFor && !offer && dirty) keepPo(localStorage, keepFor, form);
   }, [keepFor, offer, dirty, form]);

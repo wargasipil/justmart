@@ -221,6 +221,9 @@ func Build(ctx context.Context, opt Options) (res *Result, err error) {
 		rec.FrontendDir, rec.FrontendSource = opt.Frontend, "--frontend"
 	}
 	r.Logf("frontend %s (from %s)", rec.FrontendDir, rec.FrontendSource)
+	if rec.LegacyDir != "" {
+		r.Logf("frontend %s %s -> %s (the second SPA, at /lama)", rec.LegacyDir, rec.LegacyScript, rec.LegacyEmbedDir)
+	}
 	for _, n := range rec.Notes {
 		r.Logf("note     %s", n)
 	}

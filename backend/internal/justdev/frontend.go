@@ -55,6 +55,9 @@ type FrontendResult struct {
 	// reads ../frontend/src/gen, whose bare imports resolve from
 	// ../frontend/node_modules).
 	Shared []string `json:"shared_deps,omitempty"`
+	// Legacy is the second SPA built and embedded beside it ("frontend
+	// build:lama" since v2.0.0), empty when the commit embeds one.
+	Legacy string `json:"legacy,omitempty"`
 }
 
 var siblingRE = regexp.MustCompile(`\.\./([A-Za-z0-9_\-]+)/`)
@@ -159,6 +162,10 @@ func buildFrontend(ctx context.Context, r *Runner, wt *Worktree, rec Recipe, cac
 		return res, err
 	}
 	res.Cache, res.CacheHit = cache, hit
+	installed := map[string]bool{rec.FrontendDir: true}
+	for _, sib := range res.Shared {
+		installed[sib] = true
+	}
 
 	if err := r.Run(ctx, "npm run build ("+rec.FrontendDir+")", fe, nil, "npm", "run", "build"); err != nil {
 		return res, err
@@ -172,6 +179,32 @@ func buildFrontend(ctx context.Context, r *Runner, wt *Worktree, rec Recipe, cac
 	if err := CopyDir(dist, embed); err != nil {
 		return res, fmt.Errorf("copy %s/dist into %s: %w", rec.FrontendDir, rec.EmbedDir, err)
 	}
+	if rec.LegacyDir == "" {
+		return res, nil
+	}
+
+	// The second SPA (the old frontend at /lama): its own npm script and output
+	// folder, copied into its own embed dir, as the commit's embed-web does.
+	if !installed[rec.LegacyDir] {
+		if _, _, err := installDeps(ctx, r, wt, rec.LegacyDir, cacheRoot, nodeVersion); err != nil {
+			return res, err
+		}
+	}
+	lfe := filepath.Join(wt.Path, filepath.FromSlash(rec.LegacyDir))
+	label := "npm run " + rec.LegacyScript + " (" + rec.LegacyDir + ")"
+	if err := r.Run(ctx, label, lfe, nil, "npm", "run", rec.LegacyScript); err != nil {
+		return res, err
+	}
+	ldist := filepath.Join(lfe, filepath.FromSlash(rec.LegacyOut))
+	if _, err := os.Stat(filepath.Join(ldist, "index.html")); err != nil {
+		return res, fmt.Errorf("%s produced no %s/index.html", label, rec.LegacyOut)
+	}
+	lembed := filepath.Join(wt.Path, filepath.FromSlash(rec.LegacyEmbedDir))
+	_ = os.RemoveAll(filepath.Join(lembed, "assets"))
+	if err := CopyDir(ldist, lembed); err != nil {
+		return res, fmt.Errorf("copy %s/%s into %s: %w", rec.LegacyDir, rec.LegacyOut, rec.LegacyEmbedDir, err)
+	}
+	res.Legacy = rec.LegacyDir + " " + rec.LegacyScript
 	return res, nil
 }
 

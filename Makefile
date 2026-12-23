@@ -109,13 +109,24 @@ graph-viz: ## Emit graphify-out/GRAPH_TREE.html (browsable code tree)
 	graphify tree --label justmart
 
 # --- Packaging (single self-contained binary) --------------------------------
-# embed-web builds the SPA and copies it into the Go embed dir. `build` and
-# `dist-windows` then compile a single binary with the UI + migrations embedded.
+# embed-web builds the two SPAs and copies them into the Go embed dirs:
+# frontend_v2 (the app at "/") -> backend/internal/web/dist, and the old
+# frontend built for /lama (vite --base=/lama/, the emergency fallback that
+# config web.legacy_ui switches) -> backend/internal/web/dist_lama. `build` and
+# `dist-windows` then compile a single binary with both UIs + migrations.
+# frontend/ is installed first: frontend_v2 compiles its generated clients
+# (frontend/src/gen, the @gen alias). justdev reads these lines to build a
+# commit the same way (internal/justdev/recipe.go): keep their shape.
 embed-web:
 	npm --prefix frontend ci
-	npm --prefix frontend run build
-	rm -rf backend/internal/web/dist/assets
-	cp -r frontend/dist/. backend/internal/web/dist/
+	npm --prefix frontend_v2 ci
+	npm --prefix frontend_v2 run build
+	npm --prefix frontend run build:lama
+	rm -rf backend/internal/web/dist backend/internal/web/dist_lama
+	mkdir -p backend/internal/web/dist backend/internal/web/dist_lama
+	touch backend/internal/web/dist/.gitkeep backend/internal/web/dist_lama/.gitkeep
+	cp -r frontend_v2/dist/. backend/internal/web/dist/
+	cp -r frontend/dist-lama/. backend/internal/web/dist_lama/
 
 # Developer CLI -> bin/justdev(.exe). `bin/justdev build --commit <ref>` builds a
 # commit's full release set in a temporary git worktree (never this tree) into

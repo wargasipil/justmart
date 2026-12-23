@@ -108,7 +108,7 @@ export default function PosPage() {
     const copy = params.get("copy") ?? "";
     const kept = takeResepRoundTrip();
     void (async () => {
-      await cart.restore(kept.saleId, attachRx, kept.deferred);
+      await cart.restore(kept.saleId, attachRx, kept.deferred, { userId: user?.id ?? "", warehouseId: warehouse });
       if (copy) await cart.copyFrom(copy);
       if (attachRx || copy) setParams({}, { replace: true });
     })();

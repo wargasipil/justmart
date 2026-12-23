@@ -54,12 +54,17 @@ node_modules/
 *.tsbuildinfo
 # Build outputs: frontend bundle + the compiled single binary.
 /frontend/dist/
+# The old frontend as a release ships it (npm run build:lama, base /lama/).
+/frontend/dist-lama/
 /dist/
 
-# Embedded SPA: the build copies frontend/dist here before `go build`; keep the
+# Embedded SPAs: the build copies frontend_v2/dist (dist) and frontend/dist-lama
+# (dist_lama) here before `go build`; keep the
 # committed stub so //go:embed compiles, ignore everything the build drops in.
 /backend/internal/web/dist/*
 !/backend/internal/web/dist/.gitkeep
+/backend/internal/web/dist_lama/*
+!/backend/internal/web/dist_lama/.gitkeep
 
 # Storybook static build (`make storybook-build`)
 frontend/storybook-static/

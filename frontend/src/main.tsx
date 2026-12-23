@@ -247,6 +247,10 @@ const router = createBrowserRouter([
     ],
   },
 ], {
+  // A release serves this app under /lama (`npm run build:lama` = vite
+  // --base=/lama/; frontend_v2 is the app at "/"). BASE_URL is "/" in dev and
+  // in a plain build, so every route below stays root-relative either way.
+  basename: import.meta.env.BASE_URL.replace(/[/]+$/, "") || "/",
   // Opt in early to the router-level v7 behavior (silences its console
   // future-flag warning; no behavioral change for our routes).
   // v7_startTransition is a RouterProvider-level flag (set below), not here.

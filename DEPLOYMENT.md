@@ -224,6 +224,15 @@ log line: put the previous release back by hand (reinstall it / the previous ima
 (no `pg_dump`/`psql`, disk full) = no upgrade; `backup.pre_upgrade: false` (env
 `JUSTMART_BACKUP_PRE_UPGRADE=false`) skips the protection. Details: [docs/upgrade.md](docs/upgrade.md).
 
+### The old screens at /lama (v2.0.0)
+
+v2.0.0 serves the new screens at `/` and keeps the old ones at **`/lama`** as an emergency fallback: a
+cashier who is stuck opens `http://<shop PC>:<port>/lama` and keeps selling with the same login, warehouse,
+printer and open cart (a cart started in one is finished in the other). It is on by default, also for a
+config.yaml written before v2.0.0 (no key = on). Turn it off with `web.legacy_ui: false` in config.yaml, or
+`JUSTMART_LEGACY_UI=false` (Docker `.env`, Fly `[env]`: their config is read-only); `/lama` then opens `/`.
+Details: [docs/packaging.md](docs/packaging.md) "Two web UIs".
+
 ## Daily operations
 | Action | Docker | Windows |
 |---|---|---|
