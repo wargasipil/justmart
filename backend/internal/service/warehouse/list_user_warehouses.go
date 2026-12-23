@@ -2,7 +2,6 @@ package warehouse
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -10,6 +9,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -27,7 +27,7 @@ func (s *WarehouseService) ListUserWarehouses(
 		target = caller.UserID
 	}
 	if target != caller.UserID && caller.Role != "OWNER" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("can only list own memberships"))
+		return nil, errs.NotAllowed("warehouse.not_own", "list_user_warehouses")
 	}
 
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)

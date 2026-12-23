@@ -7,7 +7,7 @@ import (
 	"connectrpc.com/connect"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
-	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/errs"
 )
 
 func (s *WarehouseService) UpdateWarehouse(
@@ -20,7 +20,7 @@ func (s *WarehouseService) UpdateWarehouse(
 	}
 	name := strings.TrimSpace(req.Msg.Name)
 	if name == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "warehouse.name_required")
+		return nil, errs.Required("warehouse.name_required", "name")
 	}
 	updates := map[string]any{
 		"name":    name,

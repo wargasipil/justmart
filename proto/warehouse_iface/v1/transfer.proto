@@ -84,3 +84,20 @@ message ListTransfersResponse {
 
 message GetTransferRequest { string id = 1; }
 message GetTransferResponse { StockTransfer transfer = 1; }
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// SameWarehouseErr: from and to are the same warehouse
+// (token transfer.same_warehouse).
+message SameWarehouseErr {
+  string warehouse_id = 1;
+  string warehouse_name = 2;
+}
+
+// StockTransferServiceErr: a lot short in the source warehouse is the shared
+// CommonErr.lot_insufficient_stock.
+message StockTransferServiceErr {
+  oneof error {
+    SameWarehouseErr same_warehouse = 1;
+  }
+}

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -21,7 +22,7 @@ func (s *BatchService) ListBatchExpiryChanges(
 ) (*connect.Response[inventoryifacev1.ListBatchExpiryChangesResponse], error) {
 	batchID := strings.TrimSpace(req.Msg.BatchId)
 	if batchID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.batch_required")
+		return nil, errs.Required("batch.batch_required", "batch_id")
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 

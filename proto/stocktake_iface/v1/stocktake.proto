@@ -188,3 +188,48 @@ message GetStocktakeSummaryResponse {
   int32 variance_lines = 4;
   int64 last_completed_at = 5;   // 0 = never counted
 }
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// StocktakeNotDraftErr: the opname is no longer a draft, so it cannot change
+// (token stocktake.not_draft).
+message StocktakeNotDraftErr {
+  string stocktake_id = 1;
+  string stocktake_name = 2;
+  string status = 3;
+}
+
+// DraftOpenErr: this warehouse already has an opname in progress
+// (token stocktake.draft_open; the start dialog offers to open it).
+message DraftOpenErr {
+  string stocktake_id = 1;
+  string stocktake_name = 2;
+  string warehouse_name = 3;
+}
+
+// WriteOffKindMissingErr: a line marked "write off" has no write-off reason
+// (token stocktake.line_write_off_kind_missing).
+message WriteOffKindMissingErr {
+  string line_id = 1;
+  string product_name = 2;
+  string batch_number = 3;
+}
+
+// WriteOffPositiveErr: a line counted MORE than expected cannot be a write-off
+// (token stocktake.line_write_off_positive). variance is in unit_name.
+message WriteOffPositiveErr {
+  string line_id = 1;
+  string product_name = 2;
+  string batch_number = 3;
+  string unit_name = 4;
+  int64 variance = 5;
+}
+
+message StocktakeServiceErr {
+  oneof error {
+    StocktakeNotDraftErr not_draft = 1;
+    DraftOpenErr draft_open = 2;
+    WriteOffKindMissingErr write_off_kind_missing = 3;
+    WriteOffPositiveErr write_off_positive = 4;
+  }
+}

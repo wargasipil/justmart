@@ -2,7 +2,6 @@ package transfer
 
 import (
 	"context"
-	"errors"
 	"strings"
 	"time"
 
@@ -11,6 +10,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -29,25 +29,25 @@ func (s *RequestService) CreateTransferRequest(
 	}
 	from, to := req.Msg.FromWarehouseId, req.Msg.ToWarehouseId
 	if from == "" || to == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.warehouse_required")
+		return nil, errWarehouseRequired(from)
 	}
 	if from == to {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.same_warehouse")
+		return nil, errRequestSameWarehouse(s.db.WithContext(ctx), from)
 	}
 	if len(req.Msg.Lines) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.lines_required")
+		return nil, errLinesRequired()
 	}
 	seen := map[string]bool{}
 	pids := make([]string, 0, len(req.Msg.Lines))
 	for _, l := range req.Msg.Lines {
 		if l.Qty <= 0 {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.qty_invalid")
+			return nil, errQtyInvalid()
 		}
 		if l.ProductId == "" {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "transfer_request.product_not_found")
+			return nil, errs.Required("transfer_request.product_not_found", "product_id")
 		}
 		if seen[l.ProductId] {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "transfer_request.duplicate_product")
+			return nil, errDuplicateProduct(s.db.WithContext(ctx), l.ProductId)
 		}
 		seen[l.ProductId] = true
 		pids = append(pids, l.ProductId)
@@ -57,7 +57,7 @@ func (s *RequestService) CreateTransferRequest(
 		return nil, err
 	}
 	if !a.canSee(from, to) {
-		return nil, common.TokenError(connect.CodePermissionDenied, "transfer_request.not_allowed")
+		return nil, errRequestNotAllowed("request_transfer")
 	}
 
 	var id string
@@ -67,14 +67,14 @@ func (s *RequestService) CreateTransferRequest(
 			return connect.NewError(connect.CodeInternal, e)
 		}
 		if n != 2 {
-			return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.warehouse_inactive")
+			return errWarehouseUnusable(tx, "transfer_request.warehouse_inactive", from, to)
 		}
 		var found int64
 		if e := tx.Model(&model.Product{}).Where("id IN ? AND active", pids).Count(&found).Error; e != nil {
 			return connect.NewError(connect.CodeInternal, e)
 		}
 		if int(found) != len(pids) {
-			return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.product_not_found")
+			return errRequestProductUnusable(tx, pids)
 		}
 		no, e := assignRequestNo(tx, time.Now())
 		if e != nil {
@@ -101,10 +101,6 @@ func (s *RequestService) CreateTransferRequest(
 		return nil
 	})
 	if err != nil {
-		var ce *connect.Error
-		if errors.As(err, &ce) {
-			return nil, err
-		}
 		return nil, common.AsConnectErr(err)
 	}
 	out, err := s.one(ctx, a, id)

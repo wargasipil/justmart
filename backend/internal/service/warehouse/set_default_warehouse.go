@@ -9,6 +9,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -26,7 +27,7 @@ func (s *WarehouseService) SetDefaultWarehouse(
 		target = caller.UserID
 	}
 	if target != caller.UserID && caller.Role != "OWNER" {
-		return nil, connect.NewError(connect.CodePermissionDenied, errors.New("can only set own default"))
+		return nil, errs.NotAllowed("warehouse.not_own", "set_default_warehouse")
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -34,8 +35,7 @@ func (s *WarehouseService) SetDefaultWarehouse(
 		if err := tx.Where("user_id = ? AND warehouse_id = ?", target, req.Msg.WarehouseId).
 			First(&mem).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodePermissionDenied,
-					errors.New("user has no access to that warehouse"))
+				return errNoAccess(tx, target, req.Msg.WarehouseId)
 			}
 			return connect.NewError(connect.CodeInternal, err)
 		}

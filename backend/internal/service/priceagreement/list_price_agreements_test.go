@@ -70,10 +70,10 @@ func TestListPriceAgreements_ValidityFilter(t *testing.T) {
 		}))
 		require.NoError(t, err)
 	}
-	mk(pExp, uExp, lastYear, yesterday)     // expired (ended yesterday)
-	mk(pUp, uUp, tomorrow, nextYear)        // upcoming (starts tomorrow)
+	mk(pExp, uExp, lastYear, yesterday)       // expired (ended yesterday)
+	mk(pUp, uUp, tomorrow, nextYear)          // upcoming (starts tomorrow)
 	mk(pCurWin, uCurWin, yesterday, tomorrow) // current (windowed)
-	mk(pCurOpen, uCurOpen, "", "")          // current (open-ended, no dates)
+	mk(pCurOpen, uCurOpen, "", "")            // current (open-ended, no dates)
 
 	total := func(v inventoryifacev1.PriceAgreementValidity) int32 {
 		r, err := svc.ListPriceAgreements(ctx(), connect.NewRequest(&inventoryifacev1.ListPriceAgreementsRequest{

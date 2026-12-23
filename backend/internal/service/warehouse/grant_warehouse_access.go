@@ -2,12 +2,12 @@ package warehouse
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -16,8 +16,11 @@ func (s *WarehouseService) GrantWarehouseAccess(
 	ctx context.Context,
 	req *connect.Request[warehouseifacev1.GrantWarehouseAccessRequest],
 ) (*connect.Response[warehouseifacev1.GrantWarehouseAccessResponse], error) {
-	if req.Msg.UserId == "" || req.Msg.WarehouseId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("user_id and warehouse_id required"))
+	if req.Msg.UserId == "" {
+		return nil, errs.Required("warehouse.user_required", "user_id")
+	}
+	if req.Msg.WarehouseId == "" {
+		return nil, errs.Required("warehouse.warehouse_required", "warehouse_id")
 	}
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		mem := model.UserWarehouse{

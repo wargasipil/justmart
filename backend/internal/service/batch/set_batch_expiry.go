@@ -9,8 +9,10 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -38,27 +40,29 @@ func (s *BatchService) SetBatchExpiry(
 	}
 	batchID := strings.TrimSpace(req.Msg.BatchId)
 	if batchID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.batch_required")
+		return nil, errs.Required("batch.batch_required", "batch_id")
 	}
 	reason := strings.TrimSpace(req.Msg.Reason)
 	if reason == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.reason_required")
+		return nil, errs.Required("batch.reason_required", "reason")
 	}
 	// An edit is always a person's decision, never an estimate.
 	if req.Msg.ExpirySource == inventoryifacev1.ExpirySource_EXPIRY_SOURCE_DEFAULT {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.expiry_source_invalid")
+		return nil, errs.Invalid("batch.expiry_source_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "expiry_source", Rule: "allowed", Allowed: []string{"ENTERED", "NONE"}, Value: "DEFAULT",
+		})
 	}
 	newSource := common.ExpirySourceFromWire(int32(req.Msg.ExpirySource))
 	newExpiry, ok := common.LotExpiry(req.Msg.ExpiryDate, newSource)
 	if !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.expiry_invalid")
+		return nil, errDate("batch.expiry_invalid", "expiry_date", req.Msg.ExpiryDate)
 	}
 
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var b model.Batch
 		if e := common.RowLock(tx).Where("id = ?", batchID).First(&b).Error; e != nil {
 			if errors.Is(e, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("batch not found"))
+				return errBatchNotFound(batchID)
 			}
 			return connect.NewError(connect.CodeInternal, e)
 		}
@@ -73,7 +77,7 @@ func (s *BatchService) SetBatchExpiry(
 		}
 		if b.ExpiryDate.Format(common.DateLayout) == newExpiry.Format(common.DateLayout) &&
 			oldSource == newSource {
-			return common.TokenError(connect.CodeInvalidArgument, "batch.expiry_unchanged")
+			return errExpiryUnchanged(tx, &b)
 		}
 
 		if e := tx.Model(&model.Batch{}).Where("id = ?", b.ID).Updates(map[string]any{

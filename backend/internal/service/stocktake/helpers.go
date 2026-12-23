@@ -3,7 +3,6 @@ package stocktake
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
 
@@ -24,7 +23,7 @@ func (s *StocktakeService) addBatches(
 	batchIDs []string,
 ) (added int32, skipped int32, err error) {
 	if sessionID == "" {
-		return 0, 0, connect.NewError(connect.CodeInvalidArgument, errors.New("session_id required"))
+		return 0, 0, errSessionRequired()
 	}
 	if len(batchIDs) == 0 {
 		return 0, 0, nil
@@ -104,19 +103,18 @@ func applyStocktakeFilters(q *gorm.DB, f sessionFilterArgs) *gorm.DB {
 
 func lockDraftSession(tx *gorm.DB, id string) (*model.StocktakeSession, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("session_id required"))
+		return nil, errSessionRequired()
 	}
 	var sess model.StocktakeSession
 	err := common.RowLock(tx).Where("id = ?", id).First(&sess).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, errors.New("stocktake not found"))
+		return nil, errStocktakeNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if sess.Status != stocktakeStatusDraft {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			fmt.Errorf("stocktake is %s; only DRAFT sessions can be mutated", sess.Status))
+		return nil, errNotDraft(&sess)
 	}
 	return &sess, nil
 }

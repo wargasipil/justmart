@@ -11,6 +11,7 @@ import (
 
 	stocktakeifacev1 "github.com/justmart/backend/gen/stocktake_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -61,12 +62,10 @@ func (s *StocktakeService) CompleteStocktake(
 			variance := *l.CountedQty - l.ExpectedQty
 			if l.Disposition == dispositionWriteOff {
 				if l.WriteOffKind == nil || *l.WriteOffKind == "" {
-					return connect.NewError(connect.CodeFailedPrecondition,
-						fmt.Errorf("line %s: WRITE_OFF disposition requires a write_off_kind", l.ID))
+					return errWriteOffKindMissing(tx, &l)
 				}
 				if variance > 0 {
-					return connect.NewError(connect.CodeFailedPrecondition,
-						fmt.Errorf("line %s: positive variance (%d) cannot be a WRITE_OFF", l.ID, variance))
+					return errWriteOffPositive(tx, &l, variance)
 				}
 			}
 		}
@@ -107,8 +106,8 @@ func (s *StocktakeService) CompleteStocktake(
 				return connect.NewError(connect.CodeInternal, ierr)
 			}
 			if qty < 0 {
-				return connect.NewError(connect.CodeFailedPrecondition,
-					fmt.Errorf("line %s: applying variance would drive stock negative", l.ID))
+				return errs.LotInsufficientStock("stocktake.line_stock_negative",
+					common.LotShort(tx, l.BatchID, common.Deref(session.WarehouseID), qty-int64(variance), -int64(variance)))
 			}
 			movementsWritten++
 		}

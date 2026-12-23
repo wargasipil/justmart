@@ -2,13 +2,13 @@ package productpricetier
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -22,7 +22,7 @@ func (s *ProductPriceTierService) ListProductTierPrices(
 	req *connect.Request[inventoryifacev1.ListProductTierPricesRequest],
 ) (*connect.Response[inventoryifacev1.ListProductTierPricesResponse], error) {
 	if req.Msg.ProductId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("product_id required"))
+		return nil, errs.Required("product_price_tier.product_missing", "product_id")
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 

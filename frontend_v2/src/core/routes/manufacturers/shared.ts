@@ -19,7 +19,7 @@ export function useDebounced(value: string, ms = 250): string {
 }
 
 // friendly turns a failed RPC into the Error the kit's confirm / bulk toasts
-// show: the translated sentence (never a raw server token) and its code.
+// show: the translated sentence (never a raw server token).
 export function friendly(err: unknown): Error {
   return Object.assign(new Error(describeError(err)), { code: errorCode(err) });
 }

@@ -18,7 +18,7 @@ func (s *TransferService) loadTransfer(ctx context.Context, id string) (*warehou
 	var row model.StockTransfer
 	if err := s.db.WithContext(ctx).Where("id = ?", id).First(&row).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("transfer not found"))
+			return nil, errTransferNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

@@ -2,10 +2,18 @@ import { createRegistry, type DescMessage, type Message } from "@bufbuild/protob
 import { ConnectError } from "@connectrpc/connect";
 
 import { CommonErrSchema } from "@gen/error_iface/v1/error_pb";
+import { BatchServiceErrSchema } from "@gen/inventory_iface/v1/batch_pb";
+import { CategoryServiceErrSchema } from "@gen/inventory_iface/v1/category_pb";
+import { PriceAgreementServiceErrSchema } from "@gen/inventory_iface/v1/price_agreement_pb";
 import { ProductServiceErrSchema } from "@gen/inventory_iface/v1/product_pb";
+import { ProductPriceTierServiceErrSchema } from "@gen/inventory_iface/v1/product_price_tier_pb";
 import { SaleServiceErrSchema } from "@gen/pos_iface/v1/sale_pb";
 import { ShiftServiceErrSchema } from "@gen/pos_iface/v1/shift_pb";
 import { PrescriptionServiceErrSchema } from "@gen/prescription_iface/v1/prescription_pb";
+import { StocktakeServiceErrSchema } from "@gen/stocktake_iface/v1/stocktake_pb";
+import { StockTransferServiceErrSchema } from "@gen/warehouse_iface/v1/transfer_pb";
+import { TransferRequestServiceErrSchema } from "@gen/warehouse_iface/v1/transfer_request_pb";
+import { WarehouseServiceErrSchema } from "@gen/warehouse_iface/v1/warehouse_pb";
 
 import i18n, { appLang } from "./i18n";
 
@@ -26,6 +34,15 @@ export const TYPED_ERRORS: readonly DescMessage[] = [
   SaleServiceErrSchema,
   ShiftServiceErrSchema,
   PrescriptionServiceErrSchema,
+  // card E3: inventory
+  BatchServiceErrSchema,
+  StocktakeServiceErrSchema,
+  StockTransferServiceErrSchema,
+  TransferRequestServiceErrSchema,
+  WarehouseServiceErrSchema,
+  CategoryServiceErrSchema,
+  PriceAgreementServiceErrSchema,
+  ProductPriceTierServiceErrSchema,
 ];
 
 const registry = createRegistry(...TYPED_ERRORS);

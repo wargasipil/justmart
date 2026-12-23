@@ -7,7 +7,6 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // ArchiveCategory soft-deletes (active = false). It is REFUSED while the
@@ -30,14 +29,14 @@ func (s *CategoryService) ArchiveCategory(
 			return nil, connect.NewError(connect.CodeInternal, err)
 		}
 		if products > 0 {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "category.has_products")
+			return nil, errHasProducts(c, products)
 		}
 		subs, err := countActiveSubs(db, c.ID)
 		if err != nil {
 			return nil, connect.NewError(connect.CodeInternal, err)
 		}
 		if subs > 0 {
-			return nil, common.TokenError(connect.CodeFailedPrecondition, "category.has_subcategories")
+			return nil, errHasSubcategories(c, subs)
 		}
 		if err := db.Model(c).Update("active", false).Error; err != nil {
 			return nil, connect.NewError(connect.CodeInternal, err)

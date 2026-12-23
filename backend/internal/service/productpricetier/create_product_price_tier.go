@@ -50,7 +50,7 @@ func (s *ProductPriceTierService) CreateProductPriceTier(
 		}
 		if err := tx.Create(t).Error; err != nil {
 			// The unique index backstops a race with the pre-check above.
-			return common.TokenError(connect.CodeAlreadyExists, "product_price_tier.tier_taken")
+			return errTierTaken(s.db.WithContext(ctx), unit.ID, msg.MinQty, "")
 		}
 		return common.RecordTierPrice(tx, t, caller.UserID, time.Now())
 	})

@@ -39,17 +39,17 @@ func (s *RequestService) ApproveTransferRequest(
 			return e
 		}
 		if !a.canDecide(r.FromWarehouseID) {
-			return common.TokenError(connect.CodePermissionDenied, "transfer_request.not_allowed")
+			return errRequestNotAllowed("approve_transfer_request")
 		}
 		if r.Status != reqRequested {
-			return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.not_pending")
+			return errRequestNotPending(tx, r.ID)
 		}
 		var n int64
 		if e := tx.Model(&model.Warehouse{}).Where("id IN ? AND active", []string{r.FromWarehouseID, r.ToWarehouseID}).Count(&n).Error; e != nil {
 			return connect.NewError(connect.CodeInternal, e)
 		}
 		if n != 2 {
-			return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.warehouse_inactive")
+			return errWarehouseUnusable(tx, "transfer_request.warehouse_inactive", r.FromWarehouseID, r.ToWarehouseID)
 		}
 		var lines []model.TransferRequestLine
 		if e := tx.Where("request_id = ?", r.ID).Order("position ASC").Find(&lines).Error; e != nil {
@@ -71,7 +71,14 @@ func (s *RequestService) ApproveTransferRequest(
 		}
 		picks, short := allocate(lines, lots)
 		if len(short) > 0 || len(picks) == 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.insufficient_stock")
+			first := lines[0]
+			for _, l := range lines {
+				if len(short) > 0 && l.ProductID == short[0] {
+					first = l
+					break
+				}
+			}
+			return errRequestShort(tx, first, lots)
 		}
 		id, _, e := writeTransfer(ctx, tx, caller.UserID, r.FromWarehouseID, r.ToWarehouseID, r.Note, picks)
 		if e != nil {

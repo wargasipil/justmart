@@ -3,14 +3,16 @@ package category
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"unicode/utf8"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -45,12 +47,12 @@ func (s *CategoryService) load(ctx context.Context, id string) (*model.Category,
 
 func loadCategory(db *gorm.DB, id string) (*model.Category, error) {
 	if strings.TrimSpace(id) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("category.id_required", "id")
 	}
 	var c model.Category
 	err := db.Where("id = ?", id).First(&c).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("category %s not found", id))
+		return nil, errs.NotFound("category.not_found", "category", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -85,7 +87,10 @@ type form struct {
 // checkFoodCostTarget: basis points of the selling price, 0..10000 (card R2).
 func checkFoodCostTarget(bp int32) error {
 	if bp < 0 || bp > 10000 {
-		return common.TokenError(connect.CodeInvalidArgument, "category.food_cost_target_invalid")
+		// The form asks a percentage; the request carries basis points.
+		return errs.Invalid("category.food_cost_target_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "food_cost_target", Rule: "range", Min: 0, Max: 100,
+		})
 	}
 	return nil
 }
@@ -98,13 +103,13 @@ func readForm(name, parentID, note string, rx bool) (form, error) {
 		prescriptionOnly: rx,
 	}
 	if f.name == "" {
-		return f, common.TokenError(connect.CodeInvalidArgument, "category.required")
+		return f, errs.Required("category.required", "name")
 	}
 	if utf8.RuneCountInString(f.name) > MaxNameLen {
-		return f, common.TokenError(connect.CodeInvalidArgument, "category.name_too_long")
+		return f, errs.Invalid("category.name_too_long", &errorifacev1.InvalidFieldErr{Field: "name", Rule: "max_len", Max: MaxNameLen})
 	}
 	if utf8.RuneCountInString(f.note) > MaxNoteLen {
-		return f, common.TokenError(connect.CodeInvalidArgument, "category.note_too_long")
+		return f, errs.Invalid("category.note_too_long", &errorifacev1.InvalidFieldErr{Field: "note", Rule: "max_len", Max: MaxNoteLen})
 	}
 	return f, nil
 }
@@ -126,21 +131,21 @@ func assertParent(db *gorm.DB, parentID, selfID string) error {
 		return nil
 	}
 	if parentID == selfID {
-		return common.TokenError(connect.CodeInvalidArgument, "category.parent_invalid")
+		return errParentInvalid(parentID)
 	}
 	var parent model.Category
 	err := db.Where("id = ?", parentID).First(&parent).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return common.TokenError(connect.CodeInvalidArgument, "category.parent_invalid")
+		return errParentInvalid(parentID)
 	}
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !parent.Active {
-		return common.TokenError(connect.CodeFailedPrecondition, "category.parent_archived")
+		return errs.Archived("category.parent_archived", "category", parent.ID, parent.Name)
 	}
 	if parent.ParentID != nil {
-		return common.TokenError(connect.CodeInvalidArgument, "category.parent_not_group")
+		return errParentNotGroup(&parent)
 	}
 	if selfID != "" {
 		subs, err := countActiveSubs(db, selfID)
@@ -148,7 +153,7 @@ func assertParent(db *gorm.DB, parentID, selfID string) error {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		if subs > 0 {
-			return common.TokenError(connect.CodeFailedPrecondition, "category.group_has_subcategories")
+			return errGroupHasSubcategories(db, selfID, subs)
 		}
 	}
 	return nil
@@ -170,12 +175,12 @@ func assertUniqueName(db *gorm.DB, name, parentID, excludeID string) error {
 		where += " AND id <> ?"
 		args = append(args, excludeID)
 	}
-	taken, err := common.ExistsBy(db, &model.Category{}, where, args...)
-	if err != nil {
+	var other []model.Category
+	if err := db.Select("id", "name").Where(where, args...).Limit(1).Find(&other).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
-	if taken {
-		return common.TokenError(connect.CodeAlreadyExists, "category.name_taken")
+	if len(other) > 0 {
+		return errs.Taken("category.name_taken", "category", "name", name, other[0].ID, other[0].Name)
 	}
 	return nil
 }

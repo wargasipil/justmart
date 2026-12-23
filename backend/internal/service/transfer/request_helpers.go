@@ -143,13 +143,11 @@ func (a access) awaiting(q *gorm.DB) *gorm.DB {
 	return q.Where("transfer_requests.from_warehouse_id IN ?", ids)
 }
 
-var errNotFound = common.TokenError(connect.CodeNotFound, "transfer_request.not_found")
-
 // loadVisible reads one request the caller may see (NotFound otherwise, so a
 // request outside the caller's warehouses is not even confirmed to exist).
 func (s *RequestService) loadVisible(ctx context.Context, db *gorm.DB, a access, id string, lock bool) (*model.TransferRequest, error) {
 	if id == "" {
-		return nil, errNotFound
+		return nil, errRequestNotFound(id)
 	}
 	q := db.WithContext(ctx)
 	if lock {
@@ -158,12 +156,12 @@ func (s *RequestService) loadVisible(ctx context.Context, db *gorm.DB, a access,
 	var r model.TransferRequest
 	if err := q.Where("id = ?", id).First(&r).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errNotFound
+			return nil, errRequestNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	if !a.canSee(r.FromWarehouseID, r.ToWarehouseID) {
-		return nil, errNotFound
+		return nil, errRequestNotFound(id)
 	}
 	return &r, nil
 }
@@ -455,7 +453,7 @@ func (s *RequestService) one(ctx context.Context, a access, id string) (*warehou
 	var r model.TransferRequest
 	if err := s.db.WithContext(ctx).Where("id = ?", id).First(&r).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errNotFound
+			return nil, errRequestNotFound(id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
@@ -486,7 +484,7 @@ func decide(tx *gorm.DB, id, status, userID string, extra map[string]any) error 
 		return connect.NewError(connect.CodeInternal, res.Error)
 	}
 	if res.RowsAffected != 1 {
-		return common.TokenError(connect.CodeFailedPrecondition, "transfer_request.not_pending")
+		return errRequestNotPending(tx, id)
 	}
 	return nil
 }

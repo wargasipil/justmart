@@ -2,14 +2,12 @@ package unit
 
 import (
 	"context"
-	"fmt"
 	"strings"
 
 	"connectrpc.com/connect"
 
 	unitifacev1 "github.com/justmart/backend/gen/unit_iface/v1"
 	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 func (u *UnitService) CreateUnitBase(
@@ -18,12 +16,14 @@ func (u *UnitService) CreateUnitBase(
 ) (*connect.Response[unitifacev1.CreateUnitBaseResponse], error) {
 	name := strings.TrimSpace(req.Msg.Name)
 	if name == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "unit.name_required")
+		return nil, errNameRequired()
+	}
+	if e := baseNameTaken(u.db.WithContext(ctx), name, ""); e != nil {
+		return nil, e
 	}
 	row := model.UnitBase{Name: name, Active: true}
 	if err := u.db.WithContext(ctx).Create(&row).Error; err != nil {
-		return nil, connect.NewError(connect.CodeAlreadyExists,
-			fmt.Errorf("base unit %q already exists or DB error: %w", name, err))
+		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	return connect.NewResponse(&unitifacev1.CreateUnitBaseResponse{
 		Base: baseToProto(&row, nil),

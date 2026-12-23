@@ -3,14 +3,16 @@ package productdiscount
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -22,12 +24,12 @@ const (
 
 func (s *ProductDiscountService) load(ctx context.Context, id string) (*model.ProductDiscount, error) {
 	if strings.TrimSpace(id) == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("product_discount.id_required", "id")
 	}
 	var d model.ProductDiscount
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&d).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("product discount %s not found", id))
+		return nil, errs.NotFound("product_discount.not_found", "product_discount", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -69,7 +71,9 @@ func resolveMinQtyUnit(ctx context.Context, db *gorm.DB, productID, unitID strin
 	err := db.WithContext(ctx).
 		Where("id = ? AND product_id = ? AND active", unitID, productID).First(&u).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, "", 0, common.TokenError(connect.CodeFailedPrecondition, "product_discount.unit_invalid")
+		return nil, "", 0, errs.Common(connect.CodeFailedPrecondition, "product_discount.unit_invalid", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "unit", Id: unitID}},
+		})
 	}
 	if err != nil {
 		return nil, "", 0, connect.NewError(connect.CodeInternal, err)
@@ -85,10 +89,10 @@ func resolveMinQtyUnit(ctx context.Context, db *gorm.DB, productID, unitID strin
 // ("" → PERCENT). value is minor units when FIXED, basis points when PERCENT.
 func validateDiscount(discType string, value int64, minQty int32) (string, error) {
 	if value < 0 {
-		return "", common.TokenError(connect.CodeInvalidArgument, "product_discount.value_invalid")
+		return "", errs.Min("product_discount.value_invalid", "value", 0)
 	}
 	if minQty < 0 {
-		return "", common.TokenError(connect.CodeInvalidArgument, "product_discount.threshold_invalid")
+		return "", errs.Min("product_discount.threshold_invalid", "min_qty", 0)
 	}
 	t := strings.TrimSpace(discType)
 	if t == "" {
@@ -97,25 +101,31 @@ func validateDiscount(discType string, value int64, minQty int32) (string, error
 	switch t {
 	case discountFixed:
 	case discountPercent:
-		if value > 10000 { // > 100.00%
-			return "", common.TokenError(connect.CodeInvalidArgument, "product_discount.value_invalid")
+		if value > 10000 { // > 100.00% (the form asks a percentage)
+			return "", errs.Invalid("product_discount.value_invalid", &errorifacev1.InvalidFieldErr{
+				Field: "value", Rule: "range", Min: 0, Max: 100,
+			})
 		}
 	default:
-		return "", common.TokenError(connect.CodeInvalidArgument, "product_discount.type_invalid")
+		return "", errs.Invalid("product_discount.type_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "discount_type", Rule: "allowed", Allowed: []string{discountFixed, discountPercent}, Value: t,
+		})
 	}
 	return t, nil
 }
 
 func productExists(db *gorm.DB, productID string) error {
 	if strings.TrimSpace(productID) == "" {
-		return common.TokenError(connect.CodeInvalidArgument, "product_discount.product_missing")
+		return errs.Required("product_discount.product_missing", "product_id")
 	}
 	ok, err := common.ExistsBy(db, &model.Product{}, "id = ?", productID)
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !ok {
-		return common.TokenError(connect.CodeFailedPrecondition, "product_discount.product_missing")
+		return errs.Common(connect.CodeFailedPrecondition, "product_discount.product_missing", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "product", Id: productID}},
+		})
 	}
 	return nil
 }
@@ -136,7 +146,7 @@ func parseExpiry(s string) (*time.Time, error) {
 	}
 	t, err := time.Parse(common.DateLayout, s)
 	if err != nil {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "product_discount.bad_expiry")
+		return nil, errs.Invalid("product_discount.bad_expiry", &errorifacev1.InvalidFieldErr{Field: "expires_at", Rule: "date", Value: s})
 	}
 	return &t, nil
 }

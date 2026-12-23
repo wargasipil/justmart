@@ -7,8 +7,7 @@ import (
 	"connectrpc.com/connect"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
-	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
+	"github.com/justmart/backend/internal/errs"
 )
 
 // UpdatePriceAgreement edits an existing agreement. supplier_id/product_id are
@@ -25,21 +24,21 @@ func (s *PriceAgreementService) UpdatePriceAgreement(
 	}
 	unitID := strings.TrimSpace(req.Msg.ProductUnitId)
 	if unitID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.required")
+		return nil, errs.Required("price_agreement.required", "product_unit_id")
 	}
 	if req.Msg.Price < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.price_invalid")
+		return nil, errs.Min("price_agreement.price_invalid", "price", 0)
 	}
-	validFrom, err := parseDate(req.Msg.ValidFrom)
+	validFrom, err := parseDate(req.Msg.ValidFrom, "valid_from")
 	if err != nil {
 		return nil, err
 	}
-	validUntil, err := parseDate(req.Msg.ValidUntil)
+	validUntil, err := parseDate(req.Msg.ValidUntil, "valid_until")
 	if err != nil {
 		return nil, err
 	}
 	if validFrom != nil && validUntil != nil && validUntil.Before(*validFrom) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.bad_dates")
+		return nil, errDatesInvalid(validFrom, validUntil)
 	}
 
 	db := s.db.WithContext(ctx)
@@ -48,12 +47,10 @@ func (s *PriceAgreementService) UpdatePriceAgreement(
 		return nil, err
 	}
 	if pa.Active {
-		if taken, e := common.ExistsBy(db, &model.PriceAgreement{},
-			"supplier_id = ? AND product_id = ? AND product_unit_id = ? AND active AND id <> ?",
-			pa.SupplierID, pa.ProductID, unitID, pa.ID); e != nil {
+		if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, unitID, pa.ID); e != nil {
 			return nil, connect.NewError(connect.CodeInternal, e)
-		} else if taken {
-			return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+		} else if holder != "" {
+			return nil, errExists(db, pa.SupplierID, pa.ProductID, unitID, holder)
 		}
 	}
 
@@ -67,7 +64,7 @@ func (s *PriceAgreementService) UpdatePriceAgreement(
 		"note":            strings.TrimSpace(req.Msg.Note),
 	}
 	if err := db.Model(pa).Updates(updates).Error; err != nil {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+		return nil, errExists(db, pa.SupplierID, pa.ProductID, unitID, "")
 	}
 	// Reload for the fresh snapshot/values in the response.
 	pa, err = s.load(ctx, pa.ID)

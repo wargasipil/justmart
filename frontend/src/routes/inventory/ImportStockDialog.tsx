@@ -1,12 +1,14 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import { Badge, Box, Button, HStack, Stack, Table, Text } from "@chakra-ui/react";
 import { Download, FileUp, Upload } from "lucide-react";
+import { ConnectError } from "@connectrpc/connect";
 import { useTranslation } from "react-i18next";
 
 import EntityDialog from "../../components/EntityDialog";
 import { ImportStockStatus } from "../../gen/inventory_iface/v1/batch_pb";
 import { downloadCsv, parseCsv } from "../../lib/csv";
 import { formatMoney } from "../../lib/format";
+import { translateServerError } from "../../lib/serverErrors";
 import { toast } from "../../lib/toaster";
 import { useImportStockMutation } from "../../queries/batches";
 
@@ -195,7 +197,8 @@ export default function ImportStockDialog({
       });
       const errors = res.results
         .filter((x) => x.status === ImportStockStatus.ERROR)
-        .map((x) => ({ sku: x.sku, message: x.message }));
+        // A row's message is a stable token (card E3): shown as its text.
+        .map((x) => ({ sku: x.sku, message: translateServerError(new ConnectError(x.message)) ?? x.message }));
       setResult({ created: res.created, skipped: res.skipped, errored: res.errored, errors });
       toast.success(
         t("inventory.batches.importSummary", {

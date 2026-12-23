@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file inventory_iface/v1/category.proto.
  */
 export const file_inventory_iface_v1_category: GenFile = /*@__PURE__*/
-  fileDesc("CiFpbnZlbnRvcnlfaWZhY2UvdjEvY2F0ZWdvcnkucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSKAAgoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglwYXJlbnRfaWQYAyABKAkSDAoEbm90ZRgEIAEoCRIZChFwcmVzY3JpcHRpb25fb25seRgFIAEoCBIOCgZhY3RpdmUYBiABKAgSEgoKY3JlYXRlZF9hdBgHIAEoAxISCgpjcmVhdGVkX2J5GAggASgJEhcKD2NyZWF0ZWRfYnlfbmFtZRgJIAEoCRIVCg1wcm9kdWN0X2NvdW50GAogASgFEhkKEXN1YmNhdGVnb3J5X2NvdW50GAsgASgFEhsKE2Zvb2RfY29zdF90YXJnZXRfYnAYDCABKAUidgoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEg0KBXF1ZXJ5GAQgASgJEhUKDW9ubHlfYXJjaGl2ZWQYBSABKAgiWQoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRIwCgpjYXRlZ29yaWVzGAEgAygLMhwuaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5Eg0KBXRvdGFsGAIgASgFIiAKEkdldENhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJFChNHZXRDYXRlZ29yeVJlc3BvbnNlEi4KCGNhdGVnb3J5GAEgASgLMhwuaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5In4KFUNyZWF0ZUNhdGVnb3J5UmVxdWVzdBIMCgRuYW1lGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRIMCgRub3RlGAMgASgJEhkKEXByZXNjcmlwdGlvbl9vbmx5GAQgASgIEhsKE2Zvb2RfY29zdF90YXJnZXRfYnAYBSABKAUiSAoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSKnAQoVVXBkYXRlQ2F0ZWdvcnlSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJcGFyZW50X2lkGAMgASgJEgwKBG5vdGUYBCABKAkSGQoRcHJlc2NyaXB0aW9uX29ubHkYBSABKAgSIAoTZm9vZF9jb3N0X3RhcmdldF9icBgGIAEoBUgAiAEBQhYKFF9mb29kX2Nvc3RfdGFyZ2V0X2JwIkgKFlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USLgoIY2F0ZWdvcnkYASABKAsyHC5pbnZlbnRvcnlfaWZhY2UudjEuQ2F0ZWdvcnkiJAoWQXJjaGl2ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJJChdBcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSImChhVbmFyY2hpdmVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkiSwoZVW5hcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSI3ChdTZWFyY2hDYXRlZ29yaWVzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRINCgVsaW1pdBgCIAEoBSJMChhTZWFyY2hDYXRlZ29yaWVzUmVzcG9uc2USMAoKY2F0ZWdvcmllcxgBIAMoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSI6CgtDYXRlZ29yeVJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXBhcmVudF9pZBgDIAEoCSInChhSZXNvbHZlQ2F0ZWdvcmllc1JlcXVlc3QSCwoDaWRzGAEgAygJIlAKGVJlc29sdmVDYXRlZ29yaWVzUmVzcG9uc2USMwoKY2F0ZWdvcmllcxgBIAMoCzIfLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeVJlZjK0BwoPQ2F0ZWdvcnlTZXJ2aWNlEnIKDkxpc3RDYXRlZ29yaWVzEikuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RDYXRlZ29yaWVzUmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5MaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlIgmKtRgFAQIDBAUSaAoLR2V0Q2F0ZWdvcnkSJi5pbnZlbnRvcnlfaWZhY2UudjEuR2V0Q2F0ZWdvcnlSZXF1ZXN0GicuaW52ZW50b3J5X2lmYWNlLnYxLkdldENhdGVnb3J5UmVzcG9uc2UiCIq1GAQBAgMEEm8KDkNyZWF0ZUNhdGVnb3J5EikuaW52ZW50b3J5X2lmYWNlLnYxLkNyZWF0ZUNhdGVnb3J5UmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5DcmVhdGVDYXRlZ29yeVJlc3BvbnNlIgaKtRgCAQISbwoOVXBkYXRlQ2F0ZWdvcnkSKS5pbnZlbnRvcnlfaWZhY2UudjEuVXBkYXRlQ2F0ZWdvcnlSZXF1ZXN0GiouaW52ZW50b3J5X2lmYWNlLnYxLlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2UiBoq1GAIBAhJyCg9BcmNoaXZlQ2F0ZWdvcnkSKi5pbnZlbnRvcnlfaWZhY2UudjEuQXJjaGl2ZUNhdGVnb3J5UmVxdWVzdBorLmludmVudG9yeV9pZmFjZS52MS5BcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZSIGirUYAgECEngKEVVuYXJjaGl2ZUNhdGVnb3J5EiwuaW52ZW50b3J5X2lmYWNlLnYxLlVuYXJjaGl2ZUNhdGVnb3J5UmVxdWVzdBotLmludmVudG9yeV9pZmFjZS52MS5VbmFyY2hpdmVDYXRlZ29yeVJlc3BvbnNlIgaKtRgCAQISdwoQU2VhcmNoQ2F0ZWdvcmllcxIrLmludmVudG9yeV9pZmFjZS52MS5TZWFyY2hDYXRlZ29yaWVzUmVxdWVzdBosLmludmVudG9yeV9pZmFjZS52MS5TZWFyY2hDYXRlZ29yaWVzUmVzcG9uc2UiCIq1GAQBAgMEEnoKEVJlc29sdmVDYXRlZ29yaWVzEiwuaW52ZW50b3J5X2lmYWNlLnYxLlJlc29sdmVDYXRlZ29yaWVzUmVxdWVzdBotLmludmVudG9yeV9pZmFjZS52MS5SZXNvbHZlQ2F0ZWdvcmllc1Jlc3BvbnNlIgiKtRgEAQIDBEJFWkNnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL2ludmVudG9yeV9pZmFjZS92MTtpbnZlbnRvcnlpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
+  fileDesc("CiFpbnZlbnRvcnlfaWZhY2UvdjEvY2F0ZWdvcnkucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSKAAgoIQ2F0ZWdvcnkSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIRCglwYXJlbnRfaWQYAyABKAkSDAoEbm90ZRgEIAEoCRIZChFwcmVzY3JpcHRpb25fb25seRgFIAEoCBIOCgZhY3RpdmUYBiABKAgSEgoKY3JlYXRlZF9hdBgHIAEoAxISCgpjcmVhdGVkX2J5GAggASgJEhcKD2NyZWF0ZWRfYnlfbmFtZRgJIAEoCRIVCg1wcm9kdWN0X2NvdW50GAogASgFEhkKEXN1YmNhdGVnb3J5X2NvdW50GAsgASgFEhsKE2Zvb2RfY29zdF90YXJnZXRfYnAYDCABKAUidgoVTGlzdENhdGVnb3JpZXNSZXF1ZXN0EhgKEGluY2x1ZGVfaW5hY3RpdmUYASABKAgSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEg0KBXF1ZXJ5GAQgASgJEhUKDW9ubHlfYXJjaGl2ZWQYBSABKAgiWQoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRIwCgpjYXRlZ29yaWVzGAEgAygLMhwuaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5Eg0KBXRvdGFsGAIgASgFIiAKEkdldENhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJFChNHZXRDYXRlZ29yeVJlc3BvbnNlEi4KCGNhdGVnb3J5GAEgASgLMhwuaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5In4KFUNyZWF0ZUNhdGVnb3J5UmVxdWVzdBIMCgRuYW1lGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRIMCgRub3RlGAMgASgJEhkKEXByZXNjcmlwdGlvbl9vbmx5GAQgASgIEhsKE2Zvb2RfY29zdF90YXJnZXRfYnAYBSABKAUiSAoWQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSKnAQoVVXBkYXRlQ2F0ZWdvcnlSZXF1ZXN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSEQoJcGFyZW50X2lkGAMgASgJEgwKBG5vdGUYBCABKAkSGQoRcHJlc2NyaXB0aW9uX29ubHkYBSABKAgSIAoTZm9vZF9jb3N0X3RhcmdldF9icBgGIAEoBUgAiAEBQhYKFF9mb29kX2Nvc3RfdGFyZ2V0X2JwIkgKFlVwZGF0ZUNhdGVnb3J5UmVzcG9uc2USLgoIY2F0ZWdvcnkYASABKAsyHC5pbnZlbnRvcnlfaWZhY2UudjEuQ2F0ZWdvcnkiJAoWQXJjaGl2ZUNhdGVnb3J5UmVxdWVzdBIKCgJpZBgBIAEoCSJJChdBcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSImChhVbmFyY2hpdmVDYXRlZ29yeVJlcXVlc3QSCgoCaWQYASABKAkiSwoZVW5hcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZRIuCghjYXRlZ29yeRgBIAEoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSI3ChdTZWFyY2hDYXRlZ29yaWVzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRINCgVsaW1pdBgCIAEoBSJMChhTZWFyY2hDYXRlZ29yaWVzUmVzcG9uc2USMAoKY2F0ZWdvcmllcxgBIAMoCzIcLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeSI6CgtDYXRlZ29yeVJlZhIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXBhcmVudF9pZBgDIAEoCSInChhSZXNvbHZlQ2F0ZWdvcmllc1JlcXVlc3QSCwoDaWRzGAEgAygJIlAKGVJlc29sdmVDYXRlZ29yaWVzUmVzcG9uc2USMwoKY2F0ZWdvcmllcxgBIAMoCzIfLmludmVudG9yeV9pZmFjZS52MS5DYXRlZ29yeVJlZiJbChZDYXRlZ29yeUhhc1Byb2R1Y3RzRXJyEhMKC2NhdGVnb3J5X2lkGAEgASgJEhUKDWNhdGVnb3J5X25hbWUYAiABKAkSFQoNcHJvZHVjdF9jb3VudBgDIAEoAyJkChtDYXRlZ29yeUhhc1N1YmNhdGVnb3JpZXNFcnISEwoLY2F0ZWdvcnlfaWQYASABKAkSFQoNY2F0ZWdvcnlfbmFtZRgCIAEoCRIZChFzdWJjYXRlZ29yeV9jb3VudBgDIAEoAyI7ChFQYXJlbnROb3RHcm91cEVychIRCglwYXJlbnRfaWQYASABKAkSEwoLcGFyZW50X25hbWUYAiABKAkiJQoQUGFyZW50SW52YWxpZEVychIRCglwYXJlbnRfaWQYASABKAkihgMKEkNhdGVnb3J5U2VydmljZUVychJCCgxoYXNfcHJvZHVjdHMYASABKAsyKi5pbnZlbnRvcnlfaWZhY2UudjEuQ2F0ZWdvcnlIYXNQcm9kdWN0c0VyckgAEkwKEWhhc19zdWJjYXRlZ29yaWVzGAIgASgLMi8uaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5SGFzU3ViY2F0ZWdvcmllc0VyckgAElIKF2dyb3VwX2hhc19zdWJjYXRlZ29yaWVzGAMgASgLMi8uaW52ZW50b3J5X2lmYWNlLnYxLkNhdGVnb3J5SGFzU3ViY2F0ZWdvcmllc0VyckgAEkEKEHBhcmVudF9ub3RfZ3JvdXAYBCABKAsyJS5pbnZlbnRvcnlfaWZhY2UudjEuUGFyZW50Tm90R3JvdXBFcnJIABI+Cg5wYXJlbnRfaW52YWxpZBgFIAEoCzIkLmludmVudG9yeV9pZmFjZS52MS5QYXJlbnRJbnZhbGlkRXJySABCBwoFZXJyb3IytAcKD0NhdGVnb3J5U2VydmljZRJyCg5MaXN0Q2F0ZWdvcmllcxIpLmludmVudG9yeV9pZmFjZS52MS5MaXN0Q2F0ZWdvcmllc1JlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdENhdGVnb3JpZXNSZXNwb25zZSIJirUYBQECAwQFEmgKC0dldENhdGVnb3J5EiYuaW52ZW50b3J5X2lmYWNlLnYxLkdldENhdGVnb3J5UmVxdWVzdBonLmludmVudG9yeV9pZmFjZS52MS5HZXRDYXRlZ29yeVJlc3BvbnNlIgiKtRgEAQIDBBJvCg5DcmVhdGVDYXRlZ29yeRIpLmludmVudG9yeV9pZmFjZS52MS5DcmVhdGVDYXRlZ29yeVJlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuQ3JlYXRlQ2F0ZWdvcnlSZXNwb25zZSIGirUYAgECEm8KDlVwZGF0ZUNhdGVnb3J5EikuaW52ZW50b3J5X2lmYWNlLnYxLlVwZGF0ZUNhdGVnb3J5UmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5VcGRhdGVDYXRlZ29yeVJlc3BvbnNlIgaKtRgCAQIScgoPQXJjaGl2ZUNhdGVnb3J5EiouaW52ZW50b3J5X2lmYWNlLnYxLkFyY2hpdmVDYXRlZ29yeVJlcXVlc3QaKy5pbnZlbnRvcnlfaWZhY2UudjEuQXJjaGl2ZUNhdGVnb3J5UmVzcG9uc2UiBoq1GAIBAhJ4ChFVbmFyY2hpdmVDYXRlZ29yeRIsLmludmVudG9yeV9pZmFjZS52MS5VbmFyY2hpdmVDYXRlZ29yeVJlcXVlc3QaLS5pbnZlbnRvcnlfaWZhY2UudjEuVW5hcmNoaXZlQ2F0ZWdvcnlSZXNwb25zZSIGirUYAgECEncKEFNlYXJjaENhdGVnb3JpZXMSKy5pbnZlbnRvcnlfaWZhY2UudjEuU2VhcmNoQ2F0ZWdvcmllc1JlcXVlc3QaLC5pbnZlbnRvcnlfaWZhY2UudjEuU2VhcmNoQ2F0ZWdvcmllc1Jlc3BvbnNlIgiKtRgEAQIDBBJ6ChFSZXNvbHZlQ2F0ZWdvcmllcxIsLmludmVudG9yeV9pZmFjZS52MS5SZXNvbHZlQ2F0ZWdvcmllc1JlcXVlc3QaLS5pbnZlbnRvcnlfaWZhY2UudjEuUmVzb2x2ZUNhdGVnb3JpZXNSZXNwb25zZSIIirUYBAECAwRCRVpDZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9pbnZlbnRvcnlfaWZhY2UvdjE7aW52ZW50b3J5aWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
 
 /**
  * A category ("kategori") groups the catalog for browsing: a GROUP
@@ -503,6 +503,159 @@ export type ResolveCategoriesResponse = Message<"inventory_iface.v1.ResolveCateg
  */
 export const ResolveCategoriesResponseSchema: GenMessage<ResolveCategoriesResponse> = /*@__PURE__*/
   messageDesc(file_inventory_iface_v1_category, 17);
+
+/**
+ * CategoryHasProductsErr: active products still use the category, so it
+ * cannot be archived (token category.has_products).
+ *
+ * @generated from message inventory_iface.v1.CategoryHasProductsErr
+ */
+export type CategoryHasProductsErr = Message<"inventory_iface.v1.CategoryHasProductsErr"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string category_name = 2;
+   */
+  categoryName: string;
+
+  /**
+   * @generated from field: int64 product_count = 3;
+   */
+  productCount: bigint;
+};
+
+/**
+ * Describes the message inventory_iface.v1.CategoryHasProductsErr.
+ * Use `create(CategoryHasProductsErrSchema)` to create a new message.
+ */
+export const CategoryHasProductsErrSchema: GenMessage<CategoryHasProductsErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_category, 18);
+
+/**
+ * CategoryHasSubcategoriesErr: a group still holds active sub-categories, so
+ * it cannot be archived (token category.has_subcategories) or moved under
+ * another group (token category.group_has_subcategories).
+ *
+ * @generated from message inventory_iface.v1.CategoryHasSubcategoriesErr
+ */
+export type CategoryHasSubcategoriesErr = Message<"inventory_iface.v1.CategoryHasSubcategoriesErr"> & {
+  /**
+   * @generated from field: string category_id = 1;
+   */
+  categoryId: string;
+
+  /**
+   * @generated from field: string category_name = 2;
+   */
+  categoryName: string;
+
+  /**
+   * @generated from field: int64 subcategory_count = 3;
+   */
+  subcategoryCount: bigint;
+};
+
+/**
+ * Describes the message inventory_iface.v1.CategoryHasSubcategoriesErr.
+ * Use `create(CategoryHasSubcategoriesErrSchema)` to create a new message.
+ */
+export const CategoryHasSubcategoriesErrSchema: GenMessage<CategoryHasSubcategoriesErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_category, 19);
+
+/**
+ * ParentNotGroupErr: the chosen parent is itself a sub-category; there are
+ * only two levels (token category.parent_not_group).
+ *
+ * @generated from message inventory_iface.v1.ParentNotGroupErr
+ */
+export type ParentNotGroupErr = Message<"inventory_iface.v1.ParentNotGroupErr"> & {
+  /**
+   * @generated from field: string parent_id = 1;
+   */
+  parentId: string;
+
+  /**
+   * @generated from field: string parent_name = 2;
+   */
+  parentName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ParentNotGroupErr.
+ * Use `create(ParentNotGroupErrSchema)` to create a new message.
+ */
+export const ParentNotGroupErrSchema: GenMessage<ParentNotGroupErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_category, 20);
+
+/**
+ * ParentInvalidErr: the chosen parent is the category itself or does not
+ * exist (token category.parent_invalid).
+ *
+ * @generated from message inventory_iface.v1.ParentInvalidErr
+ */
+export type ParentInvalidErr = Message<"inventory_iface.v1.ParentInvalidErr"> & {
+  /**
+   * @generated from field: string parent_id = 1;
+   */
+  parentId: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ParentInvalidErr.
+ * Use `create(ParentInvalidErrSchema)` to create a new message.
+ */
+export const ParentInvalidErrSchema: GenMessage<ParentInvalidErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_category, 21);
+
+/**
+ * @generated from message inventory_iface.v1.CategoryServiceErr
+ */
+export type CategoryServiceErr = Message<"inventory_iface.v1.CategoryServiceErr"> & {
+  /**
+   * @generated from oneof inventory_iface.v1.CategoryServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: inventory_iface.v1.CategoryHasProductsErr has_products = 1;
+     */
+    value: CategoryHasProductsErr;
+    case: "hasProducts";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.CategoryHasSubcategoriesErr has_subcategories = 2;
+     */
+    value: CategoryHasSubcategoriesErr;
+    case: "hasSubcategories";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.CategoryHasSubcategoriesErr group_has_subcategories = 3;
+     */
+    value: CategoryHasSubcategoriesErr;
+    case: "groupHasSubcategories";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ParentNotGroupErr parent_not_group = 4;
+     */
+    value: ParentNotGroupErr;
+    case: "parentNotGroup";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ParentInvalidErr parent_invalid = 5;
+     */
+    value: ParentInvalidErr;
+    case: "parentInvalid";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message inventory_iface.v1.CategoryServiceErr.
+ * Use `create(CategoryServiceErrSchema)` to create a new message.
+ */
+export const CategoryServiceErrSchema: GenMessage<CategoryServiceErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_category, 22);
 
 /**
  * @generated from service inventory_iface.v1.CategoryService

@@ -1085,6 +1085,220 @@ func (x *UnarchivePriceAgreementResponse) GetAgreement() *PriceAgreement {
 	return nil
 }
 
+// AgreementExistsErr: this supplier already has an active agreement for this
+// product and unit (token price_agreement.exists).
+type AgreementExistsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AgreementId   string                 `protobuf:"bytes,1,opt,name=agreement_id,json=agreementId,proto3" json:"agreement_id,omitempty"`
+	SupplierName  string                 `protobuf:"bytes,2,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	ProductId     string                 `protobuf:"bytes,3,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,4,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitName      string                 `protobuf:"bytes,5,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgreementExistsErr) Reset() {
+	*x = AgreementExistsErr{}
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgreementExistsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgreementExistsErr) ProtoMessage() {}
+
+func (x *AgreementExistsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgreementExistsErr.ProtoReflect.Descriptor instead.
+func (*AgreementExistsErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_price_agreement_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AgreementExistsErr) GetAgreementId() string {
+	if x != nil {
+		return x.AgreementId
+	}
+	return ""
+}
+
+func (x *AgreementExistsErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *AgreementExistsErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *AgreementExistsErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *AgreementExistsErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+// AgreementDatesInvalidErr: the agreement ends before it starts
+// (token price_agreement.bad_dates).
+type AgreementDatesInvalidErr struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ValidFromUnix  int64                  `protobuf:"varint,1,opt,name=valid_from_unix,json=validFromUnix,proto3" json:"valid_from_unix,omitempty"`
+	ValidUntilUnix int64                  `protobuf:"varint,2,opt,name=valid_until_unix,json=validUntilUnix,proto3" json:"valid_until_unix,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AgreementDatesInvalidErr) Reset() {
+	*x = AgreementDatesInvalidErr{}
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgreementDatesInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgreementDatesInvalidErr) ProtoMessage() {}
+
+func (x *AgreementDatesInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgreementDatesInvalidErr.ProtoReflect.Descriptor instead.
+func (*AgreementDatesInvalidErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_price_agreement_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *AgreementDatesInvalidErr) GetValidFromUnix() int64 {
+	if x != nil {
+		return x.ValidFromUnix
+	}
+	return 0
+}
+
+func (x *AgreementDatesInvalidErr) GetValidUntilUnix() int64 {
+	if x != nil {
+		return x.ValidUntilUnix
+	}
+	return 0
+}
+
+type PriceAgreementServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*PriceAgreementServiceErr_Exists
+	//	*PriceAgreementServiceErr_DatesInvalid
+	Error         isPriceAgreementServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PriceAgreementServiceErr) Reset() {
+	*x = PriceAgreementServiceErr{}
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PriceAgreementServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PriceAgreementServiceErr) ProtoMessage() {}
+
+func (x *PriceAgreementServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_price_agreement_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PriceAgreementServiceErr.ProtoReflect.Descriptor instead.
+func (*PriceAgreementServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_price_agreement_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *PriceAgreementServiceErr) GetError() isPriceAgreementServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *PriceAgreementServiceErr) GetExists() *AgreementExistsErr {
+	if x != nil {
+		if x, ok := x.Error.(*PriceAgreementServiceErr_Exists); ok {
+			return x.Exists
+		}
+	}
+	return nil
+}
+
+func (x *PriceAgreementServiceErr) GetDatesInvalid() *AgreementDatesInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*PriceAgreementServiceErr_DatesInvalid); ok {
+			return x.DatesInvalid
+		}
+	}
+	return nil
+}
+
+type isPriceAgreementServiceErr_Error interface {
+	isPriceAgreementServiceErr_Error()
+}
+
+type PriceAgreementServiceErr_Exists struct {
+	Exists *AgreementExistsErr `protobuf:"bytes,1,opt,name=exists,proto3,oneof"`
+}
+
+type PriceAgreementServiceErr_DatesInvalid struct {
+	DatesInvalid *AgreementDatesInvalidErr `protobuf:"bytes,2,opt,name=dates_invalid,json=datesInvalid,proto3,oneof"`
+}
+
+func (*PriceAgreementServiceErr_Exists) isPriceAgreementServiceErr_Error() {}
+
+func (*PriceAgreementServiceErr_DatesInvalid) isPriceAgreementServiceErr_Error() {}
+
 var File_inventory_iface_v1_price_agreement_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_price_agreement_proto_rawDesc = "" +
@@ -1181,7 +1395,21 @@ const file_inventory_iface_v1_price_agreement_proto_rawDesc = "" +
 	"\x1eUnarchivePriceAgreementRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"c\n" +
 	"\x1fUnarchivePriceAgreementResponse\x12@\n" +
-	"\tagreement\x18\x01 \x01(\v2\".inventory_iface.v1.PriceAgreementR\tagreement*\xb5\x01\n" +
+	"\tagreement\x18\x01 \x01(\v2\".inventory_iface.v1.PriceAgreementR\tagreement\"\xbb\x01\n" +
+	"\x12AgreementExistsErr\x12!\n" +
+	"\fagreement_id\x18\x01 \x01(\tR\vagreementId\x12#\n" +
+	"\rsupplier_name\x18\x02 \x01(\tR\fsupplierName\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x03 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x04 \x01(\tR\vproductName\x12\x1b\n" +
+	"\tunit_name\x18\x05 \x01(\tR\bunitName\"l\n" +
+	"\x18AgreementDatesInvalidErr\x12&\n" +
+	"\x0fvalid_from_unix\x18\x01 \x01(\x03R\rvalidFromUnix\x12(\n" +
+	"\x10valid_until_unix\x18\x02 \x01(\x03R\x0evalidUntilUnix\"\xba\x01\n" +
+	"\x18PriceAgreementServiceErr\x12@\n" +
+	"\x06exists\x18\x01 \x01(\v2&.inventory_iface.v1.AgreementExistsErrH\x00R\x06exists\x12S\n" +
+	"\rdates_invalid\x18\x02 \x01(\v2,.inventory_iface.v1.AgreementDatesInvalidErrH\x00R\fdatesInvalidB\a\n" +
+	"\x05error*\xb5\x01\n" +
 	"\x16PriceAgreementValidity\x12(\n" +
 	"$PRICE_AGREEMENT_VALIDITY_UNSPECIFIED\x10\x00\x12$\n" +
 	" PRICE_AGREEMENT_VALIDITY_CURRENT\x10\x01\x12$\n" +
@@ -1209,7 +1437,7 @@ func file_inventory_iface_v1_price_agreement_proto_rawDescGZIP() []byte {
 }
 
 var file_inventory_iface_v1_price_agreement_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_inventory_iface_v1_price_agreement_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_inventory_iface_v1_price_agreement_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_inventory_iface_v1_price_agreement_proto_goTypes = []any{
 	(PriceAgreementValidity)(0),             // 0: inventory_iface.v1.PriceAgreementValidity
 	(*PriceAgreement)(nil),                  // 1: inventory_iface.v1.PriceAgreement
@@ -1228,6 +1456,9 @@ var file_inventory_iface_v1_price_agreement_proto_goTypes = []any{
 	(*ArchivePriceAgreementResponse)(nil),   // 14: inventory_iface.v1.ArchivePriceAgreementResponse
 	(*UnarchivePriceAgreementRequest)(nil),  // 15: inventory_iface.v1.UnarchivePriceAgreementRequest
 	(*UnarchivePriceAgreementResponse)(nil), // 16: inventory_iface.v1.UnarchivePriceAgreementResponse
+	(*AgreementExistsErr)(nil),              // 17: inventory_iface.v1.AgreementExistsErr
+	(*AgreementDatesInvalidErr)(nil),        // 18: inventory_iface.v1.AgreementDatesInvalidErr
+	(*PriceAgreementServiceErr)(nil),        // 19: inventory_iface.v1.PriceAgreementServiceErr
 }
 var file_inventory_iface_v1_price_agreement_proto_depIdxs = []int32{
 	0,  // 0: inventory_iface.v1.ListPriceAgreementsRequest.validity:type_name -> inventory_iface.v1.PriceAgreementValidity
@@ -1239,25 +1470,27 @@ var file_inventory_iface_v1_price_agreement_proto_depIdxs = []int32{
 	1,  // 6: inventory_iface.v1.UpdatePriceAgreementResponse.agreement:type_name -> inventory_iface.v1.PriceAgreement
 	1,  // 7: inventory_iface.v1.ArchivePriceAgreementResponse.agreement:type_name -> inventory_iface.v1.PriceAgreement
 	1,  // 8: inventory_iface.v1.UnarchivePriceAgreementResponse.agreement:type_name -> inventory_iface.v1.PriceAgreement
-	2,  // 9: inventory_iface.v1.PriceAgreementService.ListPriceAgreements:input_type -> inventory_iface.v1.ListPriceAgreementsRequest
-	4,  // 10: inventory_iface.v1.PriceAgreementService.GetPriceAgreement:input_type -> inventory_iface.v1.GetPriceAgreementRequest
-	6,  // 11: inventory_iface.v1.PriceAgreementService.CreatePriceAgreement:input_type -> inventory_iface.v1.CreatePriceAgreementRequest
-	9,  // 12: inventory_iface.v1.PriceAgreementService.CreatePriceAgreements:input_type -> inventory_iface.v1.CreatePriceAgreementsRequest
-	11, // 13: inventory_iface.v1.PriceAgreementService.UpdatePriceAgreement:input_type -> inventory_iface.v1.UpdatePriceAgreementRequest
-	13, // 14: inventory_iface.v1.PriceAgreementService.ArchivePriceAgreement:input_type -> inventory_iface.v1.ArchivePriceAgreementRequest
-	15, // 15: inventory_iface.v1.PriceAgreementService.UnarchivePriceAgreement:input_type -> inventory_iface.v1.UnarchivePriceAgreementRequest
-	3,  // 16: inventory_iface.v1.PriceAgreementService.ListPriceAgreements:output_type -> inventory_iface.v1.ListPriceAgreementsResponse
-	5,  // 17: inventory_iface.v1.PriceAgreementService.GetPriceAgreement:output_type -> inventory_iface.v1.GetPriceAgreementResponse
-	7,  // 18: inventory_iface.v1.PriceAgreementService.CreatePriceAgreement:output_type -> inventory_iface.v1.CreatePriceAgreementResponse
-	10, // 19: inventory_iface.v1.PriceAgreementService.CreatePriceAgreements:output_type -> inventory_iface.v1.CreatePriceAgreementsResponse
-	12, // 20: inventory_iface.v1.PriceAgreementService.UpdatePriceAgreement:output_type -> inventory_iface.v1.UpdatePriceAgreementResponse
-	14, // 21: inventory_iface.v1.PriceAgreementService.ArchivePriceAgreement:output_type -> inventory_iface.v1.ArchivePriceAgreementResponse
-	16, // 22: inventory_iface.v1.PriceAgreementService.UnarchivePriceAgreement:output_type -> inventory_iface.v1.UnarchivePriceAgreementResponse
-	16, // [16:23] is the sub-list for method output_type
-	9,  // [9:16] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	17, // 9: inventory_iface.v1.PriceAgreementServiceErr.exists:type_name -> inventory_iface.v1.AgreementExistsErr
+	18, // 10: inventory_iface.v1.PriceAgreementServiceErr.dates_invalid:type_name -> inventory_iface.v1.AgreementDatesInvalidErr
+	2,  // 11: inventory_iface.v1.PriceAgreementService.ListPriceAgreements:input_type -> inventory_iface.v1.ListPriceAgreementsRequest
+	4,  // 12: inventory_iface.v1.PriceAgreementService.GetPriceAgreement:input_type -> inventory_iface.v1.GetPriceAgreementRequest
+	6,  // 13: inventory_iface.v1.PriceAgreementService.CreatePriceAgreement:input_type -> inventory_iface.v1.CreatePriceAgreementRequest
+	9,  // 14: inventory_iface.v1.PriceAgreementService.CreatePriceAgreements:input_type -> inventory_iface.v1.CreatePriceAgreementsRequest
+	11, // 15: inventory_iface.v1.PriceAgreementService.UpdatePriceAgreement:input_type -> inventory_iface.v1.UpdatePriceAgreementRequest
+	13, // 16: inventory_iface.v1.PriceAgreementService.ArchivePriceAgreement:input_type -> inventory_iface.v1.ArchivePriceAgreementRequest
+	15, // 17: inventory_iface.v1.PriceAgreementService.UnarchivePriceAgreement:input_type -> inventory_iface.v1.UnarchivePriceAgreementRequest
+	3,  // 18: inventory_iface.v1.PriceAgreementService.ListPriceAgreements:output_type -> inventory_iface.v1.ListPriceAgreementsResponse
+	5,  // 19: inventory_iface.v1.PriceAgreementService.GetPriceAgreement:output_type -> inventory_iface.v1.GetPriceAgreementResponse
+	7,  // 20: inventory_iface.v1.PriceAgreementService.CreatePriceAgreement:output_type -> inventory_iface.v1.CreatePriceAgreementResponse
+	10, // 21: inventory_iface.v1.PriceAgreementService.CreatePriceAgreements:output_type -> inventory_iface.v1.CreatePriceAgreementsResponse
+	12, // 22: inventory_iface.v1.PriceAgreementService.UpdatePriceAgreement:output_type -> inventory_iface.v1.UpdatePriceAgreementResponse
+	14, // 23: inventory_iface.v1.PriceAgreementService.ArchivePriceAgreement:output_type -> inventory_iface.v1.ArchivePriceAgreementResponse
+	16, // 24: inventory_iface.v1.PriceAgreementService.UnarchivePriceAgreement:output_type -> inventory_iface.v1.UnarchivePriceAgreementResponse
+	18, // [18:25] is the sub-list for method output_type
+	11, // [11:18] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_price_agreement_proto_init() }
@@ -1265,13 +1498,17 @@ func file_inventory_iface_v1_price_agreement_proto_init() {
 	if File_inventory_iface_v1_price_agreement_proto != nil {
 		return
 	}
+	file_inventory_iface_v1_price_agreement_proto_msgTypes[18].OneofWrappers = []any{
+		(*PriceAgreementServiceErr_Exists)(nil),
+		(*PriceAgreementServiceErr_DatesInvalid)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_price_agreement_proto_rawDesc), len(file_inventory_iface_v1_price_agreement_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

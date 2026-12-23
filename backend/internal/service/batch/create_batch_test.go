@@ -9,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	batchsvc "github.com/justmart/backend/internal/service/batch"
 	"github.com/justmart/backend/internal/service/common"
@@ -158,6 +159,11 @@ func TestCreateBatch_PharmacyRxMustExpire(t *testing.T) {
 	require.NoError(t, common.SetBussinessType(ctx, gormDB, common.BussinessTypePharmacyShop))
 	_, err = svc.CreateBatch(ctx, connect.NewRequest(noExpiry))
 	requireBatchToken(t, err, connect.CodeFailedPrecondition, "batch.expiry_required")
+	// The typed detail names the product (docs/errors.md, card E3).
+	d, ok := errs.Detail[*inventoryifacev1.BatchServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, prodID, d.GetExpiryRequired().GetProductId())
+	require.Equal(t, "Rx Med", d.GetExpiryRequired().GetProductName())
 }
 
 func requireBatchToken(t *testing.T, err error, code connect.Code, token string) {

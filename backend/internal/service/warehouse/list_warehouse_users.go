@@ -2,11 +2,11 @@ package warehouse
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 )
 
 // ListWarehouseUsers returns the users with access to a warehouse. OWNER only.
@@ -15,7 +15,7 @@ func (s *WarehouseService) ListWarehouseUsers(
 	req *connect.Request[warehouseifacev1.ListWarehouseUsersRequest],
 ) (*connect.Response[warehouseifacev1.ListWarehouseUsersResponse], error) {
 	if req.Msg.WarehouseId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("warehouse_id required"))
+		return nil, errs.Required("warehouse.warehouse_required", "warehouse_id")
 	}
 	type row struct {
 		UserID     string `gorm:"column:user_id"`

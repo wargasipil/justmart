@@ -2,7 +2,6 @@ package warehouse
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 
@@ -18,8 +17,7 @@ func (s *WarehouseService) ArchiveWarehouse(
 		return nil, err
 	}
 	if row.IsDefault {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("cannot archive the default warehouse"))
+		return nil, errDefaultNotArchivable(row)
 	}
 	if err := s.db.WithContext(ctx).Model(row).Update("active", false).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,17 +24,17 @@ func (s *PriceAgreementService) CreatePriceAgreements(
 ) (*connect.Response[inventoryifacev1.CreatePriceAgreementsResponse], error) {
 	supplierID := strings.TrimSpace(req.Msg.SupplierId)
 	if supplierID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.required")
+		return nil, errs.Required("price_agreement.required", "supplier_id")
 	}
 	if len(req.Msg.Items) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.items_required")
+		return nil, errs.Required("price_agreement.items_required", "items")
 	}
 
 	db := s.db.WithContext(ctx)
 	if ok, e := common.ExistsBy(db, &model.Supplier{}, "id = ?", supplierID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if !ok {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "price_agreement.supplier_missing")
+		return nil, errSupplierMissing(supplierID)
 	}
 
 	created := make([]*model.PriceAgreement, 0, len(req.Msg.Items))
@@ -42,7 +43,7 @@ func (s *PriceAgreementService) CreatePriceAgreements(
 		for _, it := range req.Msg.Items {
 			key := strings.TrimSpace(it.ProductId) + "|" + strings.TrimSpace(it.ProductUnitId)
 			if seen[key] {
-				return common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+				return errExists(tx, supplierID, strings.TrimSpace(it.ProductId), strings.TrimSpace(it.ProductUnitId), "")
 			}
 			seen[key] = true
 
@@ -54,7 +55,7 @@ func (s *PriceAgreementService) CreatePriceAgreements(
 			}
 			if err := tx.Create(pa).Error; err != nil {
 				// Unique-index race backstop.
-				return common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+				return errExists(db, supplierID, pa.ProductID, pa.ProductUnitID, "")
 			}
 			created = append(created, pa)
 		}

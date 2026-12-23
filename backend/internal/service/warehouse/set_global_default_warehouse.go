@@ -2,12 +2,12 @@ package warehouse
 
 import (
 	"context"
-	"errors"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -20,15 +20,14 @@ func (s *WarehouseService) SetGlobalDefaultWarehouse(
 	req *connect.Request[warehouseifacev1.SetGlobalDefaultWarehouseRequest],
 ) (*connect.Response[warehouseifacev1.SetGlobalDefaultWarehouseResponse], error) {
 	if req.Msg.WarehouseId == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("warehouse_id required"))
+		return nil, errs.Required("warehouse.warehouse_required", "warehouse_id")
 	}
 	row, err := s.load(ctx, req.Msg.WarehouseId)
 	if err != nil {
 		return nil, err
 	}
 	if !row.Active {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("cannot promote an archived warehouse"))
+		return nil, errs.Archived("warehouse.archived", "warehouse", row.ID, row.Name)
 	}
 	if row.IsDefault {
 		return connect.NewResponse(&warehouseifacev1.SetGlobalDefaultWarehouseResponse{

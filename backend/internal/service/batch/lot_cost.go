@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -39,7 +42,9 @@ func (s *BatchService) lotCost(ctx context.Context, msg *inventoryifacev1.Create
 		Where("id = ? AND product_id = ? AND active", msg.ProductUnitId, msg.ProductId).
 		First(&u).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return out, common.TokenError(connect.CodeInvalidArgument, "batch.unit_not_found")
+		return out, errs.Common(connect.CodeInvalidArgument, "batch.unit_not_found", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "unit", Id: msg.ProductUnitId}},
+		})
 	}
 	if err != nil {
 		return out, connect.NewError(connect.CodeInternal, err)
@@ -49,7 +54,7 @@ func (s *BatchService) lotCost(ctx context.Context, msg *inventoryifacev1.Create
 		factor = 1
 	}
 	if msg.InitialQuantity%factor != 0 {
-		return out, common.TokenError(connect.CodeInvalidArgument, "batch.qty_not_whole_units")
+		return out, errQtyNotWholeUnits(s.db.WithContext(ctx), &u, msg.InitialQuantity)
 	}
 	if msg.PackCostPrice <= 0 {
 		return out, nil

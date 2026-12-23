@@ -9,6 +9,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,8 +24,11 @@ func (s *WarehouseService) CreateWarehouse(
 	}
 	code := strings.TrimSpace(strings.ToUpper(req.Msg.Code))
 	name := strings.TrimSpace(req.Msg.Name)
-	if code == "" || name == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "warehouse.required")
+	if code == "" {
+		return nil, errs.Required("warehouse.required", "code")
+	}
+	if name == "" {
+		return nil, errs.Required("warehouse.required", "name")
 	}
 	row := model.Warehouse{
 		Code:    code,
@@ -39,10 +43,11 @@ func (s *WarehouseService) CreateWarehouse(
 		if taken, e := common.ExistsBy(tx, &model.Warehouse{}, "code = ?", code); e != nil {
 			return connect.NewError(connect.CodeInternal, e)
 		} else if taken {
-			return common.TokenError(connect.CodeAlreadyExists, "warehouse.code_taken")
+			return errCodeTaken(tx, code)
 		}
 		if err := tx.Create(&row).Error; err != nil {
-			return common.TokenError(connect.CodeAlreadyExists, "warehouse.code_taken")
+			// The unique index backstops a race with the pre-check above.
+			return errs.Taken("warehouse.code_taken", "warehouse", "code", code, "", "")
 		}
 		// Auto-grant the creator access so they can use it immediately.
 		return tx.Save(&model.UserWarehouse{

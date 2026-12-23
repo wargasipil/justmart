@@ -395,6 +395,46 @@
       "sent": "sent",
       "partially_received": "partly received",
       "received": "received"
+    },
+    "batchService": {
+      "expiryRequired": "{{productName}} must have an expiry date. Enter the date on the pack.",
+      "expiryUnchanged": "Lot {{batchNumber}} ({{productName}}) already expires {{expiryUnix}}. Nothing changed.",
+      "qtyNotWholeUnits": "{{quantity}} {{baseUnitName}} is not a whole number of {{unitName}} (1 {{unitName}} = {{factor}} {{baseUnitName}})",
+      "skuNotFound": "No $t(glossary.product) has SKU {{sku}}",
+      "importUnitNotFound": "{{productName}} (SKU {{sku}}) has no unit {{unitName}}",
+      "manufacturerCodeNotFound": "No manufacturer has code {{code}}"
+    },
+    "stocktakeService": {
+      "notDraft": "Stocktake {{stocktakeName}} is already {{status}} and cannot change any more",
+      "draftOpen": "Warehouse {{warehouseName}} already has a stocktake in progress: {{stocktakeName}}. Finish or cancel it first.",
+      "writeOffKindMissing": "{{productName}} lot {{batchNumber}} is marked as written off but has no reason yet",
+      "writeOffPositive": "{{productName}} lot {{batchNumber}} was counted {{variance}} {{unitName}} over, so it cannot be a write-off"
+    },
+    "stockTransferService": {
+      "sameWarehouse": "From and to are the same warehouse ({{warehouseName}}). Pick another destination."
+    },
+    "transferRequestService": {
+      "notPending": "Request {{requestNo}} is already {{status}} and cannot be decided again",
+      "duplicateProduct": "{{productName}} is on two lines. Merge them into one line.",
+      "sameWarehouse": "From and to are the same warehouse ({{warehouseName}}). Pick another one."
+    },
+    "warehouseService": {
+      "defaultNotArchivable": "{{warehouseName}} is the shop's main warehouse and cannot be archived. Make another warehouse the main one first.",
+      "noAccess": "{{userName}} has no access to warehouse {{warehouseName}}"
+    },
+    "categoryService": {
+      "hasProducts": "Category {{categoryName}} is still used by {{productCount}} $t(glossary.products). Move them before archiving.",
+      "hasSubcategories": "Category {{categoryName}} still has {{subcategoryCount}} sub-categories. Archive or move them first.",
+      "groupHasSubcategories": "{{categoryName}} still has {{subcategoryCount}} sub-categories, so it cannot become a sub-category",
+      "parentNotGroup": "{{parentName}} is itself a sub-category. Pick a group as the parent.",
+      "parentInvalid": "That parent cannot be used. Pick another group."
+    },
+    "priceAgreementService": {
+      "exists": "{{supplierName}} already has an active price agreement for {{productName}} per {{unitName}}",
+      "datesInvalid": "Valid until ({{validUntilUnix}}) cannot be before valid from ({{validFromUnix}})"
+    },
+    "productPriceTierService": {
+      "tierTaken": "{{productName}} already has a bulk price from {{minQty}} {{unitName}} ({{tierPrice}})"
     }
   }
 }

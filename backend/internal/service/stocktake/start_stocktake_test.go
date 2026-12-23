@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	stocktakeifacev1 "github.com/justmart/backend/gen/stocktake_iface/v1"
-	stocktakesvc "github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/servicetest"
+	stocktakesvc "github.com/justmart/backend/internal/service/stocktake"
 )
 
 func TestStartStocktake_DefaultWarehouse(t *testing.T) {
@@ -25,8 +25,8 @@ func TestStartStocktake_DefaultWarehouse(t *testing.T) {
 	require.NotEmpty(t, sess.Id)
 	require.Equal(t, "Evening count", sess.Name)
 	require.Equal(t, "DRAFT", sess.Status)
-	require.NotEmpty(t, sess.WarehouseId)        // resolved to MAIN
-	require.Equal(t, int32(0), sess.LineCount)   // no lines yet
+	require.NotEmpty(t, sess.WarehouseId)      // resolved to MAIN
+	require.Equal(t, int32(0), sess.LineCount) // no lines yet
 }
 
 func TestStartStocktake_RejectsSecondDraftSameWarehouse(t *testing.T) {

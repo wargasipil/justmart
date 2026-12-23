@@ -1561,6 +1561,212 @@ func (x *SetGlobalDefaultWarehouseResponse) GetWarehouse() *Warehouse {
 	return nil
 }
 
+// DefaultWarehouseArchiveErr: the shop's default warehouse cannot be archived
+// (token warehouse.default_not_archivable).
+type DefaultWarehouseArchiveErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WarehouseId   string                 `protobuf:"bytes,1,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
+	WarehouseName string                 `protobuf:"bytes,2,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DefaultWarehouseArchiveErr) Reset() {
+	*x = DefaultWarehouseArchiveErr{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DefaultWarehouseArchiveErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DefaultWarehouseArchiveErr) ProtoMessage() {}
+
+func (x *DefaultWarehouseArchiveErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DefaultWarehouseArchiveErr.ProtoReflect.Descriptor instead.
+func (*DefaultWarehouseArchiveErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *DefaultWarehouseArchiveErr) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
+}
+
+func (x *DefaultWarehouseArchiveErr) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+// NoWarehouseAccessErr: the user has no access to the warehouse they would
+// make their default (token warehouse.no_access).
+type NoWarehouseAccessErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	WarehouseId   string                 `protobuf:"bytes,1,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
+	WarehouseName string                 `protobuf:"bytes,2,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	UserName      string                 `protobuf:"bytes,4,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NoWarehouseAccessErr) Reset() {
+	*x = NoWarehouseAccessErr{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NoWarehouseAccessErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NoWarehouseAccessErr) ProtoMessage() {}
+
+func (x *NoWarehouseAccessErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NoWarehouseAccessErr.ProtoReflect.Descriptor instead.
+func (*NoWarehouseAccessErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *NoWarehouseAccessErr) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
+}
+
+func (x *NoWarehouseAccessErr) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+func (x *NoWarehouseAccessErr) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *NoWarehouseAccessErr) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
+type WarehouseServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*WarehouseServiceErr_DefaultNotArchivable
+	//	*WarehouseServiceErr_NoAccess
+	Error         isWarehouseServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WarehouseServiceErr) Reset() {
+	*x = WarehouseServiceErr{}
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WarehouseServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WarehouseServiceErr) ProtoMessage() {}
+
+func (x *WarehouseServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_warehouse_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WarehouseServiceErr.ProtoReflect.Descriptor instead.
+func (*WarehouseServiceErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_warehouse_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *WarehouseServiceErr) GetError() isWarehouseServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *WarehouseServiceErr) GetDefaultNotArchivable() *DefaultWarehouseArchiveErr {
+	if x != nil {
+		if x, ok := x.Error.(*WarehouseServiceErr_DefaultNotArchivable); ok {
+			return x.DefaultNotArchivable
+		}
+	}
+	return nil
+}
+
+func (x *WarehouseServiceErr) GetNoAccess() *NoWarehouseAccessErr {
+	if x != nil {
+		if x, ok := x.Error.(*WarehouseServiceErr_NoAccess); ok {
+			return x.NoAccess
+		}
+	}
+	return nil
+}
+
+type isWarehouseServiceErr_Error interface {
+	isWarehouseServiceErr_Error()
+}
+
+type WarehouseServiceErr_DefaultNotArchivable struct {
+	DefaultNotArchivable *DefaultWarehouseArchiveErr `protobuf:"bytes,1,opt,name=default_not_archivable,json=defaultNotArchivable,proto3,oneof"`
+}
+
+type WarehouseServiceErr_NoAccess struct {
+	NoAccess *NoWarehouseAccessErr `protobuf:"bytes,2,opt,name=no_access,json=noAccess,proto3,oneof"`
+}
+
+func (*WarehouseServiceErr_DefaultNotArchivable) isWarehouseServiceErr_Error() {}
+
+func (*WarehouseServiceErr_NoAccess) isWarehouseServiceErr_Error() {}
+
 var File_warehouse_iface_v1_warehouse_proto protoreflect.FileDescriptor
 
 const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
@@ -1673,7 +1879,19 @@ const file_warehouse_iface_v1_warehouse_proto_rawDesc = "" +
 	" SetGlobalDefaultWarehouseRequest\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\"`\n" +
 	"!SetGlobalDefaultWarehouseResponse\x12;\n" +
-	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse2\xe8\v\n" +
+	"\twarehouse\x18\x01 \x01(\v2\x1d.warehouse_iface.v1.WarehouseR\twarehouse\"f\n" +
+	"\x1aDefaultWarehouseArchiveErr\x12!\n" +
+	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12%\n" +
+	"\x0ewarehouse_name\x18\x02 \x01(\tR\rwarehouseName\"\x96\x01\n" +
+	"\x14NoWarehouseAccessErr\x12!\n" +
+	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12%\n" +
+	"\x0ewarehouse_name\x18\x02 \x01(\tR\rwarehouseName\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tuser_name\x18\x04 \x01(\tR\buserName\"\xcf\x01\n" +
+	"\x13WarehouseServiceErr\x12f\n" +
+	"\x16default_not_archivable\x18\x01 \x01(\v2..warehouse_iface.v1.DefaultWarehouseArchiveErrH\x00R\x14defaultNotArchivable\x12G\n" +
+	"\tno_access\x18\x02 \x01(\v2(.warehouse_iface.v1.NoWarehouseAccessErrH\x00R\bnoAccessB\a\n" +
+	"\x05error2\xe8\v\n" +
 	"\x10WarehouseService\x12q\n" +
 	"\x0eListWarehouses\x12).warehouse_iface.v1.ListWarehousesRequest\x1a*.warehouse_iface.v1.ListWarehousesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12k\n" +
 	"\fGetWarehouse\x12'.warehouse_iface.v1.GetWarehouseRequest\x1a(.warehouse_iface.v1.GetWarehouseResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12z\n" +
@@ -1702,7 +1920,7 @@ func file_warehouse_iface_v1_warehouse_proto_rawDescGZIP() []byte {
 	return file_warehouse_iface_v1_warehouse_proto_rawDescData
 }
 
-var file_warehouse_iface_v1_warehouse_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_warehouse_iface_v1_warehouse_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_warehouse_iface_v1_warehouse_proto_goTypes = []any{
 	(*Warehouse)(nil),                         // 0: warehouse_iface.v1.Warehouse
 	(*UserWarehouseMembership)(nil),           // 1: warehouse_iface.v1.UserWarehouseMembership
@@ -1732,6 +1950,9 @@ var file_warehouse_iface_v1_warehouse_proto_goTypes = []any{
 	(*SetDefaultWarehouseResponse)(nil),       // 25: warehouse_iface.v1.SetDefaultWarehouseResponse
 	(*SetGlobalDefaultWarehouseRequest)(nil),  // 26: warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
 	(*SetGlobalDefaultWarehouseResponse)(nil), // 27: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
+	(*DefaultWarehouseArchiveErr)(nil),        // 28: warehouse_iface.v1.DefaultWarehouseArchiveErr
+	(*NoWarehouseAccessErr)(nil),              // 29: warehouse_iface.v1.NoWarehouseAccessErr
+	(*WarehouseServiceErr)(nil),               // 30: warehouse_iface.v1.WarehouseServiceErr
 }
 var file_warehouse_iface_v1_warehouse_proto_depIdxs = []int32{
 	2,  // 0: warehouse_iface.v1.ListWarehouseStatsResponse.stats:type_name -> warehouse_iface.v1.WarehouseStats
@@ -1746,35 +1967,37 @@ var file_warehouse_iface_v1_warehouse_proto_depIdxs = []int32{
 	0,  // 9: warehouse_iface.v1.ListUserWarehousesResponse.warehouses:type_name -> warehouse_iface.v1.Warehouse
 	1,  // 10: warehouse_iface.v1.SetDefaultWarehouseResponse.membership:type_name -> warehouse_iface.v1.UserWarehouseMembership
 	0,  // 11: warehouse_iface.v1.SetGlobalDefaultWarehouseResponse.warehouse:type_name -> warehouse_iface.v1.Warehouse
-	10, // 12: warehouse_iface.v1.WarehouseService.ListWarehouses:input_type -> warehouse_iface.v1.ListWarehousesRequest
-	5,  // 13: warehouse_iface.v1.WarehouseService.GetWarehouse:input_type -> warehouse_iface.v1.GetWarehouseRequest
-	8,  // 14: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:input_type -> warehouse_iface.v1.ListWarehouseUsersRequest
-	12, // 15: warehouse_iface.v1.WarehouseService.CreateWarehouse:input_type -> warehouse_iface.v1.CreateWarehouseRequest
-	14, // 16: warehouse_iface.v1.WarehouseService.UpdateWarehouse:input_type -> warehouse_iface.v1.UpdateWarehouseRequest
-	16, // 17: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:input_type -> warehouse_iface.v1.ArchiveWarehouseRequest
-	18, // 18: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:input_type -> warehouse_iface.v1.GrantWarehouseAccessRequest
-	20, // 19: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:input_type -> warehouse_iface.v1.RevokeWarehouseAccessRequest
-	22, // 20: warehouse_iface.v1.WarehouseService.ListUserWarehouses:input_type -> warehouse_iface.v1.ListUserWarehousesRequest
-	24, // 21: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:input_type -> warehouse_iface.v1.SetDefaultWarehouseRequest
-	26, // 22: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:input_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
-	3,  // 23: warehouse_iface.v1.WarehouseService.ListWarehouseStats:input_type -> warehouse_iface.v1.ListWarehouseStatsRequest
-	11, // 24: warehouse_iface.v1.WarehouseService.ListWarehouses:output_type -> warehouse_iface.v1.ListWarehousesResponse
-	6,  // 25: warehouse_iface.v1.WarehouseService.GetWarehouse:output_type -> warehouse_iface.v1.GetWarehouseResponse
-	9,  // 26: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:output_type -> warehouse_iface.v1.ListWarehouseUsersResponse
-	13, // 27: warehouse_iface.v1.WarehouseService.CreateWarehouse:output_type -> warehouse_iface.v1.CreateWarehouseResponse
-	15, // 28: warehouse_iface.v1.WarehouseService.UpdateWarehouse:output_type -> warehouse_iface.v1.UpdateWarehouseResponse
-	17, // 29: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:output_type -> warehouse_iface.v1.ArchiveWarehouseResponse
-	19, // 30: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:output_type -> warehouse_iface.v1.GrantWarehouseAccessResponse
-	21, // 31: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:output_type -> warehouse_iface.v1.RevokeWarehouseAccessResponse
-	23, // 32: warehouse_iface.v1.WarehouseService.ListUserWarehouses:output_type -> warehouse_iface.v1.ListUserWarehousesResponse
-	25, // 33: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:output_type -> warehouse_iface.v1.SetDefaultWarehouseResponse
-	27, // 34: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:output_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
-	4,  // 35: warehouse_iface.v1.WarehouseService.ListWarehouseStats:output_type -> warehouse_iface.v1.ListWarehouseStatsResponse
-	24, // [24:36] is the sub-list for method output_type
-	12, // [12:24] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	28, // 12: warehouse_iface.v1.WarehouseServiceErr.default_not_archivable:type_name -> warehouse_iface.v1.DefaultWarehouseArchiveErr
+	29, // 13: warehouse_iface.v1.WarehouseServiceErr.no_access:type_name -> warehouse_iface.v1.NoWarehouseAccessErr
+	10, // 14: warehouse_iface.v1.WarehouseService.ListWarehouses:input_type -> warehouse_iface.v1.ListWarehousesRequest
+	5,  // 15: warehouse_iface.v1.WarehouseService.GetWarehouse:input_type -> warehouse_iface.v1.GetWarehouseRequest
+	8,  // 16: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:input_type -> warehouse_iface.v1.ListWarehouseUsersRequest
+	12, // 17: warehouse_iface.v1.WarehouseService.CreateWarehouse:input_type -> warehouse_iface.v1.CreateWarehouseRequest
+	14, // 18: warehouse_iface.v1.WarehouseService.UpdateWarehouse:input_type -> warehouse_iface.v1.UpdateWarehouseRequest
+	16, // 19: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:input_type -> warehouse_iface.v1.ArchiveWarehouseRequest
+	18, // 20: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:input_type -> warehouse_iface.v1.GrantWarehouseAccessRequest
+	20, // 21: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:input_type -> warehouse_iface.v1.RevokeWarehouseAccessRequest
+	22, // 22: warehouse_iface.v1.WarehouseService.ListUserWarehouses:input_type -> warehouse_iface.v1.ListUserWarehousesRequest
+	24, // 23: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:input_type -> warehouse_iface.v1.SetDefaultWarehouseRequest
+	26, // 24: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:input_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseRequest
+	3,  // 25: warehouse_iface.v1.WarehouseService.ListWarehouseStats:input_type -> warehouse_iface.v1.ListWarehouseStatsRequest
+	11, // 26: warehouse_iface.v1.WarehouseService.ListWarehouses:output_type -> warehouse_iface.v1.ListWarehousesResponse
+	6,  // 27: warehouse_iface.v1.WarehouseService.GetWarehouse:output_type -> warehouse_iface.v1.GetWarehouseResponse
+	9,  // 28: warehouse_iface.v1.WarehouseService.ListWarehouseUsers:output_type -> warehouse_iface.v1.ListWarehouseUsersResponse
+	13, // 29: warehouse_iface.v1.WarehouseService.CreateWarehouse:output_type -> warehouse_iface.v1.CreateWarehouseResponse
+	15, // 30: warehouse_iface.v1.WarehouseService.UpdateWarehouse:output_type -> warehouse_iface.v1.UpdateWarehouseResponse
+	17, // 31: warehouse_iface.v1.WarehouseService.ArchiveWarehouse:output_type -> warehouse_iface.v1.ArchiveWarehouseResponse
+	19, // 32: warehouse_iface.v1.WarehouseService.GrantWarehouseAccess:output_type -> warehouse_iface.v1.GrantWarehouseAccessResponse
+	21, // 33: warehouse_iface.v1.WarehouseService.RevokeWarehouseAccess:output_type -> warehouse_iface.v1.RevokeWarehouseAccessResponse
+	23, // 34: warehouse_iface.v1.WarehouseService.ListUserWarehouses:output_type -> warehouse_iface.v1.ListUserWarehousesResponse
+	25, // 35: warehouse_iface.v1.WarehouseService.SetDefaultWarehouse:output_type -> warehouse_iface.v1.SetDefaultWarehouseResponse
+	27, // 36: warehouse_iface.v1.WarehouseService.SetGlobalDefaultWarehouse:output_type -> warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
+	4,  // 37: warehouse_iface.v1.WarehouseService.ListWarehouseStats:output_type -> warehouse_iface.v1.ListWarehouseStatsResponse
+	26, // [26:38] is the sub-list for method output_type
+	14, // [14:26] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_warehouse_iface_v1_warehouse_proto_init() }
@@ -1782,13 +2005,17 @@ func file_warehouse_iface_v1_warehouse_proto_init() {
 	if File_warehouse_iface_v1_warehouse_proto != nil {
 		return
 	}
+	file_warehouse_iface_v1_warehouse_proto_msgTypes[30].OneofWrappers = []any{
+		(*WarehouseServiceErr_DefaultNotArchivable)(nil),
+		(*WarehouseServiceErr_NoAccess)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_warehouse_iface_v1_warehouse_proto_rawDesc), len(file_warehouse_iface_v1_warehouse_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   28,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

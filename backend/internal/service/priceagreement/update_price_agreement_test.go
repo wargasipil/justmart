@@ -25,7 +25,7 @@ func TestUpdatePriceAgreement_ChangesPriceAndUnit(t *testing.T) {
 	}))
 	require.NoError(t, err)
 	require.Equal(t, base, upd.Msg.Agreement.ProductUnitId)
-	require.Equal(t, "pcs", upd.Msg.Agreement.UnitName)   // re-snapshotted
+	require.Equal(t, "pcs", upd.Msg.Agreement.UnitName) // re-snapshotted
 	require.Equal(t, int64(1), upd.Msg.Agreement.UnitFactor)
 	require.Equal(t, int64(12000), upd.Msg.Agreement.Price)
 	require.Equal(t, "switch to pcs", upd.Msg.Agreement.Note)

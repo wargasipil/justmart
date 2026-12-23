@@ -178,3 +178,28 @@ message RejectTransferRequestResponse { TransferRequest request = 1; }
 message CancelTransferRequestRequest { string id = 1; }
 message CancelTransferRequestResponse { TransferRequest request = 1; }
 
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// RequestNotPendingErr: the request was already approved, rejected or
+// cancelled (token transfer_request.not_pending).
+message RequestNotPendingErr {
+  string request_id = 1;
+  string request_no = 2;
+  string status = 3;
+}
+
+// DuplicateProductErr: the same product is on two lines
+// (token transfer_request.duplicate_product).
+message DuplicateProductErr {
+  string product_id = 1;
+  string product_name = 2;
+}
+
+message TransferRequestServiceErr {
+  oneof error {
+    RequestNotPendingErr not_pending = 1;
+    DuplicateProductErr duplicate_product = 2;
+    SameWarehouseErr same_warehouse = 3;
+  }
+}

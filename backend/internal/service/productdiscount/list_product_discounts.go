@@ -2,7 +2,6 @@ package productdiscount
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -10,6 +9,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,7 +23,7 @@ func (s *ProductDiscountService) ListProductDiscounts(
 ) (*connect.Response[inventoryifacev1.ListProductDiscountsResponse], error) {
 	productID := strings.TrimSpace(req.Msg.ProductId)
 	if productID == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("product_id required"))
+		return nil, errs.Required("product_discount.product_missing", "product_id")
 	}
 	limit, offset := common.NormPage(req.Msg.Limit, req.Msg.Offset)
 

@@ -25,8 +25,8 @@ func TestCreatePriceAgreement_RoundTrip(t *testing.T) {
 	require.Equal(t, sup, a.SupplierId)
 	require.Equal(t, prod, a.ProductId)
 	require.Equal(t, box, a.ProductUnitId)
-	require.Equal(t, "box", a.UnitName)        // snapshotted
-	require.Equal(t, int64(12), a.UnitFactor)  // snapshotted
+	require.Equal(t, "box", a.UnitName)       // snapshotted
+	require.Equal(t, int64(12), a.UnitFactor) // snapshotted
 	require.Equal(t, int64(140000), a.Price)
 	require.Equal(t, "2026-01-01", a.ValidFrom)
 	require.Equal(t, "2026-12-31", a.ValidUntil)

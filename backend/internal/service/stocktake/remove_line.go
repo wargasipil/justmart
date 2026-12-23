@@ -20,7 +20,7 @@ func (s *StocktakeService) RemoveLine(
 		var line model.StocktakeLine
 		if ierr := tx.Where("id = ?", req.Msg.LineId).First(&line).Error; ierr != nil {
 			if errors.Is(ierr, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("line not found"))
+				return errLineNotFound(req.Msg.LineId)
 			}
 			return connect.NewError(connect.CodeInternal, ierr)
 		}

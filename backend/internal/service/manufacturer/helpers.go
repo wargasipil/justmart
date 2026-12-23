@@ -3,13 +3,13 @@ package manufacturer
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -35,12 +35,12 @@ func manufacturerFilters(includeInactive bool, query string) func(*gorm.DB) *gor
 
 func (s *ManufacturerService) load(ctx context.Context, id string) (*model.Manufacturer, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("manufacturer.id_required", "id")
 	}
 	var m model.Manufacturer
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&m).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("manufacturer %s not found", id))
+		return nil, errs.NotFound("manufacturer.not_found", "manufacturer", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -75,15 +75,24 @@ func assertUnique(db *gorm.DB, code, name, excludeID string) error {
 		nameWhere += " AND id <> ?"
 		nameArgs = append(nameArgs, excludeID)
 	}
-	if taken, err := common.ExistsBy(db, &model.Manufacturer{}, codeWhere, codeArgs...); err != nil {
+	var other []model.Manufacturer
+	if err := db.Select("id", "name").Where(codeWhere, codeArgs...).Limit(1).Find(&other).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
-	} else if taken {
-		return common.TokenError(connect.CodeAlreadyExists, "manufacturer.code_taken")
+	} else if len(other) > 0 {
+		return errs.Taken("manufacturer.code_taken", "manufacturer", "code", code, other[0].ID, other[0].Name)
 	}
-	if taken, err := common.ExistsBy(db, &model.Manufacturer{}, nameWhere, nameArgs...); err != nil {
+	if err := db.Select("id", "name").Where(nameWhere, nameArgs...).Limit(1).Find(&other).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
-	} else if taken {
-		return common.TokenError(connect.CodeAlreadyExists, "manufacturer.name_taken")
+	} else if len(other) > 0 {
+		return errs.Taken("manufacturer.name_taken", "manufacturer", "name", name, other[0].ID, other[0].Name)
 	}
 	return nil
+}
+
+// errRequired names the first empty required field (code, then name).
+func errRequired(code, name string) *connect.Error {
+	if code == "" {
+		return errs.Required("manufacturer.required", "code")
+	}
+	return errs.Required("manufacturer.required", "name")
 }

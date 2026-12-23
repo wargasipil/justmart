@@ -18,7 +18,7 @@ func (u *UnitService) ArchiveUnitDerivative(
 	var row model.UnitDerivative
 	if err := u.db.WithContext(ctx).First(&row, "id = ?", req.Msg.Id).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("derivative not found"))
+			return nil, errUnitNotFound(req.Msg.Id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

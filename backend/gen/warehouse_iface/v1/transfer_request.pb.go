@@ -1231,6 +1231,220 @@ func (x *CancelTransferRequestResponse) GetRequest() *TransferRequest {
 	return nil
 }
 
+// RequestNotPendingErr: the request was already approved, rejected or
+// cancelled (token transfer_request.not_pending).
+type RequestNotPendingErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RequestId     string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	RequestNo     string                 `protobuf:"bytes,2,opt,name=request_no,json=requestNo,proto3" json:"request_no,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestNotPendingErr) Reset() {
+	*x = RequestNotPendingErr{}
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestNotPendingErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestNotPendingErr) ProtoMessage() {}
+
+func (x *RequestNotPendingErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestNotPendingErr.ProtoReflect.Descriptor instead.
+func (*RequestNotPendingErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_transfer_request_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RequestNotPendingErr) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *RequestNotPendingErr) GetRequestNo() string {
+	if x != nil {
+		return x.RequestNo
+	}
+	return ""
+}
+
+func (x *RequestNotPendingErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// DuplicateProductErr: the same product is on two lines
+// (token transfer_request.duplicate_product).
+type DuplicateProductErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DuplicateProductErr) Reset() {
+	*x = DuplicateProductErr{}
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DuplicateProductErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DuplicateProductErr) ProtoMessage() {}
+
+func (x *DuplicateProductErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DuplicateProductErr.ProtoReflect.Descriptor instead.
+func (*DuplicateProductErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_transfer_request_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *DuplicateProductErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *DuplicateProductErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+type TransferRequestServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*TransferRequestServiceErr_NotPending
+	//	*TransferRequestServiceErr_DuplicateProduct
+	//	*TransferRequestServiceErr_SameWarehouse
+	Error         isTransferRequestServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TransferRequestServiceErr) Reset() {
+	*x = TransferRequestServiceErr{}
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TransferRequestServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TransferRequestServiceErr) ProtoMessage() {}
+
+func (x *TransferRequestServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_transfer_request_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TransferRequestServiceErr.ProtoReflect.Descriptor instead.
+func (*TransferRequestServiceErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_transfer_request_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *TransferRequestServiceErr) GetError() isTransferRequestServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *TransferRequestServiceErr) GetNotPending() *RequestNotPendingErr {
+	if x != nil {
+		if x, ok := x.Error.(*TransferRequestServiceErr_NotPending); ok {
+			return x.NotPending
+		}
+	}
+	return nil
+}
+
+func (x *TransferRequestServiceErr) GetDuplicateProduct() *DuplicateProductErr {
+	if x != nil {
+		if x, ok := x.Error.(*TransferRequestServiceErr_DuplicateProduct); ok {
+			return x.DuplicateProduct
+		}
+	}
+	return nil
+}
+
+func (x *TransferRequestServiceErr) GetSameWarehouse() *SameWarehouseErr {
+	if x != nil {
+		if x, ok := x.Error.(*TransferRequestServiceErr_SameWarehouse); ok {
+			return x.SameWarehouse
+		}
+	}
+	return nil
+}
+
+type isTransferRequestServiceErr_Error interface {
+	isTransferRequestServiceErr_Error()
+}
+
+type TransferRequestServiceErr_NotPending struct {
+	NotPending *RequestNotPendingErr `protobuf:"bytes,1,opt,name=not_pending,json=notPending,proto3,oneof"`
+}
+
+type TransferRequestServiceErr_DuplicateProduct struct {
+	DuplicateProduct *DuplicateProductErr `protobuf:"bytes,2,opt,name=duplicate_product,json=duplicateProduct,proto3,oneof"`
+}
+
+type TransferRequestServiceErr_SameWarehouse struct {
+	SameWarehouse *SameWarehouseErr `protobuf:"bytes,3,opt,name=same_warehouse,json=sameWarehouse,proto3,oneof"`
+}
+
+func (*TransferRequestServiceErr_NotPending) isTransferRequestServiceErr_Error() {}
+
+func (*TransferRequestServiceErr_DuplicateProduct) isTransferRequestServiceErr_Error() {}
+
+func (*TransferRequestServiceErr_SameWarehouse) isTransferRequestServiceErr_Error() {}
+
 var File_warehouse_iface_v1_transfer_request_proto protoreflect.FileDescriptor
 
 const file_warehouse_iface_v1_transfer_request_proto_rawDesc = "" +
@@ -1332,7 +1546,23 @@ const file_warehouse_iface_v1_transfer_request_proto_rawDesc = "" +
 	"\x1cCancelTransferRequestRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"^\n" +
 	"\x1dCancelTransferRequestResponse\x12=\n" +
-	"\arequest\x18\x01 \x01(\v2#.warehouse_iface.v1.TransferRequestR\arequest*\xda\x01\n" +
+	"\arequest\x18\x01 \x01(\v2#.warehouse_iface.v1.TransferRequestR\arequest\"l\n" +
+	"\x14RequestNotPendingErr\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12\x1d\n" +
+	"\n" +
+	"request_no\x18\x02 \x01(\tR\trequestNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"W\n" +
+	"\x13DuplicateProductErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"\x98\x02\n" +
+	"\x19TransferRequestServiceErr\x12K\n" +
+	"\vnot_pending\x18\x01 \x01(\v2(.warehouse_iface.v1.RequestNotPendingErrH\x00R\n" +
+	"notPending\x12V\n" +
+	"\x11duplicate_product\x18\x02 \x01(\v2'.warehouse_iface.v1.DuplicateProductErrH\x00R\x10duplicateProduct\x12M\n" +
+	"\x0esame_warehouse\x18\x03 \x01(\v2$.warehouse_iface.v1.SameWarehouseErrH\x00R\rsameWarehouseB\a\n" +
+	"\x05error*\xda\x01\n" +
 	"\x15TransferRequestStatus\x12'\n" +
 	"#TRANSFER_REQUEST_STATUS_UNSPECIFIED\x10\x00\x12%\n" +
 	"!TRANSFER_REQUEST_STATUS_REQUESTED\x10\x01\x12$\n" +
@@ -1361,7 +1591,7 @@ func file_warehouse_iface_v1_transfer_request_proto_rawDescGZIP() []byte {
 }
 
 var file_warehouse_iface_v1_transfer_request_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_warehouse_iface_v1_transfer_request_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_warehouse_iface_v1_transfer_request_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_warehouse_iface_v1_transfer_request_proto_goTypes = []any{
 	(TransferRequestStatus)(0),                 // 0: warehouse_iface.v1.TransferRequestStatus
 	(*TransferRequest)(nil),                    // 1: warehouse_iface.v1.TransferRequest
@@ -1381,7 +1611,11 @@ var file_warehouse_iface_v1_transfer_request_proto_goTypes = []any{
 	(*RejectTransferRequestResponse)(nil),      // 15: warehouse_iface.v1.RejectTransferRequestResponse
 	(*CancelTransferRequestRequest)(nil),       // 16: warehouse_iface.v1.CancelTransferRequestRequest
 	(*CancelTransferRequestResponse)(nil),      // 17: warehouse_iface.v1.CancelTransferRequestResponse
-	(*StockTransfer)(nil),                      // 18: warehouse_iface.v1.StockTransfer
+	(*RequestNotPendingErr)(nil),               // 18: warehouse_iface.v1.RequestNotPendingErr
+	(*DuplicateProductErr)(nil),                // 19: warehouse_iface.v1.DuplicateProductErr
+	(*TransferRequestServiceErr)(nil),          // 20: warehouse_iface.v1.TransferRequestServiceErr
+	(*StockTransfer)(nil),                      // 21: warehouse_iface.v1.StockTransfer
+	(*SameWarehouseErr)(nil),                   // 22: warehouse_iface.v1.SameWarehouseErr
 }
 var file_warehouse_iface_v1_transfer_request_proto_depIdxs = []int32{
 	0,  // 0: warehouse_iface.v1.TransferRequest.status:type_name -> warehouse_iface.v1.TransferRequestStatus
@@ -1392,28 +1626,31 @@ var file_warehouse_iface_v1_transfer_request_proto_depIdxs = []int32{
 	1,  // 5: warehouse_iface.v1.ListTransferRequestsResponse.requests:type_name -> warehouse_iface.v1.TransferRequest
 	1,  // 6: warehouse_iface.v1.GetTransferRequestResponse.request:type_name -> warehouse_iface.v1.TransferRequest
 	1,  // 7: warehouse_iface.v1.ApproveTransferRequestResponse.request:type_name -> warehouse_iface.v1.TransferRequest
-	18, // 8: warehouse_iface.v1.ApproveTransferRequestResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
+	21, // 8: warehouse_iface.v1.ApproveTransferRequestResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
 	1,  // 9: warehouse_iface.v1.RejectTransferRequestResponse.request:type_name -> warehouse_iface.v1.TransferRequest
 	1,  // 10: warehouse_iface.v1.CancelTransferRequestResponse.request:type_name -> warehouse_iface.v1.TransferRequest
-	4,  // 11: warehouse_iface.v1.TransferRequestService.CreateTransferRequest:input_type -> warehouse_iface.v1.CreateTransferRequestRequest
-	6,  // 12: warehouse_iface.v1.TransferRequestService.ListTransferRequests:input_type -> warehouse_iface.v1.ListTransferRequestsRequest
-	8,  // 13: warehouse_iface.v1.TransferRequestService.GetTransferRequestsSummary:input_type -> warehouse_iface.v1.GetTransferRequestsSummaryRequest
-	10, // 14: warehouse_iface.v1.TransferRequestService.GetTransferRequest:input_type -> warehouse_iface.v1.GetTransferRequestRequest
-	12, // 15: warehouse_iface.v1.TransferRequestService.ApproveTransferRequest:input_type -> warehouse_iface.v1.ApproveTransferRequestRequest
-	14, // 16: warehouse_iface.v1.TransferRequestService.RejectTransferRequest:input_type -> warehouse_iface.v1.RejectTransferRequestRequest
-	16, // 17: warehouse_iface.v1.TransferRequestService.CancelTransferRequest:input_type -> warehouse_iface.v1.CancelTransferRequestRequest
-	5,  // 18: warehouse_iface.v1.TransferRequestService.CreateTransferRequest:output_type -> warehouse_iface.v1.CreateTransferRequestResponse
-	7,  // 19: warehouse_iface.v1.TransferRequestService.ListTransferRequests:output_type -> warehouse_iface.v1.ListTransferRequestsResponse
-	9,  // 20: warehouse_iface.v1.TransferRequestService.GetTransferRequestsSummary:output_type -> warehouse_iface.v1.GetTransferRequestsSummaryResponse
-	11, // 21: warehouse_iface.v1.TransferRequestService.GetTransferRequest:output_type -> warehouse_iface.v1.GetTransferRequestResponse
-	13, // 22: warehouse_iface.v1.TransferRequestService.ApproveTransferRequest:output_type -> warehouse_iface.v1.ApproveTransferRequestResponse
-	15, // 23: warehouse_iface.v1.TransferRequestService.RejectTransferRequest:output_type -> warehouse_iface.v1.RejectTransferRequestResponse
-	17, // 24: warehouse_iface.v1.TransferRequestService.CancelTransferRequest:output_type -> warehouse_iface.v1.CancelTransferRequestResponse
-	18, // [18:25] is the sub-list for method output_type
-	11, // [11:18] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	18, // 11: warehouse_iface.v1.TransferRequestServiceErr.not_pending:type_name -> warehouse_iface.v1.RequestNotPendingErr
+	19, // 12: warehouse_iface.v1.TransferRequestServiceErr.duplicate_product:type_name -> warehouse_iface.v1.DuplicateProductErr
+	22, // 13: warehouse_iface.v1.TransferRequestServiceErr.same_warehouse:type_name -> warehouse_iface.v1.SameWarehouseErr
+	4,  // 14: warehouse_iface.v1.TransferRequestService.CreateTransferRequest:input_type -> warehouse_iface.v1.CreateTransferRequestRequest
+	6,  // 15: warehouse_iface.v1.TransferRequestService.ListTransferRequests:input_type -> warehouse_iface.v1.ListTransferRequestsRequest
+	8,  // 16: warehouse_iface.v1.TransferRequestService.GetTransferRequestsSummary:input_type -> warehouse_iface.v1.GetTransferRequestsSummaryRequest
+	10, // 17: warehouse_iface.v1.TransferRequestService.GetTransferRequest:input_type -> warehouse_iface.v1.GetTransferRequestRequest
+	12, // 18: warehouse_iface.v1.TransferRequestService.ApproveTransferRequest:input_type -> warehouse_iface.v1.ApproveTransferRequestRequest
+	14, // 19: warehouse_iface.v1.TransferRequestService.RejectTransferRequest:input_type -> warehouse_iface.v1.RejectTransferRequestRequest
+	16, // 20: warehouse_iface.v1.TransferRequestService.CancelTransferRequest:input_type -> warehouse_iface.v1.CancelTransferRequestRequest
+	5,  // 21: warehouse_iface.v1.TransferRequestService.CreateTransferRequest:output_type -> warehouse_iface.v1.CreateTransferRequestResponse
+	7,  // 22: warehouse_iface.v1.TransferRequestService.ListTransferRequests:output_type -> warehouse_iface.v1.ListTransferRequestsResponse
+	9,  // 23: warehouse_iface.v1.TransferRequestService.GetTransferRequestsSummary:output_type -> warehouse_iface.v1.GetTransferRequestsSummaryResponse
+	11, // 24: warehouse_iface.v1.TransferRequestService.GetTransferRequest:output_type -> warehouse_iface.v1.GetTransferRequestResponse
+	13, // 25: warehouse_iface.v1.TransferRequestService.ApproveTransferRequest:output_type -> warehouse_iface.v1.ApproveTransferRequestResponse
+	15, // 26: warehouse_iface.v1.TransferRequestService.RejectTransferRequest:output_type -> warehouse_iface.v1.RejectTransferRequestResponse
+	17, // 27: warehouse_iface.v1.TransferRequestService.CancelTransferRequest:output_type -> warehouse_iface.v1.CancelTransferRequestResponse
+	21, // [21:28] is the sub-list for method output_type
+	14, // [14:21] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_warehouse_iface_v1_transfer_request_proto_init() }
@@ -1422,13 +1659,18 @@ func file_warehouse_iface_v1_transfer_request_proto_init() {
 		return
 	}
 	file_warehouse_iface_v1_transfer_proto_init()
+	file_warehouse_iface_v1_transfer_request_proto_msgTypes[19].OneofWrappers = []any{
+		(*TransferRequestServiceErr_NotPending)(nil),
+		(*TransferRequestServiceErr_DuplicateProduct)(nil),
+		(*TransferRequestServiceErr_SameWarehouse)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_warehouse_iface_v1_transfer_request_proto_rawDesc), len(file_warehouse_iface_v1_transfer_request_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   17,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -10,6 +10,7 @@ import (
 
 	stocktakeifacev1 "github.com/justmart/backend/gen/stocktake_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,13 +24,13 @@ func (s *StocktakeService) RecordCount(
 		return nil, err
 	}
 	if req.Msg.CountedQty < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "stocktake.count_negative")
+		return nil, errs.Min("stocktake.count_negative", "counted_qty", 0)
 	}
 	var line model.StocktakeLine
 	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if ierr := tx.Where("id = ?", req.Msg.LineId).First(&line).Error; ierr != nil {
 			if errors.Is(ierr, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("line not found"))
+				return errLineNotFound(req.Msg.LineId)
 			}
 			return connect.NewError(connect.CodeInternal, ierr)
 		}

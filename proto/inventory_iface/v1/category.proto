@@ -150,3 +150,45 @@ message CategoryRef {
 }
 message ResolveCategoriesRequest { repeated string ids = 1; }
 message ResolveCategoriesResponse { repeated CategoryRef categories = 1; }
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// CategoryHasProductsErr: active products still use the category, so it
+// cannot be archived (token category.has_products).
+message CategoryHasProductsErr {
+  string category_id = 1;
+  string category_name = 2;
+  int64 product_count = 3;
+}
+
+// CategoryHasSubcategoriesErr: a group still holds active sub-categories, so
+// it cannot be archived (token category.has_subcategories) or moved under
+// another group (token category.group_has_subcategories).
+message CategoryHasSubcategoriesErr {
+  string category_id = 1;
+  string category_name = 2;
+  int64 subcategory_count = 3;
+}
+
+// ParentNotGroupErr: the chosen parent is itself a sub-category; there are
+// only two levels (token category.parent_not_group).
+message ParentNotGroupErr {
+  string parent_id = 1;
+  string parent_name = 2;
+}
+
+// ParentInvalidErr: the chosen parent is the category itself or does not
+// exist (token category.parent_invalid).
+message ParentInvalidErr {
+  string parent_id = 1;
+}
+
+message CategoryServiceErr {
+  oneof error {
+    CategoryHasProductsErr has_products = 1;
+    CategoryHasSubcategoriesErr has_subcategories = 2;
+    CategoryHasSubcategoriesErr group_has_subcategories = 3;
+    ParentNotGroupErr parent_not_group = 4;
+    ParentInvalidErr parent_invalid = 5;
+  }
+}

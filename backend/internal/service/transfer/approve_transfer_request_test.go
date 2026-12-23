@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -105,6 +106,11 @@ func TestApproveTransferRequest_StockChangedSinceRequest(t *testing.T) {
 	require.EqualValues(t, 8, got.Lines[0].Available)
 	_, err = e.approve(e.owner(), r.Id)
 	requireToken(t, err, connect.CodeFailedPrecondition, "transfer_request.insufficient_stock")
+	// The refusal names the product and what the source holds (card E3).
+	short := errs.CommonOf(err).GetInsufficientStock()
+	require.Equal(t, "Omeprazole 20 mg", short.GetProductName())
+	require.EqualValues(t, 8, short.GetAvailable())
+	require.EqualValues(t, 15, short.GetRequested())
 	require.EqualValues(t, 8, e.qtyIn(t, lot1, e.from))
 	require.EqualValues(t, 0, e.transferCount(t))
 	got, err = e.get(e.owner(), r.Id)

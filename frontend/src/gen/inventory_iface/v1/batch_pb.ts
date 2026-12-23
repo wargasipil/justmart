@@ -5,6 +5,8 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { CommonErr } from "../../error_iface/v1/error_pb";
+import { file_error_iface_v1_error } from "../../error_iface/v1/error_pb";
 import type { ProductUnit } from "./product_pb";
 import { file_inventory_iface_v1_product } from "./product_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -13,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file inventory_iface/v1/batch.proto.
  */
 export const file_inventory_iface_v1_batch: GenFile = /*@__PURE__*/
-  fileDesc("Ch5pbnZlbnRvcnlfaWZhY2UvdjEvYmF0Y2gucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSLVAwoFQmF0Y2gSCgoCaWQYASABKAkSEgoKcHJvZHVjdF9pZBgCIAEoCRITCgtzdXBwbGllcl9pZBgDIAEoCRIUCgxiYXRjaF9udW1iZXIYBCABKAkSEwoLZXhwaXJ5X2RhdGUYBSABKAkSEgoKY29zdF9wcmljZRgGIAEoAxITCgtyZWNlaXZlZF9hdBgHIAEoCRIYChBjdXJyZW50X3F1YW50aXR5GAggASgDEhIKCmNyZWF0ZWRfYXQYCSABKAMSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYCiABKAkSDQoFcG9fbm8YCyABKAkSFAoMcHJvZHVjdF9uYW1lGAwgASgJEi4KBXVuaXRzGA0gAygLMh8uaW52ZW50b3J5X2lmYWNlLnYxLlByb2R1Y3RVbml0EiAKGHByb2R1Y3RfaW1hZ2VfdXBkYXRlZF9hdBgOIAEoAxIXCg9tYW51ZmFjdHVyZXJfaWQYDyABKAkSNwoNZXhwaXJ5X3NvdXJjZRgQIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USFwoPY29zdF9wYWNrX3ByaWNlGBEgASgDEhgKEGNvc3RfcGFja19mYWN0b3IYEiABKAMi5gIKEkxpc3RCYXRjaGVzUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhUKDW9ubHlfaW5fc3RvY2sYAiABKAgSDQoFbGltaXQYAyABKAUSDgoGb2Zmc2V0GAQgASgFEg0KBXF1ZXJ5GAUgASgJEhEKCWZyb21fdW5peBgGIAEoAxIPCgd0b191bml4GAcgASgDEhIKCmRhdGVfZmllbGQYCCABKAkSEwoLc3VwcGxpZXJfaWQYCSABKAkSFwoPbWFudWZhY3R1cmVyX2lkGAogASgJEjcKDWV4cGlyeV9zb3VyY2UYCyABKA4yIC5pbnZlbnRvcnlfaWZhY2UudjEuRXhwaXJ5U291cmNlEg8KB3NvcnRfYnkYDCABKAkSEQoJc29ydF9kZXNjGA0gASgIEhoKEnJlY2VpdmVkX2Zyb21fdW5peBgOIAEoAxIYChByZWNlaXZlZF90b191bml4GA8gASgDIlAKE0xpc3RCYXRjaGVzUmVzcG9uc2USKgoHYmF0Y2hlcxgBIAMoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaBINCgV0b3RhbBgCIAEoBSIdCg9HZXRCYXRjaFJlcXVlc3QSCgoCaWQYASABKAkiPAoQR2V0QmF0Y2hSZXNwb25zZRIoCgViYXRjaBgBIAEoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaCKvAgoSQ3JlYXRlQmF0Y2hSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSEwoLc3VwcGxpZXJfaWQYAiABKAkSFAoMYmF0Y2hfbnVtYmVyGAMgASgJEhMKC2V4cGlyeV9kYXRlGAQgASgJEhIKCmNvc3RfcHJpY2UYBSABKAMSEwoLcmVjZWl2ZWRfYXQYBiABKAkSGAoQaW5pdGlhbF9xdWFudGl0eRgHIAEoAxIXCg9tYW51ZmFjdHVyZXJfaWQYCCABKAkSNwoNZXhwaXJ5X3NvdXJjZRgJIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USFwoPcHJvZHVjdF91bml0X2lkGAogASgJEhcKD3BhY2tfY29zdF9wcmljZRgLIAEoAyI/ChNDcmVhdGVCYXRjaFJlc3BvbnNlEigKBWJhdGNoGAEgASgLMhkuaW52ZW50b3J5X2lmYWNlLnYxLkJhdGNoIpcBCg5JbXBvcnRTdG9ja1JvdxILCgNza3UYASABKAkSEAoIcXVhbnRpdHkYAiABKAMSDAoEdW5pdBgDIAEoCRISCgpjb3N0X3ByaWNlGAQgASgDEhQKDGJhdGNoX251bWJlchgFIAEoCRITCgtleHBpcnlfZGF0ZRgGIAEoCRIZChFtYW51ZmFjdHVyZXJfY29kZRgHIAEoCSKHAQoRSW1wb3J0U3RvY2tSZXN1bHQSCwoDcm93GAEgASgFEgsKA3NrdRgCIAEoCRI1CgZzdGF0dXMYAyABKA4yJS5pbnZlbnRvcnlfaWZhY2UudjEuSW1wb3J0U3RvY2tTdGF0dXMSEAoIYmF0Y2hfaWQYBCABKAkSDwoHbWVzc2FnZRgFIAEoCSJXChJJbXBvcnRTdG9ja1JlcXVlc3QSMAoEcm93cxgBIAMoCzIiLmludmVudG9yeV9pZmFjZS52MS5JbXBvcnRTdG9ja1JvdxIPCgdkcnlfcnVuGAIgASgIIoABChNJbXBvcnRTdG9ja1Jlc3BvbnNlEjYKB3Jlc3VsdHMYASADKAsyJS5pbnZlbnRvcnlfaWZhY2UudjEuSW1wb3J0U3RvY2tSZXN1bHQSDwoHY3JlYXRlZBgCIAEoBRIPCgdza2lwcGVkGAMgASgFEg8KB2Vycm9yZWQYBCABKAUiiQEKElVwZGF0ZUJhdGNoUmVxdWVzdBIKCgJpZBgBIAEoCRITCgtzdXBwbGllcl9pZBgCIAEoCRIUCgxiYXRjaF9udW1iZXIYAyABKAkSEwoLZXhwaXJ5X2RhdGUYBCABKAkSEgoKY29zdF9wcmljZRgFIAEoAxITCgtyZWNlaXZlZF9hdBgGIAEoCSI/ChNVcGRhdGVCYXRjaFJlc3BvbnNlEigKBWJhdGNoGAEgASgLMhkuaW52ZW50b3J5X2lmYWNlLnYxLkJhdGNoInUKFFNlYXJjaEJhdGNoZXNSZXF1ZXN0Eg0KBXF1ZXJ5GAEgASgJEg0KBWxpbWl0GAIgASgFEhIKCnByb2R1Y3RfaWQYAyABKAkSFAoMd2FyZWhvdXNlX2lkGAQgASgJEhUKDW9ubHlfaW5fc3RvY2sYBSABKAgiQwoVU2VhcmNoQmF0Y2hlc1Jlc3BvbnNlEioKB2JhdGNoZXMYASADKAsyGS5pbnZlbnRvcnlfaWZhY2UudjEuQmF0Y2giVgoIQmF0Y2hSZWYSCgoCaWQYASABKAkSFAoMYmF0Y2hfbnVtYmVyGAIgASgJEhIKCnByb2R1Y3RfaWQYAyABKAkSFAoMcHJvZHVjdF9uYW1lGAQgASgJIiQKFVJlc29sdmVCYXRjaGVzUmVxdWVzdBILCgNpZHMYASADKAkiRwoWUmVzb2x2ZUJhdGNoZXNSZXNwb25zZRItCgdiYXRjaGVzGAEgAygLMhwuaW52ZW50b3J5X2lmYWNlLnYxLkJhdGNoUmVmIocBChVTZXRCYXRjaEV4cGlyeVJlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSEwoLZXhwaXJ5X2RhdGUYAiABKAkSNwoNZXhwaXJ5X3NvdXJjZRgDIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USDgoGcmVhc29uGAQgASgJIkIKFlNldEJhdGNoRXhwaXJ5UmVzcG9uc2USKAoFYmF0Y2gYASABKAsyGS5pbnZlbnRvcnlfaWZhY2UudjEuQmF0Y2gilQIKEUJhdGNoRXhwaXJ5Q2hhbmdlEgoKAmlkGAEgASgJEhAKCGJhdGNoX2lkGAIgASgJEhcKD29sZF9leHBpcnlfZGF0ZRgDIAEoCRI7ChFvbGRfZXhwaXJ5X3NvdXJjZRgEIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USFwoPbmV3X2V4cGlyeV9kYXRlGAUgASgJEjsKEW5ld19leHBpcnlfc291cmNlGAYgASgOMiAuaW52ZW50b3J5X2lmYWNlLnYxLkV4cGlyeVNvdXJjZRIOCgZyZWFzb24YByABKAkSEgoKY2hhbmdlZF9ieRgIIAEoCRISCgpjaGFuZ2VkX2F0GAkgASgDIlAKHUxpc3RCYXRjaEV4cGlyeUNoYW5nZXNSZXF1ZXN0EhAKCGJhdGNoX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJnCh5MaXN0QmF0Y2hFeHBpcnlDaGFuZ2VzUmVzcG9uc2USNgoHY2hhbmdlcxgBIAMoCzIlLmludmVudG9yeV9pZmFjZS52MS5CYXRjaEV4cGlyeUNoYW5nZRINCgV0b3RhbBgCIAEoBSp7CgxFeHBpcnlTb3VyY2USHQoZRVhQSVJZX1NPVVJDRV9VTlNQRUNJRklFRBAAEhkKFUVYUElSWV9TT1VSQ0VfRU5URVJFRBABEhkKFUVYUElSWV9TT1VSQ0VfREVGQVVMVBACEhYKEkVYUElSWV9TT1VSQ0VfTk9ORRADKqABChFJbXBvcnRTdG9ja1N0YXR1cxIjCh9JTVBPUlRfU1RPQ0tfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHwobSU1QT1JUX1NUT0NLX1NUQVRVU19DUkVBVEVEEAESJgoiSU1QT1JUX1NUT0NLX1NUQVRVU19TS0lQUEVEX0VYSVNUUxACEh0KGUlNUE9SVF9TVE9DS19TVEFUVVNfRVJST1IQAzLvBwoMQmF0Y2hTZXJ2aWNlEmgKC0xpc3RCYXRjaGVzEiYuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RCYXRjaGVzUmVxdWVzdBonLmludmVudG9yeV9pZmFjZS52MS5MaXN0QmF0Y2hlc1Jlc3BvbnNlIgiKtRgEAQIDBBJfCghHZXRCYXRjaBIjLmludmVudG9yeV9pZmFjZS52MS5HZXRCYXRjaFJlcXVlc3QaJC5pbnZlbnRvcnlfaWZhY2UudjEuR2V0QmF0Y2hSZXNwb25zZSIIirUYBAECAwQSZgoLQ3JlYXRlQmF0Y2gSJi5pbnZlbnRvcnlfaWZhY2UudjEuQ3JlYXRlQmF0Y2hSZXF1ZXN0GicuaW52ZW50b3J5X2lmYWNlLnYxLkNyZWF0ZUJhdGNoUmVzcG9uc2UiBoq1GAIBAhJmCgtJbXBvcnRTdG9jaxImLmludmVudG9yeV9pZmFjZS52MS5JbXBvcnRTdG9ja1JlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuSW1wb3J0U3RvY2tSZXNwb25zZSIGirUYAgECEmYKC1VwZGF0ZUJhdGNoEiYuaW52ZW50b3J5X2lmYWNlLnYxLlVwZGF0ZUJhdGNoUmVxdWVzdBonLmludmVudG9yeV9pZmFjZS52MS5VcGRhdGVCYXRjaFJlc3BvbnNlIgaKtRgCAQISbgoNU2VhcmNoQmF0Y2hlcxIoLmludmVudG9yeV9pZmFjZS52MS5TZWFyY2hCYXRjaGVzUmVxdWVzdBopLmludmVudG9yeV9pZmFjZS52MS5TZWFyY2hCYXRjaGVzUmVzcG9uc2UiCIq1GAQBAgMEEnEKDlJlc29sdmVCYXRjaGVzEikuaW52ZW50b3J5X2lmYWNlLnYxLlJlc29sdmVCYXRjaGVzUmVxdWVzdBoqLmludmVudG9yeV9pZmFjZS52MS5SZXNvbHZlQmF0Y2hlc1Jlc3BvbnNlIgiKtRgEAQIDBBJvCg5TZXRCYXRjaEV4cGlyeRIpLmludmVudG9yeV9pZmFjZS52MS5TZXRCYXRjaEV4cGlyeVJlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuU2V0QmF0Y2hFeHBpcnlSZXNwb25zZSIGirUYAgECEocBChZMaXN0QmF0Y2hFeHBpcnlDaGFuZ2VzEjEuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RCYXRjaEV4cGlyeUNoYW5nZXNSZXF1ZXN0GjIuaW52ZW50b3J5X2lmYWNlLnYxLkxpc3RCYXRjaEV4cGlyeUNoYW5nZXNSZXNwb25zZSIGirUYAgECQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vaW52ZW50b3J5X2lmYWNlL3YxO2ludmVudG9yeWlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_inventory_iface_v1_product]);
+  fileDesc("Ch5pbnZlbnRvcnlfaWZhY2UvdjEvYmF0Y2gucHJvdG8SEmludmVudG9yeV9pZmFjZS52MSLVAwoFQmF0Y2gSCgoCaWQYASABKAkSEgoKcHJvZHVjdF9pZBgCIAEoCRITCgtzdXBwbGllcl9pZBgDIAEoCRIUCgxiYXRjaF9udW1iZXIYBCABKAkSEwoLZXhwaXJ5X2RhdGUYBSABKAkSEgoKY29zdF9wcmljZRgGIAEoAxITCgtyZWNlaXZlZF9hdBgHIAEoCRIYChBjdXJyZW50X3F1YW50aXR5GAggASgDEhIKCmNyZWF0ZWRfYXQYCSABKAMSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYCiABKAkSDQoFcG9fbm8YCyABKAkSFAoMcHJvZHVjdF9uYW1lGAwgASgJEi4KBXVuaXRzGA0gAygLMh8uaW52ZW50b3J5X2lmYWNlLnYxLlByb2R1Y3RVbml0EiAKGHByb2R1Y3RfaW1hZ2VfdXBkYXRlZF9hdBgOIAEoAxIXCg9tYW51ZmFjdHVyZXJfaWQYDyABKAkSNwoNZXhwaXJ5X3NvdXJjZRgQIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USFwoPY29zdF9wYWNrX3ByaWNlGBEgASgDEhgKEGNvc3RfcGFja19mYWN0b3IYEiABKAMi5gIKEkxpc3RCYXRjaGVzUmVxdWVzdBISCgpwcm9kdWN0X2lkGAEgASgJEhUKDW9ubHlfaW5fc3RvY2sYAiABKAgSDQoFbGltaXQYAyABKAUSDgoGb2Zmc2V0GAQgASgFEg0KBXF1ZXJ5GAUgASgJEhEKCWZyb21fdW5peBgGIAEoAxIPCgd0b191bml4GAcgASgDEhIKCmRhdGVfZmllbGQYCCABKAkSEwoLc3VwcGxpZXJfaWQYCSABKAkSFwoPbWFudWZhY3R1cmVyX2lkGAogASgJEjcKDWV4cGlyeV9zb3VyY2UYCyABKA4yIC5pbnZlbnRvcnlfaWZhY2UudjEuRXhwaXJ5U291cmNlEg8KB3NvcnRfYnkYDCABKAkSEQoJc29ydF9kZXNjGA0gASgIEhoKEnJlY2VpdmVkX2Zyb21fdW5peBgOIAEoAxIYChByZWNlaXZlZF90b191bml4GA8gASgDIlAKE0xpc3RCYXRjaGVzUmVzcG9uc2USKgoHYmF0Y2hlcxgBIAMoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaBINCgV0b3RhbBgCIAEoBSIdCg9HZXRCYXRjaFJlcXVlc3QSCgoCaWQYASABKAkiPAoQR2V0QmF0Y2hSZXNwb25zZRIoCgViYXRjaBgBIAEoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaCKvAgoSQ3JlYXRlQmF0Y2hSZXF1ZXN0EhIKCnByb2R1Y3RfaWQYASABKAkSEwoLc3VwcGxpZXJfaWQYAiABKAkSFAoMYmF0Y2hfbnVtYmVyGAMgASgJEhMKC2V4cGlyeV9kYXRlGAQgASgJEhIKCmNvc3RfcHJpY2UYBSABKAMSEwoLcmVjZWl2ZWRfYXQYBiABKAkSGAoQaW5pdGlhbF9xdWFudGl0eRgHIAEoAxIXCg9tYW51ZmFjdHVyZXJfaWQYCCABKAkSNwoNZXhwaXJ5X3NvdXJjZRgJIAEoDjIgLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlTb3VyY2USFwoPcHJvZHVjdF91bml0X2lkGAogASgJEhcKD3BhY2tfY29zdF9wcmljZRgLIAEoAyI/ChNDcmVhdGVCYXRjaFJlc3BvbnNlEigKBWJhdGNoGAEgASgLMhkuaW52ZW50b3J5X2lmYWNlLnYxLkJhdGNoIpcBCg5JbXBvcnRTdG9ja1JvdxILCgNza3UYASABKAkSEAoIcXVhbnRpdHkYAiABKAMSDAoEdW5pdBgDIAEoCRISCgpjb3N0X3ByaWNlGAQgASgDEhQKDGJhdGNoX251bWJlchgFIAEoCRITCgtleHBpcnlfZGF0ZRgGIAEoCRIZChFtYW51ZmFjdHVyZXJfY29kZRgHIAEoCSLyAQoRSW1wb3J0U3RvY2tSZXN1bHQSCwoDcm93GAEgASgFEgsKA3NrdRgCIAEoCRI1CgZzdGF0dXMYAyABKA4yJS5pbnZlbnRvcnlfaWZhY2UudjEuSW1wb3J0U3RvY2tTdGF0dXMSEAoIYmF0Y2hfaWQYBCABKAkSDwoHbWVzc2FnZRgFIAEoCRIvCgxjb21tb25fZXJyb3IYBiABKAsyGS5lcnJvcl9pZmFjZS52MS5Db21tb25FcnISOAoLYmF0Y2hfZXJyb3IYByABKAsyIy5pbnZlbnRvcnlfaWZhY2UudjEuQmF0Y2hTZXJ2aWNlRXJyIlcKEkltcG9ydFN0b2NrUmVxdWVzdBIwCgRyb3dzGAEgAygLMiIuaW52ZW50b3J5X2lmYWNlLnYxLkltcG9ydFN0b2NrUm93Eg8KB2RyeV9ydW4YAiABKAgigAEKE0ltcG9ydFN0b2NrUmVzcG9uc2USNgoHcmVzdWx0cxgBIAMoCzIlLmludmVudG9yeV9pZmFjZS52MS5JbXBvcnRTdG9ja1Jlc3VsdBIPCgdjcmVhdGVkGAIgASgFEg8KB3NraXBwZWQYAyABKAUSDwoHZXJyb3JlZBgEIAEoBSKJAQoSVXBkYXRlQmF0Y2hSZXF1ZXN0EgoKAmlkGAEgASgJEhMKC3N1cHBsaWVyX2lkGAIgASgJEhQKDGJhdGNoX251bWJlchgDIAEoCRITCgtleHBpcnlfZGF0ZRgEIAEoCRISCgpjb3N0X3ByaWNlGAUgASgDEhMKC3JlY2VpdmVkX2F0GAYgASgJIj8KE1VwZGF0ZUJhdGNoUmVzcG9uc2USKAoFYmF0Y2gYASABKAsyGS5pbnZlbnRvcnlfaWZhY2UudjEuQmF0Y2gidQoUU2VhcmNoQmF0Y2hlc1JlcXVlc3QSDQoFcXVlcnkYASABKAkSDQoFbGltaXQYAiABKAUSEgoKcHJvZHVjdF9pZBgDIAEoCRIUCgx3YXJlaG91c2VfaWQYBCABKAkSFQoNb25seV9pbl9zdG9jaxgFIAEoCCJDChVTZWFyY2hCYXRjaGVzUmVzcG9uc2USKgoHYmF0Y2hlcxgBIAMoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaCJWCghCYXRjaFJlZhIKCgJpZBgBIAEoCRIUCgxiYXRjaF9udW1iZXIYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoCRIUCgxwcm9kdWN0X25hbWUYBCABKAkiJAoVUmVzb2x2ZUJhdGNoZXNSZXF1ZXN0EgsKA2lkcxgBIAMoCSJHChZSZXNvbHZlQmF0Y2hlc1Jlc3BvbnNlEi0KB2JhdGNoZXMYASADKAsyHC5pbnZlbnRvcnlfaWZhY2UudjEuQmF0Y2hSZWYihwEKFVNldEJhdGNoRXhwaXJ5UmVxdWVzdBIQCghiYXRjaF9pZBgBIAEoCRITCgtleHBpcnlfZGF0ZRgCIAEoCRI3Cg1leHBpcnlfc291cmNlGAMgASgOMiAuaW52ZW50b3J5X2lmYWNlLnYxLkV4cGlyeVNvdXJjZRIOCgZyZWFzb24YBCABKAkiQgoWU2V0QmF0Y2hFeHBpcnlSZXNwb25zZRIoCgViYXRjaBgBIAEoCzIZLmludmVudG9yeV9pZmFjZS52MS5CYXRjaCKVAgoRQmF0Y2hFeHBpcnlDaGFuZ2USCgoCaWQYASABKAkSEAoIYmF0Y2hfaWQYAiABKAkSFwoPb2xkX2V4cGlyeV9kYXRlGAMgASgJEjsKEW9sZF9leHBpcnlfc291cmNlGAQgASgOMiAuaW52ZW50b3J5X2lmYWNlLnYxLkV4cGlyeVNvdXJjZRIXCg9uZXdfZXhwaXJ5X2RhdGUYBSABKAkSOwoRbmV3X2V4cGlyeV9zb3VyY2UYBiABKA4yIC5pbnZlbnRvcnlfaWZhY2UudjEuRXhwaXJ5U291cmNlEg4KBnJlYXNvbhgHIAEoCRISCgpjaGFuZ2VkX2J5GAggASgJEhIKCmNoYW5nZWRfYXQYCSABKAMiUAodTGlzdEJhdGNoRXhwaXJ5Q2hhbmdlc1JlcXVlc3QSEAoIYmF0Y2hfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImcKHkxpc3RCYXRjaEV4cGlyeUNoYW5nZXNSZXNwb25zZRI2CgdjaGFuZ2VzGAEgAygLMiUuaW52ZW50b3J5X2lmYWNlLnYxLkJhdGNoRXhwaXJ5Q2hhbmdlEg0KBXRvdGFsGAIgASgFIj0KEUV4cGlyeVJlcXVpcmVkRXJyEhIKCnByb2R1Y3RfaWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJImcKEkV4cGlyeVVuY2hhbmdlZEVychIQCghiYXRjaF9pZBgBIAEoCRIUCgxiYXRjaF9udW1iZXIYAiABKAkSFAoMcHJvZHVjdF9uYW1lGAMgASgJEhMKC2V4cGlyeV91bml4GAQgASgDIngKE1F0eU5vdFdob2xlVW5pdHNFcnISFAoMcHJvZHVjdF9uYW1lGAEgASgJEhEKCXVuaXRfbmFtZRgCIAEoCRIOCgZmYWN0b3IYAyABKAMSEAoIcXVhbnRpdHkYBCABKAMSFgoOYmFzZV91bml0X25hbWUYBSABKAkiHQoOU2t1Tm90Rm91bmRFcnISCwoDc2t1GAEgASgJIk0KFUltcG9ydFVuaXROb3RGb3VuZEVychILCgNza3UYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJEhEKCXVuaXRfbmFtZRgDIAEoCSIrChtNYW51ZmFjdHVyZXJDb2RlTm90Rm91bmRFcnISDAoEY29kZRgBIAEoCSLJAwoPQmF0Y2hTZXJ2aWNlRXJyEkAKD2V4cGlyeV9yZXF1aXJlZBgBIAEoCzIlLmludmVudG9yeV9pZmFjZS52MS5FeHBpcnlSZXF1aXJlZEVyckgAEkIKEGV4cGlyeV91bmNoYW5nZWQYAiABKAsyJi5pbnZlbnRvcnlfaWZhY2UudjEuRXhwaXJ5VW5jaGFuZ2VkRXJySAASRgoTcXR5X25vdF93aG9sZV91bml0cxgDIAEoCzInLmludmVudG9yeV9pZmFjZS52MS5RdHlOb3RXaG9sZVVuaXRzRXJySAASOwoNc2t1X25vdF9mb3VuZBgEIAEoCzIiLmludmVudG9yeV9pZmFjZS52MS5Ta3VOb3RGb3VuZEVyckgAEkoKFWltcG9ydF91bml0X25vdF9mb3VuZBgFIAEoCzIpLmludmVudG9yeV9pZmFjZS52MS5JbXBvcnRVbml0Tm90Rm91bmRFcnJIABJWChttYW51ZmFjdHVyZXJfY29kZV9ub3RfZm91bmQYBiABKAsyLy5pbnZlbnRvcnlfaWZhY2UudjEuTWFudWZhY3R1cmVyQ29kZU5vdEZvdW5kRXJySABCBwoFZXJyb3IqewoMRXhwaXJ5U291cmNlEh0KGUVYUElSWV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIZChVFWFBJUllfU09VUkNFX0VOVEVSRUQQARIZChVFWFBJUllfU09VUkNFX0RFRkFVTFQQAhIWChJFWFBJUllfU09VUkNFX05PTkUQAyqgAQoRSW1wb3J0U3RvY2tTdGF0dXMSIwofSU1QT1JUX1NUT0NLX1NUQVRVU19VTlNQRUNJRklFRBAAEh8KG0lNUE9SVF9TVE9DS19TVEFUVVNfQ1JFQVRFRBABEiYKIklNUE9SVF9TVE9DS19TVEFUVVNfU0tJUFBFRF9FWElTVFMQAhIdChlJTVBPUlRfU1RPQ0tfU1RBVFVTX0VSUk9SEAMy7wcKDEJhdGNoU2VydmljZRJoCgtMaXN0QmF0Y2hlcxImLmludmVudG9yeV9pZmFjZS52MS5MaXN0QmF0Y2hlc1JlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuTGlzdEJhdGNoZXNSZXNwb25zZSIIirUYBAECAwQSXwoIR2V0QmF0Y2gSIy5pbnZlbnRvcnlfaWZhY2UudjEuR2V0QmF0Y2hSZXF1ZXN0GiQuaW52ZW50b3J5X2lmYWNlLnYxLkdldEJhdGNoUmVzcG9uc2UiCIq1GAQBAgMEEmYKC0NyZWF0ZUJhdGNoEiYuaW52ZW50b3J5X2lmYWNlLnYxLkNyZWF0ZUJhdGNoUmVxdWVzdBonLmludmVudG9yeV9pZmFjZS52MS5DcmVhdGVCYXRjaFJlc3BvbnNlIgaKtRgCAQISZgoLSW1wb3J0U3RvY2sSJi5pbnZlbnRvcnlfaWZhY2UudjEuSW1wb3J0U3RvY2tSZXF1ZXN0GicuaW52ZW50b3J5X2lmYWNlLnYxLkltcG9ydFN0b2NrUmVzcG9uc2UiBoq1GAIBAhJmCgtVcGRhdGVCYXRjaBImLmludmVudG9yeV9pZmFjZS52MS5VcGRhdGVCYXRjaFJlcXVlc3QaJy5pbnZlbnRvcnlfaWZhY2UudjEuVXBkYXRlQmF0Y2hSZXNwb25zZSIGirUYAgECEm4KDVNlYXJjaEJhdGNoZXMSKC5pbnZlbnRvcnlfaWZhY2UudjEuU2VhcmNoQmF0Y2hlc1JlcXVlc3QaKS5pbnZlbnRvcnlfaWZhY2UudjEuU2VhcmNoQmF0Y2hlc1Jlc3BvbnNlIgiKtRgEAQIDBBJxCg5SZXNvbHZlQmF0Y2hlcxIpLmludmVudG9yeV9pZmFjZS52MS5SZXNvbHZlQmF0Y2hlc1JlcXVlc3QaKi5pbnZlbnRvcnlfaWZhY2UudjEuUmVzb2x2ZUJhdGNoZXNSZXNwb25zZSIIirUYBAECAwQSbwoOU2V0QmF0Y2hFeHBpcnkSKS5pbnZlbnRvcnlfaWZhY2UudjEuU2V0QmF0Y2hFeHBpcnlSZXF1ZXN0GiouaW52ZW50b3J5X2lmYWNlLnYxLlNldEJhdGNoRXhwaXJ5UmVzcG9uc2UiBoq1GAIBAhKHAQoWTGlzdEJhdGNoRXhwaXJ5Q2hhbmdlcxIxLmludmVudG9yeV9pZmFjZS52MS5MaXN0QmF0Y2hFeHBpcnlDaGFuZ2VzUmVxdWVzdBoyLmludmVudG9yeV9pZmFjZS52MS5MaXN0QmF0Y2hFeHBpcnlDaGFuZ2VzUmVzcG9uc2UiBoq1GAIBAkJFWkNnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL2ludmVudG9yeV9pZmFjZS92MTtpbnZlbnRvcnlpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_error_iface_v1_error, file_inventory_iface_v1_product]);
 
 /**
  * @generated from message inventory_iface.v1.Batch
@@ -515,11 +517,23 @@ export type ImportStockResult = Message<"inventory_iface.v1.ImportStockResult"> 
   batchId: string;
 
   /**
-   * reason when ERROR
+   * reason when ERROR: the stable token (docs/errors.md)
    *
    * @generated from field: string message = 5;
    */
   message: string;
+
+  /**
+   * The row's typed error (docs/errors.md), as a single-lot RPC would send it.
+   *
+   * @generated from field: error_iface.v1.CommonErr common_error = 6;
+   */
+  commonError?: CommonErr | undefined;
+
+  /**
+   * @generated from field: inventory_iface.v1.BatchServiceErr batch_error = 7;
+   */
+  batchError?: BatchServiceErr | undefined;
 };
 
 /**
@@ -948,6 +962,230 @@ export type ListBatchExpiryChangesResponse = Message<"inventory_iface.v1.ListBat
  */
 export const ListBatchExpiryChangesResponseSchema: GenMessage<ListBatchExpiryChangesResponse> = /*@__PURE__*/
   messageDesc(file_inventory_iface_v1_batch, 22);
+
+/**
+ * ExpiryRequiredErr: this product must carry a real expiry date (a
+ * prescription medicine in a pharmacy), so "does not expire" is refused
+ * (token batch.expiry_required).
+ *
+ * @generated from message inventory_iface.v1.ExpiryRequiredErr
+ */
+export type ExpiryRequiredErr = Message<"inventory_iface.v1.ExpiryRequiredErr"> & {
+  /**
+   * @generated from field: string product_id = 1;
+   */
+  productId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ExpiryRequiredErr.
+ * Use `create(ExpiryRequiredErrSchema)` to create a new message.
+ */
+export const ExpiryRequiredErrSchema: GenMessage<ExpiryRequiredErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 23);
+
+/**
+ * ExpiryUnchangedErr: the correction keeps the date and source the lot already
+ * has (token batch.expiry_unchanged).
+ *
+ * @generated from message inventory_iface.v1.ExpiryUnchangedErr
+ */
+export type ExpiryUnchangedErr = Message<"inventory_iface.v1.ExpiryUnchangedErr"> & {
+  /**
+   * @generated from field: string batch_id = 1;
+   */
+  batchId: string;
+
+  /**
+   * @generated from field: string batch_number = 2;
+   */
+  batchNumber: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: int64 expiry_unix = 4;
+   */
+  expiryUnix: bigint;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ExpiryUnchangedErr.
+ * Use `create(ExpiryUnchangedErrSchema)` to create a new message.
+ */
+export const ExpiryUnchangedErrSchema: GenMessage<ExpiryUnchangedErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 24);
+
+/**
+ * QtyNotWholeUnitsErr: the quantity is not a whole number of the chosen unit
+ * (token batch.qty_not_whole_units). quantity is in base units.
+ *
+ * @generated from message inventory_iface.v1.QtyNotWholeUnitsErr
+ */
+export type QtyNotWholeUnitsErr = Message<"inventory_iface.v1.QtyNotWholeUnitsErr"> & {
+  /**
+   * @generated from field: string product_name = 1;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string unit_name = 2;
+   */
+  unitName: string;
+
+  /**
+   * @generated from field: int64 factor = 3;
+   */
+  factor: bigint;
+
+  /**
+   * @generated from field: int64 quantity = 4;
+   */
+  quantity: bigint;
+
+  /**
+   * @generated from field: string base_unit_name = 5;
+   */
+  baseUnitName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.QtyNotWholeUnitsErr.
+ * Use `create(QtyNotWholeUnitsErrSchema)` to create a new message.
+ */
+export const QtyNotWholeUnitsErrSchema: GenMessage<QtyNotWholeUnitsErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 25);
+
+/**
+ * SkuNotFoundErr: an import row names a SKU no product has
+ * (token batch.import_sku_not_found).
+ *
+ * @generated from message inventory_iface.v1.SkuNotFoundErr
+ */
+export type SkuNotFoundErr = Message<"inventory_iface.v1.SkuNotFoundErr"> & {
+  /**
+   * @generated from field: string sku = 1;
+   */
+  sku: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.SkuNotFoundErr.
+ * Use `create(SkuNotFoundErrSchema)` to create a new message.
+ */
+export const SkuNotFoundErrSchema: GenMessage<SkuNotFoundErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 26);
+
+/**
+ * ImportUnitNotFoundErr: an import row names a unit the product does not have
+ * (token batch.import_unit_not_found).
+ *
+ * @generated from message inventory_iface.v1.ImportUnitNotFoundErr
+ */
+export type ImportUnitNotFoundErr = Message<"inventory_iface.v1.ImportUnitNotFoundErr"> & {
+  /**
+   * @generated from field: string sku = 1;
+   */
+  sku: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string unit_name = 3;
+   */
+  unitName: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ImportUnitNotFoundErr.
+ * Use `create(ImportUnitNotFoundErrSchema)` to create a new message.
+ */
+export const ImportUnitNotFoundErrSchema: GenMessage<ImportUnitNotFoundErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 27);
+
+/**
+ * ManufacturerCodeNotFoundErr: an import row names a pabrik code nobody has
+ * (token batch.import_manufacturer_not_found).
+ *
+ * @generated from message inventory_iface.v1.ManufacturerCodeNotFoundErr
+ */
+export type ManufacturerCodeNotFoundErr = Message<"inventory_iface.v1.ManufacturerCodeNotFoundErr"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
+
+/**
+ * Describes the message inventory_iface.v1.ManufacturerCodeNotFoundErr.
+ * Use `create(ManufacturerCodeNotFoundErrSchema)` to create a new message.
+ */
+export const ManufacturerCodeNotFoundErrSchema: GenMessage<ManufacturerCodeNotFoundErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 28);
+
+/**
+ * @generated from message inventory_iface.v1.BatchServiceErr
+ */
+export type BatchServiceErr = Message<"inventory_iface.v1.BatchServiceErr"> & {
+  /**
+   * @generated from oneof inventory_iface.v1.BatchServiceErr.error
+   */
+  error: {
+    /**
+     * @generated from field: inventory_iface.v1.ExpiryRequiredErr expiry_required = 1;
+     */
+    value: ExpiryRequiredErr;
+    case: "expiryRequired";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ExpiryUnchangedErr expiry_unchanged = 2;
+     */
+    value: ExpiryUnchangedErr;
+    case: "expiryUnchanged";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.QtyNotWholeUnitsErr qty_not_whole_units = 3;
+     */
+    value: QtyNotWholeUnitsErr;
+    case: "qtyNotWholeUnits";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.SkuNotFoundErr sku_not_found = 4;
+     */
+    value: SkuNotFoundErr;
+    case: "skuNotFound";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ImportUnitNotFoundErr import_unit_not_found = 5;
+     */
+    value: ImportUnitNotFoundErr;
+    case: "importUnitNotFound";
+  } | {
+    /**
+     * @generated from field: inventory_iface.v1.ManufacturerCodeNotFoundErr manufacturer_code_not_found = 6;
+     */
+    value: ManufacturerCodeNotFoundErr;
+    case: "manufacturerCodeNotFound";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message inventory_iface.v1.BatchServiceErr.
+ * Use `create(BatchServiceErrSchema)` to create a new message.
+ */
+export const BatchServiceErrSchema: GenMessage<BatchServiceErr> = /*@__PURE__*/
+  messageDesc(file_inventory_iface_v1_batch, 29);
 
 /**
  * Where a lot's expiry date came from. The date alone cannot say whether

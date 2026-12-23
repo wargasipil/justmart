@@ -11,6 +11,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -26,13 +27,13 @@ func (s *TransferService) CreateTransfer(
 	from := req.Msg.FromWarehouseId
 	to := req.Msg.ToWarehouseId
 	if from == "" || to == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.warehouse_required")
+		return nil, errWarehouseRequired(from)
 	}
 	if from == to {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.same_warehouse")
+		return nil, errSameWarehouse(s.db.WithContext(ctx), from)
 	}
 	if len(req.Msg.Lines) == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer.lines_required")
+		return nil, errLinesRequired()
 	}
 	lines := make([]batchLine, 0, len(req.Msg.Lines))
 	for _, l := range req.Msg.Lines {
@@ -77,7 +78,7 @@ func writeTransfer(
 		var wh model.Warehouse
 		if e := tx.Where("id = ? AND active", id).First(&wh).Error; e != nil {
 			if errors.Is(e, gorm.ErrRecordNotFound) {
-				return "", "", connect.NewError(connect.CodeFailedPrecondition, errors.New("warehouse not found or inactive"))
+				return "", "", errWarehouseUnusable(tx, "transfer.warehouse_inactive", id)
 			}
 			return "", "", connect.NewError(connect.CodeInternal, e)
 		}
@@ -112,16 +113,15 @@ func writeTransfer(
 
 	for _, line := range lines {
 		if line.Qty <= 0 {
-			return "", "", common.TokenError(connect.CodeInvalidArgument, "transfer.qty_invalid")
+			return "", "", errQtyInvalid()
 		}
 		avail, e := common.BatchQtyInWarehouse(ctx, tx, line.BatchID, from)
 		if e != nil {
 			return "", "", connect.NewError(connect.CodeInternal, e)
 		}
 		if int64(line.Qty) > avail {
-			return "", "", connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("insufficient stock for batch %s in source warehouse (have %d, need %d)",
-					line.BatchID, avail, line.Qty))
+			return "", "", errs.LotInsufficientStock("transfer.insufficient_stock",
+				common.LotShort(tx, line.BatchID, from, avail, int64(line.Qty)))
 		}
 		out := model.StockMovement{
 			BatchID:     line.BatchID,

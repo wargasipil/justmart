@@ -3,26 +3,28 @@ package priceagreement
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 	"time"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
 
 func (s *PriceAgreementService) load(ctx context.Context, id string) (*model.PriceAgreement, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("price_agreement.id_required", "id")
 	}
 	var pa model.PriceAgreement
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&pa).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("price agreement %s not found", id))
+		return nil, errs.NotFound("price_agreement.not_found", "price_agreement", id, "")
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -55,15 +57,16 @@ func dateStr(t *time.Time) string {
 	return t.Format(common.DateLayout)
 }
 
-// parseDate turns a "YYYY-MM-DD" string into a *time.Time ("" → nil).
-func parseDate(s string) (*time.Time, error) {
+// parseDate turns a "YYYY-MM-DD" string into a *time.Time ("" → nil); field
+// names the request field a bad date is reported on.
+func parseDate(s, field string) (*time.Time, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
 		return nil, nil
 	}
 	t, err := time.Parse(common.DateLayout, s)
 	if err != nil {
-		return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("invalid date %q (want YYYY-MM-DD)", s))
+		return nil, errs.Invalid("price_agreement.date_invalid", &errorifacev1.InvalidFieldErr{Field: field, Rule: "date", Value: s})
 	}
 	return &t, nil
 }
@@ -83,27 +86,30 @@ func buildAgreement(
 ) (*model.PriceAgreement, error) {
 	productID = strings.TrimSpace(productID)
 	unitID = strings.TrimSpace(unitID)
-	if productID == "" || unitID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.required")
+	if productID == "" {
+		return nil, errs.Required("price_agreement.required", "product_id")
+	}
+	if unitID == "" {
+		return nil, errs.Required("price_agreement.required", "product_unit_id")
 	}
 	if price < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.price_invalid")
+		return nil, errs.Min("price_agreement.price_invalid", "price", 0)
 	}
-	validFrom, err := parseDate(validFromStr)
+	validFrom, err := parseDate(validFromStr, "valid_from")
 	if err != nil {
 		return nil, err
 	}
-	validUntil, err := parseDate(validUntilStr)
+	validUntil, err := parseDate(validUntilStr, "valid_until")
 	if err != nil {
 		return nil, err
 	}
 	if validFrom != nil && validUntil != nil && validUntil.Before(*validFrom) {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.bad_dates")
+		return nil, errDatesInvalid(validFrom, validUntil)
 	}
 	if ok, e := common.ExistsBy(db, &model.Product{}, "id = ?", productID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if !ok {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "price_agreement.product_missing")
+		return nil, errProductMissing(productID)
 	}
 	unit, err := resolveUnit(ctx, db, productID, unitID)
 	if err != nil {
@@ -111,11 +117,10 @@ func buildAgreement(
 	}
 	// One active agreement per (supplier, product, unit) — pre-check for a clean
 	// token; the partial unique index backstops the race.
-	if taken, e := common.ExistsBy(db, &model.PriceAgreement{},
-		"supplier_id = ? AND product_id = ? AND product_unit_id = ? AND active", supplierID, productID, unitID); e != nil {
+	if holder, e := activeHolder(db, supplierID, productID, unitID, ""); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
-	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+	} else if holder != "" {
+		return nil, errExists(db, supplierID, productID, unitID, holder)
 	}
 	return &model.PriceAgreement{
 		SupplierID:    supplierID,
@@ -139,8 +144,9 @@ func resolveUnit(ctx context.Context, db *gorm.DB, productID, unitID string) (*m
 	err := db.WithContext(ctx).
 		Where("id = ? AND product_id = ? AND active", unitID, productID).First(&u).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("unit not found for this product (or inactive)"))
+		return nil, errs.Common(connect.CodeFailedPrecondition, "price_agreement.unit_missing", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "unit", Id: unitID}},
+		})
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)

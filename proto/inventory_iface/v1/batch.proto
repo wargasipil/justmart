@@ -3,6 +3,7 @@ syntax = "proto3";
 package inventory_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "error_iface/v1/error.proto";
 import "inventory_iface/v1/product.proto";
 
 option go_package = "github.com/justmart/backend/gen/inventory_iface/v1;inventoryifacev1";
@@ -208,7 +209,10 @@ message ImportStockResult {
   string sku = 2;
   ImportStockStatus status = 3;
   string batch_id = 4;           // set when CREATED
-  string message = 5;            // reason when ERROR
+  string message = 5;            // reason when ERROR: the stable token (docs/errors.md)
+  // The row's typed error (docs/errors.md), as a single-lot RPC would send it.
+  error_iface.v1.CommonErr common_error = 6;
+  BatchServiceErr batch_error = 7;
 }
 message ImportStockRequest {
   repeated ImportStockRow rows = 1;
@@ -286,4 +290,66 @@ message ListBatchExpiryChangesRequest {
 message ListBatchExpiryChangesResponse {
   repeated BatchExpiryChange changes = 1;
   int32 total = 2;
+}
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+// BatchService's own refusals; the errors every service has are
+// error_iface.v1.CommonErr.
+
+// ExpiryRequiredErr: this product must carry a real expiry date (a
+// prescription medicine in a pharmacy), so "does not expire" is refused
+// (token batch.expiry_required).
+message ExpiryRequiredErr {
+  string product_id = 1;
+  string product_name = 2;
+}
+
+// ExpiryUnchangedErr: the correction keeps the date and source the lot already
+// has (token batch.expiry_unchanged).
+message ExpiryUnchangedErr {
+  string batch_id = 1;
+  string batch_number = 2;
+  string product_name = 3;
+  int64 expiry_unix = 4;
+}
+
+// QtyNotWholeUnitsErr: the quantity is not a whole number of the chosen unit
+// (token batch.qty_not_whole_units). quantity is in base units.
+message QtyNotWholeUnitsErr {
+  string product_name = 1;
+  string unit_name = 2;
+  int64 factor = 3;
+  int64 quantity = 4;
+  string base_unit_name = 5;
+}
+
+// SkuNotFoundErr: an import row names a SKU no product has
+// (token batch.import_sku_not_found).
+message SkuNotFoundErr {
+  string sku = 1;
+}
+
+// ImportUnitNotFoundErr: an import row names a unit the product does not have
+// (token batch.import_unit_not_found).
+message ImportUnitNotFoundErr {
+  string sku = 1;
+  string product_name = 2;
+  string unit_name = 3;
+}
+
+// ManufacturerCodeNotFoundErr: an import row names a pabrik code nobody has
+// (token batch.import_manufacturer_not_found).
+message ManufacturerCodeNotFoundErr {
+  string code = 1;
+}
+
+message BatchServiceErr {
+  oneof error {
+    ExpiryRequiredErr expiry_required = 1;
+    ExpiryUnchangedErr expiry_unchanged = 2;
+    QtyNotWholeUnitsErr qty_not_whole_units = 3;
+    SkuNotFoundErr sku_not_found = 4;
+    ImportUnitNotFoundErr import_unit_not_found = 5;
+    ManufacturerCodeNotFoundErr manufacturer_code_not_found = 6;
+  }
 }

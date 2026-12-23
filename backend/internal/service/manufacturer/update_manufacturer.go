@@ -21,7 +21,7 @@ func (s *ManufacturerService) UpdateManufacturer(
 	name := strings.TrimSpace(req.Msg.Name)
 	code := strings.ToUpper(strings.TrimSpace(req.Msg.Code))
 	if name == "" || code == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "manufacturer.required")
+		return nil, errRequired(code, name)
 	}
 	db := s.db.WithContext(ctx)
 	// Excludes self, so re-saving an unchanged row is not a collision.

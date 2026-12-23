@@ -779,6 +779,150 @@ func (*DeleteProductPriceTierResponse) Descriptor() ([]byte, []int) {
 	return file_inventory_iface_v1_product_price_tier_proto_rawDescGZIP(), []int{11}
 }
 
+// TierTakenErr: the unit already has a grosir tier from this quantity
+// (token product_price_tier.tier_taken).
+type TierTakenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TierId        string                 `protobuf:"bytes,1,opt,name=tier_id,json=tierId,proto3" json:"tier_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	UnitName      string                 `protobuf:"bytes,3,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	MinQty        int32                  `protobuf:"varint,4,opt,name=min_qty,json=minQty,proto3" json:"min_qty,omitempty"`
+	TierPrice     int64                  `protobuf:"varint,5,opt,name=tier_price,json=tierPrice,proto3" json:"tier_price,omitempty"` // the tier that has it
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TierTakenErr) Reset() {
+	*x = TierTakenErr{}
+	mi := &file_inventory_iface_v1_product_price_tier_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TierTakenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TierTakenErr) ProtoMessage() {}
+
+func (x *TierTakenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_price_tier_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TierTakenErr.ProtoReflect.Descriptor instead.
+func (*TierTakenErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_price_tier_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *TierTakenErr) GetTierId() string {
+	if x != nil {
+		return x.TierId
+	}
+	return ""
+}
+
+func (x *TierTakenErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *TierTakenErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *TierTakenErr) GetMinQty() int32 {
+	if x != nil {
+		return x.MinQty
+	}
+	return 0
+}
+
+func (x *TierTakenErr) GetTierPrice() int64 {
+	if x != nil {
+		return x.TierPrice
+	}
+	return 0
+}
+
+type ProductPriceTierServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*ProductPriceTierServiceErr_TierTaken
+	Error         isProductPriceTierServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProductPriceTierServiceErr) Reset() {
+	*x = ProductPriceTierServiceErr{}
+	mi := &file_inventory_iface_v1_product_price_tier_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProductPriceTierServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProductPriceTierServiceErr) ProtoMessage() {}
+
+func (x *ProductPriceTierServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_product_price_tier_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProductPriceTierServiceErr.ProtoReflect.Descriptor instead.
+func (*ProductPriceTierServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_product_price_tier_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ProductPriceTierServiceErr) GetError() isProductPriceTierServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *ProductPriceTierServiceErr) GetTierTaken() *TierTakenErr {
+	if x != nil {
+		if x, ok := x.Error.(*ProductPriceTierServiceErr_TierTaken); ok {
+			return x.TierTaken
+		}
+	}
+	return nil
+}
+
+type isProductPriceTierServiceErr_Error interface {
+	isProductPriceTierServiceErr_Error()
+}
+
+type ProductPriceTierServiceErr_TierTaken struct {
+	TierTaken *TierTakenErr `protobuf:"bytes,1,opt,name=tier_taken,json=tierTaken,proto3,oneof"`
+}
+
+func (*ProductPriceTierServiceErr_TierTaken) isProductPriceTierServiceErr_Error() {}
+
 var File_inventory_iface_v1_product_price_tier_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_product_price_tier_proto_rawDesc = "" +
@@ -841,7 +985,18 @@ const file_inventory_iface_v1_product_price_tier_proto_rawDesc = "" +
 	"\x04tier\x18\x01 \x01(\v2$.inventory_iface.v1.ProductPriceTierR\x04tier\"/\n" +
 	"\x1dDeleteProductPriceTierRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\" \n" +
-	"\x1eDeleteProductPriceTierResponse2\xc9\x05\n" +
+	"\x1eDeleteProductPriceTierResponse\"\x9f\x01\n" +
+	"\fTierTakenErr\x12\x17\n" +
+	"\atier_id\x18\x01 \x01(\tR\x06tierId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1b\n" +
+	"\tunit_name\x18\x03 \x01(\tR\bunitName\x12\x17\n" +
+	"\amin_qty\x18\x04 \x01(\x05R\x06minQty\x12\x1d\n" +
+	"\n" +
+	"tier_price\x18\x05 \x01(\x03R\ttierPrice\"h\n" +
+	"\x1aProductPriceTierServiceErr\x12A\n" +
+	"\n" +
+	"tier_taken\x18\x01 \x01(\v2 .inventory_iface.v1.TierTakenErrH\x00R\ttierTakenB\a\n" +
+	"\x05error2\xc9\x05\n" +
 	"\x17ProductPriceTierService\x12\x86\x01\n" +
 	"\x15ListProductPriceTiers\x120.inventory_iface.v1.ListProductPriceTiersRequest\x1a1.inventory_iface.v1.ListProductPriceTiersResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x86\x01\n" +
 	"\x15ListProductTierPrices\x120.inventory_iface.v1.ListProductTierPricesRequest\x1a1.inventory_iface.v1.ListProductTierPricesResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12\x87\x01\n" +
@@ -861,7 +1016,7 @@ func file_inventory_iface_v1_product_price_tier_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_product_price_tier_proto_rawDescData
 }
 
-var file_inventory_iface_v1_product_price_tier_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_inventory_iface_v1_product_price_tier_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_inventory_iface_v1_product_price_tier_proto_goTypes = []any{
 	(*ProductPriceTier)(nil),               // 0: inventory_iface.v1.ProductPriceTier
 	(*ProductTierPrice)(nil),               // 1: inventory_iface.v1.ProductTierPrice
@@ -875,27 +1030,30 @@ var file_inventory_iface_v1_product_price_tier_proto_goTypes = []any{
 	(*UpdateProductPriceTierResponse)(nil), // 9: inventory_iface.v1.UpdateProductPriceTierResponse
 	(*DeleteProductPriceTierRequest)(nil),  // 10: inventory_iface.v1.DeleteProductPriceTierRequest
 	(*DeleteProductPriceTierResponse)(nil), // 11: inventory_iface.v1.DeleteProductPriceTierResponse
+	(*TierTakenErr)(nil),                   // 12: inventory_iface.v1.TierTakenErr
+	(*ProductPriceTierServiceErr)(nil),     // 13: inventory_iface.v1.ProductPriceTierServiceErr
 }
 var file_inventory_iface_v1_product_price_tier_proto_depIdxs = []int32{
 	0,  // 0: inventory_iface.v1.ListProductPriceTiersResponse.tiers:type_name -> inventory_iface.v1.ProductPriceTier
 	1,  // 1: inventory_iface.v1.ListProductTierPricesResponse.prices:type_name -> inventory_iface.v1.ProductTierPrice
 	0,  // 2: inventory_iface.v1.CreateProductPriceTierResponse.tier:type_name -> inventory_iface.v1.ProductPriceTier
 	0,  // 3: inventory_iface.v1.UpdateProductPriceTierResponse.tier:type_name -> inventory_iface.v1.ProductPriceTier
-	2,  // 4: inventory_iface.v1.ProductPriceTierService.ListProductPriceTiers:input_type -> inventory_iface.v1.ListProductPriceTiersRequest
-	4,  // 5: inventory_iface.v1.ProductPriceTierService.ListProductTierPrices:input_type -> inventory_iface.v1.ListProductTierPricesRequest
-	6,  // 6: inventory_iface.v1.ProductPriceTierService.CreateProductPriceTier:input_type -> inventory_iface.v1.CreateProductPriceTierRequest
-	8,  // 7: inventory_iface.v1.ProductPriceTierService.UpdateProductPriceTier:input_type -> inventory_iface.v1.UpdateProductPriceTierRequest
-	10, // 8: inventory_iface.v1.ProductPriceTierService.DeleteProductPriceTier:input_type -> inventory_iface.v1.DeleteProductPriceTierRequest
-	3,  // 9: inventory_iface.v1.ProductPriceTierService.ListProductPriceTiers:output_type -> inventory_iface.v1.ListProductPriceTiersResponse
-	5,  // 10: inventory_iface.v1.ProductPriceTierService.ListProductTierPrices:output_type -> inventory_iface.v1.ListProductTierPricesResponse
-	7,  // 11: inventory_iface.v1.ProductPriceTierService.CreateProductPriceTier:output_type -> inventory_iface.v1.CreateProductPriceTierResponse
-	9,  // 12: inventory_iface.v1.ProductPriceTierService.UpdateProductPriceTier:output_type -> inventory_iface.v1.UpdateProductPriceTierResponse
-	11, // 13: inventory_iface.v1.ProductPriceTierService.DeleteProductPriceTier:output_type -> inventory_iface.v1.DeleteProductPriceTierResponse
-	9,  // [9:14] is the sub-list for method output_type
-	4,  // [4:9] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	12, // 4: inventory_iface.v1.ProductPriceTierServiceErr.tier_taken:type_name -> inventory_iface.v1.TierTakenErr
+	2,  // 5: inventory_iface.v1.ProductPriceTierService.ListProductPriceTiers:input_type -> inventory_iface.v1.ListProductPriceTiersRequest
+	4,  // 6: inventory_iface.v1.ProductPriceTierService.ListProductTierPrices:input_type -> inventory_iface.v1.ListProductTierPricesRequest
+	6,  // 7: inventory_iface.v1.ProductPriceTierService.CreateProductPriceTier:input_type -> inventory_iface.v1.CreateProductPriceTierRequest
+	8,  // 8: inventory_iface.v1.ProductPriceTierService.UpdateProductPriceTier:input_type -> inventory_iface.v1.UpdateProductPriceTierRequest
+	10, // 9: inventory_iface.v1.ProductPriceTierService.DeleteProductPriceTier:input_type -> inventory_iface.v1.DeleteProductPriceTierRequest
+	3,  // 10: inventory_iface.v1.ProductPriceTierService.ListProductPriceTiers:output_type -> inventory_iface.v1.ListProductPriceTiersResponse
+	5,  // 11: inventory_iface.v1.ProductPriceTierService.ListProductTierPrices:output_type -> inventory_iface.v1.ListProductTierPricesResponse
+	7,  // 12: inventory_iface.v1.ProductPriceTierService.CreateProductPriceTier:output_type -> inventory_iface.v1.CreateProductPriceTierResponse
+	9,  // 13: inventory_iface.v1.ProductPriceTierService.UpdateProductPriceTier:output_type -> inventory_iface.v1.UpdateProductPriceTierResponse
+	11, // 14: inventory_iface.v1.ProductPriceTierService.DeleteProductPriceTier:output_type -> inventory_iface.v1.DeleteProductPriceTierResponse
+	10, // [10:15] is the sub-list for method output_type
+	5,  // [5:10] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_product_price_tier_proto_init() }
@@ -903,13 +1061,16 @@ func file_inventory_iface_v1_product_price_tier_proto_init() {
 	if File_inventory_iface_v1_product_price_tier_proto != nil {
 		return
 	}
+	file_inventory_iface_v1_product_price_tier_proto_msgTypes[13].OneofWrappers = []any{
+		(*ProductPriceTierServiceErr_TierTaken)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_product_price_tier_proto_rawDesc), len(file_inventory_iface_v1_product_price_tier_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

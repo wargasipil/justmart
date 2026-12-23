@@ -131,3 +131,29 @@ message ArchivePriceAgreementResponse { PriceAgreement agreement = 1; }
 
 message UnarchivePriceAgreementRequest { string id = 1; }
 message UnarchivePriceAgreementResponse { PriceAgreement agreement = 1; }
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// AgreementExistsErr: this supplier already has an active agreement for this
+// product and unit (token price_agreement.exists).
+message AgreementExistsErr {
+  string agreement_id = 1;
+  string supplier_name = 2;
+  string product_id = 3;
+  string product_name = 4;
+  string unit_name = 5;
+}
+
+// AgreementDatesInvalidErr: the agreement ends before it starts
+// (token price_agreement.bad_dates).
+message AgreementDatesInvalidErr {
+  int64 valid_from_unix = 1;
+  int64 valid_until_unix = 2;
+}
+
+message PriceAgreementServiceErr {
+  oneof error {
+    AgreementExistsErr exists = 1;
+    AgreementDatesInvalidErr dates_invalid = 2;
+  }
+}

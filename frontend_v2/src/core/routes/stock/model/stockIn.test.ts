@@ -50,13 +50,13 @@ describe("stock import file", () => {
       results: [
         { row: 0, status: ImportStockStatus.CREATED, message: "" },
         { row: 1, status: ImportStockStatus.SKIPPED_EXISTS, message: "" },
-        { row: 2, status: ImportStockStatus.ERROR, message: 'unit "box" not found for this product' },
+        { row: 2, status: ImportStockStatus.ERROR, message: "batch.import_unit_not_found" },
       ],
     } as never;
-    const rows = stockCheckRows(p.rows, sent, res, t, () => ({}), (m) => `raw:${m}`);
+    const rows = stockCheckRows(p.rows, sent, res, t, () => ({}), (r) => `typed:${r.message}`);
     expect(rows.map((r) => r.status)).toEqual(["new", "error", "error", "error"]);
     expect(rows[1].reason).toBe("v2.stock.imp.errExists");
-    expect(rows[2].reason).toBe('v2.stock.imp.errNoUnit{"unit":"box"}');
+    expect(rows[2].reason).toBe("typed:batch.import_unit_not_found");
     expect(rows[3].reason).toBe("v2.stock.imp.errQty");
   });
 });

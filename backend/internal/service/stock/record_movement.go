@@ -2,14 +2,16 @@ package stock
 
 import (
 	"context"
-	"errors"
 	"fmt"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -24,10 +26,10 @@ func (s *StockService) RecordMovement(
 	}
 
 	if req.Msg.BatchId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "movement.batch_required")
+		return nil, errs.Required("movement.batch_required", "batch_id")
 	}
 	if req.Msg.Qty == 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "movement.qty_zero")
+		return nil, errs.Invalid("movement.qty_zero", &errorifacev1.InvalidFieldErr{Field: "qty", Rule: "not_zero"})
 	}
 
 	// Restrict allowed types for this RPC. PURCHASE comes via CreateBatch;
@@ -39,8 +41,9 @@ func (s *StockService) RecordMovement(
 	case inventoryifacev1.MovementType_MOVEMENT_TYPE_WRITE_OFF:
 		typeStr = "WRITE_OFF"
 	default:
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			errors.New("type must be ADJUSTMENT or WRITE_OFF for RecordMovement"))
+		return nil, errs.Invalid("movement.type_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "type", Rule: "allowed", Allowed: []string{"ADJUSTMENT", "WRITE_OFF"}, Value: req.Msg.Type.String(),
+		})
 	}
 
 	warehouseID, err := common.ResolveWarehouse(ctx, s.db, caller)
@@ -73,18 +76,15 @@ func (s *StockService) RecordMovement(
 			return err
 		}
 		if qty < 0 {
-			// A stable token: the screens say "only N on hand" from their
-			// own figure; the server only refuses.
-			return common.TokenError(connect.CodeFailedPrecondition, "movement.negative_stock")
+			// The lot holds less in this warehouse than the correction takes
+			// out: name the lot and what it holds (before this movement).
+			return errs.LotInsufficientStock("movement.negative_stock",
+				common.LotShort(tx, mv.BatchID, warehouseID, qty-int64(mv.Qty), -int64(mv.Qty)))
 		}
 		return nil
 	})
 	if err != nil {
-		var ce *connect.Error
-		if errors.As(err, &ce) {
-			return nil, err
-		}
-		return nil, connect.NewError(connect.CodeFailedPrecondition, err)
+		return nil, common.AsConnectErr(err)
 	}
 
 	out := movementToProto(&mv)

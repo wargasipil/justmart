@@ -8,7 +8,6 @@ import type { ImportStockResponse } from "@gen/inventory_iface/v1/batch_pb";
 import { CodeText } from "../../../app/CodeText";
 import { batchClient } from "../../../lib/clients";
 import { downloadCsv } from "../../../lib/csv";
-import { describeError } from "../../../lib/errors";
 import { readSheet } from "../../../lib/sheet";
 import { warehouseCall } from "../../../lib/warehouse";
 import { usePack } from "../../../pack/active";
@@ -71,7 +70,7 @@ export function StockImportDialog({ target, onClose }: { target: StockImportTarg
     if (parsed.kind === "missing") throw new Error(t("v2.stock.imp.missing", { cols: parsed.columns.join(", ") }));
     const sent = parsed.rows.filter((r) => !r.error);
     const res = sent.length ? await batchClient.importStock({ dryRun: true, rows: sent.map(toRequest) }, warehouseCall(wh)) : null;
-    const rows = stockCheckRows(parsed.rows, sent, res, t, values, (m) => describeError(new Error(m)));
+    const rows = stockCheckRows(parsed.rows, sent, res, t, values);
     checked.current = { rows, headers: sheet.headers };
     return { fileName: file.name, rows };
   };

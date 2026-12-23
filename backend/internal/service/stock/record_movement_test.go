@@ -12,6 +12,7 @@ import (
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/servicetest"
 	stocksvc "github.com/justmart/backend/internal/service/stock"
@@ -123,6 +124,11 @@ func TestRecordMovement_WriteOffNegativeGuard(t *testing.T) {
 	var ce *connect.Error
 	require.ErrorAs(t, err, &ce)
 	require.Equal(t, "movement.negative_stock", ce.Message())
+	// The typed detail names the lot and what it holds (card E3).
+	short := errs.CommonOf(err).GetLotInsufficientStock()
+	require.Equal(t, batchID, short.GetBatchId())
+	require.EqualValues(t, 3, short.GetAvailable())
+	require.EqualValues(t, 10, short.GetRequested())
 
 	// The rolled-back movement must not be persisted: only the seed PURCHASE remains.
 	var count int64

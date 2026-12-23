@@ -1057,6 +1057,361 @@ func (x *ResolveCategoriesResponse) GetCategories() []*CategoryRef {
 	return nil
 }
 
+// CategoryHasProductsErr: active products still use the category, so it
+// cannot be archived (token category.has_products).
+type CategoryHasProductsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CategoryId    string                 `protobuf:"bytes,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	CategoryName  string                 `protobuf:"bytes,2,opt,name=category_name,json=categoryName,proto3" json:"category_name,omitempty"`
+	ProductCount  int64                  `protobuf:"varint,3,opt,name=product_count,json=productCount,proto3" json:"product_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CategoryHasProductsErr) Reset() {
+	*x = CategoryHasProductsErr{}
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CategoryHasProductsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CategoryHasProductsErr) ProtoMessage() {}
+
+func (x *CategoryHasProductsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CategoryHasProductsErr.ProtoReflect.Descriptor instead.
+func (*CategoryHasProductsErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_category_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CategoryHasProductsErr) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
+func (x *CategoryHasProductsErr) GetCategoryName() string {
+	if x != nil {
+		return x.CategoryName
+	}
+	return ""
+}
+
+func (x *CategoryHasProductsErr) GetProductCount() int64 {
+	if x != nil {
+		return x.ProductCount
+	}
+	return 0
+}
+
+// CategoryHasSubcategoriesErr: a group still holds active sub-categories, so
+// it cannot be archived (token category.has_subcategories) or moved under
+// another group (token category.group_has_subcategories).
+type CategoryHasSubcategoriesErr struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	CategoryId       string                 `protobuf:"bytes,1,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
+	CategoryName     string                 `protobuf:"bytes,2,opt,name=category_name,json=categoryName,proto3" json:"category_name,omitempty"`
+	SubcategoryCount int64                  `protobuf:"varint,3,opt,name=subcategory_count,json=subcategoryCount,proto3" json:"subcategory_count,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CategoryHasSubcategoriesErr) Reset() {
+	*x = CategoryHasSubcategoriesErr{}
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CategoryHasSubcategoriesErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CategoryHasSubcategoriesErr) ProtoMessage() {}
+
+func (x *CategoryHasSubcategoriesErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CategoryHasSubcategoriesErr.ProtoReflect.Descriptor instead.
+func (*CategoryHasSubcategoriesErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_category_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *CategoryHasSubcategoriesErr) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
+func (x *CategoryHasSubcategoriesErr) GetCategoryName() string {
+	if x != nil {
+		return x.CategoryName
+	}
+	return ""
+}
+
+func (x *CategoryHasSubcategoriesErr) GetSubcategoryCount() int64 {
+	if x != nil {
+		return x.SubcategoryCount
+	}
+	return 0
+}
+
+// ParentNotGroupErr: the chosen parent is itself a sub-category; there are
+// only two levels (token category.parent_not_group).
+type ParentNotGroupErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ParentId      string                 `protobuf:"bytes,1,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	ParentName    string                 `protobuf:"bytes,2,opt,name=parent_name,json=parentName,proto3" json:"parent_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ParentNotGroupErr) Reset() {
+	*x = ParentNotGroupErr{}
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParentNotGroupErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParentNotGroupErr) ProtoMessage() {}
+
+func (x *ParentNotGroupErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParentNotGroupErr.ProtoReflect.Descriptor instead.
+func (*ParentNotGroupErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_category_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ParentNotGroupErr) GetParentId() string {
+	if x != nil {
+		return x.ParentId
+	}
+	return ""
+}
+
+func (x *ParentNotGroupErr) GetParentName() string {
+	if x != nil {
+		return x.ParentName
+	}
+	return ""
+}
+
+// ParentInvalidErr: the chosen parent is the category itself or does not
+// exist (token category.parent_invalid).
+type ParentInvalidErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ParentId      string                 `protobuf:"bytes,1,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ParentInvalidErr) Reset() {
+	*x = ParentInvalidErr{}
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ParentInvalidErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ParentInvalidErr) ProtoMessage() {}
+
+func (x *ParentInvalidErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ParentInvalidErr.ProtoReflect.Descriptor instead.
+func (*ParentInvalidErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_category_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ParentInvalidErr) GetParentId() string {
+	if x != nil {
+		return x.ParentId
+	}
+	return ""
+}
+
+type CategoryServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*CategoryServiceErr_HasProducts
+	//	*CategoryServiceErr_HasSubcategories
+	//	*CategoryServiceErr_GroupHasSubcategories
+	//	*CategoryServiceErr_ParentNotGroup
+	//	*CategoryServiceErr_ParentInvalid
+	Error         isCategoryServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CategoryServiceErr) Reset() {
+	*x = CategoryServiceErr{}
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CategoryServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CategoryServiceErr) ProtoMessage() {}
+
+func (x *CategoryServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_category_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CategoryServiceErr.ProtoReflect.Descriptor instead.
+func (*CategoryServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_category_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *CategoryServiceErr) GetError() isCategoryServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *CategoryServiceErr) GetHasProducts() *CategoryHasProductsErr {
+	if x != nil {
+		if x, ok := x.Error.(*CategoryServiceErr_HasProducts); ok {
+			return x.HasProducts
+		}
+	}
+	return nil
+}
+
+func (x *CategoryServiceErr) GetHasSubcategories() *CategoryHasSubcategoriesErr {
+	if x != nil {
+		if x, ok := x.Error.(*CategoryServiceErr_HasSubcategories); ok {
+			return x.HasSubcategories
+		}
+	}
+	return nil
+}
+
+func (x *CategoryServiceErr) GetGroupHasSubcategories() *CategoryHasSubcategoriesErr {
+	if x != nil {
+		if x, ok := x.Error.(*CategoryServiceErr_GroupHasSubcategories); ok {
+			return x.GroupHasSubcategories
+		}
+	}
+	return nil
+}
+
+func (x *CategoryServiceErr) GetParentNotGroup() *ParentNotGroupErr {
+	if x != nil {
+		if x, ok := x.Error.(*CategoryServiceErr_ParentNotGroup); ok {
+			return x.ParentNotGroup
+		}
+	}
+	return nil
+}
+
+func (x *CategoryServiceErr) GetParentInvalid() *ParentInvalidErr {
+	if x != nil {
+		if x, ok := x.Error.(*CategoryServiceErr_ParentInvalid); ok {
+			return x.ParentInvalid
+		}
+	}
+	return nil
+}
+
+type isCategoryServiceErr_Error interface {
+	isCategoryServiceErr_Error()
+}
+
+type CategoryServiceErr_HasProducts struct {
+	HasProducts *CategoryHasProductsErr `protobuf:"bytes,1,opt,name=has_products,json=hasProducts,proto3,oneof"`
+}
+
+type CategoryServiceErr_HasSubcategories struct {
+	HasSubcategories *CategoryHasSubcategoriesErr `protobuf:"bytes,2,opt,name=has_subcategories,json=hasSubcategories,proto3,oneof"`
+}
+
+type CategoryServiceErr_GroupHasSubcategories struct {
+	GroupHasSubcategories *CategoryHasSubcategoriesErr `protobuf:"bytes,3,opt,name=group_has_subcategories,json=groupHasSubcategories,proto3,oneof"`
+}
+
+type CategoryServiceErr_ParentNotGroup struct {
+	ParentNotGroup *ParentNotGroupErr `protobuf:"bytes,4,opt,name=parent_not_group,json=parentNotGroup,proto3,oneof"`
+}
+
+type CategoryServiceErr_ParentInvalid struct {
+	ParentInvalid *ParentInvalidErr `protobuf:"bytes,5,opt,name=parent_invalid,json=parentInvalid,proto3,oneof"`
+}
+
+func (*CategoryServiceErr_HasProducts) isCategoryServiceErr_Error() {}
+
+func (*CategoryServiceErr_HasSubcategories) isCategoryServiceErr_Error() {}
+
+func (*CategoryServiceErr_GroupHasSubcategories) isCategoryServiceErr_Error() {}
+
+func (*CategoryServiceErr_ParentNotGroup) isCategoryServiceErr_Error() {}
+
+func (*CategoryServiceErr_ParentInvalid) isCategoryServiceErr_Error() {}
+
 var File_inventory_iface_v1_category_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_category_proto_rawDesc = "" +
@@ -1135,7 +1490,30 @@ const file_inventory_iface_v1_category_proto_rawDesc = "" +
 	"\x19ResolveCategoriesResponse\x12?\n" +
 	"\n" +
 	"categories\x18\x01 \x03(\v2\x1f.inventory_iface.v1.CategoryRefR\n" +
-	"categories2\xb4\a\n" +
+	"categories\"\x83\x01\n" +
+	"\x16CategoryHasProductsErr\x12\x1f\n" +
+	"\vcategory_id\x18\x01 \x01(\tR\n" +
+	"categoryId\x12#\n" +
+	"\rcategory_name\x18\x02 \x01(\tR\fcategoryName\x12#\n" +
+	"\rproduct_count\x18\x03 \x01(\x03R\fproductCount\"\x90\x01\n" +
+	"\x1bCategoryHasSubcategoriesErr\x12\x1f\n" +
+	"\vcategory_id\x18\x01 \x01(\tR\n" +
+	"categoryId\x12#\n" +
+	"\rcategory_name\x18\x02 \x01(\tR\fcategoryName\x12+\n" +
+	"\x11subcategory_count\x18\x03 \x01(\x03R\x10subcategoryCount\"Q\n" +
+	"\x11ParentNotGroupErr\x12\x1b\n" +
+	"\tparent_id\x18\x01 \x01(\tR\bparentId\x12\x1f\n" +
+	"\vparent_name\x18\x02 \x01(\tR\n" +
+	"parentName\"/\n" +
+	"\x10ParentInvalidErr\x12\x1b\n" +
+	"\tparent_id\x18\x01 \x01(\tR\bparentId\"\xdb\x03\n" +
+	"\x12CategoryServiceErr\x12O\n" +
+	"\fhas_products\x18\x01 \x01(\v2*.inventory_iface.v1.CategoryHasProductsErrH\x00R\vhasProducts\x12^\n" +
+	"\x11has_subcategories\x18\x02 \x01(\v2/.inventory_iface.v1.CategoryHasSubcategoriesErrH\x00R\x10hasSubcategories\x12i\n" +
+	"\x17group_has_subcategories\x18\x03 \x01(\v2/.inventory_iface.v1.CategoryHasSubcategoriesErrH\x00R\x15groupHasSubcategories\x12Q\n" +
+	"\x10parent_not_group\x18\x04 \x01(\v2%.inventory_iface.v1.ParentNotGroupErrH\x00R\x0eparentNotGroup\x12M\n" +
+	"\x0eparent_invalid\x18\x05 \x01(\v2$.inventory_iface.v1.ParentInvalidErrH\x00R\rparentInvalidB\a\n" +
+	"\x05error2\xb4\a\n" +
 	"\x0fCategoryService\x12r\n" +
 	"\x0eListCategories\x12).inventory_iface.v1.ListCategoriesRequest\x1a*.inventory_iface.v1.ListCategoriesResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12h\n" +
 	"\vGetCategory\x12&.inventory_iface.v1.GetCategoryRequest\x1a'.inventory_iface.v1.GetCategoryResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12o\n" +
@@ -1158,26 +1536,31 @@ func file_inventory_iface_v1_category_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_category_proto_rawDescData
 }
 
-var file_inventory_iface_v1_category_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_inventory_iface_v1_category_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_inventory_iface_v1_category_proto_goTypes = []any{
-	(*Category)(nil),                  // 0: inventory_iface.v1.Category
-	(*ListCategoriesRequest)(nil),     // 1: inventory_iface.v1.ListCategoriesRequest
-	(*ListCategoriesResponse)(nil),    // 2: inventory_iface.v1.ListCategoriesResponse
-	(*GetCategoryRequest)(nil),        // 3: inventory_iface.v1.GetCategoryRequest
-	(*GetCategoryResponse)(nil),       // 4: inventory_iface.v1.GetCategoryResponse
-	(*CreateCategoryRequest)(nil),     // 5: inventory_iface.v1.CreateCategoryRequest
-	(*CreateCategoryResponse)(nil),    // 6: inventory_iface.v1.CreateCategoryResponse
-	(*UpdateCategoryRequest)(nil),     // 7: inventory_iface.v1.UpdateCategoryRequest
-	(*UpdateCategoryResponse)(nil),    // 8: inventory_iface.v1.UpdateCategoryResponse
-	(*ArchiveCategoryRequest)(nil),    // 9: inventory_iface.v1.ArchiveCategoryRequest
-	(*ArchiveCategoryResponse)(nil),   // 10: inventory_iface.v1.ArchiveCategoryResponse
-	(*UnarchiveCategoryRequest)(nil),  // 11: inventory_iface.v1.UnarchiveCategoryRequest
-	(*UnarchiveCategoryResponse)(nil), // 12: inventory_iface.v1.UnarchiveCategoryResponse
-	(*SearchCategoriesRequest)(nil),   // 13: inventory_iface.v1.SearchCategoriesRequest
-	(*SearchCategoriesResponse)(nil),  // 14: inventory_iface.v1.SearchCategoriesResponse
-	(*CategoryRef)(nil),               // 15: inventory_iface.v1.CategoryRef
-	(*ResolveCategoriesRequest)(nil),  // 16: inventory_iface.v1.ResolveCategoriesRequest
-	(*ResolveCategoriesResponse)(nil), // 17: inventory_iface.v1.ResolveCategoriesResponse
+	(*Category)(nil),                    // 0: inventory_iface.v1.Category
+	(*ListCategoriesRequest)(nil),       // 1: inventory_iface.v1.ListCategoriesRequest
+	(*ListCategoriesResponse)(nil),      // 2: inventory_iface.v1.ListCategoriesResponse
+	(*GetCategoryRequest)(nil),          // 3: inventory_iface.v1.GetCategoryRequest
+	(*GetCategoryResponse)(nil),         // 4: inventory_iface.v1.GetCategoryResponse
+	(*CreateCategoryRequest)(nil),       // 5: inventory_iface.v1.CreateCategoryRequest
+	(*CreateCategoryResponse)(nil),      // 6: inventory_iface.v1.CreateCategoryResponse
+	(*UpdateCategoryRequest)(nil),       // 7: inventory_iface.v1.UpdateCategoryRequest
+	(*UpdateCategoryResponse)(nil),      // 8: inventory_iface.v1.UpdateCategoryResponse
+	(*ArchiveCategoryRequest)(nil),      // 9: inventory_iface.v1.ArchiveCategoryRequest
+	(*ArchiveCategoryResponse)(nil),     // 10: inventory_iface.v1.ArchiveCategoryResponse
+	(*UnarchiveCategoryRequest)(nil),    // 11: inventory_iface.v1.UnarchiveCategoryRequest
+	(*UnarchiveCategoryResponse)(nil),   // 12: inventory_iface.v1.UnarchiveCategoryResponse
+	(*SearchCategoriesRequest)(nil),     // 13: inventory_iface.v1.SearchCategoriesRequest
+	(*SearchCategoriesResponse)(nil),    // 14: inventory_iface.v1.SearchCategoriesResponse
+	(*CategoryRef)(nil),                 // 15: inventory_iface.v1.CategoryRef
+	(*ResolveCategoriesRequest)(nil),    // 16: inventory_iface.v1.ResolveCategoriesRequest
+	(*ResolveCategoriesResponse)(nil),   // 17: inventory_iface.v1.ResolveCategoriesResponse
+	(*CategoryHasProductsErr)(nil),      // 18: inventory_iface.v1.CategoryHasProductsErr
+	(*CategoryHasSubcategoriesErr)(nil), // 19: inventory_iface.v1.CategoryHasSubcategoriesErr
+	(*ParentNotGroupErr)(nil),           // 20: inventory_iface.v1.ParentNotGroupErr
+	(*ParentInvalidErr)(nil),            // 21: inventory_iface.v1.ParentInvalidErr
+	(*CategoryServiceErr)(nil),          // 22: inventory_iface.v1.CategoryServiceErr
 }
 var file_inventory_iface_v1_category_proto_depIdxs = []int32{
 	0,  // 0: inventory_iface.v1.ListCategoriesResponse.categories:type_name -> inventory_iface.v1.Category
@@ -1188,27 +1571,32 @@ var file_inventory_iface_v1_category_proto_depIdxs = []int32{
 	0,  // 5: inventory_iface.v1.UnarchiveCategoryResponse.category:type_name -> inventory_iface.v1.Category
 	0,  // 6: inventory_iface.v1.SearchCategoriesResponse.categories:type_name -> inventory_iface.v1.Category
 	15, // 7: inventory_iface.v1.ResolveCategoriesResponse.categories:type_name -> inventory_iface.v1.CategoryRef
-	1,  // 8: inventory_iface.v1.CategoryService.ListCategories:input_type -> inventory_iface.v1.ListCategoriesRequest
-	3,  // 9: inventory_iface.v1.CategoryService.GetCategory:input_type -> inventory_iface.v1.GetCategoryRequest
-	5,  // 10: inventory_iface.v1.CategoryService.CreateCategory:input_type -> inventory_iface.v1.CreateCategoryRequest
-	7,  // 11: inventory_iface.v1.CategoryService.UpdateCategory:input_type -> inventory_iface.v1.UpdateCategoryRequest
-	9,  // 12: inventory_iface.v1.CategoryService.ArchiveCategory:input_type -> inventory_iface.v1.ArchiveCategoryRequest
-	11, // 13: inventory_iface.v1.CategoryService.UnarchiveCategory:input_type -> inventory_iface.v1.UnarchiveCategoryRequest
-	13, // 14: inventory_iface.v1.CategoryService.SearchCategories:input_type -> inventory_iface.v1.SearchCategoriesRequest
-	16, // 15: inventory_iface.v1.CategoryService.ResolveCategories:input_type -> inventory_iface.v1.ResolveCategoriesRequest
-	2,  // 16: inventory_iface.v1.CategoryService.ListCategories:output_type -> inventory_iface.v1.ListCategoriesResponse
-	4,  // 17: inventory_iface.v1.CategoryService.GetCategory:output_type -> inventory_iface.v1.GetCategoryResponse
-	6,  // 18: inventory_iface.v1.CategoryService.CreateCategory:output_type -> inventory_iface.v1.CreateCategoryResponse
-	8,  // 19: inventory_iface.v1.CategoryService.UpdateCategory:output_type -> inventory_iface.v1.UpdateCategoryResponse
-	10, // 20: inventory_iface.v1.CategoryService.ArchiveCategory:output_type -> inventory_iface.v1.ArchiveCategoryResponse
-	12, // 21: inventory_iface.v1.CategoryService.UnarchiveCategory:output_type -> inventory_iface.v1.UnarchiveCategoryResponse
-	14, // 22: inventory_iface.v1.CategoryService.SearchCategories:output_type -> inventory_iface.v1.SearchCategoriesResponse
-	17, // 23: inventory_iface.v1.CategoryService.ResolveCategories:output_type -> inventory_iface.v1.ResolveCategoriesResponse
-	16, // [16:24] is the sub-list for method output_type
-	8,  // [8:16] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	18, // 8: inventory_iface.v1.CategoryServiceErr.has_products:type_name -> inventory_iface.v1.CategoryHasProductsErr
+	19, // 9: inventory_iface.v1.CategoryServiceErr.has_subcategories:type_name -> inventory_iface.v1.CategoryHasSubcategoriesErr
+	19, // 10: inventory_iface.v1.CategoryServiceErr.group_has_subcategories:type_name -> inventory_iface.v1.CategoryHasSubcategoriesErr
+	20, // 11: inventory_iface.v1.CategoryServiceErr.parent_not_group:type_name -> inventory_iface.v1.ParentNotGroupErr
+	21, // 12: inventory_iface.v1.CategoryServiceErr.parent_invalid:type_name -> inventory_iface.v1.ParentInvalidErr
+	1,  // 13: inventory_iface.v1.CategoryService.ListCategories:input_type -> inventory_iface.v1.ListCategoriesRequest
+	3,  // 14: inventory_iface.v1.CategoryService.GetCategory:input_type -> inventory_iface.v1.GetCategoryRequest
+	5,  // 15: inventory_iface.v1.CategoryService.CreateCategory:input_type -> inventory_iface.v1.CreateCategoryRequest
+	7,  // 16: inventory_iface.v1.CategoryService.UpdateCategory:input_type -> inventory_iface.v1.UpdateCategoryRequest
+	9,  // 17: inventory_iface.v1.CategoryService.ArchiveCategory:input_type -> inventory_iface.v1.ArchiveCategoryRequest
+	11, // 18: inventory_iface.v1.CategoryService.UnarchiveCategory:input_type -> inventory_iface.v1.UnarchiveCategoryRequest
+	13, // 19: inventory_iface.v1.CategoryService.SearchCategories:input_type -> inventory_iface.v1.SearchCategoriesRequest
+	16, // 20: inventory_iface.v1.CategoryService.ResolveCategories:input_type -> inventory_iface.v1.ResolveCategoriesRequest
+	2,  // 21: inventory_iface.v1.CategoryService.ListCategories:output_type -> inventory_iface.v1.ListCategoriesResponse
+	4,  // 22: inventory_iface.v1.CategoryService.GetCategory:output_type -> inventory_iface.v1.GetCategoryResponse
+	6,  // 23: inventory_iface.v1.CategoryService.CreateCategory:output_type -> inventory_iface.v1.CreateCategoryResponse
+	8,  // 24: inventory_iface.v1.CategoryService.UpdateCategory:output_type -> inventory_iface.v1.UpdateCategoryResponse
+	10, // 25: inventory_iface.v1.CategoryService.ArchiveCategory:output_type -> inventory_iface.v1.ArchiveCategoryResponse
+	12, // 26: inventory_iface.v1.CategoryService.UnarchiveCategory:output_type -> inventory_iface.v1.UnarchiveCategoryResponse
+	14, // 27: inventory_iface.v1.CategoryService.SearchCategories:output_type -> inventory_iface.v1.SearchCategoriesResponse
+	17, // 28: inventory_iface.v1.CategoryService.ResolveCategories:output_type -> inventory_iface.v1.ResolveCategoriesResponse
+	21, // [21:29] is the sub-list for method output_type
+	13, // [13:21] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_category_proto_init() }
@@ -1217,13 +1605,20 @@ func file_inventory_iface_v1_category_proto_init() {
 		return
 	}
 	file_inventory_iface_v1_category_proto_msgTypes[7].OneofWrappers = []any{}
+	file_inventory_iface_v1_category_proto_msgTypes[22].OneofWrappers = []any{
+		(*CategoryServiceErr_HasProducts)(nil),
+		(*CategoryServiceErr_HasSubcategories)(nil),
+		(*CategoryServiceErr_GroupHasSubcategories)(nil),
+		(*CategoryServiceErr_ParentNotGroup)(nil),
+		(*CategoryServiceErr_ParentInvalid)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_category_proto_rawDesc), len(file_inventory_iface_v1_category_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

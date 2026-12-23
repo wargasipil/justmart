@@ -1,7 +1,11 @@
 import type { ImportRow } from "@wargasipil/san-ui-kit";
+import { ConnectError } from "@connectrpc/connect";
 import type { TFunction } from "i18next";
 
-import { type ImportStockResponse, ImportStockStatus } from "@gen/inventory_iface/v1/batch_pb";
+import { type ImportStockResponse, type ImportStockResult, ImportStockStatus } from "@gen/inventory_iface/v1/batch_pb";
+
+import { describeError } from "../../../lib/errors";
+import { formatTypedError, typedErrorFromMessages } from "../../../lib/typedErrors";
 
 import type { StockRow } from "./parse";
 
@@ -10,15 +14,13 @@ import type { StockRow } from "./parse";
 // SKU and batch number) is skipped, never doubled: it shows as a wrong row
 // with that reason, so the count on the import button is what will be added.
 
-// stockReason: the server's words for a refused row, in the shop's language.
-export function stockReason(message: string, t: TFunction, fallback: (m: string) => string): string {
-  if (/product not found/i.test(message)) return t("v2.stock.imp.errNoProduct");
-  const unit = /^unit "(.*)" not found/i.exec(message);
-  if (unit) return t("v2.stock.imp.errNoUnit", { unit: unit[1] });
-  const maker = /^manufacturer code "(.*)" not found/i.exec(message);
-  if (maker) return t("v2.stock.imp.errNoMaker", { code: maker[1] });
-  if (/quantity .* out of range/i.test(message)) return t("v2.stock.imp.errQty");
-  return fallback(message);
+// stockRowReason: a refused row in the shop's language, from its typed error
+// (commonError / batchError, docs/errors.md: "Satuan box tidak ada di
+// Paracetamol 500 (SKU PCT-500)"); a row without one shows its token's text
+// or the generic message, never the server's own words.
+export function stockRowReason(r: ImportStockResult): string {
+  const te = typedErrorFromMessages(r.commonError, r.batchError);
+  return te ? formatTypedError(te) : describeError(new ConnectError(r.message));
 }
 
 export interface StockCheckRow extends ImportRow {
@@ -32,7 +34,7 @@ export function stockCheckRows(
   res: Pick<ImportStockResponse, "results"> | null,
   t: TFunction,
   values: (r: StockRow) => ImportRow["values"],
-  fallback: (m: string) => string,
+  reasonOf: (r: ImportStockResult) => string = stockRowReason,
 ): StockCheckRow[] {
   const verdict = new Map<number, ImportStockResponse["results"][number]>();
   for (const r of res?.results ?? []) {
@@ -46,6 +48,6 @@ export function stockCheckRows(
     const v = verdict.get(p.row);
     if (v?.status === ImportStockStatus.CREATED) return { ...base, status: "new" };
     if (v?.status === ImportStockStatus.SKIPPED_EXISTS) return bad(t("v2.stock.imp.errExists"));
-    return bad(v ? stockReason(v.message, t, fallback) : t("v2.stock.imp.errUnknown"));
+    return bad(v ? reasonOf(v) : t("v2.stock.imp.errUnknown"));
   });
 }

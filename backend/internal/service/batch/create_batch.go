@@ -12,6 +12,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -26,12 +27,12 @@ func (s *BatchService) CreateBatch(
 	}
 
 	if req.Msg.ProductId == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.product_required")
+		return nil, errs.Required("batch.product_required", "product_id")
 	}
 	expirySource := common.ExpirySourceFromWire(int32(req.Msg.ExpirySource))
 	expiry, ok := common.LotExpiry(req.Msg.ExpiryDate, expirySource)
 	if !ok {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.expiry_invalid")
+		return nil, errDate("batch.expiry_invalid", "expiry_date", req.Msg.ExpiryDate)
 	}
 	if expirySource == common.ExpirySourceNone {
 		if err := s.assertMayHaveNoExpiry(ctx, s.db, req.Msg.ProductId); err != nil {
@@ -43,14 +44,17 @@ func (s *BatchService) CreateBatch(
 		var err error
 		received, err = time.Parse(common.DateLayout, req.Msg.ReceivedAt)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("received_at must be YYYY-MM-DD: %w", err))
+			return nil, errDate("batch.received_at_invalid", "received_at", req.Msg.ReceivedAt)
 		}
 	}
 	if req.Msg.InitialQuantity < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.qty_negative")
+		return nil, errs.Min("batch.qty_negative", "initial_quantity", 0)
 	}
-	if req.Msg.CostPrice < 0 || req.Msg.PackCostPrice < 0 {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "batch.cost_negative")
+	if req.Msg.CostPrice < 0 {
+		return nil, errs.Min("batch.cost_negative", "cost_price", 0)
+	}
+	if req.Msg.PackCostPrice < 0 {
+		return nil, errs.Min("batch.cost_negative", "pack_cost_price", 0)
 	}
 	cost, err := s.lotCost(ctx, req.Msg)
 	if err != nil {
@@ -83,7 +87,7 @@ func (s *BatchService) CreateBatch(
 		var maker model.Manufacturer
 		if e := s.db.WithContext(ctx).Where("id = ?", mid).First(&maker).Error; e != nil {
 			if errors.Is(e, gorm.ErrRecordNotFound) {
-				return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("manufacturer %s not found", mid))
+				return nil, errs.NotFound("manufacturer.not_found", "manufacturer", mid, "")
 			}
 			return nil, connect.NewError(connect.CodeInternal, e)
 		}

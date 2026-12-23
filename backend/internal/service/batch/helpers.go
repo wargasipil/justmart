@@ -3,24 +3,26 @@ package batch
 import (
 	"context"
 	"errors"
-	"fmt"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
 
 func (s *BatchService) load(ctx context.Context, id string) (*model.Batch, error) {
 	if id == "" {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("id required"))
+		return nil, errs.Required("batch.id_required", "id")
 	}
 	var batch model.Batch
 	err := s.db.WithContext(ctx).Where("id = ?", id).First(&batch).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("batch %s not found", id))
+		return nil, errBatchNotFound(id)
 	}
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
@@ -84,13 +86,15 @@ func productUnitToProto(u *model.ProductUnit) *inventoryifacev1.ProductUnit {
 func (s *BatchService) assertMayHaveNoExpiry(ctx context.Context, db *gorm.DB, productID string) error {
 	ok, err := common.NoExpiryAllowed(ctx, db, productID)
 	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return common.TokenError(connect.CodeInvalidArgument, "batch.product_required")
+		return errs.Common(connect.CodeInvalidArgument, "batch.product_required", &errorifacev1.CommonErr{
+			Error: &errorifacev1.CommonErr_NotFound{NotFound: &errorifacev1.NotFoundErr{Entity: "product", Id: productID}},
+		})
 	}
 	if err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
 	if !ok {
-		return common.TokenError(connect.CodeFailedPrecondition, "batch.expiry_required")
+		return errExpiryRequired(db, productID)
 	}
 	return nil
 }

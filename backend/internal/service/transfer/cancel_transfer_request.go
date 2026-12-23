@@ -8,6 +8,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -31,7 +32,7 @@ func (s *RequestService) CancelTransferRequest(
 			return e
 		}
 		if r.RequestedBy != caller.UserID {
-			return common.TokenError(connect.CodePermissionDenied, "transfer_request.not_requester")
+			return errs.NotAllowed("transfer_request.not_requester", "cancel_transfer_request")
 		}
 		return decide(tx, r.ID, reqCancelled, caller.UserID, nil)
 	})

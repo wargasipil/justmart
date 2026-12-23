@@ -1506,13 +1506,21 @@
       "expirySourceInvalid": "Pick a date or \"does not expire\"",
       "sortInvalid": "This list cannot be sorted that way",
       "unitNotFound": "That unit does not belong to this $t(glossary.product) any more; pick another unit",
-      "qtyNotWholeUnits": "The quantity must be whole units of the chosen unit"
+      "qtyNotWholeUnits": "The quantity must be whole units of the chosen unit",
+      "notFound": "That batch was not found",
+      "receivedAtInvalid": "Enter a valid received date",
+      "importTooManyRows": "Too many rows in one import; split the file",
+      "importQtyOutOfRange": "The quantity is out of range",
+      "importSkuNotFound": "No $t(glossary.product) has this SKU",
+      "importUnitNotFound": "That unit does not exist for this $t(glossary.product)",
+      "importManufacturerNotFound": "No manufacturer has that code"
     },
     "manufacturer": {
       "codeTaken": "This manufacturer code is already in use",
       "nameTaken": "An active manufacturer with this name already exists",
       "archived": "That manufacturer is archived. Restore it first, or pick another one.",
-      "primaryNotListed": "The primary manufacturer has to be one of the approved ones"
+      "primaryNotListed": "The primary manufacturer has to be one of the approved ones",
+      "notFound": "That manufacturer was not found"
     },
     "supplier": {
       "codeTaken": "This supplier code is already in use",
@@ -1522,24 +1530,36 @@
       "exists": "An agreement for this supplier, product and unit already exists",
       "badDates": "\"Valid until\" must be on or after \"Valid from\"",
       "supplierMissing": "Pick a valid supplier",
-      "productMissing": "Pick a valid product"
+      "productMissing": "Pick a valid product",
+      "notFound": "That price agreement was not found",
+      "dateInvalid": "Enter a valid date (YYYY-MM-DD)",
+      "unitMissing": "Pick a valid unit for this product"
     },
     "productDiscount": {
       "valueInvalid": "Enter a valid discount value (percent 0–100)",
       "thresholdInvalid": "Minimum quantity must be a non-negative whole number",
       "badExpiry": "Enter a valid expiry date (YYYY-MM-DD)",
       "productMissing": "Pick a valid product",
-      "unitInvalid": "Pick a valid unit of this product"
+      "unitInvalid": "Pick a valid unit of this product",
+      "notFound": "That discount was not found"
     },
     "productPriceTier": {
       "productMissing": "Pick a valid $t(glossary.product)",
       "unitInvalid": "Pick a valid unit of this $t(glossary.product)",
       "minQtyInvalid": "Minimum quantity must be at least 2",
       "priceInvalid": "Wholesale price can't be negative",
-      "tierTaken": "A tier for this unit and quantity already exists"
+      "tierTaken": "A tier for this unit and quantity already exists",
+      "notFound": "That bulk price was not found"
     },
     "warehouse": {
-      "codeTaken": "This warehouse code is already in use"
+      "codeTaken": "This warehouse code is already in use",
+      "notFound": "That warehouse was not found",
+      "archived": "That warehouse is archived",
+      "defaultNotArchivable": "The main warehouse cannot be archived",
+      "noAccess": "This user has no access to that warehouse",
+      "notOwn": "You can only change your own warehouses",
+      "accessNotFound": "That warehouse access was not found",
+      "noneConfigured": "There is no main warehouse yet."
     },
     "user": {
       "emailTaken": "This email is already registered"
@@ -1584,7 +1604,10 @@
       "editHasReceipts": "An order that has already had a delivery cannot be edited."
     },
     "transfer": {
-      "sameWarehouse": "Source and destination warehouses must differ"
+      "sameWarehouse": "Source and destination warehouses must differ",
+      "warehouseInactive": "The source or destination warehouse is archived",
+      "insufficientStock": "This batch does not hold enough in the source warehouse",
+      "notFound": "That transfer was not found"
     },
     "transferRequest": {
       "notFound": "This request does not exist, or is not for your warehouses.",
@@ -1599,10 +1622,18 @@
     "stocktake": {
       "dispositionInvalid": "Disposition must be Adjustment or Write-off",
       "writeOffKindRequired": "Choose a write-off reason",
-      "draftOpen": "A stocktake is still running in this warehouse. Finish or cancel it first."
+      "draftOpen": "A stocktake is still running in this warehouse. Finish or cancel it first.",
+      "notFound": "That stocktake was not found",
+      "lineNotFound": "That stocktake line was not found",
+      "notDraft": "This stocktake is already completed or voided and cannot change",
+      "lineWriteOffKindMissing": "A write-off line has no reason yet",
+      "lineWriteOffPositive": "A line counted over cannot be a write-off",
+      "lineStockNegative": "This batch does not hold enough in this warehouse for that difference"
     },
     "unit": {
-      "factorInvalid": "Factor must be greater than 1"
+      "factorInvalid": "Factor must be greater than 1",
+      "nameTaken": "A unit with this name already exists",
+      "notFound": "That unit was not found"
     },
     "credit": {
       "customerRequired": "A credit sale needs a customer.",
@@ -1724,7 +1755,8 @@
       "notInPack": "This feature is not part of this shop's business type."
     },
     "movement": {
-      "negativeStock": "This batch does not have that much stock in this warehouse"
+      "negativeStock": "This batch does not have that much stock in this warehouse",
+      "typeInvalid": "The movement type must be Adjustment or Write-off"
     },
     "recipe": {
       "productNotFound": "That $t(glossary.product) was not found",

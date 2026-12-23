@@ -7,6 +7,7 @@ import (
 	"connectrpc.com/connect"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -17,7 +18,7 @@ func (s *PriceAgreementService) CreatePriceAgreement(
 ) (*connect.Response[inventoryifacev1.CreatePriceAgreementResponse], error) {
 	supplierID := strings.TrimSpace(req.Msg.SupplierId)
 	if supplierID == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "price_agreement.required")
+		return nil, errs.Required("price_agreement.required", "supplier_id")
 	}
 
 	db := s.db.WithContext(ctx)
@@ -25,7 +26,7 @@ func (s *PriceAgreementService) CreatePriceAgreement(
 	if ok, e := common.ExistsBy(db, &model.Supplier{}, "id = ?", supplierID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if !ok {
-		return nil, common.TokenError(connect.CodeFailedPrecondition, "price_agreement.supplier_missing")
+		return nil, errSupplierMissing(supplierID)
 	}
 
 	pa, err := buildAgreement(ctx, db, supplierID,
@@ -36,7 +37,7 @@ func (s *PriceAgreementService) CreatePriceAgreement(
 	}
 	if err := db.Create(pa).Error; err != nil {
 		// Unique-index race backstop.
-		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+		return nil, errExists(db, supplierID, pa.ProductID, pa.ProductUnitID, "")
 	}
 	one, err := s.withLastPurchase(ctx, pa)
 	if err != nil {

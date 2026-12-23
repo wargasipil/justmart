@@ -189,3 +189,28 @@ message SetDefaultWarehouseResponse { UserWarehouseMembership membership = 1; }
 // Sets the company-wide ("main") warehouse. OWNER only.
 message SetGlobalDefaultWarehouseRequest { string warehouse_id = 1; }
 message SetGlobalDefaultWarehouseResponse { Warehouse warehouse = 1; }
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// DefaultWarehouseArchiveErr: the shop's default warehouse cannot be archived
+// (token warehouse.default_not_archivable).
+message DefaultWarehouseArchiveErr {
+  string warehouse_id = 1;
+  string warehouse_name = 2;
+}
+
+// NoWarehouseAccessErr: the user has no access to the warehouse they would
+// make their default (token warehouse.no_access).
+message NoWarehouseAccessErr {
+  string warehouse_id = 1;
+  string warehouse_name = 2;
+  string user_id = 3;
+  string user_name = 4;
+}
+
+message WarehouseServiceErr {
+  oneof error {
+    DefaultWarehouseArchiveErr default_not_archivable = 1;
+    NoWarehouseAccessErr no_access = 2;
+  }
+}

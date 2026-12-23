@@ -19,7 +19,7 @@ func (s *StocktakeService) GetStocktake(
 	var session model.StocktakeSession
 	if err := s.db.WithContext(ctx).Where("id = ?", req.Msg.Id).First(&session).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, connect.NewError(connect.CodeNotFound, errors.New("stocktake not found"))
+			return nil, errStocktakeNotFound(req.Msg.Id)
 		}
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}

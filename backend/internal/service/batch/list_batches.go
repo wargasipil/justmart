@@ -188,7 +188,7 @@ func listBatchesOrder(caller auth.Principal, sortBy string, desc bool) (string, 
 	}
 	expr, ok := listBatchesSortColumns[sortBy]
 	if !ok {
-		return "", common.TokenError(connect.CodeInvalidArgument, "batch.sort_invalid")
+		return "", errSortInvalid(sortBy)
 	}
 	// Cost and supplier are the fields redactCost blanks for a caller who may
 	// not see cost. Ordering rows by a value the response then hides would

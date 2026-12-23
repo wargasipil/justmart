@@ -2,7 +2,6 @@ package batch
 
 import (
 	"context"
-	"fmt"
 	"strings"
 	"time"
 
@@ -42,14 +41,14 @@ func (s *BatchService) UpdateBatch(
 	if req.Msg.ExpiryDate != "" {
 		expiry, err := time.Parse(common.DateLayout, req.Msg.ExpiryDate)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("expiry_date must be YYYY-MM-DD: %w", err))
+			return nil, errDate("batch.expiry_invalid", "expiry_date", req.Msg.ExpiryDate)
 		}
 		updates["expiry_date"] = expiry
 	}
 	if req.Msg.ReceivedAt != "" {
 		received, err := time.Parse(common.DateLayout, req.Msg.ReceivedAt)
 		if err != nil {
-			return nil, connect.NewError(connect.CodeInvalidArgument, fmt.Errorf("received_at must be YYYY-MM-DD: %w", err))
+			return nil, errDate("batch.received_at_invalid", "received_at", req.Msg.ReceivedAt)
 		}
 		updates["received_at"] = received
 	}

@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	priceagreementsvc "github.com/justmart/backend/internal/service/priceagreement"
 	"github.com/justmart/backend/internal/model"
+	priceagreementsvc "github.com/justmart/backend/internal/service/priceagreement"
 	"github.com/justmart/backend/internal/service/servicetest"
 )
 

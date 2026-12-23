@@ -5,14 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"time"
+
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
+	"github.com/justmart/backend/gen/inventory_iface/v1/inventoryifacev1connect"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -46,11 +51,12 @@ func (s *BatchService) ImportStock(
 	}
 	rows := req.Msg.Rows
 	if len(rows) == 0 {
-		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("no rows to import"))
+		return nil, errs.Required("batch.import_rows_required", "rows")
 	}
 	if len(rows) > maxImportStockRows {
-		return nil, connect.NewError(connect.CodeInvalidArgument,
-			fmt.Errorf("too many rows: %d (max %d)", len(rows), maxImportStockRows))
+		return nil, errs.Invalid("batch.import_too_many_rows", &errorifacev1.InvalidFieldErr{
+			Field: "rows", Rule: "max", Max: maxImportStockRows, Value: strconv.Itoa(len(rows)),
+		})
 	}
 	warehouseID, err := common.ResolveWarehouse(ctx, s.db, caller)
 	if err != nil {
@@ -66,7 +72,7 @@ func (s *BatchService) ImportStock(
 
 		if vErr := validateStockRow(row); vErr != nil {
 			res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_ERROR
-			res.Message = stockErrMessage(vErr)
+			setStockRowError(ctx, res, vErr)
 			errored++
 			results = append(results, res)
 			continue
@@ -81,7 +87,7 @@ func (s *BatchService) ImportStock(
 			expiry, err = time.Parse(common.DateLayout, ed)
 			if err != nil {
 				res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_ERROR
-				res.Message = "expiry_date must be YYYY-MM-DD"
+				setStockRowError(ctx, res, errDate("batch.expiry_invalid", "expiry_date", ed))
 				errored++
 				results = append(results, res)
 				continue
@@ -104,7 +110,7 @@ func (s *BatchService) ImportStock(
 			var product model.Product
 			pErr := tx.Where("sku = ?", res.Sku).First(&product).Error
 			if errors.Is(pErr, gorm.ErrRecordNotFound) {
-				return errProductNotFound
+				return errImportSkuNotFound(res.Sku)
 			}
 			if pErr != nil {
 				return pErr
@@ -116,7 +122,7 @@ func (s *BatchService) ImportStock(
 				var pu model.ProductUnit
 				uErr := tx.Where("product_id = ? AND name = ? AND active", product.ID, u).First(&pu).Error
 				if errors.Is(uErr, gorm.ErrRecordNotFound) {
-					return fmt.Errorf("unit %q not found for this product", u)
+					return errImportUnitNotFound(res.Sku, &product, u)
 				}
 				if uErr != nil {
 					return uErr
@@ -128,7 +134,9 @@ func (s *BatchService) ImportStock(
 				baseQty = row.Quantity * factor
 			}
 			if baseQty <= 0 || baseQty > math.MaxInt32 {
-				return fmt.Errorf("resulting quantity %d out of range", baseQty)
+				return errs.Invalid("batch.import_qty_out_of_range", &errorifacev1.InvalidFieldErr{
+					Field: "quantity", Rule: "range", Min: 1, Max: math.MaxInt32, Value: strconv.FormatInt(baseQty, 10),
+				})
 			}
 
 			batchNo := strings.TrimSpace(row.BatchNumber)
@@ -155,7 +163,7 @@ func (s *BatchService) ImportStock(
 				var maker model.Manufacturer
 				mErr := tx.Where("code = ?", code).First(&maker).Error
 				if errors.Is(mErr, gorm.ErrRecordNotFound) {
-					return fmt.Errorf("manufacturer code %q not found", code)
+					return errImportManufacturerNotFound(code)
 				}
 				if mErr != nil {
 					return mErr
@@ -207,7 +215,7 @@ func (s *BatchService) ImportStock(
 			skipped++
 		default:
 			res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_ERROR
-			res.Message = stockErrMessage(txErr)
+			setStockRowError(ctx, res, txErr)
 			errored++
 		}
 		results = append(results, res)
@@ -221,25 +229,36 @@ func (s *BatchService) ImportStock(
 	}), nil
 }
 
-var errProductNotFound = errors.New("product not found for this SKU")
-
 func validateStockRow(row *inventoryifacev1.ImportStockRow) error {
 	if strings.TrimSpace(row.Sku) == "" {
-		return errors.New("sku required")
+		return errs.Required("batch.import_sku_required", "sku")
 	}
 	if row.Quantity <= 0 {
-		return errors.New("quantity must be > 0")
+		return errs.Min("batch.import_qty_invalid", "quantity", 1)
 	}
 	if row.CostPrice < 0 {
-		return errors.New("cost must be >= 0")
+		return errs.Min("batch.cost_negative", "cost_price", 0)
 	}
 	return nil
 }
 
-func stockErrMessage(err error) string {
-	var ce *connect.Error
-	if errors.As(err, &ce) {
-		return ce.Message()
+// setStockRowError puts a row's refusal on its result the way a single-lot
+// RPC would send it (docs/errors.md): message = the stable token, plus the
+// typed error. Anything that is not one of ours (a database error) is hidden
+// like the error gate hides it: logged with a reference, and the row carries
+// only internal.error + InternalErr{reference}.
+func setStockRowError(ctx context.Context, res *inventoryifacev1.ImportStockResult, err error) {
+	if errs.HasDetail(err) {
+		res.Message = errs.Token(err)
+		if c, ok := errs.Detail[*errorifacev1.CommonErr](err); ok {
+			res.CommonError = c
+		}
+		if b, ok := errs.Detail[*inventoryifacev1.BatchServiceErr](err); ok {
+			res.BatchError = b
+		}
+		return
 	}
-	return err.Error()
+	hidden := errs.Sanitize(ctx, inventoryifacev1connect.BatchServiceImportStockProcedure, err)
+	res.Message = errs.Token(hidden)
+	res.CommonError = errs.CommonOf(hidden)
 }

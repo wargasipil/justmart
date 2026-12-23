@@ -118,3 +118,21 @@ message UpdateProductPriceTierResponse { ProductPriceTier tier = 1; }
 
 message DeleteProductPriceTierRequest { string id = 1; }
 message DeleteProductPriceTierResponse {}
+
+// ---- Typed errors (docs/errors.md, card E3) ---------------------------------
+
+// TierTakenErr: the unit already has a grosir tier from this quantity
+// (token product_price_tier.tier_taken).
+message TierTakenErr {
+  string tier_id = 1;
+  string product_name = 2;
+  string unit_name = 3;
+  int32 min_qty = 4;
+  int64 tier_price = 5; // the tier that has it
+}
+
+message ProductPriceTierServiceErr {
+  oneof error {
+    TierTakenErr tier_taken = 1;
+  }
+}

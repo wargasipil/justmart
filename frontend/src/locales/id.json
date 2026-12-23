@@ -1503,13 +1503,21 @@
       "expirySourceInvalid": "Pilih tanggal atau \"tidak kedaluwarsa\"",
       "sortInvalid": "Daftar ini tidak bisa diurutkan dengan cara itu",
       "unitNotFound": "Satuan itu sudah tidak ada untuk $t(glossary.product) ini; pilih satuan lain",
-      "qtyNotWholeUnits": "Jumlahnya harus utuh dalam satuan yang dipilih"
+      "qtyNotWholeUnits": "Jumlahnya harus utuh dalam satuan yang dipilih",
+      "notFound": "Batch itu tidak ditemukan",
+      "receivedAtInvalid": "Isi tanggal terima yang valid",
+      "importTooManyRows": "Terlalu banyak baris dalam satu impor; bagi filenya",
+      "importQtyOutOfRange": "Jumlahnya di luar batas",
+      "importSkuNotFound": "Tidak ada $t(glossary.product) dengan SKU ini",
+      "importUnitNotFound": "Satuan itu tidak ada untuk $t(glossary.product) ini",
+      "importManufacturerNotFound": "Tidak ada pabrik dengan kode itu"
     },
     "manufacturer": {
       "codeTaken": "Kode pabrik ini sudah dipakai",
       "nameTaken": "Pabrik aktif dengan nama ini sudah ada",
       "archived": "Pabrik itu sudah diarsipkan. Pulihkan dulu, atau pilih yang lain.",
-      "primaryNotListed": "Pabrik utama harus salah satu dari daftar pabrik"
+      "primaryNotListed": "Pabrik utama harus salah satu dari daftar pabrik",
+      "notFound": "Pabrik itu tidak ditemukan"
     },
     "supplier": {
       "codeTaken": "Kode pemasok ini sudah dipakai",
@@ -1519,24 +1527,36 @@
       "exists": "Kesepakatan untuk pemasok, produk, dan satuan ini sudah ada",
       "badDates": "\"Berlaku s/d\" harus sama atau setelah \"Berlaku dari\"",
       "supplierMissing": "Pilih pemasok yang valid",
-      "productMissing": "Pilih produk yang valid"
+      "productMissing": "Pilih produk yang valid",
+      "notFound": "Kesepakatan harga itu tidak ditemukan",
+      "dateInvalid": "Masukkan tanggal yang valid (YYYY-MM-DD)",
+      "unitMissing": "Pilih satuan yang valid untuk produk ini"
     },
     "productDiscount": {
       "valueInvalid": "Masukkan nilai diskon yang valid (persen 0–100)",
       "thresholdInvalid": "Jumlah minimum harus bilangan bulat tak negatif",
       "badExpiry": "Masukkan tanggal kedaluwarsa yang valid (YYYY-MM-DD)",
       "productMissing": "Pilih produk yang valid",
-      "unitInvalid": "Pilih satuan yang valid untuk produk ini"
+      "unitInvalid": "Pilih satuan yang valid untuk produk ini",
+      "notFound": "Diskon itu tidak ditemukan"
     },
     "productPriceTier": {
       "productMissing": "Pilih $t(glossary.product) yang valid",
       "unitInvalid": "Pilih satuan yang valid untuk $t(glossary.product) ini",
       "minQtyInvalid": "Jumlah minimum minimal 2",
       "priceInvalid": "Harga grosir tidak boleh negatif",
-      "tierTaken": "Tingkat untuk satuan dan jumlah ini sudah ada"
+      "tierTaken": "Tingkat untuk satuan dan jumlah ini sudah ada",
+      "notFound": "Harga grosir itu tidak ditemukan"
     },
     "warehouse": {
-      "codeTaken": "Kode gudang ini sudah dipakai"
+      "codeTaken": "Kode gudang ini sudah dipakai",
+      "notFound": "Gudang itu tidak ditemukan",
+      "archived": "Gudang itu sudah diarsipkan",
+      "defaultNotArchivable": "Gudang utama tidak bisa diarsipkan",
+      "noAccess": "Pengguna ini tidak punya akses ke gudang itu",
+      "notOwn": "Anda hanya bisa mengubah gudang Anda sendiri",
+      "accessNotFound": "Akses gudang itu tidak ditemukan",
+      "noneConfigured": "Belum ada gudang utama."
     },
     "user": {
       "emailTaken": "Email ini sudah terdaftar"
@@ -1581,7 +1601,10 @@
       "editHasReceipts": "Pesanan yang sudah pernah menerima barang tidak bisa diubah."
     },
     "transfer": {
-      "sameWarehouse": "Gudang asal dan tujuan harus berbeda"
+      "sameWarehouse": "Gudang asal dan tujuan harus berbeda",
+      "warehouseInactive": "Gudang asal atau tujuan sudah diarsipkan",
+      "insufficientStock": "Stok batch ini di gudang asal tidak cukup",
+      "notFound": "Pindah stok itu tidak ditemukan"
     },
     "transferRequest": {
       "notFound": "Permintaan ini tidak ada, atau bukan untuk gudang Anda.",
@@ -1596,10 +1619,18 @@
     "stocktake": {
       "dispositionInvalid": "Disposisi harus Penyesuaian atau Write-off",
       "writeOffKindRequired": "Pilih alasan write-off",
-      "draftOpen": "Masih ada opname berjalan di gudang ini. Selesaikan atau batalkan dulu."
+      "draftOpen": "Masih ada opname berjalan di gudang ini. Selesaikan atau batalkan dulu.",
+      "notFound": "Opname itu tidak ditemukan",
+      "lineNotFound": "Baris opname itu tidak ditemukan",
+      "notDraft": "Opname ini sudah selesai atau dibatalkan, jadi tidak bisa diubah",
+      "lineWriteOffKindMissing": "Ada baris write-off yang belum punya alasan",
+      "lineWriteOffPositive": "Baris yang terhitung lebih tidak bisa menjadi write-off",
+      "lineStockNegative": "Stok batch ini di gudang ini tidak cukup untuk selisih itu"
     },
     "unit": {
-      "factorInvalid": "Faktor harus lebih dari 1"
+      "factorInvalid": "Faktor harus lebih dari 1",
+      "nameTaken": "Satuan dengan nama ini sudah ada",
+      "notFound": "Satuan itu tidak ditemukan"
     },
     "credit": {
       "customerRequired": "Penjualan tempo butuh pelanggan.",
@@ -1721,7 +1752,8 @@
       "notInPack": "Fitur ini tidak ada di jenis usaha toko ini."
     },
     "movement": {
-      "negativeStock": "Stok batch ini di gudang ini tidak cukup untuk dikurangi sebanyak itu"
+      "negativeStock": "Stok batch ini di gudang ini tidak cukup untuk dikurangi sebanyak itu",
+      "typeInvalid": "Jenis mutasi harus Penyesuaian atau Write-off"
     },
     "recipe": {
       "productNotFound": "$t(glossary.productCap) itu tidak ditemukan",

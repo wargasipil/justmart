@@ -1460,6 +1460,384 @@ func (x *GetStocktakeSummaryResponse) GetLastCompletedAt() int64 {
 	return 0
 }
 
+// StocktakeNotDraftErr: the opname is no longer a draft, so it cannot change
+// (token stocktake.not_draft).
+type StocktakeNotDraftErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StocktakeId   string                 `protobuf:"bytes,1,opt,name=stocktake_id,json=stocktakeId,proto3" json:"stocktake_id,omitempty"`
+	StocktakeName string                 `protobuf:"bytes,2,opt,name=stocktake_name,json=stocktakeName,proto3" json:"stocktake_name,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StocktakeNotDraftErr) Reset() {
+	*x = StocktakeNotDraftErr{}
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StocktakeNotDraftErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StocktakeNotDraftErr) ProtoMessage() {}
+
+func (x *StocktakeNotDraftErr) ProtoReflect() protoreflect.Message {
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StocktakeNotDraftErr.ProtoReflect.Descriptor instead.
+func (*StocktakeNotDraftErr) Descriptor() ([]byte, []int) {
+	return file_stocktake_iface_v1_stocktake_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *StocktakeNotDraftErr) GetStocktakeId() string {
+	if x != nil {
+		return x.StocktakeId
+	}
+	return ""
+}
+
+func (x *StocktakeNotDraftErr) GetStocktakeName() string {
+	if x != nil {
+		return x.StocktakeName
+	}
+	return ""
+}
+
+func (x *StocktakeNotDraftErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// DraftOpenErr: this warehouse already has an opname in progress
+// (token stocktake.draft_open; the start dialog offers to open it).
+type DraftOpenErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StocktakeId   string                 `protobuf:"bytes,1,opt,name=stocktake_id,json=stocktakeId,proto3" json:"stocktake_id,omitempty"`
+	StocktakeName string                 `protobuf:"bytes,2,opt,name=stocktake_name,json=stocktakeName,proto3" json:"stocktake_name,omitempty"`
+	WarehouseName string                 `protobuf:"bytes,3,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DraftOpenErr) Reset() {
+	*x = DraftOpenErr{}
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DraftOpenErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DraftOpenErr) ProtoMessage() {}
+
+func (x *DraftOpenErr) ProtoReflect() protoreflect.Message {
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DraftOpenErr.ProtoReflect.Descriptor instead.
+func (*DraftOpenErr) Descriptor() ([]byte, []int) {
+	return file_stocktake_iface_v1_stocktake_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *DraftOpenErr) GetStocktakeId() string {
+	if x != nil {
+		return x.StocktakeId
+	}
+	return ""
+}
+
+func (x *DraftOpenErr) GetStocktakeName() string {
+	if x != nil {
+		return x.StocktakeName
+	}
+	return ""
+}
+
+func (x *DraftOpenErr) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+// WriteOffKindMissingErr: a line marked "write off" has no write-off reason
+// (token stocktake.line_write_off_kind_missing).
+type WriteOffKindMissingErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LineId        string                 `protobuf:"bytes,1,opt,name=line_id,json=lineId,proto3" json:"line_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	BatchNumber   string                 `protobuf:"bytes,3,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteOffKindMissingErr) Reset() {
+	*x = WriteOffKindMissingErr{}
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteOffKindMissingErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteOffKindMissingErr) ProtoMessage() {}
+
+func (x *WriteOffKindMissingErr) ProtoReflect() protoreflect.Message {
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteOffKindMissingErr.ProtoReflect.Descriptor instead.
+func (*WriteOffKindMissingErr) Descriptor() ([]byte, []int) {
+	return file_stocktake_iface_v1_stocktake_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *WriteOffKindMissingErr) GetLineId() string {
+	if x != nil {
+		return x.LineId
+	}
+	return ""
+}
+
+func (x *WriteOffKindMissingErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *WriteOffKindMissingErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+// WriteOffPositiveErr: a line counted MORE than expected cannot be a write-off
+// (token stocktake.line_write_off_positive). variance is in unit_name.
+type WriteOffPositiveErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	LineId        string                 `protobuf:"bytes,1,opt,name=line_id,json=lineId,proto3" json:"line_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	BatchNumber   string                 `protobuf:"bytes,3,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	UnitName      string                 `protobuf:"bytes,4,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	Variance      int64                  `protobuf:"varint,5,opt,name=variance,proto3" json:"variance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WriteOffPositiveErr) Reset() {
+	*x = WriteOffPositiveErr{}
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WriteOffPositiveErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WriteOffPositiveErr) ProtoMessage() {}
+
+func (x *WriteOffPositiveErr) ProtoReflect() protoreflect.Message {
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WriteOffPositiveErr.ProtoReflect.Descriptor instead.
+func (*WriteOffPositiveErr) Descriptor() ([]byte, []int) {
+	return file_stocktake_iface_v1_stocktake_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *WriteOffPositiveErr) GetLineId() string {
+	if x != nil {
+		return x.LineId
+	}
+	return ""
+}
+
+func (x *WriteOffPositiveErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *WriteOffPositiveErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *WriteOffPositiveErr) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *WriteOffPositiveErr) GetVariance() int64 {
+	if x != nil {
+		return x.Variance
+	}
+	return 0
+}
+
+type StocktakeServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*StocktakeServiceErr_NotDraft
+	//	*StocktakeServiceErr_DraftOpen
+	//	*StocktakeServiceErr_WriteOffKindMissing
+	//	*StocktakeServiceErr_WriteOffPositive
+	Error         isStocktakeServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StocktakeServiceErr) Reset() {
+	*x = StocktakeServiceErr{}
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StocktakeServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StocktakeServiceErr) ProtoMessage() {}
+
+func (x *StocktakeServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_stocktake_iface_v1_stocktake_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StocktakeServiceErr.ProtoReflect.Descriptor instead.
+func (*StocktakeServiceErr) Descriptor() ([]byte, []int) {
+	return file_stocktake_iface_v1_stocktake_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *StocktakeServiceErr) GetError() isStocktakeServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *StocktakeServiceErr) GetNotDraft() *StocktakeNotDraftErr {
+	if x != nil {
+		if x, ok := x.Error.(*StocktakeServiceErr_NotDraft); ok {
+			return x.NotDraft
+		}
+	}
+	return nil
+}
+
+func (x *StocktakeServiceErr) GetDraftOpen() *DraftOpenErr {
+	if x != nil {
+		if x, ok := x.Error.(*StocktakeServiceErr_DraftOpen); ok {
+			return x.DraftOpen
+		}
+	}
+	return nil
+}
+
+func (x *StocktakeServiceErr) GetWriteOffKindMissing() *WriteOffKindMissingErr {
+	if x != nil {
+		if x, ok := x.Error.(*StocktakeServiceErr_WriteOffKindMissing); ok {
+			return x.WriteOffKindMissing
+		}
+	}
+	return nil
+}
+
+func (x *StocktakeServiceErr) GetWriteOffPositive() *WriteOffPositiveErr {
+	if x != nil {
+		if x, ok := x.Error.(*StocktakeServiceErr_WriteOffPositive); ok {
+			return x.WriteOffPositive
+		}
+	}
+	return nil
+}
+
+type isStocktakeServiceErr_Error interface {
+	isStocktakeServiceErr_Error()
+}
+
+type StocktakeServiceErr_NotDraft struct {
+	NotDraft *StocktakeNotDraftErr `protobuf:"bytes,1,opt,name=not_draft,json=notDraft,proto3,oneof"`
+}
+
+type StocktakeServiceErr_DraftOpen struct {
+	DraftOpen *DraftOpenErr `protobuf:"bytes,2,opt,name=draft_open,json=draftOpen,proto3,oneof"`
+}
+
+type StocktakeServiceErr_WriteOffKindMissing struct {
+	WriteOffKindMissing *WriteOffKindMissingErr `protobuf:"bytes,3,opt,name=write_off_kind_missing,json=writeOffKindMissing,proto3,oneof"`
+}
+
+type StocktakeServiceErr_WriteOffPositive struct {
+	WriteOffPositive *WriteOffPositiveErr `protobuf:"bytes,4,opt,name=write_off_positive,json=writeOffPositive,proto3,oneof"`
+}
+
+func (*StocktakeServiceErr_NotDraft) isStocktakeServiceErr_Error() {}
+
+func (*StocktakeServiceErr_DraftOpen) isStocktakeServiceErr_Error() {}
+
+func (*StocktakeServiceErr_WriteOffKindMissing) isStocktakeServiceErr_Error() {}
+
+func (*StocktakeServiceErr_WriteOffPositive) isStocktakeServiceErr_Error() {}
+
 var File_stocktake_iface_v1_stocktake_proto protoreflect.FileDescriptor
 
 const file_stocktake_iface_v1_stocktake_proto_rawDesc = "" +
@@ -1578,7 +1956,32 @@ const file_stocktake_iface_v1_stocktake_proto_rawDesc = "" +
 	"\x0fcompleted_count\x18\x02 \x01(\x05R\x0ecompletedCount\x12!\n" +
 	"\fvoided_count\x18\x03 \x01(\x05R\vvoidedCount\x12%\n" +
 	"\x0evariance_lines\x18\x04 \x01(\x05R\rvarianceLines\x12*\n" +
-	"\x11last_completed_at\x18\x05 \x01(\x03R\x0flastCompletedAt2\x97\n" +
+	"\x11last_completed_at\x18\x05 \x01(\x03R\x0flastCompletedAt\"x\n" +
+	"\x14StocktakeNotDraftErr\x12!\n" +
+	"\fstocktake_id\x18\x01 \x01(\tR\vstocktakeId\x12%\n" +
+	"\x0estocktake_name\x18\x02 \x01(\tR\rstocktakeName\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\x7f\n" +
+	"\fDraftOpenErr\x12!\n" +
+	"\fstocktake_id\x18\x01 \x01(\tR\vstocktakeId\x12%\n" +
+	"\x0estocktake_name\x18\x02 \x01(\tR\rstocktakeName\x12%\n" +
+	"\x0ewarehouse_name\x18\x03 \x01(\tR\rwarehouseName\"w\n" +
+	"\x16WriteOffKindMissingErr\x12\x17\n" +
+	"\aline_id\x18\x01 \x01(\tR\x06lineId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12!\n" +
+	"\fbatch_number\x18\x03 \x01(\tR\vbatchNumber\"\xad\x01\n" +
+	"\x13WriteOffPositiveErr\x12\x17\n" +
+	"\aline_id\x18\x01 \x01(\tR\x06lineId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12!\n" +
+	"\fbatch_number\x18\x03 \x01(\tR\vbatchNumber\x12\x1b\n" +
+	"\tunit_name\x18\x04 \x01(\tR\bunitName\x12\x1a\n" +
+	"\bvariance\x18\x05 \x01(\x03R\bvariance\"\xe6\x02\n" +
+	"\x13StocktakeServiceErr\x12G\n" +
+	"\tnot_draft\x18\x01 \x01(\v2(.stocktake_iface.v1.StocktakeNotDraftErrH\x00R\bnotDraft\x12A\n" +
+	"\n" +
+	"draft_open\x18\x02 \x01(\v2 .stocktake_iface.v1.DraftOpenErrH\x00R\tdraftOpen\x12a\n" +
+	"\x16write_off_kind_missing\x18\x03 \x01(\v2*.stocktake_iface.v1.WriteOffKindMissingErrH\x00R\x13writeOffKindMissing\x12W\n" +
+	"\x12write_off_positive\x18\x04 \x01(\v2'.stocktake_iface.v1.WriteOffPositiveErrH\x00R\x10writeOffPositiveB\a\n" +
+	"\x05error2\x97\n" +
 	"\n" +
 	"\x10StocktakeService\x12o\n" +
 	"\x0eStartStocktake\x12).stocktake_iface.v1.StartStocktakeRequest\x1a*.stocktake_iface.v1.StartStocktakeResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12~\n" +
@@ -1606,7 +2009,7 @@ func file_stocktake_iface_v1_stocktake_proto_rawDescGZIP() []byte {
 	return file_stocktake_iface_v1_stocktake_proto_rawDescData
 }
 
-var file_stocktake_iface_v1_stocktake_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_stocktake_iface_v1_stocktake_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_stocktake_iface_v1_stocktake_proto_goTypes = []any{
 	(*StocktakeSession)(nil),             // 0: stocktake_iface.v1.StocktakeSession
 	(*StocktakeLine)(nil),                // 1: stocktake_iface.v1.StocktakeLine
@@ -1632,6 +2035,11 @@ var file_stocktake_iface_v1_stocktake_proto_goTypes = []any{
 	(*GetStocktakeResponse)(nil),         // 21: stocktake_iface.v1.GetStocktakeResponse
 	(*GetStocktakeSummaryRequest)(nil),   // 22: stocktake_iface.v1.GetStocktakeSummaryRequest
 	(*GetStocktakeSummaryResponse)(nil),  // 23: stocktake_iface.v1.GetStocktakeSummaryResponse
+	(*StocktakeNotDraftErr)(nil),         // 24: stocktake_iface.v1.StocktakeNotDraftErr
+	(*DraftOpenErr)(nil),                 // 25: stocktake_iface.v1.DraftOpenErr
+	(*WriteOffKindMissingErr)(nil),       // 26: stocktake_iface.v1.WriteOffKindMissingErr
+	(*WriteOffPositiveErr)(nil),          // 27: stocktake_iface.v1.WriteOffPositiveErr
+	(*StocktakeServiceErr)(nil),          // 28: stocktake_iface.v1.StocktakeServiceErr
 }
 var file_stocktake_iface_v1_stocktake_proto_depIdxs = []int32{
 	0,  // 0: stocktake_iface.v1.StartStocktakeResponse.session:type_name -> stocktake_iface.v1.StocktakeSession
@@ -1642,33 +2050,37 @@ var file_stocktake_iface_v1_stocktake_proto_depIdxs = []int32{
 	0,  // 5: stocktake_iface.v1.ListStocktakesResponse.sessions:type_name -> stocktake_iface.v1.StocktakeSession
 	0,  // 6: stocktake_iface.v1.GetStocktakeResponse.session:type_name -> stocktake_iface.v1.StocktakeSession
 	1,  // 7: stocktake_iface.v1.GetStocktakeResponse.lines:type_name -> stocktake_iface.v1.StocktakeLine
-	2,  // 8: stocktake_iface.v1.StocktakeService.StartStocktake:input_type -> stocktake_iface.v1.StartStocktakeRequest
-	4,  // 9: stocktake_iface.v1.StocktakeService.AddBatchesToSession:input_type -> stocktake_iface.v1.AddBatchesToSessionRequest
-	6,  // 10: stocktake_iface.v1.StocktakeService.AddAllInStockBatches:input_type -> stocktake_iface.v1.AddAllInStockBatchesRequest
-	8,  // 11: stocktake_iface.v1.StocktakeService.RecordCount:input_type -> stocktake_iface.v1.RecordCountRequest
-	10, // 12: stocktake_iface.v1.StocktakeService.SetLineDisposition:input_type -> stocktake_iface.v1.SetLineDispositionRequest
-	12, // 13: stocktake_iface.v1.StocktakeService.RemoveLine:input_type -> stocktake_iface.v1.RemoveLineRequest
-	14, // 14: stocktake_iface.v1.StocktakeService.CompleteStocktake:input_type -> stocktake_iface.v1.CompleteStocktakeRequest
-	16, // 15: stocktake_iface.v1.StocktakeService.VoidStocktake:input_type -> stocktake_iface.v1.VoidStocktakeRequest
-	18, // 16: stocktake_iface.v1.StocktakeService.ListStocktakes:input_type -> stocktake_iface.v1.ListStocktakesRequest
-	20, // 17: stocktake_iface.v1.StocktakeService.GetStocktake:input_type -> stocktake_iface.v1.GetStocktakeRequest
-	22, // 18: stocktake_iface.v1.StocktakeService.GetStocktakeSummary:input_type -> stocktake_iface.v1.GetStocktakeSummaryRequest
-	3,  // 19: stocktake_iface.v1.StocktakeService.StartStocktake:output_type -> stocktake_iface.v1.StartStocktakeResponse
-	5,  // 20: stocktake_iface.v1.StocktakeService.AddBatchesToSession:output_type -> stocktake_iface.v1.AddBatchesToSessionResponse
-	7,  // 21: stocktake_iface.v1.StocktakeService.AddAllInStockBatches:output_type -> stocktake_iface.v1.AddAllInStockBatchesResponse
-	9,  // 22: stocktake_iface.v1.StocktakeService.RecordCount:output_type -> stocktake_iface.v1.RecordCountResponse
-	11, // 23: stocktake_iface.v1.StocktakeService.SetLineDisposition:output_type -> stocktake_iface.v1.SetLineDispositionResponse
-	13, // 24: stocktake_iface.v1.StocktakeService.RemoveLine:output_type -> stocktake_iface.v1.RemoveLineResponse
-	15, // 25: stocktake_iface.v1.StocktakeService.CompleteStocktake:output_type -> stocktake_iface.v1.CompleteStocktakeResponse
-	17, // 26: stocktake_iface.v1.StocktakeService.VoidStocktake:output_type -> stocktake_iface.v1.VoidStocktakeResponse
-	19, // 27: stocktake_iface.v1.StocktakeService.ListStocktakes:output_type -> stocktake_iface.v1.ListStocktakesResponse
-	21, // 28: stocktake_iface.v1.StocktakeService.GetStocktake:output_type -> stocktake_iface.v1.GetStocktakeResponse
-	23, // 29: stocktake_iface.v1.StocktakeService.GetStocktakeSummary:output_type -> stocktake_iface.v1.GetStocktakeSummaryResponse
-	19, // [19:30] is the sub-list for method output_type
-	8,  // [8:19] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	24, // 8: stocktake_iface.v1.StocktakeServiceErr.not_draft:type_name -> stocktake_iface.v1.StocktakeNotDraftErr
+	25, // 9: stocktake_iface.v1.StocktakeServiceErr.draft_open:type_name -> stocktake_iface.v1.DraftOpenErr
+	26, // 10: stocktake_iface.v1.StocktakeServiceErr.write_off_kind_missing:type_name -> stocktake_iface.v1.WriteOffKindMissingErr
+	27, // 11: stocktake_iface.v1.StocktakeServiceErr.write_off_positive:type_name -> stocktake_iface.v1.WriteOffPositiveErr
+	2,  // 12: stocktake_iface.v1.StocktakeService.StartStocktake:input_type -> stocktake_iface.v1.StartStocktakeRequest
+	4,  // 13: stocktake_iface.v1.StocktakeService.AddBatchesToSession:input_type -> stocktake_iface.v1.AddBatchesToSessionRequest
+	6,  // 14: stocktake_iface.v1.StocktakeService.AddAllInStockBatches:input_type -> stocktake_iface.v1.AddAllInStockBatchesRequest
+	8,  // 15: stocktake_iface.v1.StocktakeService.RecordCount:input_type -> stocktake_iface.v1.RecordCountRequest
+	10, // 16: stocktake_iface.v1.StocktakeService.SetLineDisposition:input_type -> stocktake_iface.v1.SetLineDispositionRequest
+	12, // 17: stocktake_iface.v1.StocktakeService.RemoveLine:input_type -> stocktake_iface.v1.RemoveLineRequest
+	14, // 18: stocktake_iface.v1.StocktakeService.CompleteStocktake:input_type -> stocktake_iface.v1.CompleteStocktakeRequest
+	16, // 19: stocktake_iface.v1.StocktakeService.VoidStocktake:input_type -> stocktake_iface.v1.VoidStocktakeRequest
+	18, // 20: stocktake_iface.v1.StocktakeService.ListStocktakes:input_type -> stocktake_iface.v1.ListStocktakesRequest
+	20, // 21: stocktake_iface.v1.StocktakeService.GetStocktake:input_type -> stocktake_iface.v1.GetStocktakeRequest
+	22, // 22: stocktake_iface.v1.StocktakeService.GetStocktakeSummary:input_type -> stocktake_iface.v1.GetStocktakeSummaryRequest
+	3,  // 23: stocktake_iface.v1.StocktakeService.StartStocktake:output_type -> stocktake_iface.v1.StartStocktakeResponse
+	5,  // 24: stocktake_iface.v1.StocktakeService.AddBatchesToSession:output_type -> stocktake_iface.v1.AddBatchesToSessionResponse
+	7,  // 25: stocktake_iface.v1.StocktakeService.AddAllInStockBatches:output_type -> stocktake_iface.v1.AddAllInStockBatchesResponse
+	9,  // 26: stocktake_iface.v1.StocktakeService.RecordCount:output_type -> stocktake_iface.v1.RecordCountResponse
+	11, // 27: stocktake_iface.v1.StocktakeService.SetLineDisposition:output_type -> stocktake_iface.v1.SetLineDispositionResponse
+	13, // 28: stocktake_iface.v1.StocktakeService.RemoveLine:output_type -> stocktake_iface.v1.RemoveLineResponse
+	15, // 29: stocktake_iface.v1.StocktakeService.CompleteStocktake:output_type -> stocktake_iface.v1.CompleteStocktakeResponse
+	17, // 30: stocktake_iface.v1.StocktakeService.VoidStocktake:output_type -> stocktake_iface.v1.VoidStocktakeResponse
+	19, // 31: stocktake_iface.v1.StocktakeService.ListStocktakes:output_type -> stocktake_iface.v1.ListStocktakesResponse
+	21, // 32: stocktake_iface.v1.StocktakeService.GetStocktake:output_type -> stocktake_iface.v1.GetStocktakeResponse
+	23, // 33: stocktake_iface.v1.StocktakeService.GetStocktakeSummary:output_type -> stocktake_iface.v1.GetStocktakeSummaryResponse
+	23, // [23:34] is the sub-list for method output_type
+	12, // [12:23] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_stocktake_iface_v1_stocktake_proto_init() }
@@ -1676,13 +2088,19 @@ func file_stocktake_iface_v1_stocktake_proto_init() {
 	if File_stocktake_iface_v1_stocktake_proto != nil {
 		return
 	}
+	file_stocktake_iface_v1_stocktake_proto_msgTypes[28].OneofWrappers = []any{
+		(*StocktakeServiceErr_NotDraft)(nil),
+		(*StocktakeServiceErr_DraftOpen)(nil),
+		(*StocktakeServiceErr_WriteOffKindMissing)(nil),
+		(*StocktakeServiceErr_WriteOffPositive)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_stocktake_iface_v1_stocktake_proto_rawDesc), len(file_stocktake_iface_v1_stocktake_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   24,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

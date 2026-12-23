@@ -5,10 +5,13 @@ import (
 	"errors"
 	"strings"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
+
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	stocktakeifacev1 "github.com/justmart/backend/gen/stocktake_iface/v1"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -19,12 +22,14 @@ func (s *StocktakeService) SetLineDisposition(
 ) (*connect.Response[stocktakeifacev1.SetLineDispositionResponse], error) {
 	disposition := strings.ToUpper(strings.TrimSpace(req.Msg.Disposition))
 	if disposition != dispositionAdjustment && disposition != dispositionWriteOff {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "stocktake.disposition_invalid")
+		return nil, errs.Invalid("stocktake.disposition_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "disposition", Rule: "allowed", Allowed: []string{dispositionAdjustment, dispositionWriteOff}, Value: disposition,
+		})
 	}
 	kind := strings.ToUpper(strings.TrimSpace(req.Msg.WriteOffKind))
 	if disposition == dispositionWriteOff {
 		if kind == "" || !validWriteOffKinds[kind] {
-			return nil, common.TokenError(connect.CodeInvalidArgument, "stocktake.write_off_kind_required")
+			return nil, errs.Required("stocktake.write_off_kind_required", "write_off_kind")
 		}
 	} else {
 		kind = "" // strip kind for ADJUSTMENT lines
@@ -34,7 +39,7 @@ func (s *StocktakeService) SetLineDisposition(
 		var line model.StocktakeLine
 		if ierr := tx.Where("id = ?", req.Msg.LineId).First(&line).Error; ierr != nil {
 			if errors.Is(ierr, gorm.ErrRecordNotFound) {
-				return connect.NewError(connect.CodeNotFound, errors.New("line not found"))
+				return errLineNotFound(req.Msg.LineId)
 			}
 			return connect.NewError(connect.CodeInternal, ierr)
 		}

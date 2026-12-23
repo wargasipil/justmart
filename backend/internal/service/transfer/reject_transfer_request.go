@@ -9,6 +9,7 @@ import (
 
 	warehouseifacev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -24,7 +25,7 @@ func (s *RequestService) RejectTransferRequest(
 	}
 	reason := strings.TrimSpace(req.Msg.Reason)
 	if reason == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "transfer_request.reason_required")
+		return nil, errs.Required("transfer_request.reason_required", "reason")
 	}
 	a, err := loadAccess(ctx, s.db, caller)
 	if err != nil {
@@ -36,7 +37,7 @@ func (s *RequestService) RejectTransferRequest(
 			return e
 		}
 		if !a.canDecide(r.FromWarehouseID) {
-			return common.TokenError(connect.CodePermissionDenied, "transfer_request.not_allowed")
+			return errRequestNotAllowed("reject_transfer_request")
 		}
 		return decide(tx, r.ID, reqRejected, caller.UserID, map[string]any{"reject_reason": reason})
 	})

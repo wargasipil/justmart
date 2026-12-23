@@ -2,7 +2,6 @@ package stocktake
 
 import (
 	"context"
-	"errors"
 	"strings"
 
 	"connectrpc.com/connect"
@@ -27,15 +26,16 @@ func (s *StocktakeService) StartStocktake(
 	}
 	// One DRAFT per warehouse — reject only if a draft is already open in THIS
 	// warehouse (counting two warehouses concurrently is allowed).
-	var existing int64
-	if err := s.db.WithContext(ctx).Model(&model.StocktakeSession{}).
+	var existing []model.StocktakeSession
+	if err := s.db.WithContext(ctx).
 		Where("status = ? AND warehouse_id = ?", stocktakeStatusDraft, warehouseID).
-		Count(&existing).Error; err != nil {
+		Order("created_at ASC, id ASC").Limit(1).Find(&existing).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
-	if existing > 0 {
-		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			errors.New("a draft stocktake is already open in this warehouse"))
+	if len(existing) > 0 {
+		// The start dialog recognises this token to offer the running opname;
+		// the detail names it (and its warehouse).
+		return nil, errDraftOpen(s.db.WithContext(ctx), &existing[0], warehouseID)
 	}
 
 	session := model.StocktakeSession{

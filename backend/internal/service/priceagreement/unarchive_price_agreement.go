@@ -6,8 +6,6 @@ import (
 	"connectrpc.com/connect"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
-	"github.com/justmart/backend/internal/model"
-	"github.com/justmart/backend/internal/service/common"
 )
 
 // UnarchivePriceAgreement restores a soft-deleted agreement (active=true). It
@@ -22,16 +20,15 @@ func (s *PriceAgreementService) UnarchivePriceAgreement(
 	if err != nil {
 		return nil, err
 	}
-	if taken, e := common.ExistsBy(s.db.WithContext(ctx), &model.PriceAgreement{},
-		"supplier_id = ? AND product_id = ? AND product_unit_id = ? AND active AND id <> ?",
-		pa.SupplierID, pa.ProductID, pa.ProductUnitID, pa.ID); e != nil {
+	db := s.db.WithContext(ctx)
+	if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, pa.ID); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
-	} else if taken {
-		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+	} else if holder != "" {
+		return nil, errExists(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, holder)
 	}
 	if err := s.db.WithContext(ctx).Model(pa).Update("active", true).Error; err != nil {
 		// Backstop: a rare race lost the pre-check; never leak the raw constraint.
-		return nil, common.TokenError(connect.CodeAlreadyExists, "price_agreement.exists")
+		return nil, errExists(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, "")
 	}
 	pa.Active = true
 	one, err := s.withLastPurchase(ctx, pa)

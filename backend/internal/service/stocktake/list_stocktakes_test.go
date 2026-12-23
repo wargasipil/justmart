@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	stocktakeifacev1 "github.com/justmart/backend/gen/stocktake_iface/v1"
-	stocktakesvc "github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/servicetest"
+	stocktakesvc "github.com/justmart/backend/internal/service/stocktake"
 )
 
 func TestListStocktakes_ReturnsActiveWarehouseSessions(t *testing.T) {

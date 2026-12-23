@@ -60,8 +60,16 @@ export function checkForm(form: CatForm, list: readonly Category[], t: T, editin
   const errors: FormErrors = {};
   if (form.name === "") errors.name = t("serverErrors.category.required");
   else if (form.name.length > NAME_MAX) errors.name = t("serverErrors.category.nameTooLong");
-  else if (list.some((c) => c.active && c.id !== editing?.id && c.parentId === form.parent && same(c.name, form.name))) {
-    errors.name = t("serverErrors.category.nameTaken");
+  else {
+    // A taken name names the category that has it, like the server's TakenErr.
+    const other = list.find((c) => c.active && c.id !== editing?.id && c.parentId === form.parent && same(c.name, form.name));
+    if (other) {
+      errors.name = t("serverErrors.common.taken", {
+        field: t("serverErrors.fields.name"),
+        value: form.name,
+        otherName: other.name,
+      });
+    }
   }
   if (form.note.length > NOTE_MAX) errors.note = t("serverErrors.category.noteTooLong");
   if (Number.isNaN(targetBp(form.foodCostTarget))) errors.foodCostTarget = t("serverErrors.category.foodCostTargetInvalid");

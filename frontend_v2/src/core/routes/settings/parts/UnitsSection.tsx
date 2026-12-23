@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 
 import type { UnitBase } from "@gen/unit_iface/v1/unit_pb";
 
+import { errorCode } from "../../../lib/errors";
+import { serverFieldError } from "../../../lib/formErrors";
 import { Pager } from "../../transfers/parts/Pager";
 import { checkBase, checkDerivative } from "../model";
 import { UNIT_PAGE, useArchiveBase, useArchiveDerivative, useCreateBase, useCreateDerivative, useUnits } from "../queries";
@@ -26,6 +28,8 @@ export function UnitsSection() {
   const archiveDeriv = useArchiveDerivative();
   const [draft, setDraft] = useState("");
   const [draftError, setDraftError] = useState<string | undefined>();
+  // The server's refusal of the new name (typed: "Nama tablet sudah dipakai tablet").
+  const [draftServer, setDraftServer] = useState<string | undefined>();
   const [adding, setAdding] = useState<UnitBase | null>(null);
   const rows = q.data?.rows ?? [];
 
@@ -33,7 +37,14 @@ export function UnitsSection() {
     const err = checkBase(draft);
     setDraftError(err);
     if (err) return;
-    await createBase.mutateAsync(draft);
+    try {
+      await createBase.mutateAsync(draft);
+    } catch (e) {
+      const fe = serverFieldError(e);
+      if (fe.field === "name") setDraftServer(fe.message);
+      else notify.failed({ title: t("v2.saveFailed"), description: fe.message, code: errorCode(e), error: e });
+      return;
+    }
     notify(t(`${k}added`, { name: draft.trim() }), "success");
     setDraft("");
   };
@@ -95,16 +106,17 @@ export function UnitsSection() {
         </SettingsPage.Row>
       ))}
       <Pager page={page} pageSize={UNIT_PAGE} total={q.data?.total ?? 0} onPageChange={setPage} />
-      <SettingsPage.Row label={t(`${k}newBase`)} help={t(`${k}newBaseHelp`)} htmlFor="set-unit-new" error={draftError ? t(`${K}${draftError}`) : undefined}>
+      <SettingsPage.Row label={t(`${k}newBase`)} help={t(`${k}newBaseHelp`)} htmlFor="set-unit-new" error={draftError ? t(`${K}${draftError}`) : draftServer}>
         <Flex gap="2" w="full" maxW={{ md: "22rem" }}>
           <Input
             id="set-unit-new"
             value={draft}
             placeholder={t(`${k}basePlaceholder`)}
-            aria-invalid={draftError ? true : undefined}
+            aria-invalid={draftError || draftServer ? true : undefined}
             onChange={(e) => {
               setDraft(e.currentTarget.value);
               setDraftError(undefined);
+              setDraftServer(undefined);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -131,6 +143,8 @@ function DerivativeDialog({ base, onClose }: { base: UnitBase | null; onClose():
   const k = `${K}un.`;
   const create = useCreateDerivative();
   const [errors, setErrors] = useState<{ name?: string; factor?: string }>({});
+  // The server's refusal on a field, already in the user's language.
+  const [server, setServer] = useState<{ name?: string; factor?: string }>({});
   return (
     <FormDialog
       key={base?.id ?? "closed"}
@@ -138,6 +152,7 @@ function DerivativeDialog({ base, onClose }: { base: UnitBase | null; onClose():
       onOpenChange={(d) => {
         if (!d.open) {
           setErrors({});
+          setServer({});
           onClose();
         }
       }}
@@ -151,21 +166,29 @@ function DerivativeDialog({ base, onClose }: { base: UnitBase | null; onClose():
         const factor = String(data.get("factor") ?? "");
         const found = checkDerivative(name, factor);
         setErrors(found);
+        setServer({});
         if (found.name || found.factor || !base) return false;
-        await create.mutateAsync({ baseUnitId: base.id, name, factor: BigInt(factor.trim()) });
+        try {
+          await create.mutateAsync({ baseUnitId: base.id, name, factor: BigInt(factor.trim()) });
+        } catch (err) {
+          const fe = serverFieldError(err);
+          if (fe.field === "name" || fe.field === "factor") setServer({ [fe.field]: fe.message });
+          else notify.failed({ title: t("v2.saveFailed"), description: fe.message, code: errorCode(err), error: err });
+          return false;
+        }
         notify(t(`${k}added`, { name: name.trim() }), "success");
       }}
     >
-      <Field.Root invalid={!!errors.name}>
+      <Field.Root invalid={!!errors.name || !!server.name}>
         <Field.Label>{t(`${k}derivName`)}</Field.Label>
         <Input name="name" placeholder={t(`${k}derivPlaceholder`)} />
-        <Field.ErrorText>{errors.name && t(`${K}${errors.name}`)}</Field.ErrorText>
+        <Field.ErrorText>{errors.name ? t(`${K}${errors.name}`) : server.name}</Field.ErrorText>
       </Field.Root>
-      <Field.Root invalid={!!errors.factor}>
+      <Field.Root invalid={!!errors.factor || !!server.factor}>
         <Field.Label>{t(`${k}factor`)}</Field.Label>
         <Input name="factor" inputMode="numeric" placeholder="10" />
         <Field.HelperText>{base ? t(`${k}factorOf`, { n: "n", base: base.name }) : null}</Field.HelperText>
-        <Field.ErrorText>{errors.factor && t(`${K}${errors.factor}`)}</Field.ErrorText>
+        <Field.ErrorText>{errors.factor ? t(`${K}${errors.factor}`) : server.factor}</Field.ErrorText>
       </Field.Root>
     </FormDialog>
   );

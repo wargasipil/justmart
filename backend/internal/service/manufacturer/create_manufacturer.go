@@ -18,7 +18,7 @@ func (s *ManufacturerService) CreateManufacturer(
 	name := strings.TrimSpace(req.Msg.Name)
 	code := strings.ToUpper(strings.TrimSpace(req.Msg.Code))
 	if name == "" || code == "" {
-		return nil, common.TokenError(connect.CodeInvalidArgument, "manufacturer.required")
+		return nil, errRequired(code, name)
 	}
 	db := s.db.WithContext(ctx)
 	if err := assertUnique(db, code, name, ""); err != nil {

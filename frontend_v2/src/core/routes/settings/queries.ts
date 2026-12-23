@@ -222,19 +222,23 @@ export function useDeleteBackup() {
   });
 }
 
-function useUnitWrite<V>(fn: (v: V) => Promise<unknown>) {
+// silent: the screen shows the refusal itself (a taken name on its field).
+function useUnitWrite<V>(fn: (v: V) => Promise<unknown>, silent = false) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
     onSuccess: () => qc.invalidateQueries({ queryKey: ["settings", "units"] }),
+    meta: silent ? { silentError: true } : undefined,
   });
 }
 
-export const useCreateBase = () => useUnitWrite((name: string) => unitClient.createUnitBase({ name: name.trim() }));
+export const useCreateBase = () => useUnitWrite((name: string) => unitClient.createUnitBase({ name: name.trim() }), true);
 export const useArchiveBase = () => useUnitWrite((id: string) => unitClient.archiveUnitBase({ id }));
 export const useCreateDerivative = () =>
-  useUnitWrite((v: { baseUnitId: string; name: string; factor: bigint }) =>
-    unitClient.createUnitDerivative({ baseUnitId: v.baseUnitId, name: v.name.trim(), factor: v.factor, sortOrder: 0 }),
+  useUnitWrite(
+    (v: { baseUnitId: string; name: string; factor: bigint }) =>
+      unitClient.createUnitDerivative({ baseUnitId: v.baseUnitId, name: v.name.trim(), factor: v.factor, sortOrder: 0 }),
+    true,
   );
 export const useArchiveDerivative = () => useUnitWrite((id: string) => unitClient.archiveUnitDerivative({ id }));
 

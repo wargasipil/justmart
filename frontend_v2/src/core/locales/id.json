@@ -395,6 +395,46 @@
       "sent": "dikirim",
       "partially_received": "diterima sebagian",
       "received": "diterima"
+    },
+    "batchService": {
+      "expiryRequired": "{{productName}} wajib punya tanggal kedaluwarsa. Isi tanggal dari kemasannya.",
+      "expiryUnchanged": "Kedaluwarsa lot {{batchNumber}} ({{productName}}) sudah {{expiryUnix}}. Tidak ada yang berubah.",
+      "qtyNotWholeUnits": "{{quantity}} {{baseUnitName}} bukan jumlah {{unitName}} yang bulat (1 {{unitName}} = {{factor}} {{baseUnitName}})",
+      "skuNotFound": "Tidak ada $t(glossary.product) dengan SKU {{sku}}",
+      "importUnitNotFound": "Satuan {{unitName}} tidak ada di {{productName}} (SKU {{sku}})",
+      "manufacturerCodeNotFound": "Tidak ada pabrik dengan kode {{code}}"
+    },
+    "stocktakeService": {
+      "notDraft": "Opname {{stocktakeName}} sudah {{status}}, jadi tidak bisa diubah lagi",
+      "draftOpen": "Gudang {{warehouseName}} masih punya opname yang berjalan: {{stocktakeName}}. Selesaikan atau batalkan dulu.",
+      "writeOffKindMissing": "{{productName}} lot {{batchNumber}} ditandai dibuang, tapi alasannya belum dipilih",
+      "writeOffPositive": "{{productName}} lot {{batchNumber}} terhitung lebih {{variance}} {{unitName}}, jadi tidak bisa dicatat sebagai dibuang"
+    },
+    "stockTransferService": {
+      "sameWarehouse": "Gudang asal dan tujuan sama ({{warehouseName}}). Pilih gudang tujuan lain."
+    },
+    "transferRequestService": {
+      "notPending": "Permintaan {{requestNo}} sudah {{status}}, jadi tidak bisa diputuskan lagi",
+      "duplicateProduct": "{{productName}} ada di dua baris. Gabungkan jadi satu baris.",
+      "sameWarehouse": "Gudang asal dan tujuan sama ({{warehouseName}}). Pilih gudang lain."
+    },
+    "warehouseService": {
+      "defaultNotArchivable": "{{warehouseName}} adalah gudang utama toko, jadi tidak bisa diarsipkan. Jadikan gudang lain utama dulu.",
+      "noAccess": "{{userName}} tidak punya akses ke gudang {{warehouseName}}"
+    },
+    "categoryService": {
+      "hasProducts": "Kategori {{categoryName}} masih dipakai {{productCount}} $t(glossary.product). Pindahkan dulu sebelum diarsipkan.",
+      "hasSubcategories": "Kategori {{categoryName}} masih punya {{subcategoryCount}} sub-kategori. Arsipkan atau pindahkan dulu.",
+      "groupHasSubcategories": "{{categoryName}} masih punya {{subcategoryCount}} sub-kategori, jadi tidak bisa menjadi sub-kategori",
+      "parentNotGroup": "{{parentName}} sendiri sebuah sub-kategori. Pilih kelompok sebagai induk.",
+      "parentInvalid": "Induk kategori tidak bisa dipakai. Pilih kelompok lain."
+    },
+    "priceAgreementService": {
+      "exists": "{{supplierName}} sudah punya kesepakatan harga aktif untuk {{productName}} per {{unitName}}",
+      "datesInvalid": "Berlaku sampai ({{validUntilUnix}}) tidak boleh sebelum berlaku mulai ({{validFromUnix}})"
+    },
+    "productPriceTierService": {
+      "tierTaken": "Sudah ada harga grosir {{productName}} mulai {{minQty}} {{unitName}} ({{tierPrice}})"
     }
   }
 }
