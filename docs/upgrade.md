@@ -84,7 +84,10 @@ restart. A record from another release (a fixed v2.0.1) is ignored, so a fixed r
 **Docker / Fly.** Data restore and the log line only; the container exits 3 and its restart policy brings
 it back, stopping at once on the failure record. Roll back by deploying the previous image tag. The image
 ships `postgresql-client-18` from the PostgreSQL apt repo (bookworm's own client is 15, and pg_dump refuses a
-newer server), so the pre-upgrade backup works against `docker-compose.prod.yml`'s postgres:18.
+newer server), so the pre-upgrade backup works against `docker-compose.prod.yml`'s postgres:18. Build the
+image with its release (`JUSTMART_VERSION` build arg: `.env` for compose, `make docker-build VERSION=2.0.0`,
+`make fly-deploy VERSION=2.0.0`): unset, the binary says "dev", Pembaruan shows "dev" and the backup reads
+"Sebelum pembaruan v1.7.0 → skema 84" instead of "→ v2.0.0".
 
 ## The config key
 

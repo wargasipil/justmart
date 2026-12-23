@@ -18,6 +18,11 @@ RUN cd frontend_v2 && npm run build && cd ../frontend && npm run build:lama
 
 # --- Stage 2: build the Go binary (SPA + migrations embedded) -----------------
 FROM golang:1.26 AS build
+# The version stamped into the binary (-X main.version), like the Makefile's
+# VERSION and the Windows build scripts' -AppVersion: Pengaturan > Pembaruan and
+# the pre-upgrade backup's label ("Sebelum pembaruan v1.7.0 -> v2.0.0") read it.
+# `docker build --build-arg JUSTMART_VERSION=2.0.0 .`; unset = "dev".
+ARG JUSTMART_VERSION=dev
 WORKDIR /src
 COPY backend/ ./backend/
 # Drop the real SPA builds into the embed dirs (overlay the committed stubs).
@@ -30,7 +35,7 @@ COPY --from=web /app/frontend/dist-lama/ ./backend/internal/web/dist_lama/
 # cmd/server imports; the cache mounts keep modules + build cache across builds.
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    cd backend && CGO_ENABLED=0 GOOS=linux go build -ldflags "-s -w" -o /out/justmart ./cmd/server
+    cd backend && CGO_ENABLED=0 GOOS=linux go build -ldflags "-s -w -X main.version=${JUSTMART_VERSION}" -o /out/justmart ./cmd/server
 
 # --- Stage 3: minimal runtime ------------------------------------------------
 # Switched from distroless/static to debian:bookworm-slim so we can install

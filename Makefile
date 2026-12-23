@@ -198,10 +198,10 @@ dist-connector-windows:
 
 # --- Docker (production image + compose) --------------------------------------
 docker-build:
-	docker build -t justmart:latest .
+	docker build --build-arg JUSTMART_VERSION=$(VERSION) -t justmart:latest .
 
 docker-up:
-	docker compose -f docker-compose.prod.yml up -d --build
+	JUSTMART_VERSION=$(VERSION) docker compose -f docker-compose.prod.yml up -d --build
 
 docker-down:
 	docker compose -f docker-compose.prod.yml down
@@ -260,7 +260,7 @@ fly-secrets:
 # standby machine it would normally add: the second machine cannot mount the
 # volume, and two SQLite files would diverge.
 fly-deploy:
-	fly deploy -a $(FLY_APP) --ha=false
+	fly deploy -a $(FLY_APP) --ha=false --build-arg JUSTMART_VERSION=$(VERSION)
 
 fly-status:
 	fly status -a $(FLY_APP)

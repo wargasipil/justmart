@@ -23,8 +23,14 @@ static host, or manual migrate step**.
 ### Deploy
 ```sh
 cp .env.example .env          # set JUSTMART_JWT_SECRET (openssl rand -hex 32) + owner creds
+                              # + JUSTMART_VERSION=<the release you checked out, e.g. 2.0.0>
 docker compose -f docker-compose.prod.yml up -d --build
 ```
+- **Version stamp**: the Dockerfile's `JUSTMART_VERSION` build arg (default `dev`)
+  is stamped into the binary (`-X main.version`). Compose passes it from `.env`;
+  a bare build is `docker build --build-arg JUSTMART_VERSION=2.0.0 -t justmart .`.
+  Unset, Pengaturan > Pembaruan shows "dev" and the pre-upgrade backup is labelled
+  with the schema number instead of the release ("v1.7.0 -> skema 84").
 - The `app` image (built from the repo `Dockerfile`) serves UI + `/api` on `:8080`.
 - `postgres` (pinned `postgres:18`) starts first; the app waits for it healthy,
   auto-migrates, then listens. Data persists in the `justmart-pgdata` named volume.
@@ -37,11 +43,13 @@ users, then change/disable the bootstrap account.
 ### Update
 ```sh
 git pull
+# set JUSTMART_VERSION in .env to the new release first
 docker compose -f docker-compose.prod.yml up -d --build   # rebuilds image, re-migrates on boot
 ```
 
 ### Make shortcuts
-`make docker-build`, `make docker-up`, `make docker-down`.
+`make docker-build VERSION=2.0.0`, `make docker-up VERSION=2.0.0`, `make docker-down`
+(`VERSION` becomes the image's `JUSTMART_VERSION`; unset = `dev`).
 
 ---
 
@@ -131,7 +139,8 @@ The daily automatic backup runs on the machine (02:00 `TZ=Asia/Jakarta`) into `/
 ```sh
 fly logs                # structured JSON logs
 fly ssh console         # shell into the machine (/data is the volume)
-fly deploy              # rebuild + release; drains in-flight requests (SIGTERM)
+make fly-deploy VERSION=2.0.0   # rebuild + release (stamps the version); drains in-flight requests (SIGTERM)
+                                # = fly deploy --ha=false --build-arg JUSTMART_VERSION=2.0.0
 ```
 
 ---

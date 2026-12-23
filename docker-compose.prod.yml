@@ -28,6 +28,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # Version stamped into the binary (Pembaruan, the pre-upgrade backup's
+        # label). Set JUSTMART_VERSION in .env (e.g. 2.0.0); unset = "dev".
+        JUSTMART_VERSION: ${JUSTMART_VERSION:-dev}
     image: justmart:latest
     container_name: justmart-app
     restart: unless-stopped

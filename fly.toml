@@ -19,7 +19,9 @@
 #   fly volume create justmart_data --region sin --size 1
 #   fly secrets set JUSTMART_JWT_SECRET=$(openssl rand -hex 32) \
 #                   JUSTMART_OWNER_EMAIL=... JUSTMART_OWNER_PASSWORD=...
-#   fly deploy && fly scale count 1
+#   make fly-deploy VERSION=2.0.0 && fly scale count 1
+#   (= fly deploy --ha=false --build-arg JUSTMART_VERSION=2.0.0; without the
+#   build arg the image reports its version as "dev")
 
 app = 'justmart'
 primary_region = 'sin'
