@@ -79,6 +79,25 @@ service SettingsService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
 
+  // The shop's receipt logo (card CF1): one logo for every branch, printed
+  // centred above the header on every receipt. UploadReceiptLogo converts a
+  // PNG / JPEG on the server into a 1-bit image for each paper width (58 mm:
+  // at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
+  // and stores those; the previews returned are exactly what prints. dry_run
+  // converts without storing (the Pengaturan preview before Simpan). Whether
+  // it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
+  // GetReceiptSettings; Upload / Delete are owner-only.
+  rpc GetReceiptLogo(GetReceiptLogoRequest) returns (GetReceiptLogoResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc UploadReceiptLogo(UploadReceiptLogoRequest) returns (UploadReceiptLogoResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  rpc DeleteReceiptLogo(DeleteReceiptLogoRequest) returns (DeleteReceiptLogoResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+
   // GetPrintingInfo reports the active print mode (config connector.mode) plus,
   // in usb mode, the printers installed on the SERVER host (via the OS spooler;
   // empty off-Windows). Drives the mode-aware Settings ▸ Printing panel —
@@ -219,17 +238,49 @@ message GetReceiptSettingsResponse {
   string header = 1; // receipt header lines (one per text line)
   string footer = 2; // receipt footer lines (one per text line)
   int32 width = 3;   // chars per line: 32 = 58mm paper, 48 = 80mm paper
+  bool logo_enabled = 4; // "Cetak logo di struk" (true when never set)
 }
 message SetReceiptSettingsRequest {
   string header = 1;
   string footer = 2;
   int32 width = 3;   // chars per line: 32 = 58mm paper, 48 = 80mm paper
+  // Absent = unchanged (the old screens never send it).
+  optional bool logo_enabled = 4;
 }
 message SetReceiptSettingsResponse {
   string header = 1;
   string footer = 2;
   int32 width = 3;
+  bool logo_enabled = 4;
 }
+
+// One stored rendition of the receipt logo: the 1-bit image for one paper
+// width, as a black-and-white PNG for the preview.
+message ReceiptLogoImage {
+  int32 paper_mm = 1; // 58 or 80
+  int32 width = 2;    // dots (= pixels of the PNG)
+  int32 height = 3;
+  bytes png = 4;
+}
+message ReceiptLogo {
+  ReceiptLogoImage paper_58 = 1;
+  ReceiptLogoImage paper_80 = 2;
+  int64 updated_at = 3; // unix seconds; 0 on a dry run
+}
+message GetReceiptLogoRequest {}
+message GetReceiptLogoResponse {
+  ReceiptLogo logo = 1;         // unset = the shop has no logo
+  int32 max_upload_bytes = 2;   // the upload limit Pengaturan shows
+}
+message UploadReceiptLogoRequest {
+  bytes image = 1; // PNG or JPEG, at most max_upload_bytes
+  bool dry_run = 2;
+}
+message UploadReceiptLogoResponse {
+  ReceiptLogo logo = 1;
+}
+message DeleteReceiptLogoRequest {}
+message DeleteReceiptLogoResponse {}
 
 message GetPrintingInfoRequest {}
 message GetPrintingInfoResponse {

@@ -1060,9 +1060,10 @@ func (*GetReceiptSettingsRequest) Descriptor() ([]byte, []int) {
 
 type GetReceiptSettingsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Header        string                 `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"` // receipt header lines (one per text line)
-	Footer        string                 `protobuf:"bytes,2,opt,name=footer,proto3" json:"footer,omitempty"` // receipt footer lines (one per text line)
-	Width         int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`  // chars per line: 32 = 58mm paper, 48 = 80mm paper
+	Header        string                 `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`                               // receipt header lines (one per text line)
+	Footer        string                 `protobuf:"bytes,2,opt,name=footer,proto3" json:"footer,omitempty"`                               // receipt footer lines (one per text line)
+	Width         int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`                                // chars per line: 32 = 58mm paper, 48 = 80mm paper
+	LogoEnabled   bool                   `protobuf:"varint,4,opt,name=logo_enabled,json=logoEnabled,proto3" json:"logo_enabled,omitempty"` // "Cetak logo di struk" (true when never set)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1118,11 +1119,20 @@ func (x *GetReceiptSettingsResponse) GetWidth() int32 {
 	return 0
 }
 
+func (x *GetReceiptSettingsResponse) GetLogoEnabled() bool {
+	if x != nil {
+		return x.LogoEnabled
+	}
+	return false
+}
+
 type SetReceiptSettingsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Header        string                 `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
-	Footer        string                 `protobuf:"bytes,2,opt,name=footer,proto3" json:"footer,omitempty"`
-	Width         int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"` // chars per line: 32 = 58mm paper, 48 = 80mm paper
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Header string                 `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
+	Footer string                 `protobuf:"bytes,2,opt,name=footer,proto3" json:"footer,omitempty"`
+	Width  int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"` // chars per line: 32 = 58mm paper, 48 = 80mm paper
+	// Absent = unchanged (the old screens never send it).
+	LogoEnabled   *bool `protobuf:"varint,4,opt,name=logo_enabled,json=logoEnabled,proto3,oneof" json:"logo_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1178,11 +1188,19 @@ func (x *SetReceiptSettingsRequest) GetWidth() int32 {
 	return 0
 }
 
+func (x *SetReceiptSettingsRequest) GetLogoEnabled() bool {
+	if x != nil && x.LogoEnabled != nil {
+		return *x.LogoEnabled
+	}
+	return false
+}
+
 type SetReceiptSettingsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Header        string                 `protobuf:"bytes,1,opt,name=header,proto3" json:"header,omitempty"`
 	Footer        string                 `protobuf:"bytes,2,opt,name=footer,proto3" json:"footer,omitempty"`
 	Width         int32                  `protobuf:"varint,3,opt,name=width,proto3" json:"width,omitempty"`
+	LogoEnabled   bool                   `protobuf:"varint,4,opt,name=logo_enabled,json=logoEnabled,proto3" json:"logo_enabled,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1238,6 +1256,399 @@ func (x *SetReceiptSettingsResponse) GetWidth() int32 {
 	return 0
 }
 
+func (x *SetReceiptSettingsResponse) GetLogoEnabled() bool {
+	if x != nil {
+		return x.LogoEnabled
+	}
+	return false
+}
+
+// One stored rendition of the receipt logo: the 1-bit image for one paper
+// width, as a black-and-white PNG for the preview.
+type ReceiptLogoImage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PaperMm       int32                  `protobuf:"varint,1,opt,name=paper_mm,json=paperMm,proto3" json:"paper_mm,omitempty"` // 58 or 80
+	Width         int32                  `protobuf:"varint,2,opt,name=width,proto3" json:"width,omitempty"`                    // dots (= pixels of the PNG)
+	Height        int32                  `protobuf:"varint,3,opt,name=height,proto3" json:"height,omitempty"`
+	Png           []byte                 `protobuf:"bytes,4,opt,name=png,proto3" json:"png,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiptLogoImage) Reset() {
+	*x = ReceiptLogoImage{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiptLogoImage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiptLogoImage) ProtoMessage() {}
+
+func (x *ReceiptLogoImage) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiptLogoImage.ProtoReflect.Descriptor instead.
+func (*ReceiptLogoImage) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ReceiptLogoImage) GetPaperMm() int32 {
+	if x != nil {
+		return x.PaperMm
+	}
+	return 0
+}
+
+func (x *ReceiptLogoImage) GetWidth() int32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *ReceiptLogoImage) GetHeight() int32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *ReceiptLogoImage) GetPng() []byte {
+	if x != nil {
+		return x.Png
+	}
+	return nil
+}
+
+type ReceiptLogo struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Paper_58      *ReceiptLogoImage      `protobuf:"bytes,1,opt,name=paper_58,json=paper58,proto3" json:"paper_58,omitempty"`
+	Paper_80      *ReceiptLogoImage      `protobuf:"bytes,2,opt,name=paper_80,json=paper80,proto3" json:"paper_80,omitempty"`
+	UpdatedAt     int64                  `protobuf:"varint,3,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"` // unix seconds; 0 on a dry run
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReceiptLogo) Reset() {
+	*x = ReceiptLogo{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReceiptLogo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReceiptLogo) ProtoMessage() {}
+
+func (x *ReceiptLogo) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReceiptLogo.ProtoReflect.Descriptor instead.
+func (*ReceiptLogo) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ReceiptLogo) GetPaper_58() *ReceiptLogoImage {
+	if x != nil {
+		return x.Paper_58
+	}
+	return nil
+}
+
+func (x *ReceiptLogo) GetPaper_80() *ReceiptLogoImage {
+	if x != nil {
+		return x.Paper_80
+	}
+	return nil
+}
+
+func (x *ReceiptLogo) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return 0
+}
+
+type GetReceiptLogoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReceiptLogoRequest) Reset() {
+	*x = GetReceiptLogoRequest{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReceiptLogoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReceiptLogoRequest) ProtoMessage() {}
+
+func (x *GetReceiptLogoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReceiptLogoRequest.ProtoReflect.Descriptor instead.
+func (*GetReceiptLogoRequest) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{24}
+}
+
+type GetReceiptLogoResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Logo           *ReceiptLogo           `protobuf:"bytes,1,opt,name=logo,proto3" json:"logo,omitempty"`                                              // unset = the shop has no logo
+	MaxUploadBytes int32                  `protobuf:"varint,2,opt,name=max_upload_bytes,json=maxUploadBytes,proto3" json:"max_upload_bytes,omitempty"` // the upload limit Pengaturan shows
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetReceiptLogoResponse) Reset() {
+	*x = GetReceiptLogoResponse{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReceiptLogoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReceiptLogoResponse) ProtoMessage() {}
+
+func (x *GetReceiptLogoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReceiptLogoResponse.ProtoReflect.Descriptor instead.
+func (*GetReceiptLogoResponse) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetReceiptLogoResponse) GetLogo() *ReceiptLogo {
+	if x != nil {
+		return x.Logo
+	}
+	return nil
+}
+
+func (x *GetReceiptLogoResponse) GetMaxUploadBytes() int32 {
+	if x != nil {
+		return x.MaxUploadBytes
+	}
+	return 0
+}
+
+type UploadReceiptLogoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Image         []byte                 `protobuf:"bytes,1,opt,name=image,proto3" json:"image,omitempty"` // PNG or JPEG, at most max_upload_bytes
+	DryRun        bool                   `protobuf:"varint,2,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadReceiptLogoRequest) Reset() {
+	*x = UploadReceiptLogoRequest{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadReceiptLogoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadReceiptLogoRequest) ProtoMessage() {}
+
+func (x *UploadReceiptLogoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadReceiptLogoRequest.ProtoReflect.Descriptor instead.
+func (*UploadReceiptLogoRequest) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *UploadReceiptLogoRequest) GetImage() []byte {
+	if x != nil {
+		return x.Image
+	}
+	return nil
+}
+
+func (x *UploadReceiptLogoRequest) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
+}
+
+type UploadReceiptLogoResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Logo          *ReceiptLogo           `protobuf:"bytes,1,opt,name=logo,proto3" json:"logo,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadReceiptLogoResponse) Reset() {
+	*x = UploadReceiptLogoResponse{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadReceiptLogoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadReceiptLogoResponse) ProtoMessage() {}
+
+func (x *UploadReceiptLogoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadReceiptLogoResponse.ProtoReflect.Descriptor instead.
+func (*UploadReceiptLogoResponse) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *UploadReceiptLogoResponse) GetLogo() *ReceiptLogo {
+	if x != nil {
+		return x.Logo
+	}
+	return nil
+}
+
+type DeleteReceiptLogoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteReceiptLogoRequest) Reset() {
+	*x = DeleteReceiptLogoRequest{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteReceiptLogoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteReceiptLogoRequest) ProtoMessage() {}
+
+func (x *DeleteReceiptLogoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteReceiptLogoRequest.ProtoReflect.Descriptor instead.
+func (*DeleteReceiptLogoRequest) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{28}
+}
+
+type DeleteReceiptLogoResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteReceiptLogoResponse) Reset() {
+	*x = DeleteReceiptLogoResponse{}
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteReceiptLogoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteReceiptLogoResponse) ProtoMessage() {}
+
+func (x *DeleteReceiptLogoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteReceiptLogoResponse.ProtoReflect.Descriptor instead.
+func (*DeleteReceiptLogoResponse) Descriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{29}
+}
+
 type GetPrintingInfoRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1246,7 +1657,7 @@ type GetPrintingInfoRequest struct {
 
 func (x *GetPrintingInfoRequest) Reset() {
 	*x = GetPrintingInfoRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[22]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1669,7 @@ func (x *GetPrintingInfoRequest) String() string {
 func (*GetPrintingInfoRequest) ProtoMessage() {}
 
 func (x *GetPrintingInfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[22]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1682,7 @@ func (x *GetPrintingInfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPrintingInfoRequest.ProtoReflect.Descriptor instead.
 func (*GetPrintingInfoRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{22}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{30}
 }
 
 type GetPrintingInfoResponse struct {
@@ -1284,7 +1695,7 @@ type GetPrintingInfoResponse struct {
 
 func (x *GetPrintingInfoResponse) Reset() {
 	*x = GetPrintingInfoResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[23]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1296,7 +1707,7 @@ func (x *GetPrintingInfoResponse) String() string {
 func (*GetPrintingInfoResponse) ProtoMessage() {}
 
 func (x *GetPrintingInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[23]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1309,7 +1720,7 @@ func (x *GetPrintingInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPrintingInfoResponse.ProtoReflect.Descriptor instead.
 func (*GetPrintingInfoResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{23}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *GetPrintingInfoResponse) GetMode() string {
@@ -1334,7 +1745,7 @@ type GetTunnelSettingsRequest struct {
 
 func (x *GetTunnelSettingsRequest) Reset() {
 	*x = GetTunnelSettingsRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[24]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1346,7 +1757,7 @@ func (x *GetTunnelSettingsRequest) String() string {
 func (*GetTunnelSettingsRequest) ProtoMessage() {}
 
 func (x *GetTunnelSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[24]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1359,7 +1770,7 @@ func (x *GetTunnelSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTunnelSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetTunnelSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{24}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{32}
 }
 
 // TunnelSettings is deliberately not a shared message with the request: what an
@@ -1379,7 +1790,7 @@ type GetTunnelSettingsResponse struct {
 
 func (x *GetTunnelSettingsResponse) Reset() {
 	*x = GetTunnelSettingsResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[25]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1391,7 +1802,7 @@ func (x *GetTunnelSettingsResponse) String() string {
 func (*GetTunnelSettingsResponse) ProtoMessage() {}
 
 func (x *GetTunnelSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[25]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1404,7 +1815,7 @@ func (x *GetTunnelSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTunnelSettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetTunnelSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{25}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *GetTunnelSettingsResponse) GetConfigured() bool {
@@ -1460,7 +1871,7 @@ type SetTunnelSettingsRequest struct {
 
 func (x *SetTunnelSettingsRequest) Reset() {
 	*x = SetTunnelSettingsRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[26]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1472,7 +1883,7 @@ func (x *SetTunnelSettingsRequest) String() string {
 func (*SetTunnelSettingsRequest) ProtoMessage() {}
 
 func (x *SetTunnelSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[26]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +1896,7 @@ func (x *SetTunnelSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTunnelSettingsRequest.ProtoReflect.Descriptor instead.
 func (*SetTunnelSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{26}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SetTunnelSettingsRequest) GetToken() string {
@@ -1509,7 +1920,7 @@ type SetTunnelSettingsResponse struct {
 
 func (x *SetTunnelSettingsResponse) Reset() {
 	*x = SetTunnelSettingsResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[27]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1521,7 +1932,7 @@ func (x *SetTunnelSettingsResponse) String() string {
 func (*SetTunnelSettingsResponse) ProtoMessage() {}
 
 func (x *SetTunnelSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[27]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1534,7 +1945,7 @@ func (x *SetTunnelSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetTunnelSettingsResponse.ProtoReflect.Descriptor instead.
 func (*SetTunnelSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{27}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SetTunnelSettingsResponse) GetConfigured() bool {
@@ -1587,7 +1998,7 @@ type CheckUpdateRequest struct {
 
 func (x *CheckUpdateRequest) Reset() {
 	*x = CheckUpdateRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[28]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1599,7 +2010,7 @@ func (x *CheckUpdateRequest) String() string {
 func (*CheckUpdateRequest) ProtoMessage() {}
 
 func (x *CheckUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[28]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1612,7 +2023,7 @@ func (x *CheckUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckUpdateRequest.ProtoReflect.Descriptor instead.
 func (*CheckUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{28}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{36}
 }
 
 type CheckUpdateResponse struct {
@@ -1634,7 +2045,7 @@ type CheckUpdateResponse struct {
 
 func (x *CheckUpdateResponse) Reset() {
 	*x = CheckUpdateResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[29]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1646,7 +2057,7 @@ func (x *CheckUpdateResponse) String() string {
 func (*CheckUpdateResponse) ProtoMessage() {}
 
 func (x *CheckUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[29]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1659,7 +2070,7 @@ func (x *CheckUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckUpdateResponse.ProtoReflect.Descriptor instead.
 func (*CheckUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{29}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CheckUpdateResponse) GetCurrentVersion() string {
@@ -1748,7 +2159,7 @@ type ApplyUpdateRequest struct {
 
 func (x *ApplyUpdateRequest) Reset() {
 	*x = ApplyUpdateRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[30]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1760,7 +2171,7 @@ func (x *ApplyUpdateRequest) String() string {
 func (*ApplyUpdateRequest) ProtoMessage() {}
 
 func (x *ApplyUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[30]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1773,7 +2184,7 @@ func (x *ApplyUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyUpdateRequest.ProtoReflect.Descriptor instead.
 func (*ApplyUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{30}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ApplyUpdateRequest) GetRestart() bool {
@@ -1793,7 +2204,7 @@ type ApplyUpdateResponse struct {
 
 func (x *ApplyUpdateResponse) Reset() {
 	*x = ApplyUpdateResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[31]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1805,7 +2216,7 @@ func (x *ApplyUpdateResponse) String() string {
 func (*ApplyUpdateResponse) ProtoMessage() {}
 
 func (x *ApplyUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[31]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1818,7 +2229,7 @@ func (x *ApplyUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyUpdateResponse.ProtoReflect.Descriptor instead.
 func (*ApplyUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{31}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ApplyUpdateResponse) GetStagedVersion() string {
@@ -1843,7 +2254,7 @@ type RevertUpdateRequest struct {
 
 func (x *RevertUpdateRequest) Reset() {
 	*x = RevertUpdateRequest{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[32]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1855,7 +2266,7 @@ func (x *RevertUpdateRequest) String() string {
 func (*RevertUpdateRequest) ProtoMessage() {}
 
 func (x *RevertUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[32]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1868,7 +2279,7 @@ func (x *RevertUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertUpdateRequest.ProtoReflect.Descriptor instead.
 func (*RevertUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{32}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{40}
 }
 
 type RevertUpdateResponse struct {
@@ -1880,7 +2291,7 @@ type RevertUpdateResponse struct {
 
 func (x *RevertUpdateResponse) Reset() {
 	*x = RevertUpdateResponse{}
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[33]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1892,7 +2303,7 @@ func (x *RevertUpdateResponse) String() string {
 func (*RevertUpdateResponse) ProtoMessage() {}
 
 func (x *RevertUpdateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_iface_v1_settings_proto_msgTypes[33]
+	mi := &file_settings_iface_v1_settings_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1905,7 +2316,7 @@ func (x *RevertUpdateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevertUpdateResponse.ProtoReflect.Descriptor instead.
 func (*RevertUpdateResponse) Descriptor() ([]byte, []int) {
-	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{33}
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *RevertUpdateResponse) GetStaged() bool {
@@ -1967,19 +2378,44 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x16SetPrintTargetResponse\x12.\n" +
 	"\x13connector_device_id\x18\x01 \x01(\tR\x11connectorDeviceId\x12!\n" +
 	"\fprinter_name\x18\x02 \x01(\tR\vprinterName\"\x1b\n" +
-	"\x19GetReceiptSettingsRequest\"b\n" +
+	"\x19GetReceiptSettingsRequest\"\x85\x01\n" +
 	"\x1aGetReceiptSettingsResponse\x12\x16\n" +
 	"\x06header\x18\x01 \x01(\tR\x06header\x12\x16\n" +
 	"\x06footer\x18\x02 \x01(\tR\x06footer\x12\x14\n" +
-	"\x05width\x18\x03 \x01(\x05R\x05width\"a\n" +
+	"\x05width\x18\x03 \x01(\x05R\x05width\x12!\n" +
+	"\flogo_enabled\x18\x04 \x01(\bR\vlogoEnabled\"\x9a\x01\n" +
 	"\x19SetReceiptSettingsRequest\x12\x16\n" +
 	"\x06header\x18\x01 \x01(\tR\x06header\x12\x16\n" +
 	"\x06footer\x18\x02 \x01(\tR\x06footer\x12\x14\n" +
-	"\x05width\x18\x03 \x01(\x05R\x05width\"b\n" +
+	"\x05width\x18\x03 \x01(\x05R\x05width\x12&\n" +
+	"\flogo_enabled\x18\x04 \x01(\bH\x00R\vlogoEnabled\x88\x01\x01B\x0f\n" +
+	"\r_logo_enabled\"\x85\x01\n" +
 	"\x1aSetReceiptSettingsResponse\x12\x16\n" +
 	"\x06header\x18\x01 \x01(\tR\x06header\x12\x16\n" +
 	"\x06footer\x18\x02 \x01(\tR\x06footer\x12\x14\n" +
-	"\x05width\x18\x03 \x01(\x05R\x05width\"\x18\n" +
+	"\x05width\x18\x03 \x01(\x05R\x05width\x12!\n" +
+	"\flogo_enabled\x18\x04 \x01(\bR\vlogoEnabled\"m\n" +
+	"\x10ReceiptLogoImage\x12\x19\n" +
+	"\bpaper_mm\x18\x01 \x01(\x05R\apaperMm\x12\x14\n" +
+	"\x05width\x18\x02 \x01(\x05R\x05width\x12\x16\n" +
+	"\x06height\x18\x03 \x01(\x05R\x06height\x12\x10\n" +
+	"\x03png\x18\x04 \x01(\fR\x03png\"\xac\x01\n" +
+	"\vReceiptLogo\x12>\n" +
+	"\bpaper_58\x18\x01 \x01(\v2#.settings_iface.v1.ReceiptLogoImageR\apaper58\x12>\n" +
+	"\bpaper_80\x18\x02 \x01(\v2#.settings_iface.v1.ReceiptLogoImageR\apaper80\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\x03 \x01(\x03R\tupdatedAt\"\x17\n" +
+	"\x15GetReceiptLogoRequest\"v\n" +
+	"\x16GetReceiptLogoResponse\x122\n" +
+	"\x04logo\x18\x01 \x01(\v2\x1e.settings_iface.v1.ReceiptLogoR\x04logo\x12(\n" +
+	"\x10max_upload_bytes\x18\x02 \x01(\x05R\x0emaxUploadBytes\"I\n" +
+	"\x18UploadReceiptLogoRequest\x12\x14\n" +
+	"\x05image\x18\x01 \x01(\fR\x05image\x12\x17\n" +
+	"\adry_run\x18\x02 \x01(\bR\x06dryRun\"O\n" +
+	"\x19UploadReceiptLogoResponse\x122\n" +
+	"\x04logo\x18\x01 \x01(\v2\x1e.settings_iface.v1.ReceiptLogoR\x04logo\"\x1a\n" +
+	"\x18DeleteReceiptLogoRequest\"\x1b\n" +
+	"\x19DeleteReceiptLogoResponse\"\x18\n" +
 	"\x16GetPrintingInfoRequest\"T\n" +
 	"\x17GetPrintingInfoResponse\x12\x12\n" +
 	"\x04mode\x18\x01 \x01(\tR\x04mode\x12%\n" +
@@ -2039,7 +2475,7 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x1aBUSSINESS_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cBUSSINESS_TYPE_PHARMACY_SHOP\x10\x01\x12\x19\n" +
 	"\x15BUSSINESS_TYPE_RETAIL\x10\x02\x12\x1d\n" +
-	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\xaf\x0e\n" +
+	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\x8c\x11\n" +
 	"\x0fSettingsService\x12d\n" +
 	"\vGetSettings\x12%.settings_iface.v1.GetSettingsRequest\x1a&.settings_iface.v1.GetSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eUpdateSettings\x12(.settings_iface.v1.UpdateSettingsRequest\x1a).settings_iface.v1.UpdateSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x81\x01\n" +
@@ -2048,7 +2484,10 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x0eGetPrintTarget\x12(.settings_iface.v1.GetPrintTargetRequest\x1a).settings_iface.v1.GetPrintTargetResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eSetPrintTarget\x12(.settings_iface.v1.SetPrintTargetRequest\x1a).settings_iface.v1.SetPrintTargetResponse\"\x05\x8a\xb5\x18\x01\x01\x12y\n" +
 	"\x12GetReceiptSettings\x12,.settings_iface.v1.GetReceiptSettingsRequest\x1a-.settings_iface.v1.GetReceiptSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12x\n" +
-	"\x12SetReceiptSettings\x12,.settings_iface.v1.SetReceiptSettingsRequest\x1a-.settings_iface.v1.SetReceiptSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12p\n" +
+	"\x12SetReceiptSettings\x12,.settings_iface.v1.SetReceiptSettingsRequest\x1a-.settings_iface.v1.SetReceiptSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12m\n" +
+	"\x0eGetReceiptLogo\x12(.settings_iface.v1.GetReceiptLogoRequest\x1a).settings_iface.v1.GetReceiptLogoResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12u\n" +
+	"\x11UploadReceiptLogo\x12+.settings_iface.v1.UploadReceiptLogoRequest\x1a,.settings_iface.v1.UploadReceiptLogoResponse\"\x05\x8a\xb5\x18\x01\x01\x12u\n" +
+	"\x11DeleteReceiptLogo\x12+.settings_iface.v1.DeleteReceiptLogoRequest\x1a,.settings_iface.v1.DeleteReceiptLogoResponse\"\x05\x8a\xb5\x18\x01\x01\x12p\n" +
 	"\x0fGetPrintingInfo\x12).settings_iface.v1.GetPrintingInfoRequest\x1a*.settings_iface.v1.GetPrintingInfoResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12u\n" +
 	"\x11GetTunnelSettings\x12+.settings_iface.v1.GetTunnelSettingsRequest\x1a,.settings_iface.v1.GetTunnelSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12u\n" +
 	"\x11SetTunnelSettings\x12+.settings_iface.v1.SetTunnelSettingsRequest\x1a,.settings_iface.v1.SetTunnelSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12c\n" +
@@ -2071,7 +2510,7 @@ func file_settings_iface_v1_settings_proto_rawDescGZIP() []byte {
 }
 
 var file_settings_iface_v1_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_settings_iface_v1_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_settings_iface_v1_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_settings_iface_v1_settings_proto_goTypes = []any{
 	(CounterFlow)(0),                     // 0: settings_iface.v1.CounterFlow
 	(BussinessType)(0),                   // 1: settings_iface.v1.BussinessType
@@ -2097,18 +2536,26 @@ var file_settings_iface_v1_settings_proto_goTypes = []any{
 	(*GetReceiptSettingsResponse)(nil),   // 21: settings_iface.v1.GetReceiptSettingsResponse
 	(*SetReceiptSettingsRequest)(nil),    // 22: settings_iface.v1.SetReceiptSettingsRequest
 	(*SetReceiptSettingsResponse)(nil),   // 23: settings_iface.v1.SetReceiptSettingsResponse
-	(*GetPrintingInfoRequest)(nil),       // 24: settings_iface.v1.GetPrintingInfoRequest
-	(*GetPrintingInfoResponse)(nil),      // 25: settings_iface.v1.GetPrintingInfoResponse
-	(*GetTunnelSettingsRequest)(nil),     // 26: settings_iface.v1.GetTunnelSettingsRequest
-	(*GetTunnelSettingsResponse)(nil),    // 27: settings_iface.v1.GetTunnelSettingsResponse
-	(*SetTunnelSettingsRequest)(nil),     // 28: settings_iface.v1.SetTunnelSettingsRequest
-	(*SetTunnelSettingsResponse)(nil),    // 29: settings_iface.v1.SetTunnelSettingsResponse
-	(*CheckUpdateRequest)(nil),           // 30: settings_iface.v1.CheckUpdateRequest
-	(*CheckUpdateResponse)(nil),          // 31: settings_iface.v1.CheckUpdateResponse
-	(*ApplyUpdateRequest)(nil),           // 32: settings_iface.v1.ApplyUpdateRequest
-	(*ApplyUpdateResponse)(nil),          // 33: settings_iface.v1.ApplyUpdateResponse
-	(*RevertUpdateRequest)(nil),          // 34: settings_iface.v1.RevertUpdateRequest
-	(*RevertUpdateResponse)(nil),         // 35: settings_iface.v1.RevertUpdateResponse
+	(*ReceiptLogoImage)(nil),             // 24: settings_iface.v1.ReceiptLogoImage
+	(*ReceiptLogo)(nil),                  // 25: settings_iface.v1.ReceiptLogo
+	(*GetReceiptLogoRequest)(nil),        // 26: settings_iface.v1.GetReceiptLogoRequest
+	(*GetReceiptLogoResponse)(nil),       // 27: settings_iface.v1.GetReceiptLogoResponse
+	(*UploadReceiptLogoRequest)(nil),     // 28: settings_iface.v1.UploadReceiptLogoRequest
+	(*UploadReceiptLogoResponse)(nil),    // 29: settings_iface.v1.UploadReceiptLogoResponse
+	(*DeleteReceiptLogoRequest)(nil),     // 30: settings_iface.v1.DeleteReceiptLogoRequest
+	(*DeleteReceiptLogoResponse)(nil),    // 31: settings_iface.v1.DeleteReceiptLogoResponse
+	(*GetPrintingInfoRequest)(nil),       // 32: settings_iface.v1.GetPrintingInfoRequest
+	(*GetPrintingInfoResponse)(nil),      // 33: settings_iface.v1.GetPrintingInfoResponse
+	(*GetTunnelSettingsRequest)(nil),     // 34: settings_iface.v1.GetTunnelSettingsRequest
+	(*GetTunnelSettingsResponse)(nil),    // 35: settings_iface.v1.GetTunnelSettingsResponse
+	(*SetTunnelSettingsRequest)(nil),     // 36: settings_iface.v1.SetTunnelSettingsRequest
+	(*SetTunnelSettingsResponse)(nil),    // 37: settings_iface.v1.SetTunnelSettingsResponse
+	(*CheckUpdateRequest)(nil),           // 38: settings_iface.v1.CheckUpdateRequest
+	(*CheckUpdateResponse)(nil),          // 39: settings_iface.v1.CheckUpdateResponse
+	(*ApplyUpdateRequest)(nil),           // 40: settings_iface.v1.ApplyUpdateRequest
+	(*ApplyUpdateResponse)(nil),          // 41: settings_iface.v1.ApplyUpdateResponse
+	(*RevertUpdateRequest)(nil),          // 42: settings_iface.v1.RevertUpdateRequest
+	(*RevertUpdateResponse)(nil),         // 43: settings_iface.v1.RevertUpdateResponse
 }
 var file_settings_iface_v1_settings_proto_depIdxs = []int32{
 	1,  // 0: settings_iface.v1.Settings.business_type:type_name -> settings_iface.v1.BussinessType
@@ -2121,43 +2568,53 @@ var file_settings_iface_v1_settings_proto_depIdxs = []int32{
 	2,  // 7: settings_iface.v1.GetSettingsResponse.settings:type_name -> settings_iface.v1.Settings
 	1,  // 8: settings_iface.v1.UpdateSettingsRequest.business_type:type_name -> settings_iface.v1.BussinessType
 	2,  // 9: settings_iface.v1.UpdateSettingsResponse.settings:type_name -> settings_iface.v1.Settings
-	12, // 10: settings_iface.v1.SettingsService.GetSettings:input_type -> settings_iface.v1.GetSettingsRequest
-	14, // 11: settings_iface.v1.SettingsService.UpdateSettings:input_type -> settings_iface.v1.UpdateSettingsRequest
-	8,  // 12: settings_iface.v1.SettingsService.GetBussinessSettings:input_type -> settings_iface.v1.GetBussinessSettingsRequest
-	10, // 13: settings_iface.v1.SettingsService.GetBranding:input_type -> settings_iface.v1.GetBrandingRequest
-	16, // 14: settings_iface.v1.SettingsService.GetPrintTarget:input_type -> settings_iface.v1.GetPrintTargetRequest
-	18, // 15: settings_iface.v1.SettingsService.SetPrintTarget:input_type -> settings_iface.v1.SetPrintTargetRequest
-	20, // 16: settings_iface.v1.SettingsService.GetReceiptSettings:input_type -> settings_iface.v1.GetReceiptSettingsRequest
-	22, // 17: settings_iface.v1.SettingsService.SetReceiptSettings:input_type -> settings_iface.v1.SetReceiptSettingsRequest
-	24, // 18: settings_iface.v1.SettingsService.GetPrintingInfo:input_type -> settings_iface.v1.GetPrintingInfoRequest
-	26, // 19: settings_iface.v1.SettingsService.GetTunnelSettings:input_type -> settings_iface.v1.GetTunnelSettingsRequest
-	28, // 20: settings_iface.v1.SettingsService.SetTunnelSettings:input_type -> settings_iface.v1.SetTunnelSettingsRequest
-	30, // 21: settings_iface.v1.SettingsService.CheckUpdate:input_type -> settings_iface.v1.CheckUpdateRequest
-	32, // 22: settings_iface.v1.SettingsService.ApplyUpdate:input_type -> settings_iface.v1.ApplyUpdateRequest
-	34, // 23: settings_iface.v1.SettingsService.RevertUpdate:input_type -> settings_iface.v1.RevertUpdateRequest
-	4,  // 24: settings_iface.v1.SettingsService.GetCheckoutSettings:input_type -> settings_iface.v1.GetCheckoutSettingsRequest
-	6,  // 25: settings_iface.v1.SettingsService.SetCheckoutSettings:input_type -> settings_iface.v1.SetCheckoutSettingsRequest
-	13, // 26: settings_iface.v1.SettingsService.GetSettings:output_type -> settings_iface.v1.GetSettingsResponse
-	15, // 27: settings_iface.v1.SettingsService.UpdateSettings:output_type -> settings_iface.v1.UpdateSettingsResponse
-	9,  // 28: settings_iface.v1.SettingsService.GetBussinessSettings:output_type -> settings_iface.v1.GetBussinessSettingsResponse
-	11, // 29: settings_iface.v1.SettingsService.GetBranding:output_type -> settings_iface.v1.GetBrandingResponse
-	17, // 30: settings_iface.v1.SettingsService.GetPrintTarget:output_type -> settings_iface.v1.GetPrintTargetResponse
-	19, // 31: settings_iface.v1.SettingsService.SetPrintTarget:output_type -> settings_iface.v1.SetPrintTargetResponse
-	21, // 32: settings_iface.v1.SettingsService.GetReceiptSettings:output_type -> settings_iface.v1.GetReceiptSettingsResponse
-	23, // 33: settings_iface.v1.SettingsService.SetReceiptSettings:output_type -> settings_iface.v1.SetReceiptSettingsResponse
-	25, // 34: settings_iface.v1.SettingsService.GetPrintingInfo:output_type -> settings_iface.v1.GetPrintingInfoResponse
-	27, // 35: settings_iface.v1.SettingsService.GetTunnelSettings:output_type -> settings_iface.v1.GetTunnelSettingsResponse
-	29, // 36: settings_iface.v1.SettingsService.SetTunnelSettings:output_type -> settings_iface.v1.SetTunnelSettingsResponse
-	31, // 37: settings_iface.v1.SettingsService.CheckUpdate:output_type -> settings_iface.v1.CheckUpdateResponse
-	33, // 38: settings_iface.v1.SettingsService.ApplyUpdate:output_type -> settings_iface.v1.ApplyUpdateResponse
-	35, // 39: settings_iface.v1.SettingsService.RevertUpdate:output_type -> settings_iface.v1.RevertUpdateResponse
-	5,  // 40: settings_iface.v1.SettingsService.GetCheckoutSettings:output_type -> settings_iface.v1.GetCheckoutSettingsResponse
-	7,  // 41: settings_iface.v1.SettingsService.SetCheckoutSettings:output_type -> settings_iface.v1.SetCheckoutSettingsResponse
-	26, // [26:42] is the sub-list for method output_type
-	10, // [10:26] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	24, // 10: settings_iface.v1.ReceiptLogo.paper_58:type_name -> settings_iface.v1.ReceiptLogoImage
+	24, // 11: settings_iface.v1.ReceiptLogo.paper_80:type_name -> settings_iface.v1.ReceiptLogoImage
+	25, // 12: settings_iface.v1.GetReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
+	25, // 13: settings_iface.v1.UploadReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
+	12, // 14: settings_iface.v1.SettingsService.GetSettings:input_type -> settings_iface.v1.GetSettingsRequest
+	14, // 15: settings_iface.v1.SettingsService.UpdateSettings:input_type -> settings_iface.v1.UpdateSettingsRequest
+	8,  // 16: settings_iface.v1.SettingsService.GetBussinessSettings:input_type -> settings_iface.v1.GetBussinessSettingsRequest
+	10, // 17: settings_iface.v1.SettingsService.GetBranding:input_type -> settings_iface.v1.GetBrandingRequest
+	16, // 18: settings_iface.v1.SettingsService.GetPrintTarget:input_type -> settings_iface.v1.GetPrintTargetRequest
+	18, // 19: settings_iface.v1.SettingsService.SetPrintTarget:input_type -> settings_iface.v1.SetPrintTargetRequest
+	20, // 20: settings_iface.v1.SettingsService.GetReceiptSettings:input_type -> settings_iface.v1.GetReceiptSettingsRequest
+	22, // 21: settings_iface.v1.SettingsService.SetReceiptSettings:input_type -> settings_iface.v1.SetReceiptSettingsRequest
+	26, // 22: settings_iface.v1.SettingsService.GetReceiptLogo:input_type -> settings_iface.v1.GetReceiptLogoRequest
+	28, // 23: settings_iface.v1.SettingsService.UploadReceiptLogo:input_type -> settings_iface.v1.UploadReceiptLogoRequest
+	30, // 24: settings_iface.v1.SettingsService.DeleteReceiptLogo:input_type -> settings_iface.v1.DeleteReceiptLogoRequest
+	32, // 25: settings_iface.v1.SettingsService.GetPrintingInfo:input_type -> settings_iface.v1.GetPrintingInfoRequest
+	34, // 26: settings_iface.v1.SettingsService.GetTunnelSettings:input_type -> settings_iface.v1.GetTunnelSettingsRequest
+	36, // 27: settings_iface.v1.SettingsService.SetTunnelSettings:input_type -> settings_iface.v1.SetTunnelSettingsRequest
+	38, // 28: settings_iface.v1.SettingsService.CheckUpdate:input_type -> settings_iface.v1.CheckUpdateRequest
+	40, // 29: settings_iface.v1.SettingsService.ApplyUpdate:input_type -> settings_iface.v1.ApplyUpdateRequest
+	42, // 30: settings_iface.v1.SettingsService.RevertUpdate:input_type -> settings_iface.v1.RevertUpdateRequest
+	4,  // 31: settings_iface.v1.SettingsService.GetCheckoutSettings:input_type -> settings_iface.v1.GetCheckoutSettingsRequest
+	6,  // 32: settings_iface.v1.SettingsService.SetCheckoutSettings:input_type -> settings_iface.v1.SetCheckoutSettingsRequest
+	13, // 33: settings_iface.v1.SettingsService.GetSettings:output_type -> settings_iface.v1.GetSettingsResponse
+	15, // 34: settings_iface.v1.SettingsService.UpdateSettings:output_type -> settings_iface.v1.UpdateSettingsResponse
+	9,  // 35: settings_iface.v1.SettingsService.GetBussinessSettings:output_type -> settings_iface.v1.GetBussinessSettingsResponse
+	11, // 36: settings_iface.v1.SettingsService.GetBranding:output_type -> settings_iface.v1.GetBrandingResponse
+	17, // 37: settings_iface.v1.SettingsService.GetPrintTarget:output_type -> settings_iface.v1.GetPrintTargetResponse
+	19, // 38: settings_iface.v1.SettingsService.SetPrintTarget:output_type -> settings_iface.v1.SetPrintTargetResponse
+	21, // 39: settings_iface.v1.SettingsService.GetReceiptSettings:output_type -> settings_iface.v1.GetReceiptSettingsResponse
+	23, // 40: settings_iface.v1.SettingsService.SetReceiptSettings:output_type -> settings_iface.v1.SetReceiptSettingsResponse
+	27, // 41: settings_iface.v1.SettingsService.GetReceiptLogo:output_type -> settings_iface.v1.GetReceiptLogoResponse
+	29, // 42: settings_iface.v1.SettingsService.UploadReceiptLogo:output_type -> settings_iface.v1.UploadReceiptLogoResponse
+	31, // 43: settings_iface.v1.SettingsService.DeleteReceiptLogo:output_type -> settings_iface.v1.DeleteReceiptLogoResponse
+	33, // 44: settings_iface.v1.SettingsService.GetPrintingInfo:output_type -> settings_iface.v1.GetPrintingInfoResponse
+	35, // 45: settings_iface.v1.SettingsService.GetTunnelSettings:output_type -> settings_iface.v1.GetTunnelSettingsResponse
+	37, // 46: settings_iface.v1.SettingsService.SetTunnelSettings:output_type -> settings_iface.v1.SetTunnelSettingsResponse
+	39, // 47: settings_iface.v1.SettingsService.CheckUpdate:output_type -> settings_iface.v1.CheckUpdateResponse
+	41, // 48: settings_iface.v1.SettingsService.ApplyUpdate:output_type -> settings_iface.v1.ApplyUpdateResponse
+	43, // 49: settings_iface.v1.SettingsService.RevertUpdate:output_type -> settings_iface.v1.RevertUpdateResponse
+	5,  // 50: settings_iface.v1.SettingsService.GetCheckoutSettings:output_type -> settings_iface.v1.GetCheckoutSettingsResponse
+	7,  // 51: settings_iface.v1.SettingsService.SetCheckoutSettings:output_type -> settings_iface.v1.SetCheckoutSettingsResponse
+	33, // [33:52] is the sub-list for method output_type
+	14, // [14:33] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_settings_iface_v1_settings_proto_init() }
@@ -2166,13 +2623,14 @@ func file_settings_iface_v1_settings_proto_init() {
 		return
 	}
 	file_settings_iface_v1_settings_proto_msgTypes[12].OneofWrappers = []any{}
+	file_settings_iface_v1_settings_proto_msgTypes[20].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_settings_iface_v1_settings_proto_rawDesc), len(file_settings_iface_v1_settings_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   34,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

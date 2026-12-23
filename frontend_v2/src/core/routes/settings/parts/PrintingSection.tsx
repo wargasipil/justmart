@@ -6,6 +6,7 @@ import type { Paper } from "../model";
 import { useConnectors, usePrintingInfo } from "../queries";
 import type { SettingsForm } from "../useSettingsForm";
 import { Choice, K } from "./Controls";
+import { ReceiptLogoRows } from "./ReceiptLogo";
 
 // PrintingSection is Pengaturan ▸ Pencetakan: where the Print receipt button
 // prints (the server's print mode decides what can be picked: a connector
@@ -144,6 +145,7 @@ export function PrintingSection({ form }: { form: SettingsForm }) {
             onChange={(v) => set("paper", v)}
           />
         </SettingsPage.Row>
+        <ReceiptLogoRows form={form} />
         <SettingsPage.Row label={t(`${k}header`)} help={t(`${k}headerHelp`)} htmlFor="set-header">
           <Textarea
             id="set-header"

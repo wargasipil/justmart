@@ -178,6 +178,28 @@ func Code128Encodable(s string) bool {
 	return true
 }
 
+// RasterBandRows is the most rows one `GS v 0` command carries. A tall image
+// goes out as several bands printed back to back (no gap): small-buffer
+// printers drop or garble one big raster block.
+const RasterBandRows = 128
+
+// Raster prints a 1-bit image with `GS v 0 m xL xH yL yH d1..dk` (m = 0,
+// normal density): x = bytes per row, y = rows, little endian; the data is
+// bm.Bits row by row, MSB = leftmost dot, 1 = black. Images taller than
+// RasterBandRows are sent in bands.
+func (b *Builder) Raster(bm Bitmap) *Builder {
+	if !bm.Valid() {
+		return b
+	}
+	rb := bm.RowBytes()
+	for top := 0; top < bm.Height; top += RasterBandRows {
+		rows := min(RasterBandRows, bm.Height-top)
+		b.buf.Write([]byte{gs, 'v', '0', 0, byte(rb), byte(rb >> 8), byte(rows), byte(rows >> 8)})
+		b.buf.Write(bm.Bits[top*rb : (top+rows)*rb])
+	}
+	return b
+}
+
 // OpenDrawer fires the cash-drawer kick pulse on pin 2.
 func (b *Builder) OpenDrawer() *Builder {
 	// ESC p m t1 t2: m=0 (pin 2), t1=t2=50 (~100ms on, 100ms off).

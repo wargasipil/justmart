@@ -57,6 +57,15 @@ const (
 	// SettingsServiceSetReceiptSettingsProcedure is the fully-qualified name of the SettingsService's
 	// SetReceiptSettings RPC.
 	SettingsServiceSetReceiptSettingsProcedure = "/settings_iface.v1.SettingsService/SetReceiptSettings"
+	// SettingsServiceGetReceiptLogoProcedure is the fully-qualified name of the SettingsService's
+	// GetReceiptLogo RPC.
+	SettingsServiceGetReceiptLogoProcedure = "/settings_iface.v1.SettingsService/GetReceiptLogo"
+	// SettingsServiceUploadReceiptLogoProcedure is the fully-qualified name of the SettingsService's
+	// UploadReceiptLogo RPC.
+	SettingsServiceUploadReceiptLogoProcedure = "/settings_iface.v1.SettingsService/UploadReceiptLogo"
+	// SettingsServiceDeleteReceiptLogoProcedure is the fully-qualified name of the SettingsService's
+	// DeleteReceiptLogo RPC.
+	SettingsServiceDeleteReceiptLogoProcedure = "/settings_iface.v1.SettingsService/DeleteReceiptLogo"
 	// SettingsServiceGetPrintingInfoProcedure is the fully-qualified name of the SettingsService's
 	// GetPrintingInfo RPC.
 	SettingsServiceGetPrintingInfoProcedure = "/settings_iface.v1.SettingsService/GetPrintingInfo"
@@ -109,6 +118,17 @@ type SettingsServiceClient interface {
 	// footer. Get is manager-tier; Set is owner-only.
 	GetReceiptSettings(context.Context, *connect.Request[v1.GetReceiptSettingsRequest]) (*connect.Response[v1.GetReceiptSettingsResponse], error)
 	SetReceiptSettings(context.Context, *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error)
+	// The shop's receipt logo (card CF1): one logo for every branch, printed
+	// centred above the header on every receipt. UploadReceiptLogo converts a
+	// PNG / JPEG on the server into a 1-bit image for each paper width (58 mm:
+	// at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
+	// and stores those; the previews returned are exactly what prints. dry_run
+	// converts without storing (the Pengaturan preview before Simpan). Whether
+	// it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
+	// GetReceiptSettings; Upload / Delete are owner-only.
+	GetReceiptLogo(context.Context, *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error)
+	UploadReceiptLogo(context.Context, *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error)
+	DeleteReceiptLogo(context.Context, *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error)
 	// GetPrintingInfo reports the active print mode (config connector.mode) plus,
 	// in usb mode, the printers installed on the SERVER host (via the OS spooler;
 	// empty off-Windows). Drives the mode-aware Settings ▸ Printing panel —
@@ -198,6 +218,24 @@ func NewSettingsServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(settingsServiceMethods.ByName("SetReceiptSettings")),
 			connect.WithClientOptions(opts...),
 		),
+		getReceiptLogo: connect.NewClient[v1.GetReceiptLogoRequest, v1.GetReceiptLogoResponse](
+			httpClient,
+			baseURL+SettingsServiceGetReceiptLogoProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("GetReceiptLogo")),
+			connect.WithClientOptions(opts...),
+		),
+		uploadReceiptLogo: connect.NewClient[v1.UploadReceiptLogoRequest, v1.UploadReceiptLogoResponse](
+			httpClient,
+			baseURL+SettingsServiceUploadReceiptLogoProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("UploadReceiptLogo")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteReceiptLogo: connect.NewClient[v1.DeleteReceiptLogoRequest, v1.DeleteReceiptLogoResponse](
+			httpClient,
+			baseURL+SettingsServiceDeleteReceiptLogoProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("DeleteReceiptLogo")),
+			connect.WithClientOptions(opts...),
+		),
 		getPrintingInfo: connect.NewClient[v1.GetPrintingInfoRequest, v1.GetPrintingInfoResponse](
 			httpClient,
 			baseURL+SettingsServiceGetPrintingInfoProcedure,
@@ -259,6 +297,9 @@ type settingsServiceClient struct {
 	setPrintTarget       *connect.Client[v1.SetPrintTargetRequest, v1.SetPrintTargetResponse]
 	getReceiptSettings   *connect.Client[v1.GetReceiptSettingsRequest, v1.GetReceiptSettingsResponse]
 	setReceiptSettings   *connect.Client[v1.SetReceiptSettingsRequest, v1.SetReceiptSettingsResponse]
+	getReceiptLogo       *connect.Client[v1.GetReceiptLogoRequest, v1.GetReceiptLogoResponse]
+	uploadReceiptLogo    *connect.Client[v1.UploadReceiptLogoRequest, v1.UploadReceiptLogoResponse]
+	deleteReceiptLogo    *connect.Client[v1.DeleteReceiptLogoRequest, v1.DeleteReceiptLogoResponse]
 	getPrintingInfo      *connect.Client[v1.GetPrintingInfoRequest, v1.GetPrintingInfoResponse]
 	getTunnelSettings    *connect.Client[v1.GetTunnelSettingsRequest, v1.GetTunnelSettingsResponse]
 	setTunnelSettings    *connect.Client[v1.SetTunnelSettingsRequest, v1.SetTunnelSettingsResponse]
@@ -307,6 +348,21 @@ func (c *settingsServiceClient) GetReceiptSettings(ctx context.Context, req *con
 // SetReceiptSettings calls settings_iface.v1.SettingsService.SetReceiptSettings.
 func (c *settingsServiceClient) SetReceiptSettings(ctx context.Context, req *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error) {
 	return c.setReceiptSettings.CallUnary(ctx, req)
+}
+
+// GetReceiptLogo calls settings_iface.v1.SettingsService.GetReceiptLogo.
+func (c *settingsServiceClient) GetReceiptLogo(ctx context.Context, req *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error) {
+	return c.getReceiptLogo.CallUnary(ctx, req)
+}
+
+// UploadReceiptLogo calls settings_iface.v1.SettingsService.UploadReceiptLogo.
+func (c *settingsServiceClient) UploadReceiptLogo(ctx context.Context, req *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error) {
+	return c.uploadReceiptLogo.CallUnary(ctx, req)
+}
+
+// DeleteReceiptLogo calls settings_iface.v1.SettingsService.DeleteReceiptLogo.
+func (c *settingsServiceClient) DeleteReceiptLogo(ctx context.Context, req *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error) {
+	return c.deleteReceiptLogo.CallUnary(ctx, req)
 }
 
 // GetPrintingInfo calls settings_iface.v1.SettingsService.GetPrintingInfo.
@@ -375,6 +431,17 @@ type SettingsServiceHandler interface {
 	// footer. Get is manager-tier; Set is owner-only.
 	GetReceiptSettings(context.Context, *connect.Request[v1.GetReceiptSettingsRequest]) (*connect.Response[v1.GetReceiptSettingsResponse], error)
 	SetReceiptSettings(context.Context, *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error)
+	// The shop's receipt logo (card CF1): one logo for every branch, printed
+	// centred above the header on every receipt. UploadReceiptLogo converts a
+	// PNG / JPEG on the server into a 1-bit image for each paper width (58 mm:
+	// at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
+	// and stores those; the previews returned are exactly what prints. dry_run
+	// converts without storing (the Pengaturan preview before Simpan). Whether
+	// it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
+	// GetReceiptSettings; Upload / Delete are owner-only.
+	GetReceiptLogo(context.Context, *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error)
+	UploadReceiptLogo(context.Context, *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error)
+	DeleteReceiptLogo(context.Context, *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error)
 	// GetPrintingInfo reports the active print mode (config connector.mode) plus,
 	// in usb mode, the printers installed on the SERVER host (via the OS spooler;
 	// empty off-Windows). Drives the mode-aware Settings ▸ Printing panel —
@@ -460,6 +527,24 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 		connect.WithSchema(settingsServiceMethods.ByName("SetReceiptSettings")),
 		connect.WithHandlerOptions(opts...),
 	)
+	settingsServiceGetReceiptLogoHandler := connect.NewUnaryHandler(
+		SettingsServiceGetReceiptLogoProcedure,
+		svc.GetReceiptLogo,
+		connect.WithSchema(settingsServiceMethods.ByName("GetReceiptLogo")),
+		connect.WithHandlerOptions(opts...),
+	)
+	settingsServiceUploadReceiptLogoHandler := connect.NewUnaryHandler(
+		SettingsServiceUploadReceiptLogoProcedure,
+		svc.UploadReceiptLogo,
+		connect.WithSchema(settingsServiceMethods.ByName("UploadReceiptLogo")),
+		connect.WithHandlerOptions(opts...),
+	)
+	settingsServiceDeleteReceiptLogoHandler := connect.NewUnaryHandler(
+		SettingsServiceDeleteReceiptLogoProcedure,
+		svc.DeleteReceiptLogo,
+		connect.WithSchema(settingsServiceMethods.ByName("DeleteReceiptLogo")),
+		connect.WithHandlerOptions(opts...),
+	)
 	settingsServiceGetPrintingInfoHandler := connect.NewUnaryHandler(
 		SettingsServiceGetPrintingInfoProcedure,
 		svc.GetPrintingInfo,
@@ -526,6 +611,12 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 			settingsServiceGetReceiptSettingsHandler.ServeHTTP(w, r)
 		case SettingsServiceSetReceiptSettingsProcedure:
 			settingsServiceSetReceiptSettingsHandler.ServeHTTP(w, r)
+		case SettingsServiceGetReceiptLogoProcedure:
+			settingsServiceGetReceiptLogoHandler.ServeHTTP(w, r)
+		case SettingsServiceUploadReceiptLogoProcedure:
+			settingsServiceUploadReceiptLogoHandler.ServeHTTP(w, r)
+		case SettingsServiceDeleteReceiptLogoProcedure:
+			settingsServiceDeleteReceiptLogoHandler.ServeHTTP(w, r)
 		case SettingsServiceGetPrintingInfoProcedure:
 			settingsServiceGetPrintingInfoHandler.ServeHTTP(w, r)
 		case SettingsServiceGetTunnelSettingsProcedure:
@@ -581,6 +672,18 @@ func (UnimplementedSettingsServiceHandler) GetReceiptSettings(context.Context, *
 
 func (UnimplementedSettingsServiceHandler) SetReceiptSettings(context.Context, *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.SetReceiptSettings is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) GetReceiptLogo(context.Context, *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.GetReceiptLogo is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) UploadReceiptLogo(context.Context, *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.UploadReceiptLogo is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) DeleteReceiptLogo(context.Context, *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.DeleteReceiptLogo is not implemented"))
 }
 
 func (UnimplementedSettingsServiceHandler) GetPrintingInfo(context.Context, *connect.Request[v1.GetPrintingInfoRequest]) (*connect.Response[v1.GetPrintingInfoResponse], error) {

@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file settings_iface/v1/settings.proto.
  */
 export const file_settings_iface_v1_settings: GenFile = /*@__PURE__*/
-  fileDesc("CiBzZXR0aW5nc19pZmFjZS92MS9zZXR0aW5ncy5wcm90bxIRc2V0dGluZ3NfaWZhY2UudjEirQEKCFNldHRpbmdzEhsKE2xvd19zdG9ja190aHJlc2hvbGQYASABKAUSEQoJYXBwX3RpdGxlGAIgASgJEjcKDWJ1c2luZXNzX3R5cGUYAyABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhoKEnJlZnVuZF93aW5kb3dfZGF5cxgEIAEoBRIcChRyZXF1aXJlX3ByZXNjcmlwdGlvbhgFIAEoCCJjChBDaGVja291dFNldHRpbmdzEhkKEXNlcnZpY2VfY2hhcmdlX2JwGAEgASgFEjQKDGNvdW50ZXJfZmxvdxgCIAEoDjIeLnNldHRpbmdzX2lmYWNlLnYxLkNvdW50ZXJGbG93IhwKGkdldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0IlQKG0dldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiUwoaU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QSNQoIc2V0dGluZ3MYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5DaGVja291dFNldHRpbmdzIlQKG1NldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiHQobR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0In8KHEdldEJ1c3NpbmVzc1NldHRpbmdzUmVzcG9uc2USLgoEdHlwZRgBIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSEQoJYXBwX3RpdGxlGAIgASgJEhwKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAMgASgIIhQKEkdldEJyYW5kaW5nUmVxdWVzdCJhChNHZXRCcmFuZGluZ1Jlc3BvbnNlEjcKDWJ1c2luZXNzX3R5cGUYASABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhEKCWFwcF90aXRsZRgCIAEoCSIUChJHZXRTZXR0aW5nc1JlcXVlc3QiRAoTR2V0U2V0dGluZ3NSZXNwb25zZRItCghzZXR0aW5ncxgBIAEoCzIbLnNldHRpbmdzX2lmYWNlLnYxLlNldHRpbmdzItgBChVVcGRhdGVTZXR0aW5nc1JlcXVlc3QSGwoTbG93X3N0b2NrX3RocmVzaG9sZBgBIAEoBRIRCglhcHBfdGl0bGUYAiABKAkSNwoNYnVzaW5lc3NfdHlwZRgDIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSGgoScmVmdW5kX3dpbmRvd19kYXlzGAQgASgFEiEKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAUgASgISACIAQFCFwoVX3JlcXVpcmVfcHJlc2NyaXB0aW9uIkcKFlVwZGF0ZVNldHRpbmdzUmVzcG9uc2USLQoIc2V0dGluZ3MYASABKAsyGy5zZXR0aW5nc19pZmFjZS52MS5TZXR0aW5ncyIXChVHZXRQcmludFRhcmdldFJlcXVlc3QiSwoWR2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSJKChVTZXRQcmludFRhcmdldFJlcXVlc3QSGwoTY29ubmVjdG9yX2RldmljZV9pZBgBIAEoCRIUCgxwcmludGVyX25hbWUYAiABKAkiSwoWU2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSIbChlHZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0IksKGkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUiSgoZU2V0UmVjZWlwdFNldHRpbmdzUmVxdWVzdBIOCgZoZWFkZXIYASABKAkSDgoGZm9vdGVyGAIgASgJEg0KBXdpZHRoGAMgASgFIksKGlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUiGAoWR2V0UHJpbnRpbmdJbmZvUmVxdWVzdCI/ChdHZXRQcmludGluZ0luZm9SZXNwb25zZRIMCgRtb2RlGAEgASgJEhYKDmxvY2FsX3ByaW50ZXJzGAIgAygJIhoKGEdldFR1bm5lbFNldHRpbmdzUmVxdWVzdCKTAQoZR2V0VHVubmVsU2V0dGluZ3NSZXNwb25zZRISCgpjb25maWd1cmVkGAEgASgIEhUKDXRva2VuX3ByZXZpZXcYAiABKAkSDgoGYWN0aXZlGAMgASgIEg4KBnNvdXJjZRgEIAEoCRIYChByZXN0YXJ0X3JlcXVpcmVkGAUgASgIEhEKCXN1cHBvcnRlZBgGIAEoCCIpChhTZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QSDQoFdG9rZW4YASABKAkikwEKGVNldFR1bm5lbFNldHRpbmdzUmVzcG9uc2USEgoKY29uZmlndXJlZBgBIAEoCBIVCg10b2tlbl9wcmV2aWV3GAIgASgJEg4KBmFjdGl2ZRgDIAEoCBIOCgZzb3VyY2UYBCABKAkSGAoQcmVzdGFydF9yZXF1aXJlZBgFIAEoCBIRCglzdXBwb3J0ZWQYBiABKAgiFAoSQ2hlY2tVcGRhdGVSZXF1ZXN0IogCChNDaGVja1VwZGF0ZVJlc3BvbnNlEhcKD2N1cnJlbnRfdmVyc2lvbhgBIAEoCRIPCgdjaGVja2VkGAIgASgIEhgKEHVwZGF0ZV9hdmFpbGFibGUYAyABKAgSFgoObGF0ZXN0X3ZlcnNpb24YBCABKAkSFQoNcmVsZWFzZV9ub3RlcxgFIAEoCRITCgtyZWxlYXNlX3VybBgGIAEoCRIUCgxwdWJsaXNoZWRfYXQYByABKAMSDwoHZW5hYmxlZBgIIAEoCBIWCg5jYW5fc2VsZl9hcHBseRgJIAEoCBISCgpjYW5fcmV2ZXJ0GAogASgIEhYKDmJhY2t1cF92ZXJzaW9uGAsgASgJIiUKEkFwcGx5VXBkYXRlUmVxdWVzdBIPCgdyZXN0YXJ0GAEgASgIIkEKE0FwcGx5VXBkYXRlUmVzcG9uc2USFgoOc3RhZ2VkX3ZlcnNpb24YASABKAkSEgoKcmVzdGFydGluZxgCIAEoCCIVChNSZXZlcnRVcGRhdGVSZXF1ZXN0IiYKFFJldmVydFVwZGF0ZVJlc3BvbnNlEg4KBnN0YWdlZBgBIAEoCCpjCgtDb3VudGVyRmxvdxIcChhDT1VOVEVSX0ZMT1dfVU5TUEVDSUZJRUQQABIaChZDT1VOVEVSX0ZMT1dfUEFZX0ZJUlNUEAESGgoWQ09VTlRFUl9GTE9XX1BBWV9MQVRFUhACKosBCg1CdXNzaW5lc3NUeXBlEh4KGkJVU1NJTkVTU19UWVBFX1VOU1BFQ0lGSUVEEAASIAocQlVTU0lORVNTX1RZUEVfUEhBUk1BQ1lfU0hPUBABEhkKFUJVU1NJTkVTU19UWVBFX1JFVEFJTBACEh0KGUJVU1NJTkVTU19UWVBFX1JFU1RBVVJBTlQQAzKvDgoPU2V0dGluZ3NTZXJ2aWNlEmQKC0dldFNldHRpbmdzEiUuc2V0dGluZ3NfaWZhY2UudjEuR2V0U2V0dGluZ3NSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuR2V0U2V0dGluZ3NSZXNwb25zZSIGirUYAgECEmwKDlVwZGF0ZVNldHRpbmdzEiguc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlU2V0dGluZ3NSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlU2V0dGluZ3NSZXNwb25zZSIFirUYAQESgQEKFEdldEJ1c3NpbmVzc1NldHRpbmdzEi4uc2V0dGluZ3NfaWZhY2UudjEuR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0Gi8uc2V0dGluZ3NfaWZhY2UudjEuR2V0QnVzc2luZXNzU2V0dGluZ3NSZXNwb25zZSIIirUYBAECAwQSYgoLR2V0QnJhbmRpbmcSJS5zZXR0aW5nc19pZmFjZS52MS5HZXRCcmFuZGluZ1JlcXVlc3QaJi5zZXR0aW5nc19pZmFjZS52MS5HZXRCcmFuZGluZ1Jlc3BvbnNlIgSAtRgBEm0KDkdldFByaW50VGFyZ2V0Eiguc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRUYXJnZXRSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRUYXJnZXRSZXNwb25zZSIGirUYAgECEmwKDlNldFByaW50VGFyZ2V0Eiguc2V0dGluZ3NfaWZhY2UudjEuU2V0UHJpbnRUYXJnZXRSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuU2V0UHJpbnRUYXJnZXRSZXNwb25zZSIFirUYAQESeQoSR2V0UmVjZWlwdFNldHRpbmdzEiwuc2V0dGluZ3NfaWZhY2UudjEuR2V0UmVjZWlwdFNldHRpbmdzUmVxdWVzdBotLnNldHRpbmdzX2lmYWNlLnYxLkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlIgaKtRgCAQISeAoSU2V0UmVjZWlwdFNldHRpbmdzEiwuc2V0dGluZ3NfaWZhY2UudjEuU2V0UmVjZWlwdFNldHRpbmdzUmVxdWVzdBotLnNldHRpbmdzX2lmYWNlLnYxLlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJwCg9HZXRQcmludGluZ0luZm8SKS5zZXR0aW5nc19pZmFjZS52MS5HZXRQcmludGluZ0luZm9SZXF1ZXN0Giouc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRpbmdJbmZvUmVzcG9uc2UiBoq1GAIBAhJ1ChFHZXRUdW5uZWxTZXR0aW5ncxIrLnNldHRpbmdzX2lmYWNlLnYxLkdldFR1bm5lbFNldHRpbmdzUmVxdWVzdBosLnNldHRpbmdzX2lmYWNlLnYxLkdldFR1bm5lbFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEnUKEVNldFR1bm5lbFNldHRpbmdzEisuc2V0dGluZ3NfaWZhY2UudjEuU2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuU2V0VHVubmVsU2V0dGluZ3NSZXNwb25zZSIFirUYAQESYwoLQ2hlY2tVcGRhdGUSJS5zZXR0aW5nc19pZmFjZS52MS5DaGVja1VwZGF0ZVJlcXVlc3QaJi5zZXR0aW5nc19pZmFjZS52MS5DaGVja1VwZGF0ZVJlc3BvbnNlIgWKtRgBARJjCgtBcHBseVVwZGF0ZRIlLnNldHRpbmdzX2lmYWNlLnYxLkFwcGx5VXBkYXRlUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkFwcGx5VXBkYXRlUmVzcG9uc2UiBYq1GAEBEmYKDFJldmVydFVwZGF0ZRImLnNldHRpbmdzX2lmYWNlLnYxLlJldmVydFVwZGF0ZVJlcXVlc3QaJy5zZXR0aW5nc19pZmFjZS52MS5SZXZlcnRVcGRhdGVSZXNwb25zZSIFirUYAQESfwoTR2V0Q2hlY2tvdXRTZXR0aW5ncxItLnNldHRpbmdzX2lmYWNlLnYxLkdldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0Gi4uc2V0dGluZ3NfaWZhY2UudjEuR2V0Q2hlY2tvdXRTZXR0aW5nc1Jlc3BvbnNlIgmKtRgFAQIDBAUSewoTU2V0Q2hlY2tvdXRTZXR0aW5ncxItLnNldHRpbmdzX2lmYWNlLnYxLlNldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0Gi4uc2V0dGluZ3NfaWZhY2UudjEuU2V0Q2hlY2tvdXRTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBAUJDWkFnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3NldHRpbmdzX2lmYWNlL3YxO3NldHRpbmdzaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("CiBzZXR0aW5nc19pZmFjZS92MS9zZXR0aW5ncy5wcm90bxIRc2V0dGluZ3NfaWZhY2UudjEirQEKCFNldHRpbmdzEhsKE2xvd19zdG9ja190aHJlc2hvbGQYASABKAUSEQoJYXBwX3RpdGxlGAIgASgJEjcKDWJ1c2luZXNzX3R5cGUYAyABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhoKEnJlZnVuZF93aW5kb3dfZGF5cxgEIAEoBRIcChRyZXF1aXJlX3ByZXNjcmlwdGlvbhgFIAEoCCJjChBDaGVja291dFNldHRpbmdzEhkKEXNlcnZpY2VfY2hhcmdlX2JwGAEgASgFEjQKDGNvdW50ZXJfZmxvdxgCIAEoDjIeLnNldHRpbmdzX2lmYWNlLnYxLkNvdW50ZXJGbG93IhwKGkdldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0IlQKG0dldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiUwoaU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QSNQoIc2V0dGluZ3MYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5DaGVja291dFNldHRpbmdzIlQKG1NldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiHQobR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0In8KHEdldEJ1c3NpbmVzc1NldHRpbmdzUmVzcG9uc2USLgoEdHlwZRgBIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSEQoJYXBwX3RpdGxlGAIgASgJEhwKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAMgASgIIhQKEkdldEJyYW5kaW5nUmVxdWVzdCJhChNHZXRCcmFuZGluZ1Jlc3BvbnNlEjcKDWJ1c2luZXNzX3R5cGUYASABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhEKCWFwcF90aXRsZRgCIAEoCSIUChJHZXRTZXR0aW5nc1JlcXVlc3QiRAoTR2V0U2V0dGluZ3NSZXNwb25zZRItCghzZXR0aW5ncxgBIAEoCzIbLnNldHRpbmdzX2lmYWNlLnYxLlNldHRpbmdzItgBChVVcGRhdGVTZXR0aW5nc1JlcXVlc3QSGwoTbG93X3N0b2NrX3RocmVzaG9sZBgBIAEoBRIRCglhcHBfdGl0bGUYAiABKAkSNwoNYnVzaW5lc3NfdHlwZRgDIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSGgoScmVmdW5kX3dpbmRvd19kYXlzGAQgASgFEiEKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAUgASgISACIAQFCFwoVX3JlcXVpcmVfcHJlc2NyaXB0aW9uIkcKFlVwZGF0ZVNldHRpbmdzUmVzcG9uc2USLQoIc2V0dGluZ3MYASABKAsyGy5zZXR0aW5nc19pZmFjZS52MS5TZXR0aW5ncyIXChVHZXRQcmludFRhcmdldFJlcXVlc3QiSwoWR2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSJKChVTZXRQcmludFRhcmdldFJlcXVlc3QSGwoTY29ubmVjdG9yX2RldmljZV9pZBgBIAEoCRIUCgxwcmludGVyX25hbWUYAiABKAkiSwoWU2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSIbChlHZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0ImEKGkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIInYKGVNldFJlY2VpcHRTZXR0aW5nc1JlcXVlc3QSDgoGaGVhZGVyGAEgASgJEg4KBmZvb3RlchgCIAEoCRINCgV3aWR0aBgDIAEoBRIZCgxsb2dvX2VuYWJsZWQYBCABKAhIAIgBAUIPCg1fbG9nb19lbmFibGVkImEKGlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIIlAKEFJlY2VpcHRMb2dvSW1hZ2USEAoIcGFwZXJfbW0YASABKAUSDQoFd2lkdGgYAiABKAUSDgoGaGVpZ2h0GAMgASgFEgsKA3BuZxgEIAEoDCKPAQoLUmVjZWlwdExvZ28SNQoIcGFwZXJfNTgYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nb0ltYWdlEjUKCHBhcGVyXzgwGAIgASgLMiMuc2V0dGluZ3NfaWZhY2UudjEuUmVjZWlwdExvZ29JbWFnZRISCgp1cGRhdGVkX2F0GAMgASgDIhcKFUdldFJlY2VpcHRMb2dvUmVxdWVzdCJgChZHZXRSZWNlaXB0TG9nb1Jlc3BvbnNlEiwKBGxvZ28YASABKAsyHi5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nbxIYChBtYXhfdXBsb2FkX2J5dGVzGAIgASgFIjoKGFVwbG9hZFJlY2VpcHRMb2dvUmVxdWVzdBINCgVpbWFnZRgBIAEoDBIPCgdkcnlfcnVuGAIgASgIIkkKGVVwbG9hZFJlY2VpcHRMb2dvUmVzcG9uc2USLAoEbG9nbxgBIAEoCzIeLnNldHRpbmdzX2lmYWNlLnYxLlJlY2VpcHRMb2dvIhoKGERlbGV0ZVJlY2VpcHRMb2dvUmVxdWVzdCIbChlEZWxldGVSZWNlaXB0TG9nb1Jlc3BvbnNlIhgKFkdldFByaW50aW5nSW5mb1JlcXVlc3QiPwoXR2V0UHJpbnRpbmdJbmZvUmVzcG9uc2USDAoEbW9kZRgBIAEoCRIWCg5sb2NhbF9wcmludGVycxgCIAMoCSIaChhHZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QikwEKGUdldFR1bm5lbFNldHRpbmdzUmVzcG9uc2USEgoKY29uZmlndXJlZBgBIAEoCBIVCg10b2tlbl9wcmV2aWV3GAIgASgJEg4KBmFjdGl2ZRgDIAEoCBIOCgZzb3VyY2UYBCABKAkSGAoQcmVzdGFydF9yZXF1aXJlZBgFIAEoCBIRCglzdXBwb3J0ZWQYBiABKAgiKQoYU2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Eg0KBXRva2VuGAEgASgJIpMBChlTZXRUdW5uZWxTZXR0aW5nc1Jlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSFQoNdG9rZW5fcHJldmlldxgCIAEoCRIOCgZhY3RpdmUYAyABKAgSDgoGc291cmNlGAQgASgJEhgKEHJlc3RhcnRfcmVxdWlyZWQYBSABKAgSEQoJc3VwcG9ydGVkGAYgASgIIhQKEkNoZWNrVXBkYXRlUmVxdWVzdCKIAgoTQ2hlY2tVcGRhdGVSZXNwb25zZRIXCg9jdXJyZW50X3ZlcnNpb24YASABKAkSDwoHY2hlY2tlZBgCIAEoCBIYChB1cGRhdGVfYXZhaWxhYmxlGAMgASgIEhYKDmxhdGVzdF92ZXJzaW9uGAQgASgJEhUKDXJlbGVhc2Vfbm90ZXMYBSABKAkSEwoLcmVsZWFzZV91cmwYBiABKAkSFAoMcHVibGlzaGVkX2F0GAcgASgDEg8KB2VuYWJsZWQYCCABKAgSFgoOY2FuX3NlbGZfYXBwbHkYCSABKAgSEgoKY2FuX3JldmVydBgKIAEoCBIWCg5iYWNrdXBfdmVyc2lvbhgLIAEoCSIlChJBcHBseVVwZGF0ZVJlcXVlc3QSDwoHcmVzdGFydBgBIAEoCCJBChNBcHBseVVwZGF0ZVJlc3BvbnNlEhYKDnN0YWdlZF92ZXJzaW9uGAEgASgJEhIKCnJlc3RhcnRpbmcYAiABKAgiFQoTUmV2ZXJ0VXBkYXRlUmVxdWVzdCImChRSZXZlcnRVcGRhdGVSZXNwb25zZRIOCgZzdGFnZWQYASABKAgqYwoLQ291bnRlckZsb3cSHAoYQ09VTlRFUl9GTE9XX1VOU1BFQ0lGSUVEEAASGgoWQ09VTlRFUl9GTE9XX1BBWV9GSVJTVBABEhoKFkNPVU5URVJfRkxPV19QQVlfTEFURVIQAiqLAQoNQnVzc2luZXNzVHlwZRIeChpCVVNTSU5FU1NfVFlQRV9VTlNQRUNJRklFRBAAEiAKHEJVU1NJTkVTU19UWVBFX1BIQVJNQUNZX1NIT1AQARIZChVCVVNTSU5FU1NfVFlQRV9SRVRBSUwQAhIdChlCVVNTSU5FU1NfVFlQRV9SRVNUQVVSQU5UEAMyjBEKD1NldHRpbmdzU2VydmljZRJkCgtHZXRTZXR0aW5ncxIlLnNldHRpbmdzX2lmYWNlLnYxLkdldFNldHRpbmdzUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkdldFNldHRpbmdzUmVzcG9uc2UiBoq1GAIBAhJsCg5VcGRhdGVTZXR0aW5ncxIoLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZVNldHRpbmdzUmVxdWVzdBopLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZVNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEoEBChRHZXRCdXNzaW5lc3NTZXR0aW5ncxIuLnNldHRpbmdzX2lmYWNlLnYxLkdldEJ1c3NpbmVzc1NldHRpbmdzUmVxdWVzdBovLnNldHRpbmdzX2lmYWNlLnYxLkdldEJ1c3NpbmVzc1NldHRpbmdzUmVzcG9uc2UiCIq1GAQBAgMEEmIKC0dldEJyYW5kaW5nEiUuc2V0dGluZ3NfaWZhY2UudjEuR2V0QnJhbmRpbmdSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuR2V0QnJhbmRpbmdSZXNwb25zZSIEgLUYARJtCg5HZXRQcmludFRhcmdldBIoLnNldHRpbmdzX2lmYWNlLnYxLkdldFByaW50VGFyZ2V0UmVxdWVzdBopLnNldHRpbmdzX2lmYWNlLnYxLkdldFByaW50VGFyZ2V0UmVzcG9uc2UiBoq1GAIBAhJsCg5TZXRQcmludFRhcmdldBIoLnNldHRpbmdzX2lmYWNlLnYxLlNldFByaW50VGFyZ2V0UmVxdWVzdBopLnNldHRpbmdzX2lmYWNlLnYxLlNldFByaW50VGFyZ2V0UmVzcG9uc2UiBYq1GAEBEnkKEkdldFJlY2VpcHRTZXR0aW5ncxIsLnNldHRpbmdzX2lmYWNlLnYxLkdldFJlY2VpcHRTZXR0aW5nc1JlcXVlc3QaLS5zZXR0aW5nc19pZmFjZS52MS5HZXRSZWNlaXB0U2V0dGluZ3NSZXNwb25zZSIGirUYAgECEngKElNldFJlY2VpcHRTZXR0aW5ncxIsLnNldHRpbmdzX2lmYWNlLnYxLlNldFJlY2VpcHRTZXR0aW5nc1JlcXVlc3QaLS5zZXR0aW5nc19pZmFjZS52MS5TZXRSZWNlaXB0U2V0dGluZ3NSZXNwb25zZSIFirUYAQESbQoOR2V0UmVjZWlwdExvZ28SKC5zZXR0aW5nc19pZmFjZS52MS5HZXRSZWNlaXB0TG9nb1JlcXVlc3QaKS5zZXR0aW5nc19pZmFjZS52MS5HZXRSZWNlaXB0TG9nb1Jlc3BvbnNlIgaKtRgCAQISdQoRVXBsb2FkUmVjZWlwdExvZ28SKy5zZXR0aW5nc19pZmFjZS52MS5VcGxvYWRSZWNlaXB0TG9nb1JlcXVlc3QaLC5zZXR0aW5nc19pZmFjZS52MS5VcGxvYWRSZWNlaXB0TG9nb1Jlc3BvbnNlIgWKtRgBARJ1ChFEZWxldGVSZWNlaXB0TG9nbxIrLnNldHRpbmdzX2lmYWNlLnYxLkRlbGV0ZVJlY2VpcHRMb2dvUmVxdWVzdBosLnNldHRpbmdzX2lmYWNlLnYxLkRlbGV0ZVJlY2VpcHRMb2dvUmVzcG9uc2UiBYq1GAEBEnAKD0dldFByaW50aW5nSW5mbxIpLnNldHRpbmdzX2lmYWNlLnYxLkdldFByaW50aW5nSW5mb1JlcXVlc3QaKi5zZXR0aW5nc19pZmFjZS52MS5HZXRQcmludGluZ0luZm9SZXNwb25zZSIGirUYAgECEnUKEUdldFR1bm5lbFNldHRpbmdzEisuc2V0dGluZ3NfaWZhY2UudjEuR2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuR2V0VHVubmVsU2V0dGluZ3NSZXNwb25zZSIFirUYAQESdQoRU2V0VHVubmVsU2V0dGluZ3MSKy5zZXR0aW5nc19pZmFjZS52MS5TZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QaLC5zZXR0aW5nc19pZmFjZS52MS5TZXRUdW5uZWxTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJjCgtDaGVja1VwZGF0ZRIlLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVzcG9uc2UiBYq1GAEBEmMKC0FwcGx5VXBkYXRlEiUuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXNwb25zZSIFirUYAQESZgoMUmV2ZXJ0VXBkYXRlEiYuc2V0dGluZ3NfaWZhY2UudjEuUmV2ZXJ0VXBkYXRlUmVxdWVzdBonLnNldHRpbmdzX2lmYWNlLnYxLlJldmVydFVwZGF0ZVJlc3BvbnNlIgWKtRgBARJ/ChNHZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuR2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5HZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiCYq1GAUBAgMEBRJ7ChNTZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5TZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBQkNaQWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vc2V0dGluZ3NfaWZhY2UvdjE7c2V0dGluZ3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
 
 /**
  * App-wide settings (one row in app_settings per key). The table + proto are
@@ -459,6 +459,13 @@ export type GetReceiptSettingsResponse = Message<"settings_iface.v1.GetReceiptSe
    * @generated from field: int32 width = 3;
    */
   width: number;
+
+  /**
+   * "Cetak logo di struk" (true when never set)
+   *
+   * @generated from field: bool logo_enabled = 4;
+   */
+  logoEnabled: boolean;
 };
 
 /**
@@ -488,6 +495,13 @@ export type SetReceiptSettingsRequest = Message<"settings_iface.v1.SetReceiptSet
    * @generated from field: int32 width = 3;
    */
   width: number;
+
+  /**
+   * Absent = unchanged (the old screens never send it).
+   *
+   * @generated from field: optional bool logo_enabled = 4;
+   */
+  logoEnabled?: boolean | undefined;
 };
 
 /**
@@ -515,6 +529,11 @@ export type SetReceiptSettingsResponse = Message<"settings_iface.v1.SetReceiptSe
    * @generated from field: int32 width = 3;
    */
   width: number;
+
+  /**
+   * @generated from field: bool logo_enabled = 4;
+   */
+  logoEnabled: boolean;
 };
 
 /**
@@ -523,6 +542,180 @@ export type SetReceiptSettingsResponse = Message<"settings_iface.v1.SetReceiptSe
  */
 export const SetReceiptSettingsResponseSchema: GenMessage<SetReceiptSettingsResponse> = /*@__PURE__*/
   messageDesc(file_settings_iface_v1_settings, 21);
+
+/**
+ * One stored rendition of the receipt logo: the 1-bit image for one paper
+ * width, as a black-and-white PNG for the preview.
+ *
+ * @generated from message settings_iface.v1.ReceiptLogoImage
+ */
+export type ReceiptLogoImage = Message<"settings_iface.v1.ReceiptLogoImage"> & {
+  /**
+   * 58 or 80
+   *
+   * @generated from field: int32 paper_mm = 1;
+   */
+  paperMm: number;
+
+  /**
+   * dots (= pixels of the PNG)
+   *
+   * @generated from field: int32 width = 2;
+   */
+  width: number;
+
+  /**
+   * @generated from field: int32 height = 3;
+   */
+  height: number;
+
+  /**
+   * @generated from field: bytes png = 4;
+   */
+  png: Uint8Array;
+};
+
+/**
+ * Describes the message settings_iface.v1.ReceiptLogoImage.
+ * Use `create(ReceiptLogoImageSchema)` to create a new message.
+ */
+export const ReceiptLogoImageSchema: GenMessage<ReceiptLogoImage> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 22);
+
+/**
+ * @generated from message settings_iface.v1.ReceiptLogo
+ */
+export type ReceiptLogo = Message<"settings_iface.v1.ReceiptLogo"> & {
+  /**
+   * @generated from field: settings_iface.v1.ReceiptLogoImage paper_58 = 1;
+   */
+  paper58?: ReceiptLogoImage | undefined;
+
+  /**
+   * @generated from field: settings_iface.v1.ReceiptLogoImage paper_80 = 2;
+   */
+  paper80?: ReceiptLogoImage | undefined;
+
+  /**
+   * unix seconds; 0 on a dry run
+   *
+   * @generated from field: int64 updated_at = 3;
+   */
+  updatedAt: bigint;
+};
+
+/**
+ * Describes the message settings_iface.v1.ReceiptLogo.
+ * Use `create(ReceiptLogoSchema)` to create a new message.
+ */
+export const ReceiptLogoSchema: GenMessage<ReceiptLogo> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 23);
+
+/**
+ * @generated from message settings_iface.v1.GetReceiptLogoRequest
+ */
+export type GetReceiptLogoRequest = Message<"settings_iface.v1.GetReceiptLogoRequest"> & {
+};
+
+/**
+ * Describes the message settings_iface.v1.GetReceiptLogoRequest.
+ * Use `create(GetReceiptLogoRequestSchema)` to create a new message.
+ */
+export const GetReceiptLogoRequestSchema: GenMessage<GetReceiptLogoRequest> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 24);
+
+/**
+ * @generated from message settings_iface.v1.GetReceiptLogoResponse
+ */
+export type GetReceiptLogoResponse = Message<"settings_iface.v1.GetReceiptLogoResponse"> & {
+  /**
+   * unset = the shop has no logo
+   *
+   * @generated from field: settings_iface.v1.ReceiptLogo logo = 1;
+   */
+  logo?: ReceiptLogo | undefined;
+
+  /**
+   * the upload limit Pengaturan shows
+   *
+   * @generated from field: int32 max_upload_bytes = 2;
+   */
+  maxUploadBytes: number;
+};
+
+/**
+ * Describes the message settings_iface.v1.GetReceiptLogoResponse.
+ * Use `create(GetReceiptLogoResponseSchema)` to create a new message.
+ */
+export const GetReceiptLogoResponseSchema: GenMessage<GetReceiptLogoResponse> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 25);
+
+/**
+ * @generated from message settings_iface.v1.UploadReceiptLogoRequest
+ */
+export type UploadReceiptLogoRequest = Message<"settings_iface.v1.UploadReceiptLogoRequest"> & {
+  /**
+   * PNG or JPEG, at most max_upload_bytes
+   *
+   * @generated from field: bytes image = 1;
+   */
+  image: Uint8Array;
+
+  /**
+   * @generated from field: bool dry_run = 2;
+   */
+  dryRun: boolean;
+};
+
+/**
+ * Describes the message settings_iface.v1.UploadReceiptLogoRequest.
+ * Use `create(UploadReceiptLogoRequestSchema)` to create a new message.
+ */
+export const UploadReceiptLogoRequestSchema: GenMessage<UploadReceiptLogoRequest> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 26);
+
+/**
+ * @generated from message settings_iface.v1.UploadReceiptLogoResponse
+ */
+export type UploadReceiptLogoResponse = Message<"settings_iface.v1.UploadReceiptLogoResponse"> & {
+  /**
+   * @generated from field: settings_iface.v1.ReceiptLogo logo = 1;
+   */
+  logo?: ReceiptLogo | undefined;
+};
+
+/**
+ * Describes the message settings_iface.v1.UploadReceiptLogoResponse.
+ * Use `create(UploadReceiptLogoResponseSchema)` to create a new message.
+ */
+export const UploadReceiptLogoResponseSchema: GenMessage<UploadReceiptLogoResponse> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 27);
+
+/**
+ * @generated from message settings_iface.v1.DeleteReceiptLogoRequest
+ */
+export type DeleteReceiptLogoRequest = Message<"settings_iface.v1.DeleteReceiptLogoRequest"> & {
+};
+
+/**
+ * Describes the message settings_iface.v1.DeleteReceiptLogoRequest.
+ * Use `create(DeleteReceiptLogoRequestSchema)` to create a new message.
+ */
+export const DeleteReceiptLogoRequestSchema: GenMessage<DeleteReceiptLogoRequest> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 28);
+
+/**
+ * @generated from message settings_iface.v1.DeleteReceiptLogoResponse
+ */
+export type DeleteReceiptLogoResponse = Message<"settings_iface.v1.DeleteReceiptLogoResponse"> & {
+};
+
+/**
+ * Describes the message settings_iface.v1.DeleteReceiptLogoResponse.
+ * Use `create(DeleteReceiptLogoResponseSchema)` to create a new message.
+ */
+export const DeleteReceiptLogoResponseSchema: GenMessage<DeleteReceiptLogoResponse> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 29);
 
 /**
  * @generated from message settings_iface.v1.GetPrintingInfoRequest
@@ -535,7 +728,7 @@ export type GetPrintingInfoRequest = Message<"settings_iface.v1.GetPrintingInfoR
  * Use `create(GetPrintingInfoRequestSchema)` to create a new message.
  */
 export const GetPrintingInfoRequestSchema: GenMessage<GetPrintingInfoRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 22);
+  messageDesc(file_settings_iface_v1_settings, 30);
 
 /**
  * @generated from message settings_iface.v1.GetPrintingInfoResponse
@@ -561,7 +754,7 @@ export type GetPrintingInfoResponse = Message<"settings_iface.v1.GetPrintingInfo
  * Use `create(GetPrintingInfoResponseSchema)` to create a new message.
  */
 export const GetPrintingInfoResponseSchema: GenMessage<GetPrintingInfoResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 23);
+  messageDesc(file_settings_iface_v1_settings, 31);
 
 /**
  * @generated from message settings_iface.v1.GetTunnelSettingsRequest
@@ -574,7 +767,7 @@ export type GetTunnelSettingsRequest = Message<"settings_iface.v1.GetTunnelSetti
  * Use `create(GetTunnelSettingsRequestSchema)` to create a new message.
  */
 export const GetTunnelSettingsRequestSchema: GenMessage<GetTunnelSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 24);
+  messageDesc(file_settings_iface_v1_settings, 32);
 
 /**
  * TunnelSettings is deliberately not a shared message with the request: what an
@@ -632,7 +825,7 @@ export type GetTunnelSettingsResponse = Message<"settings_iface.v1.GetTunnelSett
  * Use `create(GetTunnelSettingsResponseSchema)` to create a new message.
  */
 export const GetTunnelSettingsResponseSchema: GenMessage<GetTunnelSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 25);
+  messageDesc(file_settings_iface_v1_settings, 33);
 
 /**
  * @generated from message settings_iface.v1.SetTunnelSettingsRequest
@@ -652,7 +845,7 @@ export type SetTunnelSettingsRequest = Message<"settings_iface.v1.SetTunnelSetti
  * Use `create(SetTunnelSettingsRequestSchema)` to create a new message.
  */
 export const SetTunnelSettingsRequestSchema: GenMessage<SetTunnelSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 26);
+  messageDesc(file_settings_iface_v1_settings, 34);
 
 /**
  * @generated from message settings_iface.v1.SetTunnelSettingsResponse
@@ -694,7 +887,7 @@ export type SetTunnelSettingsResponse = Message<"settings_iface.v1.SetTunnelSett
  * Use `create(SetTunnelSettingsResponseSchema)` to create a new message.
  */
 export const SetTunnelSettingsResponseSchema: GenMessage<SetTunnelSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 27);
+  messageDesc(file_settings_iface_v1_settings, 35);
 
 /**
  * @generated from message settings_iface.v1.CheckUpdateRequest
@@ -707,7 +900,7 @@ export type CheckUpdateRequest = Message<"settings_iface.v1.CheckUpdateRequest">
  * Use `create(CheckUpdateRequestSchema)` to create a new message.
  */
 export const CheckUpdateRequestSchema: GenMessage<CheckUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 28);
+  messageDesc(file_settings_iface_v1_settings, 36);
 
 /**
  * @generated from message settings_iface.v1.CheckUpdateResponse
@@ -784,7 +977,7 @@ export type CheckUpdateResponse = Message<"settings_iface.v1.CheckUpdateResponse
  * Use `create(CheckUpdateResponseSchema)` to create a new message.
  */
 export const CheckUpdateResponseSchema: GenMessage<CheckUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 29);
+  messageDesc(file_settings_iface_v1_settings, 37);
 
 /**
  * @generated from message settings_iface.v1.ApplyUpdateRequest
@@ -801,7 +994,7 @@ export type ApplyUpdateRequest = Message<"settings_iface.v1.ApplyUpdateRequest">
  * Use `create(ApplyUpdateRequestSchema)` to create a new message.
  */
 export const ApplyUpdateRequestSchema: GenMessage<ApplyUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 30);
+  messageDesc(file_settings_iface_v1_settings, 38);
 
 /**
  * @generated from message settings_iface.v1.ApplyUpdateResponse
@@ -823,7 +1016,7 @@ export type ApplyUpdateResponse = Message<"settings_iface.v1.ApplyUpdateResponse
  * Use `create(ApplyUpdateResponseSchema)` to create a new message.
  */
 export const ApplyUpdateResponseSchema: GenMessage<ApplyUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 31);
+  messageDesc(file_settings_iface_v1_settings, 39);
 
 /**
  * @generated from message settings_iface.v1.RevertUpdateRequest
@@ -836,7 +1029,7 @@ export type RevertUpdateRequest = Message<"settings_iface.v1.RevertUpdateRequest
  * Use `create(RevertUpdateRequestSchema)` to create a new message.
  */
 export const RevertUpdateRequestSchema: GenMessage<RevertUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 32);
+  messageDesc(file_settings_iface_v1_settings, 40);
 
 /**
  * @generated from message settings_iface.v1.RevertUpdateResponse
@@ -853,7 +1046,7 @@ export type RevertUpdateResponse = Message<"settings_iface.v1.RevertUpdateRespon
  * Use `create(RevertUpdateResponseSchema)` to create a new message.
  */
 export const RevertUpdateResponseSchema: GenMessage<RevertUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 33);
+  messageDesc(file_settings_iface_v1_settings, 41);
 
 /**
  * The counter flow ("Alur kasir"): pay first, then the ticket goes to the
@@ -1007,6 +1200,39 @@ export const SettingsService: GenService<{
     methodKind: "unary";
     input: typeof SetReceiptSettingsRequestSchema;
     output: typeof SetReceiptSettingsResponseSchema;
+  },
+  /**
+   * The shop's receipt logo (card CF1): one logo for every branch, printed
+   * centred above the header on every receipt. UploadReceiptLogo converts a
+   * PNG / JPEG on the server into a 1-bit image for each paper width (58 mm:
+   * at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
+   * and stores those; the previews returned are exactly what prints. dry_run
+   * converts without storing (the Pengaturan preview before Simpan). Whether
+   * it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
+   * GetReceiptSettings; Upload / Delete are owner-only.
+   *
+   * @generated from rpc settings_iface.v1.SettingsService.GetReceiptLogo
+   */
+  getReceiptLogo: {
+    methodKind: "unary";
+    input: typeof GetReceiptLogoRequestSchema;
+    output: typeof GetReceiptLogoResponseSchema;
+  },
+  /**
+   * @generated from rpc settings_iface.v1.SettingsService.UploadReceiptLogo
+   */
+  uploadReceiptLogo: {
+    methodKind: "unary";
+    input: typeof UploadReceiptLogoRequestSchema;
+    output: typeof UploadReceiptLogoResponseSchema;
+  },
+  /**
+   * @generated from rpc settings_iface.v1.SettingsService.DeleteReceiptLogo
+   */
+  deleteReceiptLogo: {
+    methodKind: "unary";
+    input: typeof DeleteReceiptLogoRequestSchema;
+    output: typeof DeleteReceiptLogoResponseSchema;
   },
   /**
    * GetPrintingInfo reports the active print mode (config connector.mode) plus,

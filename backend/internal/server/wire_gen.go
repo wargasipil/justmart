@@ -62,7 +62,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy Legac
 	loginLimiter := provideLoginLimiter()
 	authService := auth.NewAuthService(db, issuer, refreshIssuer, loginLimiter)
 	gate := provideGate()
-	backups := provideBackupService(db, config, gate, issuer)
+	backups := provideBackupService(db, config, gate, issuer, version)
 	batchService := batch.NewBatchService(db)
 	branchService := branch.NewBranchService(db)
 	connectorService := provideConnectorService(config)

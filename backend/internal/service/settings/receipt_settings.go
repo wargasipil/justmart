@@ -24,14 +24,20 @@ func (s *SettingsService) GetReceiptSettings(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	logoOn, err := common.GetReceiptLogoEnabled(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return connect.NewResponse(&settingsifacev1.GetReceiptSettingsResponse{
-		Header: header,
-		Footer: footer,
-		Width:  width,
+		Header:      header,
+		Footer:      footer,
+		Width:       width,
+		LogoEnabled: logoOn,
 	}), nil
 }
 
-// SetReceiptSettings persists the receipt header + footer (owner-only).
+// SetReceiptSettings persists the receipt header + footer, the paper width
+// and, when sent, "Cetak logo di struk" (owner-only).
 func (s *SettingsService) SetReceiptSettings(
 	ctx context.Context,
 	req *connect.Request[settingsifacev1.SetReceiptSettingsRequest],
@@ -42,13 +48,23 @@ func (s *SettingsService) SetReceiptSettings(
 	if err := common.SetReceiptWidth(ctx, s.db, req.Msg.Width); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	if req.Msg.LogoEnabled != nil {
+		if err := common.SetReceiptLogoEnabled(ctx, s.db, *req.Msg.LogoEnabled); err != nil {
+			return nil, connect.NewError(connect.CodeInternal, err)
+		}
+	}
 	width, err := common.GetReceiptWidth(ctx, s.db) // echo the coerced value
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	logoOn, err := common.GetReceiptLogoEnabled(ctx, s.db)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	return connect.NewResponse(&settingsifacev1.SetReceiptSettingsResponse{
-		Header: req.Msg.Header,
-		Footer: req.Msg.Footer,
-		Width:  width,
+		Header:      req.Msg.Header,
+		Footer:      req.Msg.Footer,
+		Width:       width,
+		LogoEnabled: logoOn,
 	}), nil
 }

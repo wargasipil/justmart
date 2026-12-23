@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -105,6 +106,10 @@ func TestUpgradeFromV170(t *testing.T) {
 			require.Equal(t, "v1.7.0", bs[0].GetUpgradeFrom())
 			require.Equal(t, "v2.0.0", bs[0].GetUpgradeTo())
 			require.EqualValues(t, fromSchema, bs[0].GetSchemaVersion())
+			// Its manifest names the build that made it, not "dev".
+			manifest, err := os.ReadFile(filepath.Join(s.cfg.Backup.Directory, bs[0].GetName(), "manifest.txt"))
+			require.NoError(t, err)
+			require.Contains(t, string(manifest), "app_version=v2.0.0\n")
 			requireNoMarker(t, s)
 
 			// Every user signs in with the password v1.7.0 gave them.

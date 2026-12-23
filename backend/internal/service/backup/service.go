@@ -32,6 +32,8 @@ type Backups struct {
 	db        *gorm.DB
 	cfg       *config.Config
 	directory string // absolute or CWD-relative; created lazily on Create.
+	// appVersion is the running build's label for new manifests (SetAppVersion).
+	appVersion string
 	// pgToolsDir is where resolvePgDump caches an auto-downloaded pg_dump
 	// (Windows dev fallback). Empty disables caching/auto-download.
 	pgToolsDir string

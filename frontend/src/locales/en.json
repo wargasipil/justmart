@@ -1646,6 +1646,11 @@
       "thumbTooLarge": "That image is too large.",
       "contentTypeInvalid": "That file type isn't supported. Use JPG, PNG or WebP."
     },
+    "receiptLogo": {
+      "tooLarge": "The logo image is too large. At most 2 MB.",
+      "notAnImage": "That file is not a PNG or JPG image.",
+      "blank": "That image is empty (all white): there is nothing to print."
+    },
     "productImage": {
       "imageRequired": "Pick an image to upload.",
       "thumbRequired": "The image couldn't be processed. Try a different file.",

@@ -225,7 +225,14 @@ type shopConfig struct {
 	// key left out of config.yaml, as in a v1.x shop); set by Shipped.
 	legacy   *spaBuild
 	legacyUI *bool
+	// printerAddr turns printing on to a raw-TCP printer at this address
+	// (a test's own 127.0.0.1 listener); set by NetworkPrinter.
+	printerAddr string
 }
+
+// NetworkPrinter points the shop's receipt printer (printer.enabled, raw TCP)
+// at addr, a listener the test reads the printed bytes from.
+func NetworkPrinter(addr string) ShopOption { return func(c *shopConfig) { c.printerAddr = addr } }
 
 // V2 serves frontend_v2 instead of the old SPA. Its pages open in Indonesian
 // (the acceptance rows name its screens in the shop's words).
@@ -274,6 +281,10 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "config.yaml")
 	yaml := func(p string) string { return fmt.Sprintf("%q", filepath.ToSlash(p)) }
+	printerCfg := []string{"printer:", "  enabled: false"}
+	if sc.printerAddr != "" {
+		printerCfg = []string{"printer:", "  enabled: true", "  address: " + sc.printerAddr, "  timeout: 5s"}
+	}
 	cfg := strings.Join([]string{
 		"# Written by backend/e2e/browser: a throwaway test shop, never a real one.",
 		`cloudflare_tunnel_token: ""`,
@@ -282,7 +293,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"auth:", fmt.Sprintf("  jwt_secret: e2e-%d-%s", time.Now().UnixNano(), marker()),
 		"  access_token_ttl: 1h", "  refresh_token_ttl: 720h",
 		"bootstrap:", "  owner_email: " + ownerEmail, "  owner_password: " + ownerPassword,
-		"printer:", "  enabled: false",
+		strings.Join(printerCfg, "\n"),
 		"connector:", "  mode: tcp",
 		"backup:", "  directory: " + yaml(filepath.Join(dir, "backups")),
 		"events:", "  dir: " + yaml(filepath.Join(dir, "events")),

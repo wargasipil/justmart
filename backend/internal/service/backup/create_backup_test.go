@@ -63,3 +63,26 @@ func TestCreateBackup_TwoInSameSecond(t *testing.T) {
 	require.NotEqual(t, first.Msg.Backup.Name, second.Msg.Backup.Name,
 		"two backups must not collide on the same per-second directory name")
 }
+
+// TestCreateBackup_RecordsBuildVersion: a backup's manifest names the build
+// that made it (the server's link-time version, the label Pengaturan ▸
+// Pembaruan shows), not a constant; an unstamped service still writes "dev".
+func TestCreateBackup_RecordsBuildVersion(t *testing.T) {
+	// No t.Parallel: pg_dump dumps the WHOLE test database — see engine_test.go.
+	gormDB, cfg := servicetest.New(t)
+	requirePGDumpOrSkip(t, cfg)
+	dir := t.TempDir()
+	svc := backupsvc.NewBackupServiceWithDir(gormDB, cfg, dir)
+	require.Equal(t, "dev", svc.AppVersion())
+
+	svc.SetAppVersion("v2.0.0")
+	resp, err := svc.CreateBackup(context.Background(), connect.NewRequest(&backupifacev1.CreateBackupRequest{}))
+	require.NoError(t, err)
+	raw, err := os.ReadFile(filepath.Join(dir, resp.Msg.Backup.Name, "manifest.txt"))
+	require.NoError(t, err)
+	require.Contains(t, string(raw), "app_version=v2.0.0\n")
+	require.NotContains(t, string(raw), "app_version=dev")
+
+	svc.SetAppVersion("") // empty never wipes a known label
+	require.Equal(t, "v2.0.0", svc.AppVersion())
+}

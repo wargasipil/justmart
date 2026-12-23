@@ -65,6 +65,9 @@ type Settings struct {
 	Header     []string
 	Footer     []string
 	OpenDrawer bool
+	// Logo is the shop's receipt logo for this paper width (nil = none or
+	// switched off), printed centred above the header (card CF1).
+	Logo *Bitmap
 }
 
 func (s *Settings) normalize() {
@@ -77,6 +80,12 @@ func (s *Settings) normalize() {
 func Render(r Receipt, s Settings) []byte {
 	s.normalize()
 	b := NewBuilder()
+
+	// Logo: centred in the full head width, above everything else.
+	if s.Logo != nil && s.Logo.Valid() {
+		b.AlignCenter()
+		b.Raster(s.Logo.CenteredIn(PaperDotsForWidth(s.Width)))
+	}
 
 	// Header: centered, bold first line.
 	b.AlignCenter()

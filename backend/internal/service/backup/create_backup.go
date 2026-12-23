@@ -69,7 +69,7 @@ func (s *Backups) createBackup(ctx context.Context, kind, by string, up *Upgrade
 	}
 	m := manifest{
 		CreatedAt:     now.Unix(),
-		AppVersion:    appVersion,
+		AppVersion:    s.AppVersion(),
 		DBVersion:     s.readDBVersion(ctx),
 		SchemaVersion: s.readSchemaVersion(ctx),
 		SizeBytes:     info.Size(),
@@ -121,6 +121,25 @@ func (s *Backups) pgDump(ctx context.Context, dbName, file string) error {
 	return nil
 }
 
-// appVersion is written into the manifest (informational; restore checks the
-// schema version, not this).
-const appVersion = "dev"
+// unstampedVersion is the manifest's app version when the server never told
+// the service its build label (tests, tools): the same word cmd/server's
+// unstamped build reports.
+const unstampedVersion = "dev"
+
+// SetAppVersion records the running binary's release label ("v2.0.0", the one
+// Pengaturan ▸ Pembaruan shows) so every backup's manifest names the build that
+// made it. The server wires it from its link-time version; empty keeps "dev".
+func (s *Backups) SetAppVersion(v string) {
+	if v != "" {
+		s.appVersion = v
+	}
+}
+
+// AppVersion is the label written into new manifests (informational; a
+// restore checks the schema version, not this).
+func (s *Backups) AppVersion() string {
+	if s.appVersion == "" {
+		return unstampedVersion
+	}
+	return s.appVersion
+}

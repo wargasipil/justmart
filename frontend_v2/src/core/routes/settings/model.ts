@@ -20,6 +20,10 @@ export interface ShopSettings {
   paper: Paper;
   header: string;
   footer: string;
+  // The receipt logo (card CF1): what is on show (the saved one, a newly
+  // picked file not yet saved, or none) and "Cetak logo di struk".
+  logo: LogoDraft | null;
+  logoOn: boolean;
   connector: string;
   printer: string;
   // Remote access: a NEW token to store; "" = keep the saved one.
@@ -58,6 +62,83 @@ export interface ServerReceipt {
   header: string;
   footer: string;
   width: number;
+  logoEnabled?: boolean; // absent (an older server) = on
+}
+
+// The receipt logo as the server stores it: a 1-bit image per paper width,
+// sent as a black-and-white PNG (exactly what prints).
+export interface LogoImage {
+  width: number; // printer dots = PNG pixels
+  height: number;
+  src: string; // data: URL of the PNG
+}
+
+export interface LogoDraft {
+  // key tells logos apart for the unsaved bar: "saved:<unix>" for the stored
+  // one, "new:<n>" for a file picked and not yet saved.
+  key: string;
+  p58: LogoImage;
+  p80: LogoImage;
+  // The picked file's bytes, sent on Simpan; none for the saved logo.
+  upload?: Uint8Array;
+}
+
+export interface ServerLogoImage {
+  width: number;
+  height: number;
+  png: Uint8Array;
+}
+
+export interface ServerLogo {
+  paper58?: ServerLogoImage;
+  paper80?: ServerLogoImage;
+  updatedAt: bigint | number;
+}
+
+// The upload limit the server enforces (printer.MaxLogoUploadBytes), shown
+// next to the upload button; the server's own answer wins when known.
+export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+// pngDataUrl turns PNG bytes into an <img> source.
+export function pngDataUrl(png: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < png.length; i += 0x8000) bin += String.fromCharCode(...png.subarray(i, i + 0x8000));
+  return `data:image/png;base64,${btoa(bin)}`;
+}
+
+const logoImage = (i: ServerLogoImage): LogoImage => ({ width: i.width, height: i.height, src: pngDataUrl(i.png) });
+
+// logoFromServer builds a LogoDraft from the server's logo (null = none).
+// key "saved:<unix>" for a stored logo; pass key for a dry-run preview.
+export function logoFromServer(logo: ServerLogo | undefined, key?: string, upload?: Uint8Array): LogoDraft | null {
+  if (!logo?.paper58 || !logo.paper80) return null;
+  return { key: key ?? `saved:${String(logo.updatedAt)}`, p58: logoImage(logo.paper58), p80: logoImage(logo.paper80), ...(upload ? { upload } : {}) };
+}
+
+// logoWrite is what Simpan does with the logo: upload the picked file,
+// delete the stored one, or nothing.
+export function logoWrite(s: ShopSettings, saved: ShopSettings): "none" | "upload" | "delete" {
+  if (countChanges(s, saved, ["logo"]) === 0) return "none";
+  if (!s.logo) return saved.logo ? "delete" : "none";
+  return s.logo.upload ? "upload" : "none";
+}
+
+// The preview draws the paper at half size: a printer dot is half a CSS
+// pixel, so 58 mm paper (384 dots) is 192 px wide and 80 mm (576) 288 px, and
+// the logo sits in it exactly as wide as it prints.
+export const PREVIEW_SCALE = 0.5;
+export function logoPreview(paper: Paper, logo: LogoDraft): { paperPx: number; image: LogoImage; widthPx: number; heightPx: number } {
+  const image = paper === "80" ? logo.p80 : logo.p58;
+  const dots = paper === "80" ? 576 : 384;
+  return { paperPx: dots * PREVIEW_SCALE, image, widthPx: image.width * PREVIEW_SCALE, heightPx: image.height * PREVIEW_SCALE };
+}
+
+// checkLogoFile is the first check on a picked file, before it is sent: the
+// type the server reads and the size it accepts (the server checks again).
+export function checkLogoFile(file: { type: string; size: number }, maxBytes = MAX_LOGO_BYTES): FieldError | undefined {
+  if (file.type !== "image/png" && file.type !== "image/jpeg") return { key: "pr.logoErrType" };
+  if (file.size > maxBytes) return { key: "pr.logoErrSize", vars: { mb: Math.round(maxBytes / (1024 * 1024)) } };
+  return undefined;
 }
 
 export interface ServerTarget {
@@ -67,7 +148,13 @@ export interface ServerTarget {
 
 // fromServer builds the form from the three reads. The business type is not
 // part of it: it is set in config.yaml (business.type), not in Pengaturan.
-export function fromServer(s: ServerSettings, r: ServerReceipt, p: ServerTarget, b: ServerSchedule = DEFAULT_SCHEDULE): ShopSettings {
+export function fromServer(
+  s: ServerSettings,
+  r: ServerReceipt,
+  p: ServerTarget,
+  b: ServerSchedule = DEFAULT_SCHEDULE,
+  logo?: ServerLogo,
+): ShopSettings {
   return {
     appTitle: s.appTitle,
     lowStock: String(s.lowStockThreshold),
@@ -76,6 +163,8 @@ export function fromServer(s: ServerSettings, r: ServerReceipt, p: ServerTarget,
     paper: r.width === 48 ? "80" : "58",
     header: r.header,
     footer: r.footer,
+    logo: logoFromServer(logo),
+    logoOn: r.logoEnabled ?? true,
     connector: p.connectorDeviceId,
     printer: p.printerName,
     tunnelToken: "",
@@ -139,7 +228,8 @@ export function pendingWrites(s: ShopSettings, saved: ShopSettings) {
   const diff = (keys: SettingKey[]) => countChanges(s, saved, keys) > 0;
   return {
     general: diff(["appTitle", "lowStock", "refundDays", "requireRx"]),
-    receipt: diff(["paper", "header", "footer"]),
+    receipt: diff(["paper", "header", "footer", "logoOn"]),
+    logo: logoWrite(s, saved),
     target: diff(["connector", "printer"]),
     tunnel: s.tunnelToken.trim() !== "",
     backup: diff(["backupAuto", "backupTime", "backupKeep"]),

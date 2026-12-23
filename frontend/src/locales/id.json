@@ -1643,6 +1643,11 @@
       "thumbTooLarge": "Gambar itu terlalu besar.",
       "contentTypeInvalid": "Tipe berkas itu tidak didukung. Gunakan JPG, PNG, atau WebP."
     },
+    "receiptLogo": {
+      "tooLarge": "Gambar logo terlalu besar. Maksimal 2 MB.",
+      "notAnImage": "Berkas itu bukan gambar PNG atau JPG.",
+      "blank": "Gambar itu kosong (putih semua), tidak ada yang bisa dicetak."
+    },
     "productImage": {
       "imageRequired": "Pilih gambar untuk diunggah.",
       "thumbRequired": "Gambar tidak bisa diproses. Coba berkas lain.",

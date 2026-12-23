@@ -128,6 +128,7 @@ func Run(ctx context.Context, gormDB *gorm.DB, cfg *config.Config, opt Options) 
 		migrate = func(context.Context) error { return dbmigrate.RunFS(sqlDB, driver, fsys) }
 	}
 	svc := backup.NewBackupService(gormDB, cfg)
+	svc.SetAppVersion(opt.AppVersion)
 	paths := markerPaths(cfg, svc.Directory())
 	latest := dbmigrate.LatestVersionFS(fsys)
 

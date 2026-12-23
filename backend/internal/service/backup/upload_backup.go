@@ -78,7 +78,7 @@ func (s *Backups) UploadBackup(
 	info, _ := os.Stat(dump)
 	if err := writeManifest(filepath.Join(dir, manifestFileName), manifest{
 		CreatedAt:     now.Unix(),
-		AppVersion:    appVersion,
+		AppVersion:    s.AppVersion(),
 		SchemaVersion: int32(ver),
 		SizeBytes:     info.Size(),
 		Kind:          kindUpload,

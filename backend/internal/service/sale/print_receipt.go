@@ -144,6 +144,7 @@ func (s *SaleService) PrintReceipt(
 		Header:     header,
 		Footer:     footer,
 		OpenDrawer: s.printer.OpenDrawer,
+		Logo:       common.ReceiptLogoFor(ctx, s.db, width),
 	}
 	payload := printer.Render(receipt, settings)
 

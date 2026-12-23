@@ -30,7 +30,6 @@ import (
 	"github.com/justmart/backend/internal/business"
 	"github.com/justmart/backend/internal/config"
 	"github.com/justmart/backend/internal/db"
-	"github.com/justmart/backend/internal/upgrade"
 	"github.com/justmart/backend/internal/events"
 	"github.com/justmart/backend/internal/maintenance"
 	authsvc "github.com/justmart/backend/internal/service/auth"
@@ -39,16 +38,14 @@ import (
 	"github.com/justmart/backend/internal/service/branch"
 	"github.com/justmart/backend/internal/service/category"
 	channelsvc "github.com/justmart/backend/internal/service/channel"
-	"github.com/justmart/backend/internal/service/restoreport"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/connector"
 	"github.com/justmart/backend/internal/service/customer"
 	"github.com/justmart/backend/internal/service/finance"
 	"github.com/justmart/backend/internal/service/health"
+	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
 	"github.com/justmart/backend/internal/service/manufacturer"
 	"github.com/justmart/backend/internal/service/modifier"
-	"github.com/justmart/backend/internal/service/table"
-	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
 	"github.com/justmart/backend/internal/service/prescription"
 	"github.com/justmart/backend/internal/service/priceagreement"
 	"github.com/justmart/backend/internal/service/product"
@@ -56,6 +53,7 @@ import (
 	"github.com/justmart/backend/internal/service/productpricetier"
 	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/recipe"
+	"github.com/justmart/backend/internal/service/restoreport"
 	"github.com/justmart/backend/internal/service/sale"
 	"github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/service/shift"
@@ -63,12 +61,14 @@ import (
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/stocktake"
 	"github.com/justmart/backend/internal/service/supplier"
+	"github.com/justmart/backend/internal/service/table"
 	"github.com/justmart/backend/internal/service/transfer"
 	"github.com/justmart/backend/internal/service/unit"
 	"github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/warehouse"
-	cloudflaretunnel "github.com/justmart/backend/pkgs/cloudflare_tunnel"
+	"github.com/justmart/backend/internal/upgrade"
 	"github.com/justmart/backend/internal/web"
+	cloudflaretunnel "github.com/justmart/backend/pkgs/cloudflare_tunnel"
 )
 
 // ConfigPath is the --config flag value, as its own type so Wire can tell it
@@ -342,8 +342,9 @@ func provideGate() *maintenance.Gate {
 
 // provideBackupService wires the backup service to the gate and the issuer it
 // needs for a restore.
-func provideBackupService(gormDB *gorm.DB, cfg *config.Config, gate *maintenance.Gate, issuer *auth.Issuer) *backup.Backups {
+func provideBackupService(gormDB *gorm.DB, cfg *config.Config, gate *maintenance.Gate, issuer *auth.Issuer, version BuildVersion) *backup.Backups {
 	svc := backup.NewBackupService(gormDB, cfg)
+	svc.SetAppVersion(string(version))
 	svc.SetRuntime(gate, issuer)
 	return svc
 }

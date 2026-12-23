@@ -1,3 +1,4 @@
+import { countChanges } from "@wargasipil/san-ui-kit";
 import { describe, expect, it } from "vitest";
 
 import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
@@ -5,10 +6,14 @@ import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
 import { tunnelStatus } from "./parts/RemoteSection";
 import {
   checkDerivative,
+  checkLogoFile,
   checkSettings,
   fromServer,
   generalRequest,
   lastBackup,
+  logoFromServer,
+  logoPreview,
+  MAX_LOGO_BYTES,
   pendingWrites,
   readSection,
   backupKindKey,
@@ -50,9 +55,9 @@ describe("settings form", () => {
   });
 
   it("writes only the parts that changed, and sends the switch with General @SET-6", () => {
-    expect(pendingWrites(saved, saved)).toEqual({ general: false, receipt: false, target: false, tunnel: false, backup: false });
-    expect(pendingWrites({ ...saved, requireRx: false }, saved)).toEqual({ general: true, receipt: false, target: false, tunnel: false, backup: false });
-    expect(pendingWrites({ ...saved, footer: "x", printer: "EPSON" }, saved)).toEqual({ general: false, receipt: true, target: true, tunnel: false, backup: false });
+    expect(pendingWrites(saved, saved)).toEqual({ general: false, receipt: false, logo: "none", target: false, tunnel: false, backup: false });
+    expect(pendingWrites({ ...saved, requireRx: false }, saved)).toEqual({ general: true, receipt: false, logo: "none", target: false, tunnel: false, backup: false });
+    expect(pendingWrites({ ...saved, footer: "x", printer: "EPSON" }, saved)).toEqual({ general: false, receipt: true, logo: "none", target: true, tunnel: false, backup: false });
     expect(pendingWrites({ ...saved, tunnelToken: " tok " }, saved).tunnel).toBe(true);
     expect(generalRequest({ ...saved, appTitle: "  Toko  ", lowStock: " 5 ", requireRx: false })).toEqual({
       lowStockThreshold: 5,
@@ -122,5 +127,43 @@ describe("settings form", () => {
 
   it("the backup the boot takes before a database upgrade has its own kind @UPG-8", () => {
     expect(backupKindKey(BackupKind.PRE_UPGRADE)).toBe("preUpgrade");
+  });
+
+  it("receipt logo: loads the stored one, Simpan uploads a picked file or deletes, the switch goes with the receipt, the preview is as wide as it prints @SET-19", () => {
+    const png = new Uint8Array([137, 80, 78, 71]);
+    const server58 = { width: 384, height: 70, png };
+    const server80 = { width: 576, height: 105, png };
+    // No logo: nothing to show, the switch on (never set).
+    expect(saved.logo).toBeNull();
+    expect(saved.logoOn).toBe(true);
+    // A stored logo.
+    const withLogo = fromServer(server, { ...receipt, logoEnabled: false }, target, undefined, { paper58: server58, paper80: server80, updatedAt: 1700000000n });
+    expect(withLogo.logo).toMatchObject({ key: "saved:1700000000", p58: { width: 384, height: 70 }, p80: { width: 576, height: 105 } });
+    expect(withLogo.logo?.p58.src).toBe("data:image/png;base64,iVBORw==");
+    expect(withLogo.logo?.upload).toBeUndefined();
+    expect(withLogo.logoOn).toBe(false);
+    expect(pendingWrites(withLogo, withLogo).logo).toBe("none");
+
+    // A picked file (dry-run preview) is an upload on Simpan.
+    const picked = logoFromServer({ paper58: server58, paper80: server80, updatedAt: 0 }, "new:1", png);
+    expect(picked?.upload).toBe(png);
+    expect(pendingWrites({ ...saved, logo: picked }, saved)).toMatchObject({ logo: "upload", receipt: false });
+    expect(pendingWrites({ ...withLogo, logo: picked }, withLogo).logo).toBe("upload");
+    // Hapus = delete on Simpan; on a shop with none, nothing.
+    expect(pendingWrites({ ...withLogo, logo: null }, withLogo).logo).toBe("delete");
+    expect(pendingWrites({ ...saved, logo: null }, saved).logo).toBe("none");
+    // The switch is part of the receipt write.
+    expect(pendingWrites({ ...withLogo, logoOn: true }, withLogo)).toMatchObject({ receipt: true, logo: "none" });
+    expect(countChanges({ ...withLogo, logo: picked }, withLogo)).toBe(1);
+
+    // Preview at half size: 58 mm paper 192 px, the logo 192 x 35.
+    expect(logoPreview("58", withLogo.logo!)).toMatchObject({ paperPx: 192, widthPx: 192, heightPx: 35 });
+    expect(logoPreview("80", withLogo.logo!)).toMatchObject({ paperPx: 288, widthPx: 288, heightPx: 52.5 });
+
+    // The file check before sending.
+    expect(checkLogoFile({ type: "image/png", size: 1000 })).toBeUndefined();
+    expect(checkLogoFile({ type: "image/jpeg", size: MAX_LOGO_BYTES })).toBeUndefined();
+    expect(checkLogoFile({ type: "image/svg+xml", size: 10 })).toEqual({ key: "pr.logoErrType" });
+    expect(checkLogoFile({ type: "image/png", size: MAX_LOGO_BYTES + 1 })).toEqual({ key: "pr.logoErrSize", vars: { mb: 2 } });
   });
 });

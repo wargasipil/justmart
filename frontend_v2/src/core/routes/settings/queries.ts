@@ -8,7 +8,16 @@ import {
   warehouseClient,
 } from "../../lib/clients";
 import { settingsKeys } from "../../queries/settings";
-import { fromServer, generalRequest, paperWidth, scheduleRequest, type ShopSettings } from "./model";
+import {
+  fromServer,
+  generalRequest,
+  logoFromServer,
+  type LogoDraft,
+  paperWidth,
+  type pendingWrites,
+  scheduleRequest,
+  type ShopSettings,
+} from "./model";
 
 // Pengaturan's server state. Every key starts with "settings" so a save
 // refreshes the branding / business mode the shell reads too.
@@ -36,11 +45,12 @@ export function useSavedSettings() {
   return useQuery({
     queryKey: setKeys.form,
     queryFn: async (): Promise<ShopSettings> => {
-      const [s, r, p, b] = await Promise.all([
+      const [s, r, p, b, logo] = await Promise.all([
         settingsClient.getSettings({}),
         settingsClient.getReceiptSettings({}),
         settingsClient.getPrintTarget({}),
         backupClient.getBackupSettings({}),
+        settingsClient.getReceiptLogo({}),
       ]);
       const st = s.settings;
       return fromServer(
@@ -53,9 +63,21 @@ export function useSavedSettings() {
         r,
         p,
         b.schedule,
+        logo.logo,
       );
     },
   });
+}
+
+// previewLogo sends a picked file for a dry run: the server converts it
+// exactly as it will on Simpan and answers with the 1-bit previews, storing
+// nothing. A refused file throws (its token says why).
+export async function previewLogo(file: File, seq: number): Promise<LogoDraft> {
+  const image = new Uint8Array(await file.arrayBuffer());
+  const res = await settingsClient.uploadReceiptLogo({ image, dryRun: true });
+  const draft = logoFromServer(res.logo, `new:${seq}`, image);
+  if (!draft) throw new Error("receipt_logo.not_an_image");
+  return draft;
 }
 
 export function usePrintingInfo() {
@@ -125,10 +147,17 @@ export function useBranches() {
 export function useSaveSettings() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ values, parts }: { values: ShopSettings; parts: Record<"general" | "receipt" | "target" | "tunnel" | "backup", boolean> }) => {
+    mutationFn: async ({ values, parts }: { values: ShopSettings; parts: ReturnType<typeof pendingWrites> }) => {
       if (parts.general) await settingsClient.updateSettings(generalRequest(values));
+      if (parts.logo === "upload" && values.logo?.upload) await settingsClient.uploadReceiptLogo({ image: values.logo.upload });
+      if (parts.logo === "delete") await settingsClient.deleteReceiptLogo({});
       if (parts.receipt) {
-        await settingsClient.setReceiptSettings({ header: values.header, footer: values.footer, width: paperWidth(values.paper) });
+        await settingsClient.setReceiptSettings({
+          header: values.header,
+          footer: values.footer,
+          width: paperWidth(values.paper),
+          logoEnabled: values.logoOn,
+        });
       }
       if (parts.target) {
         await settingsClient.setPrintTarget({ connectorDeviceId: values.connector.trim(), printerName: values.printer.trim() });

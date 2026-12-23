@@ -66,6 +66,10 @@ export const SERVER_ERRORS: Record<string, ServerErrorEntry> = {
   "avatar.image_too_large": { i18nKey: "serverErrors.avatar.imageTooLarge" },
   "avatar.thumb_too_large": { i18nKey: "serverErrors.avatar.thumbTooLarge" },
   "avatar.content_type_invalid": { i18nKey: "serverErrors.avatar.contentTypeInvalid" },
+  // receipt logo (Pengaturan ▸ Pencetakan, card CF1)
+  "receipt_logo.too_large": { i18nKey: "serverErrors.receiptLogo.tooLarge" },
+  "receipt_logo.not_an_image": { i18nKey: "serverErrors.receiptLogo.notAnImage" },
+  "receipt_logo.blank": { i18nKey: "serverErrors.receiptLogo.blank" },
   // product image (catalog photo upload)
   "product_image.image_required": { i18nKey: "serverErrors.productImage.imageRequired" },
   "product_image.thumb_required": { i18nKey: "serverErrors.productImage.thumbRequired" },
