@@ -9,13 +9,17 @@ import { PaymentSource, SaleItemSchema, SaleSchema } from "@gen/pos_iface/v1/sal
 import { decodePrinter, encodePrinter } from "../../../lib/printer";
 import {
   bulkHint,
+  CATALOG_LIMIT,
+  catalogIsPartial,
   changeDue,
   discountFromWire,
   discountToWire,
   exactSku,
   finishProblem,
   hiddenOutOfStock,
+  keepFound,
   linePrice,
+  mergeProducts,
   type FinishState,
   nudge,
   paidAmount,
@@ -75,6 +79,24 @@ describe("cashier stock and search", () => {
     expect(exactSku([para, amox], " amx-500 ")?.id).toBe("p2");
     expect(exactSku([para, amox], "AMX")).toBeNull();
     expect(exactSku([old], "OLD-1")).toBeNull();
+  });
+
+  it("a catalog at the load cap is partial; products found on the server join it once, the newest kept @POS-25", () => {
+    expect(catalogIsPartial(CATALOG_LIMIT - 1)).toBe(false);
+    expect(catalogIsPartial(CATALOG_LIMIT)).toBe(true);
+    const far = create(ProductSchema, { id: "p1500", sku: "FAR-1500", name: "Zinc 20 mg", active: true, units: [unit("z-tab", "tablet", 1, 1_500)] });
+    const farNewer = create(ProductSchema, { ...far, name: "Zinc 20 mg (baru)" });
+    // a product the catalog already holds is never listed twice
+    expect(mergeProducts([para, amox], [amox, far]).map((p) => p.id)).toEqual(["p1", "p2", "p1500"]);
+    expect(mergeProducts([para], [])).toEqual([para]);
+    // a found product scans and searches like a loaded one
+    const merged = mergeProducts([para, amox], [far]);
+    expect(exactSku(merged, "far-1500")?.id).toBe("p1500");
+    expect(searchRows(merged, sumStockByProduct([lvl("p1500", 4)], true, "2026-12-15"), "zinc", false).map((r) => `${r.product.id}/${r.available}`)).toEqual(["p1500/4"]);
+    // keepFound: one entry per product, the newest copy first, capped
+    const kept = keepFound([far, para], [farNewer]);
+    expect(kept.map((p) => p.name)).toEqual(["Zinc 20 mg (baru)", "Paracetamol 500 mg"]);
+    expect(keepFound([para, amox], [far], 2).map((p) => p.id)).toEqual(["p1500", "p1"]);
   });
 });
 

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ProductKind } from "@gen/inventory_iface/v1/product_pb";
 
 import { activeWarehouseId } from "../../lib/warehouse";
+import { CATALOG_LIMIT } from "./model/cart";
 import { connectorClient, customerClient, prescriptionClient, productClient, saleClient, settingsClient, stockClient } from "../../lib/clients";
 
 // The cashier's server reads; keys start with "pos" and carry the active
@@ -10,16 +11,24 @@ import { connectorClient, customerClient, prescriptionClient, productClient, sal
 
 const ALL_LIMIT = 1000;
 
-// useCatalog: every active product with its units and bulk ladders, loaded
+// useCatalog: the active products with their units and bulk ladders, loaded
 // once (search, scan and stock checks run on the device, as in the old
-// cashier: a till must answer a scan instantly).
+// cashier: a till must answer a scan instantly). Up to CATALOG_LIMIT: a shop
+// with more gets the rest through findProducts (useCatalogLookup).
 export function useCatalog() {
   return useQuery({
     queryKey: ["pos", "catalog"],
     // Only what the till sells: an ingredient (bahan baku) is never listed.
-    queryFn: async () => (await productClient.listProducts({ limit: ALL_LIMIT, kind: ProductKind.ITEM })).products,
+    queryFn: async () => (await productClient.listProducts({ limit: CATALOG_LIMIT, kind: ProductKind.ITEM })).products,
     staleTime: 60_000,
   });
+}
+
+// findProducts asks the server for the active products the till sells whose
+// name or SKU holds query, an exact SKU first (ListProducts orders it so):
+// the same rows, units and ladders as the loaded catalog.
+export async function findProducts(query: string, limit = 40) {
+  return (await productClient.listProducts({ query, limit, kind: ProductKind.ITEM })).products;
 }
 
 // useStockLevels: per-lot stock in the active warehouse.

@@ -9,13 +9,15 @@ import { notify } from "../../../core/lib/notify";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import { PaymentSource, type Sale } from "@gen/pos_iface/v1/sale_pb";
 import { CounterFlow } from "@gen/settings_iface/v1/settings_pb";
 
 import { saleClient } from "../../../core/lib/clients";
 import { usePack } from "../../../core/pack/active";
 import { isoOf } from "../../../core/routes/credit/model";
-import { baseUnitOf, exactSku, sumStockByProduct } from "../../../core/routes/pos/model/cart";
+import { baseUnitOf, sumStockByProduct } from "../../../core/routes/pos/model/cart";
+import { useCatalogLookup } from "../../../core/routes/pos/useCatalogLookup";
 import { tenderRequest, type TenderDraft } from "../../../core/routes/pos/model/tenders";
 import { queueLabel } from "../../../core/routes/pos/parts/OpenOrders";
 import { useCatalog, useCheckoutSettings, useOpenOrders, useStockLevels } from "../../../core/routes/pos/queries";
@@ -51,13 +53,17 @@ export function useKasir(opts: KasirOptions = {}) {
   const stockQ = useStockLevels();
   const portionsQ = usePortions();
   const categoriesQ = useMenuCategories();
-  const products = useMemo(() => catalogQ.data ?? [], [catalogQ.data]);
+  const catalog = useMemo(() => catalogQ.data ?? [], [catalogQ.data]);
+  const [query, setQuery] = useState("");
+  // The loaded menu plus what the server found beyond it (more than
+  // CATALOG_LIMIT menu items: the same lookup as core's cashier).
+  const lookup = useCatalogLookup(catalog, query);
+  const products = lookup.products;
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const categories = useMemo(() => categoriesQ.data ?? [], [categoriesQ.data]);
   const known = useMemo(() => new Set(categories.map((c) => c.id)), [categories]);
   const stock = useMemo(() => sumStockByProduct(stockQ.data ?? [], features.expiredLotsUnsellable, isoOf(todayOf())), [stockQ.data, features.expiredLotsUnsellable]);
   const [chip, setChip] = useState(ALL);
-  const [query, setQuery] = useState("");
   const chips = useMemo(() => menuChips(products, categories, t(`${KR}all`), t(`${KR}other`)), [products, categories, t]);
   const shown = useMemo(() => filterMenu(products, chip, query, known), [products, chip, query, known]);
   // The minute the tiles were last read (Ketersediaan moves with the clock).
@@ -66,13 +72,18 @@ export function useKasir(opts: KasirOptions = {}) {
     const h = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(h);
   }, []);
+  const stateFor = useCallback(
+    (p: Product): TileState =>
+      tileState(p, { portions: portionsQ.data?.get(p.id), stock: p.hasRecipe ? undefined : Number(stock.get(p.id)?.sellable ?? 0n), now }),
+    [portionsQ.data, stock, now],
+  );
   const stateOf = useCallback(
     (id: string): TileState => {
       const p = productById.get(id);
       if (!p) return { kind: "ok" };
-      return tileState(p, { portions: portionsQ.data?.get(id), stock: p.hasRecipe ? undefined : Number(stock.get(id)?.sellable ?? 0n), now });
+      return stateFor(p);
     },
-    [productById, portionsQ.data, stock, now],
+    [productById, stateFor],
   );
   const counts = useMemo(() => inBill(sale), [sale]);
   // The category's place in the chip row picks its tile colour.
@@ -147,10 +158,10 @@ export function useKasir(opts: KasirOptions = {}) {
     setQuery("");
     if (!phone) requestAnimationFrame(() => searchRef.current?.focus());
   });
-  const add = async (productId: string) => {
-    const p = productById.get(productId);
+  const add = async (productId: string, found?: Product) => {
+    const p = found ?? productById.get(productId);
     if (!p) return;
-    const st = stateOf(productId);
+    const st = stateFor(p);
     if (!sellable(st)) {
       notify(t(st.kind === "notNow" ? `${KR}notNow` : `${KR}soldOutTap`, { name: p.name }), "warning");
       return;
@@ -162,11 +173,11 @@ export function useKasir(opts: KasirOptions = {}) {
     }
     if (await cart.addLine({ productId, productUnitId: unitId, qty: 1 })) setQuery("");
   };
-  const onEnter = () => {
-    const scanned = exactSku(products, query);
+  const onEnter = async () => {
+    const scanned = await lookup.scan(query);
     const first = scanned ?? (shown.length === 1 ? shown[0] : undefined);
     if (!first) return;
-    void add(first.id);
+    void add(first.id, first);
     setQuery("");
   };
 

@@ -41,6 +41,7 @@
   "rxShort": "Rx",
   "add": "Add {{name}}",
   "outOfStock": "{{name}} is out of stock in this warehouse",
+  "lookupFailed": "Could not look the $t(glossary.product) up on the server",
   "customerBox": "Customer",
   "walkIn": "Walk-in customer",
   "walkInHint": "No customer details",

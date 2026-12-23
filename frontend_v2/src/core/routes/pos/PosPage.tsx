@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 
 import { Role } from "@gen/auth_iface/v1/policy_pb";
+import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 
 import { useAuth } from "../../lib/auth";
@@ -20,13 +21,14 @@ import { useOrderActions } from "../orders/useOrderActions";
 import { useTillShiftControls } from "../shifts/parts/TillShift";
 import { useMyWarehouses } from "../stock/queries";
 import { useLang } from "../suppliers/format";
-import { exactSku, baseUnitOf, finishProblem, hiddenOutOfStock, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
+import { baseUnitOf, finishProblem, hiddenOutOfStock, rxMissingLines, searchRows, sumStockByProduct, type UnitRow } from "./model/cart";
 import { CashierBar, KeyHints, PrinterMenu, WarehouseGate, WarehouseMenu } from "./parts/Bar";
 import { CartPanel, PhoneCart } from "./parts/CartPanel";
 import { CustomerDialog, DoneDialog, RxDialog } from "./parts/Dialogs";
 import { SplitDialog } from "./parts/SplitDialog";
 import { PhoneSearch, ProductSearch } from "./parts/Search";
 import { useCatalog, useConnectors, useRxOf, useSaleCustomer, useStockLevels, useToday } from "./queries";
+import { useCatalogLookup } from "./useCatalogLookup";
 import { usePosCart } from "./usePosCart";
 import { usePosOrders } from "./usePosOrders";
 import { usePosOptions } from "./usePosOptions";
@@ -119,10 +121,14 @@ export default function PosPage() {
   // ----- catalog, stock, search -----
   const catalogQ = useCatalog();
   const stockQ = useStockLevels();
-  const products = useMemo(() => catalogQ.data ?? [], [catalogQ.data]);
+  const catalog = useMemo(() => catalogQ.data ?? [], [catalogQ.data]);
+  const [query, setQuery] = useState("");
+  // The loaded catalog plus what the server found beyond it (a shop with
+  // more than CATALOG_LIMIT products).
+  const lookup = useCatalogLookup(catalog, query);
+  const products = lookup.products;
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const stock = useMemo(() => sumStockByProduct(stockQ.data ?? [], features.expiredLotsUnsellable, isoOf(todayOf())), [stockQ.data, features.expiredLotsUnsellable]);
-  const [query, setQuery] = useState("");
   const [showOOS, setShowOOS] = useState(loadShowOutOfStock);
   const rows = useMemo(() => searchRows(products, stock, query, showOOS), [products, stock, query, showOOS]);
   const hiddenOOS = useMemo(() => (showOOS || rows.length > 0 ? 0 : hiddenOutOfStock(products, stock, query)), [products, stock, query, showOOS, rows.length]);
@@ -154,8 +160,8 @@ export default function PosPage() {
   // add: one of a unit. A prescription-only medicine with no prescription
   // waits and opens the picker; a unit with no stock here is refused; a dish
   // with options opens the pack's options dialog first (card R6).
-  const add = async (productId: string, unitId: string, available?: number) => {
-    const p = productById.get(productId);
+  const add = async (productId: string, unitId: string, available?: number, found?: Product) => {
+    const p = found ?? productById.get(productId);
     if (!p) return;
     const gate = (s: Sale) => {
       if (rxGate && p.prescriptionRequired && !s.prescriptionId) {
@@ -179,10 +185,12 @@ export default function PosPage() {
     if (ok) afterAdd();
   };
   const addRow = (r: UnitRow) => void add(r.product.id, r.unit.id, r.available);
-  const onEnter = (lit: UnitRow | undefined) => {
-    const scanned = exactSku(products, query);
+  // onEnter: a scanned (or typed) exact SKU first, the loaded catalog then
+  // the server; else the lit row.
+  const onEnter = async (lit: UnitRow | undefined) => {
+    const scanned = await lookup.scan(query);
     if (scanned) {
-      void add(scanned.id, baseUnitOf(scanned)?.id ?? "");
+      void add(scanned.id, baseUnitOf(scanned)?.id ?? "", undefined, scanned);
       return;
     }
     if (lit) addRow(lit);

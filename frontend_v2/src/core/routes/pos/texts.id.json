@@ -41,6 +41,7 @@
   "rxShort": "Resep",
   "add": "Tambah {{name}}",
   "outOfStock": "Stok {{name}} habis di gudang ini",
+  "lookupFailed": "$t(glossary.productCap) tidak dapat dicari di server",
   "customerBox": "Pelanggan",
   "walkIn": "Pelanggan umum",
   "walkInHint": "Tanpa data pelanggan",

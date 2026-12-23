@@ -134,6 +134,45 @@ export function exactSku(products: readonly Product[], query: string): Product |
 
 export const baseUnitOf = (p: Product) => p.units.find((u) => u.isBase) ?? p.units[0];
 
+// ----- the catalog beyond what the till loaded -----
+
+// CATALOG_LIMIT: how many products the till loads up front (the server's page
+// cap). A shop with more (a pharmacy often has) gets a PARTIAL catalog: a scan
+// or a search that the loaded part misses asks the server (useCatalogLookup)
+// before it says "not found".
+export const CATALOG_LIMIT = 1000;
+
+// catalogIsPartial: the server may hold products the till did not load.
+export const catalogIsPartial = (loaded: number) => loaded >= CATALOG_LIMIT;
+
+// FOUND_CAP: how many products found on the server the till keeps beside the
+// loaded catalog (the newest win).
+export const FOUND_CAP = 200;
+
+// keepFound adds products the server returned to those kept from earlier
+// lookups: one entry per product, the newest copy first, at most cap.
+export function keepFound(prev: readonly Product[], add: readonly Product[], cap = FOUND_CAP): Product[] {
+  const out: Product[] = [];
+  const seen = new Set<string>();
+  for (const p of [...add, ...prev]) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    out.push(p);
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
+// mergeProducts: the loaded catalog plus the products found on the server
+// that it does not hold, in catalog order then found order. The same product
+// is never listed twice (the catalog's copy wins).
+export function mergeProducts(catalog: readonly Product[], found: readonly Product[]): Product[] {
+  if (found.length === 0) return catalog as Product[];
+  const have = new Set(catalog.map((p) => p.id));
+  const extra = found.filter((p) => !have.has(p.id));
+  return extra.length === 0 ? (catalog as Product[]) : [...catalog, ...extra];
+}
+
 // ----- cart lines -----
 
 // nudge: the bulk hint on a cart line ("1 lagi jadi Rp 30.000/strip"), when

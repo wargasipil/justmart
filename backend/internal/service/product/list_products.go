@@ -2,8 +2,10 @@ package product
 
 import (
 	"context"
+	"strings"
 
 	"connectrpc.com/connect"
+	"gorm.io/gorm/clause"
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/auth"
@@ -30,9 +32,22 @@ func (s *ProductService) ListProducts(
 	if err := filters.apply(s.db.WithContext(ctx).Model(&model.Product{})).Count(&total).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	// A product whose SKU IS the query comes first, then by name (id breaks a
+	// tie, so paging never shuffles two products of one name). The till's scan
+	// fallback relies on it: a shop with more products than the till loads asks
+	// here for a scanned SKU, and other SKUs or names that merely contain it
+	// must not crowd the exact one off the page.
+	order := clause.OrderBy{Expression: clause.Expr{SQL: "name, id"}}
+	if q := strings.TrimSpace(req.Msg.Query); q != "" {
+		order = clause.OrderBy{Expression: clause.Expr{
+			SQL:                "CASE WHEN LOWER(sku) = LOWER(?) THEN 0 ELSE 1 END, name, id",
+			Vars:               []any{q},
+			WithoutParentheses: true,
+		}}
+	}
 	var rows []model.Product
 	if err := filters.apply(s.db.WithContext(ctx).Model(&model.Product{})).
-		Order("name").Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
+		Clauses(order).Offset(offset).Limit(limit).Find(&rows).Error; err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := make([]*inventoryifacev1.Product, 0, len(rows))
