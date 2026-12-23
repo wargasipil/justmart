@@ -4,9 +4,13 @@
 package settings
 
 import (
+	"sync"
+	"time"
+
 	"gorm.io/gorm"
 
 	"github.com/justmart/backend/internal/config"
+	"github.com/justmart/backend/internal/update"
 )
 
 type SettingsService struct {
@@ -14,10 +18,20 @@ type SettingsService struct {
 	mode string // config connector.mode ("" => tcp); set via SetConnectorMode
 
 	// Autoupdater wiring (set via SetUpdate from serve.go). updateAPIBase is the
-	// GitHub API root, overridable in tests to point at an httptest server.
-	version       string
-	updateCfg     config.Update
-	updateAPIBase string
+	// GitHub API root and updateWebBase the github.com root of the fallback
+	// redirect, both overridable in tests to point at an httptest server.
+	version          string
+	updateCfg        config.Update
+	updateAPIBase    string
+	updateWebBase    string
+	updateRetryDelay time.Duration // 0 = update.DefaultRetryDelay (tests shorten it)
+	// updateExeDir is where ApplyUpdate stages the download ("" = next to the
+	// running binary); a test hook.
+	updateExeDir string
+	// updCache keeps the last release check (30 min ok / 2 min failed) so the
+	// bell on every page and PC does not burn GitHub's 60 calls per hour.
+	updCacheOnce sync.Once
+	updCache     *update.Cache
 
 	// Cloudflare-tunnel wiring (set via SetTunnel). The token is resolved once
 	// at boot and handed here, because the panel's real question is whether the
@@ -30,7 +44,7 @@ type SettingsService struct {
 }
 
 func NewSettingsService(db *gorm.DB) *SettingsService {
-	return &SettingsService{db: db, updateAPIBase: "https://api.github.com"}
+	return &SettingsService{db: db, updateAPIBase: "https://api.github.com", updateWebBase: "https://github.com"}
 }
 
 // SetConnectorMode records the configured print mode (config connector.mode) so
@@ -43,6 +57,12 @@ func (s *SettingsService) SetConnectorMode(mode string) { s.mode = mode }
 func (s *SettingsService) SetUpdate(version string, cfg config.Update) {
 	s.version = version
 	s.updateCfg = cfg
+	if cfg.APIBase != "" {
+		s.updateAPIBase = cfg.APIBase
+	}
+	if cfg.WebBase != "" {
+		s.updateWebBase = cfg.WebBase
+	}
 }
 
 // SetTunnel records the Cloudflare token this process actually booted on plus

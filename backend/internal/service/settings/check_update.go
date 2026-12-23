@@ -27,11 +27,12 @@ func (s *SettingsService) currentVersion() string {
 }
 
 // CheckUpdate reports the running version + the latest GitHub release. A remote
-// failure (offline / 404 / rate-limited) is returned softly as checked=false —
-// never a connect error — so the UI degrades gracefully. OWNER-only (proto).
+// failure is returned softly as checked=false + failure (OFFLINE / RATE_LIMITED
+// / NOT_FOUND / SERVER) — never a connect error — so the UI degrades
+// gracefully and says why. force skips the server cache. OWNER-only (proto).
 func (s *SettingsService) CheckUpdate(
 	ctx context.Context,
-	_ *connect.Request[settingsifacev1.CheckUpdateRequest],
+	req *connect.Request[settingsifacev1.CheckUpdateRequest],
 ) (*connect.Response[settingsifacev1.CheckUpdateResponse], error) {
 	cur := s.currentVersion()
 
@@ -56,7 +57,7 @@ func (s *SettingsService) CheckUpdate(
 		}), nil
 	}
 
-	info, _ := update.Check(ctx, updateHTTPClient, s.updateAPIBase, s.updateCfg.Repo, cur)
+	info, err := s.latestRelease(ctx, req.Msg.GetForce())
 	canSelfApply := runtime.GOOS == "windows" && info.AssetURL != "" && info.ChecksumURL != ""
 	return connect.NewResponse(&settingsifacev1.CheckUpdateResponse{
 		CurrentVersion:  cur,
@@ -70,5 +71,47 @@ func (s *SettingsService) CheckUpdate(
 		CanSelfApply:    canSelfApply,
 		CanRevert:       canRevert,
 		BackupVersion:   backupVersion,
+		Failure:         failureToProto(err, info.Checked),
 	}), nil
+}
+
+// latestRelease is the one way both CheckUpdate and ApplyUpdate ask GitHub:
+// through the service's cache (30 min ok / 2 min failed, one upstream call at a
+// time) and update.Lookup (retry + the github.com fallback; it logs failures).
+func (s *SettingsService) latestRelease(ctx context.Context, force bool) (update.Info, error) {
+	s.updCacheOnce.Do(func() {
+		if s.updCache == nil {
+			s.updCache = &update.Cache{}
+		}
+	})
+	src := update.Source{
+		APIBase:    s.updateAPIBase,
+		WebBase:    s.updateWebBase,
+		Repo:       s.updateCfg.Repo,
+		RetryDelay: s.updateRetryDelay,
+	}
+	cur := s.currentVersion()
+	info, err := s.updCache.Get(ctx, force, func(c context.Context) (update.Info, error) {
+		return update.Lookup(c, updateHTTPClient, src, cur)
+	})
+	if info.Current == "" {
+		info.Current = cur
+	}
+	return info, err
+}
+
+func failureToProto(err error, checked bool) settingsifacev1.UpdateCheckFailure {
+	if checked {
+		return settingsifacev1.UpdateCheckFailure_UPDATE_CHECK_FAILURE_UNSPECIFIED
+	}
+	switch update.ReasonOf(err) {
+	case update.ReasonOffline:
+		return settingsifacev1.UpdateCheckFailure_UPDATE_CHECK_FAILURE_OFFLINE
+	case update.ReasonRateLimited:
+		return settingsifacev1.UpdateCheckFailure_UPDATE_CHECK_FAILURE_RATE_LIMITED
+	case update.ReasonNotFound:
+		return settingsifacev1.UpdateCheckFailure_UPDATE_CHECK_FAILURE_NOT_FOUND
+	default:
+		return settingsifacev1.UpdateCheckFailure_UPDATE_CHECK_FAILURE_SERVER
+	}
 }

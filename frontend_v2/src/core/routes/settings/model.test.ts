@@ -2,6 +2,7 @@ import { countChanges } from "@wargasipil/san-ui-kit";
 import { describe, expect, it } from "vitest";
 
 import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
+import { UpdateCheckFailure } from "@gen/settings_iface/v1/settings_pb";
 
 import { tunnelStatus } from "./parts/RemoteSection";
 import {
@@ -21,7 +22,11 @@ import {
   shopNameToType,
   stepState,
   type ShopSettings,
+  UPDATE_QUERY,
+  updateFailureKey,
 } from "./model";
+import enTexts from "./texts.en.json";
+import idTexts from "./texts.id.json";
 
 const server = {
   lowStockThreshold: 10,
@@ -165,5 +170,27 @@ describe("settings form", () => {
     expect(checkLogoFile({ type: "image/jpeg", size: MAX_LOGO_BYTES })).toBeUndefined();
     expect(checkLogoFile({ type: "image/svg+xml", size: 10 })).toEqual({ key: "pr.logoErrType" });
     expect(checkLogoFile({ type: "image/png", size: MAX_LOGO_BYTES + 1 })).toEqual({ key: "pr.logoErrSize", vars: { mb: 2 } });
+  });
+});
+
+describe("update check", () => {
+  it("says why a check failed: only no answer blames the internet @UPD-14", () => {
+    expect(updateFailureKey(UpdateCheckFailure.OFFLINE)).toBe("checkFailed");
+    expect(updateFailureKey(UpdateCheckFailure.RATE_LIMITED)).toBe("checkBusy");
+    expect(updateFailureKey(UpdateCheckFailure.NOT_FOUND)).toBe("checkBroken");
+    expect(updateFailureKey(UpdateCheckFailure.SERVER)).toBe("checkBroken");
+    expect(updateFailureKey(UpdateCheckFailure.UNSPECIFIED)).toBe("checkBroken");
+    const id = idTexts.up as Record<string, string>;
+    expect(id.checkFailed).toBe("Tidak bisa menghubungi server pembaruan. Periksa internet lalu coba lagi.");
+    expect(id.checkBusy).toBe("Server pembaruan sedang sibuk. Coba lagi beberapa menit lagi.");
+    expect(id.checkBroken).toBe("Server pembaruan sedang bermasalah. Coba lagi nanti.");
+    expect(id.notesLink).toBe("Lihat catatan rilis");
+    const en = enTexts.up as Record<string, string>;
+    for (const key of ["checkFailed", "checkBusy", "checkBroken", "notesLink"]) expect(en[key]).toBeTruthy();
+  });
+
+  it("the bell's update query is kept 30 minutes and not refetched on window focus @UPD-17", () => {
+    expect(UPDATE_QUERY.staleTime).toBe(30 * 60_000);
+    expect(UPDATE_QUERY.refetchOnWindowFocus).toBe(false);
   });
 });

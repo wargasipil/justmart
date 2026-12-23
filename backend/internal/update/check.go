@@ -8,6 +8,7 @@ package update
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -42,9 +43,11 @@ type ghRelease struct {
 	} `json:"assets"`
 }
 
-// Check queries <apiBase>/repos/<repo>/releases/latest and compares the latest
-// release tag to current. A network/HTTP/parse failure returns Info{Current,
-// Checked:false} + the error (never a panic); the handler surfaces it softly.
+// Check queries <apiBase>/repos/<repo>/releases/latest ONCE and compares the
+// latest release tag to current. A network/HTTP/parse failure returns
+// Info{Current, Checked:false} + a *CheckError carrying the Reason (never a
+// panic). Callers wanting the retry, the github.com fallback and the cache use
+// Lookup / Cache (lookup.go).
 func Check(ctx context.Context, client *http.Client, apiBase, repo, current string) (Info, error) {
 	info := Info{Current: current}
 	url := fmt.Sprintf("%s/repos/%s/releases/latest", strings.TrimRight(apiBase, "/"), repo)
@@ -57,18 +60,27 @@ func Check(ctx context.Context, client *http.Client, apiBase, repo, current stri
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return info, err
+		// DNS, connect, TLS, timeout: the network did not get us an answer.
+		return info, &CheckError{Reason: ReasonOffline, Err: err}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		// 404 = repo has no releases yet; 403 = rate-limited; etc. Soft-fail.
+		// 404 = repo has no releases yet; 403/429 = rate-limited; 5xx = GitHub.
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return info, fmt.Errorf("github releases/latest: %s: %s", resp.Status, strings.TrimSpace(string(body)))
+		return info, &CheckError{
+			Reason: reasonForStatus(resp),
+			Status: resp.StatusCode,
+			Body:   strings.TrimSpace(string(body)),
+			Err:    fmt.Errorf("github releases/latest: %s", resp.Status),
+		}
 	}
 
 	var rel ghRelease
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&rel); err != nil {
-		return info, fmt.Errorf("decode release: %w", err)
+		return info, &CheckError{Reason: ReasonServer, Status: resp.StatusCode, Err: fmt.Errorf("decode release: %w", err)}
+	}
+	if strings.TrimSpace(rel.TagName) == "" {
+		return info, &CheckError{Reason: ReasonServer, Status: resp.StatusCode, Err: errors.New("release has no tag_name")}
 	}
 
 	info.Checked = true

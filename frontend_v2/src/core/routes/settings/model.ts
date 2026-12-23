@@ -1,6 +1,7 @@
 import { countChanges } from "@wargasipil/san-ui-kit";
 
 import { BackupKind, RestoreStep } from "@gen/backup_iface/v1/backup_pb";
+import { UpdateCheckFailure } from "@gen/settings_iface/v1/settings_pb";
 
 // Pengaturan's page-level form: what the dark unsaved bar counts and Simpan
 // stores at once (General, the receipt and the print target, the remote
@@ -354,3 +355,23 @@ export function lastBackup(createdAt: readonly number[], now: Date): { kind: "ne
   const same = at.getFullYear() === now.getFullYear() && at.getMonth() === now.getMonth() && at.getDate() === now.getDate();
   return { kind: same ? "today" : "day", at };
 }
+
+// updateFailureKey picks Pembaruan's message for a failed check by the reason
+// the server gives (v2.0.1, card P4): only a check that got no answer blames
+// the internet; a GitHub refusal says the server is busy; anything else says
+// the update server has a problem.
+export function updateFailureKey(failure: UpdateCheckFailure): "checkFailed" | "checkBusy" | "checkBroken" {
+  switch (failure) {
+    case UpdateCheckFailure.OFFLINE:
+      return "checkFailed";
+    case UpdateCheckFailure.RATE_LIMITED:
+      return "checkBusy";
+    default:
+      return "checkBroken";
+  }
+}
+
+// How long the owner's update query is kept before asking the server again.
+// The bell asks on every page; the server caches GitHub's answer too, so
+// neither a page change nor coming back to the window asks again.
+export const UPDATE_QUERY = { staleTime: 30 * 60_000, refetchOnWindowFocus: false } as const;

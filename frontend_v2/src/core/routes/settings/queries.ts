@@ -17,6 +17,7 @@ import {
   type pendingWrites,
   scheduleRequest,
   type ShopSettings,
+  UPDATE_QUERY,
 } from "./model";
 
 // Pengaturan's server state. Every key starts with "settings" so a save
@@ -98,13 +99,25 @@ export function useTunnel() {
 }
 
 // enabled=false for anyone but the owner (CheckUpdate is the owner's; the
-// top-bar bell asks it on every page).
+// top-bar bell asks it on every page). Kept 30 min and not refetched on focus
+// (UPDATE_QUERY); "Periksa lagi" is useForceUpdateCheck.
 export function useUpdateInfo(enabled = true) {
   return useQuery({
     queryKey: setKeys.update,
     queryFn: () => settingsClient.checkUpdate({}),
     enabled,
-    staleTime: 5 * 60_000,
+    ...UPDATE_QUERY,
+    meta: { silentError: true },
+  });
+}
+
+// "Periksa lagi": asks the server to skip its cache (force) and puts the
+// answer where the bell and Pembaruan read it.
+export function useForceUpdateCheck() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => settingsClient.checkUpdate({ force: true }),
+    onSuccess: (res) => qc.setQueryData(setKeys.update, res),
     meta: { silentError: true },
   });
 }

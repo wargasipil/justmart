@@ -313,7 +313,23 @@ message SetTunnelSettingsResponse {
   bool supported = 6;
 }
 
-message CheckUpdateRequest {}
+// CheckUpdate is served from a server-side cache (a success for 30 min, a
+// failure for 2 min); force = "Periksa lagi": skip the cache (still at most one
+// upstream call at a time). v2.0.1, card P4.
+message CheckUpdateRequest {
+  bool force = 1;
+}
+
+// Why a check failed (checked=false), so the screen does not blame the
+// internet for a GitHub refusal. v2.0.1, card P4.
+enum UpdateCheckFailure {
+  UPDATE_CHECK_FAILURE_UNSPECIFIED = 0;  // the check worked (or updates are off)
+  UPDATE_CHECK_FAILURE_OFFLINE = 1;      // no answer: DNS / connect / timeout
+  UPDATE_CHECK_FAILURE_RATE_LIMITED = 2; // GitHub refused: too many checks from this IP
+  UPDATE_CHECK_FAILURE_NOT_FOUND = 3;    // the repo shows no release
+  UPDATE_CHECK_FAILURE_SERVER = 4;       // GitHub answered 5xx or something unreadable
+}
+
 message CheckUpdateResponse {
   string current_version = 1;
   bool checked = 2;            // false = remote lookup failed (offline / 404 / rate-limited)
@@ -326,6 +342,7 @@ message CheckUpdateResponse {
   bool can_self_apply = 9;     // Windows + portable + release has zip + .sha256
   bool can_revert = 10;        // Windows + a justmart.exe.bak backup exists
   string backup_version = 11;  // version the backup holds ("" when unknown)
+  UpdateCheckFailure failure = 12; // why checked=false (UNSPECIFIED when checked)
 }
 
 message ApplyUpdateRequest { bool restart = 1; } // restart=true → also relaunch

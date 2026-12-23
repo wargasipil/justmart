@@ -121,7 +121,8 @@ func TestMain(m *testing.M) {
 		}
 	}
 	_ = os.Setenv("JUSTMART_CLOUDFLARE_TUNNEL_TOKEN", "off") // never a public tunnel
-	_ = os.Setenv("JUSTMART_UPDATE_DISABLED", "true")
+	// Updates stay off through each shop's config.yaml (update.disabled: true);
+	// only a shop given UpdateServer turns them on, against a fake GitHub.
 	// The server logs every request at Info; a test only needs warnings.
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	// GORM's default logger prints every "record not found" of a settings read.
@@ -231,7 +232,20 @@ type shopConfig struct {
 	// connectorMode runs printing through print connectors (connector.mode:
 	// connector); a test registers fake ones (see startConnector).
 	connectorMode bool
+	// updateBase points the release check (update.api_base / web_base) at a
+	// test's fake GitHub and turns updates on; set by UpdateServer.
+	updateBase string
+	// version is the build version the shop reports ("e2e" unless Version).
+	version string
 }
+
+// UpdateServer turns the update check on and points both the GitHub API and
+// the github.com fallback at base (a test's fake GitHub, repo owner/name).
+func UpdateServer(base string) ShopOption { return func(c *shopConfig) { c.updateBase = base } }
+
+// Version sets the build version the shop runs as (default "e2e", which never
+// sees an update as newer).
+func Version(v string) ShopOption { return func(c *shopConfig) { c.version = v } }
 
 // ConnectorMode prints through print connectors (connector.mode: connector):
 // the test dials its own fake connectors to receive the jobs.
@@ -296,6 +310,15 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	if sc.connectorMode {
 		connectorCfg = "  mode: connector"
 	}
+	updateCfg := []string{"update:", "  disabled: true"}
+	if sc.updateBase != "" {
+		updateCfg = []string{"update:", "  disabled: false", "  repo: owner/name",
+			"  api_base: " + sc.updateBase, "  web_base: " + sc.updateBase}
+	}
+	version := sc.version
+	if version == "" {
+		version = "e2e"
+	}
 	cfg := strings.Join([]string{
 		"# Written by backend/e2e/browser: a throwaway test shop, never a real one.",
 		`cloudflare_tunnel_token: ""`,
@@ -308,7 +331,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"connector:", connectorCfg,
 		"backup:", "  directory: " + yaml(filepath.Join(dir, "backups")),
 		"events:", "  dir: " + yaml(filepath.Join(dir, "events")),
-		"update:", "  disabled: true",
+		strings.Join(updateCfg, "\n"),
 		"business:", "  type: " + sc.business, "",
 	}, "\n")
 	if sc.legacyUI != nil {
@@ -322,7 +345,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		t.Fatal(err)
 	}
 
-	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), "e2e", server.SPAHandler(web.HandlerFS(os.DirFS(distDir))), legacy)
+	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), server.BuildVersion(version), server.SPAHandler(web.HandlerFS(os.DirFS(distDir))), legacy)
 	if err != nil {
 		t.Fatalf("init shop: %v", err)
 	}

@@ -160,6 +160,11 @@ type Connector struct {
 type Update struct {
 	Disabled bool   `yaml:"disabled"` // true = never call out
 	Repo     string `yaml:"repo"`     // GitHub "owner/name"; default below
+	// APIBase / WebBase point the release check somewhere other than
+	// https://api.github.com / https://github.com. Test hooks (the browser e2e
+	// shops use a fake GitHub); leave them out in a real config.yaml.
+	APIBase string `yaml:"api_base"`
+	WebBase string `yaml:"web_base"`
 }
 
 // License configures the getresolved licence guard used by the LICENSED

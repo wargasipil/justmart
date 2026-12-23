@@ -5,7 +5,8 @@ import { DownloadIcon, ExternalLinkIcon, RefreshCwIcon, Undo2Icon } from "lucide
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useApplyUpdate, useRevertUpdate, useUpdateInfo } from "../queries";
+import { useApplyUpdate, useForceUpdateCheck, useRevertUpdate, useUpdateInfo } from "../queries";
+import { updateFailureKey } from "../model";
 import { K } from "./Controls";
 
 // UpdatesSection is Pengaturan ▸ Pembaruan (the old Settings ▸ Updates): the
@@ -16,6 +17,7 @@ export function UpdatesSection() {
   const { t } = useTranslation();
   const k = `${K}up.`;
   const q = useUpdateInfo();
+  const recheck = useForceUpdateCheck();
   const apply = useApplyUpdate();
   const revert = useRevertUpdate();
   const [staged, setStaged] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function UpdatesSection() {
           <chakra.span fontWeight="semibold" aria-labelledby="set-version">
             {info ? (info.currentVersion === "dev" ? "dev" : t(`${K}v`, { v: info.currentVersion })) : "–"}
           </chakra.span>
-          <BusyButton size="sm" variant="outline" busy={q.isFetching} onClick={() => void q.refetch()}>
+          <BusyButton size="sm" variant="outline" busy={q.isFetching || recheck.isPending} onClick={() => recheck.mutate()}>
             <RefreshCwIcon aria-hidden="true" />
             {t(`${k}check`)}
           </BusyButton>
@@ -67,8 +69,8 @@ export function UpdatesSection() {
         </chakra.p>
       )}
       {info?.enabled && !info.checked && (
-        <chakra.p textStyle="sm" color="orange.fg" pt="2">
-          {t(`${k}checkFailed`)}
+        <chakra.p textStyle="sm" color="orange.fg" pt="2" data-testid="update-check-failed">
+          {t(`${k}${updateFailureKey(info.failure)}`)}
         </chakra.p>
       )}
 
@@ -90,13 +92,22 @@ export function UpdatesSection() {
                 {t(`${k}updateNow`)}
               </Button>
             )}
-            {info.updateAvailable && info.releaseUrl && (
+            {info.updateAvailable && info.releaseUrl && info.releaseNotes && (
               <Link href={info.releaseUrl} target="_blank" rel="noopener noreferrer" textStyle="sm" color="brand.fg">
                 {t(`${k}openRelease`)} <ExternalLinkIcon size={14} aria-hidden="true" />
               </Link>
             )}
           </Flex>
         </SettingsPage.Row>
+      )}
+
+      {/* The github.com fallback (GitHub's API refused) brings no notes: link the release page instead. */}
+      {info?.checked && info.updateAvailable && !info.releaseNotes && info.releaseUrl && (
+        <Box pt="3">
+          <Link href={info.releaseUrl} target="_blank" rel="noopener noreferrer" textStyle="sm" color="brand.fg">
+            {t(`${k}notesLink`)} <ExternalLinkIcon size={14} aria-hidden="true" />
+          </Link>
+        </Box>
       )}
 
       {info?.checked && info.updateAvailable && info.releaseNotes && (

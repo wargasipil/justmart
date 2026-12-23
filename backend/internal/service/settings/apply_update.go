@@ -32,7 +32,12 @@ func (s *SettingsService) ApplyUpdate(
 		})
 	}
 
-	info, err := update.Check(ctx, updateHTTPClient, s.updateAPIBase, s.updateCfg.Repo, s.currentVersion())
+	// A fresh successful check from the cache is fine; anything else (a cached
+	// failure, nothing cached) asks GitHub again now.
+	info, err := s.latestRelease(ctx, false)
+	if err != nil || !info.Checked {
+		info, err = s.latestRelease(ctx, true)
+	}
 	if err != nil || !info.Checked {
 		return nil, settingsErr(connect.CodeUnavailable, "settings.update_unreachable", &settingsifacev1.SettingsServiceErr{
 			Error: &settingsifacev1.SettingsServiceErr_UpdateServerUnreachable{UpdateServerUnreachable: &settingsifacev1.UpdateServerUnreachableErr{}},
@@ -44,11 +49,15 @@ func (s *SettingsService) ApplyUpdate(
 		})
 	}
 
-	exePath, err := os.Executable()
-	if err != nil {
-		return nil, connect.NewError(connect.CodeInternal, err)
+	exeDir := s.updateExeDir
+	if exeDir == "" {
+		exePath, err := os.Executable()
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInternal, err)
+		}
+		exeDir = filepath.Dir(exePath)
 	}
-	staged, err := update.Apply(ctx, updateHTTPClient, info, filepath.Dir(exePath))
+	staged, err := update.Apply(ctx, updateHTTPClient, info, exeDir)
 	if err != nil {
 		slog.Warn("update: download failed", "error", err)
 		return nil, settingsErr(connect.CodeUnavailable, "settings.update_download_failed", &settingsifacev1.SettingsServiceErr{

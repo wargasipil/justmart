@@ -126,6 +126,63 @@ func (BussinessType) EnumDescriptor() ([]byte, []int) {
 	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{1}
 }
 
+// Why a check failed (checked=false), so the screen does not blame the
+// internet for a GitHub refusal. v2.0.1, card P4.
+type UpdateCheckFailure int32
+
+const (
+	UpdateCheckFailure_UPDATE_CHECK_FAILURE_UNSPECIFIED  UpdateCheckFailure = 0 // the check worked (or updates are off)
+	UpdateCheckFailure_UPDATE_CHECK_FAILURE_OFFLINE      UpdateCheckFailure = 1 // no answer: DNS / connect / timeout
+	UpdateCheckFailure_UPDATE_CHECK_FAILURE_RATE_LIMITED UpdateCheckFailure = 2 // GitHub refused: too many checks from this IP
+	UpdateCheckFailure_UPDATE_CHECK_FAILURE_NOT_FOUND    UpdateCheckFailure = 3 // the repo shows no release
+	UpdateCheckFailure_UPDATE_CHECK_FAILURE_SERVER       UpdateCheckFailure = 4 // GitHub answered 5xx or something unreadable
+)
+
+// Enum value maps for UpdateCheckFailure.
+var (
+	UpdateCheckFailure_name = map[int32]string{
+		0: "UPDATE_CHECK_FAILURE_UNSPECIFIED",
+		1: "UPDATE_CHECK_FAILURE_OFFLINE",
+		2: "UPDATE_CHECK_FAILURE_RATE_LIMITED",
+		3: "UPDATE_CHECK_FAILURE_NOT_FOUND",
+		4: "UPDATE_CHECK_FAILURE_SERVER",
+	}
+	UpdateCheckFailure_value = map[string]int32{
+		"UPDATE_CHECK_FAILURE_UNSPECIFIED":  0,
+		"UPDATE_CHECK_FAILURE_OFFLINE":      1,
+		"UPDATE_CHECK_FAILURE_RATE_LIMITED": 2,
+		"UPDATE_CHECK_FAILURE_NOT_FOUND":    3,
+		"UPDATE_CHECK_FAILURE_SERVER":       4,
+	}
+)
+
+func (x UpdateCheckFailure) Enum() *UpdateCheckFailure {
+	p := new(UpdateCheckFailure)
+	*p = x
+	return p
+}
+
+func (x UpdateCheckFailure) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UpdateCheckFailure) Descriptor() protoreflect.EnumDescriptor {
+	return file_settings_iface_v1_settings_proto_enumTypes[2].Descriptor()
+}
+
+func (UpdateCheckFailure) Type() protoreflect.EnumType {
+	return &file_settings_iface_v1_settings_proto_enumTypes[2]
+}
+
+func (x UpdateCheckFailure) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UpdateCheckFailure.Descriptor instead.
+func (UpdateCheckFailure) EnumDescriptor() ([]byte, []int) {
+	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{2}
+}
+
 // App-wide settings (one row in app_settings per key). The table + proto are
 // open for future keys.
 type Settings struct {
@@ -1989,8 +2046,12 @@ func (x *SetTunnelSettingsResponse) GetSupported() bool {
 	return false
 }
 
+// CheckUpdate is served from a server-side cache (a success for 30 min, a
+// failure for 2 min); force = "Periksa lagi": skip the cache (still at most one
+// upstream call at a time). v2.0.1, card P4.
 type CheckUpdateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	Force         bool                   `protobuf:"varint,1,opt,name=force,proto3" json:"force,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2025,6 +2086,13 @@ func (*CheckUpdateRequest) Descriptor() ([]byte, []int) {
 	return file_settings_iface_v1_settings_proto_rawDescGZIP(), []int{36}
 }
 
+func (x *CheckUpdateRequest) GetForce() bool {
+	if x != nil {
+		return x.Force
+	}
+	return false
+}
+
 type CheckUpdateResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	CurrentVersion  string                 `protobuf:"bytes,1,opt,name=current_version,json=currentVersion,proto3" json:"current_version,omitempty"`
@@ -2034,10 +2102,11 @@ type CheckUpdateResponse struct {
 	ReleaseNotes    string                 `protobuf:"bytes,5,opt,name=release_notes,json=releaseNotes,proto3" json:"release_notes,omitempty"`
 	ReleaseUrl      string                 `protobuf:"bytes,6,opt,name=release_url,json=releaseUrl,proto3" json:"release_url,omitempty"`
 	PublishedAt     int64                  `protobuf:"varint,7,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
-	Enabled         bool                   `protobuf:"varint,8,opt,name=enabled,proto3" json:"enabled,omitempty"`                                  // false when update.disabled (UI shows "checks off")
-	CanSelfApply    bool                   `protobuf:"varint,9,opt,name=can_self_apply,json=canSelfApply,proto3" json:"can_self_apply,omitempty"`  // Windows + portable + release has zip + .sha256
-	CanRevert       bool                   `protobuf:"varint,10,opt,name=can_revert,json=canRevert,proto3" json:"can_revert,omitempty"`            // Windows + a justmart.exe.bak backup exists
-	BackupVersion   string                 `protobuf:"bytes,11,opt,name=backup_version,json=backupVersion,proto3" json:"backup_version,omitempty"` // version the backup holds ("" when unknown)
+	Enabled         bool                   `protobuf:"varint,8,opt,name=enabled,proto3" json:"enabled,omitempty"`                                            // false when update.disabled (UI shows "checks off")
+	CanSelfApply    bool                   `protobuf:"varint,9,opt,name=can_self_apply,json=canSelfApply,proto3" json:"can_self_apply,omitempty"`            // Windows + portable + release has zip + .sha256
+	CanRevert       bool                   `protobuf:"varint,10,opt,name=can_revert,json=canRevert,proto3" json:"can_revert,omitempty"`                      // Windows + a justmart.exe.bak backup exists
+	BackupVersion   string                 `protobuf:"bytes,11,opt,name=backup_version,json=backupVersion,proto3" json:"backup_version,omitempty"`           // version the backup holds ("" when unknown)
+	Failure         UpdateCheckFailure     `protobuf:"varint,12,opt,name=failure,proto3,enum=settings_iface.v1.UpdateCheckFailure" json:"failure,omitempty"` // why checked=false (UNSPECIFIED when checked)
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -2147,6 +2216,13 @@ func (x *CheckUpdateResponse) GetBackupVersion() string {
 		return x.BackupVersion
 	}
 	return ""
+}
+
+func (x *CheckUpdateResponse) GetFailure() UpdateCheckFailure {
+	if x != nil {
+		return x.Failure
+	}
+	return UpdateCheckFailure_UPDATE_CHECK_FAILURE_UNSPECIFIED
 }
 
 type ApplyUpdateRequest struct {
@@ -3049,8 +3125,9 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x06active\x18\x03 \x01(\bR\x06active\x12\x16\n" +
 	"\x06source\x18\x04 \x01(\tR\x06source\x12)\n" +
 	"\x10restart_required\x18\x05 \x01(\bR\x0frestartRequired\x12\x1c\n" +
-	"\tsupported\x18\x06 \x01(\bR\tsupported\"\x14\n" +
-	"\x12CheckUpdateRequest\"\x99\x03\n" +
+	"\tsupported\x18\x06 \x01(\bR\tsupported\"*\n" +
+	"\x12CheckUpdateRequest\x12\x14\n" +
+	"\x05force\x18\x01 \x01(\bR\x05force\"\xda\x03\n" +
 	"\x13CheckUpdateResponse\x12'\n" +
 	"\x0fcurrent_version\x18\x01 \x01(\tR\x0ecurrentVersion\x12\x18\n" +
 	"\achecked\x18\x02 \x01(\bR\achecked\x12)\n" +
@@ -3065,7 +3142,8 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\n" +
 	"can_revert\x18\n" +
 	" \x01(\bR\tcanRevert\x12%\n" +
-	"\x0ebackup_version\x18\v \x01(\tR\rbackupVersion\".\n" +
+	"\x0ebackup_version\x18\v \x01(\tR\rbackupVersion\x12?\n" +
+	"\afailure\x18\f \x01(\x0e2%.settings_iface.v1.UpdateCheckFailureR\afailure\".\n" +
 	"\x12ApplyUpdateRequest\x12\x18\n" +
 	"\arestart\x18\x01 \x01(\bR\arestart\"\\\n" +
 	"\x13ApplyUpdateResponse\x12%\n" +
@@ -3113,7 +3191,13 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x1aBUSSINESS_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
 	"\x1cBUSSINESS_TYPE_PHARMACY_SHOP\x10\x01\x12\x19\n" +
 	"\x15BUSSINESS_TYPE_RETAIL\x10\x02\x12\x1d\n" +
-	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x032\x8c\x11\n" +
+	"\x19BUSSINESS_TYPE_RESTAURANT\x10\x03*\xc8\x01\n" +
+	"\x12UpdateCheckFailure\x12$\n" +
+	" UPDATE_CHECK_FAILURE_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cUPDATE_CHECK_FAILURE_OFFLINE\x10\x01\x12%\n" +
+	"!UPDATE_CHECK_FAILURE_RATE_LIMITED\x10\x02\x12\"\n" +
+	"\x1eUPDATE_CHECK_FAILURE_NOT_FOUND\x10\x03\x12\x1f\n" +
+	"\x1bUPDATE_CHECK_FAILURE_SERVER\x10\x042\x8c\x11\n" +
 	"\x0fSettingsService\x12d\n" +
 	"\vGetSettings\x12%.settings_iface.v1.GetSettingsRequest\x1a&.settings_iface.v1.GetSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eUpdateSettings\x12(.settings_iface.v1.UpdateSettingsRequest\x1a).settings_iface.v1.UpdateSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x81\x01\n" +
@@ -3147,133 +3231,135 @@ func file_settings_iface_v1_settings_proto_rawDescGZIP() []byte {
 	return file_settings_iface_v1_settings_proto_rawDescData
 }
 
-var file_settings_iface_v1_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_settings_iface_v1_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
 var file_settings_iface_v1_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_settings_iface_v1_settings_proto_goTypes = []any{
 	(CounterFlow)(0),                     // 0: settings_iface.v1.CounterFlow
 	(BussinessType)(0),                   // 1: settings_iface.v1.BussinessType
-	(*Settings)(nil),                     // 2: settings_iface.v1.Settings
-	(*CheckoutSettings)(nil),             // 3: settings_iface.v1.CheckoutSettings
-	(*GetCheckoutSettingsRequest)(nil),   // 4: settings_iface.v1.GetCheckoutSettingsRequest
-	(*GetCheckoutSettingsResponse)(nil),  // 5: settings_iface.v1.GetCheckoutSettingsResponse
-	(*SetCheckoutSettingsRequest)(nil),   // 6: settings_iface.v1.SetCheckoutSettingsRequest
-	(*SetCheckoutSettingsResponse)(nil),  // 7: settings_iface.v1.SetCheckoutSettingsResponse
-	(*GetBussinessSettingsRequest)(nil),  // 8: settings_iface.v1.GetBussinessSettingsRequest
-	(*GetBussinessSettingsResponse)(nil), // 9: settings_iface.v1.GetBussinessSettingsResponse
-	(*GetBrandingRequest)(nil),           // 10: settings_iface.v1.GetBrandingRequest
-	(*GetBrandingResponse)(nil),          // 11: settings_iface.v1.GetBrandingResponse
-	(*GetSettingsRequest)(nil),           // 12: settings_iface.v1.GetSettingsRequest
-	(*GetSettingsResponse)(nil),          // 13: settings_iface.v1.GetSettingsResponse
-	(*UpdateSettingsRequest)(nil),        // 14: settings_iface.v1.UpdateSettingsRequest
-	(*UpdateSettingsResponse)(nil),       // 15: settings_iface.v1.UpdateSettingsResponse
-	(*GetPrintTargetRequest)(nil),        // 16: settings_iface.v1.GetPrintTargetRequest
-	(*GetPrintTargetResponse)(nil),       // 17: settings_iface.v1.GetPrintTargetResponse
-	(*SetPrintTargetRequest)(nil),        // 18: settings_iface.v1.SetPrintTargetRequest
-	(*SetPrintTargetResponse)(nil),       // 19: settings_iface.v1.SetPrintTargetResponse
-	(*GetReceiptSettingsRequest)(nil),    // 20: settings_iface.v1.GetReceiptSettingsRequest
-	(*GetReceiptSettingsResponse)(nil),   // 21: settings_iface.v1.GetReceiptSettingsResponse
-	(*SetReceiptSettingsRequest)(nil),    // 22: settings_iface.v1.SetReceiptSettingsRequest
-	(*SetReceiptSettingsResponse)(nil),   // 23: settings_iface.v1.SetReceiptSettingsResponse
-	(*ReceiptLogoImage)(nil),             // 24: settings_iface.v1.ReceiptLogoImage
-	(*ReceiptLogo)(nil),                  // 25: settings_iface.v1.ReceiptLogo
-	(*GetReceiptLogoRequest)(nil),        // 26: settings_iface.v1.GetReceiptLogoRequest
-	(*GetReceiptLogoResponse)(nil),       // 27: settings_iface.v1.GetReceiptLogoResponse
-	(*UploadReceiptLogoRequest)(nil),     // 28: settings_iface.v1.UploadReceiptLogoRequest
-	(*UploadReceiptLogoResponse)(nil),    // 29: settings_iface.v1.UploadReceiptLogoResponse
-	(*DeleteReceiptLogoRequest)(nil),     // 30: settings_iface.v1.DeleteReceiptLogoRequest
-	(*DeleteReceiptLogoResponse)(nil),    // 31: settings_iface.v1.DeleteReceiptLogoResponse
-	(*GetPrintingInfoRequest)(nil),       // 32: settings_iface.v1.GetPrintingInfoRequest
-	(*GetPrintingInfoResponse)(nil),      // 33: settings_iface.v1.GetPrintingInfoResponse
-	(*GetTunnelSettingsRequest)(nil),     // 34: settings_iface.v1.GetTunnelSettingsRequest
-	(*GetTunnelSettingsResponse)(nil),    // 35: settings_iface.v1.GetTunnelSettingsResponse
-	(*SetTunnelSettingsRequest)(nil),     // 36: settings_iface.v1.SetTunnelSettingsRequest
-	(*SetTunnelSettingsResponse)(nil),    // 37: settings_iface.v1.SetTunnelSettingsResponse
-	(*CheckUpdateRequest)(nil),           // 38: settings_iface.v1.CheckUpdateRequest
-	(*CheckUpdateResponse)(nil),          // 39: settings_iface.v1.CheckUpdateResponse
-	(*ApplyUpdateRequest)(nil),           // 40: settings_iface.v1.ApplyUpdateRequest
-	(*ApplyUpdateResponse)(nil),          // 41: settings_iface.v1.ApplyUpdateResponse
-	(*RevertUpdateRequest)(nil),          // 42: settings_iface.v1.RevertUpdateRequest
-	(*RevertUpdateResponse)(nil),         // 43: settings_iface.v1.RevertUpdateResponse
-	(*BusinessTypeInConfigErr)(nil),      // 44: settings_iface.v1.BusinessTypeInConfigErr
-	(*LogoTooLargeErr)(nil),              // 45: settings_iface.v1.LogoTooLargeErr
-	(*LogoBlankErr)(nil),                 // 46: settings_iface.v1.LogoBlankErr
-	(*LogoNotImageErr)(nil),              // 47: settings_iface.v1.LogoNotImageErr
-	(*UpdateNotSupportedErr)(nil),        // 48: settings_iface.v1.UpdateNotSupportedErr
-	(*UpdatesDisabledErr)(nil),           // 49: settings_iface.v1.UpdatesDisabledErr
-	(*UpdateServerUnreachableErr)(nil),   // 50: settings_iface.v1.UpdateServerUnreachableErr
-	(*AlreadyUpToDateErr)(nil),           // 51: settings_iface.v1.AlreadyUpToDateErr
-	(*UpdateDownloadFailedErr)(nil),      // 52: settings_iface.v1.UpdateDownloadFailedErr
-	(*NoPreviousVersionErr)(nil),         // 53: settings_iface.v1.NoPreviousVersionErr
-	(*SettingsServiceErr)(nil),           // 54: settings_iface.v1.SettingsServiceErr
+	(UpdateCheckFailure)(0),              // 2: settings_iface.v1.UpdateCheckFailure
+	(*Settings)(nil),                     // 3: settings_iface.v1.Settings
+	(*CheckoutSettings)(nil),             // 4: settings_iface.v1.CheckoutSettings
+	(*GetCheckoutSettingsRequest)(nil),   // 5: settings_iface.v1.GetCheckoutSettingsRequest
+	(*GetCheckoutSettingsResponse)(nil),  // 6: settings_iface.v1.GetCheckoutSettingsResponse
+	(*SetCheckoutSettingsRequest)(nil),   // 7: settings_iface.v1.SetCheckoutSettingsRequest
+	(*SetCheckoutSettingsResponse)(nil),  // 8: settings_iface.v1.SetCheckoutSettingsResponse
+	(*GetBussinessSettingsRequest)(nil),  // 9: settings_iface.v1.GetBussinessSettingsRequest
+	(*GetBussinessSettingsResponse)(nil), // 10: settings_iface.v1.GetBussinessSettingsResponse
+	(*GetBrandingRequest)(nil),           // 11: settings_iface.v1.GetBrandingRequest
+	(*GetBrandingResponse)(nil),          // 12: settings_iface.v1.GetBrandingResponse
+	(*GetSettingsRequest)(nil),           // 13: settings_iface.v1.GetSettingsRequest
+	(*GetSettingsResponse)(nil),          // 14: settings_iface.v1.GetSettingsResponse
+	(*UpdateSettingsRequest)(nil),        // 15: settings_iface.v1.UpdateSettingsRequest
+	(*UpdateSettingsResponse)(nil),       // 16: settings_iface.v1.UpdateSettingsResponse
+	(*GetPrintTargetRequest)(nil),        // 17: settings_iface.v1.GetPrintTargetRequest
+	(*GetPrintTargetResponse)(nil),       // 18: settings_iface.v1.GetPrintTargetResponse
+	(*SetPrintTargetRequest)(nil),        // 19: settings_iface.v1.SetPrintTargetRequest
+	(*SetPrintTargetResponse)(nil),       // 20: settings_iface.v1.SetPrintTargetResponse
+	(*GetReceiptSettingsRequest)(nil),    // 21: settings_iface.v1.GetReceiptSettingsRequest
+	(*GetReceiptSettingsResponse)(nil),   // 22: settings_iface.v1.GetReceiptSettingsResponse
+	(*SetReceiptSettingsRequest)(nil),    // 23: settings_iface.v1.SetReceiptSettingsRequest
+	(*SetReceiptSettingsResponse)(nil),   // 24: settings_iface.v1.SetReceiptSettingsResponse
+	(*ReceiptLogoImage)(nil),             // 25: settings_iface.v1.ReceiptLogoImage
+	(*ReceiptLogo)(nil),                  // 26: settings_iface.v1.ReceiptLogo
+	(*GetReceiptLogoRequest)(nil),        // 27: settings_iface.v1.GetReceiptLogoRequest
+	(*GetReceiptLogoResponse)(nil),       // 28: settings_iface.v1.GetReceiptLogoResponse
+	(*UploadReceiptLogoRequest)(nil),     // 29: settings_iface.v1.UploadReceiptLogoRequest
+	(*UploadReceiptLogoResponse)(nil),    // 30: settings_iface.v1.UploadReceiptLogoResponse
+	(*DeleteReceiptLogoRequest)(nil),     // 31: settings_iface.v1.DeleteReceiptLogoRequest
+	(*DeleteReceiptLogoResponse)(nil),    // 32: settings_iface.v1.DeleteReceiptLogoResponse
+	(*GetPrintingInfoRequest)(nil),       // 33: settings_iface.v1.GetPrintingInfoRequest
+	(*GetPrintingInfoResponse)(nil),      // 34: settings_iface.v1.GetPrintingInfoResponse
+	(*GetTunnelSettingsRequest)(nil),     // 35: settings_iface.v1.GetTunnelSettingsRequest
+	(*GetTunnelSettingsResponse)(nil),    // 36: settings_iface.v1.GetTunnelSettingsResponse
+	(*SetTunnelSettingsRequest)(nil),     // 37: settings_iface.v1.SetTunnelSettingsRequest
+	(*SetTunnelSettingsResponse)(nil),    // 38: settings_iface.v1.SetTunnelSettingsResponse
+	(*CheckUpdateRequest)(nil),           // 39: settings_iface.v1.CheckUpdateRequest
+	(*CheckUpdateResponse)(nil),          // 40: settings_iface.v1.CheckUpdateResponse
+	(*ApplyUpdateRequest)(nil),           // 41: settings_iface.v1.ApplyUpdateRequest
+	(*ApplyUpdateResponse)(nil),          // 42: settings_iface.v1.ApplyUpdateResponse
+	(*RevertUpdateRequest)(nil),          // 43: settings_iface.v1.RevertUpdateRequest
+	(*RevertUpdateResponse)(nil),         // 44: settings_iface.v1.RevertUpdateResponse
+	(*BusinessTypeInConfigErr)(nil),      // 45: settings_iface.v1.BusinessTypeInConfigErr
+	(*LogoTooLargeErr)(nil),              // 46: settings_iface.v1.LogoTooLargeErr
+	(*LogoBlankErr)(nil),                 // 47: settings_iface.v1.LogoBlankErr
+	(*LogoNotImageErr)(nil),              // 48: settings_iface.v1.LogoNotImageErr
+	(*UpdateNotSupportedErr)(nil),        // 49: settings_iface.v1.UpdateNotSupportedErr
+	(*UpdatesDisabledErr)(nil),           // 50: settings_iface.v1.UpdatesDisabledErr
+	(*UpdateServerUnreachableErr)(nil),   // 51: settings_iface.v1.UpdateServerUnreachableErr
+	(*AlreadyUpToDateErr)(nil),           // 52: settings_iface.v1.AlreadyUpToDateErr
+	(*UpdateDownloadFailedErr)(nil),      // 53: settings_iface.v1.UpdateDownloadFailedErr
+	(*NoPreviousVersionErr)(nil),         // 54: settings_iface.v1.NoPreviousVersionErr
+	(*SettingsServiceErr)(nil),           // 55: settings_iface.v1.SettingsServiceErr
 }
 var file_settings_iface_v1_settings_proto_depIdxs = []int32{
 	1,  // 0: settings_iface.v1.Settings.business_type:type_name -> settings_iface.v1.BussinessType
 	0,  // 1: settings_iface.v1.CheckoutSettings.counter_flow:type_name -> settings_iface.v1.CounterFlow
-	3,  // 2: settings_iface.v1.GetCheckoutSettingsResponse.settings:type_name -> settings_iface.v1.CheckoutSettings
-	3,  // 3: settings_iface.v1.SetCheckoutSettingsRequest.settings:type_name -> settings_iface.v1.CheckoutSettings
-	3,  // 4: settings_iface.v1.SetCheckoutSettingsResponse.settings:type_name -> settings_iface.v1.CheckoutSettings
+	4,  // 2: settings_iface.v1.GetCheckoutSettingsResponse.settings:type_name -> settings_iface.v1.CheckoutSettings
+	4,  // 3: settings_iface.v1.SetCheckoutSettingsRequest.settings:type_name -> settings_iface.v1.CheckoutSettings
+	4,  // 4: settings_iface.v1.SetCheckoutSettingsResponse.settings:type_name -> settings_iface.v1.CheckoutSettings
 	1,  // 5: settings_iface.v1.GetBussinessSettingsResponse.type:type_name -> settings_iface.v1.BussinessType
 	1,  // 6: settings_iface.v1.GetBrandingResponse.business_type:type_name -> settings_iface.v1.BussinessType
-	2,  // 7: settings_iface.v1.GetSettingsResponse.settings:type_name -> settings_iface.v1.Settings
+	3,  // 7: settings_iface.v1.GetSettingsResponse.settings:type_name -> settings_iface.v1.Settings
 	1,  // 8: settings_iface.v1.UpdateSettingsRequest.business_type:type_name -> settings_iface.v1.BussinessType
-	2,  // 9: settings_iface.v1.UpdateSettingsResponse.settings:type_name -> settings_iface.v1.Settings
-	24, // 10: settings_iface.v1.ReceiptLogo.paper_58:type_name -> settings_iface.v1.ReceiptLogoImage
-	24, // 11: settings_iface.v1.ReceiptLogo.paper_80:type_name -> settings_iface.v1.ReceiptLogoImage
-	25, // 12: settings_iface.v1.GetReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
-	25, // 13: settings_iface.v1.UploadReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
-	44, // 14: settings_iface.v1.SettingsServiceErr.business_type_in_config:type_name -> settings_iface.v1.BusinessTypeInConfigErr
-	45, // 15: settings_iface.v1.SettingsServiceErr.logo_too_large:type_name -> settings_iface.v1.LogoTooLargeErr
-	46, // 16: settings_iface.v1.SettingsServiceErr.logo_blank:type_name -> settings_iface.v1.LogoBlankErr
-	47, // 17: settings_iface.v1.SettingsServiceErr.logo_not_image:type_name -> settings_iface.v1.LogoNotImageErr
-	48, // 18: settings_iface.v1.SettingsServiceErr.update_not_supported:type_name -> settings_iface.v1.UpdateNotSupportedErr
-	49, // 19: settings_iface.v1.SettingsServiceErr.updates_disabled:type_name -> settings_iface.v1.UpdatesDisabledErr
-	50, // 20: settings_iface.v1.SettingsServiceErr.update_server_unreachable:type_name -> settings_iface.v1.UpdateServerUnreachableErr
-	51, // 21: settings_iface.v1.SettingsServiceErr.already_up_to_date:type_name -> settings_iface.v1.AlreadyUpToDateErr
-	52, // 22: settings_iface.v1.SettingsServiceErr.update_download_failed:type_name -> settings_iface.v1.UpdateDownloadFailedErr
-	53, // 23: settings_iface.v1.SettingsServiceErr.no_previous_version:type_name -> settings_iface.v1.NoPreviousVersionErr
-	12, // 24: settings_iface.v1.SettingsService.GetSettings:input_type -> settings_iface.v1.GetSettingsRequest
-	14, // 25: settings_iface.v1.SettingsService.UpdateSettings:input_type -> settings_iface.v1.UpdateSettingsRequest
-	8,  // 26: settings_iface.v1.SettingsService.GetBussinessSettings:input_type -> settings_iface.v1.GetBussinessSettingsRequest
-	10, // 27: settings_iface.v1.SettingsService.GetBranding:input_type -> settings_iface.v1.GetBrandingRequest
-	16, // 28: settings_iface.v1.SettingsService.GetPrintTarget:input_type -> settings_iface.v1.GetPrintTargetRequest
-	18, // 29: settings_iface.v1.SettingsService.SetPrintTarget:input_type -> settings_iface.v1.SetPrintTargetRequest
-	20, // 30: settings_iface.v1.SettingsService.GetReceiptSettings:input_type -> settings_iface.v1.GetReceiptSettingsRequest
-	22, // 31: settings_iface.v1.SettingsService.SetReceiptSettings:input_type -> settings_iface.v1.SetReceiptSettingsRequest
-	26, // 32: settings_iface.v1.SettingsService.GetReceiptLogo:input_type -> settings_iface.v1.GetReceiptLogoRequest
-	28, // 33: settings_iface.v1.SettingsService.UploadReceiptLogo:input_type -> settings_iface.v1.UploadReceiptLogoRequest
-	30, // 34: settings_iface.v1.SettingsService.DeleteReceiptLogo:input_type -> settings_iface.v1.DeleteReceiptLogoRequest
-	32, // 35: settings_iface.v1.SettingsService.GetPrintingInfo:input_type -> settings_iface.v1.GetPrintingInfoRequest
-	34, // 36: settings_iface.v1.SettingsService.GetTunnelSettings:input_type -> settings_iface.v1.GetTunnelSettingsRequest
-	36, // 37: settings_iface.v1.SettingsService.SetTunnelSettings:input_type -> settings_iface.v1.SetTunnelSettingsRequest
-	38, // 38: settings_iface.v1.SettingsService.CheckUpdate:input_type -> settings_iface.v1.CheckUpdateRequest
-	40, // 39: settings_iface.v1.SettingsService.ApplyUpdate:input_type -> settings_iface.v1.ApplyUpdateRequest
-	42, // 40: settings_iface.v1.SettingsService.RevertUpdate:input_type -> settings_iface.v1.RevertUpdateRequest
-	4,  // 41: settings_iface.v1.SettingsService.GetCheckoutSettings:input_type -> settings_iface.v1.GetCheckoutSettingsRequest
-	6,  // 42: settings_iface.v1.SettingsService.SetCheckoutSettings:input_type -> settings_iface.v1.SetCheckoutSettingsRequest
-	13, // 43: settings_iface.v1.SettingsService.GetSettings:output_type -> settings_iface.v1.GetSettingsResponse
-	15, // 44: settings_iface.v1.SettingsService.UpdateSettings:output_type -> settings_iface.v1.UpdateSettingsResponse
-	9,  // 45: settings_iface.v1.SettingsService.GetBussinessSettings:output_type -> settings_iface.v1.GetBussinessSettingsResponse
-	11, // 46: settings_iface.v1.SettingsService.GetBranding:output_type -> settings_iface.v1.GetBrandingResponse
-	17, // 47: settings_iface.v1.SettingsService.GetPrintTarget:output_type -> settings_iface.v1.GetPrintTargetResponse
-	19, // 48: settings_iface.v1.SettingsService.SetPrintTarget:output_type -> settings_iface.v1.SetPrintTargetResponse
-	21, // 49: settings_iface.v1.SettingsService.GetReceiptSettings:output_type -> settings_iface.v1.GetReceiptSettingsResponse
-	23, // 50: settings_iface.v1.SettingsService.SetReceiptSettings:output_type -> settings_iface.v1.SetReceiptSettingsResponse
-	27, // 51: settings_iface.v1.SettingsService.GetReceiptLogo:output_type -> settings_iface.v1.GetReceiptLogoResponse
-	29, // 52: settings_iface.v1.SettingsService.UploadReceiptLogo:output_type -> settings_iface.v1.UploadReceiptLogoResponse
-	31, // 53: settings_iface.v1.SettingsService.DeleteReceiptLogo:output_type -> settings_iface.v1.DeleteReceiptLogoResponse
-	33, // 54: settings_iface.v1.SettingsService.GetPrintingInfo:output_type -> settings_iface.v1.GetPrintingInfoResponse
-	35, // 55: settings_iface.v1.SettingsService.GetTunnelSettings:output_type -> settings_iface.v1.GetTunnelSettingsResponse
-	37, // 56: settings_iface.v1.SettingsService.SetTunnelSettings:output_type -> settings_iface.v1.SetTunnelSettingsResponse
-	39, // 57: settings_iface.v1.SettingsService.CheckUpdate:output_type -> settings_iface.v1.CheckUpdateResponse
-	41, // 58: settings_iface.v1.SettingsService.ApplyUpdate:output_type -> settings_iface.v1.ApplyUpdateResponse
-	43, // 59: settings_iface.v1.SettingsService.RevertUpdate:output_type -> settings_iface.v1.RevertUpdateResponse
-	5,  // 60: settings_iface.v1.SettingsService.GetCheckoutSettings:output_type -> settings_iface.v1.GetCheckoutSettingsResponse
-	7,  // 61: settings_iface.v1.SettingsService.SetCheckoutSettings:output_type -> settings_iface.v1.SetCheckoutSettingsResponse
-	43, // [43:62] is the sub-list for method output_type
-	24, // [24:43] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	3,  // 9: settings_iface.v1.UpdateSettingsResponse.settings:type_name -> settings_iface.v1.Settings
+	25, // 10: settings_iface.v1.ReceiptLogo.paper_58:type_name -> settings_iface.v1.ReceiptLogoImage
+	25, // 11: settings_iface.v1.ReceiptLogo.paper_80:type_name -> settings_iface.v1.ReceiptLogoImage
+	26, // 12: settings_iface.v1.GetReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
+	26, // 13: settings_iface.v1.UploadReceiptLogoResponse.logo:type_name -> settings_iface.v1.ReceiptLogo
+	2,  // 14: settings_iface.v1.CheckUpdateResponse.failure:type_name -> settings_iface.v1.UpdateCheckFailure
+	45, // 15: settings_iface.v1.SettingsServiceErr.business_type_in_config:type_name -> settings_iface.v1.BusinessTypeInConfigErr
+	46, // 16: settings_iface.v1.SettingsServiceErr.logo_too_large:type_name -> settings_iface.v1.LogoTooLargeErr
+	47, // 17: settings_iface.v1.SettingsServiceErr.logo_blank:type_name -> settings_iface.v1.LogoBlankErr
+	48, // 18: settings_iface.v1.SettingsServiceErr.logo_not_image:type_name -> settings_iface.v1.LogoNotImageErr
+	49, // 19: settings_iface.v1.SettingsServiceErr.update_not_supported:type_name -> settings_iface.v1.UpdateNotSupportedErr
+	50, // 20: settings_iface.v1.SettingsServiceErr.updates_disabled:type_name -> settings_iface.v1.UpdatesDisabledErr
+	51, // 21: settings_iface.v1.SettingsServiceErr.update_server_unreachable:type_name -> settings_iface.v1.UpdateServerUnreachableErr
+	52, // 22: settings_iface.v1.SettingsServiceErr.already_up_to_date:type_name -> settings_iface.v1.AlreadyUpToDateErr
+	53, // 23: settings_iface.v1.SettingsServiceErr.update_download_failed:type_name -> settings_iface.v1.UpdateDownloadFailedErr
+	54, // 24: settings_iface.v1.SettingsServiceErr.no_previous_version:type_name -> settings_iface.v1.NoPreviousVersionErr
+	13, // 25: settings_iface.v1.SettingsService.GetSettings:input_type -> settings_iface.v1.GetSettingsRequest
+	15, // 26: settings_iface.v1.SettingsService.UpdateSettings:input_type -> settings_iface.v1.UpdateSettingsRequest
+	9,  // 27: settings_iface.v1.SettingsService.GetBussinessSettings:input_type -> settings_iface.v1.GetBussinessSettingsRequest
+	11, // 28: settings_iface.v1.SettingsService.GetBranding:input_type -> settings_iface.v1.GetBrandingRequest
+	17, // 29: settings_iface.v1.SettingsService.GetPrintTarget:input_type -> settings_iface.v1.GetPrintTargetRequest
+	19, // 30: settings_iface.v1.SettingsService.SetPrintTarget:input_type -> settings_iface.v1.SetPrintTargetRequest
+	21, // 31: settings_iface.v1.SettingsService.GetReceiptSettings:input_type -> settings_iface.v1.GetReceiptSettingsRequest
+	23, // 32: settings_iface.v1.SettingsService.SetReceiptSettings:input_type -> settings_iface.v1.SetReceiptSettingsRequest
+	27, // 33: settings_iface.v1.SettingsService.GetReceiptLogo:input_type -> settings_iface.v1.GetReceiptLogoRequest
+	29, // 34: settings_iface.v1.SettingsService.UploadReceiptLogo:input_type -> settings_iface.v1.UploadReceiptLogoRequest
+	31, // 35: settings_iface.v1.SettingsService.DeleteReceiptLogo:input_type -> settings_iface.v1.DeleteReceiptLogoRequest
+	33, // 36: settings_iface.v1.SettingsService.GetPrintingInfo:input_type -> settings_iface.v1.GetPrintingInfoRequest
+	35, // 37: settings_iface.v1.SettingsService.GetTunnelSettings:input_type -> settings_iface.v1.GetTunnelSettingsRequest
+	37, // 38: settings_iface.v1.SettingsService.SetTunnelSettings:input_type -> settings_iface.v1.SetTunnelSettingsRequest
+	39, // 39: settings_iface.v1.SettingsService.CheckUpdate:input_type -> settings_iface.v1.CheckUpdateRequest
+	41, // 40: settings_iface.v1.SettingsService.ApplyUpdate:input_type -> settings_iface.v1.ApplyUpdateRequest
+	43, // 41: settings_iface.v1.SettingsService.RevertUpdate:input_type -> settings_iface.v1.RevertUpdateRequest
+	5,  // 42: settings_iface.v1.SettingsService.GetCheckoutSettings:input_type -> settings_iface.v1.GetCheckoutSettingsRequest
+	7,  // 43: settings_iface.v1.SettingsService.SetCheckoutSettings:input_type -> settings_iface.v1.SetCheckoutSettingsRequest
+	14, // 44: settings_iface.v1.SettingsService.GetSettings:output_type -> settings_iface.v1.GetSettingsResponse
+	16, // 45: settings_iface.v1.SettingsService.UpdateSettings:output_type -> settings_iface.v1.UpdateSettingsResponse
+	10, // 46: settings_iface.v1.SettingsService.GetBussinessSettings:output_type -> settings_iface.v1.GetBussinessSettingsResponse
+	12, // 47: settings_iface.v1.SettingsService.GetBranding:output_type -> settings_iface.v1.GetBrandingResponse
+	18, // 48: settings_iface.v1.SettingsService.GetPrintTarget:output_type -> settings_iface.v1.GetPrintTargetResponse
+	20, // 49: settings_iface.v1.SettingsService.SetPrintTarget:output_type -> settings_iface.v1.SetPrintTargetResponse
+	22, // 50: settings_iface.v1.SettingsService.GetReceiptSettings:output_type -> settings_iface.v1.GetReceiptSettingsResponse
+	24, // 51: settings_iface.v1.SettingsService.SetReceiptSettings:output_type -> settings_iface.v1.SetReceiptSettingsResponse
+	28, // 52: settings_iface.v1.SettingsService.GetReceiptLogo:output_type -> settings_iface.v1.GetReceiptLogoResponse
+	30, // 53: settings_iface.v1.SettingsService.UploadReceiptLogo:output_type -> settings_iface.v1.UploadReceiptLogoResponse
+	32, // 54: settings_iface.v1.SettingsService.DeleteReceiptLogo:output_type -> settings_iface.v1.DeleteReceiptLogoResponse
+	34, // 55: settings_iface.v1.SettingsService.GetPrintingInfo:output_type -> settings_iface.v1.GetPrintingInfoResponse
+	36, // 56: settings_iface.v1.SettingsService.GetTunnelSettings:output_type -> settings_iface.v1.GetTunnelSettingsResponse
+	38, // 57: settings_iface.v1.SettingsService.SetTunnelSettings:output_type -> settings_iface.v1.SetTunnelSettingsResponse
+	40, // 58: settings_iface.v1.SettingsService.CheckUpdate:output_type -> settings_iface.v1.CheckUpdateResponse
+	42, // 59: settings_iface.v1.SettingsService.ApplyUpdate:output_type -> settings_iface.v1.ApplyUpdateResponse
+	44, // 60: settings_iface.v1.SettingsService.RevertUpdate:output_type -> settings_iface.v1.RevertUpdateResponse
+	6,  // 61: settings_iface.v1.SettingsService.GetCheckoutSettings:output_type -> settings_iface.v1.GetCheckoutSettingsResponse
+	8,  // 62: settings_iface.v1.SettingsService.SetCheckoutSettings:output_type -> settings_iface.v1.SetCheckoutSettingsResponse
+	44, // [44:63] is the sub-list for method output_type
+	25, // [25:44] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_settings_iface_v1_settings_proto_init() }
@@ -3300,7 +3386,7 @@ func file_settings_iface_v1_settings_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_settings_iface_v1_settings_proto_rawDesc), len(file_settings_iface_v1_settings_proto_rawDesc)),
-			NumEnums:      2,
+			NumEnums:      3,
 			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   1,
