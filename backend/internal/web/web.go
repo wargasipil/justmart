@@ -9,10 +9,17 @@ package web
 import (
 	"embed"
 	"io/fs"
+	"mime"
 	"net/http"
 	"path"
 	"strings"
 )
+
+// The web manifest (frontend_v2's phone home-screen icon) is served with its
+// own type; Go's built-in table does not know the extension.
+func init() {
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
+}
 
 // all: is required so the committed stub (.gitkeep, a dotfile) is embedded and
 // the directive compiles on a fresh checkout where no real build has run yet.

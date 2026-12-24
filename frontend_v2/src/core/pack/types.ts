@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import type { RouteObject } from "react-router";
 
@@ -46,8 +45,9 @@ export interface PackRoles {
 }
 
 export interface PackBrand {
-  // The glyph of the app icon and the browser tab icon.
-  icon: LucideIcon;
+  // The browser tab icon: Justmart's one app icon (branding/) in every shop
+  // type. The type's own glyph (pill, store, utensils) is only the catalog's
+  // menu icon.
   favicon: string;
   // The brand name when the owner set no app title (a locale key).
   nameKey: string;

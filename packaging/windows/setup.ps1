@@ -176,12 +176,15 @@ if ($Lan -eq 1) {
 # --- 5. Shortcuts + open browser --------------------------------------------
 $url = "http://localhost:$AppPort"
 $ws = New-Object -ComObject WScript.Shell
+# Justmart.url is an internet shortcut written as text: WScript's shortcut
+# object cannot give a .url an icon, and its icon is the one justmart.exe
+# carries (the Justmart app icon, branding/justmart.ico).
+$appExe = Join-Path $AppDir "justmart.exe"
 foreach ($dir in @(
     [Environment]::GetFolderPath("CommonDesktopDirectory"),
     (Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs"))) {
-  $lnk = $ws.CreateShortcut((Join-Path $dir "Justmart.url"))
-  $lnk.TargetPath = $url
-  $lnk.Save()
+  $urlText = "[InternetShortcut]`r`nURL=$url`r`nIconFile=$appExe`r`nIconIndex=0`r`n"
+  Set-Content -Path (Join-Path $dir "Justmart.url") -Value $urlText -Encoding ASCII -NoNewline
 }
 
 # Print-connector shortcut. WorkingDirectory = the writable data-dir connector

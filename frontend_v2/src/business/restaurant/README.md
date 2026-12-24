@@ -16,7 +16,7 @@ build order live in the justmart-development skill reference
   Pesanan, Menu, Bahan baku, Inventori, Pembelian, Pelanggan, Analitik,
   Laporan, Kas & bank; Pengguna, Pengaturan), the roles (Pemilik, Admin, Kasir,
   **Pelayan** = WAITER, **Dapur** = KITCHEN; a leftover Apoteker is a Kasir),
-  the utensils brand (`public/favicon-restaurant.svg`) and features.
+  the brand (Justmart's one app icon, as every pack) and features.
 - `routes.tsx`: Menu = core's catalog list narrowed to `ProductKind.ITEM`;
   Bahan baku (`/ingredients`) = the same list narrowed to
   `ProductKind.INGREDIENT` with this pack's words; the Pelayan's Meja

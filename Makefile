@@ -2,7 +2,7 @@
         migrate-up migrate-down migrate-status migrate-create \
         web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
-        portable-windows portable-windows-licensed test-license backup faq-video faq-video-lama justdev \
+        portable-windows portable-windows-licensed test-license backup faq-video faq-video-lama justdev icons \
         release-demo release-seed release-video release-encode release-all \
         graph graph-full graph-label graph-viz \
         fly-app fly-volume fly-secrets fly-setup fly-deploy fly-status fly-logs fly-ssh
@@ -55,6 +55,17 @@ tidy:
 # so no separate install step is needed.
 wire:
 	$(GO_BACKEND) tool wire ./internal/server
+
+# Re-render every app-icon file from branding/justmart-icon{,-small}.svg (PNGs,
+# justmart.ico, frontend_v2 + user_manual public icons, the web manifest) and
+# re-make the Windows resource objects the linker puts into justmart.exe and the
+# connector. Outputs are committed: run only after changing a drawing (needs
+# `npm ci` in frontend_v2 for resvg). See docs/packaging.md "App icon".
+GO_WINRES := github.com/tc-hib/go-winres@v0.3.3
+icons:
+	node branding/make-icons.mjs
+	$(GO_BACKEND) run $(GO_WINRES) simply --arch amd64 --manifest none --icon ../branding/justmart.ico --out cmd/server/rsrc
+	$(GO_BACKEND) run $(GO_WINRES) simply --arch amd64 --manifest none --icon ../branding/justmart.ico --out cmd/connector/rsrc
 
 run:
 	$(GO_BACKEND) run ./cmd/server
@@ -321,7 +332,7 @@ portable-windows-licensed:
 # same package with -tags license for the enforcing half.
 # Package lists shared with `make acceptance` (scripts/acceptance/run.mjs), so its base step runs exactly
 # what test-unit / test-unit-postgres run.
-GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/... ./internal/upgrade/... ./internal/catchup/... ./internal/update/...
+GO_UNIT_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/auth/... ./internal/printer/... ./internal/licensegate/... ./internal/maintenance/... ./internal/server/... ./internal/web/... ./internal/justdev/... ./internal/business/... ./internal/config/... ./internal/upgrade/... ./internal/catchup/... ./internal/update/... ./internal/winicon/...
 GO_UNIT_PG_PKGS := ./internal/service/... ./internal/events/... ./internal/metric/... ./internal/upgrade/... ./internal/catchup/...
 
 test-unit: test-migrations

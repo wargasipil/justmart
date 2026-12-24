@@ -10,8 +10,8 @@ import { typeOfCode, usePack } from "../pack/active";
 import { SEEN_TYPE_KEY, typeChange } from "../pack/typeChange";
 import { useAppTitle, useBranding } from "../queries/settings";
 
-// DocumentTitle keeps the browser tab's title and icon on the shop's brand:
-// the pack's icon (the store mark in retail, the pill in a pharmacy). Renders
+// DocumentTitle keeps the browser tab's title on the shop's name and its icon
+// on the pack's favicon (Justmart's one app icon in every shop type). Renders
 // nothing.
 export function DocumentTitle() {
   const title = useAppTitle();

@@ -102,7 +102,7 @@ export const roles: Pack["roles"] = {
   aliases: { [Role.APOTEKER]: Role.CASHIER },
 };
 
-export const brand: Pack["brand"] = { icon: Utensils, favicon: "/favicon-restaurant.svg", nameKey: "app.name" };
+export const brand: Pack["brand"] = { favicon: "/favicon.svg", nameKey: "app.name" };
 
 // No prescriptions. Expired lots are never sold (the server refuses them in
 // every pack); a restaurant's dishes and most ingredients carry no expiry.

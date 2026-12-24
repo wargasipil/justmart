@@ -34,7 +34,7 @@ export const roles: Pack["roles"] = {
   aliases: {},
 };
 
-export const brand: Pack["brand"] = { icon: Pill, favicon: "/favicon-pharmacy.svg", nameKey: "app.pharmacyName" };
+export const brand: Pack["brand"] = { favicon: "/favicon.svg", nameKey: "app.pharmacyName" };
 
 export const features: Pack["features"] = { prescriptions: true, expiredLotsUnsellable: true };
 

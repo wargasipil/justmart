@@ -1,11 +1,10 @@
 import { Role } from "@gen/auth_iface/v1/policy_pb";
-import { Store } from "lucide-react";
 
 import { coreMenu } from "../../core/app/pages";
 import type { Pack } from "../../core/pack/types";
 
 // The retail pack's menu side (pure data, no screens): core's pages and menu
-// as they are, the three shop roles, the store brand.
+// as they are, the three shop roles, the brand.
 
 const ALL = [Role.OWNER, Role.PHARMACIST, Role.CASHIER] as const;
 
@@ -21,7 +20,7 @@ export const roles: Pack["roles"] = {
   aliases: { [Role.APOTEKER]: Role.CASHIER },
 };
 
-export const brand: Pack["brand"] = { icon: Store, favicon: "/favicon.svg", nameKey: "app.name" };
+export const brand: Pack["brand"] = { favicon: "/favicon.svg", nameKey: "app.name" };
 
 export const features: Pack["features"] = { prescriptions: false, expiredLotsUnsellable: true };
 

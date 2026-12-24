@@ -1,26 +1,24 @@
 import { chakra } from "@chakra-ui/react";
 
-import { usePack } from "../pack/active";
+// AppIcon is Justmart's app icon (a receipt with a green check on the indigo
+// getresolved tile): the same icon in every shop type, light or dark, and the
+// same as the browser tab, justmart.exe and the phone home screen. The files
+// are rendered from branding/justmart-icon{,-small}.svg (`make icons`): the
+// SMALL drawing up to 32 px, the FULL one above (the full drawing's thin lines
+// turn muddy at a sidebar's 28 px).
+export const APP_ICON_SMALL = "/favicon.svg";
+export const APP_ICON_FULL = "/app-icon.svg";
 
-// AppIcon is Justmart's app icon: the dark rounded square of the kit's app
-// icon family, with the active pack's glyph (the store mark in retail, the
-// pill in a pharmacy; the same as the browser tab icon). App icons live in the
-// app, not the kit.
 export function AppIcon({ size = "7" }: { size?: "7" | "12" }) {
-  const Glyph = usePack().brand.icon;
   return (
-    <chakra.span
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      boxSize={size}
-      rounded={size === "7" ? "md" : "xl"}
-      bg="gray.800"
-      color="white"
-      flexShrink={0}
+    <chakra.img
+      src={size === "7" ? APP_ICON_SMALL : APP_ICON_FULL}
+      alt=""
       aria-hidden
-    >
-      <Glyph size={size === "7" ? 16 : 26} />
-    </chakra.span>
+      data-testid="app-icon"
+      boxSize={size}
+      flexShrink={0}
+      draggable={false}
+    />
   );
 }

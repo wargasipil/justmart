@@ -28,6 +28,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 WizardStyle=modern
 UninstallDisplayName=Justmart
+; The Justmart app icon (branding/, `make icons`) on the setup program; Apps &
+; features shows the one justmart.exe carries (its embedded resource).
+SetupIconFile=..\..\branding\justmart.ico
+UninstallDisplayIcon={app}\justmart.exe
 
 [Files]
 ; Everything assembled into payload\ by build-windows.ps1.
