@@ -73,14 +73,15 @@ ke pelanggan. Hanya Pemilik dan Admin yang bisa melakukannya.
 
 <Shot name="pesanan-refund" alt="Jendela Refund: alasan dan pilihan kembalikan barang ke stok" />
 
-<Video name="can-an-order-be-cancelled" title="Pesanan yang sudah selesai, bisa dibatalkan? Refund, stok kembali, dan batas 7 hari" />
-
 <Note tone="warning">
 Refund hanya bisa dalam **Batas waktu refund** setelah transaksi, bawaannya 7 hari. Pemilik mengubahnya di
 Pengaturan › Umum (0 = tanpa batas). Setelah lewat, tombol Refund tidak muncul dan halaman menulis "Refund hanya dalam
 N hari setelah transaksi." Refund tidak bisa dibatalkan, dan satu transaksi hanya bisa di-refund sekali.
 </Note>
 
+- Penjualannya tidak dihapus: tetap ada di Riwayat pesanan dengan nomornya, status **Dikembalikan**, dan alasannya.
+- Refund sebagian tidak ada. Bila pelanggan hanya mengembalikan sebagian barang, refund seluruh penjualan lalu buat
+  transaksi baru di Kasir untuk barang yang jadi dibeli.
 - Untuk penjualan tempo, hanya uang yang sudah diterima (uang muka dan cicilan) yang dikembalikan; sisa tagihannya
   dihapus.
 - Refund tercatat pada hari refund dilakukan: laporan hari penjualan itu tidak berubah, angka refund muncul di hari

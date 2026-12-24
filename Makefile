@@ -526,7 +526,7 @@ acceptance-check:
 # throwaway shop (`justdev faq-shop`, 127.0.0.1:18190, seeded fresh into
 # .faq-shop/ every run) - never the dev database, never config.yaml.
 # Narrow to one question with q=<slug substring>. See faq/README.md.
-# Then refresh the manual's copies: python faq/tools/make_manual_video.py --all
+# The user manual plays no videos: these are for the FAQ and YouTube only.
 faq-video: justdev
 	cd frontend_v2 && node node_modules/vite/bin/vite.js build
 	cd frontend_v2 && npx playwright test -c playwright.faq.config.ts $(q)

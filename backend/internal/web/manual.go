@@ -13,10 +13,11 @@ import (
 //
 //	dist_manual/apotek/  -> /manual/apotek/  (pharmacy shops)
 //	dist_manual/toko/    -> /manual/toko/    (retail shops)
-//	dist_manual/videos/  -> /manual/videos/  (FAQ videos both builds play)
 //
 // /manual sends a shop to its own type's build. The manual is for frontend_v2
-// only; the old screens at /lama link to none.
+// only; the old screens at /lama link to none. It has no videos (San's
+// decision for v2.1.0: written steps and screenshots are enough), so
+// /manual/videos/ answers 404 even if a stale dist_manual/videos was copied in.
 //
 //go:embed all:dist_manual
 var manualAssets embed.FS
@@ -59,6 +60,7 @@ func ManualFS() fs.FS {
 //   - /manual/<variant>               -> 302 /manual/<variant>/ (the build's base)
 //   - /manual/<variant>/...           -> that build, as a SPA: a page path
 //     (/manual/toko/kasir) gets its index.html, /manual/toko/assets/* its files
+//   - /manual/videos/...              -> 404 (the manual ships no videos)
 //   - /manual/<anything else>/...     -> 302 /manual/<own>/
 //
 // Without a manual (dist nil) every /manual URL sends the browser to "/".
@@ -78,14 +80,6 @@ func Manual(dist fs.FS, own string) http.Handler {
 		}
 		builds[v] = http.StripPrefix(ManualPrefix+"/"+v, HandlerFS(sub))
 	}
-	// The FAQ videos both builds play, stored once (dist/videos): plain files,
-	// no SPA fallback, so a missing one is a 404.
-	var videos http.Handler
-	if sub, err := fs.Sub(dist, "videos"); err == nil {
-		if _, err := fs.Stat(dist, "videos"); err == nil {
-			videos = http.StripPrefix(ManualPrefix+"/videos", http.FileServerFS(sub))
-		}
-	}
 	home := ManualPrefix + "/" + own + "/"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rest := strings.TrimPrefix(r.URL.Path, ManualPrefix)
@@ -93,8 +87,8 @@ func Manual(dist fs.FS, own string) http.Handler {
 		variant, _, hasSlash := strings.Cut(rest, "/")
 		h, ok := builds[variant]
 		switch {
-		case variant == "videos" && hasSlash && videos != nil:
-			videos.ServeHTTP(w, r)
+		case variant == "videos" && hasSlash:
+			http.NotFound(w, r)
 		case !ok:
 			http.Redirect(w, r, home, http.StatusFound)
 		case !hasSlash:

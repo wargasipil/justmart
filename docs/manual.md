@@ -118,34 +118,22 @@ serves frontend_v2's build only. MAN-14 pins the main limits and the toko words;
   the lists in order. Later shots see what earlier ones made in the same demo shop (an expired lot, an open opname, a
   waiting transfer request, the demo supplier returns, PPh Final switched on).
 
-## FAQ videos in the manual (UM4)
+## No videos in the manual (v2.1.0)
 
-The four FAQ tutorial videos (`faq/videos/<slug>/`, recorded from frontend_v2 by
-`make faq-video` against `justdev faq-shop`, see [videos.md](videos.md)) play in the
-page section each one answers:
+The manual ships **no videos**: its pages are written steps and screenshots (San, 2026-12-24:
+"dont add the video, instruction is enough"; card VM1). UM4 had embedded the four FAQ clips
+(~11 MB of a 41 MB download); they came out with the `<Video>` component, `public/videos`,
+the `/manual/videos/` route (now a 404) and `faq/tools/make_manual_video.py`. The steps the
+clips showed were written into their sections instead (Refund, Akses jarak jauh, Mengimpor
+stok awal dari file, Mencetak label barcode).
 
-| Page › section | Video |
-|---|---|
-| Riwayat pesanan › Refund (pengembalian barang) | `can-an-order-be-cancelled` |
-| Pengaturan › Akses jarak jauh | `how-do-i-add-a-cloudflare-tunnel-token` |
-| Batch › Mengimpor stok awal dari file | `how-do-i-enter-existing-stock` |
-| Produk › Mencetak label barcode | `how-do-i-print-a-product-barcode-label` |
-
-- **`<Video name="<slug>" title="…" />`** ([src/mdx.tsx](../user_manual/src/mdx.tsx)): a
-  `<video controls preload="none">` with a poster, so a page costs nothing until the reader
-  presses play. The title is searchable like a shot's alt text.
-- **One shared copy, committed**: `user_manual/public/videos/<slug>.webm` (VP9 at the
-  capture's 1280x720, 15 fps, ~1.5-3.3 MB) + `<slug>.webp` (the poster, the recorder's
-  `poster` mark). Made by `python faq/tools/make_manual_video.py --all` after a re-record;
-  never hand-made. The build copies `public/videos` ONCE to `dist/videos` (not into each
-  build), served at **`/manual/videos/`** by `internal/web/manual.go` (plain files, 404 when
-  missing); a page reads `BASE_URL + "../videos/"` (dev: `BASE_URL + "videos/"`). Both builds
-  play the same files, so the binary carries ~11 MB of video once, not twice.
-- **Checks**: the build fails on a page playing a video with no copy (same switch as shots,
-  `MANUAL_ALLOW_MISSING_SHOTS=1`); `src/videos.test.ts` (MAN-16) pins which section plays
-  which video in both builds, that each is an FAQ question with a frontend_v2 recorder, and a
-  4 MB budget per copy; `TestManual_ServesTheSharedFaqVideos` (MAN-16) the route; the e2e
-  `TestManual_PagePlaysItsFaqVideo` (MAN-17) plays one in a browser.
+- The FAQ recordings stay where they were, for the FAQ and YouTube: `faq/videos/<slug>/`,
+  `make faq-video`, `justdev faq-shop`, the frontend_v2 recorders ([videos.md](videos.md)).
+  Nothing in `justmart.exe` embeds them.
+- Guards: `user_manual/src/noVideos.test.ts` (MAN-16: no `<Video>` / `<video>` in a page or
+  component, no `public/videos`, no video in `dist` or `dist_manual`) and
+  `TestManual_ServesNoVideos` in `internal/web` (MAN-17: `/manual/videos/...` is a 404, even
+  with a stale videos folder in the embedded build). Bringing videos back is San's call.
 
 ## Guard test
 

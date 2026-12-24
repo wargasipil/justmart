@@ -16,29 +16,27 @@ func manualFS() fstest.MapFS {
 		"toko/index.html":        {Data: []byte("<title>toko</title>")},
 		"toko/assets/t-1.js":     {Data: []byte("toko()")},
 		"toko/shots/retail.webp": {Data: []byte("RIFF")},
-		"videos/faq.webm":        {Data: []byte("WEBM")},
 	}
 }
 
-// The FAQ videos are stored once and served to both builds at /manual/videos/
-// (a page plays BASE_URL + "../videos/<name>.webm"); a missing one is a 404,
-// not a manual page.
+// The manual ships no videos (San's decision for v2.1.0): /manual/videos/...
+// is a 404 in every shop, even when a stale videos folder sits in the
+// embedded build, never a video and never a manual page.
 //
-// acceptance: MAN-16
-func TestManual_ServesTheSharedFaqVideos(t *testing.T) {
+// acceptance: MAN-17
+func TestManual_ServesNoVideos(t *testing.T) {
 	t.Parallel()
-	h := Manual(manualFS(), "toko")
-	if code, body, _ := get(t, h, "/manual/videos/faq.webm"); code != http.StatusOK || body != "WEBM" {
-		t.Fatalf("video: %d %q", code, body)
-	}
-	if code, _, _ := get(t, h, "/manual/videos/missing.webm"); code != http.StatusNotFound {
-		t.Fatalf("missing video: %d", code)
-	}
-	// Without a videos folder, /manual/videos/... is just an unknown build.
-	noVideos := manualFS()
-	delete(noVideos, "videos/faq.webm")
-	if code, _, hdr := get(t, Manual(noVideos, "toko"), "/manual/videos/faq.webm"); code != http.StatusFound || hdr.Get("Location") != "/manual/toko/" {
-		t.Fatalf("no videos: %d %q", code, hdr.Get("Location"))
+	stale := manualFS()
+	stale["videos/faq.webm"] = &fstest.MapFile{Data: []byte("WEBM")}
+	for _, dist := range []fstest.MapFS{manualFS(), stale} {
+		for _, own := range manualVariants {
+			h := Manual(dist, own)
+			for _, p := range []string{"/manual/videos/faq.webm", "/manual/videos/can-an-order-be-cancelled.webm", "/manual/videos/"} {
+				if code, body, _ := get(t, h, p); code != http.StatusNotFound || strings.Contains(body, "WEBM") {
+					t.Fatalf("own=%s %s: %d %q", own, p, code, body)
+				}
+			}
+		}
 	}
 }
 

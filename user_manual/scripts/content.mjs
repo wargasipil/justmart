@@ -229,8 +229,7 @@ export function searchDocs(page, mdx, variant) {
       cur = { anchor: h.id, heading: h.text, lines: [] };
       continue;
     }
-    // <Shot name=".." alt="text" /> and <Video name=".." title="text" />: the
-    // alt / title text is searchable too.
+    // <Shot name=".." alt="text" />: the alt text is searchable too.
     const alt = /(?:alt|title)=["']([^"']*)["']/.exec(line);
     cur.lines.push(alt ? alt[1] : line.replace(/^#{3,6}\s+/, "").replace(/^[-*>|]\s*|^\d+\.\s*/, ""));
   }
@@ -276,45 +275,6 @@ export function missingShots(variant, catalog = readCatalog()) {
     const src = variantSource(readPage(p.slug), variant);
     for (const name of shotNames(src)) {
       for (const w of SHOT_WIDTHS) if (!existsSync(shotPath(type, name, w))) out.push(`${p.slug}: shots/${type}/${name}-${w}.webp`);
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------- videos
-
-// The FAQ tutorial videos (faq/videos/<name>/, recorded from frontend_v2 by
-// `make faq-video`) a page plays: <Video name="..." title="..." />. The
-// manual ships a compact copy of each, public/videos/<name>.webm, and its
-// poster frame, public/videos/<name>.webp (faq/tools/make_manual_video.py).
-// One copy serves both builds (dist/videos -> /manual/videos/): the videos
-// are recorded in one shop, and the binary embeds both builds.
-
-/** The videos a page plays. @param {string} mdx */
-export function videoNames(mdx) {
-  return [...mdx.matchAll(/<Video\s+[^>]*name=["']([\w-]+)["']/g)].map((m) => m[1]);
-}
-
-/** @param {string} name @param {"webm" | "webp"} ext */
-export function videoPath(name, ext) {
-  return join(ROOT, "public", "videos", `${name}.${ext}`);
-}
-
-/** The FAQ question folder a video comes from. @param {string} name */
-export function faqQuestionPath(name) {
-  return join(ROOT, "..", "faq", "videos", name, "question.md");
-}
-
-/**
- * Videos a build is missing (page -> file), for the build's check and tests.
- * @param {Variant} variant
- */
-export function missingVideos(variant, catalog = readCatalog()) {
-  const out = [];
-  for (const p of pagesFor(variant, catalog)) {
-    const src = variantSource(readPage(p.slug), variant);
-    for (const name of videoNames(src)) {
-      for (const ext of /** @type {const} */ (["webm", "webp"])) if (!existsSync(videoPath(name, ext))) out.push(`${p.slug}: videos/${name}.${ext}`);
     }
   }
   return out;

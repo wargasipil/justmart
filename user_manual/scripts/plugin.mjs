@@ -7,9 +7,8 @@
 //                           build time: the browser only loads it (offline).
 //  - remarkHeadingIds       the id of every heading, from scripts/content.mjs
 //                           (the same function the app's guard test uses).
-//  - public/                copied without the other type's screenshots and
-//                           without videos/ (shared: dist/videos, build.mjs).
-//  - buildStart             fails on a missing screenshot or FAQ video.
+//  - public/                copied without the other type's screenshots.
+//  - buildStart             fails on a missing screenshot.
 
 import { cpSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +18,6 @@ import {
   allSearchDocs,
   headingOf,
   missingShots,
-  missingVideos,
   pageFile,
   pagesFor,
   readCatalog,
@@ -102,24 +100,13 @@ export function manualPlugin(variant) {
       } else if (missing.length) {
         this.error(`screenshots missing for /manual/${variant} (run \`justdev manual-shots\`):\n  ${missing.join("\n  ")}`);
       }
-      // The FAQ videos a page plays (python faq/tools/make_manual_video.py).
-      const videos = missingVideos(variant);
-      if (videos.length && process.env.MANUAL_ALLOW_MISSING_SHOTS === "1") {
-        this.warn(`videos missing for /manual/${variant} (allowed by MANUAL_ALLOW_MISSING_SHOTS):\n  ${videos.join("\n  ")}`);
-      } else if (videos.length) {
-        this.error(`videos missing for /manual/${variant} (run \`make faq-video\`, then \`python faq/tools/make_manual_video.py --all\`):\n  ${videos.join("\n  ")}`);
-      }
     },
-    // public/ minus the other types' screenshots (shots/<type>/...) and minus
-    // videos/: the FAQ videos are the same for both types, so scripts/build.mjs
-    // copies them ONCE to dist/videos (served at /manual/videos/), rather than
-    // twice into a binary that embeds both builds.
+    // public/ minus the other types' screenshots (shots/<type>/...).
     writeBundle() {
       const pub = join(ROOT, "public");
       if (!existsSync(pub)) return;
       const mine = VARIANTS[variant].type;
       for (const e of readdirSync(pub, { withFileTypes: true })) {
-        if (e.name === "videos") continue;
         if (e.name === "shots" && e.isDirectory()) {
           if (existsSync(join(pub, "shots", mine))) cpSync(join(pub, "shots", mine), join(outDir, "shots", mine), { recursive: true });
           continue;

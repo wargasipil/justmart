@@ -11,8 +11,7 @@ faq/videos/<question-slug>/
   thumbnail.jpg    GITIGNORED — 1280x720 upload thumbnail, from faq/tools/make_thumbnail.py
 
 faq/assets/music/   the looping bed every video is scored with (generated — see its README)
-faq/tools/          make_music.py (the bed), make_thumbnail.py (upload thumbnails),
-                    make_manual_video.py (the user manual's copy of each video)
+faq/tools/          make_music.py (the bed), make_thumbnail.py (upload thumbnails)
 ```
 
 **The renders are not committed.** `tutorial.webm` and `thumbnail.jpg` are
@@ -33,64 +32,12 @@ output. The music bed is the one generated asset that stays tracked — it is
 small, shared by every video, and changes only when someone edits the
 generator.
 
-## In the user manual
+## Not in the user manual
 
-Each video also plays in the manual page section it answers (`<Video name="<slug>"
-title="..." />` in `user_manual/src/pages/*.mdx`; see [docs/manual.md](../docs/manual.md)).
-The manual does not ship `tutorial.webm` (a 720p VP8 capture, 5-15 MB): it ships a
-compact VP9 copy at the same frame size plus a poster frame, **committed** like the
-manual's screenshots, because the manual is embedded in `justmart.exe`:
-
-```sh
-python faq/tools/make_manual_video.py --all   # -> user_manual/public/videos/<slug>.{webm,webp}
-```
-
-The manual's build fails when a page plays a video that has no copy, and
-`user_manual/src/videos.test.ts` (MAN-16) pins which page plays which video and the
-size budget (4 MB each).
-
-## Publishing
-
-`youtube.md` and `thumbnail.jpg` only exist for questions actually uploaded
-somewhere. Both are generated or written per question — the thumbnail comes from
-a frame of that question's own video:
-
-```sh
-python faq/tools/make_thumbnail.py <slug>              # -> faq/videos/<slug>/thumbnail.jpg
-python faq/tools/make_thumbnail.py <slug> --variant c  # alternate design
-```
-
-Two constraints worth knowing before designing one. A thumbnail is read at about
-**168 px wide**, so the hero line is two short words and the screenshot is
-cropped to a single element — a whole app screenshot scaled down is a grey
-smear. And the thumbnail text must not repeat the title: the title asks, the
-thumbnail answers.
-
-## Why the video is a recording, not a mockup
-
-`tutorial.webm` is captured by driving the actual running app with Playwright —
-same UI, same backend, same rules. Nothing in it is drawn or re-created, so a
-video cannot quietly disagree with the product. When the UI changes, you
-re-record instead of redrawing, and if the flow no longer works the recorder
-fails loudly rather than shipping a lie.
-
-## Where the recorders live
-
-In [`frontend_v2/tests/faq/`](../frontend_v2/tests/faq/), one `<question-slug>.rec.ts`
-per question, sharing [`_recorder.ts`](../frontend_v2/tests/faq/_recorder.ts), run by
-[`frontend_v2/playwright.faq.config.ts`](../frontend_v2/playwright.faq.config.ts).
-They record frontend_v2, the screens every shop runs since v2.0.0.
-
-They sit under `frontend_v2/` only because that is where `node_modules` resolves
-from — a recorder in `faq/` could not `import { test } from "@playwright/test"`.
-The artifact they produce is what lives here.
-
-**They are not tests.** They assert nothing and run for minutes. They are named
-`*.rec.ts`, so neither vitest (`src/**/*.test.ts`) nor any test config picks them up.
-
-The old screens' recorders (`frontend/tests/faq/*.spec.ts`, `make faq-video-lama`)
-remain for five questions that have no folder here yet; port one to frontend_v2
-before giving it a folder.
+The user manual plays no videos (San's decision for v2.1.0): its pages are written
+steps and screenshots, and nothing here is embedded in `justmart.exe`. These videos
+are for the FAQ and YouTube. See [docs/manual.md](../docs/manual.md) "No videos in
+the manual".
 
 ## Re-recording
 
@@ -99,7 +46,6 @@ One command, from nothing running, no password needed:
 ```sh
 make faq-video                        # every question
 make faq-video q=can-an-order         # just the ones matching a slug substring
-python faq/tools/make_manual_video.py --all   # then refresh the manual's copies
 ```
 
 It builds frontend_v2 and `bin/justdev`, then the config's `webServer` runs
@@ -147,11 +93,8 @@ cycle each. The steps it follows, for when you are doing it by hand:
    (title card before the first paint, no white flash), then narrate with the
    `_recorder` helpers: `say` for a caption, `spotlight` to ring what you are
    talking about, `click`/`type`/`paste` to move the synthetic cursor, and
-   `stage.mark(name)` at the moments a thumbnail or the manual's poster should
-   show. `save()` scores it and writes `tutorial.webm` + `marks.json`.
+   `stage.mark(name)` at the moments a thumbnail should show. `save()` scores it and writes `tutorial.webm` + `marks.json`.
 3. Record it and watch it once end to end.
-4. Play it in the manual: a `<Video>` in the page section it answers, then
-   `make_manual_video.py <slug>` (see "In the user manual").
 
 **Show the boundary, not just the happy path.** Most of these questions are
 really about when something is *not* allowed — that half is what stops someone

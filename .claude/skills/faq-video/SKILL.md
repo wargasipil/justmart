@@ -145,10 +145,8 @@ make faq-video q=<slug>
 
 It builds frontend_v2 + `bin/justdev`, starts the faq-shop on 127.0.0.1:18190,
 records, and stops it: nothing to set up, nothing left running, no password
-(recorders sign in over the API). Then put the video in its manual page: a
-`<Video name="<slug>" title="…" />` in the section it answers, and
-`python faq/tools/make_manual_video.py <slug>` (docs/manual.md "FAQ videos in
-the manual").
+(recorders sign in over the API). The user manual plays no videos (San,
+v2.1.0): do not add one there (docs/manual.md "No videos in the manual").
 
 ## Phase 4 — Watch the take (do not skip)
 
@@ -237,5 +235,4 @@ re-implement them, and do not undo them.
 - [ ] No leftover dev servers (the config handles this — verify if you started
       any by hand).
 - [ ] `npx tsc -p tests/tsconfig.json` passes in `frontend_v2/`.
-- [ ] The video plays in its manual page (`<Video>`, `make_manual_video.py`,
-      `user_manual/src/videos.test.ts` updated).
+- [ ] Nothing added to `user_manual/` (the manual ships no videos, MAN-16).

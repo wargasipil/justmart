@@ -5,7 +5,7 @@ import { Only, useVariant, W } from "./variant";
 
 // The MDX components: every Markdown element of a page rendered with Chakra
 // and the kit's tokens (the kit docs site's set), plus the manual's own:
-// <Only>, <W>, <Shot>, <Video>, <Steps>, <Note>, <Roles>. Heading ids come from the
+// <Only>, <W>, <Shot>, <Steps>, <Note>, <Roles>. Heading ids come from the
 // build (scripts/plugin.mjs remarkHeadingIds), never from the browser, so the
 // app's "?" links and the guard test agree with what the page renders.
 
@@ -24,27 +24,6 @@ export function Shot({ name, alt }: { name: string; alt: string }) {
       </Box>
       <Text as="figcaption" fontSize="sm" color="ink.muted" mt="2">
         {alt}
-      </Text>
-    </Box>
-  );
-}
-
-// A FAQ tutorial video (faq/videos/<name>, a recording of the real app,
-// `make faq-video`), played in the page. preload="none": nothing is fetched
-// until the reader presses play; the poster is one frame of the video.
-export function Video({ name, title }: { name: string; title: string }) {
-  // Built: one shared copy for both builds at /manual/videos/ (BASE_URL is
-  // /manual/<build>/). Dev: Vite serves public/ under the base.
-  const src = (ext: string) => `${import.meta.env.BASE_URL}${import.meta.env.DEV ? "" : "../"}videos/${name}.${ext}`;
-  return (
-    <Box as="figure" my="5" data-video={name}>
-      <Box borderWidth="1px" borderColor="border" rounded="md" overflow="hidden" bg="black">
-        <video controls preload="none" poster={src("webp")} title={title} style={{ display: "block", width: "100%", height: "auto", aspectRatio: "16 / 9" }}>
-          <source src={src("webm")} type="video/webm" />
-        </video>
-      </Box>
-      <Text as="figcaption" fontSize="sm" color="ink.muted" mt="2">
-        Video: {title}
       </Text>
     </Box>
   );
@@ -85,7 +64,6 @@ export const mdxComponents = {
   Only,
   W,
   Shot,
-  Video,
   Note,
   Roles,
   h1: (p: ComponentProps<"h1">) => (
