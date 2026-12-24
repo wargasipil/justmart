@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Flex,
@@ -18,6 +19,7 @@ import type { Sale } from "../gen/pos_iface/v1/sale_pb";
 import { toast } from "../lib/toaster";
 import { useAuth } from "../lib/auth";
 import { takeResepRoundTrip } from "../lib/posStorage";
+import { NEW_KASIR } from "../lib/shiftGate";
 import { WAREHOUSE_KEY } from "../lib/transport";
 import { useBusinessMode } from "../queries/settings";
 import {
@@ -37,6 +39,7 @@ import { usePosCart } from "./pos/usePosCart";
 import { usePosPayment } from "./pos/usePosPayment";
 import { usePosRxFlow } from "./pos/usePosRxFlow";
 import { usePosSearch } from "./pos/usePosSearch";
+import { usePosShift } from "./pos/usePosShift";
 import { usePosWarehouseGate } from "./pos/usePosWarehouseGate";
 
 // Cart/preference persistence lives in lib/posStorage.ts; the receipt-printer
@@ -71,6 +74,10 @@ export default function Pos() {
   } = usePosWarehouseGate({ discardActiveSale: cart.discard });
   const { connectors, choices, hasPrinters, printerValue, onPickPrinter, printerTarget } =
     usePosPrinter();
+  // "Wajib buka kasir" (v2.0.3): shifts are opened in the new Kasir; this
+  // till books a sale into the open shift and, with the setting on and no
+  // shift open, says so instead of failing at payment.
+  const shift = usePosShift(currentWarehouse);
 
   // Mount: restore a preserved DRAFT cart if we're returning from the
   // create-resep page (?attachRx=<id>), otherwise start a fresh draft. When an
@@ -171,11 +178,12 @@ export default function Pos() {
   };
 
   const doComplete = async () => {
-    if (!pay.canComplete || !sale) return;
+    if (!pay.canComplete || !sale || shift.blocked) return;
     const done = await cart.complete(
       pay.paymentSource,
       BigInt(pay.paidNum),
       pay.credit ? { dueDate: pay.dueDate, downPayment: BigInt(pay.downNum) } : undefined,
+      shift.shiftId,
     );
     if (!done) return;
     if (done.sale) setCompletedSale(done.sale);
@@ -217,7 +225,13 @@ export default function Pos() {
   }
 
   return (
-    <Flex direction="column" h="100vh" bg="bg">
+    <Flex
+      direction="column"
+      h="100vh"
+      bg="bg"
+      // The till's shift as read (tests wait on it): loading / open / none.
+      data-shift={shift.loading ? "loading" : shift.shiftId ? "open" : "none"}
+    >
       {/* Header strip */}
       <Flex
         align="center"
@@ -288,6 +302,19 @@ export default function Pos() {
 
         {/* Cart panel */}
         <Flex flex="2" direction="column" minW="360px">
+          {shift.blocked && (
+            <Alert.Root status="warning" borderRadius="0" data-testid="pos-shift-closed">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>{t("pos.shiftGate.title")}</Alert.Title>
+                <Alert.Description>{t("pos.shiftGate.text")}</Alert.Description>
+              </Alert.Content>
+              {/* Outside /lama: a full page load into the new screens. */}
+              <Button asChild size="sm" colorPalette="blue" alignSelf="center">
+                <a href={NEW_KASIR}>{t("pos.shiftGate.open")}</a>
+              </Button>
+            </Alert.Root>
+          )}
           <Box px={4} py={3} borderBottomWidth="1px">
             <Flex justify="space-between" align="center">
               <Text fontWeight="semibold">{t("pos.cart")}</Text>
@@ -345,7 +372,7 @@ export default function Pos() {
               setDownPayment: pay.setDownPayment,
               hasCustomer: pay.hasCustomer,
             }}
-            canComplete={pay.canComplete}
+            canComplete={pay.canComplete && !shift.blocked}
             completing={cart.completing}
           />
 

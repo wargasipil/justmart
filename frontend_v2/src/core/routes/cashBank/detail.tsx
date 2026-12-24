@@ -1,6 +1,16 @@
 import { type DetailActions, type DetailTabTree, icons, type Lang, type WarningItem } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, CalculatorIcon, CalendarRangeIcon, LayoutGridIcon, ListChecksIcon, ListIcon } from "lucide-react";
+import {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
+  ArrowLeftRightIcon,
+  CalculatorIcon,
+  CalendarRangeIcon,
+  FlagIcon,
+  LayoutGridIcon,
+  ListChecksIcon,
+  ListIcon,
+} from "lucide-react";
 
 import type { MoneyAccount } from "./model";
 
@@ -58,12 +68,15 @@ export interface HeaderHandlers {
   move(): void;
   record(): void;
   edit(): void;
+  // Saldo awal (v2.0.3): set or correct the opening balance.
+  opening(): void;
   archive(): void;
   restore(): void;
 }
 
 // headerActions: Catat transaksi is the solid main action, Pindahkan the fast
-// outline one; Ubah and Arsipkan (red, it asks first) sit in "...". An
+// outline one; Ubah, Saldo awal and Arsipkan (red, it asks first) sit in
+// "...". An
 // archived account offers only Ubah and Pulihkan. Every one is a write, so
 // Admin (canWrite false) gets none.
 export function headerActions(t: TFunction, a: MoneyAccount, h: HeaderHandlers, canWrite = true): DetailActions {
@@ -75,6 +88,10 @@ export function headerActions(t: TFunction, a: MoneyAccount, h: HeaderHandlers, 
   return {
     main: { value: "record", label: t(`${K}record`), icon: <icons.add />, onSelect: h.record },
     others: [{ value: "move", label: t(`${K}moveShort`), icon: <ArrowLeftRightIcon />, onSelect: h.move }],
-    more: [edit, { value: "archive", label: t(`${K}row.archive`), icon: <ArchiveIcon />, destructive: true, onSelect: h.archive }],
+    more: [
+      edit,
+      { value: "opening", label: t(`${K}openingSet.menu`), icon: <FlagIcon />, onSelect: h.opening },
+      { value: "archive", label: t(`${K}row.archive`), icon: <ArchiveIcon />, destructive: true, onSelect: h.archive },
+    ],
   };
 }

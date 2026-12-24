@@ -243,6 +243,15 @@
     "noteLine": "count {{count}}",
     "readOnly": "Only the owner can count the cash. Earlier counts are below."
   },
+  "openingSet": {
+    "menu": "Opening balance",
+    "title": "Opening balance of {{name}}",
+    "description": "The money in this account when the app started recording it. The old opening balance is cancelled and replaced; the balance of every later day follows.",
+    "noteHint": "E.g. the drawer count when the shop started using the app",
+    "save": "Save opening balance",
+    "done": "Opening balance of {{name}} saved: {{amount}}",
+    "same": "The opening balance did not change"
+  },
   "form": {
     "moveTitle": "Move money",
     "moveDescription": "From one account to another, for example a cash deposit at the bank.",

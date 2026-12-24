@@ -29,6 +29,18 @@ Change the password: open config.yaml in a text editor, edit
 reset on the next start - config.yaml is the source of truth for this account.)
 
 
+FORGOT THE OWNER PASSWORD?
+--------------------------
+For the account in config.yaml: read or change "owner_password:" there and
+restart Justmart (it also turns that account on again as an owner).
+For any other Pemilik (owner) when no other owner can make a reset token in
+the app: double-click  "justmart-reset-password.bat"  in this folder, type the
+owner's email, and open the link it prints in the browser on THIS PC while
+Justmart runs. The link works once and for 24 hours; a switched-off account is
+turned on again. Only someone at this PC can do this (it reads the database
+directly), and it is written in the log.
+
+
 WHERE IS MY DATA?
 -----------------
    justmart.db          <- your whole database (one file, next to justmart.exe)

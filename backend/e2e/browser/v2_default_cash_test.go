@@ -51,6 +51,9 @@ func TestV2Fin_DefaultCashAccountBellAndSale(t *testing.T) {
 	stinShot(p, "fin43-bell-1280")
 	p.Text(title).First().Click()
 	p.ExpectURL(`/cash-bank/` + regexp.QuoteMeta(kasID) + `$`)
+	// v2.0.3: the link opens the account's Saldo awal (FIN-59).
+	san_e2e.Expect(p.Role("dialog", "Saldo awal "+kasName)).ToBeVisible()
+	p.Role("dialog", "Saldo awal "+kasName).Role("button", "Batal").Click()
 	san_e2e.Expect(p.Role("heading", kasName)).ToBeVisible()
 
 	// It is listed in Kas & bank.

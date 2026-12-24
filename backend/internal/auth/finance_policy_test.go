@@ -28,7 +28,7 @@ func TestFinancePolicy_OwnerMovesMoneyAdminReadsTillNothing(t *testing.T) {
 		"RecordCapital", "ReconcileAccount", "SetWarehouseAccounts",
 		"RecordIncome", "RecordExpense", "ReverseEntry", "CreateFinanceCategory", "UpdateFinanceCategory",
 		"ArchiveFinanceCategory", "RestoreFinanceCategory", "CloseBooks", "ReopenBooks",
-		"CreateFixedAsset", "UpdateFixedAsset", "DisposeFixedAsset", "PayTax"}
+		"CreateFixedAsset", "UpdateFixedAsset", "DisposeFixedAsset", "PayTax", "SetOpeningBalance"}
 
 	for _, name := range reads {
 		p, ok := policy[svc+name]

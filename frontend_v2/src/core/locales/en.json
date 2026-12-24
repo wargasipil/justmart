@@ -132,7 +132,8 @@
       "notInPack": "This feature is not part of this shop's business type.",
       "invalidField_min_len": "{{field}} must be at least {{min}} characters",
       "invalidField_not_before_start": "{{field}} cannot be before the start date",
-      "invalidField_format": "{{field}} is not in the right format"
+      "invalidField_format": "{{field}} is not in the right format",
+      "invalidField_not_after_first_entry": "The opening balance date cannot be after this account's first movement ({{value}})"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} is already used by {{productName}}",
@@ -515,7 +516,8 @@
       "currentPasswordWrong": "The current password is wrong.",
       "resetTokenInvalid": "Unknown token. Check it again, or ask the shop owner for a new one.",
       "resetTokenUsed": "This token was already used on {{usedUnix}}. Ask the shop owner for a new one.",
-      "resetTokenExpired": "This token expired on {{expiredUnix}} (it lasts 24 hours). Ask the shop owner for a new one."
+      "resetTokenExpired": "This token expired on {{expiredUnix}} (it lasts 24 hours). Ask the shop owner for a new one.",
+      "lastOwner": "{{userName}} is the only active Owner. Make another user an Owner first, so the shop is not locked out."
     },
     "settingsService": {
       "businessTypeInConfig": "This shop's business type ({{businessType}}) is set in config.yaml (business.type), not in Settings.",

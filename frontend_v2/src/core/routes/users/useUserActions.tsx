@@ -27,9 +27,10 @@ export interface UserActions {
 }
 
 // useUserActions holds the users screen's dialogs and actions, shared by the
-// list's row menu and the detail page's header. The old frontend let the owner
-// change their own role and switch their own account off (neither it nor the
-// server stops it), so this does too — with a warning in the confirm.
+// list's row menu and the detail page's header. The owner may change their own
+// role and switch their own account off (with a warning in the confirm) as
+// long as another active Pemilik remains; the server refuses the last one
+// (user.last_owner, v2.0.3) and the failure toast says why.
 export function useUserActions(): { actions: UserActions; dialogs: ReactNode } {
   const { t } = useTranslation();
   const navigate = useNavigate();

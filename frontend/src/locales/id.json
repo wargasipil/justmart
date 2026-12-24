@@ -753,6 +753,11 @@
     "dashboardSales": "Transaksi hari ini",
     "dashboardItems": "Item terjual hari ini",
     "shortcutHints": "F2 cari · F4 pelanggan · F5 resep · F8 selesai · Esc bersihkan",
+    "shiftGate": {
+      "title": "Kasir belum dibuka",
+      "text": "Toko ini mewajibkan buka kasir sebelum menjual. Buka kasir di tampilan baru, lalu kembali ke sini.",
+      "open": "Buka kasir di tampilan baru"
+    },
     "selectWarehouse": "Pilih gudang",
     "selectWarehouseHint": "Pilih gudang tempat Anda menjual.",
     "needsRx": "perlu resep",
@@ -1462,6 +1467,7 @@
       "cashCountInvalid": "Periksa jumlah uang kertas dan koin.",
       "cashCountCashOnly": "Hitung kas hanya untuk akun kas.",
       "periodClosed": "Buku sudah ditutup untuk tanggal ini. Pilih tanggal yang lebih baru atau buka kembali buku.",
+      "openingAfterEntries": "Tanggal saldo awal tidak boleh sesudah transaksi pertama akun ini.",
       "closeDateInvalid": "Pilih tanggal sebelum hari ini.",
       "booksAlreadyClosed": "Buku sudah ditutup sampai tanggal ini.",
       "booksNotClosed": "Buku belum ditutup.",
@@ -1565,7 +1571,8 @@
       "emailTaken": "Email ini sudah terdaftar",
       "roleNotInPack": "Peran ini tidak tersedia untuk jenis usaha toko ini.",
       "notFound": "Pengguna tidak ditemukan.",
-      "changePasswordNotAllowed": "Hanya pemilik yang bisa mengganti kata sandi pengguna lain."
+      "changePasswordNotAllowed": "Hanya pemilik yang bisa mengganti kata sandi pengguna lain.",
+      "lastOwner": "Ini satu-satunya Pemilik yang aktif. Jadikan pengguna lain Pemilik dulu, supaya toko tidak terkunci."
     },
     "auth": {
       "currentPasswordWrong": "Kata sandi saat ini salah",

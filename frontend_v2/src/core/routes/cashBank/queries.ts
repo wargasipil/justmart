@@ -11,6 +11,7 @@ import {
   type RecordExpenseRequestSchema,
   type RecordIncomeRequestSchema,
   type ReverseEntryRequestSchema,
+  type SetOpeningBalanceRequestSchema,
   type SetWarehouseAccountsRequestSchema,
   type TransferFundsRequestSchema,
   type UpdateAccountRequestSchema,
@@ -20,6 +21,7 @@ import {
 
 import { financeClient } from "../../lib/clients";
 import { PAGE_SIZE } from "./format";
+import { openingOf } from "./opening";
 import {
   accountOf,
   type CategoryKindName,
@@ -124,8 +126,9 @@ export interface AccountData {
   monthOut: bigint;
   // txnCount is every movement of the account.
   txnCount: number;
-  // The opening balance and its moment (0 and the creation time when the
-  // account opened empty: the server posts no OPENING_BALANCE row for 0).
+  // The opening balance in force and its moment (opening.ts openingOf: the
+  // opening entries not undone by a correction; the creation time when
+  // there is none).
   openingBalance: bigint;
   openingAt: bigint;
   // reconcileDue: a cash drawer not counted for 7 days, a bank or wallet not
@@ -142,21 +145,23 @@ export function useMoneyAccount(id: string) {
         financeClient.getAccount({ id }),
         takingsAccounts(),
         financeClient.listAccountEntries({ accountId: id, limit: 1 }),
-        financeClient.listAccountEntries({ accountId: id, kinds: [EntryKind.OPENING_BALANCE], limit: 1 }),
+        // Every opening row: a corrected opening (Saldo awal, SetOpeningBalance)
+        // leaves the old one and its cancellation behind.
+        financeClient.listAccountEntries({ accountId: id, kinds: [EntryKind.OPENING_BALANCE], limit: 200 }),
         // One row is enough: the month's in / out come as the server's sums
         // over every movement of the month (monthFlows), not from the rows.
         financeClient.listAccountEntries({ accountId: id, fromUnix: BigInt(month.from), toUnix: BigInt(month.to), limit: 1 }),
       ]);
       if (!res.account) throw new Error("account not found");
       const account = accountOf(res.account, takings, all.entries[0]?.occurredAt ?? 0n);
-      const open = opening.entries[0];
+      const open = openingOf(opening.entries, account.createdAt);
       return {
         account,
         ...monthFlows(thisMonth),
         txnCount: all.total,
-        openingBalance: open?.amount ?? 0n,
-        openingAt: open?.occurredAt ?? account.createdAt,
-        reconcileDue: reconcileDue(account, open?.occurredAt ?? 0n, unixOfDate(new Date())),
+        openingBalance: open.balance,
+        openingAt: open.at,
+        reconcileDue: reconcileDue(account, opening.entries.length ? open.at : 0n, unixOfDate(new Date())),
       };
     },
     enabled: !!id,
@@ -309,6 +314,17 @@ export function useArchiveAccount() {
 export function useUnarchiveAccount() {
   const invalidate = useInvalidateMoney();
   return useMutation({ mutationFn: (id: string) => financeClient.restoreAccount({ id }), onSuccess: () => invalidate() });
+}
+
+// useSetOpeningBalance is "Saldo awal" on an existing account (v2.0.3): the
+// dialog shows a refusal on its field.
+export function useSetOpeningBalance() {
+  const invalidate = useInvalidateMoney();
+  return useMutation({
+    mutationFn: (req: MessageInitShape<typeof SetOpeningBalanceRequestSchema>) => financeClient.setOpeningBalance(req),
+    onSuccess: () => invalidate(),
+    ...silent,
+  });
 }
 
 export function useRecordCapital() {

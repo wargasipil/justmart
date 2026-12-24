@@ -214,6 +214,9 @@ message CurrentPasswordWrongErr {}
 message ResetTokenInvalidErr {}
 message ResetTokenUsedErr { int64 used_unix = 1; }
 message ResetTokenExpiredErr { int64 expired_unix = 1; }
+// SetUserActive / UpdateUserRole would leave the shop without an active
+// Pemilik (v2.0.3): the last active owner cannot be deactivated or demoted.
+message LastOwnerErr { string user_id = 1; string user_name = 2; }
 
 message UserServiceErr {
   oneof error {
@@ -222,5 +225,6 @@ message UserServiceErr {
     ResetTokenInvalidErr reset_token_invalid = 3;
     ResetTokenUsedErr reset_token_used = 4;
     ResetTokenExpiredErr reset_token_expired = 5;
+    LastOwnerErr last_owner = 6;
   }
 }

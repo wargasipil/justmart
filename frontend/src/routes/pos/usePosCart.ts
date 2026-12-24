@@ -263,6 +263,8 @@ export function usePosCart() {
       paymentSource: PaymentSource,
       paidAmount: bigint,
       credit?: { dueDate: string; downPayment: bigint },
+      // The till's open shift (usePosShift; "" = none).
+      shiftId = "",
     ): Promise<{ sale?: Sale } | null> =>
       enqueue(async () => {
         const s = saleRef.current;
@@ -272,6 +274,7 @@ export function usePosCart() {
             saleId: s.id,
             paymentSource,
             paidAmount,
+            shiftId,
             ...(credit ? { isCredit: true, dueDate: credit.dueDate, downPayment: credit.downPayment } : {}),
           });
           apply(null);

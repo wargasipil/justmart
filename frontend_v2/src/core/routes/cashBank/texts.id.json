@@ -243,6 +243,15 @@
     "noteLine": "hitungan {{count}}",
     "readOnly": "Hanya pemilik yang bisa menghitung kas. Hitungan sebelumnya ada di bawah."
   },
+  "openingSet": {
+    "menu": "Saldo awal",
+    "title": "Saldo awal {{name}}",
+    "description": "Uang di akun ini saat mulai dicatat di aplikasi. Saldo awal yang lama dibatalkan dan diganti; saldo semua hari sesudahnya ikut menyesuaikan.",
+    "noteHint": "Mis. hasil hitung laci saat mulai memakai aplikasi",
+    "save": "Simpan saldo awal",
+    "done": "Saldo awal {{name}} disimpan: {{amount}}",
+    "same": "Saldo awal tidak berubah"
+  },
   "form": {
     "moveTitle": "Pindahkan uang",
     "moveDescription": "Dari satu akun ke akun lain, misalnya setor kas ke bank.",

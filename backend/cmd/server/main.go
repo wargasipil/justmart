@@ -30,7 +30,7 @@ func main() {
 	// --csv -` piped into a file would start with a JSON log line, so its
 	// diagnostics go to stderr instead.
 	logOut := io.Writer(os.Stdout)
-	if slices.Contains(os.Args[1:], discountToGrosirCmd.Name) {
+	if slices.Contains(os.Args[1:], discountToGrosirCmd.Name) || slices.Contains(os.Args[1:], resetPasswordCmd.Name) {
 		logOut = os.Stderr
 	}
 	logger := slog.New(slog.NewJSONHandler(logOut, &slog.HandlerOptions{Level: slog.LevelInfo}))
@@ -48,7 +48,7 @@ func main() {
 			},
 		},
 		Action:   serve, // default action: run the server
-		Commands: []*cli.Command{migrateCmd, discountToGrosirCmd},
+		Commands: []*cli.Command{migrateCmd, discountToGrosirCmd, resetPasswordCmd},
 	}
 
 	if err := cmd.Run(context.Background(), os.Args); err != nil {

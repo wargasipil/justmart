@@ -133,7 +133,7 @@ describe("default cash account notice", () => {
       detail: "v2.bell.defaultCashDetail|",
       status: "info",
       unread: true,
-      href: "/cash-bank/acc-1",
+      href: "/cash-bank/acc-1?opening=1",
     });
     expect(defaultCashNotes([row()], new Set([defaultCashSeenKey("acc-1")]), t, now)[0].unread).toBe(false);
   });

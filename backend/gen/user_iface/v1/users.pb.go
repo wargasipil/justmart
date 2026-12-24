@@ -1654,6 +1654,60 @@ func (x *ResetTokenExpiredErr) GetExpiredUnix() int64 {
 	return 0
 }
 
+// SetUserActive / UpdateUserRole would leave the shop without an active
+// Pemilik (v2.0.3): the last active owner cannot be deactivated or demoted.
+type LastOwnerErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	UserName      string                 `protobuf:"bytes,2,opt,name=user_name,json=userName,proto3" json:"user_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LastOwnerErr) Reset() {
+	*x = LastOwnerErr{}
+	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LastOwnerErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LastOwnerErr) ProtoMessage() {}
+
+func (x *LastOwnerErr) ProtoReflect() protoreflect.Message {
+	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LastOwnerErr.ProtoReflect.Descriptor instead.
+func (*LastOwnerErr) Descriptor() ([]byte, []int) {
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *LastOwnerErr) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *LastOwnerErr) GetUserName() string {
+	if x != nil {
+		return x.UserName
+	}
+	return ""
+}
+
 type UserServiceErr struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Error:
@@ -1663,6 +1717,7 @@ type UserServiceErr struct {
 	//	*UserServiceErr_ResetTokenInvalid
 	//	*UserServiceErr_ResetTokenUsed
 	//	*UserServiceErr_ResetTokenExpired
+	//	*UserServiceErr_LastOwner
 	Error         isUserServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1670,7 +1725,7 @@ type UserServiceErr struct {
 
 func (x *UserServiceErr) Reset() {
 	*x = UserServiceErr{}
-	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	mi := &file_user_iface_v1_users_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1737,7 @@ func (x *UserServiceErr) String() string {
 func (*UserServiceErr) ProtoMessage() {}
 
 func (x *UserServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_user_iface_v1_users_proto_msgTypes[31]
+	mi := &file_user_iface_v1_users_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1750,7 @@ func (x *UserServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserServiceErr.ProtoReflect.Descriptor instead.
 func (*UserServiceErr) Descriptor() ([]byte, []int) {
-	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{31}
+	return file_user_iface_v1_users_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UserServiceErr) GetError() isUserServiceErr_Error {
@@ -1750,6 +1805,15 @@ func (x *UserServiceErr) GetResetTokenExpired() *ResetTokenExpiredErr {
 	return nil
 }
 
+func (x *UserServiceErr) GetLastOwner() *LastOwnerErr {
+	if x != nil {
+		if x, ok := x.Error.(*UserServiceErr_LastOwner); ok {
+			return x.LastOwner
+		}
+	}
+	return nil
+}
+
 type isUserServiceErr_Error interface {
 	isUserServiceErr_Error()
 }
@@ -1774,6 +1838,10 @@ type UserServiceErr_ResetTokenExpired struct {
 	ResetTokenExpired *ResetTokenExpiredErr `protobuf:"bytes,5,opt,name=reset_token_expired,json=resetTokenExpired,proto3,oneof"`
 }
 
+type UserServiceErr_LastOwner struct {
+	LastOwner *LastOwnerErr `protobuf:"bytes,6,opt,name=last_owner,json=lastOwner,proto3,oneof"`
+}
+
 func (*UserServiceErr_RoleNotInPack) isUserServiceErr_Error() {}
 
 func (*UserServiceErr_CurrentPasswordWrong) isUserServiceErr_Error() {}
@@ -1783,6 +1851,8 @@ func (*UserServiceErr_ResetTokenInvalid) isUserServiceErr_Error() {}
 func (*UserServiceErr_ResetTokenUsed) isUserServiceErr_Error() {}
 
 func (*UserServiceErr_ResetTokenExpired) isUserServiceErr_Error() {}
+
+func (*UserServiceErr_LastOwner) isUserServiceErr_Error() {}
 
 var File_user_iface_v1_users_proto protoreflect.FileDescriptor
 
@@ -1879,13 +1949,18 @@ const file_user_iface_v1_users_proto_rawDesc = "" +
 	"\x11ResetTokenUsedErr\x12\x1b\n" +
 	"\tused_unix\x18\x01 \x01(\x03R\busedUnix\"9\n" +
 	"\x14ResetTokenExpiredErr\x12!\n" +
-	"\fexpired_unix\x18\x01 \x01(\x03R\vexpiredUnix\"\xc1\x03\n" +
+	"\fexpired_unix\x18\x01 \x01(\x03R\vexpiredUnix\"D\n" +
+	"\fLastOwnerErr\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1b\n" +
+	"\tuser_name\x18\x02 \x01(\tR\buserName\"\xff\x03\n" +
 	"\x0eUserServiceErr\x12J\n" +
 	"\x10role_not_in_pack\x18\x01 \x01(\v2\x1f.user_iface.v1.RoleNotInPackErrH\x00R\rroleNotInPack\x12^\n" +
 	"\x16current_password_wrong\x18\x02 \x01(\v2&.user_iface.v1.CurrentPasswordWrongErrH\x00R\x14currentPasswordWrong\x12U\n" +
 	"\x13reset_token_invalid\x18\x03 \x01(\v2#.user_iface.v1.ResetTokenInvalidErrH\x00R\x11resetTokenInvalid\x12L\n" +
 	"\x10reset_token_used\x18\x04 \x01(\v2 .user_iface.v1.ResetTokenUsedErrH\x00R\x0eresetTokenUsed\x12U\n" +
-	"\x13reset_token_expired\x18\x05 \x01(\v2#.user_iface.v1.ResetTokenExpiredErrH\x00R\x11resetTokenExpiredB\a\n" +
+	"\x13reset_token_expired\x18\x05 \x01(\v2#.user_iface.v1.ResetTokenExpiredErrH\x00R\x11resetTokenExpired\x12<\n" +
+	"\n" +
+	"last_owner\x18\x06 \x01(\v2\x1b.user_iface.v1.LastOwnerErrH\x00R\tlastOwnerB\a\n" +
 	"\x05error*f\n" +
 	"\rAvatarVariant\x12\x1e\n" +
 	"\x1aAVATAR_VARIANT_UNSPECIFIED\x10\x00\x12\x18\n" +
@@ -1919,7 +1994,7 @@ func file_user_iface_v1_users_proto_rawDescGZIP() []byte {
 }
 
 var file_user_iface_v1_users_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_user_iface_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_user_iface_v1_users_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_user_iface_v1_users_proto_goTypes = []any{
 	(AvatarVariant)(0),                       // 0: user_iface.v1.AvatarVariant
 	(*User)(nil),                             // 1: user_iface.v1.User
@@ -1953,18 +2028,19 @@ var file_user_iface_v1_users_proto_goTypes = []any{
 	(*ResetTokenInvalidErr)(nil),             // 29: user_iface.v1.ResetTokenInvalidErr
 	(*ResetTokenUsedErr)(nil),                // 30: user_iface.v1.ResetTokenUsedErr
 	(*ResetTokenExpiredErr)(nil),             // 31: user_iface.v1.ResetTokenExpiredErr
-	(*UserServiceErr)(nil),                   // 32: user_iface.v1.UserServiceErr
-	(v1.Role)(0),                             // 33: auth_iface.v1.Role
+	(*LastOwnerErr)(nil),                     // 32: user_iface.v1.LastOwnerErr
+	(*UserServiceErr)(nil),                   // 33: user_iface.v1.UserServiceErr
+	(v1.Role)(0),                             // 34: auth_iface.v1.Role
 }
 var file_user_iface_v1_users_proto_depIdxs = []int32{
-	33, // 0: user_iface.v1.User.role:type_name -> auth_iface.v1.Role
+	34, // 0: user_iface.v1.User.role:type_name -> auth_iface.v1.Role
 	1,  // 1: user_iface.v1.ListUsersResponse.users:type_name -> user_iface.v1.User
-	33, // 2: user_iface.v1.UserRef.role:type_name -> auth_iface.v1.Role
+	34, // 2: user_iface.v1.UserRef.role:type_name -> auth_iface.v1.Role
 	4,  // 3: user_iface.v1.ResolveUsersResponse.users:type_name -> user_iface.v1.UserRef
 	4,  // 4: user_iface.v1.SearchUsersResponse.users:type_name -> user_iface.v1.UserRef
-	33, // 5: user_iface.v1.CreateUserRequest.role:type_name -> auth_iface.v1.Role
+	34, // 5: user_iface.v1.CreateUserRequest.role:type_name -> auth_iface.v1.Role
 	1,  // 6: user_iface.v1.CreateUserResponse.user:type_name -> user_iface.v1.User
-	33, // 7: user_iface.v1.UpdateUserRoleRequest.role:type_name -> auth_iface.v1.Role
+	34, // 7: user_iface.v1.UpdateUserRoleRequest.role:type_name -> auth_iface.v1.Role
 	1,  // 8: user_iface.v1.UpdateUserRoleResponse.user:type_name -> user_iface.v1.User
 	1,  // 9: user_iface.v1.SetUserActiveResponse.user:type_name -> user_iface.v1.User
 	0,  // 10: user_iface.v1.GetAvatarRequest.variant:type_name -> user_iface.v1.AvatarVariant
@@ -1974,35 +2050,36 @@ var file_user_iface_v1_users_proto_depIdxs = []int32{
 	29, // 14: user_iface.v1.UserServiceErr.reset_token_invalid:type_name -> user_iface.v1.ResetTokenInvalidErr
 	30, // 15: user_iface.v1.UserServiceErr.reset_token_used:type_name -> user_iface.v1.ResetTokenUsedErr
 	31, // 16: user_iface.v1.UserServiceErr.reset_token_expired:type_name -> user_iface.v1.ResetTokenExpiredErr
-	2,  // 17: user_iface.v1.UserService.ListUsers:input_type -> user_iface.v1.ListUsersRequest
-	5,  // 18: user_iface.v1.UserService.ResolveUsers:input_type -> user_iface.v1.ResolveUsersRequest
-	7,  // 19: user_iface.v1.UserService.SearchUsers:input_type -> user_iface.v1.SearchUsersRequest
-	9,  // 20: user_iface.v1.UserService.CreateUser:input_type -> user_iface.v1.CreateUserRequest
-	11, // 21: user_iface.v1.UserService.UpdateUserRole:input_type -> user_iface.v1.UpdateUserRoleRequest
-	13, // 22: user_iface.v1.UserService.SetUserActive:input_type -> user_iface.v1.SetUserActiveRequest
-	15, // 23: user_iface.v1.UserService.ChangePassword:input_type -> user_iface.v1.ChangePasswordRequest
-	17, // 24: user_iface.v1.UserService.UploadAvatar:input_type -> user_iface.v1.UploadAvatarRequest
-	19, // 25: user_iface.v1.UserService.GetAvatar:input_type -> user_iface.v1.GetAvatarRequest
-	21, // 26: user_iface.v1.UserService.DeleteAvatar:input_type -> user_iface.v1.DeleteAvatarRequest
-	23, // 27: user_iface.v1.UserService.IssuePasswordResetToken:input_type -> user_iface.v1.IssuePasswordResetTokenRequest
-	25, // 28: user_iface.v1.UserService.RedeemPasswordResetToken:input_type -> user_iface.v1.RedeemPasswordResetTokenRequest
-	3,  // 29: user_iface.v1.UserService.ListUsers:output_type -> user_iface.v1.ListUsersResponse
-	6,  // 30: user_iface.v1.UserService.ResolveUsers:output_type -> user_iface.v1.ResolveUsersResponse
-	8,  // 31: user_iface.v1.UserService.SearchUsers:output_type -> user_iface.v1.SearchUsersResponse
-	10, // 32: user_iface.v1.UserService.CreateUser:output_type -> user_iface.v1.CreateUserResponse
-	12, // 33: user_iface.v1.UserService.UpdateUserRole:output_type -> user_iface.v1.UpdateUserRoleResponse
-	14, // 34: user_iface.v1.UserService.SetUserActive:output_type -> user_iface.v1.SetUserActiveResponse
-	16, // 35: user_iface.v1.UserService.ChangePassword:output_type -> user_iface.v1.ChangePasswordResponse
-	18, // 36: user_iface.v1.UserService.UploadAvatar:output_type -> user_iface.v1.UploadAvatarResponse
-	20, // 37: user_iface.v1.UserService.GetAvatar:output_type -> user_iface.v1.GetAvatarResponse
-	22, // 38: user_iface.v1.UserService.DeleteAvatar:output_type -> user_iface.v1.DeleteAvatarResponse
-	24, // 39: user_iface.v1.UserService.IssuePasswordResetToken:output_type -> user_iface.v1.IssuePasswordResetTokenResponse
-	26, // 40: user_iface.v1.UserService.RedeemPasswordResetToken:output_type -> user_iface.v1.RedeemPasswordResetTokenResponse
-	29, // [29:41] is the sub-list for method output_type
-	17, // [17:29] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	32, // 17: user_iface.v1.UserServiceErr.last_owner:type_name -> user_iface.v1.LastOwnerErr
+	2,  // 18: user_iface.v1.UserService.ListUsers:input_type -> user_iface.v1.ListUsersRequest
+	5,  // 19: user_iface.v1.UserService.ResolveUsers:input_type -> user_iface.v1.ResolveUsersRequest
+	7,  // 20: user_iface.v1.UserService.SearchUsers:input_type -> user_iface.v1.SearchUsersRequest
+	9,  // 21: user_iface.v1.UserService.CreateUser:input_type -> user_iface.v1.CreateUserRequest
+	11, // 22: user_iface.v1.UserService.UpdateUserRole:input_type -> user_iface.v1.UpdateUserRoleRequest
+	13, // 23: user_iface.v1.UserService.SetUserActive:input_type -> user_iface.v1.SetUserActiveRequest
+	15, // 24: user_iface.v1.UserService.ChangePassword:input_type -> user_iface.v1.ChangePasswordRequest
+	17, // 25: user_iface.v1.UserService.UploadAvatar:input_type -> user_iface.v1.UploadAvatarRequest
+	19, // 26: user_iface.v1.UserService.GetAvatar:input_type -> user_iface.v1.GetAvatarRequest
+	21, // 27: user_iface.v1.UserService.DeleteAvatar:input_type -> user_iface.v1.DeleteAvatarRequest
+	23, // 28: user_iface.v1.UserService.IssuePasswordResetToken:input_type -> user_iface.v1.IssuePasswordResetTokenRequest
+	25, // 29: user_iface.v1.UserService.RedeemPasswordResetToken:input_type -> user_iface.v1.RedeemPasswordResetTokenRequest
+	3,  // 30: user_iface.v1.UserService.ListUsers:output_type -> user_iface.v1.ListUsersResponse
+	6,  // 31: user_iface.v1.UserService.ResolveUsers:output_type -> user_iface.v1.ResolveUsersResponse
+	8,  // 32: user_iface.v1.UserService.SearchUsers:output_type -> user_iface.v1.SearchUsersResponse
+	10, // 33: user_iface.v1.UserService.CreateUser:output_type -> user_iface.v1.CreateUserResponse
+	12, // 34: user_iface.v1.UserService.UpdateUserRole:output_type -> user_iface.v1.UpdateUserRoleResponse
+	14, // 35: user_iface.v1.UserService.SetUserActive:output_type -> user_iface.v1.SetUserActiveResponse
+	16, // 36: user_iface.v1.UserService.ChangePassword:output_type -> user_iface.v1.ChangePasswordResponse
+	18, // 37: user_iface.v1.UserService.UploadAvatar:output_type -> user_iface.v1.UploadAvatarResponse
+	20, // 38: user_iface.v1.UserService.GetAvatar:output_type -> user_iface.v1.GetAvatarResponse
+	22, // 39: user_iface.v1.UserService.DeleteAvatar:output_type -> user_iface.v1.DeleteAvatarResponse
+	24, // 40: user_iface.v1.UserService.IssuePasswordResetToken:output_type -> user_iface.v1.IssuePasswordResetTokenResponse
+	26, // 41: user_iface.v1.UserService.RedeemPasswordResetToken:output_type -> user_iface.v1.RedeemPasswordResetTokenResponse
+	30, // [30:42] is the sub-list for method output_type
+	18, // [18:30] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_user_iface_v1_users_proto_init() }
@@ -2010,12 +2087,13 @@ func file_user_iface_v1_users_proto_init() {
 	if File_user_iface_v1_users_proto != nil {
 		return
 	}
-	file_user_iface_v1_users_proto_msgTypes[31].OneofWrappers = []any{
+	file_user_iface_v1_users_proto_msgTypes[32].OneofWrappers = []any{
 		(*UserServiceErr_RoleNotInPack)(nil),
 		(*UserServiceErr_CurrentPasswordWrong)(nil),
 		(*UserServiceErr_ResetTokenInvalid)(nil),
 		(*UserServiceErr_ResetTokenUsed)(nil),
 		(*UserServiceErr_ResetTokenExpired)(nil),
+		(*UserServiceErr_LastOwner)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2023,7 +2101,7 @@ func file_user_iface_v1_users_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_iface_v1_users_proto_rawDesc), len(file_user_iface_v1_users_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   32,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

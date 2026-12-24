@@ -2317,6 +2317,136 @@ func (x *UpdateAccountResponse) GetAccount() *FinancialAccount {
 	return nil
 }
 
+// SetOpeningBalance sets (or corrects) an account's opening balance and its
+// day after the account was made (the "Kas <gudang>" accounts v2.0.1 opened
+// at 0). Append-only: every opening entry still in force is undone by a
+// reversing OPENING_BALANCE entry on its own date (reversal_of), and the new
+// opening balance is posted on its day. Refused inside the closed period
+// (Tutup buku, either date), on an archived account, below 0, in the future,
+// and after the account's first other movement (finance.opening_after_entries).
+type SetOpeningBalanceRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	AccountId      string                 `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	OpeningBalance int64                  `protobuf:"varint,2,opt,name=opening_balance,json=openingBalance,proto3" json:"opening_balance,omitempty"` // >= 0
+	// Unix seconds of the day it starts. 0 = keep the current opening moment;
+	// a moment on the same local day as the current opening keeps that moment
+	// (the opening stays before that day's sales).
+	OpeningOn     int64  `protobuf:"varint,3,opt,name=opening_on,json=openingOn,proto3" json:"opening_on,omitempty"`
+	Note          string `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"` // optional: why it changed
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetOpeningBalanceRequest) Reset() {
+	*x = SetOpeningBalanceRequest{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetOpeningBalanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetOpeningBalanceRequest) ProtoMessage() {}
+
+func (x *SetOpeningBalanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetOpeningBalanceRequest.ProtoReflect.Descriptor instead.
+func (*SetOpeningBalanceRequest) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *SetOpeningBalanceRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *SetOpeningBalanceRequest) GetOpeningBalance() int64 {
+	if x != nil {
+		return x.OpeningBalance
+	}
+	return 0
+}
+
+func (x *SetOpeningBalanceRequest) GetOpeningOn() int64 {
+	if x != nil {
+		return x.OpeningOn
+	}
+	return 0
+}
+
+func (x *SetOpeningBalanceRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+type SetOpeningBalanceResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Account       *FinancialAccount      `protobuf:"bytes,1,opt,name=account,proto3" json:"account,omitempty"`
+	Entries       []*AccountEntry        `protobuf:"bytes,2,rep,name=entries,proto3" json:"entries,omitempty"` // the reversals, then the new opening
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetOpeningBalanceResponse) Reset() {
+	*x = SetOpeningBalanceResponse{}
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetOpeningBalanceResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetOpeningBalanceResponse) ProtoMessage() {}
+
+func (x *SetOpeningBalanceResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetOpeningBalanceResponse.ProtoReflect.Descriptor instead.
+func (*SetOpeningBalanceResponse) Descriptor() ([]byte, []int) {
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SetOpeningBalanceResponse) GetAccount() *FinancialAccount {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *SetOpeningBalanceResponse) GetEntries() []*AccountEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
 // Only at a zero balance, and not while a warehouse uses it.
 type ArchiveAccountRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -2327,7 +2457,7 @@ type ArchiveAccountRequest struct {
 
 func (x *ArchiveAccountRequest) Reset() {
 	*x = ArchiveAccountRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[23]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2339,7 +2469,7 @@ func (x *ArchiveAccountRequest) String() string {
 func (*ArchiveAccountRequest) ProtoMessage() {}
 
 func (x *ArchiveAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[23]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2352,7 +2482,7 @@ func (x *ArchiveAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveAccountRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveAccountRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{23}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ArchiveAccountRequest) GetId() string {
@@ -2371,7 +2501,7 @@ type ArchiveAccountResponse struct {
 
 func (x *ArchiveAccountResponse) Reset() {
 	*x = ArchiveAccountResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[24]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2383,7 +2513,7 @@ func (x *ArchiveAccountResponse) String() string {
 func (*ArchiveAccountResponse) ProtoMessage() {}
 
 func (x *ArchiveAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[24]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2396,7 +2526,7 @@ func (x *ArchiveAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveAccountResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveAccountResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{24}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ArchiveAccountResponse) GetAccount() *FinancialAccount {
@@ -2415,7 +2545,7 @@ type RestoreAccountRequest struct {
 
 func (x *RestoreAccountRequest) Reset() {
 	*x = RestoreAccountRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[25]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2427,7 +2557,7 @@ func (x *RestoreAccountRequest) String() string {
 func (*RestoreAccountRequest) ProtoMessage() {}
 
 func (x *RestoreAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[25]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2440,7 +2570,7 @@ func (x *RestoreAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAccountRequest.ProtoReflect.Descriptor instead.
 func (*RestoreAccountRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{25}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *RestoreAccountRequest) GetId() string {
@@ -2459,7 +2589,7 @@ type RestoreAccountResponse struct {
 
 func (x *RestoreAccountResponse) Reset() {
 	*x = RestoreAccountResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[26]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2471,7 +2601,7 @@ func (x *RestoreAccountResponse) String() string {
 func (*RestoreAccountResponse) ProtoMessage() {}
 
 func (x *RestoreAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[26]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2484,7 +2614,7 @@ func (x *RestoreAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAccountResponse.ProtoReflect.Descriptor instead.
 func (*RestoreAccountResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{26}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *RestoreAccountResponse) GetAccount() *FinancialAccount {
@@ -2510,7 +2640,7 @@ type TransferFundsRequest struct {
 
 func (x *TransferFundsRequest) Reset() {
 	*x = TransferFundsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[27]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2522,7 +2652,7 @@ func (x *TransferFundsRequest) String() string {
 func (*TransferFundsRequest) ProtoMessage() {}
 
 func (x *TransferFundsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[27]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2535,7 +2665,7 @@ func (x *TransferFundsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferFundsRequest.ProtoReflect.Descriptor instead.
 func (*TransferFundsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{27}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *TransferFundsRequest) GetFromAccountId() string {
@@ -2591,7 +2721,7 @@ type TransferFundsResponse struct {
 
 func (x *TransferFundsResponse) Reset() {
 	*x = TransferFundsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[28]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2603,7 +2733,7 @@ func (x *TransferFundsResponse) String() string {
 func (*TransferFundsResponse) ProtoMessage() {}
 
 func (x *TransferFundsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[28]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2616,7 +2746,7 @@ func (x *TransferFundsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferFundsResponse.ProtoReflect.Descriptor instead.
 func (*TransferFundsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{28}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *TransferFundsResponse) GetFromEntry() *AccountEntry {
@@ -2653,7 +2783,7 @@ type RecordCapitalRequest struct {
 
 func (x *RecordCapitalRequest) Reset() {
 	*x = RecordCapitalRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[29]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2665,7 +2795,7 @@ func (x *RecordCapitalRequest) String() string {
 func (*RecordCapitalRequest) ProtoMessage() {}
 
 func (x *RecordCapitalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[29]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2678,7 +2808,7 @@ func (x *RecordCapitalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCapitalRequest.ProtoReflect.Descriptor instead.
 func (*RecordCapitalRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{29}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RecordCapitalRequest) GetAccountId() string {
@@ -2725,7 +2855,7 @@ type RecordCapitalResponse struct {
 
 func (x *RecordCapitalResponse) Reset() {
 	*x = RecordCapitalResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[30]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2737,7 +2867,7 @@ func (x *RecordCapitalResponse) String() string {
 func (*RecordCapitalResponse) ProtoMessage() {}
 
 func (x *RecordCapitalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[30]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2750,7 +2880,7 @@ func (x *RecordCapitalResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCapitalResponse.ProtoReflect.Descriptor instead.
 func (*RecordCapitalResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{30}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RecordCapitalResponse) GetEntry() *AccountEntry {
@@ -2782,7 +2912,7 @@ type ReconcileAccountRequest struct {
 
 func (x *ReconcileAccountRequest) Reset() {
 	*x = ReconcileAccountRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[31]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2794,7 +2924,7 @@ func (x *ReconcileAccountRequest) String() string {
 func (*ReconcileAccountRequest) ProtoMessage() {}
 
 func (x *ReconcileAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[31]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2807,7 +2937,7 @@ func (x *ReconcileAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconcileAccountRequest.ProtoReflect.Descriptor instead.
 func (*ReconcileAccountRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{31}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ReconcileAccountRequest) GetAccountId() string {
@@ -2864,7 +2994,7 @@ type ReconcileAccountResponse struct {
 
 func (x *ReconcileAccountResponse) Reset() {
 	*x = ReconcileAccountResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[32]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2876,7 +3006,7 @@ func (x *ReconcileAccountResponse) String() string {
 func (*ReconcileAccountResponse) ProtoMessage() {}
 
 func (x *ReconcileAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[32]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2889,7 +3019,7 @@ func (x *ReconcileAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconcileAccountResponse.ProtoReflect.Descriptor instead.
 func (*ReconcileAccountResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{32}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ReconcileAccountResponse) GetDifference() int64 {
@@ -2934,7 +3064,7 @@ type ListAccountEntriesRequest struct {
 
 func (x *ListAccountEntriesRequest) Reset() {
 	*x = ListAccountEntriesRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[33]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2946,7 +3076,7 @@ func (x *ListAccountEntriesRequest) String() string {
 func (*ListAccountEntriesRequest) ProtoMessage() {}
 
 func (x *ListAccountEntriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[33]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2959,7 +3089,7 @@ func (x *ListAccountEntriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountEntriesRequest.ProtoReflect.Descriptor instead.
 func (*ListAccountEntriesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{33}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListAccountEntriesRequest) GetAccountId() string {
@@ -3020,7 +3150,7 @@ type ListAccountEntriesResponse struct {
 
 func (x *ListAccountEntriesResponse) Reset() {
 	*x = ListAccountEntriesResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[34]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3032,7 +3162,7 @@ func (x *ListAccountEntriesResponse) String() string {
 func (*ListAccountEntriesResponse) ProtoMessage() {}
 
 func (x *ListAccountEntriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[34]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3045,7 +3175,7 @@ func (x *ListAccountEntriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAccountEntriesResponse.ProtoReflect.Descriptor instead.
 func (*ListAccountEntriesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{34}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListAccountEntriesResponse) GetEntries() []*AccountEntry {
@@ -3088,7 +3218,7 @@ type GetFinanceReportRequest struct {
 
 func (x *GetFinanceReportRequest) Reset() {
 	*x = GetFinanceReportRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[35]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3100,7 +3230,7 @@ func (x *GetFinanceReportRequest) String() string {
 func (*GetFinanceReportRequest) ProtoMessage() {}
 
 func (x *GetFinanceReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[35]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3113,7 +3243,7 @@ func (x *GetFinanceReportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFinanceReportRequest.ProtoReflect.Descriptor instead.
 func (*GetFinanceReportRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{35}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetFinanceReportRequest) GetFromUnix() int64 {
@@ -3170,7 +3300,7 @@ type FinanceReportRow struct {
 
 func (x *FinanceReportRow) Reset() {
 	*x = FinanceReportRow{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[36]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3182,7 +3312,7 @@ func (x *FinanceReportRow) String() string {
 func (*FinanceReportRow) ProtoMessage() {}
 
 func (x *FinanceReportRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[36]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3195,7 +3325,7 @@ func (x *FinanceReportRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinanceReportRow.ProtoReflect.Descriptor instead.
 func (*FinanceReportRow) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{36}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *FinanceReportRow) GetPeriod() string {
@@ -3322,7 +3452,7 @@ type FinanceReportAccountRow struct {
 
 func (x *FinanceReportAccountRow) Reset() {
 	*x = FinanceReportAccountRow{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[37]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3334,7 +3464,7 @@ func (x *FinanceReportAccountRow) String() string {
 func (*FinanceReportAccountRow) ProtoMessage() {}
 
 func (x *FinanceReportAccountRow) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[37]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3347,7 +3477,7 @@ func (x *FinanceReportAccountRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinanceReportAccountRow.ProtoReflect.Descriptor instead.
 func (*FinanceReportAccountRow) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{37}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *FinanceReportAccountRow) GetAccountId() string {
@@ -3389,7 +3519,7 @@ type GetFinanceReportResponse struct {
 
 func (x *GetFinanceReportResponse) Reset() {
 	*x = GetFinanceReportResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[38]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3401,7 +3531,7 @@ func (x *GetFinanceReportResponse) String() string {
 func (*GetFinanceReportResponse) ProtoMessage() {}
 
 func (x *GetFinanceReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[38]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3414,7 +3544,7 @@ func (x *GetFinanceReportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFinanceReportResponse.ProtoReflect.Descriptor instead.
 func (*GetFinanceReportResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{38}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *GetFinanceReportResponse) GetRows() []*FinanceReportRow {
@@ -3457,7 +3587,7 @@ type WarehouseAccounts struct {
 
 func (x *WarehouseAccounts) Reset() {
 	*x = WarehouseAccounts{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[39]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3469,7 +3599,7 @@ func (x *WarehouseAccounts) String() string {
 func (*WarehouseAccounts) ProtoMessage() {}
 
 func (x *WarehouseAccounts) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[39]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3482,7 +3612,7 @@ func (x *WarehouseAccounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WarehouseAccounts.ProtoReflect.Descriptor instead.
 func (*WarehouseAccounts) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{39}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *WarehouseAccounts) GetWarehouseId() string {
@@ -3551,7 +3681,7 @@ type ListWarehouseAccountsRequest struct {
 
 func (x *ListWarehouseAccountsRequest) Reset() {
 	*x = ListWarehouseAccountsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[40]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3563,7 +3693,7 @@ func (x *ListWarehouseAccountsRequest) String() string {
 func (*ListWarehouseAccountsRequest) ProtoMessage() {}
 
 func (x *ListWarehouseAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[40]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3576,7 +3706,7 @@ func (x *ListWarehouseAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehouseAccountsRequest.ProtoReflect.Descriptor instead.
 func (*ListWarehouseAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{40}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ListWarehouseAccountsRequest) GetLimit() int32 {
@@ -3603,7 +3733,7 @@ type ListWarehouseAccountsResponse struct {
 
 func (x *ListWarehouseAccountsResponse) Reset() {
 	*x = ListWarehouseAccountsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[41]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3615,7 +3745,7 @@ func (x *ListWarehouseAccountsResponse) String() string {
 func (*ListWarehouseAccountsResponse) ProtoMessage() {}
 
 func (x *ListWarehouseAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[41]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3628,7 +3758,7 @@ func (x *ListWarehouseAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWarehouseAccountsResponse.ProtoReflect.Descriptor instead.
 func (*ListWarehouseAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{41}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListWarehouseAccountsResponse) GetWarehouses() []*WarehouseAccounts {
@@ -3657,7 +3787,7 @@ type SetWarehouseAccountsRequest struct {
 
 func (x *SetWarehouseAccountsRequest) Reset() {
 	*x = SetWarehouseAccountsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[42]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3669,7 +3799,7 @@ func (x *SetWarehouseAccountsRequest) String() string {
 func (*SetWarehouseAccountsRequest) ProtoMessage() {}
 
 func (x *SetWarehouseAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[42]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3682,7 +3812,7 @@ func (x *SetWarehouseAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWarehouseAccountsRequest.ProtoReflect.Descriptor instead.
 func (*SetWarehouseAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{42}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SetWarehouseAccountsRequest) GetWarehouseId() string {
@@ -3715,7 +3845,7 @@ type SetWarehouseAccountsResponse struct {
 
 func (x *SetWarehouseAccountsResponse) Reset() {
 	*x = SetWarehouseAccountsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[43]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3727,7 +3857,7 @@ func (x *SetWarehouseAccountsResponse) String() string {
 func (*SetWarehouseAccountsResponse) ProtoMessage() {}
 
 func (x *SetWarehouseAccountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[43]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3740,7 +3870,7 @@ func (x *SetWarehouseAccountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWarehouseAccountsResponse.ProtoReflect.Descriptor instead.
 func (*SetWarehouseAccountsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{43}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SetWarehouseAccountsResponse) GetWarehouse() *WarehouseAccounts {
@@ -3765,7 +3895,7 @@ type RecordIncomeRequest struct {
 
 func (x *RecordIncomeRequest) Reset() {
 	*x = RecordIncomeRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[44]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3777,7 +3907,7 @@ func (x *RecordIncomeRequest) String() string {
 func (*RecordIncomeRequest) ProtoMessage() {}
 
 func (x *RecordIncomeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[44]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3790,7 +3920,7 @@ func (x *RecordIncomeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordIncomeRequest.ProtoReflect.Descriptor instead.
 func (*RecordIncomeRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{44}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RecordIncomeRequest) GetAccountId() string {
@@ -3844,7 +3974,7 @@ type RecordIncomeResponse struct {
 
 func (x *RecordIncomeResponse) Reset() {
 	*x = RecordIncomeResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[45]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3856,7 +3986,7 @@ func (x *RecordIncomeResponse) String() string {
 func (*RecordIncomeResponse) ProtoMessage() {}
 
 func (x *RecordIncomeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[45]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3869,7 +3999,7 @@ func (x *RecordIncomeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordIncomeResponse.ProtoReflect.Descriptor instead.
 func (*RecordIncomeResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{45}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *RecordIncomeResponse) GetEntry() *AccountEntry {
@@ -3894,7 +4024,7 @@ type RecordExpenseRequest struct {
 
 func (x *RecordExpenseRequest) Reset() {
 	*x = RecordExpenseRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[46]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3906,7 +4036,7 @@ func (x *RecordExpenseRequest) String() string {
 func (*RecordExpenseRequest) ProtoMessage() {}
 
 func (x *RecordExpenseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[46]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3919,7 +4049,7 @@ func (x *RecordExpenseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordExpenseRequest.ProtoReflect.Descriptor instead.
 func (*RecordExpenseRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{46}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *RecordExpenseRequest) GetAccountId() string {
@@ -3973,7 +4103,7 @@ type RecordExpenseResponse struct {
 
 func (x *RecordExpenseResponse) Reset() {
 	*x = RecordExpenseResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[47]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3985,7 +4115,7 @@ func (x *RecordExpenseResponse) String() string {
 func (*RecordExpenseResponse) ProtoMessage() {}
 
 func (x *RecordExpenseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[47]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3998,7 +4128,7 @@ func (x *RecordExpenseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordExpenseResponse.ProtoReflect.Descriptor instead.
 func (*RecordExpenseResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{47}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *RecordExpenseResponse) GetEntry() *AccountEntry {
@@ -4021,7 +4151,7 @@ type ReverseEntryRequest struct {
 
 func (x *ReverseEntryRequest) Reset() {
 	*x = ReverseEntryRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[48]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4033,7 +4163,7 @@ func (x *ReverseEntryRequest) String() string {
 func (*ReverseEntryRequest) ProtoMessage() {}
 
 func (x *ReverseEntryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[48]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4046,7 +4176,7 @@ func (x *ReverseEntryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReverseEntryRequest.ProtoReflect.Descriptor instead.
 func (*ReverseEntryRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{48}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ReverseEntryRequest) GetEntryId() string {
@@ -4079,7 +4209,7 @@ type ReverseEntryResponse struct {
 
 func (x *ReverseEntryResponse) Reset() {
 	*x = ReverseEntryResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[49]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4091,7 +4221,7 @@ func (x *ReverseEntryResponse) String() string {
 func (*ReverseEntryResponse) ProtoMessage() {}
 
 func (x *ReverseEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[49]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4104,7 +4234,7 @@ func (x *ReverseEntryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReverseEntryResponse.ProtoReflect.Descriptor instead.
 func (*ReverseEntryResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{49}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ReverseEntryResponse) GetEntries() []*AccountEntry {
@@ -4127,7 +4257,7 @@ type ListFinanceCategoriesRequest struct {
 
 func (x *ListFinanceCategoriesRequest) Reset() {
 	*x = ListFinanceCategoriesRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[50]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4139,7 +4269,7 @@ func (x *ListFinanceCategoriesRequest) String() string {
 func (*ListFinanceCategoriesRequest) ProtoMessage() {}
 
 func (x *ListFinanceCategoriesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[50]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4152,7 +4282,7 @@ func (x *ListFinanceCategoriesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFinanceCategoriesRequest.ProtoReflect.Descriptor instead.
 func (*ListFinanceCategoriesRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{50}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ListFinanceCategoriesRequest) GetLimit() int32 {
@@ -4200,7 +4330,7 @@ type ListFinanceCategoriesResponse struct {
 
 func (x *ListFinanceCategoriesResponse) Reset() {
 	*x = ListFinanceCategoriesResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[51]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4212,7 +4342,7 @@ func (x *ListFinanceCategoriesResponse) String() string {
 func (*ListFinanceCategoriesResponse) ProtoMessage() {}
 
 func (x *ListFinanceCategoriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[51]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4225,7 +4355,7 @@ func (x *ListFinanceCategoriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFinanceCategoriesResponse.ProtoReflect.Descriptor instead.
 func (*ListFinanceCategoriesResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{51}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *ListFinanceCategoriesResponse) GetCategories() []*FinanceCategory {
@@ -4252,7 +4382,7 @@ type CreateFinanceCategoryRequest struct {
 
 func (x *CreateFinanceCategoryRequest) Reset() {
 	*x = CreateFinanceCategoryRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[52]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4264,7 +4394,7 @@ func (x *CreateFinanceCategoryRequest) String() string {
 func (*CreateFinanceCategoryRequest) ProtoMessage() {}
 
 func (x *CreateFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[52]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4277,7 +4407,7 @@ func (x *CreateFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFinanceCategoryRequest.ProtoReflect.Descriptor instead.
 func (*CreateFinanceCategoryRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{52}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *CreateFinanceCategoryRequest) GetKind() CategoryKind {
@@ -4303,7 +4433,7 @@ type CreateFinanceCategoryResponse struct {
 
 func (x *CreateFinanceCategoryResponse) Reset() {
 	*x = CreateFinanceCategoryResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[53]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4315,7 +4445,7 @@ func (x *CreateFinanceCategoryResponse) String() string {
 func (*CreateFinanceCategoryResponse) ProtoMessage() {}
 
 func (x *CreateFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[53]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4328,7 +4458,7 @@ func (x *CreateFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFinanceCategoryResponse.ProtoReflect.Descriptor instead.
 func (*CreateFinanceCategoryResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{53}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *CreateFinanceCategoryResponse) GetCategory() *FinanceCategory {
@@ -4349,7 +4479,7 @@ type UpdateFinanceCategoryRequest struct {
 
 func (x *UpdateFinanceCategoryRequest) Reset() {
 	*x = UpdateFinanceCategoryRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[54]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4361,7 +4491,7 @@ func (x *UpdateFinanceCategoryRequest) String() string {
 func (*UpdateFinanceCategoryRequest) ProtoMessage() {}
 
 func (x *UpdateFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[54]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4374,7 +4504,7 @@ func (x *UpdateFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFinanceCategoryRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFinanceCategoryRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{54}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *UpdateFinanceCategoryRequest) GetId() string {
@@ -4400,7 +4530,7 @@ type UpdateFinanceCategoryResponse struct {
 
 func (x *UpdateFinanceCategoryResponse) Reset() {
 	*x = UpdateFinanceCategoryResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[55]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4412,7 +4542,7 @@ func (x *UpdateFinanceCategoryResponse) String() string {
 func (*UpdateFinanceCategoryResponse) ProtoMessage() {}
 
 func (x *UpdateFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[55]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4425,7 +4555,7 @@ func (x *UpdateFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFinanceCategoryResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFinanceCategoryResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{55}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *UpdateFinanceCategoryResponse) GetCategory() *FinanceCategory {
@@ -4444,7 +4574,7 @@ type ArchiveFinanceCategoryRequest struct {
 
 func (x *ArchiveFinanceCategoryRequest) Reset() {
 	*x = ArchiveFinanceCategoryRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[56]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4456,7 +4586,7 @@ func (x *ArchiveFinanceCategoryRequest) String() string {
 func (*ArchiveFinanceCategoryRequest) ProtoMessage() {}
 
 func (x *ArchiveFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[56]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4469,7 +4599,7 @@ func (x *ArchiveFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveFinanceCategoryRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveFinanceCategoryRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{56}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *ArchiveFinanceCategoryRequest) GetId() string {
@@ -4488,7 +4618,7 @@ type ArchiveFinanceCategoryResponse struct {
 
 func (x *ArchiveFinanceCategoryResponse) Reset() {
 	*x = ArchiveFinanceCategoryResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[57]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4500,7 +4630,7 @@ func (x *ArchiveFinanceCategoryResponse) String() string {
 func (*ArchiveFinanceCategoryResponse) ProtoMessage() {}
 
 func (x *ArchiveFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[57]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4513,7 +4643,7 @@ func (x *ArchiveFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveFinanceCategoryResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveFinanceCategoryResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{57}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ArchiveFinanceCategoryResponse) GetCategory() *FinanceCategory {
@@ -4532,7 +4662,7 @@ type RestoreFinanceCategoryRequest struct {
 
 func (x *RestoreFinanceCategoryRequest) Reset() {
 	*x = RestoreFinanceCategoryRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[58]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4544,7 +4674,7 @@ func (x *RestoreFinanceCategoryRequest) String() string {
 func (*RestoreFinanceCategoryRequest) ProtoMessage() {}
 
 func (x *RestoreFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[58]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4557,7 +4687,7 @@ func (x *RestoreFinanceCategoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreFinanceCategoryRequest.ProtoReflect.Descriptor instead.
 func (*RestoreFinanceCategoryRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{58}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *RestoreFinanceCategoryRequest) GetId() string {
@@ -4576,7 +4706,7 @@ type RestoreFinanceCategoryResponse struct {
 
 func (x *RestoreFinanceCategoryResponse) Reset() {
 	*x = RestoreFinanceCategoryResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[59]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4588,7 +4718,7 @@ func (x *RestoreFinanceCategoryResponse) String() string {
 func (*RestoreFinanceCategoryResponse) ProtoMessage() {}
 
 func (x *RestoreFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[59]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4601,7 +4731,7 @@ func (x *RestoreFinanceCategoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreFinanceCategoryResponse.ProtoReflect.Descriptor instead.
 func (*RestoreFinanceCategoryResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{59}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *RestoreFinanceCategoryResponse) GetCategory() *FinanceCategory {
@@ -4622,7 +4752,7 @@ type ListReconciliationsRequest struct {
 
 func (x *ListReconciliationsRequest) Reset() {
 	*x = ListReconciliationsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[60]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4634,7 +4764,7 @@ func (x *ListReconciliationsRequest) String() string {
 func (*ListReconciliationsRequest) ProtoMessage() {}
 
 func (x *ListReconciliationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[60]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4647,7 +4777,7 @@ func (x *ListReconciliationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReconciliationsRequest.ProtoReflect.Descriptor instead.
 func (*ListReconciliationsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{60}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ListReconciliationsRequest) GetAccountId() string {
@@ -4681,7 +4811,7 @@ type ListReconciliationsResponse struct {
 
 func (x *ListReconciliationsResponse) Reset() {
 	*x = ListReconciliationsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[61]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4693,7 +4823,7 @@ func (x *ListReconciliationsResponse) String() string {
 func (*ListReconciliationsResponse) ProtoMessage() {}
 
 func (x *ListReconciliationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[61]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4706,7 +4836,7 @@ func (x *ListReconciliationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReconciliationsResponse.ProtoReflect.Descriptor instead.
 func (*ListReconciliationsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{61}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListReconciliationsResponse) GetReconciliations() []*Reconciliation {
@@ -4731,7 +4861,7 @@ type GetBooksRequest struct {
 
 func (x *GetBooksRequest) Reset() {
 	*x = GetBooksRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[62]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4743,7 +4873,7 @@ func (x *GetBooksRequest) String() string {
 func (*GetBooksRequest) ProtoMessage() {}
 
 func (x *GetBooksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[62]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4756,7 +4886,7 @@ func (x *GetBooksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBooksRequest.ProtoReflect.Descriptor instead.
 func (*GetBooksRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{62}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{64}
 }
 
 type GetBooksResponse struct {
@@ -4769,7 +4899,7 @@ type GetBooksResponse struct {
 
 func (x *GetBooksResponse) Reset() {
 	*x = GetBooksResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[63]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4781,7 +4911,7 @@ func (x *GetBooksResponse) String() string {
 func (*GetBooksResponse) ProtoMessage() {}
 
 func (x *GetBooksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[63]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4794,7 +4924,7 @@ func (x *GetBooksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBooksResponse.ProtoReflect.Descriptor instead.
 func (*GetBooksResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{63}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *GetBooksResponse) GetClosedThrough() string {
@@ -4822,7 +4952,7 @@ type CloseBooksRequest struct {
 
 func (x *CloseBooksRequest) Reset() {
 	*x = CloseBooksRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[64]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4834,7 +4964,7 @@ func (x *CloseBooksRequest) String() string {
 func (*CloseBooksRequest) ProtoMessage() {}
 
 func (x *CloseBooksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[64]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4847,7 +4977,7 @@ func (x *CloseBooksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseBooksRequest.ProtoReflect.Descriptor instead.
 func (*CloseBooksRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{64}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *CloseBooksRequest) GetClosedThrough() string {
@@ -4866,7 +4996,7 @@ type CloseBooksResponse struct {
 
 func (x *CloseBooksResponse) Reset() {
 	*x = CloseBooksResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[65]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4878,7 +5008,7 @@ func (x *CloseBooksResponse) String() string {
 func (*CloseBooksResponse) ProtoMessage() {}
 
 func (x *CloseBooksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[65]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4891,7 +5021,7 @@ func (x *CloseBooksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseBooksResponse.ProtoReflect.Descriptor instead.
 func (*CloseBooksResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{65}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *CloseBooksResponse) GetClosing() *BookClosing {
@@ -4913,7 +5043,7 @@ type ReopenBooksRequest struct {
 
 func (x *ReopenBooksRequest) Reset() {
 	*x = ReopenBooksRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[66]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4925,7 +5055,7 @@ func (x *ReopenBooksRequest) String() string {
 func (*ReopenBooksRequest) ProtoMessage() {}
 
 func (x *ReopenBooksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[66]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4938,7 +5068,7 @@ func (x *ReopenBooksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenBooksRequest.ProtoReflect.Descriptor instead.
 func (*ReopenBooksRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{66}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ReopenBooksRequest) GetReason() string {
@@ -4964,7 +5094,7 @@ type ReopenBooksResponse struct {
 
 func (x *ReopenBooksResponse) Reset() {
 	*x = ReopenBooksResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[67]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4976,7 +5106,7 @@ func (x *ReopenBooksResponse) String() string {
 func (*ReopenBooksResponse) ProtoMessage() {}
 
 func (x *ReopenBooksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[67]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4989,7 +5119,7 @@ func (x *ReopenBooksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenBooksResponse.ProtoReflect.Descriptor instead.
 func (*ReopenBooksResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{67}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ReopenBooksResponse) GetClosing() *BookClosing {
@@ -5009,7 +5139,7 @@ type ListBookClosingsRequest struct {
 
 func (x *ListBookClosingsRequest) Reset() {
 	*x = ListBookClosingsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[68]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5021,7 +5151,7 @@ func (x *ListBookClosingsRequest) String() string {
 func (*ListBookClosingsRequest) ProtoMessage() {}
 
 func (x *ListBookClosingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[68]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5034,7 +5164,7 @@ func (x *ListBookClosingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBookClosingsRequest.ProtoReflect.Descriptor instead.
 func (*ListBookClosingsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{68}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ListBookClosingsRequest) GetLimit() int32 {
@@ -5061,7 +5191,7 @@ type ListBookClosingsResponse struct {
 
 func (x *ListBookClosingsResponse) Reset() {
 	*x = ListBookClosingsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[69]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5073,7 +5203,7 @@ func (x *ListBookClosingsResponse) String() string {
 func (*ListBookClosingsResponse) ProtoMessage() {}
 
 func (x *ListBookClosingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[69]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5086,7 +5216,7 @@ func (x *ListBookClosingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBookClosingsResponse.ProtoReflect.Descriptor instead.
 func (*ListBookClosingsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{69}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *ListBookClosingsResponse) GetClosings() []*BookClosing {
@@ -5116,7 +5246,7 @@ type ListFixedAssetsRequest struct {
 
 func (x *ListFixedAssetsRequest) Reset() {
 	*x = ListFixedAssetsRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[70]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5128,7 +5258,7 @@ func (x *ListFixedAssetsRequest) String() string {
 func (*ListFixedAssetsRequest) ProtoMessage() {}
 
 func (x *ListFixedAssetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[70]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5141,7 +5271,7 @@ func (x *ListFixedAssetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFixedAssetsRequest.ProtoReflect.Descriptor instead.
 func (*ListFixedAssetsRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{70}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ListFixedAssetsRequest) GetLimit() int32 {
@@ -5191,7 +5321,7 @@ type ListFixedAssetsResponse struct {
 
 func (x *ListFixedAssetsResponse) Reset() {
 	*x = ListFixedAssetsResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[71]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5203,7 +5333,7 @@ func (x *ListFixedAssetsResponse) String() string {
 func (*ListFixedAssetsResponse) ProtoMessage() {}
 
 func (x *ListFixedAssetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[71]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5216,7 +5346,7 @@ func (x *ListFixedAssetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListFixedAssetsResponse.ProtoReflect.Descriptor instead.
 func (*ListFixedAssetsResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{71}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ListFixedAssetsResponse) GetAssets() []*FixedAsset {
@@ -5257,7 +5387,7 @@ type GetFixedAssetRequest struct {
 
 func (x *GetFixedAssetRequest) Reset() {
 	*x = GetFixedAssetRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[72]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5269,7 +5399,7 @@ func (x *GetFixedAssetRequest) String() string {
 func (*GetFixedAssetRequest) ProtoMessage() {}
 
 func (x *GetFixedAssetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[72]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5282,7 +5412,7 @@ func (x *GetFixedAssetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFixedAssetRequest.ProtoReflect.Descriptor instead.
 func (*GetFixedAssetRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{72}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *GetFixedAssetRequest) GetId() string {
@@ -5308,7 +5438,7 @@ type GetFixedAssetResponse struct {
 
 func (x *GetFixedAssetResponse) Reset() {
 	*x = GetFixedAssetResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[73]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5320,7 +5450,7 @@ func (x *GetFixedAssetResponse) String() string {
 func (*GetFixedAssetResponse) ProtoMessage() {}
 
 func (x *GetFixedAssetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[73]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5333,7 +5463,7 @@ func (x *GetFixedAssetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFixedAssetResponse.ProtoReflect.Descriptor instead.
 func (*GetFixedAssetResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{73}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GetFixedAssetResponse) GetAsset() *FixedAsset {
@@ -5359,7 +5489,7 @@ type CreateFixedAssetRequest struct {
 
 func (x *CreateFixedAssetRequest) Reset() {
 	*x = CreateFixedAssetRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[74]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5371,7 +5501,7 @@ func (x *CreateFixedAssetRequest) String() string {
 func (*CreateFixedAssetRequest) ProtoMessage() {}
 
 func (x *CreateFixedAssetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[74]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5384,7 +5514,7 @@ func (x *CreateFixedAssetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFixedAssetRequest.ProtoReflect.Descriptor instead.
 func (*CreateFixedAssetRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{74}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *CreateFixedAssetRequest) GetName() string {
@@ -5452,7 +5582,7 @@ type CreateFixedAssetResponse struct {
 
 func (x *CreateFixedAssetResponse) Reset() {
 	*x = CreateFixedAssetResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[75]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5464,7 +5594,7 @@ func (x *CreateFixedAssetResponse) String() string {
 func (*CreateFixedAssetResponse) ProtoMessage() {}
 
 func (x *CreateFixedAssetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[75]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5477,7 +5607,7 @@ func (x *CreateFixedAssetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFixedAssetResponse.ProtoReflect.Descriptor instead.
 func (*CreateFixedAssetResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{75}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *CreateFixedAssetResponse) GetAsset() *FixedAsset {
@@ -5501,7 +5631,7 @@ type UpdateFixedAssetRequest struct {
 
 func (x *UpdateFixedAssetRequest) Reset() {
 	*x = UpdateFixedAssetRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[76]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5513,7 +5643,7 @@ func (x *UpdateFixedAssetRequest) String() string {
 func (*UpdateFixedAssetRequest) ProtoMessage() {}
 
 func (x *UpdateFixedAssetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[76]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5526,7 +5656,7 @@ func (x *UpdateFixedAssetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFixedAssetRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFixedAssetRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{76}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *UpdateFixedAssetRequest) GetId() string {
@@ -5580,7 +5710,7 @@ type UpdateFixedAssetResponse struct {
 
 func (x *UpdateFixedAssetResponse) Reset() {
 	*x = UpdateFixedAssetResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[77]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5592,7 +5722,7 @@ func (x *UpdateFixedAssetResponse) String() string {
 func (*UpdateFixedAssetResponse) ProtoMessage() {}
 
 func (x *UpdateFixedAssetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[77]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5605,7 +5735,7 @@ func (x *UpdateFixedAssetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFixedAssetResponse.ProtoReflect.Descriptor instead.
 func (*UpdateFixedAssetResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{77}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *UpdateFixedAssetResponse) GetAsset() *FixedAsset {
@@ -5628,7 +5758,7 @@ type DisposeFixedAssetRequest struct {
 
 func (x *DisposeFixedAssetRequest) Reset() {
 	*x = DisposeFixedAssetRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[78]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5640,7 +5770,7 @@ func (x *DisposeFixedAssetRequest) String() string {
 func (*DisposeFixedAssetRequest) ProtoMessage() {}
 
 func (x *DisposeFixedAssetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[78]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5653,7 +5783,7 @@ func (x *DisposeFixedAssetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisposeFixedAssetRequest.ProtoReflect.Descriptor instead.
 func (*DisposeFixedAssetRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{78}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *DisposeFixedAssetRequest) GetId() string {
@@ -5700,7 +5830,7 @@ type DisposeFixedAssetResponse struct {
 
 func (x *DisposeFixedAssetResponse) Reset() {
 	*x = DisposeFixedAssetResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[79]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5712,7 +5842,7 @@ func (x *DisposeFixedAssetResponse) String() string {
 func (*DisposeFixedAssetResponse) ProtoMessage() {}
 
 func (x *DisposeFixedAssetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[79]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5725,7 +5855,7 @@ func (x *DisposeFixedAssetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisposeFixedAssetResponse.ProtoReflect.Descriptor instead.
 func (*DisposeFixedAssetResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{79}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *DisposeFixedAssetResponse) GetAsset() *FixedAsset {
@@ -5749,7 +5879,7 @@ type PayTaxRequest struct {
 
 func (x *PayTaxRequest) Reset() {
 	*x = PayTaxRequest{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[80]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5761,7 +5891,7 @@ func (x *PayTaxRequest) String() string {
 func (*PayTaxRequest) ProtoMessage() {}
 
 func (x *PayTaxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[80]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5774,7 +5904,7 @@ func (x *PayTaxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PayTaxRequest.ProtoReflect.Descriptor instead.
 func (*PayTaxRequest) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{80}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *PayTaxRequest) GetPeriod() string {
@@ -5829,7 +5959,7 @@ type PayTaxResponse struct {
 
 func (x *PayTaxResponse) Reset() {
 	*x = PayTaxResponse{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[81]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5841,7 +5971,7 @@ func (x *PayTaxResponse) String() string {
 func (*PayTaxResponse) ProtoMessage() {}
 
 func (x *PayTaxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[81]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5854,7 +5984,7 @@ func (x *PayTaxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PayTaxResponse.ProtoReflect.Descriptor instead.
 func (*PayTaxResponse) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{81}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *PayTaxResponse) GetPayment() *TaxPayment {
@@ -5885,7 +6015,7 @@ type BalanceNotZeroErr struct {
 
 func (x *BalanceNotZeroErr) Reset() {
 	*x = BalanceNotZeroErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5897,7 +6027,7 @@ func (x *BalanceNotZeroErr) String() string {
 func (*BalanceNotZeroErr) ProtoMessage() {}
 
 func (x *BalanceNotZeroErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[82]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5910,7 +6040,7 @@ func (x *BalanceNotZeroErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BalanceNotZeroErr.ProtoReflect.Descriptor instead.
 func (*BalanceNotZeroErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{82}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *BalanceNotZeroErr) GetAccountId() string {
@@ -5946,7 +6076,7 @@ type AccountInUseErr struct {
 
 func (x *AccountInUseErr) Reset() {
 	*x = AccountInUseErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5958,7 +6088,7 @@ func (x *AccountInUseErr) String() string {
 func (*AccountInUseErr) ProtoMessage() {}
 
 func (x *AccountInUseErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[83]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5971,7 +6101,7 @@ func (x *AccountInUseErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountInUseErr.ProtoReflect.Descriptor instead.
 func (*AccountInUseErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{83}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *AccountInUseErr) GetAccountId() string {
@@ -6006,7 +6136,7 @@ type SameAccountErr struct {
 
 func (x *SameAccountErr) Reset() {
 	*x = SameAccountErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6018,7 +6148,7 @@ func (x *SameAccountErr) String() string {
 func (*SameAccountErr) ProtoMessage() {}
 
 func (x *SameAccountErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[84]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6031,7 +6161,7 @@ func (x *SameAccountErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SameAccountErr.ProtoReflect.Descriptor instead.
 func (*SameAccountErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{84}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *SameAccountErr) GetField() string {
@@ -6066,7 +6196,7 @@ type PeriodClosedErr struct {
 
 func (x *PeriodClosedErr) Reset() {
 	*x = PeriodClosedErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6078,7 +6208,7 @@ func (x *PeriodClosedErr) String() string {
 func (*PeriodClosedErr) ProtoMessage() {}
 
 func (x *PeriodClosedErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[85]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6091,7 +6221,7 @@ func (x *PeriodClosedErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PeriodClosedErr.ProtoReflect.Descriptor instead.
 func (*PeriodClosedErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{85}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *PeriodClosedErr) GetClosedThroughUnix() int64 {
@@ -6120,7 +6250,7 @@ type BooksAlreadyClosedErr struct {
 
 func (x *BooksAlreadyClosedErr) Reset() {
 	*x = BooksAlreadyClosedErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6132,7 +6262,7 @@ func (x *BooksAlreadyClosedErr) String() string {
 func (*BooksAlreadyClosedErr) ProtoMessage() {}
 
 func (x *BooksAlreadyClosedErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[86]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6145,7 +6275,7 @@ func (x *BooksAlreadyClosedErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BooksAlreadyClosedErr.ProtoReflect.Descriptor instead.
 func (*BooksAlreadyClosedErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{86}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *BooksAlreadyClosedErr) GetField() string {
@@ -6177,7 +6307,7 @@ type BooksNotClosedErr struct {
 
 func (x *BooksNotClosedErr) Reset() {
 	*x = BooksNotClosedErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6189,7 +6319,7 @@ func (x *BooksNotClosedErr) String() string {
 func (*BooksNotClosedErr) ProtoMessage() {}
 
 func (x *BooksNotClosedErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[87]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6202,7 +6332,7 @@ func (x *BooksNotClosedErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BooksNotClosedErr.ProtoReflect.Descriptor instead.
 func (*BooksNotClosedErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{87}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{89}
 }
 
 // ReopenBooks: the new closing day must be before the current one.
@@ -6217,7 +6347,7 @@ type ReopenDateInvalidErr struct {
 
 func (x *ReopenDateInvalidErr) Reset() {
 	*x = ReopenDateInvalidErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6229,7 +6359,7 @@ func (x *ReopenDateInvalidErr) String() string {
 func (*ReopenDateInvalidErr) ProtoMessage() {}
 
 func (x *ReopenDateInvalidErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[88]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6242,7 +6372,7 @@ func (x *ReopenDateInvalidErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenDateInvalidErr.ProtoReflect.Descriptor instead.
 func (*ReopenDateInvalidErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{88}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *ReopenDateInvalidErr) GetField() string {
@@ -6277,7 +6407,7 @@ type CloseDateNotPastErr struct {
 
 func (x *CloseDateNotPastErr) Reset() {
 	*x = CloseDateNotPastErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6289,7 +6419,7 @@ func (x *CloseDateNotPastErr) String() string {
 func (*CloseDateNotPastErr) ProtoMessage() {}
 
 func (x *CloseDateNotPastErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[89]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6302,7 +6432,7 @@ func (x *CloseDateNotPastErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloseDateNotPastErr.ProtoReflect.Descriptor instead.
 func (*CloseDateNotPastErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{89}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *CloseDateNotPastErr) GetField() string {
@@ -6332,7 +6462,7 @@ type CategoryKindMismatchErr struct {
 
 func (x *CategoryKindMismatchErr) Reset() {
 	*x = CategoryKindMismatchErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6344,7 +6474,7 @@ func (x *CategoryKindMismatchErr) String() string {
 func (*CategoryKindMismatchErr) ProtoMessage() {}
 
 func (x *CategoryKindMismatchErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[90]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6357,7 +6487,7 @@ func (x *CategoryKindMismatchErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategoryKindMismatchErr.ProtoReflect.Descriptor instead.
 func (*CategoryKindMismatchErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{90}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *CategoryKindMismatchErr) GetField() string {
@@ -6405,7 +6535,7 @@ type EntryNotReversibleErr struct {
 
 func (x *EntryNotReversibleErr) Reset() {
 	*x = EntryNotReversibleErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6417,7 +6547,7 @@ func (x *EntryNotReversibleErr) String() string {
 func (*EntryNotReversibleErr) ProtoMessage() {}
 
 func (x *EntryNotReversibleErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[91]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6430,7 +6560,7 @@ func (x *EntryNotReversibleErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntryNotReversibleErr.ProtoReflect.Descriptor instead.
 func (*EntryNotReversibleErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{91}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *EntryNotReversibleErr) GetEntryId() string {
@@ -6457,7 +6587,7 @@ type EntryAlreadyReversedErr struct {
 
 func (x *EntryAlreadyReversedErr) Reset() {
 	*x = EntryAlreadyReversedErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6469,7 +6599,7 @@ func (x *EntryAlreadyReversedErr) String() string {
 func (*EntryAlreadyReversedErr) ProtoMessage() {}
 
 func (x *EntryAlreadyReversedErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[92]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6482,7 +6612,7 @@ func (x *EntryAlreadyReversedErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EntryAlreadyReversedErr.ProtoReflect.Descriptor instead.
 func (*EntryAlreadyReversedErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{92}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *EntryAlreadyReversedErr) GetEntryId() string {
@@ -6510,7 +6640,7 @@ type AssetDisposedErr struct {
 
 func (x *AssetDisposedErr) Reset() {
 	*x = AssetDisposedErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6522,7 +6652,7 @@ func (x *AssetDisposedErr) String() string {
 func (*AssetDisposedErr) ProtoMessage() {}
 
 func (x *AssetDisposedErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[93]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6535,7 +6665,7 @@ func (x *AssetDisposedErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssetDisposedErr.ProtoReflect.Descriptor instead.
 func (*AssetDisposedErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{93}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *AssetDisposedErr) GetAssetId() string {
@@ -6571,7 +6701,7 @@ type AssetDateBeforePurchaseErr struct {
 
 func (x *AssetDateBeforePurchaseErr) Reset() {
 	*x = AssetDateBeforePurchaseErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6583,7 +6713,7 @@ func (x *AssetDateBeforePurchaseErr) String() string {
 func (*AssetDateBeforePurchaseErr) ProtoMessage() {}
 
 func (x *AssetDateBeforePurchaseErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[94]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6596,7 +6726,7 @@ func (x *AssetDateBeforePurchaseErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssetDateBeforePurchaseErr.ProtoReflect.Descriptor instead.
 func (*AssetDateBeforePurchaseErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{94}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *AssetDateBeforePurchaseErr) GetField() string {
@@ -6631,7 +6761,7 @@ type AssetResidualInvalidErr struct {
 
 func (x *AssetResidualInvalidErr) Reset() {
 	*x = AssetResidualInvalidErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6643,7 +6773,7 @@ func (x *AssetResidualInvalidErr) String() string {
 func (*AssetResidualInvalidErr) ProtoMessage() {}
 
 func (x *AssetResidualInvalidErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[95]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6656,7 +6786,7 @@ func (x *AssetResidualInvalidErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssetResidualInvalidErr.ProtoReflect.Descriptor instead.
 func (*AssetResidualInvalidErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{95}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *AssetResidualInvalidErr) GetField() string {
@@ -6686,7 +6816,7 @@ type TaxOverpaidErr struct {
 
 func (x *TaxOverpaidErr) Reset() {
 	*x = TaxOverpaidErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6698,7 +6828,7 @@ func (x *TaxOverpaidErr) String() string {
 func (*TaxOverpaidErr) ProtoMessage() {}
 
 func (x *TaxOverpaidErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[96]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6711,7 +6841,7 @@ func (x *TaxOverpaidErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TaxOverpaidErr.ProtoReflect.Descriptor instead.
 func (*TaxOverpaidErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{96}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *TaxOverpaidErr) GetField() string {
@@ -6753,7 +6883,7 @@ type CashCountInvalidErr struct {
 
 func (x *CashCountInvalidErr) Reset() {
 	*x = CashCountInvalidErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6765,7 +6895,7 @@ func (x *CashCountInvalidErr) String() string {
 func (*CashCountInvalidErr) ProtoMessage() {}
 
 func (x *CashCountInvalidErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[97]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6778,7 +6908,7 @@ func (x *CashCountInvalidErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CashCountInvalidErr.ProtoReflect.Descriptor instead.
 func (*CashCountInvalidErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{97}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *CashCountInvalidErr) GetDenominationAmount() int64 {
@@ -6806,7 +6936,7 @@ type CashCountMismatchErr struct {
 
 func (x *CashCountMismatchErr) Reset() {
 	*x = CashCountMismatchErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6818,7 +6948,7 @@ func (x *CashCountMismatchErr) String() string {
 func (*CashCountMismatchErr) ProtoMessage() {}
 
 func (x *CashCountMismatchErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[98]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6831,7 +6961,7 @@ func (x *CashCountMismatchErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CashCountMismatchErr.ProtoReflect.Descriptor instead.
 func (*CashCountMismatchErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{98}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *CashCountMismatchErr) GetCountedAmount() int64 {
@@ -6859,7 +6989,7 @@ type CashCountCashOnlyErr struct {
 
 func (x *CashCountCashOnlyErr) Reset() {
 	*x = CashCountCashOnlyErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6871,7 +7001,7 @@ func (x *CashCountCashOnlyErr) String() string {
 func (*CashCountCashOnlyErr) ProtoMessage() {}
 
 func (x *CashCountCashOnlyErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[99]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6884,7 +7014,7 @@ func (x *CashCountCashOnlyErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CashCountCashOnlyErr.ProtoReflect.Descriptor instead.
 func (*CashCountCashOnlyErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{99}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *CashCountCashOnlyErr) GetAccountId() string {
@@ -6912,7 +7042,7 @@ type ReconcileNoteRequiredErr struct {
 
 func (x *ReconcileNoteRequiredErr) Reset() {
 	*x = ReconcileNoteRequiredErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6924,7 +7054,7 @@ func (x *ReconcileNoteRequiredErr) String() string {
 func (*ReconcileNoteRequiredErr) ProtoMessage() {}
 
 func (x *ReconcileNoteRequiredErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[100]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6937,7 +7067,7 @@ func (x *ReconcileNoteRequiredErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconcileNoteRequiredErr.ProtoReflect.Descriptor instead.
 func (*ReconcileNoteRequiredErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{100}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ReconcileNoteRequiredErr) GetField() string {
@@ -6985,7 +7115,7 @@ type FinanceServiceErr struct {
 
 func (x *FinanceServiceErr) Reset() {
 	*x = FinanceServiceErr{}
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6997,7 +7127,7 @@ func (x *FinanceServiceErr) String() string {
 func (*FinanceServiceErr) ProtoMessage() {}
 
 func (x *FinanceServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_finance_iface_v1_finance_proto_msgTypes[101]
+	mi := &file_finance_iface_v1_finance_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7010,7 +7140,7 @@ func (x *FinanceServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinanceServiceErr.ProtoReflect.Descriptor instead.
 func (*FinanceServiceErr) Descriptor() ([]byte, []int) {
-	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{101}
+	return file_finance_iface_v1_finance_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *FinanceServiceErr) GetError() isFinanceServiceErr_Error {
@@ -7522,7 +7652,17 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"holderName\x12 \n" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\"U\n" +
 	"\x15UpdateAccountResponse\x12<\n" +
-	"\aaccount\x18\x01 \x01(\v2\".finance_iface.v1.FinancialAccountR\aaccount\"'\n" +
+	"\aaccount\x18\x01 \x01(\v2\".finance_iface.v1.FinancialAccountR\aaccount\"\x95\x01\n" +
+	"\x18SetOpeningBalanceRequest\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tR\taccountId\x12'\n" +
+	"\x0fopening_balance\x18\x02 \x01(\x03R\x0eopeningBalance\x12\x1d\n" +
+	"\n" +
+	"opening_on\x18\x03 \x01(\x03R\topeningOn\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\"\x93\x01\n" +
+	"\x19SetOpeningBalanceResponse\x12<\n" +
+	"\aaccount\x18\x01 \x01(\v2\".finance_iface.v1.FinancialAccountR\aaccount\x128\n" +
+	"\aentries\x18\x02 \x03(\v2\x1e.finance_iface.v1.AccountEntryR\aentries\"'\n" +
 	"\x15ArchiveAccountRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"V\n" +
 	"\x16ArchiveAccountResponse\x12<\n" +
@@ -7924,7 +8064,7 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x11ReportGranularity\x12\"\n" +
 	"\x1eREPORT_GRANULARITY_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16REPORT_GRANULARITY_DAY\x10\x01\x12\x1c\n" +
-	"\x18REPORT_GRANULARITY_MONTH\x10\x022\xe1\x1e\n" +
+	"\x18REPORT_GRANULARITY_MONTH\x10\x022\xd6\x1f\n" +
 	"\x0eFinanceService\x12e\n" +
 	"\fListAccounts\x12%.finance_iface.v1.ListAccountsRequest\x1a&.finance_iface.v1.ListAccountsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12w\n" +
 	"\x12GetAccountsSummary\x12+.finance_iface.v1.GetAccountsSummaryRequest\x1a,.finance_iface.v1.GetAccountsSummaryResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12_\n" +
@@ -7938,7 +8078,8 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x0eRestoreAccount\x12'.finance_iface.v1.RestoreAccountRequest\x1a(.finance_iface.v1.RestoreAccountResponse\"\x05\x8a\xb5\x18\x01\x01\x12g\n" +
 	"\rTransferFunds\x12&.finance_iface.v1.TransferFundsRequest\x1a'.finance_iface.v1.TransferFundsResponse\"\x05\x8a\xb5\x18\x01\x01\x12g\n" +
 	"\rRecordCapital\x12&.finance_iface.v1.RecordCapitalRequest\x1a'.finance_iface.v1.RecordCapitalResponse\"\x05\x8a\xb5\x18\x01\x01\x12p\n" +
-	"\x10ReconcileAccount\x12).finance_iface.v1.ReconcileAccountRequest\x1a*.finance_iface.v1.ReconcileAccountResponse\"\x05\x8a\xb5\x18\x01\x01\x12w\n" +
+	"\x10ReconcileAccount\x12).finance_iface.v1.ReconcileAccountRequest\x1a*.finance_iface.v1.ReconcileAccountResponse\"\x05\x8a\xb5\x18\x01\x01\x12s\n" +
+	"\x11SetOpeningBalance\x12*.finance_iface.v1.SetOpeningBalanceRequest\x1a+.finance_iface.v1.SetOpeningBalanceResponse\"\x05\x8a\xb5\x18\x01\x01\x12w\n" +
 	"\x12ListAccountEntries\x12+.finance_iface.v1.ListAccountEntriesRequest\x1a,.finance_iface.v1.ListAccountEntriesResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12q\n" +
 	"\x10GetFinanceReport\x12).finance_iface.v1.GetFinanceReportRequest\x1a*.finance_iface.v1.GetFinanceReportResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
 	"\x15ListWarehouseAccounts\x12..finance_iface.v1.ListWarehouseAccountsRequest\x1a/.finance_iface.v1.ListWarehouseAccountsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12|\n" +
@@ -7977,7 +8118,7 @@ func file_finance_iface_v1_finance_proto_rawDescGZIP() []byte {
 }
 
 var file_finance_iface_v1_finance_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_finance_iface_v1_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 102)
+var file_finance_iface_v1_finance_proto_msgTypes = make([]protoimpl.MessageInfo, 104)
 var file_finance_iface_v1_finance_proto_goTypes = []any{
 	(AccountType)(0),                       // 0: finance_iface.v1.AccountType
 	(AccountStatus)(0),                     // 1: finance_iface.v1.AccountStatus
@@ -8008,85 +8149,87 @@ var file_finance_iface_v1_finance_proto_goTypes = []any{
 	(*CreateAccountResponse)(nil),          // 26: finance_iface.v1.CreateAccountResponse
 	(*UpdateAccountRequest)(nil),           // 27: finance_iface.v1.UpdateAccountRequest
 	(*UpdateAccountResponse)(nil),          // 28: finance_iface.v1.UpdateAccountResponse
-	(*ArchiveAccountRequest)(nil),          // 29: finance_iface.v1.ArchiveAccountRequest
-	(*ArchiveAccountResponse)(nil),         // 30: finance_iface.v1.ArchiveAccountResponse
-	(*RestoreAccountRequest)(nil),          // 31: finance_iface.v1.RestoreAccountRequest
-	(*RestoreAccountResponse)(nil),         // 32: finance_iface.v1.RestoreAccountResponse
-	(*TransferFundsRequest)(nil),           // 33: finance_iface.v1.TransferFundsRequest
-	(*TransferFundsResponse)(nil),          // 34: finance_iface.v1.TransferFundsResponse
-	(*RecordCapitalRequest)(nil),           // 35: finance_iface.v1.RecordCapitalRequest
-	(*RecordCapitalResponse)(nil),          // 36: finance_iface.v1.RecordCapitalResponse
-	(*ReconcileAccountRequest)(nil),        // 37: finance_iface.v1.ReconcileAccountRequest
-	(*ReconcileAccountResponse)(nil),       // 38: finance_iface.v1.ReconcileAccountResponse
-	(*ListAccountEntriesRequest)(nil),      // 39: finance_iface.v1.ListAccountEntriesRequest
-	(*ListAccountEntriesResponse)(nil),     // 40: finance_iface.v1.ListAccountEntriesResponse
-	(*GetFinanceReportRequest)(nil),        // 41: finance_iface.v1.GetFinanceReportRequest
-	(*FinanceReportRow)(nil),               // 42: finance_iface.v1.FinanceReportRow
-	(*FinanceReportAccountRow)(nil),        // 43: finance_iface.v1.FinanceReportAccountRow
-	(*GetFinanceReportResponse)(nil),       // 44: finance_iface.v1.GetFinanceReportResponse
-	(*WarehouseAccounts)(nil),              // 45: finance_iface.v1.WarehouseAccounts
-	(*ListWarehouseAccountsRequest)(nil),   // 46: finance_iface.v1.ListWarehouseAccountsRequest
-	(*ListWarehouseAccountsResponse)(nil),  // 47: finance_iface.v1.ListWarehouseAccountsResponse
-	(*SetWarehouseAccountsRequest)(nil),    // 48: finance_iface.v1.SetWarehouseAccountsRequest
-	(*SetWarehouseAccountsResponse)(nil),   // 49: finance_iface.v1.SetWarehouseAccountsResponse
-	(*RecordIncomeRequest)(nil),            // 50: finance_iface.v1.RecordIncomeRequest
-	(*RecordIncomeResponse)(nil),           // 51: finance_iface.v1.RecordIncomeResponse
-	(*RecordExpenseRequest)(nil),           // 52: finance_iface.v1.RecordExpenseRequest
-	(*RecordExpenseResponse)(nil),          // 53: finance_iface.v1.RecordExpenseResponse
-	(*ReverseEntryRequest)(nil),            // 54: finance_iface.v1.ReverseEntryRequest
-	(*ReverseEntryResponse)(nil),           // 55: finance_iface.v1.ReverseEntryResponse
-	(*ListFinanceCategoriesRequest)(nil),   // 56: finance_iface.v1.ListFinanceCategoriesRequest
-	(*ListFinanceCategoriesResponse)(nil),  // 57: finance_iface.v1.ListFinanceCategoriesResponse
-	(*CreateFinanceCategoryRequest)(nil),   // 58: finance_iface.v1.CreateFinanceCategoryRequest
-	(*CreateFinanceCategoryResponse)(nil),  // 59: finance_iface.v1.CreateFinanceCategoryResponse
-	(*UpdateFinanceCategoryRequest)(nil),   // 60: finance_iface.v1.UpdateFinanceCategoryRequest
-	(*UpdateFinanceCategoryResponse)(nil),  // 61: finance_iface.v1.UpdateFinanceCategoryResponse
-	(*ArchiveFinanceCategoryRequest)(nil),  // 62: finance_iface.v1.ArchiveFinanceCategoryRequest
-	(*ArchiveFinanceCategoryResponse)(nil), // 63: finance_iface.v1.ArchiveFinanceCategoryResponse
-	(*RestoreFinanceCategoryRequest)(nil),  // 64: finance_iface.v1.RestoreFinanceCategoryRequest
-	(*RestoreFinanceCategoryResponse)(nil), // 65: finance_iface.v1.RestoreFinanceCategoryResponse
-	(*ListReconciliationsRequest)(nil),     // 66: finance_iface.v1.ListReconciliationsRequest
-	(*ListReconciliationsResponse)(nil),    // 67: finance_iface.v1.ListReconciliationsResponse
-	(*GetBooksRequest)(nil),                // 68: finance_iface.v1.GetBooksRequest
-	(*GetBooksResponse)(nil),               // 69: finance_iface.v1.GetBooksResponse
-	(*CloseBooksRequest)(nil),              // 70: finance_iface.v1.CloseBooksRequest
-	(*CloseBooksResponse)(nil),             // 71: finance_iface.v1.CloseBooksResponse
-	(*ReopenBooksRequest)(nil),             // 72: finance_iface.v1.ReopenBooksRequest
-	(*ReopenBooksResponse)(nil),            // 73: finance_iface.v1.ReopenBooksResponse
-	(*ListBookClosingsRequest)(nil),        // 74: finance_iface.v1.ListBookClosingsRequest
-	(*ListBookClosingsResponse)(nil),       // 75: finance_iface.v1.ListBookClosingsResponse
-	(*ListFixedAssetsRequest)(nil),         // 76: finance_iface.v1.ListFixedAssetsRequest
-	(*ListFixedAssetsResponse)(nil),        // 77: finance_iface.v1.ListFixedAssetsResponse
-	(*GetFixedAssetRequest)(nil),           // 78: finance_iface.v1.GetFixedAssetRequest
-	(*GetFixedAssetResponse)(nil),          // 79: finance_iface.v1.GetFixedAssetResponse
-	(*CreateFixedAssetRequest)(nil),        // 80: finance_iface.v1.CreateFixedAssetRequest
-	(*CreateFixedAssetResponse)(nil),       // 81: finance_iface.v1.CreateFixedAssetResponse
-	(*UpdateFixedAssetRequest)(nil),        // 82: finance_iface.v1.UpdateFixedAssetRequest
-	(*UpdateFixedAssetResponse)(nil),       // 83: finance_iface.v1.UpdateFixedAssetResponse
-	(*DisposeFixedAssetRequest)(nil),       // 84: finance_iface.v1.DisposeFixedAssetRequest
-	(*DisposeFixedAssetResponse)(nil),      // 85: finance_iface.v1.DisposeFixedAssetResponse
-	(*PayTaxRequest)(nil),                  // 86: finance_iface.v1.PayTaxRequest
-	(*PayTaxResponse)(nil),                 // 87: finance_iface.v1.PayTaxResponse
-	(*BalanceNotZeroErr)(nil),              // 88: finance_iface.v1.BalanceNotZeroErr
-	(*AccountInUseErr)(nil),                // 89: finance_iface.v1.AccountInUseErr
-	(*SameAccountErr)(nil),                 // 90: finance_iface.v1.SameAccountErr
-	(*PeriodClosedErr)(nil),                // 91: finance_iface.v1.PeriodClosedErr
-	(*BooksAlreadyClosedErr)(nil),          // 92: finance_iface.v1.BooksAlreadyClosedErr
-	(*BooksNotClosedErr)(nil),              // 93: finance_iface.v1.BooksNotClosedErr
-	(*ReopenDateInvalidErr)(nil),           // 94: finance_iface.v1.ReopenDateInvalidErr
-	(*CloseDateNotPastErr)(nil),            // 95: finance_iface.v1.CloseDateNotPastErr
-	(*CategoryKindMismatchErr)(nil),        // 96: finance_iface.v1.CategoryKindMismatchErr
-	(*EntryNotReversibleErr)(nil),          // 97: finance_iface.v1.EntryNotReversibleErr
-	(*EntryAlreadyReversedErr)(nil),        // 98: finance_iface.v1.EntryAlreadyReversedErr
-	(*AssetDisposedErr)(nil),               // 99: finance_iface.v1.AssetDisposedErr
-	(*AssetDateBeforePurchaseErr)(nil),     // 100: finance_iface.v1.AssetDateBeforePurchaseErr
-	(*AssetResidualInvalidErr)(nil),        // 101: finance_iface.v1.AssetResidualInvalidErr
-	(*TaxOverpaidErr)(nil),                 // 102: finance_iface.v1.TaxOverpaidErr
-	(*CashCountInvalidErr)(nil),            // 103: finance_iface.v1.CashCountInvalidErr
-	(*CashCountMismatchErr)(nil),           // 104: finance_iface.v1.CashCountMismatchErr
-	(*CashCountCashOnlyErr)(nil),           // 105: finance_iface.v1.CashCountCashOnlyErr
-	(*ReconcileNoteRequiredErr)(nil),       // 106: finance_iface.v1.ReconcileNoteRequiredErr
-	(*FinanceServiceErr)(nil),              // 107: finance_iface.v1.FinanceServiceErr
+	(*SetOpeningBalanceRequest)(nil),       // 29: finance_iface.v1.SetOpeningBalanceRequest
+	(*SetOpeningBalanceResponse)(nil),      // 30: finance_iface.v1.SetOpeningBalanceResponse
+	(*ArchiveAccountRequest)(nil),          // 31: finance_iface.v1.ArchiveAccountRequest
+	(*ArchiveAccountResponse)(nil),         // 32: finance_iface.v1.ArchiveAccountResponse
+	(*RestoreAccountRequest)(nil),          // 33: finance_iface.v1.RestoreAccountRequest
+	(*RestoreAccountResponse)(nil),         // 34: finance_iface.v1.RestoreAccountResponse
+	(*TransferFundsRequest)(nil),           // 35: finance_iface.v1.TransferFundsRequest
+	(*TransferFundsResponse)(nil),          // 36: finance_iface.v1.TransferFundsResponse
+	(*RecordCapitalRequest)(nil),           // 37: finance_iface.v1.RecordCapitalRequest
+	(*RecordCapitalResponse)(nil),          // 38: finance_iface.v1.RecordCapitalResponse
+	(*ReconcileAccountRequest)(nil),        // 39: finance_iface.v1.ReconcileAccountRequest
+	(*ReconcileAccountResponse)(nil),       // 40: finance_iface.v1.ReconcileAccountResponse
+	(*ListAccountEntriesRequest)(nil),      // 41: finance_iface.v1.ListAccountEntriesRequest
+	(*ListAccountEntriesResponse)(nil),     // 42: finance_iface.v1.ListAccountEntriesResponse
+	(*GetFinanceReportRequest)(nil),        // 43: finance_iface.v1.GetFinanceReportRequest
+	(*FinanceReportRow)(nil),               // 44: finance_iface.v1.FinanceReportRow
+	(*FinanceReportAccountRow)(nil),        // 45: finance_iface.v1.FinanceReportAccountRow
+	(*GetFinanceReportResponse)(nil),       // 46: finance_iface.v1.GetFinanceReportResponse
+	(*WarehouseAccounts)(nil),              // 47: finance_iface.v1.WarehouseAccounts
+	(*ListWarehouseAccountsRequest)(nil),   // 48: finance_iface.v1.ListWarehouseAccountsRequest
+	(*ListWarehouseAccountsResponse)(nil),  // 49: finance_iface.v1.ListWarehouseAccountsResponse
+	(*SetWarehouseAccountsRequest)(nil),    // 50: finance_iface.v1.SetWarehouseAccountsRequest
+	(*SetWarehouseAccountsResponse)(nil),   // 51: finance_iface.v1.SetWarehouseAccountsResponse
+	(*RecordIncomeRequest)(nil),            // 52: finance_iface.v1.RecordIncomeRequest
+	(*RecordIncomeResponse)(nil),           // 53: finance_iface.v1.RecordIncomeResponse
+	(*RecordExpenseRequest)(nil),           // 54: finance_iface.v1.RecordExpenseRequest
+	(*RecordExpenseResponse)(nil),          // 55: finance_iface.v1.RecordExpenseResponse
+	(*ReverseEntryRequest)(nil),            // 56: finance_iface.v1.ReverseEntryRequest
+	(*ReverseEntryResponse)(nil),           // 57: finance_iface.v1.ReverseEntryResponse
+	(*ListFinanceCategoriesRequest)(nil),   // 58: finance_iface.v1.ListFinanceCategoriesRequest
+	(*ListFinanceCategoriesResponse)(nil),  // 59: finance_iface.v1.ListFinanceCategoriesResponse
+	(*CreateFinanceCategoryRequest)(nil),   // 60: finance_iface.v1.CreateFinanceCategoryRequest
+	(*CreateFinanceCategoryResponse)(nil),  // 61: finance_iface.v1.CreateFinanceCategoryResponse
+	(*UpdateFinanceCategoryRequest)(nil),   // 62: finance_iface.v1.UpdateFinanceCategoryRequest
+	(*UpdateFinanceCategoryResponse)(nil),  // 63: finance_iface.v1.UpdateFinanceCategoryResponse
+	(*ArchiveFinanceCategoryRequest)(nil),  // 64: finance_iface.v1.ArchiveFinanceCategoryRequest
+	(*ArchiveFinanceCategoryResponse)(nil), // 65: finance_iface.v1.ArchiveFinanceCategoryResponse
+	(*RestoreFinanceCategoryRequest)(nil),  // 66: finance_iface.v1.RestoreFinanceCategoryRequest
+	(*RestoreFinanceCategoryResponse)(nil), // 67: finance_iface.v1.RestoreFinanceCategoryResponse
+	(*ListReconciliationsRequest)(nil),     // 68: finance_iface.v1.ListReconciliationsRequest
+	(*ListReconciliationsResponse)(nil),    // 69: finance_iface.v1.ListReconciliationsResponse
+	(*GetBooksRequest)(nil),                // 70: finance_iface.v1.GetBooksRequest
+	(*GetBooksResponse)(nil),               // 71: finance_iface.v1.GetBooksResponse
+	(*CloseBooksRequest)(nil),              // 72: finance_iface.v1.CloseBooksRequest
+	(*CloseBooksResponse)(nil),             // 73: finance_iface.v1.CloseBooksResponse
+	(*ReopenBooksRequest)(nil),             // 74: finance_iface.v1.ReopenBooksRequest
+	(*ReopenBooksResponse)(nil),            // 75: finance_iface.v1.ReopenBooksResponse
+	(*ListBookClosingsRequest)(nil),        // 76: finance_iface.v1.ListBookClosingsRequest
+	(*ListBookClosingsResponse)(nil),       // 77: finance_iface.v1.ListBookClosingsResponse
+	(*ListFixedAssetsRequest)(nil),         // 78: finance_iface.v1.ListFixedAssetsRequest
+	(*ListFixedAssetsResponse)(nil),        // 79: finance_iface.v1.ListFixedAssetsResponse
+	(*GetFixedAssetRequest)(nil),           // 80: finance_iface.v1.GetFixedAssetRequest
+	(*GetFixedAssetResponse)(nil),          // 81: finance_iface.v1.GetFixedAssetResponse
+	(*CreateFixedAssetRequest)(nil),        // 82: finance_iface.v1.CreateFixedAssetRequest
+	(*CreateFixedAssetResponse)(nil),       // 83: finance_iface.v1.CreateFixedAssetResponse
+	(*UpdateFixedAssetRequest)(nil),        // 84: finance_iface.v1.UpdateFixedAssetRequest
+	(*UpdateFixedAssetResponse)(nil),       // 85: finance_iface.v1.UpdateFixedAssetResponse
+	(*DisposeFixedAssetRequest)(nil),       // 86: finance_iface.v1.DisposeFixedAssetRequest
+	(*DisposeFixedAssetResponse)(nil),      // 87: finance_iface.v1.DisposeFixedAssetResponse
+	(*PayTaxRequest)(nil),                  // 88: finance_iface.v1.PayTaxRequest
+	(*PayTaxResponse)(nil),                 // 89: finance_iface.v1.PayTaxResponse
+	(*BalanceNotZeroErr)(nil),              // 90: finance_iface.v1.BalanceNotZeroErr
+	(*AccountInUseErr)(nil),                // 91: finance_iface.v1.AccountInUseErr
+	(*SameAccountErr)(nil),                 // 92: finance_iface.v1.SameAccountErr
+	(*PeriodClosedErr)(nil),                // 93: finance_iface.v1.PeriodClosedErr
+	(*BooksAlreadyClosedErr)(nil),          // 94: finance_iface.v1.BooksAlreadyClosedErr
+	(*BooksNotClosedErr)(nil),              // 95: finance_iface.v1.BooksNotClosedErr
+	(*ReopenDateInvalidErr)(nil),           // 96: finance_iface.v1.ReopenDateInvalidErr
+	(*CloseDateNotPastErr)(nil),            // 97: finance_iface.v1.CloseDateNotPastErr
+	(*CategoryKindMismatchErr)(nil),        // 98: finance_iface.v1.CategoryKindMismatchErr
+	(*EntryNotReversibleErr)(nil),          // 99: finance_iface.v1.EntryNotReversibleErr
+	(*EntryAlreadyReversedErr)(nil),        // 100: finance_iface.v1.EntryAlreadyReversedErr
+	(*AssetDisposedErr)(nil),               // 101: finance_iface.v1.AssetDisposedErr
+	(*AssetDateBeforePurchaseErr)(nil),     // 102: finance_iface.v1.AssetDateBeforePurchaseErr
+	(*AssetResidualInvalidErr)(nil),        // 103: finance_iface.v1.AssetResidualInvalidErr
+	(*TaxOverpaidErr)(nil),                 // 104: finance_iface.v1.TaxOverpaidErr
+	(*CashCountInvalidErr)(nil),            // 105: finance_iface.v1.CashCountInvalidErr
+	(*CashCountMismatchErr)(nil),           // 106: finance_iface.v1.CashCountMismatchErr
+	(*CashCountCashOnlyErr)(nil),           // 107: finance_iface.v1.CashCountCashOnlyErr
+	(*ReconcileNoteRequiredErr)(nil),       // 108: finance_iface.v1.ReconcileNoteRequiredErr
+	(*FinanceServiceErr)(nil),              // 109: finance_iface.v1.FinanceServiceErr
 }
 var file_finance_iface_v1_finance_proto_depIdxs = []int32{
 	0,   // 0: finance_iface.v1.FinancialAccount.type:type_name -> finance_iface.v1.AccountType
@@ -8105,141 +8248,145 @@ var file_finance_iface_v1_finance_proto_depIdxs = []int32{
 	0,   // 13: finance_iface.v1.CreateAccountRequest.type:type_name -> finance_iface.v1.AccountType
 	6,   // 14: finance_iface.v1.CreateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
 	6,   // 15: finance_iface.v1.UpdateAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,   // 16: finance_iface.v1.ArchiveAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	6,   // 17: finance_iface.v1.RestoreAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	8,   // 18: finance_iface.v1.TransferFundsResponse.from_entry:type_name -> finance_iface.v1.AccountEntry
-	8,   // 19: finance_iface.v1.TransferFundsResponse.to_entry:type_name -> finance_iface.v1.AccountEntry
-	8,   // 20: finance_iface.v1.TransferFundsResponse.fee_entry:type_name -> finance_iface.v1.AccountEntry
-	4,   // 21: finance_iface.v1.RecordCapitalRequest.direction:type_name -> finance_iface.v1.CapitalDirection
-	8,   // 22: finance_iface.v1.RecordCapitalResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	12,  // 23: finance_iface.v1.ReconcileAccountRequest.cash_count:type_name -> finance_iface.v1.CashCountLine
-	8,   // 24: finance_iface.v1.ReconcileAccountResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	6,   // 25: finance_iface.v1.ReconcileAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
-	13,  // 26: finance_iface.v1.ReconcileAccountResponse.reconciliation:type_name -> finance_iface.v1.Reconciliation
-	2,   // 27: finance_iface.v1.ListAccountEntriesRequest.kinds:type_name -> finance_iface.v1.EntryKind
-	8,   // 28: finance_iface.v1.ListAccountEntriesResponse.entries:type_name -> finance_iface.v1.AccountEntry
-	5,   // 29: finance_iface.v1.GetFinanceReportRequest.granularity:type_name -> finance_iface.v1.ReportGranularity
-	42,  // 30: finance_iface.v1.GetFinanceReportResponse.rows:type_name -> finance_iface.v1.FinanceReportRow
-	42,  // 31: finance_iface.v1.GetFinanceReportResponse.total:type_name -> finance_iface.v1.FinanceReportRow
-	43,  // 32: finance_iface.v1.GetFinanceReportResponse.accounts:type_name -> finance_iface.v1.FinanceReportAccountRow
-	45,  // 33: finance_iface.v1.ListWarehouseAccountsResponse.warehouses:type_name -> finance_iface.v1.WarehouseAccounts
-	45,  // 34: finance_iface.v1.SetWarehouseAccountsResponse.warehouse:type_name -> finance_iface.v1.WarehouseAccounts
-	8,   // 35: finance_iface.v1.RecordIncomeResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	8,   // 36: finance_iface.v1.RecordExpenseResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	8,   // 37: finance_iface.v1.ReverseEntryResponse.entries:type_name -> finance_iface.v1.AccountEntry
-	3,   // 38: finance_iface.v1.ListFinanceCategoriesRequest.kind:type_name -> finance_iface.v1.CategoryKind
-	11,  // 39: finance_iface.v1.ListFinanceCategoriesResponse.categories:type_name -> finance_iface.v1.FinanceCategory
-	3,   // 40: finance_iface.v1.CreateFinanceCategoryRequest.kind:type_name -> finance_iface.v1.CategoryKind
-	11,  // 41: finance_iface.v1.CreateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11,  // 42: finance_iface.v1.UpdateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11,  // 43: finance_iface.v1.ArchiveFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	11,  // 44: finance_iface.v1.RestoreFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
-	13,  // 45: finance_iface.v1.ListReconciliationsResponse.reconciliations:type_name -> finance_iface.v1.Reconciliation
-	14,  // 46: finance_iface.v1.CloseBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
-	14,  // 47: finance_iface.v1.ReopenBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
-	14,  // 48: finance_iface.v1.ListBookClosingsResponse.closings:type_name -> finance_iface.v1.BookClosing
-	9,   // 49: finance_iface.v1.ListFixedAssetsResponse.assets:type_name -> finance_iface.v1.FixedAsset
-	9,   // 50: finance_iface.v1.GetFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,   // 51: finance_iface.v1.CreateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,   // 52: finance_iface.v1.UpdateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	9,   // 53: finance_iface.v1.DisposeFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
-	10,  // 54: finance_iface.v1.PayTaxResponse.payment:type_name -> finance_iface.v1.TaxPayment
-	8,   // 55: finance_iface.v1.PayTaxResponse.entry:type_name -> finance_iface.v1.AccountEntry
-	88,  // 56: finance_iface.v1.FinanceServiceErr.balance_not_zero:type_name -> finance_iface.v1.BalanceNotZeroErr
-	89,  // 57: finance_iface.v1.FinanceServiceErr.account_in_use:type_name -> finance_iface.v1.AccountInUseErr
-	90,  // 58: finance_iface.v1.FinanceServiceErr.same_account:type_name -> finance_iface.v1.SameAccountErr
-	91,  // 59: finance_iface.v1.FinanceServiceErr.period_closed:type_name -> finance_iface.v1.PeriodClosedErr
-	92,  // 60: finance_iface.v1.FinanceServiceErr.books_already_closed:type_name -> finance_iface.v1.BooksAlreadyClosedErr
-	93,  // 61: finance_iface.v1.FinanceServiceErr.books_not_closed:type_name -> finance_iface.v1.BooksNotClosedErr
-	94,  // 62: finance_iface.v1.FinanceServiceErr.reopen_date_invalid:type_name -> finance_iface.v1.ReopenDateInvalidErr
-	95,  // 63: finance_iface.v1.FinanceServiceErr.close_date_not_past:type_name -> finance_iface.v1.CloseDateNotPastErr
-	96,  // 64: finance_iface.v1.FinanceServiceErr.category_kind_mismatch:type_name -> finance_iface.v1.CategoryKindMismatchErr
-	97,  // 65: finance_iface.v1.FinanceServiceErr.entry_not_reversible:type_name -> finance_iface.v1.EntryNotReversibleErr
-	98,  // 66: finance_iface.v1.FinanceServiceErr.entry_already_reversed:type_name -> finance_iface.v1.EntryAlreadyReversedErr
-	99,  // 67: finance_iface.v1.FinanceServiceErr.asset_disposed:type_name -> finance_iface.v1.AssetDisposedErr
-	100, // 68: finance_iface.v1.FinanceServiceErr.asset_date_before_purchase:type_name -> finance_iface.v1.AssetDateBeforePurchaseErr
-	101, // 69: finance_iface.v1.FinanceServiceErr.asset_residual_invalid:type_name -> finance_iface.v1.AssetResidualInvalidErr
-	102, // 70: finance_iface.v1.FinanceServiceErr.tax_overpaid:type_name -> finance_iface.v1.TaxOverpaidErr
-	103, // 71: finance_iface.v1.FinanceServiceErr.cash_count_invalid:type_name -> finance_iface.v1.CashCountInvalidErr
-	104, // 72: finance_iface.v1.FinanceServiceErr.cash_count_mismatch:type_name -> finance_iface.v1.CashCountMismatchErr
-	105, // 73: finance_iface.v1.FinanceServiceErr.cash_count_cash_only:type_name -> finance_iface.v1.CashCountCashOnlyErr
-	106, // 74: finance_iface.v1.FinanceServiceErr.note_required:type_name -> finance_iface.v1.ReconcileNoteRequiredErr
-	97,  // 75: finance_iface.v1.FinanceServiceErr.entry_is_reversal:type_name -> finance_iface.v1.EntryNotReversibleErr
-	15,  // 76: finance_iface.v1.FinanceService.ListAccounts:input_type -> finance_iface.v1.ListAccountsRequest
-	17,  // 77: finance_iface.v1.FinanceService.GetAccountsSummary:input_type -> finance_iface.v1.GetAccountsSummaryRequest
-	19,  // 78: finance_iface.v1.FinanceService.GetAccount:input_type -> finance_iface.v1.GetAccountRequest
-	21,  // 79: finance_iface.v1.FinanceService.SearchAccounts:input_type -> finance_iface.v1.SearchAccountsRequest
-	23,  // 80: finance_iface.v1.FinanceService.ResolveAccounts:input_type -> finance_iface.v1.ResolveAccountsRequest
-	25,  // 81: finance_iface.v1.FinanceService.CreateAccount:input_type -> finance_iface.v1.CreateAccountRequest
-	27,  // 82: finance_iface.v1.FinanceService.UpdateAccount:input_type -> finance_iface.v1.UpdateAccountRequest
-	29,  // 83: finance_iface.v1.FinanceService.ArchiveAccount:input_type -> finance_iface.v1.ArchiveAccountRequest
-	31,  // 84: finance_iface.v1.FinanceService.RestoreAccount:input_type -> finance_iface.v1.RestoreAccountRequest
-	33,  // 85: finance_iface.v1.FinanceService.TransferFunds:input_type -> finance_iface.v1.TransferFundsRequest
-	35,  // 86: finance_iface.v1.FinanceService.RecordCapital:input_type -> finance_iface.v1.RecordCapitalRequest
-	37,  // 87: finance_iface.v1.FinanceService.ReconcileAccount:input_type -> finance_iface.v1.ReconcileAccountRequest
-	39,  // 88: finance_iface.v1.FinanceService.ListAccountEntries:input_type -> finance_iface.v1.ListAccountEntriesRequest
-	41,  // 89: finance_iface.v1.FinanceService.GetFinanceReport:input_type -> finance_iface.v1.GetFinanceReportRequest
-	46,  // 90: finance_iface.v1.FinanceService.ListWarehouseAccounts:input_type -> finance_iface.v1.ListWarehouseAccountsRequest
-	48,  // 91: finance_iface.v1.FinanceService.SetWarehouseAccounts:input_type -> finance_iface.v1.SetWarehouseAccountsRequest
-	50,  // 92: finance_iface.v1.FinanceService.RecordIncome:input_type -> finance_iface.v1.RecordIncomeRequest
-	52,  // 93: finance_iface.v1.FinanceService.RecordExpense:input_type -> finance_iface.v1.RecordExpenseRequest
-	54,  // 94: finance_iface.v1.FinanceService.ReverseEntry:input_type -> finance_iface.v1.ReverseEntryRequest
-	56,  // 95: finance_iface.v1.FinanceService.ListFinanceCategories:input_type -> finance_iface.v1.ListFinanceCategoriesRequest
-	58,  // 96: finance_iface.v1.FinanceService.CreateFinanceCategory:input_type -> finance_iface.v1.CreateFinanceCategoryRequest
-	60,  // 97: finance_iface.v1.FinanceService.UpdateFinanceCategory:input_type -> finance_iface.v1.UpdateFinanceCategoryRequest
-	62,  // 98: finance_iface.v1.FinanceService.ArchiveFinanceCategory:input_type -> finance_iface.v1.ArchiveFinanceCategoryRequest
-	64,  // 99: finance_iface.v1.FinanceService.RestoreFinanceCategory:input_type -> finance_iface.v1.RestoreFinanceCategoryRequest
-	66,  // 100: finance_iface.v1.FinanceService.ListReconciliations:input_type -> finance_iface.v1.ListReconciliationsRequest
-	68,  // 101: finance_iface.v1.FinanceService.GetBooks:input_type -> finance_iface.v1.GetBooksRequest
-	70,  // 102: finance_iface.v1.FinanceService.CloseBooks:input_type -> finance_iface.v1.CloseBooksRequest
-	72,  // 103: finance_iface.v1.FinanceService.ReopenBooks:input_type -> finance_iface.v1.ReopenBooksRequest
-	74,  // 104: finance_iface.v1.FinanceService.ListBookClosings:input_type -> finance_iface.v1.ListBookClosingsRequest
-	76,  // 105: finance_iface.v1.FinanceService.ListFixedAssets:input_type -> finance_iface.v1.ListFixedAssetsRequest
-	78,  // 106: finance_iface.v1.FinanceService.GetFixedAsset:input_type -> finance_iface.v1.GetFixedAssetRequest
-	80,  // 107: finance_iface.v1.FinanceService.CreateFixedAsset:input_type -> finance_iface.v1.CreateFixedAssetRequest
-	82,  // 108: finance_iface.v1.FinanceService.UpdateFixedAsset:input_type -> finance_iface.v1.UpdateFixedAssetRequest
-	84,  // 109: finance_iface.v1.FinanceService.DisposeFixedAsset:input_type -> finance_iface.v1.DisposeFixedAssetRequest
-	86,  // 110: finance_iface.v1.FinanceService.PayTax:input_type -> finance_iface.v1.PayTaxRequest
-	16,  // 111: finance_iface.v1.FinanceService.ListAccounts:output_type -> finance_iface.v1.ListAccountsResponse
-	18,  // 112: finance_iface.v1.FinanceService.GetAccountsSummary:output_type -> finance_iface.v1.GetAccountsSummaryResponse
-	20,  // 113: finance_iface.v1.FinanceService.GetAccount:output_type -> finance_iface.v1.GetAccountResponse
-	22,  // 114: finance_iface.v1.FinanceService.SearchAccounts:output_type -> finance_iface.v1.SearchAccountsResponse
-	24,  // 115: finance_iface.v1.FinanceService.ResolveAccounts:output_type -> finance_iface.v1.ResolveAccountsResponse
-	26,  // 116: finance_iface.v1.FinanceService.CreateAccount:output_type -> finance_iface.v1.CreateAccountResponse
-	28,  // 117: finance_iface.v1.FinanceService.UpdateAccount:output_type -> finance_iface.v1.UpdateAccountResponse
-	30,  // 118: finance_iface.v1.FinanceService.ArchiveAccount:output_type -> finance_iface.v1.ArchiveAccountResponse
-	32,  // 119: finance_iface.v1.FinanceService.RestoreAccount:output_type -> finance_iface.v1.RestoreAccountResponse
-	34,  // 120: finance_iface.v1.FinanceService.TransferFunds:output_type -> finance_iface.v1.TransferFundsResponse
-	36,  // 121: finance_iface.v1.FinanceService.RecordCapital:output_type -> finance_iface.v1.RecordCapitalResponse
-	38,  // 122: finance_iface.v1.FinanceService.ReconcileAccount:output_type -> finance_iface.v1.ReconcileAccountResponse
-	40,  // 123: finance_iface.v1.FinanceService.ListAccountEntries:output_type -> finance_iface.v1.ListAccountEntriesResponse
-	44,  // 124: finance_iface.v1.FinanceService.GetFinanceReport:output_type -> finance_iface.v1.GetFinanceReportResponse
-	47,  // 125: finance_iface.v1.FinanceService.ListWarehouseAccounts:output_type -> finance_iface.v1.ListWarehouseAccountsResponse
-	49,  // 126: finance_iface.v1.FinanceService.SetWarehouseAccounts:output_type -> finance_iface.v1.SetWarehouseAccountsResponse
-	51,  // 127: finance_iface.v1.FinanceService.RecordIncome:output_type -> finance_iface.v1.RecordIncomeResponse
-	53,  // 128: finance_iface.v1.FinanceService.RecordExpense:output_type -> finance_iface.v1.RecordExpenseResponse
-	55,  // 129: finance_iface.v1.FinanceService.ReverseEntry:output_type -> finance_iface.v1.ReverseEntryResponse
-	57,  // 130: finance_iface.v1.FinanceService.ListFinanceCategories:output_type -> finance_iface.v1.ListFinanceCategoriesResponse
-	59,  // 131: finance_iface.v1.FinanceService.CreateFinanceCategory:output_type -> finance_iface.v1.CreateFinanceCategoryResponse
-	61,  // 132: finance_iface.v1.FinanceService.UpdateFinanceCategory:output_type -> finance_iface.v1.UpdateFinanceCategoryResponse
-	63,  // 133: finance_iface.v1.FinanceService.ArchiveFinanceCategory:output_type -> finance_iface.v1.ArchiveFinanceCategoryResponse
-	65,  // 134: finance_iface.v1.FinanceService.RestoreFinanceCategory:output_type -> finance_iface.v1.RestoreFinanceCategoryResponse
-	67,  // 135: finance_iface.v1.FinanceService.ListReconciliations:output_type -> finance_iface.v1.ListReconciliationsResponse
-	69,  // 136: finance_iface.v1.FinanceService.GetBooks:output_type -> finance_iface.v1.GetBooksResponse
-	71,  // 137: finance_iface.v1.FinanceService.CloseBooks:output_type -> finance_iface.v1.CloseBooksResponse
-	73,  // 138: finance_iface.v1.FinanceService.ReopenBooks:output_type -> finance_iface.v1.ReopenBooksResponse
-	75,  // 139: finance_iface.v1.FinanceService.ListBookClosings:output_type -> finance_iface.v1.ListBookClosingsResponse
-	77,  // 140: finance_iface.v1.FinanceService.ListFixedAssets:output_type -> finance_iface.v1.ListFixedAssetsResponse
-	79,  // 141: finance_iface.v1.FinanceService.GetFixedAsset:output_type -> finance_iface.v1.GetFixedAssetResponse
-	81,  // 142: finance_iface.v1.FinanceService.CreateFixedAsset:output_type -> finance_iface.v1.CreateFixedAssetResponse
-	83,  // 143: finance_iface.v1.FinanceService.UpdateFixedAsset:output_type -> finance_iface.v1.UpdateFixedAssetResponse
-	85,  // 144: finance_iface.v1.FinanceService.DisposeFixedAsset:output_type -> finance_iface.v1.DisposeFixedAssetResponse
-	87,  // 145: finance_iface.v1.FinanceService.PayTax:output_type -> finance_iface.v1.PayTaxResponse
-	111, // [111:146] is the sub-list for method output_type
-	76,  // [76:111] is the sub-list for method input_type
-	76,  // [76:76] is the sub-list for extension type_name
-	76,  // [76:76] is the sub-list for extension extendee
-	0,   // [0:76] is the sub-list for field type_name
+	6,   // 16: finance_iface.v1.SetOpeningBalanceResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	8,   // 17: finance_iface.v1.SetOpeningBalanceResponse.entries:type_name -> finance_iface.v1.AccountEntry
+	6,   // 18: finance_iface.v1.ArchiveAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	6,   // 19: finance_iface.v1.RestoreAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	8,   // 20: finance_iface.v1.TransferFundsResponse.from_entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 21: finance_iface.v1.TransferFundsResponse.to_entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 22: finance_iface.v1.TransferFundsResponse.fee_entry:type_name -> finance_iface.v1.AccountEntry
+	4,   // 23: finance_iface.v1.RecordCapitalRequest.direction:type_name -> finance_iface.v1.CapitalDirection
+	8,   // 24: finance_iface.v1.RecordCapitalResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	12,  // 25: finance_iface.v1.ReconcileAccountRequest.cash_count:type_name -> finance_iface.v1.CashCountLine
+	8,   // 26: finance_iface.v1.ReconcileAccountResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	6,   // 27: finance_iface.v1.ReconcileAccountResponse.account:type_name -> finance_iface.v1.FinancialAccount
+	13,  // 28: finance_iface.v1.ReconcileAccountResponse.reconciliation:type_name -> finance_iface.v1.Reconciliation
+	2,   // 29: finance_iface.v1.ListAccountEntriesRequest.kinds:type_name -> finance_iface.v1.EntryKind
+	8,   // 30: finance_iface.v1.ListAccountEntriesResponse.entries:type_name -> finance_iface.v1.AccountEntry
+	5,   // 31: finance_iface.v1.GetFinanceReportRequest.granularity:type_name -> finance_iface.v1.ReportGranularity
+	44,  // 32: finance_iface.v1.GetFinanceReportResponse.rows:type_name -> finance_iface.v1.FinanceReportRow
+	44,  // 33: finance_iface.v1.GetFinanceReportResponse.total:type_name -> finance_iface.v1.FinanceReportRow
+	45,  // 34: finance_iface.v1.GetFinanceReportResponse.accounts:type_name -> finance_iface.v1.FinanceReportAccountRow
+	47,  // 35: finance_iface.v1.ListWarehouseAccountsResponse.warehouses:type_name -> finance_iface.v1.WarehouseAccounts
+	47,  // 36: finance_iface.v1.SetWarehouseAccountsResponse.warehouse:type_name -> finance_iface.v1.WarehouseAccounts
+	8,   // 37: finance_iface.v1.RecordIncomeResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 38: finance_iface.v1.RecordExpenseResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	8,   // 39: finance_iface.v1.ReverseEntryResponse.entries:type_name -> finance_iface.v1.AccountEntry
+	3,   // 40: finance_iface.v1.ListFinanceCategoriesRequest.kind:type_name -> finance_iface.v1.CategoryKind
+	11,  // 41: finance_iface.v1.ListFinanceCategoriesResponse.categories:type_name -> finance_iface.v1.FinanceCategory
+	3,   // 42: finance_iface.v1.CreateFinanceCategoryRequest.kind:type_name -> finance_iface.v1.CategoryKind
+	11,  // 43: finance_iface.v1.CreateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 44: finance_iface.v1.UpdateFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 45: finance_iface.v1.ArchiveFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	11,  // 46: finance_iface.v1.RestoreFinanceCategoryResponse.category:type_name -> finance_iface.v1.FinanceCategory
+	13,  // 47: finance_iface.v1.ListReconciliationsResponse.reconciliations:type_name -> finance_iface.v1.Reconciliation
+	14,  // 48: finance_iface.v1.CloseBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
+	14,  // 49: finance_iface.v1.ReopenBooksResponse.closing:type_name -> finance_iface.v1.BookClosing
+	14,  // 50: finance_iface.v1.ListBookClosingsResponse.closings:type_name -> finance_iface.v1.BookClosing
+	9,   // 51: finance_iface.v1.ListFixedAssetsResponse.assets:type_name -> finance_iface.v1.FixedAsset
+	9,   // 52: finance_iface.v1.GetFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 53: finance_iface.v1.CreateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 54: finance_iface.v1.UpdateFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	9,   // 55: finance_iface.v1.DisposeFixedAssetResponse.asset:type_name -> finance_iface.v1.FixedAsset
+	10,  // 56: finance_iface.v1.PayTaxResponse.payment:type_name -> finance_iface.v1.TaxPayment
+	8,   // 57: finance_iface.v1.PayTaxResponse.entry:type_name -> finance_iface.v1.AccountEntry
+	90,  // 58: finance_iface.v1.FinanceServiceErr.balance_not_zero:type_name -> finance_iface.v1.BalanceNotZeroErr
+	91,  // 59: finance_iface.v1.FinanceServiceErr.account_in_use:type_name -> finance_iface.v1.AccountInUseErr
+	92,  // 60: finance_iface.v1.FinanceServiceErr.same_account:type_name -> finance_iface.v1.SameAccountErr
+	93,  // 61: finance_iface.v1.FinanceServiceErr.period_closed:type_name -> finance_iface.v1.PeriodClosedErr
+	94,  // 62: finance_iface.v1.FinanceServiceErr.books_already_closed:type_name -> finance_iface.v1.BooksAlreadyClosedErr
+	95,  // 63: finance_iface.v1.FinanceServiceErr.books_not_closed:type_name -> finance_iface.v1.BooksNotClosedErr
+	96,  // 64: finance_iface.v1.FinanceServiceErr.reopen_date_invalid:type_name -> finance_iface.v1.ReopenDateInvalidErr
+	97,  // 65: finance_iface.v1.FinanceServiceErr.close_date_not_past:type_name -> finance_iface.v1.CloseDateNotPastErr
+	98,  // 66: finance_iface.v1.FinanceServiceErr.category_kind_mismatch:type_name -> finance_iface.v1.CategoryKindMismatchErr
+	99,  // 67: finance_iface.v1.FinanceServiceErr.entry_not_reversible:type_name -> finance_iface.v1.EntryNotReversibleErr
+	100, // 68: finance_iface.v1.FinanceServiceErr.entry_already_reversed:type_name -> finance_iface.v1.EntryAlreadyReversedErr
+	101, // 69: finance_iface.v1.FinanceServiceErr.asset_disposed:type_name -> finance_iface.v1.AssetDisposedErr
+	102, // 70: finance_iface.v1.FinanceServiceErr.asset_date_before_purchase:type_name -> finance_iface.v1.AssetDateBeforePurchaseErr
+	103, // 71: finance_iface.v1.FinanceServiceErr.asset_residual_invalid:type_name -> finance_iface.v1.AssetResidualInvalidErr
+	104, // 72: finance_iface.v1.FinanceServiceErr.tax_overpaid:type_name -> finance_iface.v1.TaxOverpaidErr
+	105, // 73: finance_iface.v1.FinanceServiceErr.cash_count_invalid:type_name -> finance_iface.v1.CashCountInvalidErr
+	106, // 74: finance_iface.v1.FinanceServiceErr.cash_count_mismatch:type_name -> finance_iface.v1.CashCountMismatchErr
+	107, // 75: finance_iface.v1.FinanceServiceErr.cash_count_cash_only:type_name -> finance_iface.v1.CashCountCashOnlyErr
+	108, // 76: finance_iface.v1.FinanceServiceErr.note_required:type_name -> finance_iface.v1.ReconcileNoteRequiredErr
+	99,  // 77: finance_iface.v1.FinanceServiceErr.entry_is_reversal:type_name -> finance_iface.v1.EntryNotReversibleErr
+	15,  // 78: finance_iface.v1.FinanceService.ListAccounts:input_type -> finance_iface.v1.ListAccountsRequest
+	17,  // 79: finance_iface.v1.FinanceService.GetAccountsSummary:input_type -> finance_iface.v1.GetAccountsSummaryRequest
+	19,  // 80: finance_iface.v1.FinanceService.GetAccount:input_type -> finance_iface.v1.GetAccountRequest
+	21,  // 81: finance_iface.v1.FinanceService.SearchAccounts:input_type -> finance_iface.v1.SearchAccountsRequest
+	23,  // 82: finance_iface.v1.FinanceService.ResolveAccounts:input_type -> finance_iface.v1.ResolveAccountsRequest
+	25,  // 83: finance_iface.v1.FinanceService.CreateAccount:input_type -> finance_iface.v1.CreateAccountRequest
+	27,  // 84: finance_iface.v1.FinanceService.UpdateAccount:input_type -> finance_iface.v1.UpdateAccountRequest
+	31,  // 85: finance_iface.v1.FinanceService.ArchiveAccount:input_type -> finance_iface.v1.ArchiveAccountRequest
+	33,  // 86: finance_iface.v1.FinanceService.RestoreAccount:input_type -> finance_iface.v1.RestoreAccountRequest
+	35,  // 87: finance_iface.v1.FinanceService.TransferFunds:input_type -> finance_iface.v1.TransferFundsRequest
+	37,  // 88: finance_iface.v1.FinanceService.RecordCapital:input_type -> finance_iface.v1.RecordCapitalRequest
+	39,  // 89: finance_iface.v1.FinanceService.ReconcileAccount:input_type -> finance_iface.v1.ReconcileAccountRequest
+	29,  // 90: finance_iface.v1.FinanceService.SetOpeningBalance:input_type -> finance_iface.v1.SetOpeningBalanceRequest
+	41,  // 91: finance_iface.v1.FinanceService.ListAccountEntries:input_type -> finance_iface.v1.ListAccountEntriesRequest
+	43,  // 92: finance_iface.v1.FinanceService.GetFinanceReport:input_type -> finance_iface.v1.GetFinanceReportRequest
+	48,  // 93: finance_iface.v1.FinanceService.ListWarehouseAccounts:input_type -> finance_iface.v1.ListWarehouseAccountsRequest
+	50,  // 94: finance_iface.v1.FinanceService.SetWarehouseAccounts:input_type -> finance_iface.v1.SetWarehouseAccountsRequest
+	52,  // 95: finance_iface.v1.FinanceService.RecordIncome:input_type -> finance_iface.v1.RecordIncomeRequest
+	54,  // 96: finance_iface.v1.FinanceService.RecordExpense:input_type -> finance_iface.v1.RecordExpenseRequest
+	56,  // 97: finance_iface.v1.FinanceService.ReverseEntry:input_type -> finance_iface.v1.ReverseEntryRequest
+	58,  // 98: finance_iface.v1.FinanceService.ListFinanceCategories:input_type -> finance_iface.v1.ListFinanceCategoriesRequest
+	60,  // 99: finance_iface.v1.FinanceService.CreateFinanceCategory:input_type -> finance_iface.v1.CreateFinanceCategoryRequest
+	62,  // 100: finance_iface.v1.FinanceService.UpdateFinanceCategory:input_type -> finance_iface.v1.UpdateFinanceCategoryRequest
+	64,  // 101: finance_iface.v1.FinanceService.ArchiveFinanceCategory:input_type -> finance_iface.v1.ArchiveFinanceCategoryRequest
+	66,  // 102: finance_iface.v1.FinanceService.RestoreFinanceCategory:input_type -> finance_iface.v1.RestoreFinanceCategoryRequest
+	68,  // 103: finance_iface.v1.FinanceService.ListReconciliations:input_type -> finance_iface.v1.ListReconciliationsRequest
+	70,  // 104: finance_iface.v1.FinanceService.GetBooks:input_type -> finance_iface.v1.GetBooksRequest
+	72,  // 105: finance_iface.v1.FinanceService.CloseBooks:input_type -> finance_iface.v1.CloseBooksRequest
+	74,  // 106: finance_iface.v1.FinanceService.ReopenBooks:input_type -> finance_iface.v1.ReopenBooksRequest
+	76,  // 107: finance_iface.v1.FinanceService.ListBookClosings:input_type -> finance_iface.v1.ListBookClosingsRequest
+	78,  // 108: finance_iface.v1.FinanceService.ListFixedAssets:input_type -> finance_iface.v1.ListFixedAssetsRequest
+	80,  // 109: finance_iface.v1.FinanceService.GetFixedAsset:input_type -> finance_iface.v1.GetFixedAssetRequest
+	82,  // 110: finance_iface.v1.FinanceService.CreateFixedAsset:input_type -> finance_iface.v1.CreateFixedAssetRequest
+	84,  // 111: finance_iface.v1.FinanceService.UpdateFixedAsset:input_type -> finance_iface.v1.UpdateFixedAssetRequest
+	86,  // 112: finance_iface.v1.FinanceService.DisposeFixedAsset:input_type -> finance_iface.v1.DisposeFixedAssetRequest
+	88,  // 113: finance_iface.v1.FinanceService.PayTax:input_type -> finance_iface.v1.PayTaxRequest
+	16,  // 114: finance_iface.v1.FinanceService.ListAccounts:output_type -> finance_iface.v1.ListAccountsResponse
+	18,  // 115: finance_iface.v1.FinanceService.GetAccountsSummary:output_type -> finance_iface.v1.GetAccountsSummaryResponse
+	20,  // 116: finance_iface.v1.FinanceService.GetAccount:output_type -> finance_iface.v1.GetAccountResponse
+	22,  // 117: finance_iface.v1.FinanceService.SearchAccounts:output_type -> finance_iface.v1.SearchAccountsResponse
+	24,  // 118: finance_iface.v1.FinanceService.ResolveAccounts:output_type -> finance_iface.v1.ResolveAccountsResponse
+	26,  // 119: finance_iface.v1.FinanceService.CreateAccount:output_type -> finance_iface.v1.CreateAccountResponse
+	28,  // 120: finance_iface.v1.FinanceService.UpdateAccount:output_type -> finance_iface.v1.UpdateAccountResponse
+	32,  // 121: finance_iface.v1.FinanceService.ArchiveAccount:output_type -> finance_iface.v1.ArchiveAccountResponse
+	34,  // 122: finance_iface.v1.FinanceService.RestoreAccount:output_type -> finance_iface.v1.RestoreAccountResponse
+	36,  // 123: finance_iface.v1.FinanceService.TransferFunds:output_type -> finance_iface.v1.TransferFundsResponse
+	38,  // 124: finance_iface.v1.FinanceService.RecordCapital:output_type -> finance_iface.v1.RecordCapitalResponse
+	40,  // 125: finance_iface.v1.FinanceService.ReconcileAccount:output_type -> finance_iface.v1.ReconcileAccountResponse
+	30,  // 126: finance_iface.v1.FinanceService.SetOpeningBalance:output_type -> finance_iface.v1.SetOpeningBalanceResponse
+	42,  // 127: finance_iface.v1.FinanceService.ListAccountEntries:output_type -> finance_iface.v1.ListAccountEntriesResponse
+	46,  // 128: finance_iface.v1.FinanceService.GetFinanceReport:output_type -> finance_iface.v1.GetFinanceReportResponse
+	49,  // 129: finance_iface.v1.FinanceService.ListWarehouseAccounts:output_type -> finance_iface.v1.ListWarehouseAccountsResponse
+	51,  // 130: finance_iface.v1.FinanceService.SetWarehouseAccounts:output_type -> finance_iface.v1.SetWarehouseAccountsResponse
+	53,  // 131: finance_iface.v1.FinanceService.RecordIncome:output_type -> finance_iface.v1.RecordIncomeResponse
+	55,  // 132: finance_iface.v1.FinanceService.RecordExpense:output_type -> finance_iface.v1.RecordExpenseResponse
+	57,  // 133: finance_iface.v1.FinanceService.ReverseEntry:output_type -> finance_iface.v1.ReverseEntryResponse
+	59,  // 134: finance_iface.v1.FinanceService.ListFinanceCategories:output_type -> finance_iface.v1.ListFinanceCategoriesResponse
+	61,  // 135: finance_iface.v1.FinanceService.CreateFinanceCategory:output_type -> finance_iface.v1.CreateFinanceCategoryResponse
+	63,  // 136: finance_iface.v1.FinanceService.UpdateFinanceCategory:output_type -> finance_iface.v1.UpdateFinanceCategoryResponse
+	65,  // 137: finance_iface.v1.FinanceService.ArchiveFinanceCategory:output_type -> finance_iface.v1.ArchiveFinanceCategoryResponse
+	67,  // 138: finance_iface.v1.FinanceService.RestoreFinanceCategory:output_type -> finance_iface.v1.RestoreFinanceCategoryResponse
+	69,  // 139: finance_iface.v1.FinanceService.ListReconciliations:output_type -> finance_iface.v1.ListReconciliationsResponse
+	71,  // 140: finance_iface.v1.FinanceService.GetBooks:output_type -> finance_iface.v1.GetBooksResponse
+	73,  // 141: finance_iface.v1.FinanceService.CloseBooks:output_type -> finance_iface.v1.CloseBooksResponse
+	75,  // 142: finance_iface.v1.FinanceService.ReopenBooks:output_type -> finance_iface.v1.ReopenBooksResponse
+	77,  // 143: finance_iface.v1.FinanceService.ListBookClosings:output_type -> finance_iface.v1.ListBookClosingsResponse
+	79,  // 144: finance_iface.v1.FinanceService.ListFixedAssets:output_type -> finance_iface.v1.ListFixedAssetsResponse
+	81,  // 145: finance_iface.v1.FinanceService.GetFixedAsset:output_type -> finance_iface.v1.GetFixedAssetResponse
+	83,  // 146: finance_iface.v1.FinanceService.CreateFixedAsset:output_type -> finance_iface.v1.CreateFixedAssetResponse
+	85,  // 147: finance_iface.v1.FinanceService.UpdateFixedAsset:output_type -> finance_iface.v1.UpdateFixedAssetResponse
+	87,  // 148: finance_iface.v1.FinanceService.DisposeFixedAsset:output_type -> finance_iface.v1.DisposeFixedAssetResponse
+	89,  // 149: finance_iface.v1.FinanceService.PayTax:output_type -> finance_iface.v1.PayTaxResponse
+	114, // [114:150] is the sub-list for method output_type
+	78,  // [78:114] is the sub-list for method input_type
+	78,  // [78:78] is the sub-list for extension type_name
+	78,  // [78:78] is the sub-list for extension extendee
+	0,   // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_finance_iface_v1_finance_proto_init() }
@@ -8247,7 +8394,7 @@ func file_finance_iface_v1_finance_proto_init() {
 	if File_finance_iface_v1_finance_proto != nil {
 		return
 	}
-	file_finance_iface_v1_finance_proto_msgTypes[101].OneofWrappers = []any{
+	file_finance_iface_v1_finance_proto_msgTypes[103].OneofWrappers = []any{
 		(*FinanceServiceErr_BalanceNotZero)(nil),
 		(*FinanceServiceErr_AccountInUse)(nil),
 		(*FinanceServiceErr_SameAccount)(nil),
@@ -8275,7 +8422,7 @@ func file_finance_iface_v1_finance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finance_iface_v1_finance_proto_rawDesc), len(file_finance_iface_v1_finance_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   102,
+			NumMessages:   104,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

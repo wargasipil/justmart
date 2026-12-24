@@ -186,6 +186,7 @@ Copy-Item $exe (Join-Path $outDir "justmart.exe")
 # One-off pricing migration (discounts -> grosir tiers). No placeholders to
 # render; it finds justmart.exe + config.yaml next to itself.
 Copy-Item (Join-Path $here "justmart-discount-to-grosir.bat") (Join-Path $outDir "justmart-discount-to-grosir.bat")
+Copy-Item (Join-Path $here "justmart-reset-password.bat") (Join-Path $outDir "justmart-reset-password.bat")
 
 # Render each template with literal placeholder substitution, write as ASCII (no BOM).
 function Write-Rendered([string]$srcName, [string]$dstName) {

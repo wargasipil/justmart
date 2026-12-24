@@ -212,7 +212,8 @@ export function defaultCashNotes(rows: readonly DefaultCashLike[], seen: Set<str
         source: t("v2.bell.defaultCashSource", {}),
         status: "info",
         unread: !seen.has(id),
-        href: `/cash-bank/${r.defaultCashAccountId}`,
+        // Opens the account's "Saldo awal" dialog (v2.0.3).
+        href: `/cash-bank/${r.defaultCashAccountId}?opening=1`,
       };
     });
 }

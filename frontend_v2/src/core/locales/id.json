@@ -132,7 +132,8 @@
       "notInPack": "Fitur ini tidak ada di jenis usaha toko ini.",
       "invalidField_min_len": "{{field}} minimal {{min}} karakter",
       "invalidField_not_before_start": "{{field}} tidak boleh sebelum tanggal mulai",
-      "invalidField_format": "Format {{field}} tidak sesuai"
+      "invalidField_format": "Format {{field}} tidak sesuai",
+      "invalidField_not_after_first_entry": "{{field}} saldo awal tidak boleh sesudah transaksi pertama akun ini ({{value}})"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} sudah dipakai {{productName}}",
@@ -515,7 +516,8 @@
       "currentPasswordWrong": "Kata sandi saat ini salah.",
       "resetTokenInvalid": "Token tidak dikenal. Periksa lagi, atau minta token baru kepada pemilik toko.",
       "resetTokenUsed": "Token ini sudah dipakai pada {{usedUnix}}. Minta token baru kepada pemilik toko.",
-      "resetTokenExpired": "Token ini kedaluwarsa pada {{expiredUnix}} (berlaku 24 jam). Minta token baru kepada pemilik toko."
+      "resetTokenExpired": "Token ini kedaluwarsa pada {{expiredUnix}} (berlaku 24 jam). Minta token baru kepada pemilik toko.",
+      "lastOwner": "{{userName}} satu-satunya Pemilik yang aktif. Jadikan pengguna lain Pemilik dulu, supaya toko tidak terkunci."
     },
     "settingsService": {
       "businessTypeInConfig": "Jenis usaha toko ini ({{businessType}}) diatur di config.yaml (business.type), bukan di Pengaturan.",

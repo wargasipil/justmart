@@ -1,6 +1,6 @@
 import { Stack } from "@chakra-ui/react";
 import { AppShell, DetailPage, SanSkeleton, StatusBadge, todayOf } from "@wargasipil/san-ui-kit";
-import { type MouseEvent, useMemo, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
@@ -9,7 +9,9 @@ import { useCanWrite } from "./access";
 import { headerActions, tabsOf, warningsOf } from "./detail";
 import { K, useLang } from "./format";
 import { maskNumber, typeOf } from "./ledger";
+import { OPENING_PARAM } from "./opening";
 import { CountPanel } from "./parts/CountPanel";
+import { OpeningDialog } from "./parts/OpeningDialog";
 import { typeIcon } from "./parts/AccountIcon";
 import { ReconcilePanel } from "./parts/ReconcilePanel";
 import { RecapView } from "./parts/RecapView";
@@ -53,8 +55,18 @@ function AccountView({ data }: { data: AccountData }) {
   const [params, setParams] = useSearchParams();
   const tab = params.get("tab") ?? "summary";
   const setTab = (value: string) => setParams(value === "summary" ? {} : { tab: value }, { replace: true });
-  const { actions, dialogs, moveFrom, recordOn } = useAccountActions();
   const canWrite = useCanWrite();
+  // Saldo awal: from the "..." menu, or opened by the bell's link
+  // (?opening=1) for an account Justmart made at 0. A new key each time it
+  // opens, so it starts from the opening in force.
+  const [opening, setOpening] = useState({ open: params.has(OPENING_PARAM) && canWrite && data.account.active, n: 0 });
+  useEffect(() => {
+    if (!params.has(OPENING_PARAM)) return;
+    const next = new URLSearchParams(params);
+    next.delete(OPENING_PARAM);
+    setParams(next, { replace: true });
+  }, [params, setParams]);
+  const { actions, dialogs, moveFrom, recordOn } = useAccountActions();
   const a = data.account;
   const type = typeOf(a.type);
   const Icon = typeIcon[type];
@@ -97,6 +109,7 @@ function AccountView({ data }: { data: AccountData }) {
             move: () => moveFrom(a.id),
             record: () => recordOn(a.id),
             edit: () => actions.edit(a),
+            opening: () => setOpening((o) => ({ open: true, n: o.n + 1 })),
             archive: () => actions.archive(a),
             restore: () => actions.restore(a),
           }, canWrite)}
@@ -110,6 +123,13 @@ function AccountView({ data }: { data: AccountData }) {
         </DetailPage.Tabs>
       </DetailPage.Root>
       {dialogs}
+      <OpeningDialog
+        key={`opening-${opening.n}`}
+        open={opening.open}
+        onOpenChange={({ open }) => setOpening((o) => ({ ...o, open }))}
+        account={a}
+        current={{ balance: data.openingBalance, at: data.openingAt }}
+      />
     </>
   );
 }

@@ -250,6 +250,11 @@ service FinanceService {
   rpc ReconcileAccount(ReconcileAccountRequest) returns (ReconcileAccountResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+  // Saldo awal on an account that already exists (v2.0.3): see
+  // SetOpeningBalanceRequest.
+  rpc SetOpeningBalance(SetOpeningBalanceRequest) returns (SetOpeningBalanceResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
   rpc ListAccountEntries(ListAccountEntriesRequest) returns (ListAccountEntriesResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
@@ -407,6 +412,27 @@ message UpdateAccountRequest {
   string description = 6;
 }
 message UpdateAccountResponse { FinancialAccount account = 1; }
+
+// SetOpeningBalance sets (or corrects) an account's opening balance and its
+// day after the account was made (the "Kas <gudang>" accounts v2.0.1 opened
+// at 0). Append-only: every opening entry still in force is undone by a
+// reversing OPENING_BALANCE entry on its own date (reversal_of), and the new
+// opening balance is posted on its day. Refused inside the closed period
+// (Tutup buku, either date), on an archived account, below 0, in the future,
+// and after the account's first other movement (finance.opening_after_entries).
+message SetOpeningBalanceRequest {
+  string account_id = 1;
+  int64 opening_balance = 2;     // >= 0
+  // Unix seconds of the day it starts. 0 = keep the current opening moment;
+  // a moment on the same local day as the current opening keeps that moment
+  // (the opening stays before that day's sales).
+  int64 opening_on = 3;
+  string note = 4;               // optional: why it changed
+}
+message SetOpeningBalanceResponse {
+  FinancialAccount account = 1;
+  repeated AccountEntry entries = 2;  // the reversals, then the new opening
+}
 
 // Only at a zero balance, and not while a warehouse uses it.
 message ArchiveAccountRequest { string id = 1; }

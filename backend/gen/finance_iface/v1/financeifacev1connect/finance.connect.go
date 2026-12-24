@@ -69,6 +69,9 @@ const (
 	// FinanceServiceReconcileAccountProcedure is the fully-qualified name of the FinanceService's
 	// ReconcileAccount RPC.
 	FinanceServiceReconcileAccountProcedure = "/finance_iface.v1.FinanceService/ReconcileAccount"
+	// FinanceServiceSetOpeningBalanceProcedure is the fully-qualified name of the FinanceService's
+	// SetOpeningBalance RPC.
+	FinanceServiceSetOpeningBalanceProcedure = "/finance_iface.v1.FinanceService/SetOpeningBalance"
 	// FinanceServiceListAccountEntriesProcedure is the fully-qualified name of the FinanceService's
 	// ListAccountEntries RPC.
 	FinanceServiceListAccountEntriesProcedure = "/finance_iface.v1.FinanceService/ListAccountEntries"
@@ -152,6 +155,9 @@ type FinanceServiceClient interface {
 	TransferFunds(context.Context, *connect.Request[v1.TransferFundsRequest]) (*connect.Response[v1.TransferFundsResponse], error)
 	RecordCapital(context.Context, *connect.Request[v1.RecordCapitalRequest]) (*connect.Response[v1.RecordCapitalResponse], error)
 	ReconcileAccount(context.Context, *connect.Request[v1.ReconcileAccountRequest]) (*connect.Response[v1.ReconcileAccountResponse], error)
+	// Saldo awal on an account that already exists (v2.0.3): see
+	// SetOpeningBalanceRequest.
+	SetOpeningBalance(context.Context, *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error)
 	ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error)
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
@@ -268,6 +274,12 @@ func NewFinanceServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			httpClient,
 			baseURL+FinanceServiceReconcileAccountProcedure,
 			connect.WithSchema(financeServiceMethods.ByName("ReconcileAccount")),
+			connect.WithClientOptions(opts...),
+		),
+		setOpeningBalance: connect.NewClient[v1.SetOpeningBalanceRequest, v1.SetOpeningBalanceResponse](
+			httpClient,
+			baseURL+FinanceServiceSetOpeningBalanceProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("SetOpeningBalance")),
 			connect.WithClientOptions(opts...),
 		),
 		listAccountEntries: connect.NewClient[v1.ListAccountEntriesRequest, v1.ListAccountEntriesResponse](
@@ -425,6 +437,7 @@ type financeServiceClient struct {
 	transferFunds          *connect.Client[v1.TransferFundsRequest, v1.TransferFundsResponse]
 	recordCapital          *connect.Client[v1.RecordCapitalRequest, v1.RecordCapitalResponse]
 	reconcileAccount       *connect.Client[v1.ReconcileAccountRequest, v1.ReconcileAccountResponse]
+	setOpeningBalance      *connect.Client[v1.SetOpeningBalanceRequest, v1.SetOpeningBalanceResponse]
 	listAccountEntries     *connect.Client[v1.ListAccountEntriesRequest, v1.ListAccountEntriesResponse]
 	getFinanceReport       *connect.Client[v1.GetFinanceReportRequest, v1.GetFinanceReportResponse]
 	listWarehouseAccounts  *connect.Client[v1.ListWarehouseAccountsRequest, v1.ListWarehouseAccountsResponse]
@@ -508,6 +521,11 @@ func (c *financeServiceClient) RecordCapital(ctx context.Context, req *connect.R
 // ReconcileAccount calls finance_iface.v1.FinanceService.ReconcileAccount.
 func (c *financeServiceClient) ReconcileAccount(ctx context.Context, req *connect.Request[v1.ReconcileAccountRequest]) (*connect.Response[v1.ReconcileAccountResponse], error) {
 	return c.reconcileAccount.CallUnary(ctx, req)
+}
+
+// SetOpeningBalance calls finance_iface.v1.FinanceService.SetOpeningBalance.
+func (c *financeServiceClient) SetOpeningBalance(ctx context.Context, req *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error) {
+	return c.setOpeningBalance.CallUnary(ctx, req)
 }
 
 // ListAccountEntries calls finance_iface.v1.FinanceService.ListAccountEntries.
@@ -639,6 +657,9 @@ type FinanceServiceHandler interface {
 	TransferFunds(context.Context, *connect.Request[v1.TransferFundsRequest]) (*connect.Response[v1.TransferFundsResponse], error)
 	RecordCapital(context.Context, *connect.Request[v1.RecordCapitalRequest]) (*connect.Response[v1.RecordCapitalResponse], error)
 	ReconcileAccount(context.Context, *connect.Request[v1.ReconcileAccountRequest]) (*connect.Response[v1.ReconcileAccountResponse], error)
+	// Saldo awal on an account that already exists (v2.0.3): see
+	// SetOpeningBalanceRequest.
+	SetOpeningBalance(context.Context, *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error)
 	ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error)
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
@@ -751,6 +772,12 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 		FinanceServiceReconcileAccountProcedure,
 		svc.ReconcileAccount,
 		connect.WithSchema(financeServiceMethods.ByName("ReconcileAccount")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceSetOpeningBalanceHandler := connect.NewUnaryHandler(
+		FinanceServiceSetOpeningBalanceProcedure,
+		svc.SetOpeningBalance,
+		connect.WithSchema(financeServiceMethods.ByName("SetOpeningBalance")),
 		connect.WithHandlerOptions(opts...),
 	)
 	financeServiceListAccountEntriesHandler := connect.NewUnaryHandler(
@@ -917,6 +944,8 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 			financeServiceRecordCapitalHandler.ServeHTTP(w, r)
 		case FinanceServiceReconcileAccountProcedure:
 			financeServiceReconcileAccountHandler.ServeHTTP(w, r)
+		case FinanceServiceSetOpeningBalanceProcedure:
+			financeServiceSetOpeningBalanceHandler.ServeHTTP(w, r)
 		case FinanceServiceListAccountEntriesProcedure:
 			financeServiceListAccountEntriesHandler.ServeHTTP(w, r)
 		case FinanceServiceGetFinanceReportProcedure:
@@ -1018,6 +1047,10 @@ func (UnimplementedFinanceServiceHandler) RecordCapital(context.Context, *connec
 
 func (UnimplementedFinanceServiceHandler) ReconcileAccount(context.Context, *connect.Request[v1.ReconcileAccountRequest]) (*connect.Response[v1.ReconcileAccountResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ReconcileAccount is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) SetOpeningBalance(context.Context, *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.SetOpeningBalance is not implemented"))
 }
 
 func (UnimplementedFinanceServiceHandler) ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error) {

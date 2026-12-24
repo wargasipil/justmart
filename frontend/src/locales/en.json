@@ -756,6 +756,11 @@
     "dashboardSales": "Sales today",
     "dashboardItems": "Items sold today",
     "shortcutHints": "F2 search · F4 customer · F5 Rx · F8 complete · Esc clear",
+    "shiftGate": {
+      "title": "The till is not open",
+      "text": "This shop requires opening the till before selling. Open the till in the new screens, then come back here.",
+      "open": "Open the till in the new screens"
+    },
     "selectWarehouse": "Select a warehouse",
     "selectWarehouseHint": "Choose which warehouse you are selling from.",
     "needsRx": "needs prescription",
@@ -1465,6 +1470,7 @@
       "cashCountInvalid": "Check the counted notes and coins.",
       "cashCountCashOnly": "A cash count is for cash accounts only.",
       "periodClosed": "The books are closed for this date. Pick a later date or reopen the books.",
+      "openingAfterEntries": "The opening balance date cannot be after this account's first movement.",
       "closeDateInvalid": "Pick a date before today.",
       "booksAlreadyClosed": "The books are already closed through this date.",
       "booksNotClosed": "The books are not closed.",
@@ -1568,7 +1574,8 @@
       "emailTaken": "This email is already registered",
       "roleNotInPack": "This role is not available for this shop's business type.",
       "notFound": "User not found.",
-      "changePasswordNotAllowed": "Only the owner can change another user's password."
+      "changePasswordNotAllowed": "Only the owner can change another user's password.",
+      "lastOwner": "This is the only active Owner. Make another user an Owner first, so the shop is not locked out."
     },
     "auth": {
       "currentPasswordWrong": "Current password is incorrect",
