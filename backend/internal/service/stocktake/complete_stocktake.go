@@ -101,7 +101,9 @@ func (s *StocktakeService) CompleteStocktake(
 				return connect.NewError(connect.CodeInternal, ierr)
 			}
 			// Guard: refuse if the resulting stock in this warehouse goes negative.
-			qty, ierr := common.BatchQtyInWarehouse(ctx, tx, l.BatchID, common.Deref(session.WarehouseID))
+			// Free qty: a count can never take away goods a Disiapkan
+			// supplier return holds (card RT1).
+			qty, ierr := common.FreeQtyInWarehouse(tx.WithContext(ctx), l.BatchID, common.Deref(session.WarehouseID))
 			if ierr != nil {
 				return connect.NewError(connect.CodeInternal, ierr)
 			}

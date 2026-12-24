@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package history_iface.v1;
+
+import "auth_iface/v1/policy.proto";
+
+option go_package = "github.com/justmart/backend/gen/history_iface/v1;historyifacev1";
+
+// Document history ("Riwayat", card HS1): what people did on one document
+// (a restock order, a sale, a supplier return), newest first. Types only:
+// each document's service lists its own events under its own access rule
+// (ListPurchaseOrderEvents, ListSaleEvents, ListPurchaseReturnEvents).
+// docs/history.md lists every action and its detail fields.
+message DocumentEvent {
+  string id = 1;
+  // Stable token, e.g. "po.created", "po.edited", "sale.refunded". The
+  // screen turns it (and detail_json) into id / en text.
+  string action = 2;
+  // Empty = "Sistem" (an automatic step, e.g. an order closing itself).
+  string actor_user_id = 3;
+  // The actor's name and role AT THAT MOMENT (kept when the user is renamed
+  // or removed later).
+  string actor_name = 4;
+  auth_iface.v1.Role actor_role = 5;
+  bool system = 6;
+  int64 at_unix = 7;
+  // Structured detail (amounts in whole rupiah, document numbers, reason,
+  // the draft diff). JSON object; "{}" when there is none.
+  string detail_json = 8;
+}

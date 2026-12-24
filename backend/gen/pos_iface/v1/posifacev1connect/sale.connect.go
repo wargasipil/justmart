@@ -107,6 +107,12 @@ const (
 	SaleServiceSetOrderInfoProcedure = "/pos_iface.v1.SaleService/SetOrderInfo"
 	// SaleServicePayBillPartProcedure is the fully-qualified name of the SaleService's PayBillPart RPC.
 	SaleServicePayBillPartProcedure = "/pos_iface.v1.SaleService/PayBillPart"
+	// SaleServiceListSaleEventsProcedure is the fully-qualified name of the SaleService's
+	// ListSaleEvents RPC.
+	SaleServiceListSaleEventsProcedure = "/pos_iface.v1.SaleService/ListSaleEvents"
+	// SaleServiceRecordReceiptSharedProcedure is the fully-qualified name of the SaleService's
+	// RecordReceiptShared RPC.
+	SaleServiceRecordReceiptSharedProcedure = "/pos_iface.v1.SaleService/RecordReceiptShared"
 )
 
 // SaleServiceClient is a client for the pos_iface.v1.SaleService service.
@@ -187,6 +193,14 @@ type SaleServiceClient interface {
 	// stays on the DRAFT bill as a tender; the last part completes the sale
 	// with every part as its tenders. Restaurant only; never a Pelayan's.
 	PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error)
+	// The order's Riwayat (card HS1): what people did on it, newest first,
+	// paged. Same access as GetSale (a Kasir / Apoteker reads their own sale
+	// or a shared open order).
+	ListSaleEvents(context.Context, *connect.Request[v1.ListSaleEventsRequest]) (*connect.Response[v1.ListSaleEventsResponse], error)
+	// RecordReceiptShared logs a receipt the browser handed out by itself
+	// (Kirim WA, or a browser print), so the order's Riwayat says who did it.
+	// A server print (PrintReceipt) logs itself. Same access as GetSale.
+	RecordReceiptShared(context.Context, *connect.Request[v1.RecordReceiptSharedRequest]) (*connect.Response[v1.RecordReceiptSharedResponse], error)
 }
 
 // NewSaleServiceClient constructs a client for the pos_iface.v1.SaleService service. By default, it
@@ -368,6 +382,18 @@ func NewSaleServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(saleServiceMethods.ByName("PayBillPart")),
 			connect.WithClientOptions(opts...),
 		),
+		listSaleEvents: connect.NewClient[v1.ListSaleEventsRequest, v1.ListSaleEventsResponse](
+			httpClient,
+			baseURL+SaleServiceListSaleEventsProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("ListSaleEvents")),
+			connect.WithClientOptions(opts...),
+		),
+		recordReceiptShared: connect.NewClient[v1.RecordReceiptSharedRequest, v1.RecordReceiptSharedResponse](
+			httpClient,
+			baseURL+SaleServiceRecordReceiptSharedProcedure,
+			connect.WithSchema(saleServiceMethods.ByName("RecordReceiptShared")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -401,6 +427,8 @@ type saleServiceClient struct {
 	setItemOptions        *connect.Client[v1.SetItemOptionsRequest, v1.SetItemOptionsResponse]
 	setOrderInfo          *connect.Client[v1.SetOrderInfoRequest, v1.SetOrderInfoResponse]
 	payBillPart           *connect.Client[v1.PayBillPartRequest, v1.PayBillPartResponse]
+	listSaleEvents        *connect.Client[v1.ListSaleEventsRequest, v1.ListSaleEventsResponse]
+	recordReceiptShared   *connect.Client[v1.RecordReceiptSharedRequest, v1.RecordReceiptSharedResponse]
 }
 
 // StartSale calls pos_iface.v1.SaleService.StartSale.
@@ -543,6 +571,16 @@ func (c *saleServiceClient) PayBillPart(ctx context.Context, req *connect.Reques
 	return c.payBillPart.CallUnary(ctx, req)
 }
 
+// ListSaleEvents calls pos_iface.v1.SaleService.ListSaleEvents.
+func (c *saleServiceClient) ListSaleEvents(ctx context.Context, req *connect.Request[v1.ListSaleEventsRequest]) (*connect.Response[v1.ListSaleEventsResponse], error) {
+	return c.listSaleEvents.CallUnary(ctx, req)
+}
+
+// RecordReceiptShared calls pos_iface.v1.SaleService.RecordReceiptShared.
+func (c *saleServiceClient) RecordReceiptShared(ctx context.Context, req *connect.Request[v1.RecordReceiptSharedRequest]) (*connect.Response[v1.RecordReceiptSharedResponse], error) {
+	return c.recordReceiptShared.CallUnary(ctx, req)
+}
+
 // SaleServiceHandler is an implementation of the pos_iface.v1.SaleService service.
 type SaleServiceHandler interface {
 	StartSale(context.Context, *connect.Request[v1.StartSaleRequest]) (*connect.Response[v1.StartSaleResponse], error)
@@ -621,6 +659,14 @@ type SaleServiceHandler interface {
 	// stays on the DRAFT bill as a tender; the last part completes the sale
 	// with every part as its tenders. Restaurant only; never a Pelayan's.
 	PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error)
+	// The order's Riwayat (card HS1): what people did on it, newest first,
+	// paged. Same access as GetSale (a Kasir / Apoteker reads their own sale
+	// or a shared open order).
+	ListSaleEvents(context.Context, *connect.Request[v1.ListSaleEventsRequest]) (*connect.Response[v1.ListSaleEventsResponse], error)
+	// RecordReceiptShared logs a receipt the browser handed out by itself
+	// (Kirim WA, or a browser print), so the order's Riwayat says who did it.
+	// A server print (PrintReceipt) logs itself. Same access as GetSale.
+	RecordReceiptShared(context.Context, *connect.Request[v1.RecordReceiptSharedRequest]) (*connect.Response[v1.RecordReceiptSharedResponse], error)
 }
 
 // NewSaleServiceHandler builds an HTTP handler from the service implementation. It returns the path
@@ -798,6 +844,18 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(saleServiceMethods.ByName("PayBillPart")),
 		connect.WithHandlerOptions(opts...),
 	)
+	saleServiceListSaleEventsHandler := connect.NewUnaryHandler(
+		SaleServiceListSaleEventsProcedure,
+		svc.ListSaleEvents,
+		connect.WithSchema(saleServiceMethods.ByName("ListSaleEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
+	saleServiceRecordReceiptSharedHandler := connect.NewUnaryHandler(
+		SaleServiceRecordReceiptSharedProcedure,
+		svc.RecordReceiptShared,
+		connect.WithSchema(saleServiceMethods.ByName("RecordReceiptShared")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/pos_iface.v1.SaleService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case SaleServiceStartSaleProcedure:
@@ -856,6 +914,10 @@ func NewSaleServiceHandler(svc SaleServiceHandler, opts ...connect.HandlerOption
 			saleServiceSetOrderInfoHandler.ServeHTTP(w, r)
 		case SaleServicePayBillPartProcedure:
 			saleServicePayBillPartHandler.ServeHTTP(w, r)
+		case SaleServiceListSaleEventsProcedure:
+			saleServiceListSaleEventsHandler.ServeHTTP(w, r)
+		case SaleServiceRecordReceiptSharedProcedure:
+			saleServiceRecordReceiptSharedHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -975,4 +1037,12 @@ func (UnimplementedSaleServiceHandler) SetOrderInfo(context.Context, *connect.Re
 
 func (UnimplementedSaleServiceHandler) PayBillPart(context.Context, *connect.Request[v1.PayBillPartRequest]) (*connect.Response[v1.PayBillPartResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.PayBillPart is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) ListSaleEvents(context.Context, *connect.Request[v1.ListSaleEventsRequest]) (*connect.Response[v1.ListSaleEventsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.ListSaleEvents is not implemented"))
+}
+
+func (UnimplementedSaleServiceHandler) RecordReceiptShared(context.Context, *connect.Request[v1.RecordReceiptSharedRequest]) (*connect.Response[v1.RecordReceiptSharedResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pos_iface.v1.SaleService.RecordReceiptShared is not implemented"))
 }

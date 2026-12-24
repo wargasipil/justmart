@@ -186,8 +186,11 @@ type StocktakeLine struct {
 	WriteOffKind    string `protobuf:"bytes,13,opt,name=write_off_kind,json=writeOffKind,proto3" json:"write_off_kind,omitempty"` // EXPIRED | DAMAGED | LOST | THEFT | OTHER (empty when ADJUSTMENT)
 	DispositionNote string `protobuf:"bytes,14,opt,name=disposition_note,json=dispositionNote,proto3" json:"disposition_note,omitempty"`
 	Variance        int32  `protobuf:"varint,15,opt,name=variance,proto3" json:"variance,omitempty"` // counted_qty - expected_qty (0 if uncounted)
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Base units set aside on a Disiapkan supplier return (card RT1): not on
+	// the shelf, so expected_qty leaves them out and they are shown apart.
+	HeldQty       int32 `protobuf:"varint,16,opt,name=held_qty,json=heldQty,proto3" json:"held_qty,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StocktakeLine) Reset() {
@@ -321,6 +324,13 @@ func (x *StocktakeLine) GetDispositionNote() string {
 func (x *StocktakeLine) GetVariance() int32 {
 	if x != nil {
 		return x.Variance
+	}
+	return 0
+}
+
+func (x *StocktakeLine) GetHeldQty() int32 {
+	if x != nil {
+		return x.HeldQty
 	}
 	return 0
 }
@@ -1860,7 +1870,7 @@ const file_stocktake_iface_v1_stocktake_proto_rawDesc = "" +
 	" \x01(\x05R\fcountedCount\x12%\n" +
 	"\x0evariance_count\x18\v \x01(\x05R\rvarianceCount\x12!\n" +
 	"\fwarehouse_id\x18\f \x01(\tR\vwarehouseId\x12%\n" +
-	"\x0ewarehouse_name\x18\r \x01(\tR\rwarehouseName\"\xed\x03\n" +
+	"\x0ewarehouse_name\x18\r \x01(\tR\rwarehouseName\"\x88\x04\n" +
 	"\rStocktakeLine\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -1882,7 +1892,8 @@ const file_stocktake_iface_v1_stocktake_proto_rawDesc = "" +
 	"\vdisposition\x18\f \x01(\tR\vdisposition\x12$\n" +
 	"\x0ewrite_off_kind\x18\r \x01(\tR\fwriteOffKind\x12)\n" +
 	"\x10disposition_note\x18\x0e \x01(\tR\x0fdispositionNote\x12\x1a\n" +
-	"\bvariance\x18\x0f \x01(\x05R\bvariance\"+\n" +
+	"\bvariance\x18\x0f \x01(\x05R\bvariance\x12\x19\n" +
+	"\bheld_qty\x18\x10 \x01(\x05R\aheldQty\"+\n" +
 	"\x15StartStocktakeRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"X\n" +
 	"\x16StartStocktakeResponse\x12>\n" +

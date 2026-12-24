@@ -75,6 +75,9 @@ const (
 	// FinanceServiceListAccountEntriesProcedure is the fully-qualified name of the FinanceService's
 	// ListAccountEntries RPC.
 	FinanceServiceListAccountEntriesProcedure = "/finance_iface.v1.FinanceService/ListAccountEntries"
+	// FinanceServiceListAccountActorsProcedure is the fully-qualified name of the FinanceService's
+	// ListAccountActors RPC.
+	FinanceServiceListAccountActorsProcedure = "/finance_iface.v1.FinanceService/ListAccountActors"
 	// FinanceServiceGetFinanceReportProcedure is the fully-qualified name of the FinanceService's
 	// GetFinanceReport RPC.
 	FinanceServiceGetFinanceReportProcedure = "/finance_iface.v1.FinanceService/GetFinanceReport"
@@ -159,6 +162,8 @@ type FinanceServiceClient interface {
 	// SetOpeningBalanceRequest.
 	SetOpeningBalance(context.Context, *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error)
 	ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error)
+	// The people who appear as "Oleh" on an account's statement (card HS1).
+	ListAccountActors(context.Context, *connect.Request[v1.ListAccountActorsRequest]) (*connect.Response[v1.ListAccountActorsResponse], error)
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
 	SetWarehouseAccounts(context.Context, *connect.Request[v1.SetWarehouseAccountsRequest]) (*connect.Response[v1.SetWarehouseAccountsResponse], error)
@@ -286,6 +291,12 @@ func NewFinanceServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			httpClient,
 			baseURL+FinanceServiceListAccountEntriesProcedure,
 			connect.WithSchema(financeServiceMethods.ByName("ListAccountEntries")),
+			connect.WithClientOptions(opts...),
+		),
+		listAccountActors: connect.NewClient[v1.ListAccountActorsRequest, v1.ListAccountActorsResponse](
+			httpClient,
+			baseURL+FinanceServiceListAccountActorsProcedure,
+			connect.WithSchema(financeServiceMethods.ByName("ListAccountActors")),
 			connect.WithClientOptions(opts...),
 		),
 		getFinanceReport: connect.NewClient[v1.GetFinanceReportRequest, v1.GetFinanceReportResponse](
@@ -439,6 +450,7 @@ type financeServiceClient struct {
 	reconcileAccount       *connect.Client[v1.ReconcileAccountRequest, v1.ReconcileAccountResponse]
 	setOpeningBalance      *connect.Client[v1.SetOpeningBalanceRequest, v1.SetOpeningBalanceResponse]
 	listAccountEntries     *connect.Client[v1.ListAccountEntriesRequest, v1.ListAccountEntriesResponse]
+	listAccountActors      *connect.Client[v1.ListAccountActorsRequest, v1.ListAccountActorsResponse]
 	getFinanceReport       *connect.Client[v1.GetFinanceReportRequest, v1.GetFinanceReportResponse]
 	listWarehouseAccounts  *connect.Client[v1.ListWarehouseAccountsRequest, v1.ListWarehouseAccountsResponse]
 	setWarehouseAccounts   *connect.Client[v1.SetWarehouseAccountsRequest, v1.SetWarehouseAccountsResponse]
@@ -531,6 +543,11 @@ func (c *financeServiceClient) SetOpeningBalance(ctx context.Context, req *conne
 // ListAccountEntries calls finance_iface.v1.FinanceService.ListAccountEntries.
 func (c *financeServiceClient) ListAccountEntries(ctx context.Context, req *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error) {
 	return c.listAccountEntries.CallUnary(ctx, req)
+}
+
+// ListAccountActors calls finance_iface.v1.FinanceService.ListAccountActors.
+func (c *financeServiceClient) ListAccountActors(ctx context.Context, req *connect.Request[v1.ListAccountActorsRequest]) (*connect.Response[v1.ListAccountActorsResponse], error) {
+	return c.listAccountActors.CallUnary(ctx, req)
 }
 
 // GetFinanceReport calls finance_iface.v1.FinanceService.GetFinanceReport.
@@ -661,6 +678,8 @@ type FinanceServiceHandler interface {
 	// SetOpeningBalanceRequest.
 	SetOpeningBalance(context.Context, *connect.Request[v1.SetOpeningBalanceRequest]) (*connect.Response[v1.SetOpeningBalanceResponse], error)
 	ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error)
+	// The people who appear as "Oleh" on an account's statement (card HS1).
+	ListAccountActors(context.Context, *connect.Request[v1.ListAccountActorsRequest]) (*connect.Response[v1.ListAccountActorsResponse], error)
 	GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error)
 	ListWarehouseAccounts(context.Context, *connect.Request[v1.ListWarehouseAccountsRequest]) (*connect.Response[v1.ListWarehouseAccountsResponse], error)
 	SetWarehouseAccounts(context.Context, *connect.Request[v1.SetWarehouseAccountsRequest]) (*connect.Response[v1.SetWarehouseAccountsResponse], error)
@@ -784,6 +803,12 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 		FinanceServiceListAccountEntriesProcedure,
 		svc.ListAccountEntries,
 		connect.WithSchema(financeServiceMethods.ByName("ListAccountEntries")),
+		connect.WithHandlerOptions(opts...),
+	)
+	financeServiceListAccountActorsHandler := connect.NewUnaryHandler(
+		FinanceServiceListAccountActorsProcedure,
+		svc.ListAccountActors,
+		connect.WithSchema(financeServiceMethods.ByName("ListAccountActors")),
 		connect.WithHandlerOptions(opts...),
 	)
 	financeServiceGetFinanceReportHandler := connect.NewUnaryHandler(
@@ -948,6 +973,8 @@ func NewFinanceServiceHandler(svc FinanceServiceHandler, opts ...connect.Handler
 			financeServiceSetOpeningBalanceHandler.ServeHTTP(w, r)
 		case FinanceServiceListAccountEntriesProcedure:
 			financeServiceListAccountEntriesHandler.ServeHTTP(w, r)
+		case FinanceServiceListAccountActorsProcedure:
+			financeServiceListAccountActorsHandler.ServeHTTP(w, r)
 		case FinanceServiceGetFinanceReportProcedure:
 			financeServiceGetFinanceReportHandler.ServeHTTP(w, r)
 		case FinanceServiceListWarehouseAccountsProcedure:
@@ -1055,6 +1082,10 @@ func (UnimplementedFinanceServiceHandler) SetOpeningBalance(context.Context, *co
 
 func (UnimplementedFinanceServiceHandler) ListAccountEntries(context.Context, *connect.Request[v1.ListAccountEntriesRequest]) (*connect.Response[v1.ListAccountEntriesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListAccountEntries is not implemented"))
+}
+
+func (UnimplementedFinanceServiceHandler) ListAccountActors(context.Context, *connect.Request[v1.ListAccountActorsRequest]) (*connect.Response[v1.ListAccountActorsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finance_iface.v1.FinanceService.ListAccountActors is not implemented"))
 }
 
 func (UnimplementedFinanceServiceHandler) GetFinanceReport(context.Context, *connect.Request[v1.GetFinanceReportRequest]) (*connect.Response[v1.GetFinanceReportResponse], error) {

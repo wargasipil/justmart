@@ -10,6 +10,7 @@ import {
   type ListAccountEntriesResponse,
   type WarehouseAccounts,
 } from "@gen/finance_iface/v1/finance_pb";
+import type { Role } from "@gen/auth_iface/v1/policy_pb";
 
 export { EntryKind };
 
@@ -77,6 +78,12 @@ export interface MoneyTxn {
   // closed period books on the first open day; this is its real date (0 =
   // booked on its own date).
   originalOccurredAt: bigint;
+  // Oleh (card HS1): who moved the money (their name and role now); "" =
+  // nobody recorded (an automatic entry from before v2.1.0): the screen
+  // shows "—".
+  actorId: string;
+  actorName: string;
+  actorRole: Role;
 }
 
 // The kinds "Batalkan transaksi" can undo: the hand-booked income,
@@ -134,6 +141,9 @@ export function txnOf(e: AccountEntry, names: ReadonlyMap<string, string> = new 
     reversalOfId: e.reversalOfId,
     reversedById: e.reversedById,
     originalOccurredAt: e.originalOccurredAt,
+    actorId: e.actorId,
+    actorName: e.actorName,
+    actorRole: e.actorRole,
   };
 }
 

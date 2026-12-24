@@ -2,9 +2,11 @@
 // @generated from file purchasing_iface/v1/return.proto (package purchasing_iface.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { DocumentEvent } from "../../history_iface/v1/history_pb";
+import { file_history_iface_v1_history } from "../../history_iface/v1/history_pb";
 import type { OrderStatusErr } from "./order_pb";
 import { file_purchasing_iface_v1_order } from "./order_pb";
 import type { Message } from "@bufbuild/protobuf";
@@ -13,14 +15,9 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file purchasing_iface/v1/return.proto.
  */
 export const file_purchasing_iface_v1_return: GenFile = /*@__PURE__*/
-  fileDesc("CiBwdXJjaGFzaW5nX2lmYWNlL3YxL3JldHVybi5wcm90bxITcHVyY2hhc2luZ19pZmFjZS52MSKLAgoOUHVyY2hhc2VSZXR1cm4SCgoCaWQYASABKAkSEQoJcmV0dXJuX25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhQKDHdhcmVob3VzZV9pZBgEIAEoCRITCgtyZXR1cm5lZF9hdBgFIAEoCRITCgtyZXR1cm5lZF9ieRgGIAEoCRIOCgZyZWFzb24YByABKAkSDAoEbm90ZRgIIAEoCRIVCg1yZWZ1bmRfYW1vdW50GAkgASgDEhIKCmNyZWF0ZWRfYXQYCiABKAMSNgoFaXRlbXMYCyADKAsyJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuSXRlbSLyAQoSUHVyY2hhc2VSZXR1cm5JdGVtEgoKAmlkGAEgASgJEhoKEnB1cmNoYXNlX3JldHVybl9pZBgCIAEoCRIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYAyABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgEIAEoCRISCgpwcm9kdWN0X2lkGAUgASgJEhAKCGJhdGNoX2lkGAYgASgJEgsKA3F0eRgHIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYCCABKAMSEQoJdW5pdF9uYW1lGAkgASgJEhMKC3VuaXRfZmFjdG9yGAogASgDIkAKD1JldHVybkxpbmVJbnB1dBIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFIqABChtDcmVhdGVQdXJjaGFzZVJldHVyblJlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSEwoLcmV0dXJuZWRfYXQYAiABKAkSDgoGcmVhc29uGAMgASgJEgwKBG5vdGUYBCABKAkSMwoFbGluZXMYBSADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVJbnB1dCJcChxDcmVhdGVQdXJjaGFzZVJldHVyblJlc3BvbnNlEjwKD3B1cmNoYXNlX3JldHVybhgBIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZXR1cm4iVgoaTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImIKG0xpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZRI0CgdyZXR1cm5zGAEgAygLMiMucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJldHVybhINCgV0b3RhbBgCIAEoBSImChhHZXRQdXJjaGFzZVJldHVyblJlcXVlc3QSCgoCaWQYASABKAkiWQoZR2V0UHVyY2hhc2VSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuIkcKDVJldHVybkxpbmVFcnISIAoYcHVyY2hhc2VfcmVjZWlwdF9pdGVtX2lkGAEgASgJEhQKDHByb2R1Y3RfbmFtZRgCIAEoCSLYAQoYUHVyY2hhc2VSZXR1cm5TZXJ2aWNlRXJyEj0KDm5vdF9yZXR1cm5hYmxlGAEgASgLMiMucHVyY2hhc2luZ19pZmFjZS52MS5PcmRlclN0YXR1c0VyckgAEjwKDmR1cGxpY2F0ZV9saW5lGAIgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5MaW5lRXJySAASNgoIbm9fYmF0Y2gYAyABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVFcnJIAEIHCgVlcnJvcjKcAwoVUHVyY2hhc2VSZXR1cm5TZXJ2aWNlEoMBChRDcmVhdGVQdXJjaGFzZVJldHVybhIwLnB1cmNoYXNpbmdfaWZhY2UudjEuQ3JlYXRlUHVyY2hhc2VSZXR1cm5SZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZVJldHVyblJlc3BvbnNlIgaKtRgCAQISgAEKE0xpc3RQdXJjaGFzZVJldHVybnMSLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybnNSZXF1ZXN0GjAucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0UHVyY2hhc2VSZXR1cm5zUmVzcG9uc2UiBoq1GAIBAhJ6ChFHZXRQdXJjaGFzZVJldHVybhItLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VSZXR1cm5SZXF1ZXN0Gi4ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZVJldHVyblJlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order]);
+  fileDesc("CiBwdXJjaGFzaW5nX2lmYWNlL3YxL3JldHVybi5wcm90bxITcHVyY2hhc2luZ19pZmFjZS52MSLFBgoOUHVyY2hhc2VSZXR1cm4SCgoCaWQYASABKAkSEQoJcmV0dXJuX25vGAIgASgJEhkKEXB1cmNoYXNlX29yZGVyX2lkGAMgASgJEhQKDHdhcmVob3VzZV9pZBgEIAEoCRITCgtyZXR1cm5lZF9hdBgFIAEoCRITCgtyZXR1cm5lZF9ieRgGIAEoCRIOCgZyZWFzb24YByABKAkSDAoEbm90ZRgIIAEoCRIVCg1yZWZ1bmRfYW1vdW50GAkgASgDEhIKCmNyZWF0ZWRfYXQYCiABKAMSNgoFaXRlbXMYCyADKAsyJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuSXRlbRITCgtzdXBwbGllcl9pZBgMIAEoCRIVCg1zdXBwbGllcl9uYW1lGA0gASgJEjkKBnN0YXR1cxgOIAEoDjIpLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJSZXR1cm5TdGF0dXMSEQoJaXNfbGVnYWN5GA8gASgIEg8KB3NlbnRfYXQYECABKAMSDwoHZG9uZV9hdBgRIAEoAxIUCgxjYW5jZWxsZWRfYXQYEiABKAMSFQoNY2FuY2VsX3JlYXNvbhgTIAEoCRINCgVwb19ubxgUIAEoCRIWCg53YXJlaG91c2VfbmFtZRgVIAEoCRIXCg9yZXBsYWNlZF9hbW91bnQYFiABKAMSFwoPcmVmdW5kZWRfYW1vdW50GBcgASgDEhUKDWNyZWRpdF9hbW91bnQYGCABKAMSEwoLYmlsbF9hbW91bnQYGSABKAMSEwoLbG9zc19hbW91bnQYGiABKAMSEwoLb3Blbl9hbW91bnQYGyABKAMSEgoKbGluZV9jb3VudBgcIAEoBRIXCg9vcGVuX2xpbmVfY291bnQYHSABKAUSDwoHb3ZlcmR1ZRgeIAEoCBIXCg9kYXlzX3NpbmNlX3NlbnQYHyABKAUSQgoLc2V0dGxlbWVudHMYICADKAsyLS5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuU2V0dGxlbWVudBIPCgdzZW50X2J5GCEgASgJEhQKDGNhbmNlbGxlZF9ieRgiIAEoCSKtBQoSUHVyY2hhc2VSZXR1cm5JdGVtEgoKAmlkGAEgASgJEhoKEnB1cmNoYXNlX3JldHVybl9pZBgCIAEoCRIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYAyABKAkSHgoWcHVyY2hhc2Vfb3JkZXJfaXRlbV9pZBgEIAEoCRISCgpwcm9kdWN0X2lkGAUgASgJEhAKCGJhdGNoX2lkGAYgASgJEgsKA3F0eRgHIAEoBRIXCg91bml0X2Nvc3RfcHJpY2UYCCABKAMSEQoJdW5pdF9uYW1lGAkgASgJEhMKC3VuaXRfZmFjdG9yGAogASgDEjYKC3JlYXNvbl9jb2RlGAsgASgOMiEucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5SZWFzb24SDgoGcmVhc29uGAwgASgJEgwKBG5vdGUYDSABKAkSFAoMdmFsdWVfYW1vdW50GA4gASgDEhQKDHByb2R1Y3RfbmFtZRgPIAEoCRITCgtwcm9kdWN0X3NrdRgQIAEoCRIUCgxiYXRjaF9udW1iZXIYESABKAkSEwoLZXhwaXJ5X2RhdGUYEiABKAkSFQoNc2V0dGxlbWVudF9pZBgTIAEoCRI6CgtzZXR0bGVfa2luZBgUIAEoDjIlLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuU2V0dGxlS2luZBIWCg5zZXR0bGVkX2Ftb3VudBgVIAEoAxITCgtsb3NzX2Ftb3VudBgWIAEoAxIeChZyZXBsYWNlbWVudF9wcm9kdWN0X2lkGBcgASgJEiAKGHJlcGxhY2VtZW50X3Byb2R1Y3RfbmFtZRgYIAEoCRIcChRyZXBsYWNlbWVudF9iYXRjaF9pZBgZIAEoCRIXCg9yZXBsYWNlbWVudF9xdHkYGiABKAUixQIKGFB1cmNoYXNlUmV0dXJuU2V0dGxlbWVudBIKCgJpZBgBIAEoCRIaChJwdXJjaGFzZV9yZXR1cm5faWQYAiABKAkSOAoKbW9uZXlfZm9ybRgDIAEoDjIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuTW9uZXlGb3JtEhIKCmFjY291bnRfaWQYBCABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYBSABKAkSDQoFcG9fbm8YBiABKAkSFAoMbW9uZXlfYW1vdW50GAcgASgDEhcKD3JlcGxhY2VkX2Ftb3VudBgIIAEoAxITCgtsb3NzX2Ftb3VudBgJIAEoAxISCgpzZXR0bGVkX2F0GAogASgDEgwKBG5vdGUYCyABKAkSDwoHdXNlcl9pZBgMIAEoCRISCgpjcmVhdGVkX2F0GA0gASgDIkAKD1JldHVybkxpbmVJbnB1dBIgChhwdXJjaGFzZV9yZWNlaXB0X2l0ZW1faWQYASABKAkSCwoDcXR5GAIgASgFIrQBChdTdXBwbGllclJldHVybkxpbmVJbnB1dBIQCghiYXRjaF9pZBgBIAEoCRILCgNxdHkYAiABKAUSFwoPcHJvZHVjdF91bml0X2lkGAMgASgJEjEKBnJlYXNvbhgEIAEoDjIhLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuUmVhc29uEgwKBG5vdGUYBSABKAkSIAoYcHVyY2hhc2VfcmVjZWlwdF9pdGVtX2lkGAYgASgJIt4BCg9TZXR0bGVMaW5lSW5wdXQSDwoHaXRlbV9pZBgBIAEoCRIzCgRraW5kGAIgASgOMiUucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5TZXR0bGVLaW5kEh4KFnJlcGxhY2VtZW50X3Byb2R1Y3RfaWQYAyABKAkSCwoDcXR5GAQgASgFEhcKD3Byb2R1Y3RfdW5pdF9pZBgFIAEoCRIUCgxiYXRjaF9udW1iZXIYBiABKAkSEwoLZXhwaXJ5X2RhdGUYByABKAkSFAoMdmFsdWVfYW1vdW50GAggASgDIlwKH0xpc3RQdXJjaGFzZVJldHVybkV2ZW50c1JlcXVlc3QSGgoScHVyY2hhc2VfcmV0dXJuX2lkGAEgASgJEg0KBWxpbWl0GAIgASgFEg4KBm9mZnNldBgDIAEoBSJiCiBMaXN0UHVyY2hhc2VSZXR1cm5FdmVudHNSZXNwb25zZRIvCgZldmVudHMYASADKAsyHy5oaXN0b3J5X2lmYWNlLnYxLkRvY3VtZW50RXZlbnQSDQoFdG90YWwYAiABKAUioAEKG0NyZWF0ZVB1cmNoYXNlUmV0dXJuUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRITCgtyZXR1cm5lZF9hdBgCIAEoCRIOCgZyZWFzb24YAyABKAkSDAoEbm90ZRgEIAEoCRIzCgVsaW5lcxgFIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuTGluZUlucHV0IlwKHENyZWF0ZVB1cmNoYXNlUmV0dXJuUmVzcG9uc2USPAoPcHVyY2hhc2VfcmV0dXJuGAEgASgLMiMucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJldHVybiKZAgoaTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFEhMKC3N1cHBsaWVyX2lkGAQgASgJEjsKCHN0YXR1c2VzGAUgAygOMikucHVyY2hhc2luZ19pZmFjZS52MS5TdXBwbGllclJldHVyblN0YXR1cxIUCgxuZWVkc19hY3Rpb24YBiABKAgSDQoFcXVlcnkYByABKAkSEQoJZnJvbV91bml4GAggASgDEg8KB3RvX3VuaXgYCSABKAMSFAoMb3ZlcmR1ZV9vbmx5GAogASgIEhAKCGJhdGNoX2lkGAsgASgJImIKG0xpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZRI0CgdyZXR1cm5zGAEgAygLMiMucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZVJldHVybhINCgV0b3RhbBgCIAEoBSJqCiBHZXRQdXJjaGFzZVJldHVybnNTdW1tYXJ5UmVxdWVzdBITCgtzdXBwbGllcl9pZBgBIAEoCRINCgVxdWVyeRgCIAEoCRIRCglmcm9tX3VuaXgYAyABKAMSDwoHdG9fdW5peBgEIAEoAyKtAQohR2V0UHVyY2hhc2VSZXR1cm5zU3VtbWFyeVJlc3BvbnNlEhQKDG5lZWRzX2FjdGlvbhgBIAEoBRIQCghwcmVwYXJlZBgCIAEoBRIMCgRzZW50GAMgASgFEgwKBGRvbmUYBCABKAUSEQoJY2FuY2VsbGVkGAUgASgFEgsKA2FsbBgGIAEoBRITCgtvcGVuX2Ftb3VudBgHIAEoAxIPCgdvdmVyZHVlGAggASgFIiYKGEdldFB1cmNoYXNlUmV0dXJuUmVxdWVzdBIKCgJpZBgBIAEoCSJZChlHZXRQdXJjaGFzZVJldHVyblJlc3BvbnNlEjwKD3B1cmNoYXNlX3JldHVybhgBIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VSZXR1cm4iwwEKG0NyZWF0ZVN1cHBsaWVyUmV0dXJuUmVxdWVzdBITCgtzdXBwbGllcl9pZBgBIAEoCRIUCgx3YXJlaG91c2VfaWQYAiABKAkSEwoLcmV0dXJuZWRfYXQYAyABKAkSDAoEbm90ZRgEIAEoCRI7CgVsaW5lcxgFIAMoCzIsLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJSZXR1cm5MaW5lSW5wdXQSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYBiABKAkiXAocQ3JlYXRlU3VwcGxpZXJSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuIjgKGVNlbmRTdXBwbGllclJldHVyblJlcXVlc3QSCgoCaWQYASABKAkSDwoHc2VudF9vbhgCIAEoAyJaChpTZW5kU3VwcGxpZXJSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuIjkKG0NhbmNlbFN1cHBsaWVyUmV0dXJuUmVxdWVzdBIKCgJpZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiXAocQ2FuY2VsU3VwcGxpZXJSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuIukBChtTZXR0bGVTdXBwbGllclJldHVyblJlcXVlc3QSCgoCaWQYASABKAkSMwoFbGluZXMYAiADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlNldHRsZUxpbmVJbnB1dBI4Cgptb25leV9mb3JtGAMgASgOMiQucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5Nb25leUZvcm0SEgoKYWNjb3VudF9pZBgEIAEoCRIZChFwdXJjaGFzZV9vcmRlcl9pZBgFIAEoCRISCgpzZXR0bGVkX29uGAYgASgDEgwKBG5vdGUYByABKAkiXAocU2V0dGxlU3VwcGxpZXJSZXR1cm5SZXNwb25zZRI8Cg9wdXJjaGFzZV9yZXR1cm4YASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlUmV0dXJuItICChNTdXBwbGllckNyZWRpdEVudHJ5EgoKAmlkGAEgASgJEhMKC3N1cHBsaWVyX2lkGAIgASgJEjUKBGtpbmQYAyABKA4yJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlN1cHBsaWVyQ3JlZGl0S2luZBIOCgZhbW91bnQYBCABKAMSFQoNYmFsYW5jZV9hZnRlchgFIAEoAxITCgtvY2N1cnJlZF9hdBgGIAEoAxIaChJwdXJjaGFzZV9yZXR1cm5faWQYByABKAkSEQoJcmV0dXJuX25vGAggASgJEhsKE3N1cHBsaWVyX3BheW1lbnRfaWQYCSABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYCiABKAkSDQoFcG9fbm8YCyABKAkSEgoKYWNjb3VudF9pZBgMIAEoCRIMCgRub3RlGA0gASgJEg8KB3VzZXJfaWQYDiABKAkiLwoYR2V0U3VwcGxpZXJDcmVkaXRSZXF1ZXN0EhMKC3N1cHBsaWVyX2lkGAEgASgJIowBChlHZXRTdXBwbGllckNyZWRpdFJlc3BvbnNlEhMKC3N1cHBsaWVyX2lkGAEgASgJEg8KB2JhbGFuY2UYAiABKAMSGwoTb3Blbl9yZXR1cm5zX2Ftb3VudBgDIAEoAxIUCgxvcGVuX3JldHVybnMYBCABKAUSFgoObG9zc190aGlzX3llYXIYBSABKAMiVgogTGlzdFN1cHBsaWVyQ3JlZGl0RW50cmllc1JlcXVlc3QSEwoLc3VwcGxpZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFIm0KIUxpc3RTdXBwbGllckNyZWRpdEVudHJpZXNSZXNwb25zZRI5CgdlbnRyaWVzGAEgAygLMigucHVyY2hhc2luZ19pZmFjZS52MS5TdXBwbGllckNyZWRpdEVudHJ5Eg0KBXRvdGFsGAIgASgFInoKHENhc2hPdXRTdXBwbGllckNyZWRpdFJlcXVlc3QSEwoLc3VwcGxpZXJfaWQYASABKAkSEgoKYWNjb3VudF9pZBgCIAEoCRIOCgZhbW91bnQYAyABKAMSEwoLcmVjZWl2ZWRfb24YBCABKAMSDAoEbm90ZRgFIAEoCSJpCh1DYXNoT3V0U3VwcGxpZXJDcmVkaXRSZXNwb25zZRIPCgdiYWxhbmNlGAEgASgDEjcKBWVudHJ5GAIgASgLMigucHVyY2hhc2luZ19pZmFjZS52MS5TdXBwbGllckNyZWRpdEVudHJ5IkcKDVJldHVybkxpbmVFcnISIAoYcHVyY2hhc2VfcmVjZWlwdF9pdGVtX2lkGAEgASgJEhQKDHByb2R1Y3RfbmFtZRgCIAEoCSJQCg9SZXR1cm5TdGF0dXNFcnISGgoScHVyY2hhc2VfcmV0dXJuX2lkGAEgASgJEhEKCXJldHVybl9ubxgCIAEoCRIOCgZzdGF0dXMYAyABKAkiogEKGVJldHVyblN1cHBsaWVyTWlzbWF0Y2hFcnISEAoIYmF0Y2hfaWQYASABKAkSFAoMYmF0Y2hfbnVtYmVyGAIgASgJEhQKDHByb2R1Y3RfbmFtZRgDIAEoCRITCgtzdXBwbGllcl9pZBgEIAEoCRIVCg1zdXBwbGllcl9uYW1lGAUgASgJEhsKE290aGVyX3N1cHBsaWVyX25hbWUYBiABKAkiVwoXUmV0dXJuQmF0Y2hEdXBsaWNhdGVFcnISEAoIYmF0Y2hfaWQYASABKAkSFAoMYmF0Y2hfbnVtYmVyGAIgASgJEhQKDHByb2R1Y3RfbmFtZRgDIAEoCSI2Cg1SZXR1cm5JdGVtRXJyEg8KB2l0ZW1faWQYASABKAkSFAoMcHJvZHVjdF9uYW1lGAIgASgJImwKE1JldHVyblNldHRsZU92ZXJFcnISDwoHaXRlbV9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkSFAoMdmFsdWVfYW1vdW50GAMgASgDEhgKEHJlcXVlc3RlZF9hbW91bnQYBCABKAMiiwEKElJldHVybkJpbGxPcmRlckVychIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRINCgVwb19ubxgCIAEoCRIVCg1zdXBwbGllcl9uYW1lGAMgASgJEhoKEm91dHN0YW5kaW5nX2Ftb3VudBgEIAEoAxIYChByZXF1ZXN0ZWRfYW1vdW50GAUgASgDInYKFlN1cHBsaWVyQ3JlZGl0U2hvcnRFcnISEwoLc3VwcGxpZXJfaWQYASABKAkSFQoNc3VwcGxpZXJfbmFtZRgCIAEoCRIWCg5iYWxhbmNlX2Ftb3VudBgDIAEoAxIYChByZXF1ZXN0ZWRfYW1vdW50GAQgASgDIqoHChhQdXJjaGFzZVJldHVyblNlcnZpY2VFcnISPQoObm90X3JldHVybmFibGUYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASPAoOZHVwbGljYXRlX2xpbmUYAiABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkxpbmVFcnJIABI2Cghub19iYXRjaBgDIAEoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuTGluZUVyckgAEjwKDG5vdF9zZW5kYWJsZRgEIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuU3RhdHVzRXJySAASPwoPbm90X2NhbmNlbGxhYmxlGAUgASgLMiQucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5TdGF0dXNFcnJIABI+Cg5ub3Rfc2V0dGxlYWJsZRgGIAEoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuU3RhdHVzRXJySAASSwoRc3VwcGxpZXJfbWlzbWF0Y2gYByABKAsyLi5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVyblN1cHBsaWVyTWlzbWF0Y2hFcnJIABJHCg9kdXBsaWNhdGVfYmF0Y2gYCCABKAsyLC5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkJhdGNoRHVwbGljYXRlRXJySAASOgoMaXRlbV9zZXR0bGVkGAkgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5SZXR1cm5JdGVtRXJySAASPAoOaXRlbV9ub3RfZm91bmQYCiABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkl0ZW1FcnJIABI/CgtzZXR0bGVfb3ZlchgLIAEoCzIoLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuU2V0dGxlT3ZlckVyckgAEj0KCmJpbGxfb3JkZXIYDCABKAsyJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlJldHVybkJpbGxPcmRlckVyckgAEjwKCWJpbGxfb3ZlchgNIAEoCzInLnB1cmNoYXNpbmdfaWZhY2UudjEuUmV0dXJuQmlsbE9yZGVyRXJySAASQwoMY3JlZGl0X3Nob3J0GA4gASgLMisucHVyY2hhc2luZ19pZmFjZS52MS5TdXBwbGllckNyZWRpdFNob3J0RXJySABCBwoFZXJyb3IqywEKFFN1cHBsaWVyUmV0dXJuU3RhdHVzEiYKIlNVUFBMSUVSX1JFVFVSTl9TVEFUVVNfVU5TUEVDSUZJRUQQABIjCh9TVVBQTElFUl9SRVRVUk5fU1RBVFVTX1BSRVBBUkVEEAESHwobU1VQUExJRVJfUkVUVVJOX1NUQVRVU19TRU5UEAISHwobU1VQUExJRVJfUkVUVVJOX1NUQVRVU19ET05FEAMSJAogU1VQUExJRVJfUkVUVVJOX1NUQVRVU19DQU5DRUxMRUQQBCqbAQoMUmV0dXJuUmVhc29uEh0KGVJFVFVSTl9SRUFTT05fVU5TUEVDSUZJRUQQABIZChVSRVRVUk5fUkVBU09OX0RBTUFHRUQQARIZChVSRVRVUk5fUkVBU09OX0VYUElSRUQQAhIdChlSRVRVUk5fUkVBU09OX05PVF9TRUxMSU5HEAMSFwoTUkVUVVJOX1JFQVNPTl9PVEhFUhAEKnQKEFJldHVyblNldHRsZUtpbmQSIgoeUkVUVVJOX1NFVFRMRV9LSU5EX1VOU1BFQ0lGSUVEEAASHgoaUkVUVVJOX1NFVFRMRV9LSU5EX1JFUExBQ0UQARIcChhSRVRVUk5fU0VUVExFX0tJTkRfTU9ORVkQAiqMAQoPUmV0dXJuTW9uZXlGb3JtEiEKHVJFVFVSTl9NT05FWV9GT1JNX1VOU1BFQ0lGSUVEEAASHAoYUkVUVVJOX01PTkVZX0ZPUk1fUkVGVU5EEAESHAoYUkVUVVJOX01PTkVZX0ZPUk1fQ1JFRElUEAISGgoWUkVUVVJOX01PTkVZX0ZPUk1fQklMTBADKp8BChJTdXBwbGllckNyZWRpdEtpbmQSJAogU1VQUExJRVJfQ1JFRElUX0tJTkRfVU5TUEVDSUZJRUQQABIfChtTVVBQTElFUl9DUkVESVRfS0lORF9SRVRVUk4QARIgChxTVVBQTElFUl9DUkVESVRfS0lORF9QQVlNRU5UEAISIAocU1VQUExJRVJfQ1JFRElUX0tJTkRfQ0FTSE9VVBADMu4MChVQdXJjaGFzZVJldHVyblNlcnZpY2USgwEKFENyZWF0ZVB1cmNoYXNlUmV0dXJuEjAucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZVJldHVyblJlcXVlc3QaMS5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVB1cmNoYXNlUmV0dXJuUmVzcG9uc2UiBoq1GAIBAhKAAQoTTGlzdFB1cmNoYXNlUmV0dXJucxIvLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFB1cmNoYXNlUmV0dXJuc1JlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybnNSZXNwb25zZSIGirUYAgECEnoKEUdldFB1cmNoYXNlUmV0dXJuEi0ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZVJldHVyblJlcXVlc3QaLi5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFB1cmNoYXNlUmV0dXJuUmVzcG9uc2UiBoq1GAIBAhKSAQoZR2V0UHVyY2hhc2VSZXR1cm5zU3VtbWFyeRI1LnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VSZXR1cm5zU3VtbWFyeVJlcXVlc3QaNi5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFB1cmNoYXNlUmV0dXJuc1N1bW1hcnlSZXNwb25zZSIGirUYAgECEoMBChRDcmVhdGVTdXBwbGllclJldHVybhIwLnB1cmNoYXNpbmdfaWZhY2UudjEuQ3JlYXRlU3VwcGxpZXJSZXR1cm5SZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVTdXBwbGllclJldHVyblJlc3BvbnNlIgaKtRgCAQISfQoSU2VuZFN1cHBsaWVyUmV0dXJuEi4ucHVyY2hhc2luZ19pZmFjZS52MS5TZW5kU3VwcGxpZXJSZXR1cm5SZXF1ZXN0Gi8ucHVyY2hhc2luZ19pZmFjZS52MS5TZW5kU3VwcGxpZXJSZXR1cm5SZXNwb25zZSIGirUYAgECEoMBChRDYW5jZWxTdXBwbGllclJldHVybhIwLnB1cmNoYXNpbmdfaWZhY2UudjEuQ2FuY2VsU3VwcGxpZXJSZXR1cm5SZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5DYW5jZWxTdXBwbGllclJldHVyblJlc3BvbnNlIgaKtRgCAQISgwEKFFNldHRsZVN1cHBsaWVyUmV0dXJuEjAucHVyY2hhc2luZ19pZmFjZS52MS5TZXR0bGVTdXBwbGllclJldHVyblJlcXVlc3QaMS5wdXJjaGFzaW5nX2lmYWNlLnYxLlNldHRsZVN1cHBsaWVyUmV0dXJuUmVzcG9uc2UiBoq1GAIBAhJ6ChFHZXRTdXBwbGllckNyZWRpdBItLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0U3VwcGxpZXJDcmVkaXRSZXF1ZXN0Gi4ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRTdXBwbGllckNyZWRpdFJlc3BvbnNlIgaKtRgCAQISkgEKGUxpc3RTdXBwbGllckNyZWRpdEVudHJpZXMSNS5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RTdXBwbGllckNyZWRpdEVudHJpZXNSZXF1ZXN0GjYucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0U3VwcGxpZXJDcmVkaXRFbnRyaWVzUmVzcG9uc2UiBoq1GAIBAhKGAQoVQ2FzaE91dFN1cHBsaWVyQ3JlZGl0EjEucHVyY2hhc2luZ19pZmFjZS52MS5DYXNoT3V0U3VwcGxpZXJDcmVkaXRSZXF1ZXN0GjIucHVyY2hhc2luZ19pZmFjZS52MS5DYXNoT3V0U3VwcGxpZXJDcmVkaXRSZXNwb25zZSIGirUYAgECEo8BChhMaXN0UHVyY2hhc2VSZXR1cm5FdmVudHMSNC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybkV2ZW50c1JlcXVlc3QaNS5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZVJldHVybkV2ZW50c1Jlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_history_iface_v1_history, file_purchasing_iface_v1_order]);
 
 /**
- * Partial purchase return ("retur pembelian"): received goods sent back to the
- * supplier. Each line reverses a receipt line (one batch) via a negative
- * PURCHASE_RETURN stock movement, decrements received_qty, and drops the PO
- * outstanding by the returned value.
- *
  * @generated from message purchasing_iface.v1.PurchaseReturn
  */
 export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
@@ -37,6 +34,8 @@ export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
   returnNo: string;
 
   /**
+   * "" = started from lots, no order
+   *
    * @generated from field: string purchase_order_id = 3;
    */
   purchaseOrderId: string;
@@ -47,7 +46,7 @@ export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
   warehouseId: string;
 
   /**
-   * YYYY-MM-DD
+   * YYYY-MM-DD (Tanggal)
    *
    * @generated from field: string returned_at = 5;
    */
@@ -59,6 +58,8 @@ export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
   returnedBy: string;
 
   /**
+   * the old header reason (legacy returns)
+   *
    * @generated from field: string reason = 7;
    */
   reason: string;
@@ -69,7 +70,7 @@ export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
   note: string;
 
   /**
-   * Σ line (qty × unit_cost_price)
+   * Nilai barang: sum of the line values
    *
    * @generated from field: int64 refund_amount = 9;
    */
@@ -84,6 +85,142 @@ export type PurchaseReturn = Message<"purchasing_iface.v1.PurchaseReturn"> & {
    * @generated from field: repeated purchasing_iface.v1.PurchaseReturnItem items = 11;
    */
   items: PurchaseReturnItem[];
+
+  /**
+   * @generated from field: string supplier_id = 12;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: string supplier_name = 13;
+   */
+  supplierName: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.SupplierReturnStatus status = 14;
+   */
+  status: SupplierReturnStatus;
+
+  /**
+   * @generated from field: bool is_legacy = 15;
+   */
+  isLegacy: boolean;
+
+  /**
+   * unix seconds, 0 = not sent
+   *
+   * @generated from field: int64 sent_at = 16;
+   */
+  sentAt: bigint;
+
+  /**
+   * @generated from field: int64 done_at = 17;
+   */
+  doneAt: bigint;
+
+  /**
+   * @generated from field: int64 cancelled_at = 18;
+   */
+  cancelledAt: bigint;
+
+  /**
+   * @generated from field: string cancel_reason = 19;
+   */
+  cancelReason: string;
+
+  /**
+   * @generated from field: string po_no = 20;
+   */
+  poNo: string;
+
+  /**
+   * @generated from field: string warehouse_name = 21;
+   */
+  warehouseName: string;
+
+  /**
+   * Penyelesaian (S1): what the lines were settled as so far.
+   *
+   * Diganti (replacement goods' value)
+   *
+   * @generated from field: int64 replaced_amount = 22;
+   */
+  replacedAmount: bigint;
+
+  /**
+   * Uang kembali
+   *
+   * @generated from field: int64 refunded_amount = 23;
+   */
+  refundedAmount: bigint;
+
+  /**
+   * Saldo di pemasok
+   *
+   * @generated from field: int64 credit_amount = 24;
+   */
+  creditAmount: bigint;
+
+  /**
+   * Potong tagihan
+   *
+   * @generated from field: int64 bill_amount = 25;
+   */
+  billAmount: bigint;
+
+  /**
+   * Kerugian retur
+   *
+   * @generated from field: int64 loss_amount = 26;
+   */
+  lossAmount: bigint;
+
+  /**
+   * Belum selesai (value of the open lines)
+   *
+   * @generated from field: int64 open_amount = 27;
+   */
+  openAmount: bigint;
+
+  /**
+   * @generated from field: int32 line_count = 28;
+   */
+  lineCount: number;
+
+  /**
+   * @generated from field: int32 open_line_count = 29;
+   */
+  openLineCount: number;
+
+  /**
+   * A SENT return with an open line 14 days or more after it was sent (the
+   * bell's reminder for Pemilik + Admin; red in the list).
+   *
+   * @generated from field: bool overdue = 30;
+   */
+  overdue: boolean;
+
+  /**
+   * @generated from field: int32 days_since_sent = 31;
+   */
+  daysSinceSent: number;
+
+  /**
+   * GetPurchaseReturn only
+   *
+   * @generated from field: repeated purchasing_iface.v1.PurchaseReturnSettlement settlements = 32;
+   */
+  settlements: PurchaseReturnSettlement[];
+
+  /**
+   * @generated from field: string sent_by = 33;
+   */
+  sentBy: string;
+
+  /**
+   * @generated from field: string cancelled_by = 34;
+   */
+  cancelledBy: string;
 };
 
 /**
@@ -108,6 +245,8 @@ export type PurchaseReturnItem = Message<"purchasing_iface.v1.PurchaseReturnItem
   purchaseReturnId: string;
 
   /**
+   * "" = not from an order line
+   *
    * @generated from field: string purchase_receipt_item_id = 3;
    */
   purchaseReceiptItemId: string;
@@ -135,13 +274,15 @@ export type PurchaseReturnItem = Message<"purchasing_iface.v1.PurchaseReturnItem
   qty: number;
 
   /**
-   * per BASE unit
+   * per BASE unit (the lot's cost)
    *
    * @generated from field: int64 unit_cost_price = 8;
    */
   unitCostPrice: bigint;
 
   /**
+   * the unit the qty was entered in
+   *
    * @generated from field: string unit_name = 9;
    */
   unitName: string;
@@ -150,6 +291,96 @@ export type PurchaseReturnItem = Message<"purchasing_iface.v1.PurchaseReturnItem
    * @generated from field: int64 unit_factor = 10;
    */
   unitFactor: bigint;
+
+  /**
+   * @generated from field: purchasing_iface.v1.ReturnReason reason_code = 11;
+   */
+  reasonCode: ReturnReason;
+
+  /**
+   * stored word (RUSAK ...) or an old return's text
+   *
+   * @generated from field: string reason = 12;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: string note = 13;
+   */
+  note: string;
+
+  /**
+   * Nilai barang of this line
+   *
+   * @generated from field: int64 value_amount = 14;
+   */
+  valueAmount: bigint;
+
+  /**
+   * @generated from field: string product_name = 15;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string product_sku = 16;
+   */
+  productSku: string;
+
+  /**
+   * @generated from field: string batch_number = 17;
+   */
+  batchNumber: string;
+
+  /**
+   * @generated from field: string expiry_date = 18;
+   */
+  expiryDate: string;
+
+  /**
+   * "" = open
+   *
+   * @generated from field: string settlement_id = 19;
+   */
+  settlementId: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.ReturnSettleKind settle_kind = 20;
+   */
+  settleKind: ReturnSettleKind;
+
+  /**
+   * replacement value or agreed money
+   *
+   * @generated from field: int64 settled_amount = 21;
+   */
+  settledAmount: bigint;
+
+  /**
+   * @generated from field: int64 loss_amount = 22;
+   */
+  lossAmount: bigint;
+
+  /**
+   * @generated from field: string replacement_product_id = 23;
+   */
+  replacementProductId: string;
+
+  /**
+   * @generated from field: string replacement_product_name = 24;
+   */
+  replacementProductName: string;
+
+  /**
+   * @generated from field: string replacement_batch_id = 25;
+   */
+  replacementBatchId: string;
+
+  /**
+   * BASE units
+   *
+   * @generated from field: int32 replacement_qty = 26;
+   */
+  replacementQty: number;
 };
 
 /**
@@ -158,6 +389,87 @@ export type PurchaseReturnItem = Message<"purchasing_iface.v1.PurchaseReturnItem
  */
 export const PurchaseReturnItemSchema: GenMessage<PurchaseReturnItem> = /*@__PURE__*/
   messageDesc(file_purchasing_iface_v1_return, 1);
+
+/**
+ * One "Selesaikan" round.
+ *
+ * @generated from message purchasing_iface.v1.PurchaseReturnSettlement
+ */
+export type PurchaseReturnSettlement = Message<"purchasing_iface.v1.PurchaseReturnSettlement"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string purchase_return_id = 2;
+   */
+  purchaseReturnId: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.ReturnMoneyForm money_form = 3;
+   */
+  moneyForm: ReturnMoneyForm;
+
+  /**
+   * @generated from field: string account_id = 4;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: string purchase_order_id = 5;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * @generated from field: string po_no = 6;
+   */
+  poNo: string;
+
+  /**
+   * @generated from field: int64 money_amount = 7;
+   */
+  moneyAmount: bigint;
+
+  /**
+   * @generated from field: int64 replaced_amount = 8;
+   */
+  replacedAmount: bigint;
+
+  /**
+   * @generated from field: int64 loss_amount = 9;
+   */
+  lossAmount: bigint;
+
+  /**
+   * unix seconds
+   *
+   * @generated from field: int64 settled_at = 10;
+   */
+  settledAt: bigint;
+
+  /**
+   * @generated from field: string note = 11;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string user_id = 12;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: int64 created_at = 13;
+   */
+  createdAt: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.PurchaseReturnSettlement.
+ * Use `create(PurchaseReturnSettlementSchema)` to create a new message.
+ */
+export const PurchaseReturnSettlementSchema: GenMessage<PurchaseReturnSettlement> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 2);
 
 /**
  * @generated from message purchasing_iface.v1.ReturnLineInput
@@ -169,7 +481,7 @@ export type ReturnLineInput = Message<"purchasing_iface.v1.ReturnLineInput"> & {
   purchaseReceiptItemId: string;
 
   /**
-   * qty in the receipt line's purchasable unit (× unit_factor → base)
+   * qty in the receipt line's purchasable unit (x unit_factor = base)
    *
    * @generated from field: int32 qty = 2;
    */
@@ -181,7 +493,173 @@ export type ReturnLineInput = Message<"purchasing_iface.v1.ReturnLineInput"> & {
  * Use `create(ReturnLineInputSchema)` to create a new message.
  */
 export const ReturnLineInputSchema: GenMessage<ReturnLineInput> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 2);
+  messageDesc(file_purchasing_iface_v1_return, 3);
+
+/**
+ * A line of a new supplier return: one lot, a qty in any of the product's
+ * active units (unit "" = base), at most what the lot has free in the
+ * return's warehouse.
+ *
+ * @generated from message purchasing_iface.v1.SupplierReturnLineInput
+ */
+export type SupplierReturnLineInput = Message<"purchasing_iface.v1.SupplierReturnLineInput"> & {
+  /**
+   * @generated from field: string batch_id = 1;
+   */
+  batchId: string;
+
+  /**
+   * @generated from field: int32 qty = 2;
+   */
+  qty: number;
+
+  /**
+   * @generated from field: string product_unit_id = 3;
+   */
+  productUnitId: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.ReturnReason reason = 4;
+   */
+  reason: ReturnReason;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+
+  /**
+   * Optional: the order line this lot arrived on (the order page's "Retur
+   * barang"); it must be a receipt line of this lot.
+   *
+   * @generated from field: string purchase_receipt_item_id = 6;
+   */
+  purchaseReceiptItemId: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SupplierReturnLineInput.
+ * Use `create(SupplierReturnLineInputSchema)` to create a new message.
+ */
+export const SupplierReturnLineInputSchema: GenMessage<SupplierReturnLineInput> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 4);
+
+/**
+ * How one open line is settled this round.
+ *
+ * @generated from message purchasing_iface.v1.SettleLineInput
+ */
+export type SettleLineInput = Message<"purchasing_iface.v1.SettleLineInput"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.ReturnSettleKind kind = 2;
+   */
+  kind: ReturnSettleKind;
+
+  /**
+   * REPLACE: the goods received instead. Product "" (or the same product) =
+   * at the line's cost: value = the replaced base qty x that cost, at most
+   * the line's value. Another product needs value_amount (Nilai disepakati,
+   * at most the line's value); its lot costs value / base qty.
+   *
+   * @generated from field: string replacement_product_id = 3;
+   */
+  replacementProductId: string;
+
+  /**
+   * in product_unit_id ("" = base)
+   *
+   * @generated from field: int32 qty = 4;
+   */
+  qty: number;
+
+  /**
+   * @generated from field: string product_unit_id = 5;
+   */
+  productUnitId: string;
+
+  /**
+   * @generated from field: string batch_number = 6;
+   */
+  batchNumber: string;
+
+  /**
+   * YYYY-MM-DD ("" = the product's default / none)
+   *
+   * @generated from field: string expiry_date = 7;
+   */
+  expiryDate: string;
+
+  /**
+   * REPLACE with another product: the agreed value. MONEY: the amount the
+   * supplier agreed (may be below the line's value, never above).
+   *
+   * @generated from field: int64 value_amount = 8;
+   */
+  valueAmount: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SettleLineInput.
+ * Use `create(SettleLineInputSchema)` to create a new message.
+ */
+export const SettleLineInputSchema: GenMessage<SettleLineInput> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 5);
+
+/**
+ * @generated from message purchasing_iface.v1.ListPurchaseReturnEventsRequest
+ */
+export type ListPurchaseReturnEventsRequest = Message<"purchasing_iface.v1.ListPurchaseReturnEventsRequest"> & {
+  /**
+   * @generated from field: string purchase_return_id = 1;
+   */
+  purchaseReturnId: string;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListPurchaseReturnEventsRequest.
+ * Use `create(ListPurchaseReturnEventsRequestSchema)` to create a new message.
+ */
+export const ListPurchaseReturnEventsRequestSchema: GenMessage<ListPurchaseReturnEventsRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 6);
+
+/**
+ * @generated from message purchasing_iface.v1.ListPurchaseReturnEventsResponse
+ */
+export type ListPurchaseReturnEventsResponse = Message<"purchasing_iface.v1.ListPurchaseReturnEventsResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated history_iface.v1.DocumentEvent events = 1;
+   */
+  events: DocumentEvent[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListPurchaseReturnEventsResponse.
+ * Use `create(ListPurchaseReturnEventsResponseSchema)` to create a new message.
+ */
+export const ListPurchaseReturnEventsResponseSchema: GenMessage<ListPurchaseReturnEventsResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 7);
 
 /**
  * @generated from message purchasing_iface.v1.CreatePurchaseReturnRequest
@@ -222,7 +700,7 @@ export type CreatePurchaseReturnRequest = Message<"purchasing_iface.v1.CreatePur
  * Use `create(CreatePurchaseReturnRequestSchema)` to create a new message.
  */
 export const CreatePurchaseReturnRequestSchema: GenMessage<CreatePurchaseReturnRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 3);
+  messageDesc(file_purchasing_iface_v1_return, 8);
 
 /**
  * @generated from message purchasing_iface.v1.CreatePurchaseReturnResponse
@@ -239,7 +717,7 @@ export type CreatePurchaseReturnResponse = Message<"purchasing_iface.v1.CreatePu
  * Use `create(CreatePurchaseReturnResponseSchema)` to create a new message.
  */
 export const CreatePurchaseReturnResponseSchema: GenMessage<CreatePurchaseReturnResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 4);
+  messageDesc(file_purchasing_iface_v1_return, 9);
 
 /**
  * @generated from message purchasing_iface.v1.ListPurchaseReturnsRequest
@@ -259,6 +737,57 @@ export type ListPurchaseReturnsRequest = Message<"purchasing_iface.v1.ListPurcha
    * @generated from field: int32 offset = 3;
    */
   offset: number;
+
+  /**
+   * @generated from field: string supplier_id = 4;
+   */
+  supplierId: string;
+
+  /**
+   * Empty = every status. needs_action (Perlu tindakan) = Disiapkan + Dikirim
+   * with something open; it wins over statuses.
+   *
+   * @generated from field: repeated purchasing_iface.v1.SupplierReturnStatus statuses = 5;
+   */
+  statuses: SupplierReturnStatus[];
+
+  /**
+   * @generated from field: bool needs_action = 6;
+   */
+  needsAction: boolean;
+
+  /**
+   * return no. or supplier name
+   *
+   * @generated from field: string query = 7;
+   */
+  query: string;
+
+  /**
+   * created_at in [from, to); 0 = open bound
+   *
+   * @generated from field: int64 from_unix = 8;
+   */
+  fromUnix: bigint;
+
+  /**
+   * @generated from field: int64 to_unix = 9;
+   */
+  toUnix: bigint;
+
+  /**
+   * the bell: SENT, open, sent 14+ days ago
+   *
+   * @generated from field: bool overdue_only = 10;
+   */
+  overdueOnly: boolean;
+
+  /**
+   * returns with a line on this lot
+   *
+   * @generated from field: string batch_id = 11;
+   */
+  batchId: string;
 };
 
 /**
@@ -266,7 +795,7 @@ export type ListPurchaseReturnsRequest = Message<"purchasing_iface.v1.ListPurcha
  * Use `create(ListPurchaseReturnsRequestSchema)` to create a new message.
  */
 export const ListPurchaseReturnsRequestSchema: GenMessage<ListPurchaseReturnsRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 5);
+  messageDesc(file_purchasing_iface_v1_return, 10);
 
 /**
  * @generated from message purchasing_iface.v1.ListPurchaseReturnsResponse
@@ -288,7 +817,93 @@ export type ListPurchaseReturnsResponse = Message<"purchasing_iface.v1.ListPurch
  * Use `create(ListPurchaseReturnsResponseSchema)` to create a new message.
  */
 export const ListPurchaseReturnsResponseSchema: GenMessage<ListPurchaseReturnsResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 6);
+  messageDesc(file_purchasing_iface_v1_return, 11);
+
+/**
+ * @generated from message purchasing_iface.v1.GetPurchaseReturnsSummaryRequest
+ */
+export type GetPurchaseReturnsSummaryRequest = Message<"purchasing_iface.v1.GetPurchaseReturnsSummaryRequest"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: string query = 2;
+   */
+  query: string;
+
+  /**
+   * @generated from field: int64 from_unix = 3;
+   */
+  fromUnix: bigint;
+
+  /**
+   * @generated from field: int64 to_unix = 4;
+   */
+  toUnix: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.GetPurchaseReturnsSummaryRequest.
+ * Use `create(GetPurchaseReturnsSummaryRequestSchema)` to create a new message.
+ */
+export const GetPurchaseReturnsSummaryRequestSchema: GenMessage<GetPurchaseReturnsSummaryRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 12);
+
+/**
+ * @generated from message purchasing_iface.v1.GetPurchaseReturnsSummaryResponse
+ */
+export type GetPurchaseReturnsSummaryResponse = Message<"purchasing_iface.v1.GetPurchaseReturnsSummaryResponse"> & {
+  /**
+   * @generated from field: int32 needs_action = 1;
+   */
+  needsAction: number;
+
+  /**
+   * @generated from field: int32 prepared = 2;
+   */
+  prepared: number;
+
+  /**
+   * @generated from field: int32 sent = 3;
+   */
+  sent: number;
+
+  /**
+   * @generated from field: int32 done = 4;
+   */
+  done: number;
+
+  /**
+   * @generated from field: int32 cancelled = 5;
+   */
+  cancelled: number;
+
+  /**
+   * @generated from field: int32 all = 6;
+   */
+  all: number;
+
+  /**
+   * Belum selesai over the open returns
+   *
+   * @generated from field: int64 open_amount = 7;
+   */
+  openAmount: bigint;
+
+  /**
+   * @generated from field: int32 overdue = 8;
+   */
+  overdue: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.GetPurchaseReturnsSummaryResponse.
+ * Use `create(GetPurchaseReturnsSummaryResponseSchema)` to create a new message.
+ */
+export const GetPurchaseReturnsSummaryResponseSchema: GenMessage<GetPurchaseReturnsSummaryResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 13);
 
 /**
  * @generated from message purchasing_iface.v1.GetPurchaseReturnRequest
@@ -305,7 +920,7 @@ export type GetPurchaseReturnRequest = Message<"purchasing_iface.v1.GetPurchaseR
  * Use `create(GetPurchaseReturnRequestSchema)` to create a new message.
  */
 export const GetPurchaseReturnRequestSchema: GenMessage<GetPurchaseReturnRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 7);
+  messageDesc(file_purchasing_iface_v1_return, 14);
 
 /**
  * @generated from message purchasing_iface.v1.GetPurchaseReturnResponse
@@ -322,11 +937,494 @@ export type GetPurchaseReturnResponse = Message<"purchasing_iface.v1.GetPurchase
  * Use `create(GetPurchaseReturnResponseSchema)` to create a new message.
  */
 export const GetPurchaseReturnResponseSchema: GenMessage<GetPurchaseReturnResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 8);
+  messageDesc(file_purchasing_iface_v1_return, 15);
 
 /**
- * ---- Typed errors (docs/errors.md, card E4) ----
- * (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+ * @generated from message purchasing_iface.v1.CreateSupplierReturnRequest
+ */
+export type CreateSupplierReturnRequest = Message<"purchasing_iface.v1.CreateSupplierReturnRequest"> & {
+  /**
+   * "" = the lots' supplier
+   *
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * "" = the caller's active warehouse
+   *
+   * @generated from field: string warehouse_id = 2;
+   */
+  warehouseId: string;
+
+  /**
+   * YYYY-MM-DD, "" = today
+   *
+   * @generated from field: string returned_at = 3;
+   */
+  returnedAt: string;
+
+  /**
+   * @generated from field: string note = 4;
+   */
+  note: string;
+
+  /**
+   * @generated from field: repeated purchasing_iface.v1.SupplierReturnLineInput lines = 5;
+   */
+  lines: SupplierReturnLineInput[];
+
+  /**
+   * optional: started from this order
+   *
+   * @generated from field: string purchase_order_id = 6;
+   */
+  purchaseOrderId: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CreateSupplierReturnRequest.
+ * Use `create(CreateSupplierReturnRequestSchema)` to create a new message.
+ */
+export const CreateSupplierReturnRequestSchema: GenMessage<CreateSupplierReturnRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 16);
+
+/**
+ * @generated from message purchasing_iface.v1.CreateSupplierReturnResponse
+ */
+export type CreateSupplierReturnResponse = Message<"purchasing_iface.v1.CreateSupplierReturnResponse"> & {
+  /**
+   * @generated from field: purchasing_iface.v1.PurchaseReturn purchase_return = 1;
+   */
+  purchaseReturn?: PurchaseReturn | undefined;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CreateSupplierReturnResponse.
+ * Use `create(CreateSupplierReturnResponseSchema)` to create a new message.
+ */
+export const CreateSupplierReturnResponseSchema: GenMessage<CreateSupplierReturnResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 17);
+
+/**
+ * @generated from message purchasing_iface.v1.SendSupplierReturnRequest
+ */
+export type SendSupplierReturnRequest = Message<"purchasing_iface.v1.SendSupplierReturnRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * unix seconds, 0 = now; never in the future
+   *
+   * @generated from field: int64 sent_on = 2;
+   */
+  sentOn: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SendSupplierReturnRequest.
+ * Use `create(SendSupplierReturnRequestSchema)` to create a new message.
+ */
+export const SendSupplierReturnRequestSchema: GenMessage<SendSupplierReturnRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 18);
+
+/**
+ * @generated from message purchasing_iface.v1.SendSupplierReturnResponse
+ */
+export type SendSupplierReturnResponse = Message<"purchasing_iface.v1.SendSupplierReturnResponse"> & {
+  /**
+   * @generated from field: purchasing_iface.v1.PurchaseReturn purchase_return = 1;
+   */
+  purchaseReturn?: PurchaseReturn | undefined;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SendSupplierReturnResponse.
+ * Use `create(SendSupplierReturnResponseSchema)` to create a new message.
+ */
+export const SendSupplierReturnResponseSchema: GenMessage<SendSupplierReturnResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 19);
+
+/**
+ * @generated from message purchasing_iface.v1.CancelSupplierReturnRequest
+ */
+export type CancelSupplierReturnRequest = Message<"purchasing_iface.v1.CancelSupplierReturnRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CancelSupplierReturnRequest.
+ * Use `create(CancelSupplierReturnRequestSchema)` to create a new message.
+ */
+export const CancelSupplierReturnRequestSchema: GenMessage<CancelSupplierReturnRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 20);
+
+/**
+ * @generated from message purchasing_iface.v1.CancelSupplierReturnResponse
+ */
+export type CancelSupplierReturnResponse = Message<"purchasing_iface.v1.CancelSupplierReturnResponse"> & {
+  /**
+   * @generated from field: purchasing_iface.v1.PurchaseReturn purchase_return = 1;
+   */
+  purchaseReturn?: PurchaseReturn | undefined;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CancelSupplierReturnResponse.
+ * Use `create(CancelSupplierReturnResponseSchema)` to create a new message.
+ */
+export const CancelSupplierReturnResponseSchema: GenMessage<CancelSupplierReturnResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 21);
+
+/**
+ * @generated from message purchasing_iface.v1.SettleSupplierReturnRequest
+ */
+export type SettleSupplierReturnRequest = Message<"purchasing_iface.v1.SettleSupplierReturnRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * lines not named stay open (Nanti)
+   *
+   * @generated from field: repeated purchasing_iface.v1.SettleLineInput lines = 2;
+   */
+  lines: SettleLineInput[];
+
+  /**
+   * required when a line is MONEY
+   *
+   * @generated from field: purchasing_iface.v1.ReturnMoneyForm money_form = 3;
+   */
+  moneyForm: ReturnMoneyForm;
+
+  /**
+   * REFUND
+   *
+   * @generated from field: string account_id = 4;
+   */
+  accountId: string;
+
+  /**
+   * BILL
+   *
+   * @generated from field: string purchase_order_id = 5;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * unix seconds, 0 = now
+   *
+   * @generated from field: int64 settled_on = 6;
+   */
+  settledOn: bigint;
+
+  /**
+   * @generated from field: string note = 7;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SettleSupplierReturnRequest.
+ * Use `create(SettleSupplierReturnRequestSchema)` to create a new message.
+ */
+export const SettleSupplierReturnRequestSchema: GenMessage<SettleSupplierReturnRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 22);
+
+/**
+ * @generated from message purchasing_iface.v1.SettleSupplierReturnResponse
+ */
+export type SettleSupplierReturnResponse = Message<"purchasing_iface.v1.SettleSupplierReturnResponse"> & {
+  /**
+   * @generated from field: purchasing_iface.v1.PurchaseReturn purchase_return = 1;
+   */
+  purchaseReturn?: PurchaseReturn | undefined;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SettleSupplierReturnResponse.
+ * Use `create(SettleSupplierReturnResponseSchema)` to create a new message.
+ */
+export const SettleSupplierReturnResponseSchema: GenMessage<SettleSupplierReturnResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 23);
+
+/**
+ * @generated from message purchasing_iface.v1.SupplierCreditEntry
+ */
+export type SupplierCreditEntry = Message<"purchasing_iface.v1.SupplierCreditEntry"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string supplier_id = 2;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: purchasing_iface.v1.SupplierCreditKind kind = 3;
+   */
+  kind: SupplierCreditKind;
+
+  /**
+   * signed: + in, - out
+   *
+   * @generated from field: int64 amount = 4;
+   */
+  amount: bigint;
+
+  /**
+   * the balance right after this entry
+   *
+   * @generated from field: int64 balance_after = 5;
+   */
+  balanceAfter: bigint;
+
+  /**
+   * @generated from field: int64 occurred_at = 6;
+   */
+  occurredAt: bigint;
+
+  /**
+   * @generated from field: string purchase_return_id = 7;
+   */
+  purchaseReturnId: string;
+
+  /**
+   * @generated from field: string return_no = 8;
+   */
+  returnNo: string;
+
+  /**
+   * @generated from field: string supplier_payment_id = 9;
+   */
+  supplierPaymentId: string;
+
+  /**
+   * @generated from field: string purchase_order_id = 10;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * @generated from field: string po_no = 11;
+   */
+  poNo: string;
+
+  /**
+   * CASHOUT: where the money went
+   *
+   * @generated from field: string account_id = 12;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: string note = 13;
+   */
+  note: string;
+
+  /**
+   * @generated from field: string user_id = 14;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SupplierCreditEntry.
+ * Use `create(SupplierCreditEntrySchema)` to create a new message.
+ */
+export const SupplierCreditEntrySchema: GenMessage<SupplierCreditEntry> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 24);
+
+/**
+ * @generated from message purchasing_iface.v1.GetSupplierCreditRequest
+ */
+export type GetSupplierCreditRequest = Message<"purchasing_iface.v1.GetSupplierCreditRequest"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.GetSupplierCreditRequest.
+ * Use `create(GetSupplierCreditRequestSchema)` to create a new message.
+ */
+export const GetSupplierCreditRequestSchema: GenMessage<GetSupplierCreditRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 25);
+
+/**
+ * @generated from message purchasing_iface.v1.GetSupplierCreditResponse
+ */
+export type GetSupplierCreditResponse = Message<"purchasing_iface.v1.GetSupplierCreditResponse"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * Saldo di pemasok
+   *
+   * @generated from field: int64 balance = 2;
+   */
+  balance: bigint;
+
+  /**
+   * Retur belum selesai (value)
+   *
+   * @generated from field: int64 open_returns_amount = 3;
+   */
+  openReturnsAmount: bigint;
+
+  /**
+   * @generated from field: int32 open_returns = 4;
+   */
+  openReturns: number;
+
+  /**
+   * Kerugian retur (tahun ini)
+   *
+   * @generated from field: int64 loss_this_year = 5;
+   */
+  lossThisYear: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.GetSupplierCreditResponse.
+ * Use `create(GetSupplierCreditResponseSchema)` to create a new message.
+ */
+export const GetSupplierCreditResponseSchema: GenMessage<GetSupplierCreditResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 26);
+
+/**
+ * @generated from message purchasing_iface.v1.ListSupplierCreditEntriesRequest
+ */
+export type ListSupplierCreditEntriesRequest = Message<"purchasing_iface.v1.ListSupplierCreditEntriesRequest"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListSupplierCreditEntriesRequest.
+ * Use `create(ListSupplierCreditEntriesRequestSchema)` to create a new message.
+ */
+export const ListSupplierCreditEntriesRequestSchema: GenMessage<ListSupplierCreditEntriesRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 27);
+
+/**
+ * @generated from message purchasing_iface.v1.ListSupplierCreditEntriesResponse
+ */
+export type ListSupplierCreditEntriesResponse = Message<"purchasing_iface.v1.ListSupplierCreditEntriesResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated purchasing_iface.v1.SupplierCreditEntry entries = 1;
+   */
+  entries: SupplierCreditEntry[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListSupplierCreditEntriesResponse.
+ * Use `create(ListSupplierCreditEntriesResponseSchema)` to create a new message.
+ */
+export const ListSupplierCreditEntriesResponseSchema: GenMessage<ListSupplierCreditEntriesResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 28);
+
+/**
+ * @generated from message purchasing_iface.v1.CashOutSupplierCreditRequest
+ */
+export type CashOutSupplierCreditRequest = Message<"purchasing_iface.v1.CashOutSupplierCreditRequest"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * required: the money comes into it
+   *
+   * @generated from field: string account_id = 2;
+   */
+  accountId: string;
+
+  /**
+   * @generated from field: int64 amount = 3;
+   */
+  amount: bigint;
+
+  /**
+   * unix seconds, 0 = now; never future, never in closed books
+   *
+   * @generated from field: int64 received_on = 4;
+   */
+  receivedOn: bigint;
+
+  /**
+   * @generated from field: string note = 5;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CashOutSupplierCreditRequest.
+ * Use `create(CashOutSupplierCreditRequestSchema)` to create a new message.
+ */
+export const CashOutSupplierCreditRequestSchema: GenMessage<CashOutSupplierCreditRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 29);
+
+/**
+ * @generated from message purchasing_iface.v1.CashOutSupplierCreditResponse
+ */
+export type CashOutSupplierCreditResponse = Message<"purchasing_iface.v1.CashOutSupplierCreditResponse"> & {
+  /**
+   * @generated from field: int64 balance = 1;
+   */
+  balance: bigint;
+
+  /**
+   * @generated from field: purchasing_iface.v1.SupplierCreditEntry entry = 2;
+   */
+  entry?: SupplierCreditEntry | undefined;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.CashOutSupplierCreditResponse.
+ * Use `create(CashOutSupplierCreditResponseSchema)` to create a new message.
+ */
+export const CashOutSupplierCreditResponseSchema: GenMessage<CashOutSupplierCreditResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 30);
+
+/**
+ * ---- Typed errors (docs/errors.md, cards E4 + RT1) ----
+ * (More returned than the lot has free = CommonErr.lot_insufficient_stock.)
  *
  * @generated from message purchasing_iface.v1.ReturnLineErr
  */
@@ -347,7 +1445,241 @@ export type ReturnLineErr = Message<"purchasing_iface.v1.ReturnLineErr"> & {
  * Use `create(ReturnLineErrSchema)` to create a new message.
  */
 export const ReturnLineErrSchema: GenMessage<ReturnLineErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 9);
+  messageDesc(file_purchasing_iface_v1_return, 31);
+
+/**
+ * The return is not in the status the action needs.
+ *
+ * @generated from message purchasing_iface.v1.ReturnStatusErr
+ */
+export type ReturnStatusErr = Message<"purchasing_iface.v1.ReturnStatusErr"> & {
+  /**
+   * @generated from field: string purchase_return_id = 1;
+   */
+  purchaseReturnId: string;
+
+  /**
+   * @generated from field: string return_no = 2;
+   */
+  returnNo: string;
+
+  /**
+   * @generated from field: string status = 3;
+   */
+  status: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnStatusErr.
+ * Use `create(ReturnStatusErrSchema)` to create a new message.
+ */
+export const ReturnStatusErrSchema: GenMessage<ReturnStatusErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 32);
+
+/**
+ * A lot from another supplier than the return's (one supplier per return).
+ *
+ * @generated from message purchasing_iface.v1.ReturnSupplierMismatchErr
+ */
+export type ReturnSupplierMismatchErr = Message<"purchasing_iface.v1.ReturnSupplierMismatchErr"> & {
+  /**
+   * @generated from field: string batch_id = 1;
+   */
+  batchId: string;
+
+  /**
+   * @generated from field: string batch_number = 2;
+   */
+  batchNumber: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: string supplier_id = 4;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: string supplier_name = 5;
+   */
+  supplierName: string;
+
+  /**
+   * @generated from field: string other_supplier_name = 6;
+   */
+  otherSupplierName: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnSupplierMismatchErr.
+ * Use `create(ReturnSupplierMismatchErrSchema)` to create a new message.
+ */
+export const ReturnSupplierMismatchErrSchema: GenMessage<ReturnSupplierMismatchErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 33);
+
+/**
+ * The same lot twice on one return.
+ *
+ * @generated from message purchasing_iface.v1.ReturnBatchDuplicateErr
+ */
+export type ReturnBatchDuplicateErr = Message<"purchasing_iface.v1.ReturnBatchDuplicateErr"> & {
+  /**
+   * @generated from field: string batch_id = 1;
+   */
+  batchId: string;
+
+  /**
+   * @generated from field: string batch_number = 2;
+   */
+  batchNumber: string;
+
+  /**
+   * @generated from field: string product_name = 3;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnBatchDuplicateErr.
+ * Use `create(ReturnBatchDuplicateErrSchema)` to create a new message.
+ */
+export const ReturnBatchDuplicateErrSchema: GenMessage<ReturnBatchDuplicateErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 34);
+
+/**
+ * A line that is already settled, or not a line of this return.
+ *
+ * @generated from message purchasing_iface.v1.ReturnItemErr
+ */
+export type ReturnItemErr = Message<"purchasing_iface.v1.ReturnItemErr"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnItemErr.
+ * Use `create(ReturnItemErrSchema)` to create a new message.
+ */
+export const ReturnItemErrSchema: GenMessage<ReturnItemErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 35);
+
+/**
+ * A settled value above what the line is worth.
+ *
+ * @generated from message purchasing_iface.v1.ReturnSettleOverErr
+ */
+export type ReturnSettleOverErr = Message<"purchasing_iface.v1.ReturnSettleOverErr"> & {
+  /**
+   * @generated from field: string item_id = 1;
+   */
+  itemId: string;
+
+  /**
+   * @generated from field: string product_name = 2;
+   */
+  productName: string;
+
+  /**
+   * @generated from field: int64 value_amount = 3;
+   */
+  valueAmount: bigint;
+
+  /**
+   * @generated from field: int64 requested_amount = 4;
+   */
+  requestedAmount: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnSettleOverErr.
+ * Use `create(ReturnSettleOverErrSchema)` to create a new message.
+ */
+export const ReturnSettleOverErrSchema: GenMessage<ReturnSettleOverErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 36);
+
+/**
+ * Potong tagihan on an order of another supplier / a voided order, or above
+ * what it still owes.
+ *
+ * @generated from message purchasing_iface.v1.ReturnBillOrderErr
+ */
+export type ReturnBillOrderErr = Message<"purchasing_iface.v1.ReturnBillOrderErr"> & {
+  /**
+   * @generated from field: string purchase_order_id = 1;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * @generated from field: string po_no = 2;
+   */
+  poNo: string;
+
+  /**
+   * @generated from field: string supplier_name = 3;
+   */
+  supplierName: string;
+
+  /**
+   * @generated from field: int64 outstanding_amount = 4;
+   */
+  outstandingAmount: bigint;
+
+  /**
+   * @generated from field: int64 requested_amount = 5;
+   */
+  requestedAmount: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ReturnBillOrderErr.
+ * Use `create(ReturnBillOrderErrSchema)` to create a new message.
+ */
+export const ReturnBillOrderErrSchema: GenMessage<ReturnBillOrderErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 37);
+
+/**
+ * More supplier credit asked for than the supplier holds.
+ *
+ * @generated from message purchasing_iface.v1.SupplierCreditShortErr
+ */
+export type SupplierCreditShortErr = Message<"purchasing_iface.v1.SupplierCreditShortErr"> & {
+  /**
+   * @generated from field: string supplier_id = 1;
+   */
+  supplierId: string;
+
+  /**
+   * @generated from field: string supplier_name = 2;
+   */
+  supplierName: string;
+
+  /**
+   * @generated from field: int64 balance_amount = 3;
+   */
+  balanceAmount: bigint;
+
+  /**
+   * @generated from field: int64 requested_amount = 4;
+   */
+  requestedAmount: bigint;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.SupplierCreditShortErr.
+ * Use `create(SupplierCreditShortErrSchema)` to create a new message.
+ */
+export const SupplierCreditShortErrSchema: GenMessage<SupplierCreditShortErr> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_return, 38);
 
 /**
  * @generated from message purchasing_iface.v1.PurchaseReturnServiceErr
@@ -374,6 +1706,72 @@ export type PurchaseReturnServiceErr = Message<"purchasing_iface.v1.PurchaseRetu
      */
     value: ReturnLineErr;
     case: "noBatch";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnStatusErr not_sendable = 4;
+     */
+    value: ReturnStatusErr;
+    case: "notSendable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnStatusErr not_cancellable = 5;
+     */
+    value: ReturnStatusErr;
+    case: "notCancellable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnStatusErr not_settleable = 6;
+     */
+    value: ReturnStatusErr;
+    case: "notSettleable";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnSupplierMismatchErr supplier_mismatch = 7;
+     */
+    value: ReturnSupplierMismatchErr;
+    case: "supplierMismatch";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnBatchDuplicateErr duplicate_batch = 8;
+     */
+    value: ReturnBatchDuplicateErr;
+    case: "duplicateBatch";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnItemErr item_settled = 9;
+     */
+    value: ReturnItemErr;
+    case: "itemSettled";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnItemErr item_not_found = 10;
+     */
+    value: ReturnItemErr;
+    case: "itemNotFound";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnSettleOverErr settle_over = 11;
+     */
+    value: ReturnSettleOverErr;
+    case: "settleOver";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnBillOrderErr bill_order = 12;
+     */
+    value: ReturnBillOrderErr;
+    case: "billOrder";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.ReturnBillOrderErr bill_over = 13;
+     */
+    value: ReturnBillOrderErr;
+    case: "billOver";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.SupplierCreditShortErr credit_short = 14;
+     */
+    value: SupplierCreditShortErr;
+    case: "creditShort";
   } | { case: undefined; value?: undefined };
 };
 
@@ -382,13 +1780,231 @@ export type PurchaseReturnServiceErr = Message<"purchasing_iface.v1.PurchaseRetu
  * Use `create(PurchaseReturnServiceErrSchema)` to create a new message.
  */
 export const PurchaseReturnServiceErrSchema: GenMessage<PurchaseReturnServiceErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_return, 10);
+  messageDesc(file_purchasing_iface_v1_return, 39);
+
+/**
+ * Supplier return ("Retur ke pemasok", card RT1; was the purchase return of
+ * migration 00043). ONE model: a return starts from any lots of ONE supplier,
+ * with or without a restock order, and moves
+ *   Disiapkan (PREPARED) -> Dikirim (SENT) -> Selesai (DONE); Batal
+ *   (CANCELLED) only while Disiapkan.
+ * Disiapkan holds the qty on its lot (not sellable, still the shop's stock);
+ * Dikirim moves it out (a PURCHASE_RETURN movement); each line is then settled
+ * once (SettleSupplierReturn, in rounds) by replacement goods or an agreed
+ * money amount; a gap is Kerugian retur.
+ *
+ * Returns made before 00085 (and by the old CreatePurchaseReturn, kept for the
+ * /lama screens) are DONE, is_legacy, settled as Potong tagihan on their order.
+ *
+ * @generated from enum purchasing_iface.v1.SupplierReturnStatus
+ */
+export enum SupplierReturnStatus {
+  /**
+   * @generated from enum value: SUPPLIER_RETURN_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Disiapkan
+   *
+   * @generated from enum value: SUPPLIER_RETURN_STATUS_PREPARED = 1;
+   */
+  PREPARED = 1,
+
+  /**
+   * Dikirim
+   *
+   * @generated from enum value: SUPPLIER_RETURN_STATUS_SENT = 2;
+   */
+  SENT = 2,
+
+  /**
+   * Selesai
+   *
+   * @generated from enum value: SUPPLIER_RETURN_STATUS_DONE = 3;
+   */
+  DONE = 3,
+
+  /**
+   * Batal
+   *
+   * @generated from enum value: SUPPLIER_RETURN_STATUS_CANCELLED = 4;
+   */
+  CANCELLED = 4,
+}
+
+/**
+ * Describes the enum purchasing_iface.v1.SupplierReturnStatus.
+ */
+export const SupplierReturnStatusSchema: GenEnum<SupplierReturnStatus> = /*@__PURE__*/
+  enumDesc(file_purchasing_iface_v1_return, 0);
+
+/**
+ * @generated from enum purchasing_iface.v1.ReturnReason
+ */
+export enum ReturnReason {
+  /**
+   * @generated from enum value: RETURN_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Rusak
+   *
+   * @generated from enum value: RETURN_REASON_DAMAGED = 1;
+   */
+  DAMAGED = 1,
+
+  /**
+   * Kedaluwarsa
+   *
+   * @generated from enum value: RETURN_REASON_EXPIRED = 2;
+   */
+  EXPIRED = 2,
+
+  /**
+   * Tidak laku
+   *
+   * @generated from enum value: RETURN_REASON_NOT_SELLING = 3;
+   */
+  NOT_SELLING = 3,
+
+  /**
+   * Lainnya
+   *
+   * @generated from enum value: RETURN_REASON_OTHER = 4;
+   */
+  OTHER = 4,
+}
+
+/**
+ * Describes the enum purchasing_iface.v1.ReturnReason.
+ */
+export const ReturnReasonSchema: GenEnum<ReturnReason> = /*@__PURE__*/
+  enumDesc(file_purchasing_iface_v1_return, 1);
+
+/**
+ * How a line was settled.
+ *
+ * @generated from enum purchasing_iface.v1.ReturnSettleKind
+ */
+export enum ReturnSettleKind {
+  /**
+   * still open
+   *
+   * @generated from enum value: RETURN_SETTLE_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Ganti barang
+   *
+   * @generated from enum value: RETURN_SETTLE_KIND_REPLACE = 1;
+   */
+  REPLACE = 1,
+
+  /**
+   * Uang / kredit
+   *
+   * @generated from enum value: RETURN_SETTLE_KIND_MONEY = 2;
+   */
+  MONEY = 2,
+}
+
+/**
+ * Describes the enum purchasing_iface.v1.ReturnSettleKind.
+ */
+export const ReturnSettleKindSchema: GenEnum<ReturnSettleKind> = /*@__PURE__*/
+  enumDesc(file_purchasing_iface_v1_return, 2);
+
+/**
+ * The one money form of a settling round.
+ *
+ * @generated from enum purchasing_iface.v1.ReturnMoneyForm
+ */
+export enum ReturnMoneyForm {
+  /**
+   * no money this round (goods only)
+   *
+   * @generated from enum value: RETURN_MONEY_FORM_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Uang kembali, into a Kas & bank account
+   *
+   * @generated from enum value: RETURN_MONEY_FORM_REFUND = 1;
+   */
+  REFUND = 1,
+
+  /**
+   * Saldo di pemasok
+   *
+   * @generated from enum value: RETURN_MONEY_FORM_CREDIT = 2;
+   */
+  CREDIT = 2,
+
+  /**
+   * Potong tagihan on an unpaid order of this supplier
+   *
+   * @generated from enum value: RETURN_MONEY_FORM_BILL = 3;
+   */
+  BILL = 3,
+}
+
+/**
+ * Describes the enum purchasing_iface.v1.ReturnMoneyForm.
+ */
+export const ReturnMoneyFormSchema: GenEnum<ReturnMoneyForm> = /*@__PURE__*/
+  enumDesc(file_purchasing_iface_v1_return, 3);
+
+/**
+ * One line of a supplier's credit history.
+ *
+ * @generated from enum purchasing_iface.v1.SupplierCreditKind
+ */
+export enum SupplierCreditKind {
+  /**
+   * @generated from enum value: SUPPLIER_CREDIT_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * in: a settled return (Saldo di pemasok)
+   *
+   * @generated from enum value: SUPPLIER_CREDIT_KIND_RETURN = 1;
+   */
+  RETURN = 1,
+
+  /**
+   * out: used on a payment (Bayar)
+   *
+   * @generated from enum value: SUPPLIER_CREDIT_KIND_PAYMENT = 2;
+   */
+  PAYMENT = 2,
+
+  /**
+   * out: Cairkan saldo
+   *
+   * @generated from enum value: SUPPLIER_CREDIT_KIND_CASHOUT = 3;
+   */
+  CASHOUT = 3,
+}
+
+/**
+ * Describes the enum purchasing_iface.v1.SupplierCreditKind.
+ */
+export const SupplierCreditKindSchema: GenEnum<SupplierCreditKind> = /*@__PURE__*/
+  enumDesc(file_purchasing_iface_v1_return, 4);
 
 /**
  * @generated from service purchasing_iface.v1.PurchaseReturnService
  */
 export const PurchaseReturnService: GenService<{
   /**
+   * Kept for the old screens (/lama): a return of received order lines that
+   * leaves at once and lowers the order's bill (DONE, Potong tagihan).
+   *
    * @generated from rpc purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn
    */
   createPurchaseReturn: {
@@ -411,6 +2027,97 @@ export const PurchaseReturnService: GenService<{
     methodKind: "unary";
     input: typeof GetPurchaseReturnRequestSchema;
     output: typeof GetPurchaseReturnResponseSchema;
+  },
+  /**
+   * Counts per status chip + the open value, honoring ListPurchaseReturns'
+   * filters (minus the status itself).
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturnsSummary
+   */
+  getPurchaseReturnsSummary: {
+    methodKind: "unary";
+    input: typeof GetPurchaseReturnsSummaryRequestSchema;
+    output: typeof GetPurchaseReturnsSummaryResponseSchema;
+  },
+  /**
+   * Disiapkan: the qty is held on its lots.
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.CreateSupplierReturn
+   */
+  createSupplierReturn: {
+    methodKind: "unary";
+    input: typeof CreateSupplierReturnRequestSchema;
+    output: typeof CreateSupplierReturnResponseSchema;
+  },
+  /**
+   * Dikirim: the held goods leave (PURCHASE_RETURN movements).
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.SendSupplierReturn
+   */
+  sendSupplierReturn: {
+    methodKind: "unary";
+    input: typeof SendSupplierReturnRequestSchema;
+    output: typeof SendSupplierReturnResponseSchema;
+  },
+  /**
+   * Batal (only Disiapkan): the hold is released.
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.CancelSupplierReturn
+   */
+  cancelSupplierReturn: {
+    methodKind: "unary";
+    input: typeof CancelSupplierReturnRequestSchema;
+    output: typeof CancelSupplierReturnResponseSchema;
+  },
+  /**
+   * Selesaikan (only Dikirim, repeatable until nothing is open).
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.SettleSupplierReturn
+   */
+  settleSupplierReturn: {
+    methodKind: "unary";
+    input: typeof SettleSupplierReturnRequestSchema;
+    output: typeof SettleSupplierReturnResponseSchema;
+  },
+  /**
+   * Saldo di pemasok: balance + the supplier's return tiles (S5).
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.GetSupplierCredit
+   */
+  getSupplierCredit: {
+    methodKind: "unary";
+    input: typeof GetSupplierCreditRequestSchema;
+    output: typeof GetSupplierCreditResponseSchema;
+  },
+  /**
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.ListSupplierCreditEntries
+   */
+  listSupplierCreditEntries: {
+    methodKind: "unary";
+    input: typeof ListSupplierCreditEntriesRequestSchema;
+    output: typeof ListSupplierCreditEntriesResponseSchema;
+  },
+  /**
+   * Cairkan saldo: the supplier pays the credit out into an account.
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.CashOutSupplierCredit
+   */
+  cashOutSupplierCredit: {
+    methodKind: "unary";
+    input: typeof CashOutSupplierCreditRequestSchema;
+    output: typeof CashOutSupplierCreditResponseSchema;
+  },
+  /**
+   * The return's Riwayat (card HS1): created, dikirim, each settlement
+   * round, selesai, batal; newest first, paged. Same roles as
+   * GetPurchaseReturn.
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturnEvents
+   */
+  listPurchaseReturnEvents: {
+    methodKind: "unary";
+    input: typeof ListPurchaseReturnEventsRequestSchema;
+    output: typeof ListPurchaseReturnEventsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_purchasing_iface_v1_return, 0);

@@ -39,7 +39,8 @@ func checkServed(m *metric.Metric) error {
 // been posted to the ledger. Money moved by hand is posted by the RPC itself, so it is never behind.
 func ledgerAsOf(db *gorm.DB) (int64, error) {
 	t, err := events.FoldedUpTo(db, SubscriberName,
-		events.TopicSaleCompleted, events.TopicSaleRefunded, events.TopicSupplierPaymentRecorded)
+		events.TopicSaleCompleted, events.TopicSaleRefunded, events.TopicSupplierPaymentRecorded,
+		events.TopicSupplierRefundRecorded)
 	if err != nil {
 		return 0, err
 	}

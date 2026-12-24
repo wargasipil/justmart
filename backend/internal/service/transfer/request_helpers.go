@@ -222,10 +222,18 @@ func usableLots(ctx context.Context, db *gorm.DB, warehouseID string, productIDs
 	if err != nil {
 		return nil, err
 	}
+	// Goods set aside on a Disiapkan supplier return never move (card RT1).
+	held, err := common.HeldByBatch(db.WithContext(ctx), warehouseID, nil)
+	if err != nil {
+		return nil, err
+	}
+	for i := range rows {
+		rows[i].Qty -= held[rows[i].BatchID]
+	}
 	today := now.Format(common.DateLayout)
 	out := rows[:0]
 	for _, r := range rows {
-		if r.Expiry != "" && r.Expiry < today {
+		if r.Qty <= 0 || (r.Expiry != "" && r.Expiry < today) {
 			continue
 		}
 		out = append(out, r)

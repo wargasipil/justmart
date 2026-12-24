@@ -13,12 +13,16 @@ import (
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
 
 // CreatePurchaseReturn records a partial "retur pembelian": received goods sent
-// back to the supplier. Per line it reverses a receipt line (one batch) with a
+// back to the supplier. Kept for the old screens (/lama) with its old meaning;
+// since card RT1 it writes the one supplier-return model as a return that is
+// already DONE (is_legacy), settled as Potong tagihan on this order. New
+// screens use CreateSupplierReturn / Send / Settle instead. Per line it reverses a receipt line (one batch) with a
 // negative PURCHASE_RETURN stock movement, decrements the PO item's received_qty,
 // and accrues the refunded value. The PO outstanding then drops by the total
 // (and may go negative = a supplier credit); a non-CLOSED PO reopens to
@@ -68,9 +72,17 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		if err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		now := time.Now()
+		poID, supID := po.ID, po.SupplierID
 		ret = model.PurchaseReturn{
 			ReturnNo:        &returnNo,
-			PurchaseOrderID: po.ID,
+			PurchaseOrderID: &poID,
+			SupplierID:      &supID,
+			Status:          returnDone,
+			IsLegacy:        true,
+			SentAt:          &now,
+			SentBy:          &caller.UserID,
+			DoneAt:          &now,
 			WarehouseID:     po.WarehouseID,
 			ReturnedAt:      returnedAt,
 			ReturnedBy:      caller.UserID,
@@ -78,6 +90,13 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 			Note:            strings.TrimSpace(req.Msg.Note),
 		}
 		if err := tx.Create(&ret).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		settlement := model.PurchaseReturnSettlement{
+			ID: ret.ID, PurchaseReturnID: ret.ID, MoneyForm: moneyBill, PurchaseOrderID: &poID,
+			SettledAt: now, UserID: caller.UserID,
+		}
+		if err := tx.Create(&settlement).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
 
@@ -121,7 +140,8 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 			if e := common.LockBatchesByID(tx, []string{*ri.BatchID}); e != nil {
 				return connect.NewError(connect.CodeInternal, e)
 			}
-			onHand, e := common.BatchQtyInWarehouse(ctx, tx, *ri.BatchID, po.WarehouseID)
+			// Free qty: goods a Disiapkan supplier return holds stay put.
+			onHand, e := common.FreeQtyInWarehouse(tx.WithContext(ctx), *ri.BatchID, po.WarehouseID)
 			if e != nil {
 				return connect.NewError(connect.CodeInternal, e)
 			}
@@ -157,10 +177,16 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 				lineRefund = int64(line.Qty) * lot.CostPackPrice
 			}
 			totalRefund += lineRefund
+			riID, poiID := ri.ID, ri.PurchaseOrderItemID
 			if e := tx.Create(&model.PurchaseReturnItem{
 				PurchaseReturnID:      ret.ID,
-				PurchaseReceiptItemID: ri.ID,
-				PurchaseOrderItemID:   ri.PurchaseOrderItemID,
+				PurchaseReceiptItemID: &riID,
+				PurchaseOrderItemID:   &poiID,
+				Reason:                strings.TrimSpace(req.Msg.Reason),
+				Value:                 lineRefund,
+				SettlementID:          &settlement.ID,
+				SettleKind:            settleMoney,
+				SettledAmount:         lineRefund,
 				ProductID:             ri.ProductID,
 				BatchID:               *ri.BatchID,
 				Qty:                   baseQty,
@@ -183,6 +209,9 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		if e := tx.Model(&ret).Update("refund_amount", totalRefund).Error; e != nil {
 			return connect.NewError(connect.CodeInternal, e)
 		}
+		if e := tx.Model(&settlement).Update("money_amount", totalRefund).Error; e != nil {
+			return connect.NewError(connect.CodeInternal, e)
+		}
 		if e := tx.Model(&model.PurchaseOrder{}).Where("id = ?", po.ID).
 			Update("returned_amount", gorm.Expr("returned_amount + ?", totalRefund)).Error; e != nil {
 			return connect.NewError(connect.CodeInternal, e)
@@ -192,6 +221,12 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		// CLOSED (settled) and just carries the supplier credit.
 		if e := recomputePOStatus(tx, po); e != nil {
 			return connect.NewError(connect.CodeInternal, e)
+		}
+		// Riwayat: "Retur RTN-x · nilai", on the order (before its Selesai).
+		if e := recordPO(ctx, tx, po.ID, history.POReturned, history.D{
+			"return_no": returnNo, "return_id": ret.ID, "value": totalRefund, "reason": ret.Reason,
+		}); e != nil {
+			return e
 		}
 		// A return can be what leaves nothing owed and every line dealt with
 		// (settle.go): the order is then done.
@@ -204,11 +239,11 @@ func (p *PurchaseReturns) CreatePurchaseReturn(
 		return nil, common.AsConnectErr(err)
 	}
 
-	full, err := p.loadFull(ctx, ret.ID)
+	full, err := p.fullProto(ctx, ret.ID)
 	if err != nil {
 		return nil, err
 	}
 	return connect.NewResponse(&purchasingifacev1.CreatePurchaseReturnResponse{
-		PurchaseReturn: purchaseReturnToProto(full),
+		PurchaseReturn: full,
 	}), nil
 }

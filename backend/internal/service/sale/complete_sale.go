@@ -326,6 +326,10 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 		// recomputeSaleTotals wrote it; the account is the one the warehouse
 		// sends this payment source to right now ("" = not set up). A credit
 		// sale announces only its down payment: the rest is owed, not taken.
-		return enqueueSaleCompleted(tx, sale, paymentStr, now)
+		if err := enqueueSaleCompleted(tx, sale, paymentStr, now, caller.UserID); err != nil {
+			return err
+		}
+		// Riwayat: "Pesanan dibuat" by whoever pressed Bayar (card HS1).
+		return recordSaleCreated(tx, caller, sale, paymentStr)
 	}
 }

@@ -115,7 +115,8 @@ func writeTransfer(
 		if line.Qty <= 0 {
 			return "", "", errQtyInvalid()
 		}
-		avail, e := common.BatchQtyInWarehouse(ctx, tx, line.BatchID, from)
+		// Free qty: goods set aside on a Disiapkan supplier return do not move.
+		avail, e := common.FreeQtyInWarehouse(tx.WithContext(ctx), line.BatchID, from)
 		if e != nil {
 			return "", "", connect.NewError(connect.CodeInternal, e)
 		}

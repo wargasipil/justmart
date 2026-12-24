@@ -20,6 +20,7 @@ func (s *FinanceService) RegisterEventHandlers(reg *events.Registry) {
 	reg.Handle(SubscriberName, events.TopicSaleCompleted, s.onSaleCompleted)
 	reg.Handle(SubscriberName, events.TopicSaleRefunded, s.onSaleRefunded)
 	reg.Handle(SubscriberName, events.TopicSupplierPaymentRecorded, s.onSupplierPayment)
+	reg.Handle(SubscriberName, events.TopicSupplierRefundRecorded, s.onSupplierRefund)
 	reg.Handle(SubscriberName, events.TopicSalePaymentReceived, s.onSalePaymentReceived)
 	reg.Handle(SubscriberName, events.TopicShiftCashMoved, s.onShiftCashMoved)
 	reg.Handle(SubscriberName, events.TopicShiftClosed, s.onShiftClosed)
@@ -103,7 +104,7 @@ func (s *FinanceService) onSaleCompleted(ctx context.Context, tx *gorm.DB, ev ev
 		for _, pp := range p.Postings {
 			if err := postFromEvent(tx, pp.AccountID, entryArgs{
 				Kind: kindSale, Amount: pp.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
-				SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+				SaleID: p.SaleID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 			}); err != nil {
 				return err
 			}
@@ -112,7 +113,7 @@ func (s *FinanceService) onSaleCompleted(ctx context.Context, tx *gorm.DB, ev ev
 	}
 	if err := postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSale, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
-		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+		SaleID: p.SaleID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 	}); err != nil {
 		return err
 	}
@@ -133,21 +134,21 @@ func (s *FinanceService) onSaleRefunded(ctx context.Context, tx *gorm.DB, ev eve
 	for _, pp := range p.Postings {
 		if err := postFromEvent(tx, pp.AccountID, entryArgs{
 			Kind: kindSaleRefund, Amount: -pp.Amount, OccurredAt: at,
-			SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+			SaleID: p.SaleID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 		}); err != nil {
 			return err
 		}
 	}
 	if err := postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSaleRefund, Amount: -p.Amount, OccurredAt: at,
-		SaleID: p.SaleID, WarehouseID: p.WarehouseID,
+		SaleID: p.SaleID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 	}); err != nil {
 		return err
 	}
 	for _, pay := range p.Payments {
 		if err := postFromEvent(tx, pay.AccountID, entryArgs{
 			Kind: kindSaleRefund, Amount: -pay.Amount, OccurredAt: at,
-			SaleID: p.SaleID, SalePaymentID: pay.SalePaymentID, WarehouseID: p.WarehouseID,
+			SaleID: p.SaleID, SalePaymentID: pay.SalePaymentID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 		}); err != nil {
 			return err
 		}
@@ -168,7 +169,7 @@ func (s *FinanceService) onSalePaymentReceived(ctx context.Context, tx *gorm.DB,
 	}
 	return postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindReceivable, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
-		SaleID: p.SaleID, SalePaymentID: p.SalePaymentID, WarehouseID: p.WarehouseID,
+		SaleID: p.SaleID, SalePaymentID: p.SalePaymentID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 	})
 }
 
@@ -180,7 +181,20 @@ func (s *FinanceService) onSupplierPayment(ctx context.Context, tx *gorm.DB, ev 
 	}
 	return postFromEvent(tx, p.AccountID, entryArgs{
 		Kind: kindSupplierPayment, Amount: -p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
-		SupplierPaymentID: p.PaymentID, WarehouseID: p.WarehouseID,
+		SupplierPaymentID: p.PaymentID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
+	})
+}
+
+// onSupplierRefund posts money a supplier paid back INTO the account (card
+// RT1): Uang kembali on a supplier return, or Cairkan saldo.
+func (s *FinanceService) onSupplierRefund(ctx context.Context, tx *gorm.DB, ev events.Event) error {
+	var p events.SupplierRefundRecorded
+	if err := ev.Decode(&p); err != nil {
+		return err
+	}
+	return postFromEvent(tx, p.AccountID, entryArgs{
+		Kind: kindSupplierRefund, Amount: p.Amount, OccurredAt: time.Unix(p.OccurredAt, 0),
+		SupplierRefundID: p.RefundID, WarehouseID: p.WarehouseID, ActorID: p.ActorID,
 	})
 }
 
@@ -207,6 +221,8 @@ func postFromEvent(tx *gorm.DB, accountID string, a entryArgs) error {
 		q = q.Where("sale_id = ? AND sale_payment_id IS NULL AND account_id = ?", a.SaleID, accountID)
 	case a.SupplierPaymentID != "":
 		q = q.Where("supplier_payment_id = ?", a.SupplierPaymentID)
+	case a.SupplierRefundID != "":
+		q = q.Where("supplier_refund_id = ?", a.SupplierRefundID)
 	case a.ShiftMoveID != "":
 		q = q.Where("shift_move_id = ?", a.ShiftMoveID)
 	case a.ShiftID != "":

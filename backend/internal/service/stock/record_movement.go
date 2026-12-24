@@ -71,11 +71,13 @@ func (s *StockService) RecordMovement(
 		}
 		// Guard: refuse if this movement would drive the batch's stock in this
 		// warehouse negative.
-		qty, err := common.BatchQtyInWarehouse(ctx, tx, mv.BatchID, warehouseID)
+		// Free qty: goods set aside on a Disiapkan supplier return cannot be
+		// written off or corrected away (card RT1).
+		qty, err := common.FreeQtyInWarehouse(tx.WithContext(ctx), mv.BatchID, warehouseID)
 		if err != nil {
 			return err
 		}
-		if qty < 0 {
+		if qty < 0 && mv.Qty < 0 {
 			// The lot holds less in this warehouse than the correction takes
 			// out: name the lot and what it holds (before this movement).
 			return errs.LotInsufficientStock("movement.negative_stock",

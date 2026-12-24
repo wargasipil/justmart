@@ -35,8 +35,10 @@ func (s *StocktakeService) addBatches(
 		}
 		whID := common.Deref(sess.WarehouseID)
 		for _, bid := range batchIDs {
-			// expected_qty is snapshotted per the session's warehouse.
-			qty, ierr := common.BatchQtyInWarehouse(ctx, tx, bid, whID)
+			// expected_qty is snapshotted per the session's warehouse, without
+			// the goods set aside on a Disiapkan supplier return: they are not
+			// on the shelf, so they must not count as a shortage (card RT1).
+			qty, ierr := common.FreeQtyInWarehouse(tx.WithContext(ctx), bid, whID)
 			if ierr != nil {
 				return connect.NewError(connect.CodeInternal, ierr)
 			}

@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	kit "github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -39,7 +40,10 @@ func (s *KitchenService) MarkServed(
 				Error: &posifacev1.KitchenServiceErr_NotReady{NotReady: &posifacev1.OrderNotReadyErr{SaleId: sl.ID, OrderName: sl.OrderName}},
 			})
 		}
-		return tx.Model(&model.Sale{}).Where("id = ?", sl.ID).Update("served_at", time.Now()).Error
+		if err := tx.Model(&model.Sale{}).Where("id = ?", sl.ID).Update("served_at", time.Now()).Error; err != nil {
+			return err
+		}
+		return history.Record(ctx, tx, history.DocSale, sl.ID, history.SaleServed, nil)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

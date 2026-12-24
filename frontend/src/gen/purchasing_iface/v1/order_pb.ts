@@ -5,13 +5,15 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
+import type { DocumentEvent } from "../../history_iface/v1/history_pb";
+import { file_history_iface_v1_history } from "../../history_iface/v1/history_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file purchasing_iface/v1/order.proto.
  */
 export const file_purchasing_iface_v1_order: GenFile = /*@__PURE__*/
-  fileDesc("Ch9wdXJjaGFzaW5nX2lmYWNlL3YxL29yZGVyLnByb3RvEhNwdXJjaGFzaW5nX2lmYWNlLnYxIt8ECg1QdXJjaGFzZU9yZGVyEgoKAmlkGAEgASgJEg0KBXBvX25vGAIgASgJEhMKC3N1cHBsaWVyX2lkGAMgASgJEi0KBnN0YXR1cxgEIAEoDjIdLnB1cmNoYXNpbmdfaWZhY2UudjEuUE9TdGF0dXMSFAoMaW52b2ljZV9kYXRlGAUgASgJEgwKBG5vdGUYBiABKAkSFQoNb3JkZXJlZF90b3RhbBgHIAEoAxITCgtwYWlkX2Ftb3VudBgIIAEoAxITCgtvdXRzdGFuZGluZxgJIAEoAxISCgpjcmVhdGVkX2J5GAogASgJEhEKCWJyYW5jaF9pZBgLIAEoCRISCgpjcmVhdGVkX2F0GAwgASgDEg8KB3NlbnRfYXQYDSABKAMSEQoJY2xvc2VkX2F0GA4gASgDEjUKBWl0ZW1zGA8gAygLMiYucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVySXRlbRITCgtyZWNlaXZlZF9hdBgQIAEoAxISCgppbnZvaWNlX25vGBEgASgJEhQKDHdhcmVob3VzZV9pZBgSIAEoCRIWCg53YXJlaG91c2VfbmFtZRgTIAEoCRIOCgZkdWVfYXQYFCABKAkSEAoIc3VidG90YWwYFSABKAMSFQoNY2FydF9kaXNjb3VudBgWIAEoAxITCgtwcG5fZW5hYmxlZBgXIAEoCBISCgpwcG5fYW1vdW50GBggASgDEhAKCHBwbl9yYXRlGBkgASgFEhcKD3JldHVybmVkX2Ftb3VudBgaIAEoAxIQCghlZGl0YWJsZRgbIAEoCCKMAwoRUHVyY2hhc2VPcmRlckl0ZW0SCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoCRITCgtvcmRlcmVkX3F0eRgEIAEoBRIUCgxyZWNlaXZlZF9xdHkYBSABKAUSFwoPdW5pdF9jb3N0X3ByaWNlGAYgASgDEhAKCHN1YnRvdGFsGAcgASgDEhQKDHByb2R1Y3RfbmFtZRgIIAEoCRITCgtwcm9kdWN0X3NrdRgJIAEoCRIXCg9wcm9kdWN0X3VuaXRfaWQYCiABKAkSEQoJdW5pdF9uYW1lGAsgASgJEhMKC3VuaXRfZmFjdG9yGAwgASgDEhUKDWRpc2NvdW50X3R5cGUYDSABKAkSFgoOZGlzY291bnRfdmFsdWUYDiABKAMSGQoRZGlzY291bnRfcGVyX2l0ZW0YDyABKAgSFwoPbWFudWZhY3R1cmVyX2lkGBAgASgJEhcKD3BhY2tfY29zdF9wcmljZRgRIAEoAyLvAQoWUHVyY2hhc2VPcmRlckl0ZW1JbnB1dBISCgpwcm9kdWN0X2lkGAEgASgJEhMKC29yZGVyZWRfcXR5GAIgASgFEhcKD3VuaXRfY29zdF9wcmljZRgDIAEoAxIXCg9wcm9kdWN0X3VuaXRfaWQYBCABKAkSFQoNZGlzY291bnRfdHlwZRgFIAEoCRIWCg5kaXNjb3VudF92YWx1ZRgGIAEoAxIZChFkaXNjb3VudF9wZXJfaXRlbRgHIAEoCBIXCg9tYW51ZmFjdHVyZXJfaWQYCCABKAkSFwoPcGFja19jb3N0X3ByaWNlGAkgASgDIo4CChlMaXN0UHVyY2hhc2VPcmRlcnNSZXF1ZXN0Ei0KBnN0YXR1cxgBIAEoDjIdLnB1cmNoYXNpbmdfaWZhY2UudjEuUE9TdGF0dXMSEwoLc3VwcGxpZXJfaWQYAiABKAkSGAoQb25seV9vdXRzdGFuZGluZxgDIAEoCBINCgVsaW1pdBgEIAEoBRINCgVxdWVyeRgFIAEoCRIRCglmcm9tX3VuaXgYBiABKAMSDwoHdG9fdW5peBgHIAEoAxISCgpkYXRlX2ZpZWxkGAggASgJEg4KBm9mZnNldBgJIAEoBRIXCg9tYW51ZmFjdHVyZXJfaWQYCiABKAkSFAoMbmVlZHNfYWN0aW9uGAsgASgIIl8KGkxpc3RQdXJjaGFzZU9yZGVyc1Jlc3BvbnNlEjIKBm9yZGVycxgBIAMoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPcmRlchINCgV0b3RhbBgCIAEoBSL1AQofR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVxdWVzdBItCgZzdGF0dXMYASABKA4yHS5wdXJjaGFzaW5nX2lmYWNlLnYxLlBPU3RhdHVzEhMKC3N1cHBsaWVyX2lkGAIgASgJEhgKEG9ubHlfb3V0c3RhbmRpbmcYAyABKAgSDQoFcXVlcnkYBCABKAkSEQoJZnJvbV91bml4GAUgASgDEg8KB3RvX3VuaXgYBiABKAMSEgoKZGF0ZV9maWVsZBgHIAEoCRIXCg9tYW51ZmFjdHVyZXJfaWQYCCABKAkSFAoMbmVlZHNfYWN0aW9uGAkgASgIIk0KDVBPU3RhdHVzQ291bnQSLQoGc3RhdHVzGAEgASgOMh0ucHVyY2hhc2luZ19pZmFjZS52MS5QT1N0YXR1cxINCgVjb3VudBgCIAEoAyLIAQogR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVzcG9uc2USEwoLb3JkZXJfY291bnQYASABKAMSFQoNcHJvZHVjdF9jb3VudBgCIAEoAxISCgppdGVtX2NvdW50GAMgASgDEg0KBXRvdGFsGAQgASgDEjkKDXN0YXR1c19jb3VudHMYBSADKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlBPU3RhdHVzQ291bnQSGgoSbmVlZHNfYWN0aW9uX2NvdW50GAYgASgDIiUKF0dldFB1cmNoYXNlT3JkZXJSZXF1ZXN0EgoKAmlkGAEgASgJIk0KGEdldFB1cmNoYXNlT3JkZXJSZXNwb25zZRIxCgVvcmRlchgBIAEoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPcmRlciLzAQoaQ3JlYXRlUHVyY2hhc2VPcmRlclJlcXVlc3QSEwoLc3VwcGxpZXJfaWQYASABKAkSFAoMaW52b2ljZV9kYXRlGAIgASgJEgwKBG5vdGUYAyABKAkSOgoFaXRlbXMYBCADKAsyKy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlT3JkZXJJdGVtSW5wdXQSEgoKaW52b2ljZV9ubxgFIAEoCRIOCgZkdWVfYXQYBiABKAkSFQoNY2FydF9kaXNjb3VudBgHIAEoAxITCgtwcG5fZW5hYmxlZBgIIAEoCBIQCghwcG5fcmF0ZRgJIAEoBSJQChtDcmVhdGVQdXJjaGFzZU9yZGVyUmVzcG9uc2USMQoFb3JkZXIYASABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlT3JkZXIi6gEKGlVwZGF0ZVB1cmNoYXNlT3JkZXJSZXF1ZXN0EgoKAmlkGAEgASgJEhQKDGludm9pY2VfZGF0ZRgCIAEoCRIMCgRub3RlGAMgASgJEjoKBWl0ZW1zGAQgAygLMisucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVySXRlbUlucHV0EhIKCmludm9pY2Vfbm8YBSABKAkSDgoGZHVlX2F0GAYgASgJEhUKDWNhcnRfZGlzY291bnQYByABKAMSEwoLcHBuX2VuYWJsZWQYCCABKAgSEAoIcHBuX3JhdGUYCSABKAUiUAobVXBkYXRlUHVyY2hhc2VPcmRlclJlc3BvbnNlEjEKBW9yZGVyGAEgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyIiYKGFNlbmRQdXJjaGFzZU9yZGVyUmVxdWVzdBIKCgJpZBgBIAEoCSJOChlTZW5kUHVyY2hhc2VPcmRlclJlc3BvbnNlEjEKBW9yZGVyGAEgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyIiYKGFZvaWRQdXJjaGFzZU9yZGVyUmVxdWVzdBIKCgJpZBgBIAEoCSJOChlWb2lkUHVyY2hhc2VPcmRlclJlc3BvbnNlEjEKBW9yZGVyGAEgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyIkoKDk9yZGVyU3RhdHVzRXJyEhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEg0KBXBvX25vGAIgASgJEg4KBnN0YXR1cxgDIAEoCSJlChVVbml0Tm90UHVyY2hhc2FibGVFcnISEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkSDwoHdW5pdF9pZBgDIAEoCRIRCgl1bml0X25hbWUYBCABKAkiPgoSRWRpdEhhc1JlY2VpcHRzRXJyEhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEg0KBXBvX25vGAIgASgJIusCChdQdXJjaGFzZU9yZGVyU2VydmljZUVychI7Cgxub3Rfc2VuZGFibGUYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASOwoMbm90X3ZvaWRhYmxlGAIgASgLMiMucHVyY2hhc2luZ19pZmFjZS52MS5PcmRlclN0YXR1c0VyckgAEjsKDG5vdF9lZGl0YWJsZRgDIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuT3JkZXJTdGF0dXNFcnJIABJEChFlZGl0X2hhc19yZWNlaXB0cxgEIAEoCzInLnB1cmNoYXNpbmdfaWZhY2UudjEuRWRpdEhhc1JlY2VpcHRzRXJySAASSgoUdW5pdF9ub3RfcHVyY2hhc2FibGUYBSABKAsyKi5wdXJjaGFzaW5nX2lmYWNlLnYxLlVuaXROb3RQdXJjaGFzYWJsZUVyckgAQgcKBWVycm9yKrQBCghQT1N0YXR1cxIZChVQT19TVEFUVVNfVU5TUEVDSUZJRUQQABITCg9QT19TVEFUVVNfRFJBRlQQARISCg5QT19TVEFUVVNfU0VOVBACEiAKHFBPX1NUQVRVU19QQVJUSUFMTFlfUkVDRUlWRUQQAxIWChJQT19TVEFUVVNfUkVDRUlWRUQQBBIUChBQT19TVEFUVVNfQ0xPU0VEEAUSFAoQUE9fU1RBVFVTX1ZPSURFRBAGMp4HChRQdXJjaGFzZU9yZGVyU2VydmljZRJ9ChJMaXN0UHVyY2hhc2VPcmRlcnMSLi5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZU9yZGVyc1JlcXVlc3QaLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZU9yZGVyc1Jlc3BvbnNlIgaKtRgCAQISjwEKGEdldFB1cmNoYXNlT3JkZXJzU3VtbWFyeRI0LnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVxdWVzdBo1LnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVzcG9uc2UiBoq1GAIBAhJ3ChBHZXRQdXJjaGFzZU9yZGVyEiwucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZU9yZGVyUmVxdWVzdBotLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlclJlc3BvbnNlIgaKtRgCAQISgAEKE0NyZWF0ZVB1cmNoYXNlT3JkZXISLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVB1cmNoYXNlT3JkZXJSZXF1ZXN0GjAucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZU9yZGVyUmVzcG9uc2UiBoq1GAIBAhKAAQoTVXBkYXRlUHVyY2hhc2VPcmRlchIvLnB1cmNoYXNpbmdfaWZhY2UudjEuVXBkYXRlUHVyY2hhc2VPcmRlclJlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLlVwZGF0ZVB1cmNoYXNlT3JkZXJSZXNwb25zZSIGirUYAgECEnoKEVNlbmRQdXJjaGFzZU9yZGVyEi0ucHVyY2hhc2luZ19pZmFjZS52MS5TZW5kUHVyY2hhc2VPcmRlclJlcXVlc3QaLi5wdXJjaGFzaW5nX2lmYWNlLnYxLlNlbmRQdXJjaGFzZU9yZGVyUmVzcG9uc2UiBoq1GAIBAhJ6ChFWb2lkUHVyY2hhc2VPcmRlchItLnB1cmNoYXNpbmdfaWZhY2UudjEuVm9pZFB1cmNoYXNlT3JkZXJSZXF1ZXN0Gi4ucHVyY2hhc2luZ19pZmFjZS52MS5Wb2lkUHVyY2hhc2VPcmRlclJlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
+  fileDesc("Ch9wdXJjaGFzaW5nX2lmYWNlL3YxL29yZGVyLnByb3RvEhNwdXJjaGFzaW5nX2lmYWNlLnYxIt8ECg1QdXJjaGFzZU9yZGVyEgoKAmlkGAEgASgJEg0KBXBvX25vGAIgASgJEhMKC3N1cHBsaWVyX2lkGAMgASgJEi0KBnN0YXR1cxgEIAEoDjIdLnB1cmNoYXNpbmdfaWZhY2UudjEuUE9TdGF0dXMSFAoMaW52b2ljZV9kYXRlGAUgASgJEgwKBG5vdGUYBiABKAkSFQoNb3JkZXJlZF90b3RhbBgHIAEoAxITCgtwYWlkX2Ftb3VudBgIIAEoAxITCgtvdXRzdGFuZGluZxgJIAEoAxISCgpjcmVhdGVkX2J5GAogASgJEhEKCWJyYW5jaF9pZBgLIAEoCRISCgpjcmVhdGVkX2F0GAwgASgDEg8KB3NlbnRfYXQYDSABKAMSEQoJY2xvc2VkX2F0GA4gASgDEjUKBWl0ZW1zGA8gAygLMiYucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVySXRlbRITCgtyZWNlaXZlZF9hdBgQIAEoAxISCgppbnZvaWNlX25vGBEgASgJEhQKDHdhcmVob3VzZV9pZBgSIAEoCRIWCg53YXJlaG91c2VfbmFtZRgTIAEoCRIOCgZkdWVfYXQYFCABKAkSEAoIc3VidG90YWwYFSABKAMSFQoNY2FydF9kaXNjb3VudBgWIAEoAxITCgtwcG5fZW5hYmxlZBgXIAEoCBISCgpwcG5fYW1vdW50GBggASgDEhAKCHBwbl9yYXRlGBkgASgFEhcKD3JldHVybmVkX2Ftb3VudBgaIAEoAxIQCghlZGl0YWJsZRgbIAEoCCKMAwoRUHVyY2hhc2VPcmRlckl0ZW0SCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSEgoKcHJvZHVjdF9pZBgDIAEoCRITCgtvcmRlcmVkX3F0eRgEIAEoBRIUCgxyZWNlaXZlZF9xdHkYBSABKAUSFwoPdW5pdF9jb3N0X3ByaWNlGAYgASgDEhAKCHN1YnRvdGFsGAcgASgDEhQKDHByb2R1Y3RfbmFtZRgIIAEoCRITCgtwcm9kdWN0X3NrdRgJIAEoCRIXCg9wcm9kdWN0X3VuaXRfaWQYCiABKAkSEQoJdW5pdF9uYW1lGAsgASgJEhMKC3VuaXRfZmFjdG9yGAwgASgDEhUKDWRpc2NvdW50X3R5cGUYDSABKAkSFgoOZGlzY291bnRfdmFsdWUYDiABKAMSGQoRZGlzY291bnRfcGVyX2l0ZW0YDyABKAgSFwoPbWFudWZhY3R1cmVyX2lkGBAgASgJEhcKD3BhY2tfY29zdF9wcmljZRgRIAEoAyLvAQoWUHVyY2hhc2VPcmRlckl0ZW1JbnB1dBISCgpwcm9kdWN0X2lkGAEgASgJEhMKC29yZGVyZWRfcXR5GAIgASgFEhcKD3VuaXRfY29zdF9wcmljZRgDIAEoAxIXCg9wcm9kdWN0X3VuaXRfaWQYBCABKAkSFQoNZGlzY291bnRfdHlwZRgFIAEoCRIWCg5kaXNjb3VudF92YWx1ZRgGIAEoAxIZChFkaXNjb3VudF9wZXJfaXRlbRgHIAEoCBIXCg9tYW51ZmFjdHVyZXJfaWQYCCABKAkSFwoPcGFja19jb3N0X3ByaWNlGAkgASgDIloKHkxpc3RQdXJjaGFzZU9yZGVyRXZlbnRzUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUiYQofTGlzdFB1cmNoYXNlT3JkZXJFdmVudHNSZXNwb25zZRIvCgZldmVudHMYASADKAsyHy5oaXN0b3J5X2lmYWNlLnYxLkRvY3VtZW50RXZlbnQSDQoFdG90YWwYAiABKAUijgIKGUxpc3RQdXJjaGFzZU9yZGVyc1JlcXVlc3QSLQoGc3RhdHVzGAEgASgOMh0ucHVyY2hhc2luZ19pZmFjZS52MS5QT1N0YXR1cxITCgtzdXBwbGllcl9pZBgCIAEoCRIYChBvbmx5X291dHN0YW5kaW5nGAMgASgIEg0KBWxpbWl0GAQgASgFEg0KBXF1ZXJ5GAUgASgJEhEKCWZyb21fdW5peBgGIAEoAxIPCgd0b191bml4GAcgASgDEhIKCmRhdGVfZmllbGQYCCABKAkSDgoGb2Zmc2V0GAkgASgFEhcKD21hbnVmYWN0dXJlcl9pZBgKIAEoCRIUCgxuZWVkc19hY3Rpb24YCyABKAgiXwoaTGlzdFB1cmNoYXNlT3JkZXJzUmVzcG9uc2USMgoGb3JkZXJzGAEgAygLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyEg0KBXRvdGFsGAIgASgFIvUBCh9HZXRQdXJjaGFzZU9yZGVyc1N1bW1hcnlSZXF1ZXN0Ei0KBnN0YXR1cxgBIAEoDjIdLnB1cmNoYXNpbmdfaWZhY2UudjEuUE9TdGF0dXMSEwoLc3VwcGxpZXJfaWQYAiABKAkSGAoQb25seV9vdXRzdGFuZGluZxgDIAEoCBINCgVxdWVyeRgEIAEoCRIRCglmcm9tX3VuaXgYBSABKAMSDwoHdG9fdW5peBgGIAEoAxISCgpkYXRlX2ZpZWxkGAcgASgJEhcKD21hbnVmYWN0dXJlcl9pZBgIIAEoCRIUCgxuZWVkc19hY3Rpb24YCSABKAgiTQoNUE9TdGF0dXNDb3VudBItCgZzdGF0dXMYASABKA4yHS5wdXJjaGFzaW5nX2lmYWNlLnYxLlBPU3RhdHVzEg0KBWNvdW50GAIgASgDIsgBCiBHZXRQdXJjaGFzZU9yZGVyc1N1bW1hcnlSZXNwb25zZRITCgtvcmRlcl9jb3VudBgBIAEoAxIVCg1wcm9kdWN0X2NvdW50GAIgASgDEhIKCml0ZW1fY291bnQYAyABKAMSDQoFdG90YWwYBCABKAMSOQoNc3RhdHVzX2NvdW50cxgFIAMoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUE9TdGF0dXNDb3VudBIaChJuZWVkc19hY3Rpb25fY291bnQYBiABKAMiJQoXR2V0UHVyY2hhc2VPcmRlclJlcXVlc3QSCgoCaWQYASABKAkiTQoYR2V0UHVyY2hhc2VPcmRlclJlc3BvbnNlEjEKBW9yZGVyGAEgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyIosCChpDcmVhdGVQdXJjaGFzZU9yZGVyUmVxdWVzdBITCgtzdXBwbGllcl9pZBgBIAEoCRIUCgxpbnZvaWNlX2RhdGUYAiABKAkSDAoEbm90ZRgDIAEoCRI6CgVpdGVtcxgEIAMoCzIrLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPcmRlckl0ZW1JbnB1dBISCgppbnZvaWNlX25vGAUgASgJEg4KBmR1ZV9hdBgGIAEoCRIVCg1jYXJ0X2Rpc2NvdW50GAcgASgDEhMKC3Bwbl9lbmFibGVkGAggASgIEhAKCHBwbl9yYXRlGAkgASgFEhYKDmNvcGllZF9mcm9tX2lkGAogASgJIlAKG0NyZWF0ZVB1cmNoYXNlT3JkZXJSZXNwb25zZRIxCgVvcmRlchgBIAEoCzIiLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPcmRlciLqAQoaVXBkYXRlUHVyY2hhc2VPcmRlclJlcXVlc3QSCgoCaWQYASABKAkSFAoMaW52b2ljZV9kYXRlGAIgASgJEgwKBG5vdGUYAyABKAkSOgoFaXRlbXMYBCADKAsyKy5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlT3JkZXJJdGVtSW5wdXQSEgoKaW52b2ljZV9ubxgFIAEoCRIOCgZkdWVfYXQYBiABKAkSFQoNY2FydF9kaXNjb3VudBgHIAEoAxITCgtwcG5fZW5hYmxlZBgIIAEoCBIQCghwcG5fcmF0ZRgJIAEoBSJQChtVcGRhdGVQdXJjaGFzZU9yZGVyUmVzcG9uc2USMQoFb3JkZXIYASABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlT3JkZXIiJgoYU2VuZFB1cmNoYXNlT3JkZXJSZXF1ZXN0EgoKAmlkGAEgASgJIk4KGVNlbmRQdXJjaGFzZU9yZGVyUmVzcG9uc2USMQoFb3JkZXIYASABKAsyIi5wdXJjaGFzaW5nX2lmYWNlLnYxLlB1cmNoYXNlT3JkZXIiNgoYVm9pZFB1cmNoYXNlT3JkZXJSZXF1ZXN0EgoKAmlkGAEgASgJEg4KBnJlYXNvbhgCIAEoCSJOChlWb2lkUHVyY2hhc2VPcmRlclJlc3BvbnNlEjEKBW9yZGVyGAEgASgLMiIucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU9yZGVyIkoKDk9yZGVyU3RhdHVzRXJyEhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEg0KBXBvX25vGAIgASgJEg4KBnN0YXR1cxgDIAEoCSJlChVVbml0Tm90UHVyY2hhc2FibGVFcnISEgoKcHJvZHVjdF9pZBgBIAEoCRIUCgxwcm9kdWN0X25hbWUYAiABKAkSDwoHdW5pdF9pZBgDIAEoCRIRCgl1bml0X25hbWUYBCABKAkiPgoSRWRpdEhhc1JlY2VpcHRzRXJyEhkKEXB1cmNoYXNlX29yZGVyX2lkGAEgASgJEg0KBXBvX25vGAIgASgJIusCChdQdXJjaGFzZU9yZGVyU2VydmljZUVychI7Cgxub3Rfc2VuZGFibGUYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASOwoMbm90X3ZvaWRhYmxlGAIgASgLMiMucHVyY2hhc2luZ19pZmFjZS52MS5PcmRlclN0YXR1c0VyckgAEjsKDG5vdF9lZGl0YWJsZRgDIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuT3JkZXJTdGF0dXNFcnJIABJEChFlZGl0X2hhc19yZWNlaXB0cxgEIAEoCzInLnB1cmNoYXNpbmdfaWZhY2UudjEuRWRpdEhhc1JlY2VpcHRzRXJySAASSgoUdW5pdF9ub3RfcHVyY2hhc2FibGUYBSABKAsyKi5wdXJjaGFzaW5nX2lmYWNlLnYxLlVuaXROb3RQdXJjaGFzYWJsZUVyckgAQgcKBWVycm9yKrQBCghQT1N0YXR1cxIZChVQT19TVEFUVVNfVU5TUEVDSUZJRUQQABITCg9QT19TVEFUVVNfRFJBRlQQARISCg5QT19TVEFUVVNfU0VOVBACEiAKHFBPX1NUQVRVU19QQVJUSUFMTFlfUkVDRUlWRUQQAxIWChJQT19TVEFUVVNfUkVDRUlWRUQQBBIUChBQT19TVEFUVVNfQ0xPU0VEEAUSFAoQUE9fU1RBVFVTX1ZPSURFRBAGMq0IChRQdXJjaGFzZU9yZGVyU2VydmljZRJ9ChJMaXN0UHVyY2hhc2VPcmRlcnMSLi5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZU9yZGVyc1JlcXVlc3QaLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZU9yZGVyc1Jlc3BvbnNlIgaKtRgCAQISjwEKGEdldFB1cmNoYXNlT3JkZXJzU3VtbWFyeRI0LnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVxdWVzdBo1LnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlcnNTdW1tYXJ5UmVzcG9uc2UiBoq1GAIBAhJ3ChBHZXRQdXJjaGFzZU9yZGVyEiwucHVyY2hhc2luZ19pZmFjZS52MS5HZXRQdXJjaGFzZU9yZGVyUmVxdWVzdBotLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0UHVyY2hhc2VPcmRlclJlc3BvbnNlIgaKtRgCAQISgAEKE0NyZWF0ZVB1cmNoYXNlT3JkZXISLy5wdXJjaGFzaW5nX2lmYWNlLnYxLkNyZWF0ZVB1cmNoYXNlT3JkZXJSZXF1ZXN0GjAucHVyY2hhc2luZ19pZmFjZS52MS5DcmVhdGVQdXJjaGFzZU9yZGVyUmVzcG9uc2UiBoq1GAIBAhKAAQoTVXBkYXRlUHVyY2hhc2VPcmRlchIvLnB1cmNoYXNpbmdfaWZhY2UudjEuVXBkYXRlUHVyY2hhc2VPcmRlclJlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLlVwZGF0ZVB1cmNoYXNlT3JkZXJSZXNwb25zZSIGirUYAgECEnoKEVNlbmRQdXJjaGFzZU9yZGVyEi0ucHVyY2hhc2luZ19pZmFjZS52MS5TZW5kUHVyY2hhc2VPcmRlclJlcXVlc3QaLi5wdXJjaGFzaW5nX2lmYWNlLnYxLlNlbmRQdXJjaGFzZU9yZGVyUmVzcG9uc2UiBoq1GAIBAhJ6ChFWb2lkUHVyY2hhc2VPcmRlchItLnB1cmNoYXNpbmdfaWZhY2UudjEuVm9pZFB1cmNoYXNlT3JkZXJSZXF1ZXN0Gi4ucHVyY2hhc2luZ19pZmFjZS52MS5Wb2lkUHVyY2hhc2VPcmRlclJlc3BvbnNlIgaKtRgCAQISjAEKF0xpc3RQdXJjaGFzZU9yZGVyRXZlbnRzEjMucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0UHVyY2hhc2VPcmRlckV2ZW50c1JlcXVlc3QaNC5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RQdXJjaGFzZU9yZGVyRXZlbnRzUmVzcG9uc2UiBoq1GAIBAkJHWkVnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3B1cmNoYXNpbmdfaWZhY2UvdjE7cHVyY2hhc2luZ2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_history_iface_v1_history]);
 
 /**
  * @generated from message purchasing_iface.v1.PurchaseOrder
@@ -399,6 +401,57 @@ export const PurchaseOrderItemInputSchema: GenMessage<PurchaseOrderItemInput> = 
   messageDesc(file_purchasing_iface_v1_order, 2);
 
 /**
+ * @generated from message purchasing_iface.v1.ListPurchaseOrderEventsRequest
+ */
+export type ListPurchaseOrderEventsRequest = Message<"purchasing_iface.v1.ListPurchaseOrderEventsRequest"> & {
+  /**
+   * @generated from field: string purchase_order_id = 1;
+   */
+  purchaseOrderId: string;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+
+  /**
+   * @generated from field: int32 offset = 3;
+   */
+  offset: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListPurchaseOrderEventsRequest.
+ * Use `create(ListPurchaseOrderEventsRequestSchema)` to create a new message.
+ */
+export const ListPurchaseOrderEventsRequestSchema: GenMessage<ListPurchaseOrderEventsRequest> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_order, 3);
+
+/**
+ * @generated from message purchasing_iface.v1.ListPurchaseOrderEventsResponse
+ */
+export type ListPurchaseOrderEventsResponse = Message<"purchasing_iface.v1.ListPurchaseOrderEventsResponse"> & {
+  /**
+   * newest first
+   *
+   * @generated from field: repeated history_iface.v1.DocumentEvent events = 1;
+   */
+  events: DocumentEvent[];
+
+  /**
+   * @generated from field: int32 total = 2;
+   */
+  total: number;
+};
+
+/**
+ * Describes the message purchasing_iface.v1.ListPurchaseOrderEventsResponse.
+ * Use `create(ListPurchaseOrderEventsResponseSchema)` to create a new message.
+ */
+export const ListPurchaseOrderEventsResponseSchema: GenMessage<ListPurchaseOrderEventsResponse> = /*@__PURE__*/
+  messageDesc(file_purchasing_iface_v1_order, 4);
+
+/**
  * @generated from message purchasing_iface.v1.ListPurchaseOrdersRequest
  */
 export type ListPurchaseOrdersRequest = Message<"purchasing_iface.v1.ListPurchaseOrdersRequest"> & {
@@ -479,7 +532,7 @@ export type ListPurchaseOrdersRequest = Message<"purchasing_iface.v1.ListPurchas
  * Use `create(ListPurchaseOrdersRequestSchema)` to create a new message.
  */
 export const ListPurchaseOrdersRequestSchema: GenMessage<ListPurchaseOrdersRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 3);
+  messageDesc(file_purchasing_iface_v1_order, 5);
 
 /**
  * @generated from message purchasing_iface.v1.ListPurchaseOrdersResponse
@@ -501,7 +554,7 @@ export type ListPurchaseOrdersResponse = Message<"purchasing_iface.v1.ListPurcha
  * Use `create(ListPurchaseOrdersResponseSchema)` to create a new message.
  */
 export const ListPurchaseOrdersResponseSchema: GenMessage<ListPurchaseOrdersResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 4);
+  messageDesc(file_purchasing_iface_v1_order, 6);
 
 /**
  * Same filter set as ListPurchaseOrdersRequest, minus paging — the summary
@@ -567,7 +620,7 @@ export type GetPurchaseOrdersSummaryRequest = Message<"purchasing_iface.v1.GetPu
  * Use `create(GetPurchaseOrdersSummaryRequestSchema)` to create a new message.
  */
 export const GetPurchaseOrdersSummaryRequestSchema: GenMessage<GetPurchaseOrdersSummaryRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 5);
+  messageDesc(file_purchasing_iface_v1_order, 7);
 
 /**
  * POStatusCount is how many orders sit in one status.
@@ -591,7 +644,7 @@ export type POStatusCount = Message<"purchasing_iface.v1.POStatusCount"> & {
  * Use `create(POStatusCountSchema)` to create a new message.
  */
 export const POStatusCountSchema: GenMessage<POStatusCount> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 6);
+  messageDesc(file_purchasing_iface_v1_order, 8);
 
 /**
  * @generated from message purchasing_iface.v1.GetPurchaseOrdersSummaryResponse
@@ -648,7 +701,7 @@ export type GetPurchaseOrdersSummaryResponse = Message<"purchasing_iface.v1.GetP
  * Use `create(GetPurchaseOrdersSummaryResponseSchema)` to create a new message.
  */
 export const GetPurchaseOrdersSummaryResponseSchema: GenMessage<GetPurchaseOrdersSummaryResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 7);
+  messageDesc(file_purchasing_iface_v1_order, 9);
 
 /**
  * @generated from message purchasing_iface.v1.GetPurchaseOrderRequest
@@ -665,7 +718,7 @@ export type GetPurchaseOrderRequest = Message<"purchasing_iface.v1.GetPurchaseOr
  * Use `create(GetPurchaseOrderRequestSchema)` to create a new message.
  */
 export const GetPurchaseOrderRequestSchema: GenMessage<GetPurchaseOrderRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 8);
+  messageDesc(file_purchasing_iface_v1_order, 10);
 
 /**
  * @generated from message purchasing_iface.v1.GetPurchaseOrderResponse
@@ -682,7 +735,7 @@ export type GetPurchaseOrderResponse = Message<"purchasing_iface.v1.GetPurchaseO
  * Use `create(GetPurchaseOrderResponseSchema)` to create a new message.
  */
 export const GetPurchaseOrderResponseSchema: GenMessage<GetPurchaseOrderResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 9);
+  messageDesc(file_purchasing_iface_v1_order, 11);
 
 /**
  * @generated from message purchasing_iface.v1.CreatePurchaseOrderRequest
@@ -740,6 +793,14 @@ export type CreatePurchaseOrderRequest = Message<"purchasing_iface.v1.CreatePurc
    * @generated from field: int32 ppn_rate = 9;
    */
   ppnRate: number;
+
+  /**
+   * The order this one was duplicated from ("Duplikat"; optional). Only
+   * its Riwayat line uses it: "Dibuat dari salinan PO-x".
+   *
+   * @generated from field: string copied_from_id = 10;
+   */
+  copiedFromId: string;
 };
 
 /**
@@ -747,7 +808,7 @@ export type CreatePurchaseOrderRequest = Message<"purchasing_iface.v1.CreatePurc
  * Use `create(CreatePurchaseOrderRequestSchema)` to create a new message.
  */
 export const CreatePurchaseOrderRequestSchema: GenMessage<CreatePurchaseOrderRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 10);
+  messageDesc(file_purchasing_iface_v1_order, 12);
 
 /**
  * @generated from message purchasing_iface.v1.CreatePurchaseOrderResponse
@@ -764,7 +825,7 @@ export type CreatePurchaseOrderResponse = Message<"purchasing_iface.v1.CreatePur
  * Use `create(CreatePurchaseOrderResponseSchema)` to create a new message.
  */
 export const CreatePurchaseOrderResponseSchema: GenMessage<CreatePurchaseOrderResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 11);
+  messageDesc(file_purchasing_iface_v1_order, 13);
 
 /**
  * @generated from message purchasing_iface.v1.UpdatePurchaseOrderRequest
@@ -823,7 +884,7 @@ export type UpdatePurchaseOrderRequest = Message<"purchasing_iface.v1.UpdatePurc
  * Use `create(UpdatePurchaseOrderRequestSchema)` to create a new message.
  */
 export const UpdatePurchaseOrderRequestSchema: GenMessage<UpdatePurchaseOrderRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 12);
+  messageDesc(file_purchasing_iface_v1_order, 14);
 
 /**
  * @generated from message purchasing_iface.v1.UpdatePurchaseOrderResponse
@@ -840,7 +901,7 @@ export type UpdatePurchaseOrderResponse = Message<"purchasing_iface.v1.UpdatePur
  * Use `create(UpdatePurchaseOrderResponseSchema)` to create a new message.
  */
 export const UpdatePurchaseOrderResponseSchema: GenMessage<UpdatePurchaseOrderResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 13);
+  messageDesc(file_purchasing_iface_v1_order, 15);
 
 /**
  * @generated from message purchasing_iface.v1.SendPurchaseOrderRequest
@@ -857,7 +918,7 @@ export type SendPurchaseOrderRequest = Message<"purchasing_iface.v1.SendPurchase
  * Use `create(SendPurchaseOrderRequestSchema)` to create a new message.
  */
 export const SendPurchaseOrderRequestSchema: GenMessage<SendPurchaseOrderRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 14);
+  messageDesc(file_purchasing_iface_v1_order, 16);
 
 /**
  * @generated from message purchasing_iface.v1.SendPurchaseOrderResponse
@@ -874,7 +935,7 @@ export type SendPurchaseOrderResponse = Message<"purchasing_iface.v1.SendPurchas
  * Use `create(SendPurchaseOrderResponseSchema)` to create a new message.
  */
 export const SendPurchaseOrderResponseSchema: GenMessage<SendPurchaseOrderResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 15);
+  messageDesc(file_purchasing_iface_v1_order, 17);
 
 /**
  * @generated from message purchasing_iface.v1.VoidPurchaseOrderRequest
@@ -884,6 +945,13 @@ export type VoidPurchaseOrderRequest = Message<"purchasing_iface.v1.VoidPurchase
    * @generated from field: string id = 1;
    */
   id: string;
+
+  /**
+   * optional; shown in the order's Riwayat (card HS1)
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
 };
 
 /**
@@ -891,7 +959,7 @@ export type VoidPurchaseOrderRequest = Message<"purchasing_iface.v1.VoidPurchase
  * Use `create(VoidPurchaseOrderRequestSchema)` to create a new message.
  */
 export const VoidPurchaseOrderRequestSchema: GenMessage<VoidPurchaseOrderRequest> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 16);
+  messageDesc(file_purchasing_iface_v1_order, 18);
 
 /**
  * @generated from message purchasing_iface.v1.VoidPurchaseOrderResponse
@@ -908,7 +976,7 @@ export type VoidPurchaseOrderResponse = Message<"purchasing_iface.v1.VoidPurchas
  * Use `create(VoidPurchaseOrderResponseSchema)` to create a new message.
  */
 export const VoidPurchaseOrderResponseSchema: GenMessage<VoidPurchaseOrderResponse> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 17);
+  messageDesc(file_purchasing_iface_v1_order, 19);
 
 /**
  * ---- Typed errors (docs/errors.md, card E4) ----
@@ -939,7 +1007,7 @@ export type OrderStatusErr = Message<"purchasing_iface.v1.OrderStatusErr"> & {
  * Use `create(OrderStatusErrSchema)` to create a new message.
  */
 export const OrderStatusErrSchema: GenMessage<OrderStatusErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 18);
+  messageDesc(file_purchasing_iface_v1_order, 20);
 
 /**
  * The unit a line names is not (or no longer) a purchasable unit of the product.
@@ -973,7 +1041,7 @@ export type UnitNotPurchasableErr = Message<"purchasing_iface.v1.UnitNotPurchasa
  * Use `create(UnitNotPurchasableErrSchema)` to create a new message.
  */
 export const UnitNotPurchasableErrSchema: GenMessage<UnitNotPurchasableErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 19);
+  messageDesc(file_purchasing_iface_v1_order, 21);
 
 /**
  * A SENT order that already has a receipt (cancelled ones count) is not editable.
@@ -997,7 +1065,7 @@ export type EditHasReceiptsErr = Message<"purchasing_iface.v1.EditHasReceiptsErr
  * Use `create(EditHasReceiptsErrSchema)` to create a new message.
  */
 export const EditHasReceiptsErrSchema: GenMessage<EditHasReceiptsErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 20);
+  messageDesc(file_purchasing_iface_v1_order, 22);
 
 /**
  * @generated from message purchasing_iface.v1.PurchaseOrderServiceErr
@@ -1044,7 +1112,7 @@ export type PurchaseOrderServiceErr = Message<"purchasing_iface.v1.PurchaseOrder
  * Use `create(PurchaseOrderServiceErrSchema)` to create a new message.
  */
 export const PurchaseOrderServiceErrSchema: GenMessage<PurchaseOrderServiceErr> = /*@__PURE__*/
-  messageDesc(file_purchasing_iface_v1_order, 21);
+  messageDesc(file_purchasing_iface_v1_order, 23);
 
 /**
  * @generated from enum purchasing_iface.v1.POStatus
@@ -1156,6 +1224,17 @@ export const PurchaseOrderService: GenService<{
     methodKind: "unary";
     input: typeof VoidPurchaseOrderRequestSchema;
     output: typeof VoidPurchaseOrderResponseSchema;
+  },
+  /**
+   * The order's Riwayat (card HS1): what people did on it, newest first,
+   * paged. Same roles as GetPurchaseOrder.
+   *
+   * @generated from rpc purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrderEvents
+   */
+  listPurchaseOrderEvents: {
+    methodKind: "unary";
+    input: typeof ListPurchaseOrderEventsRequestSchema;
+    output: typeof ListPurchaseOrderEventsResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_purchasing_iface_v1_order, 0);

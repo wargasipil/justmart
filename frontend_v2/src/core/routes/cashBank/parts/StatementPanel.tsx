@@ -8,11 +8,13 @@ import { useNavigate } from "react-router";
 import { type PeriodPickerProps, PeriodMenu, PeriodSheetSections } from "../../../app/period/PeriodPicker";
 import { QueryArea } from "../../../app/QueryArea";
 import { CUSTOM, rangeText } from "../../../lib/period";
-import { type Chip, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "../../stock/parts/Filters";
+import { type Chip, ExportMenu, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "../../stock/parts/Filters";
 import { useCanWrite } from "../access";
 import { K, PAGE_SIZE, useLang } from "../format";
 import type { EntryKind, MoneyTxn } from "../model";
-import { type AccountData, useStatement } from "../queries";
+import { downloadCsv } from "../../../lib/csv";
+import { type AccountData, statementAll, useAccountActors, useStatement } from "../queries";
+import { statementCsv } from "../statementExport";
 import { type StatementColumn, statementColumnsOf, type StatementRow } from "../statementColumns";
 import {
   changeFilter,
@@ -47,9 +49,11 @@ import type { TxnActions } from "./TxnMenu";
 export interface StatementFilter {
   period: StatementPeriod;
   kind: KindChoice | null;
+  // actor: the Oleh filter, a user id (null = everyone; card HS1).
+  actor: string | null;
 }
 
-export const firstStatementFilter: StatementFilter = { period: firstPeriod, kind: null };
+export const firstStatementFilter: StatementFilter = { period: firstPeriod, kind: null, actor: null };
 
 export interface StatementPanelProps {
   data: AccountData;
@@ -69,7 +73,8 @@ export function StatementPanel({ data, filter, onFilterChange, window: win, kind
   const canWrite = useCanWrite();
   const [cancelling, setCancelling] = useState<{ open: boolean; txn: MoneyTxn | null; n: number }>({ open: false, txn: null, n: 0 });
   const [page, setPage] = useState(0);
-  const statementQ = useStatement(account.id, { from: win.from, to: win.to, page, kinds });
+  const statementQ = useStatement(account.id, { from: win.from, to: win.to, page, kinds, actorId: filter.actor ?? "" });
+  const actorsQ = useAccountActors(account.id);
 
   const set = (part: Partial<StatementFilter>) => {
     const next = changeFilter(filter, part);
@@ -106,6 +111,16 @@ export function StatementPanel({ data, filter, onFilterChange, window: win, kind
     options: kindChoices.map((k) => ({ value: k, label: kindName(k) })),
     onChange: (v) => set({ kind: (v as KindChoice | null) || null }),
   };
+  // Oleh: everyone who moved money on this account (card HS1).
+  const actors = actorsQ.data ?? [];
+  const actorName = (id: string) => actors.find((a) => a.userId === id)?.name ?? "—";
+  const whoGroup: FilterGroup = {
+    name: t(`${K}statement.who`),
+    value: filter.actor ?? "",
+    options: actors.map((a) => ({ value: a.userId, label: a.name })),
+    onChange: (v) => set({ actor: v || null }),
+  };
+  const groups = actors.length > 0 || filter.actor ? [kindGroup, whoGroup] : [kindGroup];
   const periodProps: PeriodPickerProps = {
     label: t(`${K}statement.period`),
     presets: statementPresets.map((p) => ({ value: p, label: t(`${K}period.${p}`) })),
@@ -116,9 +131,27 @@ export function StatementPanel({ data, filter, onFilterChange, window: win, kind
     max: todayOf(),
     testId: "statement-period",
   };
-  const chips: Chip[] = filter.kind
-    ? [{ key: "kind", label: t(`${K}statement.chipKind`, { value: kindName(filter.kind) }), onRemove: () => set({ kind: null }) }]
-    : [];
+  const chips: Chip[] = [
+    ...(filter.kind ? [{ key: "kind", label: t(`${K}statement.chipKind`, { value: kindName(filter.kind) }), onRemove: () => set({ kind: null }) }] : []),
+    ...(filter.actor ? [{ key: "who", label: t(`${K}statement.chipWho`, { value: actorName(filter.actor) }), onRemove: () => set({ actor: null }) }] : []),
+  ];
+  // Unduh: every movement of this filter, with Oleh (card HS1).
+  const exportCsv = async () => {
+    try {
+      const all = await statementAll(account.id, { from: win.from, to: win.to, kinds, actorId: filter.actor ?? "" });
+      const file = `mutasi-${account.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.csv`;
+      downloadCsv(file, statementCsv(all.rows, t, lang), [
+        { key: "time", header: t(`${K}col.time`) },
+        { key: "description", header: t(`${K}col.description`) },
+        { key: "who", header: t(`${K}col.who`) },
+        { key: "amount", header: t(`${K}col.amount`) },
+        { key: "balance", header: t(`${K}col.balance`) },
+      ]);
+      notify(t(`${K}statement.exported`, { n: all.rows.length }), "success", file);
+    } catch (err) {
+      notify.failed({ title: t(`${K}statement.exportFailed`), error: err });
+    }
+  };
   const changed = (filter.period.preset === DEFAULT_PRESET ? 0 : 1) + chips.length;
 
   return (
@@ -133,13 +166,14 @@ export function StatementPanel({ data, filter, onFilterChange, window: win, kind
         data-testid="statement-list"
       >
         <DataTable.Toolbar>
-          <PhoneFilters groups={[kindGroup]} count={changed} onReset={() => set(firstStatementFilter)}>
+          <PhoneFilters groups={groups} count={changed} onReset={() => set(firstStatementFilter)}>
             <PeriodSheetSections {...periodProps} testId="statement-sheet-period" />
           </PhoneFilters>
           <PeriodMenu {...periodProps} />
-          <FilterMenu groups={[kindGroup]} on={chips.length} />
+          <FilterMenu groups={groups} on={chips.length} />
+          <ExportMenu onExport={() => void exportCsv()} label={t(`${K}recap.more`)} exportLabel={t(`${K}statement.export`)} />
         </DataTable.Toolbar>
-        <FilterChips chips={chips} onClear={() => set({ kind: null })} />
+        <FilterChips chips={chips} onClear={() => set({ kind: null, actor: null })} />
         {filter.period.preset === CUSTOM && filter.period.range && (
           <Text textStyle="xs" color="ink.muted" mb="2" hideFrom="md" data-testid="statement-range">
             {rangeText(filter.period.range, lang)}

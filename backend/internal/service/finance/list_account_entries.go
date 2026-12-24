@@ -45,6 +45,10 @@ func (s *FinanceService) ListAccountEntries(
 		if req.Msg.ToUnix > 0 {
 			q = q.Where("occurred_at < ?", time.Unix(req.Msg.ToUnix, 0))
 		}
+		// "Oleh" (card HS1): only what that person moved.
+		if req.Msg.ActorId != "" {
+			q = q.Where("actor_id = ?", req.Msg.ActorId)
+		}
 		return q
 	}
 	var total int64

@@ -41,6 +41,7 @@ func (p *PurchasePayments) ListSupplierPayments(
 			PaidAt:          r.PaidAt.Unix(),
 			Note:            r.Note,
 			UserId:          r.UserID,
+			CreditAmount:    r.CreditAmount,
 			CreatedAt:       r.CreatedAt.Unix(),
 		}
 	}

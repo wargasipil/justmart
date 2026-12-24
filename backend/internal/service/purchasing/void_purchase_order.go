@@ -2,11 +2,13 @@ package purchasing
 
 import (
 	"context"
+	"strings"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -25,7 +27,10 @@ func (p *PurchaseOrders) VoidPurchaseOrder(
 		if err := tx.Model(po).Update("status", poStatusVoided).Error; err != nil {
 			return err
 		}
-		return enqueuePOChanged(tx, po.ID)
+		if err := enqueuePOChanged(tx, po.ID); err != nil {
+			return err
+		}
+		return recordPO(ctx, tx, po.ID, history.POVoided, history.D{"reason": strings.TrimSpace(req.Msg.Reason), "status": po.Status})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

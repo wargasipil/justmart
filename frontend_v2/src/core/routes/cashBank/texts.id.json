@@ -41,7 +41,8 @@
     "balance": "Saldo",
     "time": "Waktu",
     "description": "Keterangan",
-    "amount": "Jumlah"
+    "amount": "Jumlah",
+    "who": "Oleh"
   },
   "holder": "a.n. {{holder}}",
   "use": {
@@ -129,6 +130,11 @@
     "kind": "Jenis",
     "period": "Periode",
     "chipKind": "Jenis: {{value}}",
+    "who": "Oleh",
+    "chipWho": "Oleh: {{value}}",
+    "export": "Unduh (Excel)",
+    "exported": "{{n}} mutasi diunduh",
+    "exportFailed": "Mutasi tidak dapat diunduh",
     "emptyHintKind": "Pilih jenis lain atau hapus filter Jenis.",
     "emptyHintAll": "Akun ini belum punya mutasi."
   },

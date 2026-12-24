@@ -9,6 +9,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -109,6 +110,12 @@ func (s *SaleService) PayBillPart(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		res.PartNo, res.Amount, res.Change = partNo, amount, received-amount
+		// Riwayat: "Bagian 2 dari 3 dibayar" (card HS1).
+		if err := recordSaleBy(tx, caller, sale.ID, history.SalePartPaid, history.D{
+			"part": partNo, "of": sale.SplitParts, "amount": amount, "method": method, "account": accountName(tx, acc),
+		}); err != nil {
+			return err
+		}
 		if partNo < sale.SplitParts {
 			return tx.Model(&sale).Update("updated_at", now).Error
 		}

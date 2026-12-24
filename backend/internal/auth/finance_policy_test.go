@@ -21,7 +21,7 @@ func TestFinancePolicy_OwnerMovesMoneyAdminReadsTillNothing(t *testing.T) {
 	policy := auth.BuildPolicy()
 	svc := "/finance_iface.v1.FinanceService/"
 	reads := []string{"ListAccounts", "GetAccountsSummary", "GetAccount", "SearchAccounts", "ResolveAccounts",
-		"ListAccountEntries", "GetFinanceReport", "ListWarehouseAccounts",
+		"ListAccountEntries", "ListAccountActors", "GetFinanceReport", "ListWarehouseAccounts",
 		"ListFinanceCategories", "ListReconciliations", "GetBooks", "ListBookClosings",
 		"ListFixedAssets", "GetFixedAsset"}
 	writes := []string{"CreateAccount", "UpdateAccount", "ArchiveAccount", "RestoreAccount", "TransferFunds",

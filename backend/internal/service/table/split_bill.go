@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
@@ -129,6 +130,13 @@ func (s *TableService) SplitBill(
 			}
 		}
 		if err := sale.RecomputeTotals(tx, src.ID); err != nil {
+			return err
+		}
+		// Riwayat on both bills (card HS1).
+		if err := history.Record(ctx, tx, history.DocSale, src.ID, history.SaleSplit, history.D{"to_label": dst.BillLabel}); err != nil {
+			return err
+		}
+		if err := history.Record(ctx, tx, history.DocSale, dst.ID, history.SaleSplit, history.D{"from_label": src.BillLabel}); err != nil {
 			return err
 		}
 		return sale.RecomputeTotals(tx, dst.ID)

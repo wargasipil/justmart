@@ -15,7 +15,9 @@ import (
 // completing transaction. Amount is the sale total (what stays in the till:
 // for cash, paid_amount also holds the change handed back), or the down
 // payment for a credit sale (0 = nothing taken: Keuangan posts nothing).
-func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, completedAt time.Time) error {
+//
+// actorID is who pressed Bayar (Keuangan's "Oleh"; "" from the catch-up).
+func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, completedAt time.Time, actorID string) error {
 	var total int64
 	if err := tx.Model(&model.Sale{}).Where("id = ?", sale.ID).Select("total").Scan(&total).Error; err != nil {
 		return connect.NewError(connect.CodeInternal, err)
@@ -35,6 +37,7 @@ func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, c
 		AccountID:     accountID,
 		Amount:        total,
 		OccurredAt:    completedAt.Unix(),
+		ActorID:       actorID,
 	}
 	// Saluran penjualan (card R9): the platform pays into the channel's
 	// account and keeps its commission there.
@@ -58,7 +61,7 @@ func enqueueSaleCompleted(tx *gorm.DB, sale *model.Sale, paymentSource string, c
 // account; for a credit sale the down payment out of that account and every
 // received payment out of the account it came into. What was never paid is
 // simply no longer owed.
-func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time) error {
+func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time, actorID string) error {
 	warehouseID := common.Deref(sale.WarehouseID)
 	source := common.Deref(sale.PaymentSource)
 	accountID, err := common.TakingsAccount(tx, warehouseID, source)
@@ -87,6 +90,7 @@ func enqueueSaleRefunded(tx *gorm.DB, sale *model.Sale, refundedAt time.Time) er
 		Amount:        amount,
 		OccurredAt:    refundedAt.Unix(),
 		Payments:      payments,
+		ActorID:       actorID,
 	}
 	// Saluran penjualan (card R9): paid back out of the channel's account the
 	// money went into, and the commission comes back with it.
@@ -120,6 +124,7 @@ func enqueueSalePaymentReceived(tx *gorm.DB, sale *model.Sale, p *model.SalePaym
 		AccountID:     common.Deref(p.AccountID),
 		Amount:        p.Amount,
 		OccurredAt:    p.PaidAt.Unix(),
+		ActorID:       p.UserID,
 	}); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}

@@ -1,3 +1,4 @@
+import { Field, Stack, Text, Textarea } from "@chakra-ui/react";
 import { confirm } from "@wargasipil/san-ui-kit";
 import { notify } from "../../lib/notify";
 import { type ReactNode, useState } from "react";
@@ -11,7 +12,6 @@ import { PayDialog } from "../suppliers/parts/PayDialog";
 import { useSupplier } from "../suppliers/queries";
 import { CancelReceiptDialog } from "./parts/CancelReceiptDialog";
 import { ReceiveDialog } from "./parts/ReceiveDialog";
-import { ReturnDialog } from "./parts/ReturnDialog";
 import { useInvalidatePurchasing, useSendPo, useVoidPo } from "./queries";
 import { K, LIST } from "./words";
 
@@ -29,7 +29,7 @@ export interface PoActions {
 }
 
 interface Open {
-  kind: "receive" | "pay" | "return" | "cancelReceipt";
+  kind: "receive" | "pay" | "cancelReceipt";
   o: PurchaseOrder;
   receiptId?: string;
   receiptNo?: string;
@@ -83,17 +83,29 @@ export function usePoActions(): { actions: PoActions; dialogs: ReactNode } {
       navigate(`${LIST}/${o.id}`);
       setTimeout(() => window.print(), 400);
     },
-    returnGoods: (o) => show("return", o),
+    // Retur barang opens the supplier return form with this order's
+    // delivered lots (card RT2: one return model for both).
+    returnGoods: (o) => navigate(`/supplier-returns/new?${new URLSearchParams({ po: o.id, wh: o.warehouseId, no: o.poNo }).toString()}`),
     cancel: async (o) => {
+      // The reason (optional) goes into the order's Riwayat (card HS1).
+      let reason = "";
       const ok = await confirm({
         title: t(`${K}cancelTitle`, { no: o.poNo }),
-        description: t(`${K}cancelText`),
+        description: (
+          <Stack gap="3">
+            <Text>{t(`${K}cancelText`)}</Text>
+            <Field.Root>
+              <Field.Label>{t(`${K}cancelReason`)}</Field.Label>
+              <Textarea rows={2} data-testid="cancel-reason" onChange={(e) => (reason = e.target.value)} />
+            </Field.Root>
+          </Stack>
+        ),
         confirmLabel: t(`${K}act.cancel`),
         cancelLabel: t(`${K}keep`),
         destructive: true,
         onConfirm: async () => {
           try {
-            await voidPo.mutateAsync(o.id);
+            await voidPo.mutateAsync({ id: o.id, reason: reason.trim() });
           } catch (err) {
             throw new Error(serverFieldError(err).message);
           }
@@ -110,8 +122,6 @@ export function usePoActions(): { actions: PoActions; dialogs: ReactNode } {
       <ReceiveDialog key={`r${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
     ) : d.kind === "pay" ? (
       <PayFor key={`p${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
-    ) : d.kind === "return" ? (
-      <ReturnDialog key={`t${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
     ) : (
       <CancelReceiptDialog
         key={`c${d.n}`}

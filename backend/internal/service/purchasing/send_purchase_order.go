@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/service/common"
 )
 
@@ -30,7 +31,12 @@ func (p *PurchaseOrders) SendPurchaseOrder(
 		}).Error; err != nil {
 			return err
 		}
-		return enqueuePOChanged(tx, po.ID)
+		if err := enqueuePOChanged(tx, po.ID); err != nil {
+			return err
+		}
+		var supplier string
+		_ = tx.Table("suppliers").Select("name").Where("id = ?", po.SupplierID).Limit(1).Scan(&supplier).Error
+		return recordPO(ctx, tx, po.ID, history.POSent, history.D{"supplier": supplier, "total": po.OrderedTotal})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

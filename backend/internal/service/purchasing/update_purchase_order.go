@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -25,6 +26,12 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 		// sent_at are not touched below, so a SENT order stays SENT.
 		if err := checkOrderEditable(tx, po); err != nil {
 			return err
+		}
+		// Riwayat: the draft as it was, for "what changed".
+		hBefore := headerOf(po)
+		var itemsBefore []model.PurchaseOrderItem
+		if err := tx.Where("purchase_order_id = ?", po.ID).Order("id").Find(&itemsBefore).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
 		}
 		updates := map[string]any{
 			"note":        strings.TrimSpace(req.Msg.Note),
@@ -114,6 +121,13 @@ func (p *PurchaseOrders) UpdatePurchaseOrder(
 		}
 		if err := enqueuePOChanged(tx, po.ID); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
+		}
+		var after model.PurchaseOrder
+		if err := tx.Where("id = ?", po.ID).First(&after).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		if diff := poEditDiff(tx, itemsBefore, items, hBefore, headerOf(&after)); diff != nil {
+			return recordPO(ctx, tx, po.ID, history.POEdited, diff)
 		}
 		return nil
 	})

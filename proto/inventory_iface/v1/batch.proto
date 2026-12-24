@@ -64,6 +64,12 @@ message Batch {
   // cost_pack_price is cost-bearing (batch.redactCost).
   int64 cost_pack_price = 17;
   int64 cost_pack_factor = 18;
+  // Base units of this lot set aside on a Disiapkan supplier return in the
+  // read's warehouse (card RT1): still the shop's stock (in
+  // current_quantity and its value) but not sellable, transferable or
+  // countable as a shortage. Sellable = current_quantity - held_qty.
+  int64 held_qty = 19;
+  repeated string held_return_nos = 20;   // RTN-... holding it
 }
 
 service BatchService {

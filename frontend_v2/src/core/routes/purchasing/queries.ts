@@ -329,7 +329,8 @@ export const useCreatePo = () =>
   );
 export const useUpdatePo = () => useWrite(async (req: UpdateReq) => (await purchaseOrderClient.updatePurchaseOrder(req)).order!);
 export const useSendPo = () => useWrite(async (id: string) => (await purchaseOrderClient.sendPurchaseOrder({ id })).order!);
-export const useVoidPo = () => useWrite(async (id: string) => (await purchaseOrderClient.voidPurchaseOrder({ id })).order!);
+export const useVoidPo = () =>
+  useWrite(async ({ id, reason }: { id: string; reason?: string }) => (await purchaseOrderClient.voidPurchaseOrder({ id, reason: reason ?? "" })).order!);
 
 // A receipt lands in the order's own warehouse.
 export const useReceive = () =>

@@ -77,7 +77,7 @@ func (s *shop) applyEvents(t *testing.T) {
 	s.fin.RegisterEventHandlers(reg)
 	var rows []events.Outbox
 	require.NoError(t, s.db.Where("topic IN ?", []string{events.TopicSaleCompleted, events.TopicSaleRefunded,
-		events.TopicSalePaymentReceived, events.TopicSupplierPaymentRecorded}).Order("id").Find(&rows).Error)
+		events.TopicSalePaymentReceived, events.TopicSupplierPaymentRecorded, events.TopicSupplierRefundRecorded}).Order("id").Find(&rows).Error)
 	for _, r := range rows {
 		_, err := reg.Apply(context.Background(), s.db, finance.SubscriberName, r.ID)
 		require.NoError(t, err)

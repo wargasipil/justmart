@@ -4,6 +4,7 @@ package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
 import "purchasing_iface/v1/order.proto";
+import "purchasing_iface/v1/return.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
 
@@ -40,6 +41,10 @@ message PayPurchaseRequest {
   string account_id = 4;
   // When it was paid, unix seconds; 0 = now. Never in the future.
   int64 paid_on = 5;
+  // Part of amount taken from the supplier's credit (Saldo di pemasok,
+  // card RT1): at most min(credit, what the order still owes); the rest
+  // (amount - credit_amount) leaves account_id. 0 = no credit used.
+  int64 credit_amount = 6;
 }
 message PayPurchaseResponse {
   // PurchaseOrder (the same shape as in order.proto) — referenced loosely via id
@@ -48,6 +53,7 @@ message PayPurchaseResponse {
   string purchase_order_id = 1;
   int64 paid_amount = 2;
   int64 outstanding = 3;
+  int64 credit_balance = 4;   // the supplier's credit left after this payment
 }
 
 message GetSupplierBalancesRequest {
@@ -68,6 +74,7 @@ message SupplierPayment {
   string note = 6;
   string user_id = 7;
   int64 created_at = 8;
+  int64 credit_amount = 9;   // part of amount taken from the supplier credit
 }
 
 message ListSupplierPaymentsRequest {
@@ -91,5 +98,6 @@ message PurchasePaymentServiceErr {
     OrderStatusErr po_voided = 1;
     PurchaseOverpayErr overpay = 2;
     PaymentAccountRequiredErr account_required = 3;
+    SupplierCreditShortErr credit_short = 4;
   }
 }

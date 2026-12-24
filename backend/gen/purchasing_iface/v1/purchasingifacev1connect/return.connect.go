@@ -42,14 +42,63 @@ const (
 	// PurchaseReturnServiceGetPurchaseReturnProcedure is the fully-qualified name of the
 	// PurchaseReturnService's GetPurchaseReturn RPC.
 	PurchaseReturnServiceGetPurchaseReturnProcedure = "/purchasing_iface.v1.PurchaseReturnService/GetPurchaseReturn"
+	// PurchaseReturnServiceGetPurchaseReturnsSummaryProcedure is the fully-qualified name of the
+	// PurchaseReturnService's GetPurchaseReturnsSummary RPC.
+	PurchaseReturnServiceGetPurchaseReturnsSummaryProcedure = "/purchasing_iface.v1.PurchaseReturnService/GetPurchaseReturnsSummary"
+	// PurchaseReturnServiceCreateSupplierReturnProcedure is the fully-qualified name of the
+	// PurchaseReturnService's CreateSupplierReturn RPC.
+	PurchaseReturnServiceCreateSupplierReturnProcedure = "/purchasing_iface.v1.PurchaseReturnService/CreateSupplierReturn"
+	// PurchaseReturnServiceSendSupplierReturnProcedure is the fully-qualified name of the
+	// PurchaseReturnService's SendSupplierReturn RPC.
+	PurchaseReturnServiceSendSupplierReturnProcedure = "/purchasing_iface.v1.PurchaseReturnService/SendSupplierReturn"
+	// PurchaseReturnServiceCancelSupplierReturnProcedure is the fully-qualified name of the
+	// PurchaseReturnService's CancelSupplierReturn RPC.
+	PurchaseReturnServiceCancelSupplierReturnProcedure = "/purchasing_iface.v1.PurchaseReturnService/CancelSupplierReturn"
+	// PurchaseReturnServiceSettleSupplierReturnProcedure is the fully-qualified name of the
+	// PurchaseReturnService's SettleSupplierReturn RPC.
+	PurchaseReturnServiceSettleSupplierReturnProcedure = "/purchasing_iface.v1.PurchaseReturnService/SettleSupplierReturn"
+	// PurchaseReturnServiceGetSupplierCreditProcedure is the fully-qualified name of the
+	// PurchaseReturnService's GetSupplierCredit RPC.
+	PurchaseReturnServiceGetSupplierCreditProcedure = "/purchasing_iface.v1.PurchaseReturnService/GetSupplierCredit"
+	// PurchaseReturnServiceListSupplierCreditEntriesProcedure is the fully-qualified name of the
+	// PurchaseReturnService's ListSupplierCreditEntries RPC.
+	PurchaseReturnServiceListSupplierCreditEntriesProcedure = "/purchasing_iface.v1.PurchaseReturnService/ListSupplierCreditEntries"
+	// PurchaseReturnServiceCashOutSupplierCreditProcedure is the fully-qualified name of the
+	// PurchaseReturnService's CashOutSupplierCredit RPC.
+	PurchaseReturnServiceCashOutSupplierCreditProcedure = "/purchasing_iface.v1.PurchaseReturnService/CashOutSupplierCredit"
+	// PurchaseReturnServiceListPurchaseReturnEventsProcedure is the fully-qualified name of the
+	// PurchaseReturnService's ListPurchaseReturnEvents RPC.
+	PurchaseReturnServiceListPurchaseReturnEventsProcedure = "/purchasing_iface.v1.PurchaseReturnService/ListPurchaseReturnEvents"
 )
 
 // PurchaseReturnServiceClient is a client for the purchasing_iface.v1.PurchaseReturnService
 // service.
 type PurchaseReturnServiceClient interface {
+	// Kept for the old screens (/lama): a return of received order lines that
+	// leaves at once and lowers the order's bill (DONE, Potong tagihan).
 	CreatePurchaseReturn(context.Context, *connect.Request[v1.CreatePurchaseReturnRequest]) (*connect.Response[v1.CreatePurchaseReturnResponse], error)
 	ListPurchaseReturns(context.Context, *connect.Request[v1.ListPurchaseReturnsRequest]) (*connect.Response[v1.ListPurchaseReturnsResponse], error)
 	GetPurchaseReturn(context.Context, *connect.Request[v1.GetPurchaseReturnRequest]) (*connect.Response[v1.GetPurchaseReturnResponse], error)
+	// Counts per status chip + the open value, honoring ListPurchaseReturns'
+	// filters (minus the status itself).
+	GetPurchaseReturnsSummary(context.Context, *connect.Request[v1.GetPurchaseReturnsSummaryRequest]) (*connect.Response[v1.GetPurchaseReturnsSummaryResponse], error)
+	// Disiapkan: the qty is held on its lots.
+	CreateSupplierReturn(context.Context, *connect.Request[v1.CreateSupplierReturnRequest]) (*connect.Response[v1.CreateSupplierReturnResponse], error)
+	// Dikirim: the held goods leave (PURCHASE_RETURN movements).
+	SendSupplierReturn(context.Context, *connect.Request[v1.SendSupplierReturnRequest]) (*connect.Response[v1.SendSupplierReturnResponse], error)
+	// Batal (only Disiapkan): the hold is released.
+	CancelSupplierReturn(context.Context, *connect.Request[v1.CancelSupplierReturnRequest]) (*connect.Response[v1.CancelSupplierReturnResponse], error)
+	// Selesaikan (only Dikirim, repeatable until nothing is open).
+	SettleSupplierReturn(context.Context, *connect.Request[v1.SettleSupplierReturnRequest]) (*connect.Response[v1.SettleSupplierReturnResponse], error)
+	// Saldo di pemasok: balance + the supplier's return tiles (S5).
+	GetSupplierCredit(context.Context, *connect.Request[v1.GetSupplierCreditRequest]) (*connect.Response[v1.GetSupplierCreditResponse], error)
+	ListSupplierCreditEntries(context.Context, *connect.Request[v1.ListSupplierCreditEntriesRequest]) (*connect.Response[v1.ListSupplierCreditEntriesResponse], error)
+	// Cairkan saldo: the supplier pays the credit out into an account.
+	CashOutSupplierCredit(context.Context, *connect.Request[v1.CashOutSupplierCreditRequest]) (*connect.Response[v1.CashOutSupplierCreditResponse], error)
+	// The return's Riwayat (card HS1): created, dikirim, each settlement
+	// round, selesai, batal; newest first, paged. Same roles as
+	// GetPurchaseReturn.
+	ListPurchaseReturnEvents(context.Context, *connect.Request[v1.ListPurchaseReturnEventsRequest]) (*connect.Response[v1.ListPurchaseReturnEventsResponse], error)
 }
 
 // NewPurchaseReturnServiceClient constructs a client for the
@@ -81,14 +130,77 @@ func NewPurchaseReturnServiceClient(httpClient connect.HTTPClient, baseURL strin
 			connect.WithSchema(purchaseReturnServiceMethods.ByName("GetPurchaseReturn")),
 			connect.WithClientOptions(opts...),
 		),
+		getPurchaseReturnsSummary: connect.NewClient[v1.GetPurchaseReturnsSummaryRequest, v1.GetPurchaseReturnsSummaryResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceGetPurchaseReturnsSummaryProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("GetPurchaseReturnsSummary")),
+			connect.WithClientOptions(opts...),
+		),
+		createSupplierReturn: connect.NewClient[v1.CreateSupplierReturnRequest, v1.CreateSupplierReturnResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceCreateSupplierReturnProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("CreateSupplierReturn")),
+			connect.WithClientOptions(opts...),
+		),
+		sendSupplierReturn: connect.NewClient[v1.SendSupplierReturnRequest, v1.SendSupplierReturnResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceSendSupplierReturnProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("SendSupplierReturn")),
+			connect.WithClientOptions(opts...),
+		),
+		cancelSupplierReturn: connect.NewClient[v1.CancelSupplierReturnRequest, v1.CancelSupplierReturnResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceCancelSupplierReturnProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("CancelSupplierReturn")),
+			connect.WithClientOptions(opts...),
+		),
+		settleSupplierReturn: connect.NewClient[v1.SettleSupplierReturnRequest, v1.SettleSupplierReturnResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceSettleSupplierReturnProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("SettleSupplierReturn")),
+			connect.WithClientOptions(opts...),
+		),
+		getSupplierCredit: connect.NewClient[v1.GetSupplierCreditRequest, v1.GetSupplierCreditResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceGetSupplierCreditProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("GetSupplierCredit")),
+			connect.WithClientOptions(opts...),
+		),
+		listSupplierCreditEntries: connect.NewClient[v1.ListSupplierCreditEntriesRequest, v1.ListSupplierCreditEntriesResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceListSupplierCreditEntriesProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("ListSupplierCreditEntries")),
+			connect.WithClientOptions(opts...),
+		),
+		cashOutSupplierCredit: connect.NewClient[v1.CashOutSupplierCreditRequest, v1.CashOutSupplierCreditResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceCashOutSupplierCreditProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("CashOutSupplierCredit")),
+			connect.WithClientOptions(opts...),
+		),
+		listPurchaseReturnEvents: connect.NewClient[v1.ListPurchaseReturnEventsRequest, v1.ListPurchaseReturnEventsResponse](
+			httpClient,
+			baseURL+PurchaseReturnServiceListPurchaseReturnEventsProcedure,
+			connect.WithSchema(purchaseReturnServiceMethods.ByName("ListPurchaseReturnEvents")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // purchaseReturnServiceClient implements PurchaseReturnServiceClient.
 type purchaseReturnServiceClient struct {
-	createPurchaseReturn *connect.Client[v1.CreatePurchaseReturnRequest, v1.CreatePurchaseReturnResponse]
-	listPurchaseReturns  *connect.Client[v1.ListPurchaseReturnsRequest, v1.ListPurchaseReturnsResponse]
-	getPurchaseReturn    *connect.Client[v1.GetPurchaseReturnRequest, v1.GetPurchaseReturnResponse]
+	createPurchaseReturn      *connect.Client[v1.CreatePurchaseReturnRequest, v1.CreatePurchaseReturnResponse]
+	listPurchaseReturns       *connect.Client[v1.ListPurchaseReturnsRequest, v1.ListPurchaseReturnsResponse]
+	getPurchaseReturn         *connect.Client[v1.GetPurchaseReturnRequest, v1.GetPurchaseReturnResponse]
+	getPurchaseReturnsSummary *connect.Client[v1.GetPurchaseReturnsSummaryRequest, v1.GetPurchaseReturnsSummaryResponse]
+	createSupplierReturn      *connect.Client[v1.CreateSupplierReturnRequest, v1.CreateSupplierReturnResponse]
+	sendSupplierReturn        *connect.Client[v1.SendSupplierReturnRequest, v1.SendSupplierReturnResponse]
+	cancelSupplierReturn      *connect.Client[v1.CancelSupplierReturnRequest, v1.CancelSupplierReturnResponse]
+	settleSupplierReturn      *connect.Client[v1.SettleSupplierReturnRequest, v1.SettleSupplierReturnResponse]
+	getSupplierCredit         *connect.Client[v1.GetSupplierCreditRequest, v1.GetSupplierCreditResponse]
+	listSupplierCreditEntries *connect.Client[v1.ListSupplierCreditEntriesRequest, v1.ListSupplierCreditEntriesResponse]
+	cashOutSupplierCredit     *connect.Client[v1.CashOutSupplierCreditRequest, v1.CashOutSupplierCreditResponse]
+	listPurchaseReturnEvents  *connect.Client[v1.ListPurchaseReturnEventsRequest, v1.ListPurchaseReturnEventsResponse]
 }
 
 // CreatePurchaseReturn calls purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn.
@@ -106,12 +218,82 @@ func (c *purchaseReturnServiceClient) GetPurchaseReturn(ctx context.Context, req
 	return c.getPurchaseReturn.CallUnary(ctx, req)
 }
 
+// GetPurchaseReturnsSummary calls
+// purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturnsSummary.
+func (c *purchaseReturnServiceClient) GetPurchaseReturnsSummary(ctx context.Context, req *connect.Request[v1.GetPurchaseReturnsSummaryRequest]) (*connect.Response[v1.GetPurchaseReturnsSummaryResponse], error) {
+	return c.getPurchaseReturnsSummary.CallUnary(ctx, req)
+}
+
+// CreateSupplierReturn calls purchasing_iface.v1.PurchaseReturnService.CreateSupplierReturn.
+func (c *purchaseReturnServiceClient) CreateSupplierReturn(ctx context.Context, req *connect.Request[v1.CreateSupplierReturnRequest]) (*connect.Response[v1.CreateSupplierReturnResponse], error) {
+	return c.createSupplierReturn.CallUnary(ctx, req)
+}
+
+// SendSupplierReturn calls purchasing_iface.v1.PurchaseReturnService.SendSupplierReturn.
+func (c *purchaseReturnServiceClient) SendSupplierReturn(ctx context.Context, req *connect.Request[v1.SendSupplierReturnRequest]) (*connect.Response[v1.SendSupplierReturnResponse], error) {
+	return c.sendSupplierReturn.CallUnary(ctx, req)
+}
+
+// CancelSupplierReturn calls purchasing_iface.v1.PurchaseReturnService.CancelSupplierReturn.
+func (c *purchaseReturnServiceClient) CancelSupplierReturn(ctx context.Context, req *connect.Request[v1.CancelSupplierReturnRequest]) (*connect.Response[v1.CancelSupplierReturnResponse], error) {
+	return c.cancelSupplierReturn.CallUnary(ctx, req)
+}
+
+// SettleSupplierReturn calls purchasing_iface.v1.PurchaseReturnService.SettleSupplierReturn.
+func (c *purchaseReturnServiceClient) SettleSupplierReturn(ctx context.Context, req *connect.Request[v1.SettleSupplierReturnRequest]) (*connect.Response[v1.SettleSupplierReturnResponse], error) {
+	return c.settleSupplierReturn.CallUnary(ctx, req)
+}
+
+// GetSupplierCredit calls purchasing_iface.v1.PurchaseReturnService.GetSupplierCredit.
+func (c *purchaseReturnServiceClient) GetSupplierCredit(ctx context.Context, req *connect.Request[v1.GetSupplierCreditRequest]) (*connect.Response[v1.GetSupplierCreditResponse], error) {
+	return c.getSupplierCredit.CallUnary(ctx, req)
+}
+
+// ListSupplierCreditEntries calls
+// purchasing_iface.v1.PurchaseReturnService.ListSupplierCreditEntries.
+func (c *purchaseReturnServiceClient) ListSupplierCreditEntries(ctx context.Context, req *connect.Request[v1.ListSupplierCreditEntriesRequest]) (*connect.Response[v1.ListSupplierCreditEntriesResponse], error) {
+	return c.listSupplierCreditEntries.CallUnary(ctx, req)
+}
+
+// CashOutSupplierCredit calls purchasing_iface.v1.PurchaseReturnService.CashOutSupplierCredit.
+func (c *purchaseReturnServiceClient) CashOutSupplierCredit(ctx context.Context, req *connect.Request[v1.CashOutSupplierCreditRequest]) (*connect.Response[v1.CashOutSupplierCreditResponse], error) {
+	return c.cashOutSupplierCredit.CallUnary(ctx, req)
+}
+
+// ListPurchaseReturnEvents calls
+// purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturnEvents.
+func (c *purchaseReturnServiceClient) ListPurchaseReturnEvents(ctx context.Context, req *connect.Request[v1.ListPurchaseReturnEventsRequest]) (*connect.Response[v1.ListPurchaseReturnEventsResponse], error) {
+	return c.listPurchaseReturnEvents.CallUnary(ctx, req)
+}
+
 // PurchaseReturnServiceHandler is an implementation of the
 // purchasing_iface.v1.PurchaseReturnService service.
 type PurchaseReturnServiceHandler interface {
+	// Kept for the old screens (/lama): a return of received order lines that
+	// leaves at once and lowers the order's bill (DONE, Potong tagihan).
 	CreatePurchaseReturn(context.Context, *connect.Request[v1.CreatePurchaseReturnRequest]) (*connect.Response[v1.CreatePurchaseReturnResponse], error)
 	ListPurchaseReturns(context.Context, *connect.Request[v1.ListPurchaseReturnsRequest]) (*connect.Response[v1.ListPurchaseReturnsResponse], error)
 	GetPurchaseReturn(context.Context, *connect.Request[v1.GetPurchaseReturnRequest]) (*connect.Response[v1.GetPurchaseReturnResponse], error)
+	// Counts per status chip + the open value, honoring ListPurchaseReturns'
+	// filters (minus the status itself).
+	GetPurchaseReturnsSummary(context.Context, *connect.Request[v1.GetPurchaseReturnsSummaryRequest]) (*connect.Response[v1.GetPurchaseReturnsSummaryResponse], error)
+	// Disiapkan: the qty is held on its lots.
+	CreateSupplierReturn(context.Context, *connect.Request[v1.CreateSupplierReturnRequest]) (*connect.Response[v1.CreateSupplierReturnResponse], error)
+	// Dikirim: the held goods leave (PURCHASE_RETURN movements).
+	SendSupplierReturn(context.Context, *connect.Request[v1.SendSupplierReturnRequest]) (*connect.Response[v1.SendSupplierReturnResponse], error)
+	// Batal (only Disiapkan): the hold is released.
+	CancelSupplierReturn(context.Context, *connect.Request[v1.CancelSupplierReturnRequest]) (*connect.Response[v1.CancelSupplierReturnResponse], error)
+	// Selesaikan (only Dikirim, repeatable until nothing is open).
+	SettleSupplierReturn(context.Context, *connect.Request[v1.SettleSupplierReturnRequest]) (*connect.Response[v1.SettleSupplierReturnResponse], error)
+	// Saldo di pemasok: balance + the supplier's return tiles (S5).
+	GetSupplierCredit(context.Context, *connect.Request[v1.GetSupplierCreditRequest]) (*connect.Response[v1.GetSupplierCreditResponse], error)
+	ListSupplierCreditEntries(context.Context, *connect.Request[v1.ListSupplierCreditEntriesRequest]) (*connect.Response[v1.ListSupplierCreditEntriesResponse], error)
+	// Cairkan saldo: the supplier pays the credit out into an account.
+	CashOutSupplierCredit(context.Context, *connect.Request[v1.CashOutSupplierCreditRequest]) (*connect.Response[v1.CashOutSupplierCreditResponse], error)
+	// The return's Riwayat (card HS1): created, dikirim, each settlement
+	// round, selesai, batal; newest first, paged. Same roles as
+	// GetPurchaseReturn.
+	ListPurchaseReturnEvents(context.Context, *connect.Request[v1.ListPurchaseReturnEventsRequest]) (*connect.Response[v1.ListPurchaseReturnEventsResponse], error)
 }
 
 // NewPurchaseReturnServiceHandler builds an HTTP handler from the service implementation. It
@@ -139,6 +321,60 @@ func NewPurchaseReturnServiceHandler(svc PurchaseReturnServiceHandler, opts ...c
 		connect.WithSchema(purchaseReturnServiceMethods.ByName("GetPurchaseReturn")),
 		connect.WithHandlerOptions(opts...),
 	)
+	purchaseReturnServiceGetPurchaseReturnsSummaryHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceGetPurchaseReturnsSummaryProcedure,
+		svc.GetPurchaseReturnsSummary,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("GetPurchaseReturnsSummary")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceCreateSupplierReturnHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceCreateSupplierReturnProcedure,
+		svc.CreateSupplierReturn,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("CreateSupplierReturn")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceSendSupplierReturnHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceSendSupplierReturnProcedure,
+		svc.SendSupplierReturn,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("SendSupplierReturn")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceCancelSupplierReturnHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceCancelSupplierReturnProcedure,
+		svc.CancelSupplierReturn,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("CancelSupplierReturn")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceSettleSupplierReturnHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceSettleSupplierReturnProcedure,
+		svc.SettleSupplierReturn,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("SettleSupplierReturn")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceGetSupplierCreditHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceGetSupplierCreditProcedure,
+		svc.GetSupplierCredit,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("GetSupplierCredit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceListSupplierCreditEntriesHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceListSupplierCreditEntriesProcedure,
+		svc.ListSupplierCreditEntries,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("ListSupplierCreditEntries")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceCashOutSupplierCreditHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceCashOutSupplierCreditProcedure,
+		svc.CashOutSupplierCredit,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("CashOutSupplierCredit")),
+		connect.WithHandlerOptions(opts...),
+	)
+	purchaseReturnServiceListPurchaseReturnEventsHandler := connect.NewUnaryHandler(
+		PurchaseReturnServiceListPurchaseReturnEventsProcedure,
+		svc.ListPurchaseReturnEvents,
+		connect.WithSchema(purchaseReturnServiceMethods.ByName("ListPurchaseReturnEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/purchasing_iface.v1.PurchaseReturnService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PurchaseReturnServiceCreatePurchaseReturnProcedure:
@@ -147,6 +383,24 @@ func NewPurchaseReturnServiceHandler(svc PurchaseReturnServiceHandler, opts ...c
 			purchaseReturnServiceListPurchaseReturnsHandler.ServeHTTP(w, r)
 		case PurchaseReturnServiceGetPurchaseReturnProcedure:
 			purchaseReturnServiceGetPurchaseReturnHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceGetPurchaseReturnsSummaryProcedure:
+			purchaseReturnServiceGetPurchaseReturnsSummaryHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceCreateSupplierReturnProcedure:
+			purchaseReturnServiceCreateSupplierReturnHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceSendSupplierReturnProcedure:
+			purchaseReturnServiceSendSupplierReturnHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceCancelSupplierReturnProcedure:
+			purchaseReturnServiceCancelSupplierReturnHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceSettleSupplierReturnProcedure:
+			purchaseReturnServiceSettleSupplierReturnHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceGetSupplierCreditProcedure:
+			purchaseReturnServiceGetSupplierCreditHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceListSupplierCreditEntriesProcedure:
+			purchaseReturnServiceListSupplierCreditEntriesHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceCashOutSupplierCreditProcedure:
+			purchaseReturnServiceCashOutSupplierCreditHandler.ServeHTTP(w, r)
+		case PurchaseReturnServiceListPurchaseReturnEventsProcedure:
+			purchaseReturnServiceListPurchaseReturnEventsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -166,4 +420,40 @@ func (UnimplementedPurchaseReturnServiceHandler) ListPurchaseReturns(context.Con
 
 func (UnimplementedPurchaseReturnServiceHandler) GetPurchaseReturn(context.Context, *connect.Request[v1.GetPurchaseReturnRequest]) (*connect.Response[v1.GetPurchaseReturnResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) GetPurchaseReturnsSummary(context.Context, *connect.Request[v1.GetPurchaseReturnsSummaryRequest]) (*connect.Response[v1.GetPurchaseReturnsSummaryResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturnsSummary is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) CreateSupplierReturn(context.Context, *connect.Request[v1.CreateSupplierReturnRequest]) (*connect.Response[v1.CreateSupplierReturnResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.CreateSupplierReturn is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) SendSupplierReturn(context.Context, *connect.Request[v1.SendSupplierReturnRequest]) (*connect.Response[v1.SendSupplierReturnResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.SendSupplierReturn is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) CancelSupplierReturn(context.Context, *connect.Request[v1.CancelSupplierReturnRequest]) (*connect.Response[v1.CancelSupplierReturnResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.CancelSupplierReturn is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) SettleSupplierReturn(context.Context, *connect.Request[v1.SettleSupplierReturnRequest]) (*connect.Response[v1.SettleSupplierReturnResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.SettleSupplierReturn is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) GetSupplierCredit(context.Context, *connect.Request[v1.GetSupplierCreditRequest]) (*connect.Response[v1.GetSupplierCreditResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.GetSupplierCredit is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) ListSupplierCreditEntries(context.Context, *connect.Request[v1.ListSupplierCreditEntriesRequest]) (*connect.Response[v1.ListSupplierCreditEntriesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.ListSupplierCreditEntries is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) CashOutSupplierCredit(context.Context, *connect.Request[v1.CashOutSupplierCreditRequest]) (*connect.Response[v1.CashOutSupplierCreditResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.CashOutSupplierCredit is not implemented"))
+}
+
+func (UnimplementedPurchaseReturnServiceHandler) ListPurchaseReturnEvents(context.Context, *connect.Request[v1.ListPurchaseReturnEventsRequest]) (*connect.Response[v1.ListPurchaseReturnEventsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturnEvents is not implemented"))
 }

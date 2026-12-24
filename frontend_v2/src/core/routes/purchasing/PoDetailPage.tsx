@@ -8,6 +8,7 @@ import { Link as RouterLink, useNavigate, useParams } from "react-router";
 import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 
 import { QueryArea } from "../../app/QueryArea";
+import { DETAILS_TAB, docTabs, HistoryTabPanel, useDocTab, useHistoryCount } from "../history/tabs";
 import { canCancel, canEdit, canPay, canReturn, nextAction, statusKey, statusTone } from "./model/status";
 import { LinesCard, TotalsCard } from "./parts/DocCards";
 import { PaymentsCard, ReceiptsCard, ReturnsCard } from "./parts/HistoryCards";
@@ -100,8 +101,11 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
     ...(o.note ? [{ id: "note", label: t("purchasing.note"), value: o.note }] : []),
   ];
 
+  // Rincian | Riwayat (card HS1); the status track stays above the tabs.
+  const [tab, setTab] = useDocTab();
+  const historyCount = useHistoryCount("po", o.id);
   return (
-    <DetailPage.Root tabs={[]}>
+    <DetailPage.Root tabs={docTabs(t, historyCount)} value={tab} onValueChange={({ value }) => setTab(value)}>
       <DetailPage.Header
         back={{
           label: t("purchasing.title"),
@@ -118,6 +122,8 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
         actions={{ main, others, more }}
       />
       {k !== "voided" && <StatusTrack o={o} />}
+      <DetailPage.Tabs>
+      {tab === DETAILS_TAB ? (
       <DetailPage.Document
         side={
           <>
@@ -152,6 +158,10 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
           )}
         </DetailPage.Card>
       </DetailPage.Document>
+      ) : (
+        <HistoryTabPanel kind="po" id={o.id} />
+      )}
+      </DetailPage.Tabs>
     </DetailPage.Root>
   );
 }

@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -47,7 +48,10 @@ func (s *TableService) SplitEqual(
 				return errCartEmpty()
 			}
 		}
-		return tx.Model(bill).Update("split_parts", parts).Error
+		if err := tx.Model(bill).Update("split_parts", parts).Error; err != nil {
+			return err
+		}
+		return history.Record(ctx, tx, history.DocSale, bill.ID, history.SaleSplit, history.D{"parts": parts})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

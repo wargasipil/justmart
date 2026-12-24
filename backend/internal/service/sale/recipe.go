@@ -115,6 +115,15 @@ func consume(tx *gorm.DB, c consumption, warehouseID, userID string, now time.Ti
 		}
 		return nil
 	}
+	// Goods set aside on a Disiapkan supplier return are not sellable (RT1).
+	lotIDs := make([]string, 0, len(batches))
+	for _, b := range batches {
+		lotIDs = append(lotIDs, b.ID)
+	}
+	held, err := common.HeldByBatch(tx, warehouseID, lotIDs)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
 	// Stock FEFO skipped because its lot had expired (expired lots sort first).
 	var expired int64
 	var expiredOn time.Time
@@ -129,6 +138,7 @@ func consume(tx *gorm.DB, c consumption, warehouseID, userID string, now time.Ti
 			Scan(&avail).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		avail -= held[b.ID]
 		if avail <= 0 {
 			continue
 		}

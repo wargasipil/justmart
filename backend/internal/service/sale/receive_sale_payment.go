@@ -12,6 +12,7 @@ import (
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -132,10 +133,18 @@ func (s *SaleService) ReceiveSalePayment(
 		if err := tx.Create(&pay).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		left := sale.Total - sale.SettledAmount - req.Msg.Amount // what is still owed after this payment
 		if err := tx.Model(&sale).Update("settled_amount", sale.SettledAmount+req.Msg.Amount).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		return enqueueSalePaymentReceived(tx, &sale, &pay)
+		if err := enqueueSalePaymentReceived(tx, &sale, &pay); err != nil {
+			return err
+		}
+		// Riwayat: "Pembayaran Tempo diterima" (card HS1).
+		return recordSaleBy(tx, caller, sale.ID, history.SalePaymentReceived, history.D{
+			"amount": req.Msg.Amount, "source": source, "account": accountName(tx, accountID),
+			"remaining": left, "settled": left <= 0, "note": strings.TrimSpace(req.Msg.Note),
+		})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

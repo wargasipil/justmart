@@ -43,12 +43,13 @@ type FinancialAccountEntry struct {
 	WarehouseID        *string    `gorm:"type:uuid;column:warehouse_id"`
 	CategoryID         *string    `gorm:"type:uuid;column:category_id"` // INCOME / EXPENSE
 	Counterparty       string     `gorm:"not null;default:''"`
-	ReversalOf         *string    `gorm:"type:uuid;column:reversal_of"`    // the entry this one undoes
-	OriginalOccurredAt *time.Time `gorm:"column:original_occurred_at"`     // event-fed, moved out of a closed period
-	FixedAssetID       *string    `gorm:"type:uuid;column:fixed_asset_id"` // FIXED_ASSET
-	TaxPaymentID       *string    `gorm:"type:uuid;column:tax_payment_id"` // TAX_PAYMENT
-	ShiftID            *string    `gorm:"type:uuid;column:shift_id"`       // Selisih kas of a closed shift (card R4)
-	ShiftMoveID        *string    `gorm:"type:uuid;column:shift_move_id"`  // kas masuk / keluar of a shift
+	ReversalOf         *string    `gorm:"type:uuid;column:reversal_of"`        // the entry this one undoes
+	OriginalOccurredAt *time.Time `gorm:"column:original_occurred_at"`         // event-fed, moved out of a closed period
+	FixedAssetID       *string    `gorm:"type:uuid;column:fixed_asset_id"`     // FIXED_ASSET
+	TaxPaymentID       *string    `gorm:"type:uuid;column:tax_payment_id"`     // TAX_PAYMENT
+	ShiftID            *string    `gorm:"type:uuid;column:shift_id"`           // Selisih kas of a closed shift (card R4)
+	ShiftMoveID        *string    `gorm:"type:uuid;column:shift_move_id"`      // kas masuk / keluar of a shift
+	SupplierRefundID   *string    `gorm:"type:uuid;column:supplier_refund_id"` // SUPPLIER_REFUND (card RT1)
 	CreatedAt          time.Time
 }
 
@@ -105,7 +106,10 @@ type SupplierPayment struct {
 	PaidAt          time.Time `gorm:"not null;column:paid_at"`
 	Note            string    `gorm:"not null;default:''"`
 	UserID          string    `gorm:"not null;type:uuid;column:user_id"`
-	CreatedAt       time.Time
+	// CreditAmount is the part of Amount taken from the supplier credit
+	// (Saldo di pemasok, card RT1); the rest left AccountID (or outside).
+	CreditAmount int64 `gorm:"not null;default:0;column:credit_amount"`
+	CreatedAt    time.Time
 }
 
 func (SupplierPayment) TableName() string { return "supplier_payments" }

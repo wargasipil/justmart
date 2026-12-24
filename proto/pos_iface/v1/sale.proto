@@ -3,6 +3,7 @@ syntax = "proto3";
 package pos_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "history_iface/v1/history.proto";
 
 option go_package = "github.com/justmart/backend/gen/pos_iface/v1;posifacev1";
 
@@ -176,6 +177,8 @@ message Sale {
   string channel_ref = 56;
   int64 channel_commission = 57;
   string channel_account_id = 58;
+  // Who refunded the order (card HS1; empty for refunds before v2.1.0).
+  string refunded_by = 59;
 }
 
 // Dapur (card R8): where an order is in the kitchen.
@@ -462,7 +465,47 @@ service SaleService {
     option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
     option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
+  // The order's Riwayat (card HS1): what people did on it, newest first,
+  // paged. Same access as GetSale (a Kasir / Apoteker reads their own sale
+  // or a shared open order).
+  rpc ListSaleEvents(ListSaleEventsRequest) returns (ListSaleEventsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+  }
+  // RecordReceiptShared logs a receipt the browser handed out by itself
+  // (Kirim WA, or a browser print), so the order's Riwayat says who did it.
+  // A server print (PrintReceipt) logs itself. Same access as GetSale.
+  rpc RecordReceiptShared(RecordReceiptSharedRequest) returns (RecordReceiptSharedResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+  }
 }
+
+message ListSaleEventsRequest {
+  string sale_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListSaleEventsResponse {
+  repeated history_iface.v1.DocumentEvent events = 1;  // newest first
+  int32 total = 2;
+}
+
+enum ReceiptShareChannel {
+  RECEIPT_SHARE_CHANNEL_UNSPECIFIED = 0;
+  RECEIPT_SHARE_CHANNEL_WHATSAPP = 1;
+  RECEIPT_SHARE_CHANNEL_BROWSER_PRINT = 2;
+}
+message RecordReceiptSharedRequest {
+  string sale_id = 1;
+  ReceiptShareChannel channel = 2;
+}
+message RecordReceiptSharedResponse {}
 
 message SetOrderInfoRequest {
   string sale_id = 1;

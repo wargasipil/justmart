@@ -41,7 +41,8 @@
     "balance": "Balance",
     "time": "Time",
     "description": "Description",
-    "amount": "Amount"
+    "amount": "Amount",
+    "who": "By"
   },
   "holder": "held by {{holder}}",
   "use": {
@@ -129,6 +130,11 @@
     "kind": "Type",
     "period": "Period",
     "chipKind": "Type: {{value}}",
+    "who": "By",
+    "chipWho": "By: {{value}}",
+    "export": "Download (Excel)",
+    "exported": "{{n}} movements downloaded",
+    "exportFailed": "The movements could not be downloaded",
     "emptyHintKind": "Pick another type or clear the Type filter.",
     "emptyHintAll": "This account has no movements yet."
   },

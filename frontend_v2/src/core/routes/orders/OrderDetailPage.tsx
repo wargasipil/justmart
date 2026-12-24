@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { PaymentSource, type Sale, SaleStatus, TenderMethod } from "@gen/pos_iface/v1/sale_pb";
 
 import { QueryArea } from "../../app/QueryArea";
+import { DETAILS_TAB, docTabs, HistoryTabPanel, useDocTab, useHistoryCount } from "../history/tabs";
 import { useAuth } from "../../lib/auth";
 import { hasRole, MANAGERS } from "../../lib/roles";
 import { usePack } from "../../pack/active";
@@ -111,8 +112,11 @@ function SaleView({ s }: { s: Sale }) {
 
   const cash = s.paymentSource === PaymentSource.CASH;
   const paidAtTill = s.isCredit ? s.downPayment : s.paidAmount;
+  // Rincian | Riwayat (card HS1).
+  const [tab, setTab] = useDocTab();
+  const historyCount = useHistoryCount("sale", s.id);
   return (
-    <DetailPage.Root tabs={[]}>
+    <DetailPage.Root tabs={docTabs(t, historyCount)} value={tab} onValueChange={({ value }) => setTab(value)}>
       <DetailPage.Header
         back={{
           label: t(`${K}back`),
@@ -134,6 +138,8 @@ function SaleView({ s }: { s: Sale }) {
           <Alert.Title fontWeight="normal">{t(`${K}refundWindow`, { n: windowDays })}</Alert.Title>
         </Alert.Root>
       )}
+      <DetailPage.Tabs>
+      {tab === DETAILS_TAB ? (
       <DetailPage.Document
         side={
           <DetailPage.Card title={t(`${K}info`)} data-testid="card-info">
@@ -226,6 +232,10 @@ function SaleView({ s }: { s: Sale }) {
           <Fragment key={sec.id}>{sec.render(s)}</Fragment>
         ))}
       </DetailPage.Document>
+      ) : (
+        <HistoryTabPanel kind="sale" id={s.id} />
+      )}
+      </DetailPage.Tabs>
       {dialogs}
     </DetailPage.Root>
   );

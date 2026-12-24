@@ -3,47 +3,182 @@ syntax = "proto3";
 package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "history_iface/v1/history.proto";
 import "purchasing_iface/v1/order.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
 
-// Partial purchase return ("retur pembelian"): received goods sent back to the
-// supplier. Each line reverses a receipt line (one batch) via a negative
-// PURCHASE_RETURN stock movement, decrements received_qty, and drops the PO
-// outstanding by the returned value.
+// Supplier return ("Retur ke pemasok", card RT1; was the purchase return of
+// migration 00043). ONE model: a return starts from any lots of ONE supplier,
+// with or without a restock order, and moves
+//   Disiapkan (PREPARED) -> Dikirim (SENT) -> Selesai (DONE); Batal
+//   (CANCELLED) only while Disiapkan.
+// Disiapkan holds the qty on its lot (not sellable, still the shop's stock);
+// Dikirim moves it out (a PURCHASE_RETURN movement); each line is then settled
+// once (SettleSupplierReturn, in rounds) by replacement goods or an agreed
+// money amount; a gap is Kerugian retur.
+//
+// Returns made before 00085 (and by the old CreatePurchaseReturn, kept for the
+// /lama screens) are DONE, is_legacy, settled as Potong tagihan on their order.
+enum SupplierReturnStatus {
+  SUPPLIER_RETURN_STATUS_UNSPECIFIED = 0;
+  SUPPLIER_RETURN_STATUS_PREPARED = 1;   // Disiapkan
+  SUPPLIER_RETURN_STATUS_SENT = 2;       // Dikirim
+  SUPPLIER_RETURN_STATUS_DONE = 3;       // Selesai
+  SUPPLIER_RETURN_STATUS_CANCELLED = 4;  // Batal
+}
+
+enum ReturnReason {
+  RETURN_REASON_UNSPECIFIED = 0;
+  RETURN_REASON_DAMAGED = 1;     // Rusak
+  RETURN_REASON_EXPIRED = 2;     // Kedaluwarsa
+  RETURN_REASON_NOT_SELLING = 3; // Tidak laku
+  RETURN_REASON_OTHER = 4;       // Lainnya
+}
+
+// How a line was settled.
+enum ReturnSettleKind {
+  RETURN_SETTLE_KIND_UNSPECIFIED = 0; // still open
+  RETURN_SETTLE_KIND_REPLACE = 1;     // Ganti barang
+  RETURN_SETTLE_KIND_MONEY = 2;       // Uang / kredit
+}
+
+// The one money form of a settling round.
+enum ReturnMoneyForm {
+  RETURN_MONEY_FORM_UNSPECIFIED = 0; // no money this round (goods only)
+  RETURN_MONEY_FORM_REFUND = 1;      // Uang kembali, into a Kas & bank account
+  RETURN_MONEY_FORM_CREDIT = 2;      // Saldo di pemasok
+  RETURN_MONEY_FORM_BILL = 3;        // Potong tagihan on an unpaid order of this supplier
+}
+
 message PurchaseReturn {
   string id = 1;
   string return_no = 2;            // RTN-YYYY-NNNN
-  string purchase_order_id = 3;
+  string purchase_order_id = 3;    // "" = started from lots, no order
   string warehouse_id = 4;
-  string returned_at = 5;          // YYYY-MM-DD
+  string returned_at = 5;          // YYYY-MM-DD (Tanggal)
   string returned_by = 6;
-  string reason = 7;
+  string reason = 7;               // the old header reason (legacy returns)
   string note = 8;
-  int64  refund_amount = 9;        // Σ line (qty × unit_cost_price)
+  int64  refund_amount = 9;        // Nilai barang: sum of the line values
   int64  created_at = 10;
   repeated PurchaseReturnItem items = 11;
+
+  string supplier_id = 12;
+  string supplier_name = 13;
+  SupplierReturnStatus status = 14;
+  bool   is_legacy = 15;
+  int64  sent_at = 16;             // unix seconds, 0 = not sent
+  int64  done_at = 17;
+  int64  cancelled_at = 18;
+  string cancel_reason = 19;
+  string po_no = 20;
+  string warehouse_name = 21;
+  // Penyelesaian (S1): what the lines were settled as so far.
+  int64  replaced_amount = 22;     // Diganti (replacement goods' value)
+  int64  refunded_amount = 23;     // Uang kembali
+  int64  credit_amount = 24;       // Saldo di pemasok
+  int64  bill_amount = 25;         // Potong tagihan
+  int64  loss_amount = 26;         // Kerugian retur
+  int64  open_amount = 27;         // Belum selesai (value of the open lines)
+  int32  line_count = 28;
+  int32  open_line_count = 29;
+  // A SENT return with an open line 14 days or more after it was sent (the
+  // bell's reminder for Pemilik + Admin; red in the list).
+  bool   overdue = 30;
+  int32  days_since_sent = 31;
+  repeated PurchaseReturnSettlement settlements = 32;  // GetPurchaseReturn only
+  string sent_by = 33;
+  string cancelled_by = 34;
 }
 
 message PurchaseReturnItem {
   string id = 1;
   string purchase_return_id = 2;
-  string purchase_receipt_item_id = 3;
+  string purchase_receipt_item_id = 3;  // "" = not from an order line
   string purchase_order_item_id = 4;
   string product_id = 5;
   string batch_id = 6;
   int32  qty = 7;                  // BASE units returned
-  int64  unit_cost_price = 8;      // per BASE unit
-  string unit_name = 9;
+  int64  unit_cost_price = 8;      // per BASE unit (the lot's cost)
+  string unit_name = 9;            // the unit the qty was entered in
   int64  unit_factor = 10;
+
+  ReturnReason reason_code = 11;
+  string reason = 12;              // stored word (RUSAK ...) or an old return's text
+  string note = 13;
+  int64  value_amount = 14;        // Nilai barang of this line
+  string product_name = 15;
+  string product_sku = 16;
+  string batch_number = 17;
+  string expiry_date = 18;
+  string settlement_id = 19;       // "" = open
+  ReturnSettleKind settle_kind = 20;
+  int64  settled_amount = 21;      // replacement value or agreed money
+  int64  loss_amount = 22;
+  string replacement_product_id = 23;
+  string replacement_product_name = 24;
+  string replacement_batch_id = 25;
+  int32  replacement_qty = 26;     // BASE units
+}
+
+// One "Selesaikan" round.
+message PurchaseReturnSettlement {
+  string id = 1;
+  string purchase_return_id = 2;
+  ReturnMoneyForm money_form = 3;
+  string account_id = 4;
+  string purchase_order_id = 5;
+  string po_no = 6;
+  int64  money_amount = 7;
+  int64  replaced_amount = 8;
+  int64  loss_amount = 9;
+  int64  settled_at = 10;          // unix seconds
+  string note = 11;
+  string user_id = 12;
+  int64  created_at = 13;
 }
 
 message ReturnLineInput {
   string purchase_receipt_item_id = 1;
-  int32  qty = 2;                  // qty in the receipt line's purchasable unit (× unit_factor → base)
+  int32  qty = 2;                  // qty in the receipt line's purchasable unit (x unit_factor = base)
+}
+
+// A line of a new supplier return: one lot, a qty in any of the product's
+// active units (unit "" = base), at most what the lot has free in the
+// return's warehouse.
+message SupplierReturnLineInput {
+  string batch_id = 1;
+  int32  qty = 2;
+  string product_unit_id = 3;
+  ReturnReason reason = 4;
+  string note = 5;
+  // Optional: the order line this lot arrived on (the order page's "Retur
+  // barang"); it must be a receipt line of this lot.
+  string purchase_receipt_item_id = 6;
+}
+
+// How one open line is settled this round.
+message SettleLineInput {
+  string item_id = 1;
+  ReturnSettleKind kind = 2;
+  // REPLACE: the goods received instead. Product "" (or the same product) =
+  // at the line's cost: value = the replaced base qty x that cost, at most
+  // the line's value. Another product needs value_amount (Nilai disepakati,
+  // at most the line's value); its lot costs value / base qty.
+  string replacement_product_id = 3;
+  int32  qty = 4;                  // in product_unit_id ("" = base)
+  string product_unit_id = 5;
+  string batch_number = 6;
+  string expiry_date = 7;          // YYYY-MM-DD ("" = the product's default / none)
+  // REPLACE with another product: the agreed value. MONEY: the amount the
+  // supplier agreed (may be below the line's value, never above).
+  int64  value_amount = 8;
 }
 
 service PurchaseReturnService {
+  // Kept for the old screens (/lama): a return of received order lines that
+  // leaves at once and lowers the order's bill (DONE, Potong tagihan).
   rpc CreatePurchaseReturn(CreatePurchaseReturnRequest) returns (CreatePurchaseReturnResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
@@ -56,6 +191,63 @@ service PurchaseReturnService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
+  // Counts per status chip + the open value, honoring ListPurchaseReturns'
+  // filters (minus the status itself).
+  rpc GetPurchaseReturnsSummary(GetPurchaseReturnsSummaryRequest) returns (GetPurchaseReturnsSummaryResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Disiapkan: the qty is held on its lots.
+  rpc CreateSupplierReturn(CreateSupplierReturnRequest) returns (CreateSupplierReturnResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Dikirim: the held goods leave (PURCHASE_RETURN movements).
+  rpc SendSupplierReturn(SendSupplierReturnRequest) returns (SendSupplierReturnResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Batal (only Disiapkan): the hold is released.
+  rpc CancelSupplierReturn(CancelSupplierReturnRequest) returns (CancelSupplierReturnResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Selesaikan (only Dikirim, repeatable until nothing is open).
+  rpc SettleSupplierReturn(SettleSupplierReturnRequest) returns (SettleSupplierReturnResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Saldo di pemasok: balance + the supplier's return tiles (S5).
+  rpc GetSupplierCredit(GetSupplierCreditRequest) returns (GetSupplierCreditResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  rpc ListSupplierCreditEntries(ListSupplierCreditEntriesRequest) returns (ListSupplierCreditEntriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Cairkan saldo: the supplier pays the credit out into an account.
+  rpc CashOutSupplierCredit(CashOutSupplierCreditRequest) returns (CashOutSupplierCreditResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // The return's Riwayat (card HS1): created, dikirim, each settlement
+  // round, selesai, batal; newest first, paged. Same roles as
+  // GetPurchaseReturn.
+  rpc ListPurchaseReturnEvents(ListPurchaseReturnEventsRequest) returns (ListPurchaseReturnEventsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+message ListPurchaseReturnEventsRequest {
+  string purchase_return_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListPurchaseReturnEventsResponse {
+  repeated history_iface.v1.DocumentEvent events = 1;  // newest first
+  int32 total = 2;
 }
 
 message CreatePurchaseReturnRequest {
@@ -71,23 +263,167 @@ message ListPurchaseReturnsRequest {
   string purchase_order_id = 1;
   int32 limit = 2;
   int32 offset = 3;
+  string supplier_id = 4;
+  // Empty = every status. needs_action (Perlu tindakan) = Disiapkan + Dikirim
+  // with something open; it wins over statuses.
+  repeated SupplierReturnStatus statuses = 5;
+  bool needs_action = 6;
+  string query = 7;                // return no. or supplier name
+  int64 from_unix = 8;             // created_at in [from, to); 0 = open bound
+  int64 to_unix = 9;
+  bool overdue_only = 10;          // the bell: SENT, open, sent 14+ days ago
+  string batch_id = 11;            // returns with a line on this lot
 }
 message ListPurchaseReturnsResponse {
   repeated PurchaseReturn returns = 1;
   int32 total = 2;
 }
 
+message GetPurchaseReturnsSummaryRequest {
+  string supplier_id = 1;
+  string query = 2;
+  int64 from_unix = 3;
+  int64 to_unix = 4;
+}
+message GetPurchaseReturnsSummaryResponse {
+  int32 needs_action = 1;
+  int32 prepared = 2;
+  int32 sent = 3;
+  int32 done = 4;
+  int32 cancelled = 5;
+  int32 all = 6;
+  int64 open_amount = 7;     // Belum selesai over the open returns
+  int32 overdue = 8;
+}
+
 message GetPurchaseReturnRequest { string id = 1; }
 message GetPurchaseReturnResponse { PurchaseReturn purchase_return = 1; }
 
-// ---- Typed errors (docs/errors.md, card E4) ----
-// (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+message CreateSupplierReturnRequest {
+  string supplier_id = 1;          // "" = the lots' supplier
+  string warehouse_id = 2;         // "" = the caller's active warehouse
+  string returned_at = 3;          // YYYY-MM-DD, "" = today
+  string note = 4;
+  repeated SupplierReturnLineInput lines = 5;
+  string purchase_order_id = 6;    // optional: started from this order
+}
+message CreateSupplierReturnResponse { PurchaseReturn purchase_return = 1; }
+
+message SendSupplierReturnRequest {
+  string id = 1;
+  int64 sent_on = 2;               // unix seconds, 0 = now; never in the future
+}
+message SendSupplierReturnResponse { PurchaseReturn purchase_return = 1; }
+
+message CancelSupplierReturnRequest {
+  string id = 1;
+  string reason = 2;
+}
+message CancelSupplierReturnResponse { PurchaseReturn purchase_return = 1; }
+
+message SettleSupplierReturnRequest {
+  string id = 1;
+  repeated SettleLineInput lines = 2;   // lines not named stay open (Nanti)
+  ReturnMoneyForm money_form = 3;       // required when a line is MONEY
+  string account_id = 4;                // REFUND
+  string purchase_order_id = 5;         // BILL
+  int64 settled_on = 6;                 // unix seconds, 0 = now
+  string note = 7;
+}
+message SettleSupplierReturnResponse { PurchaseReturn purchase_return = 1; }
+
+// One line of a supplier's credit history.
+enum SupplierCreditKind {
+  SUPPLIER_CREDIT_KIND_UNSPECIFIED = 0;
+  SUPPLIER_CREDIT_KIND_RETURN = 1;   // in: a settled return (Saldo di pemasok)
+  SUPPLIER_CREDIT_KIND_PAYMENT = 2;  // out: used on a payment (Bayar)
+  SUPPLIER_CREDIT_KIND_CASHOUT = 3;  // out: Cairkan saldo
+}
+message SupplierCreditEntry {
+  string id = 1;
+  string supplier_id = 2;
+  SupplierCreditKind kind = 3;
+  int64 amount = 4;                  // signed: + in, - out
+  int64 balance_after = 5;           // the balance right after this entry
+  int64 occurred_at = 6;
+  string purchase_return_id = 7;
+  string return_no = 8;
+  string supplier_payment_id = 9;
+  string purchase_order_id = 10;
+  string po_no = 11;
+  string account_id = 12;            // CASHOUT: where the money went
+  string note = 13;
+  string user_id = 14;
+}
+
+message GetSupplierCreditRequest { string supplier_id = 1; }
+message GetSupplierCreditResponse {
+  string supplier_id = 1;
+  int64 balance = 2;                 // Saldo di pemasok
+  int64 open_returns_amount = 3;     // Retur belum selesai (value)
+  int32 open_returns = 4;
+  int64 loss_this_year = 5;          // Kerugian retur (tahun ini)
+}
+
+message ListSupplierCreditEntriesRequest {
+  string supplier_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListSupplierCreditEntriesResponse {
+  repeated SupplierCreditEntry entries = 1;   // newest first
+  int32 total = 2;
+}
+
+message CashOutSupplierCreditRequest {
+  string supplier_id = 1;
+  string account_id = 2;           // required: the money comes into it
+  int64 amount = 3;
+  int64 received_on = 4;           // unix seconds, 0 = now; never future, never in closed books
+  string note = 5;
+}
+message CashOutSupplierCreditResponse {
+  int64 balance = 1;
+  SupplierCreditEntry entry = 2;
+}
+
+// ---- Typed errors (docs/errors.md, cards E4 + RT1) ----
+// (More returned than the lot has free = CommonErr.lot_insufficient_stock.)
 message ReturnLineErr { string purchase_receipt_item_id = 1; string product_name = 2; }
+// The return is not in the status the action needs.
+message ReturnStatusErr { string purchase_return_id = 1; string return_no = 2; string status = 3; }
+// A lot from another supplier than the return's (one supplier per return).
+message ReturnSupplierMismatchErr {
+  string batch_id = 1; string batch_number = 2; string product_name = 3;
+  string supplier_id = 4; string supplier_name = 5; string other_supplier_name = 6;
+}
+// The same lot twice on one return.
+message ReturnBatchDuplicateErr { string batch_id = 1; string batch_number = 2; string product_name = 3; }
+// A line that is already settled, or not a line of this return.
+message ReturnItemErr { string item_id = 1; string product_name = 2; }
+// A settled value above what the line is worth.
+message ReturnSettleOverErr { string item_id = 1; string product_name = 2; int64 value_amount = 3; int64 requested_amount = 4; }
+// Potong tagihan on an order of another supplier / a voided order, or above
+// what it still owes.
+message ReturnBillOrderErr { string purchase_order_id = 1; string po_no = 2; string supplier_name = 3; int64 outstanding_amount = 4; int64 requested_amount = 5; }
+// More supplier credit asked for than the supplier holds.
+message SupplierCreditShortErr { string supplier_id = 1; string supplier_name = 2; int64 balance_amount = 3; int64 requested_amount = 4; }
 
 message PurchaseReturnServiceErr {
   oneof error {
     OrderStatusErr not_returnable = 1;
     ReturnLineErr duplicate_line = 2;
     ReturnLineErr no_batch = 3;
+    ReturnStatusErr not_sendable = 4;
+    ReturnStatusErr not_cancellable = 5;
+    ReturnStatusErr not_settleable = 6;
+    ReturnSupplierMismatchErr supplier_mismatch = 7;
+    ReturnBatchDuplicateErr duplicate_batch = 8;
+    ReturnItemErr item_settled = 9;
+    ReturnItemErr item_not_found = 10;
+    ReturnSettleOverErr settle_over = 11;
+    ReturnBillOrderErr bill_order = 12;
+    ReturnBillOrderErr bill_over = 13;
+    SupplierCreditShortErr credit_short = 14;
   }
 }

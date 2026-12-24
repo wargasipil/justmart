@@ -74,6 +74,8 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		"/pos_iface.v1.KitchenService/ReprintTicket",
 		"/pos_iface.v1.SaleService/AddItem",
 		"/pos_iface.v1.SaleService/GetSale",
+		// The order's Riwayat, same access as GetSale (card HS1).
+		"/pos_iface.v1.SaleService/ListSaleEvents",
 		"/pos_iface.v1.SaleService/RemoveItem",
 		"/pos_iface.v1.SaleService/SendSale",
 		"/pos_iface.v1.SaleService/SetItemOptions",

@@ -26,6 +26,13 @@ import (
 //	stock PURCHASE from a PO receipt       persediaan +   utang usaha +
 //	stock PURCHASE_RETURN                  persediaan -   utang usaha -
 //	stock PURCHASE entered by hand         persediaan +   modal + (goods the owner put in)
+//	supplier return sent (card RT1)        persediaan -   piutang pemasok + (the lots' cost, until settled)
+//	supplier return line settled           piutang pemasok - (that cost); persediaan + (replacement lot),
+//	                                       cash + (Uang kembali) | saldo pemasok + | utang usaha - (Potong tagihan);
+//	                                       profit - (Kerugian retur: the rest)
+//	supplier credit used on a payment      saldo pemasok - utang usaha -
+//	Cairkan saldo                          cash +      saldo pemasok -
+//	(the legacy returns, before 00085: the untagged PURCHASE_RETURN row above)
 //	supplier payment                       cash -      utang usaha - (per PO; overpaid = uang muka)
 //	fixed asset bought from an account     cash -      aset tetap +
 //	fixed asset paid by the owner          aset tetap + modal +
@@ -95,9 +102,12 @@ func stockSums(db *gorm.DB, a, b time.Time) ([]stockRow, error) {
 		Joins("JOIN batches b ON b.id = sm.batch_id").
 		Joins("LEFT JOIN " + receiptLots + " pri ON pri.batch_id = sm.batch_id")
 	q = rangeQ(q, "sm.created_at", a, b)
-	err := q.Select("sm.type AS type, CASE WHEN pri.batch_id IS NOT NULL THEN 1 ELSE 0 END AS receipt, " +
+	// A supplier return's movements (card RT1: goods sent back, replacement
+	// received) are their own type: their other side is the supplier.
+	typ := "CASE WHEN sm.purchase_return_item_id IS NOT NULL THEN '" + supplierReturnType + "' ELSE sm.type END"
+	err := q.Select(typ + " AS type, CASE WHEN pri.batch_id IS NOT NULL THEN 1 ELSE 0 END AS receipt, " +
 		"CASE WHEN sm.qty > 0 THEN 1 ELSE 0 END AS up, COALESCE(SUM(sm.qty * b.cost_price), 0) AS total").
-		Group("sm.type, CASE WHEN pri.batch_id IS NOT NULL THEN 1 ELSE 0 END, CASE WHEN sm.qty > 0 THEN 1 ELSE 0 END").
+		Group(typ + ", CASE WHEN pri.batch_id IS NOT NULL THEN 1 ELSE 0 END, CASE WHEN sm.qty > 0 THEN 1 ELSE 0 END").
 		Scan(&rows).Error
 	return rows, err
 }
@@ -145,7 +155,7 @@ func profitOf(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, cats map[str
 		switch r.Type {
 		case "SALE", "RETURN":
 			is.Cogs -= r.Total
-		case "PURCHASE", "PURCHASE_RETURN", "TRANSFER_IN", "TRANSFER_OUT":
+		case "PURCHASE", "PURCHASE_RETURN", "TRANSFER_IN", "TRANSFER_OUT", supplierReturnType:
 			// balance-sheet only
 		default: // ADJUSTMENT, WRITE_OFF and anything else that changes stock
 			if r.Up == 1 {
@@ -156,6 +166,11 @@ func profitOf(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, cats map[str
 		}
 	}
 	is.GrossProfit = is.NetRevenue - is.Cogs
+
+	// Kerugian retur: supplier-return lines settled in the range.
+	if is.ReturnLosses, err = returnLosses(db, a, b); err != nil {
+		return nil, err
+	}
 
 	ledger, err := ledgerSums(db, a, b)
 	if err != nil {
@@ -191,7 +206,7 @@ func profitOf(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, cats map[str
 	for _, e := range is.Expenses {
 		expTotal += e.Amount
 	}
-	is.TotalOperatingExpenses = expTotal + is.TransferFees + is.InventoryLoss + is.Depreciation
+	is.TotalOperatingExpenses = expTotal + is.TransferFees + is.InventoryLoss + is.Depreciation + is.ReturnLosses
 	is.OperatingProfit = is.GrossProfit - is.TotalOperatingExpenses
 	var incTotal int64
 	for _, e := range is.OtherIncome {
@@ -331,7 +346,15 @@ func positionAt(db *gorm.DB, rule TaxRule, assets []model.FixedAsset, t time.Tim
 	for _, p := range adv {
 		bs.SupplierAdvances += p.Amount
 	}
-	bs.TotalCurrentAssets = bs.TotalCash + bs.Receivables + bs.Inventory + bs.SupplierAdvances
+	// What suppliers owe the shop (card RT1).
+	sup, err := supplierReceivablesAt(db, t)
+	if err != nil {
+		return nil, err
+	}
+	notes.SupplierReceivablesBySupplier = sup.bySupplier
+	bs.ReturnsInTransit, bs.SupplierCredit = sup.inTransit, sup.credit
+	bs.SupplierReceivables = sup.inTransit + sup.credit
+	bs.TotalCurrentAssets = bs.TotalCash + bs.Receivables + bs.Inventory + bs.SupplierAdvances + bs.SupplierReceivables
 
 	// Fixed assets per category; owner-paid ones are capital.
 	groups := map[string]*financeifacev1.FixedAssetGroup{}
@@ -428,7 +451,7 @@ func cashOutside(db *gorm.DB, t time.Time) (int64, error) {
 	}
 	expected := completed + payments - refunded - refundedPayments
 
-	var posted, supplierPosted, supplierPaid int64
+	var posted, supplierPosted, supplierPaid, refundsPosted, refunds int64
 	if err := db.Model(&model.FinancialAccountEntry{}).Select("COALESCE(SUM(amount), 0)").
 		Where("occurred_at < ? AND kind IN ?", t, []string{"SALE", "RECEIVABLE", "SALE_REFUND"}).Scan(&posted).Error; err != nil {
 		return 0, err
@@ -437,12 +460,22 @@ func cashOutside(db *gorm.DB, t time.Time) (int64, error) {
 		Where("occurred_at < ? AND kind = ?", t, "SUPPLIER_PAYMENT").Scan(&supplierPosted).Error; err != nil {
 		return 0, err
 	}
-	if err := db.Model(&model.SupplierPayment{}).Select("COALESCE(SUM(amount), 0)").
+	// The part of a payment taken from supplier credit never was money.
+	if err := db.Model(&model.SupplierPayment{}).Select("COALESCE(SUM(amount - credit_amount), 0)").
 		Where("paid_at < ?", t).Scan(&supplierPaid).Error; err != nil {
 		return 0, err
 	}
+	// Money suppliers paid back (card RT1) and what the ledger posted of it.
+	if err := db.Model(&model.SupplierRefund{}).Select("COALESCE(SUM(amount), 0)").
+		Where("received_at < ?", t).Scan(&refunds).Error; err != nil {
+		return 0, err
+	}
+	if err := db.Model(&model.FinancialAccountEntry{}).Select("COALESCE(SUM(amount), 0)").
+		Where("occurred_at < ? AND kind = ?", t, "SUPPLIER_REFUND").Scan(&refundsPosted).Error; err != nil {
+		return 0, err
+	}
 	// supplierPosted is negative: what left the accounts for suppliers.
-	return (expected - posted) - (supplierPaid + supplierPosted), nil
+	return (expected - posted) - (supplierPaid + supplierPosted) + (refunds - refundsPosted), nil
 }
 
 // receivablesAt lists what each customer still owed at t on credit sales.
@@ -515,7 +548,9 @@ func payablesAt(db *gorm.DB, t time.Time) (payables, advances []*financeifacev1.
 		Joins("JOIN batches b ON b.id = sm.batch_id").
 		Joins("JOIN purchase_receipt_items pri ON pri.batch_id = sm.batch_id").
 		Joins("JOIN purchase_receipts pr ON pr.id = pri.purchase_receipt_id").
-		Where("sm.created_at < ? AND sm.type IN ?", t, []string{"PURCHASE", "PURCHASE_RETURN"}).
+		// A supplier return's own movements (card RT1) settle with the
+		// supplier, not through the order they once arrived on.
+		Where("sm.created_at < ? AND sm.type IN ? AND sm.purchase_return_item_id IS NULL", t, []string{"PURCHASE", "PURCHASE_RETURN"}).
 		Select("pr.purchase_order_id AS purchase_order_id, COALESCE(SUM(sm.qty * b.cost_price), 0) AS total").
 		Group("pr.purchase_order_id").Scan(&received).Error; err != nil {
 		return nil, nil, err
@@ -534,6 +569,22 @@ func payablesAt(db *gorm.DB, t time.Time) (payables, advances []*financeifacev1.
 		perPO[r.PurchaseOrderID] += r.Total
 	}
 	for _, p := range paid {
+		perPO[p.PurchaseOrderID] -= p.Total
+	}
+	// Potong tagihan of supplier returns (card RT1; the legacy returns are
+	// in the untagged PURCHASE_RETURN movements above).
+	var billed []struct {
+		PurchaseOrderID string
+		Total           int64
+	}
+	if err = db.Table("purchase_return_settlements s").
+		Joins("JOIN purchase_returns r ON r.id = s.purchase_return_id").
+		Where("s.money_form = ? AND s.settled_at < ? AND s.purchase_order_id IS NOT NULL AND NOT r.is_legacy", "BILL", t).
+		Select("s.purchase_order_id AS purchase_order_id, COALESCE(SUM(s.money_amount), 0) AS total").
+		Group("s.purchase_order_id").Scan(&billed).Error; err != nil {
+		return nil, nil, err
+	}
+	for _, p := range billed {
 		perPO[p.PurchaseOrderID] -= p.Total
 	}
 	if len(perPO) == 0 {

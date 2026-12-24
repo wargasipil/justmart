@@ -99,12 +99,18 @@ func (s *SaleService) RefundSale(
 			"refund_reason":    req.Msg.Reason,
 			"refund_restocked": req.Msg.Restock,
 			"refund_shift_id":  refundShift,
+			"refunded_by":      caller.UserID,
 		}).Error; err != nil {
 			return err
 		}
 		// Keuangan: the refund leaves the account this warehouse sends the
 		// sale's payment source to (outbox, same transaction).
-		return enqueueSaleRefunded(tx, &sale, now)
+		if err := enqueueSaleRefunded(tx, &sale, now, caller.UserID); err != nil {
+			return err
+		}
+		// Riwayat: "Refund N item · Rp", the lines, reason, restocked, the
+		// money paid back and from which account (card HS1).
+		return recordSaleRefunded(tx, caller, &sale, items, req.Msg.Reason, req.Msg.Restock)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

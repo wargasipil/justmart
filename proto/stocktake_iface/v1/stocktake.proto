@@ -50,6 +50,9 @@ message StocktakeLine {
   string disposition_note = 14;
 
   int32 variance = 15;           // counted_qty - expected_qty (0 if uncounted)
+  // Base units set aside on a Disiapkan supplier return (card RT1): not on
+  // the shelf, so expected_qty leaves them out and they are shown apart.
+  int32 held_qty = 16;
 }
 
 service StocktakeService {

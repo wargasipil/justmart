@@ -11,6 +11,7 @@ import (
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -123,7 +124,13 @@ func (p *PurchaseOrders) CreatePurchaseOrder(
 		if err := enqueuePOChanged(tx, po.ID); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		return nil
+		// Riwayat: "PO dibuat (draf) · N barang · total", or "dari salinan PO-x".
+		detail := history.D{"lines": len(items), "total": po.OrderedTotal}
+		if from := poNoOf(tx, req.Msg.CopiedFromId); from != "" {
+			detail["copied_from"] = from
+			detail["copied_from_id"] = req.Msg.CopiedFromId
+		}
+		return recordPO(ctx, tx, po.ID, history.POCreated, detail)
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

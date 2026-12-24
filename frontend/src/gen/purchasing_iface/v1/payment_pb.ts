@@ -7,13 +7,15 @@ import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2
 import { file_auth_iface_v1_policy } from "../../auth_iface/v1/policy_pb";
 import type { OrderStatusErr } from "./order_pb";
 import { file_purchasing_iface_v1_order } from "./order_pb";
+import type { SupplierCreditShortErr } from "./return_pb";
+import { file_purchasing_iface_v1_return } from "./return_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file purchasing_iface/v1/payment.proto.
  */
 export const file_purchasing_iface_v1_payment: GenFile = /*@__PURE__*/
-  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3BheW1lbnQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEilAEKD1N1cHBsaWVyQmFsYW5jZRITCgtzdXBwbGllcl9pZBgBIAEoCRIVCg1zdXBwbGllcl9uYW1lGAIgASgJEhUKDW9yZGVyZWRfdG90YWwYAyABKAMSEgoKcGFpZF90b3RhbBgEIAEoAxITCgtvdXRzdGFuZGluZxgFIAEoAxIVCg1vcGVuX3BvX2NvdW50GAYgASgFInIKElBheVB1cmNoYXNlUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSDAoEbm90ZRgDIAEoCRISCgphY2NvdW50X2lkGAQgASgJEg8KB3BhaWRfb24YBSABKAMiWgoTUGF5UHVyY2hhc2VSZXNwb25zZRIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRITCgtwYWlkX2Ftb3VudBgCIAEoAxITCgtvdXRzdGFuZGluZxgDIAEoAyI2ChpHZXRTdXBwbGllckJhbGFuY2VzUmVxdWVzdBIYChBvbmx5X291dHN0YW5kaW5nGAEgASgIIlUKG0dldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZRI2CghiYWxhbmNlcxgBIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJCYWxhbmNlIqABCg9TdXBwbGllclBheW1lbnQSCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhIKCmFjY291bnRfaWQYBCABKAkSDwoHcGFpZF9hdBgFIAEoAxIMCgRub3RlGAYgASgJEg8KB3VzZXJfaWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoAyJXChtMaXN0U3VwcGxpZXJQYXltZW50c1JlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFbGltaXQYAiABKAUSDgoGb2Zmc2V0GAMgASgFImUKHExpc3RTdXBwbGllclBheW1lbnRzUmVzcG9uc2USNgoIcGF5bWVudHMYASADKAsyJC5wdXJjaGFzaW5nX2lmYWNlLnYxLlN1cHBsaWVyUGF5bWVudBINCgV0b3RhbBgCIAEoBSJ0ChJQdXJjaGFzZU92ZXJwYXlFcnISGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDQoFcG9fbm8YAiABKAkSGAoQcmVxdWVzdGVkX2Ftb3VudBgDIAEoAxIaChJvdXRzdGFuZGluZ19hbW91bnQYBCABKAMiKgoZUGF5bWVudEFjY291bnRSZXF1aXJlZEVychINCgVmaWVsZBgBIAEoCSLmAQoZUHVyY2hhc2VQYXltZW50U2VydmljZUVychI4Cglwb192b2lkZWQYASABKAsyIy5wdXJjaGFzaW5nX2lmYWNlLnYxLk9yZGVyU3RhdHVzRXJySAASOgoHb3ZlcnBheRgCIAEoCzInLnB1cmNoYXNpbmdfaWZhY2UudjEuUHVyY2hhc2VPdmVycGF5RXJySAASSgoQYWNjb3VudF9yZXF1aXJlZBgDIAEoCzIuLnB1cmNoYXNpbmdfaWZhY2UudjEuUGF5bWVudEFjY291bnRSZXF1aXJlZEVyckgAQgcKBWVycm9yMosDChZQdXJjaGFzZVBheW1lbnRTZXJ2aWNlEmgKC1BheVB1cmNoYXNlEicucHVyY2hhc2luZ19pZmFjZS52MS5QYXlQdXJjaGFzZVJlcXVlc3QaKC5wdXJjaGFzaW5nX2lmYWNlLnYxLlBheVB1cmNoYXNlUmVzcG9uc2UiBoq1GAIBAhKAAQoTR2V0U3VwcGxpZXJCYWxhbmNlcxIvLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0U3VwcGxpZXJCYWxhbmNlc1JlcXVlc3QaMC5wdXJjaGFzaW5nX2lmYWNlLnYxLkdldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZSIGirUYAgECEoMBChRMaXN0U3VwcGxpZXJQYXltZW50cxIwLnB1cmNoYXNpbmdfaWZhY2UudjEuTGlzdFN1cHBsaWVyUGF5bWVudHNSZXF1ZXN0GjEucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0U3VwcGxpZXJQYXltZW50c1Jlc3BvbnNlIgaKtRgCAQJCR1pFZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi9wdXJjaGFzaW5nX2lmYWNlL3YxO3B1cmNoYXNpbmdpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order]);
+  fileDesc("CiFwdXJjaGFzaW5nX2lmYWNlL3YxL3BheW1lbnQucHJvdG8SE3B1cmNoYXNpbmdfaWZhY2UudjEilAEKD1N1cHBsaWVyQmFsYW5jZRITCgtzdXBwbGllcl9pZBgBIAEoCRIVCg1zdXBwbGllcl9uYW1lGAIgASgJEhUKDW9yZGVyZWRfdG90YWwYAyABKAMSEgoKcGFpZF90b3RhbBgEIAEoAxITCgtvdXRzdGFuZGluZxgFIAEoAxIVCg1vcGVuX3BvX2NvdW50GAYgASgFIokBChJQYXlQdXJjaGFzZVJlcXVlc3QSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYASABKAkSDgoGYW1vdW50GAIgASgDEgwKBG5vdGUYAyABKAkSEgoKYWNjb3VudF9pZBgEIAEoCRIPCgdwYWlkX29uGAUgASgDEhUKDWNyZWRpdF9hbW91bnQYBiABKAMicgoTUGF5UHVyY2hhc2VSZXNwb25zZRIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRITCgtwYWlkX2Ftb3VudBgCIAEoAxITCgtvdXRzdGFuZGluZxgDIAEoAxIWCg5jcmVkaXRfYmFsYW5jZRgEIAEoAyI2ChpHZXRTdXBwbGllckJhbGFuY2VzUmVxdWVzdBIYChBvbmx5X291dHN0YW5kaW5nGAEgASgIIlUKG0dldFN1cHBsaWVyQmFsYW5jZXNSZXNwb25zZRI2CghiYWxhbmNlcxgBIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJCYWxhbmNlIrcBCg9TdXBwbGllclBheW1lbnQSCgoCaWQYASABKAkSGQoRcHVyY2hhc2Vfb3JkZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhIKCmFjY291bnRfaWQYBCABKAkSDwoHcGFpZF9hdBgFIAEoAxIMCgRub3RlGAYgASgJEg8KB3VzZXJfaWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoAxIVCg1jcmVkaXRfYW1vdW50GAkgASgDIlcKG0xpc3RTdXBwbGllclBheW1lbnRzUmVxdWVzdBIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUiZQocTGlzdFN1cHBsaWVyUGF5bWVudHNSZXNwb25zZRI2CghwYXltZW50cxgBIAMoCzIkLnB1cmNoYXNpbmdfaWZhY2UudjEuU3VwcGxpZXJQYXltZW50Eg0KBXRvdGFsGAIgASgFInQKElB1cmNoYXNlT3ZlcnBheUVychIZChFwdXJjaGFzZV9vcmRlcl9pZBgBIAEoCRINCgVwb19ubxgCIAEoCRIYChByZXF1ZXN0ZWRfYW1vdW50GAMgASgDEhoKEm91dHN0YW5kaW5nX2Ftb3VudBgEIAEoAyIqChlQYXltZW50QWNjb3VudFJlcXVpcmVkRXJyEg0KBWZpZWxkGAEgASgJIqsCChlQdXJjaGFzZVBheW1lbnRTZXJ2aWNlRXJyEjgKCXBvX3ZvaWRlZBgBIAEoCzIjLnB1cmNoYXNpbmdfaWZhY2UudjEuT3JkZXJTdGF0dXNFcnJIABI6CgdvdmVycGF5GAIgASgLMicucHVyY2hhc2luZ19pZmFjZS52MS5QdXJjaGFzZU92ZXJwYXlFcnJIABJKChBhY2NvdW50X3JlcXVpcmVkGAMgASgLMi4ucHVyY2hhc2luZ19pZmFjZS52MS5QYXltZW50QWNjb3VudFJlcXVpcmVkRXJySAASQwoMY3JlZGl0X3Nob3J0GAQgASgLMisucHVyY2hhc2luZ19pZmFjZS52MS5TdXBwbGllckNyZWRpdFNob3J0RXJySABCBwoFZXJyb3IyiwMKFlB1cmNoYXNlUGF5bWVudFNlcnZpY2USaAoLUGF5UHVyY2hhc2USJy5wdXJjaGFzaW5nX2lmYWNlLnYxLlBheVB1cmNoYXNlUmVxdWVzdBooLnB1cmNoYXNpbmdfaWZhY2UudjEuUGF5UHVyY2hhc2VSZXNwb25zZSIGirUYAgECEoABChNHZXRTdXBwbGllckJhbGFuY2VzEi8ucHVyY2hhc2luZ19pZmFjZS52MS5HZXRTdXBwbGllckJhbGFuY2VzUmVxdWVzdBowLnB1cmNoYXNpbmdfaWZhY2UudjEuR2V0U3VwcGxpZXJCYWxhbmNlc1Jlc3BvbnNlIgaKtRgCAQISgwEKFExpc3RTdXBwbGllclBheW1lbnRzEjAucHVyY2hhc2luZ19pZmFjZS52MS5MaXN0U3VwcGxpZXJQYXltZW50c1JlcXVlc3QaMS5wdXJjaGFzaW5nX2lmYWNlLnYxLkxpc3RTdXBwbGllclBheW1lbnRzUmVzcG9uc2UiBoq1GAIBAkJHWkVnaXRodWIuY29tL2p1c3RtYXJ0L2JhY2tlbmQvZ2VuL3B1cmNoYXNpbmdfaWZhY2UvdjE7cHVyY2hhc2luZ2lmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy, file_purchasing_iface_v1_order, file_purchasing_iface_v1_return]);
 
 /**
  * @generated from message purchasing_iface.v1.SupplierBalance
@@ -92,6 +94,15 @@ export type PayPurchaseRequest = Message<"purchasing_iface.v1.PayPurchaseRequest
    * @generated from field: int64 paid_on = 5;
    */
   paidOn: bigint;
+
+  /**
+   * Part of amount taken from the supplier's credit (Saldo di pemasok,
+   * card RT1): at most min(credit, what the order still owes); the rest
+   * (amount - credit_amount) leaves account_id. 0 = no credit used.
+   *
+   * @generated from field: int64 credit_amount = 6;
+   */
+  creditAmount: bigint;
 };
 
 /**
@@ -123,6 +134,13 @@ export type PayPurchaseResponse = Message<"purchasing_iface.v1.PayPurchaseRespon
    * @generated from field: int64 outstanding = 3;
    */
   outstanding: bigint;
+
+  /**
+   * the supplier's credit left after this payment
+   *
+   * @generated from field: int64 credit_balance = 4;
+   */
+  creditBalance: bigint;
 };
 
 /**
@@ -216,6 +234,13 @@ export type SupplierPayment = Message<"purchasing_iface.v1.SupplierPayment"> & {
    * @generated from field: int64 created_at = 8;
    */
   createdAt: bigint;
+
+  /**
+   * part of amount taken from the supplier credit
+   *
+   * @generated from field: int64 credit_amount = 9;
+   */
+  creditAmount: bigint;
 };
 
 /**
@@ -355,6 +380,12 @@ export type PurchasePaymentServiceErr = Message<"purchasing_iface.v1.PurchasePay
      */
     value: PaymentAccountRequiredErr;
     case: "accountRequired";
+  } | {
+    /**
+     * @generated from field: purchasing_iface.v1.SupplierCreditShortErr credit_short = 4;
+     */
+    value: SupplierCreditShortErr;
+    case: "creditShort";
   } | { case: undefined; value?: undefined };
 };
 

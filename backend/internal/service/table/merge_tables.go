@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	"github.com/justmart/backend/internal/service/sale"
@@ -82,6 +83,9 @@ func (s *TableService) MergeTables(
 		}
 		if err := tx.Where("id IN ?", srcIDs).Delete(&model.Sale{}).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
+		}
+		if err := history.Record(ctx, tx, history.DocSale, target.ID, history.SaleMerged, history.D{"bills": len(srcIDs)}); err != nil {
+			return err
 		}
 		return sale.RecomputeTotals(tx, target.ID)
 	})

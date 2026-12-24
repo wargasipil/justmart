@@ -20,6 +20,7 @@ import {
 } from "@gen/finance_iface/v1/finance_pb";
 
 import { financeClient } from "../../lib/clients";
+import { fetchAll } from "../../lib/fetchAll";
 import { PAGE_SIZE } from "./format";
 import { openingOf } from "./opening";
 import {
@@ -61,6 +62,8 @@ export interface StatementOpts {
   page: number;
   // kinds: the Jenis filter's entry kinds (none = every kind).
   kinds?: readonly EntryKind[];
+  // actorId: the Oleh filter ("" or absent = everyone).
+  actorId?: string;
 }
 
 export const moneyKeys = {
@@ -187,11 +190,38 @@ export function useStatement(accountId: string, o: StatementOpts) {
         fromUnix: BigInt(o.from),
         toUnix: BigInt(o.to),
         kinds: [...(o.kinds ?? [])],
+        actorId: o.actorId ?? "",
         ...statementPage(o.page, PAGE_SIZE),
       });
       return { rows: await statementRows(res.entries), total: res.total };
     },
     placeholderData: keepPreviousData,
+    enabled: !!accountId,
+  });
+}
+
+// statementAll: every movement of the filter (all pages), for the download.
+export async function statementAll(accountId: string, o: Omit<StatementOpts, "page">) {
+  return fetchAll(async (limit, offset) => {
+    const res = await financeClient.listAccountEntries({
+      accountId,
+      fromUnix: BigInt(o.from),
+      toUnix: BigInt(o.to),
+      kinds: [...(o.kinds ?? [])],
+      actorId: o.actorId ?? "",
+      limit,
+      offset,
+    });
+    return { rows: await statementRows(res.entries), total: res.total };
+  });
+}
+
+// useAccountActors: the people the Oleh filter offers (everyone who moved
+// money on this account, by name).
+export function useAccountActors(accountId: string) {
+  return useQuery({
+    queryKey: ["money", "actors", accountId] as const,
+    queryFn: async () => (await financeClient.listAccountActors({ accountId })).actors,
     enabled: !!accountId,
   });
 }

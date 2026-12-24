@@ -59,7 +59,7 @@ func CatchUp(tx *gorm.DB, after time.Time) (CatchUpResult, error) {
 			}
 			s.Tenders = tenders
 		}
-		if err := enqueueSaleCompleted(tx, s, source, *s.CompletedAt); err != nil {
+		if err := enqueueSaleCompleted(tx, s, source, *s.CompletedAt, ""); err != nil {
 			return res, fmt.Errorf("sale catch-up: announce sale %s: %w", s.ID, err)
 		}
 		res.Sales++
@@ -73,7 +73,7 @@ func CatchUp(tx *gorm.DB, after time.Time) (CatchUpResult, error) {
 	}
 	for i := range refunded {
 		s := &refunded[i]
-		if err := enqueueSaleRefunded(tx, s, *s.RefundedAt); err != nil {
+		if err := enqueueSaleRefunded(tx, s, *s.RefundedAt, ""); err != nil {
 			return res, fmt.Errorf("sale catch-up: announce refund %s: %w", s.ID, err)
 		}
 		res.Refunds++

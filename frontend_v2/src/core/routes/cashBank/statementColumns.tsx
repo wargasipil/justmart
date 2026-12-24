@@ -3,6 +3,9 @@ import { type Column, dateNames, type Lang, StatusBadge } from "@wargasipil/san-
 import type { TFunction } from "i18next";
 import { Link } from "react-router";
 
+import { Role } from "@gen/auth_iface/v1/policy_pb";
+
+import { roleKey } from "../../lib/roles";
 import type { MoneyTxn } from "./model";
 
 import { K, plain, signed, unixDayText } from "./format";
@@ -20,7 +23,13 @@ export interface StatementRow extends Wording {
   link: DocLink | null;
 }
 
-export type StatementColumn = "time" | "description" | "amount" | "balance" | "actions";
+export type StatementColumn = "time" | "description" | "who" | "amount" | "balance" | "actions";
+
+// whoText: Oleh, "Dewi · Kasir"; "" when nobody was recorded (card HS1).
+export function whoText(t: TFunction, txn: Pick<MoneyTxn, "actorName" | "actorRole">): string {
+  if (!txn.actorName) return "";
+  return txn.actorRole === Role.UNSPECIFIED ? txn.actorName : `${txn.actorName} · ${t(`dashboard.roles.${roleKey(txn.actorRole)}`)}`;
+}
 
 // whenText is "13 Des 14:05".
 export function whenText(sec: bigint, lang: Lang): string {
@@ -81,8 +90,14 @@ export function statementColumnsOf(t: TFunction, lang: Lang, actions: TxnActions
       key: "time",
       header: t(`${K}col.time`),
       cell: (r) => (
-        <chakra.span fontFamily="mono" textStyle="xs" whiteSpace="nowrap">
-          {whenText(r.txn.occurredAt, lang)}
+        <chakra.span textStyle="xs" whiteSpace="nowrap">
+          <chakra.span fontFamily="mono">{whenText(r.txn.occurredAt, lang)}</chakra.span>
+          {/* A phone card has no Oleh column: "time · Name · Role". */}
+          {r.txn.actorName && (
+            <chakra.span hideFrom="md" data-testid="txn-who-phone">
+              {` · ${whoText(t, r.txn)}`}
+            </chakra.span>
+          )}
         </chakra.span>
       ),
       sortable: false,
@@ -95,6 +110,18 @@ export function statementColumnsOf(t: TFunction, lang: Lang, actions: TxnActions
       cell: (r) => descriptionCell(r, t, lang),
       sortable: false,
       card: "title",
+    },
+    {
+      key: "who",
+      header: t(`${K}col.who`),
+      cell: (r) => (
+        <chakra.span textStyle="sm" color={r.txn.actorName ? "ink" : "ink.muted"} data-testid="txn-who">
+          {whoText(t, r.txn) || "—"}
+        </chakra.span>
+      ),
+      sortable: false,
+      card: "hidden",
+      width: "11rem",
     },
     { key: "amount", header: t(`${K}col.amount`), cell: (r) => amountCell(r, lang), numeric: true, sortable: false, card: "badge" },
     {

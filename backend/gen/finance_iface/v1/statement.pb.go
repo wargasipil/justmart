@@ -181,6 +181,7 @@ type IncomeStatement struct {
 	IncomeTax              int64                  `protobuf:"varint,19,opt,name=income_tax,json=incomeTax,proto3" json:"income_tax,omitempty"`                           // PPh Final accrued for the period
 	NetProfit              int64                  `protobuf:"varint,20,opt,name=net_profit,json=netProfit,proto3" json:"net_profit,omitempty"`                           // signed
 	ServiceCharges         int64                  `protobuf:"varint,21,opt,name=service_charges,json=serviceCharges,proto3" json:"service_charges,omitempty"`            // pendapatan servis (restaurant service charge), not in goods_sales
+	ReturnLosses           int64                  `protobuf:"varint,22,opt,name=return_losses,json=returnLosses,proto3" json:"return_losses,omitempty"`                  // kerugian retur: supplier returns settled below the goods' cost (card RT1); an operating expense
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -362,6 +363,13 @@ func (x *IncomeStatement) GetServiceCharges() int64 {
 	return 0
 }
 
+func (x *IncomeStatement) GetReturnLosses() int64 {
+	if x != nil {
+		return x.ReturnLosses
+	}
+	return 0
+}
+
 type BalanceSheet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Cash  []*AccountBalance      `protobuf:"bytes,1,rep,name=cash,proto3" json:"cash,omitempty"` // every account with a balance (archived only if non-zero)
@@ -388,8 +396,14 @@ type BalanceSheet struct {
 	TotalEquity             int64 `protobuf:"varint,19,opt,name=total_equity,json=totalEquity,proto3" json:"total_equity,omitempty"`
 	TotalLiabilitiesEquity  int64 `protobuf:"varint,20,opt,name=total_liabilities_equity,json=totalLiabilitiesEquity,proto3" json:"total_liabilities_equity,omitempty"`
 	Balanced                bool  `protobuf:"varint,21,opt,name=balanced,proto3" json:"balanced,omitempty"` // total_assets == total_liabilities_equity
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Piutang pemasok (card RT1): what suppliers owe the shop = goods sent back
+	// on returns not settled yet (at lot cost) + supplier credit (Saldo di
+	// pemasok). In total_current_assets.
+	SupplierReceivables int64 `protobuf:"varint,22,opt,name=supplier_receivables,json=supplierReceivables,proto3" json:"supplier_receivables,omitempty"`
+	ReturnsInTransit    int64 `protobuf:"varint,23,opt,name=returns_in_transit,json=returnsInTransit,proto3" json:"returns_in_transit,omitempty"` // the sent-not-settled part
+	SupplierCredit      int64 `protobuf:"varint,24,opt,name=supplier_credit,json=supplierCredit,proto3" json:"supplier_credit,omitempty"`         // the credit part
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *BalanceSheet) Reset() {
@@ -569,6 +583,27 @@ func (x *BalanceSheet) GetBalanced() bool {
 	return false
 }
 
+func (x *BalanceSheet) GetSupplierReceivables() int64 {
+	if x != nil {
+		return x.SupplierReceivables
+	}
+	return 0
+}
+
+func (x *BalanceSheet) GetReturnsInTransit() int64 {
+	if x != nil {
+		return x.ReturnsInTransit
+	}
+	return 0
+}
+
+func (x *BalanceSheet) GetSupplierCredit() int64 {
+	if x != nil {
+		return x.SupplierCredit
+	}
+	return 0
+}
+
 // Arus kas from Keuangan's ledger (the money accounts only; cash outside
 // them is in the balance sheet), direct method.
 type CashFlowStatement struct {
@@ -590,6 +625,7 @@ type CashFlowStatement struct {
 	Financing             int64                  `protobuf:"varint,15,opt,name=financing,proto3" json:"financing,omitempty"`                  // signed
 	NetChange             int64                  `protobuf:"varint,16,opt,name=net_change,json=netChange,proto3" json:"net_change,omitempty"` // signed
 	ClosingCash           int64                  `protobuf:"varint,17,opt,name=closing_cash,json=closingCash,proto3" json:"closing_cash,omitempty"`
+	RefundsFromSuppliers  int64                  `protobuf:"varint,18,opt,name=refunds_from_suppliers,json=refundsFromSuppliers,proto3" json:"refunds_from_suppliers,omitempty"` // Uang kembali + Cairkan saldo (card RT1), in operating
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -739,6 +775,13 @@ func (x *CashFlowStatement) GetNetChange() int64 {
 func (x *CashFlowStatement) GetClosingCash() int64 {
 	if x != nil {
 		return x.ClosingCash
+	}
+	return 0
+}
+
+func (x *CashFlowStatement) GetRefundsFromSuppliers() int64 {
+	if x != nil {
+		return x.RefundsFromSuppliers
 	}
 	return 0
 }
@@ -990,19 +1033,20 @@ func (x *FixedAssetGroup) GetCount() int32 {
 }
 
 type StatementNotes struct {
-	state                  protoimpl.MessageState `protogen:"open.v1"`
-	ReceivablesByCustomer  []*PartyAmount         `protobuf:"bytes,1,rep,name=receivables_by_customer,json=receivablesByCustomer,proto3" json:"receivables_by_customer,omitempty"`
-	InventoryByWarehouse   []*PartyAmount         `protobuf:"bytes,2,rep,name=inventory_by_warehouse,json=inventoryByWarehouse,proto3" json:"inventory_by_warehouse,omitempty"`
-	PayablesBySupplier     []*PartyAmount         `protobuf:"bytes,3,rep,name=payables_by_supplier,json=payablesBySupplier,proto3" json:"payables_by_supplier,omitempty"`
-	AdvancesBySupplier     []*PartyAmount         `protobuf:"bytes,4,rep,name=advances_by_supplier,json=advancesBySupplier,proto3" json:"advances_by_supplier,omitempty"`
-	FixedAssets            []*FixedAssetGroup     `protobuf:"bytes,5,rep,name=fixed_assets,json=fixedAssets,proto3" json:"fixed_assets,omitempty"`
-	TaxOwed                []*TaxPeriod           `protobuf:"bytes,6,rep,name=tax_owed,json=taxOwed,proto3" json:"tax_owed,omitempty"`                                                 // months with tax still owed
-	CapitalOpeningBalances int64                  `protobuf:"varint,7,opt,name=capital_opening_balances,json=capitalOpeningBalances,proto3" json:"capital_opening_balances,omitempty"` // the parts of modal
-	CapitalIn              int64                  `protobuf:"varint,8,opt,name=capital_in,json=capitalIn,proto3" json:"capital_in,omitempty"`
-	CapitalGoods           int64                  `protobuf:"varint,9,opt,name=capital_goods,json=capitalGoods,proto3" json:"capital_goods,omitempty"`     // stock entered by hand (opening stock)
-	CapitalAssets          int64                  `protobuf:"varint,10,opt,name=capital_assets,json=capitalAssets,proto3" json:"capital_assets,omitempty"` // fixed assets paid by the owner
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                         protoimpl.MessageState `protogen:"open.v1"`
+	ReceivablesByCustomer         []*PartyAmount         `protobuf:"bytes,1,rep,name=receivables_by_customer,json=receivablesByCustomer,proto3" json:"receivables_by_customer,omitempty"`
+	InventoryByWarehouse          []*PartyAmount         `protobuf:"bytes,2,rep,name=inventory_by_warehouse,json=inventoryByWarehouse,proto3" json:"inventory_by_warehouse,omitempty"`
+	PayablesBySupplier            []*PartyAmount         `protobuf:"bytes,3,rep,name=payables_by_supplier,json=payablesBySupplier,proto3" json:"payables_by_supplier,omitempty"`
+	AdvancesBySupplier            []*PartyAmount         `protobuf:"bytes,4,rep,name=advances_by_supplier,json=advancesBySupplier,proto3" json:"advances_by_supplier,omitempty"`
+	FixedAssets                   []*FixedAssetGroup     `protobuf:"bytes,5,rep,name=fixed_assets,json=fixedAssets,proto3" json:"fixed_assets,omitempty"`
+	TaxOwed                       []*TaxPeriod           `protobuf:"bytes,6,rep,name=tax_owed,json=taxOwed,proto3" json:"tax_owed,omitempty"`                                                 // months with tax still owed
+	CapitalOpeningBalances        int64                  `protobuf:"varint,7,opt,name=capital_opening_balances,json=capitalOpeningBalances,proto3" json:"capital_opening_balances,omitempty"` // the parts of modal
+	CapitalIn                     int64                  `protobuf:"varint,8,opt,name=capital_in,json=capitalIn,proto3" json:"capital_in,omitempty"`
+	CapitalGoods                  int64                  `protobuf:"varint,9,opt,name=capital_goods,json=capitalGoods,proto3" json:"capital_goods,omitempty"`                                                        // stock entered by hand (opening stock)
+	CapitalAssets                 int64                  `protobuf:"varint,10,opt,name=capital_assets,json=capitalAssets,proto3" json:"capital_assets,omitempty"`                                                    // fixed assets paid by the owner
+	SupplierReceivablesBySupplier []*PartyAmount         `protobuf:"bytes,11,rep,name=supplier_receivables_by_supplier,json=supplierReceivablesBySupplier,proto3" json:"supplier_receivables_by_supplier,omitempty"` // card RT1
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
 }
 
 func (x *StatementNotes) Reset() {
@@ -1103,6 +1147,13 @@ func (x *StatementNotes) GetCapitalAssets() int64 {
 		return x.CapitalAssets
 	}
 	return 0
+}
+
+func (x *StatementNotes) GetSupplierReceivablesBySupplier() []*PartyAmount {
+	if x != nil {
+		return x.SupplierReceivablesBySupplier
+	}
+	return nil
 }
 
 type StatementSettings struct {
@@ -1780,7 +1831,7 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x1d.finance_iface.v1.AccountTypeR\x04type\x127\n" +
 	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\x12\x18\n" +
-	"\abalance\x18\x05 \x01(\x03R\abalance\"\xde\x06\n" +
+	"\abalance\x18\x05 \x01(\x03R\abalance\"\x83\a\n" +
 	"\x0fIncomeStatement\x12\x1f\n" +
 	"\vgoods_sales\x18\x01 \x01(\x03R\n" +
 	"goodsSales\x12!\n" +
@@ -1808,7 +1859,8 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"income_tax\x18\x13 \x01(\x03R\tincomeTax\x12\x1d\n" +
 	"\n" +
 	"net_profit\x18\x14 \x01(\x03R\tnetProfit\x12'\n" +
-	"\x0fservice_charges\x18\x15 \x01(\x03R\x0eserviceCharges\"\xca\x06\n" +
+	"\x0fservice_charges\x18\x15 \x01(\x03R\x0eserviceCharges\x12#\n" +
+	"\rreturn_losses\x18\x16 \x01(\x03R\freturnLosses\"\xd4\a\n" +
 	"\fBalanceSheet\x124\n" +
 	"\x04cash\x18\x01 \x03(\v2 .finance_iface.v1.AccountBalanceR\x04cash\x12!\n" +
 	"\fcash_outside\x18\x02 \x01(\x03R\vcashOutside\x12\x1d\n" +
@@ -1833,7 +1885,10 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\x0ecurrent_profit\x18\x12 \x01(\x03R\rcurrentProfit\x12!\n" +
 	"\ftotal_equity\x18\x13 \x01(\x03R\vtotalEquity\x128\n" +
 	"\x18total_liabilities_equity\x18\x14 \x01(\x03R\x16totalLiabilitiesEquity\x12\x1a\n" +
-	"\bbalanced\x18\x15 \x01(\bR\bbalanced\"\x97\x05\n" +
+	"\bbalanced\x18\x15 \x01(\bR\bbalanced\x121\n" +
+	"\x14supplier_receivables\x18\x16 \x01(\x03R\x13supplierReceivables\x12,\n" +
+	"\x12returns_in_transit\x18\x17 \x01(\x03R\x10returnsInTransit\x12'\n" +
+	"\x0fsupplier_credit\x18\x18 \x01(\x03R\x0esupplierCredit\"\xcd\x05\n" +
 	"\x11CashFlowStatement\x12!\n" +
 	"\fopening_cash\x18\x01 \x01(\x03R\vopeningCash\x126\n" +
 	"\x17receipts_from_customers\x18\x02 \x01(\x03R\x15receiptsFromCustomers\x120\n" +
@@ -1855,7 +1910,8 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\tfinancing\x18\x0f \x01(\x03R\tfinancing\x12\x1d\n" +
 	"\n" +
 	"net_change\x18\x10 \x01(\x03R\tnetChange\x12!\n" +
-	"\fclosing_cash\x18\x11 \x01(\x03R\vclosingCash\"\xdf\x02\n" +
+	"\fclosing_cash\x18\x11 \x01(\x03R\vclosingCash\x124\n" +
+	"\x16refunds_from_suppliers\x18\x12 \x01(\x03R\x14refundsFromSuppliers\"\xdf\x02\n" +
 	"\rEquityChanges\x12'\n" +
 	"\x0fopening_capital\x18\x01 \x01(\x03R\x0eopeningCapital\x12)\n" +
 	"\x10opening_retained\x18\x02 \x01(\x03R\x0fopeningRetained\x12%\n" +
@@ -1878,7 +1934,7 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"\x18accumulated_depreciation\x18\x03 \x01(\x03R\x17accumulatedDepreciation\x12\x1d\n" +
 	"\n" +
 	"book_value\x18\x04 \x01(\x03R\tbookValue\x12\x14\n" +
-	"\x05count\x18\x05 \x01(\x05R\x05count\"\x81\x05\n" +
+	"\x05count\x18\x05 \x01(\x05R\x05count\"\xe9\x05\n" +
 	"\x0eStatementNotes\x12U\n" +
 	"\x17receivables_by_customer\x18\x01 \x03(\v2\x1d.finance_iface.v1.PartyAmountR\x15receivablesByCustomer\x12S\n" +
 	"\x16inventory_by_warehouse\x18\x02 \x03(\v2\x1d.finance_iface.v1.PartyAmountR\x14inventoryByWarehouse\x12O\n" +
@@ -1891,7 +1947,8 @@ const file_finance_iface_v1_statement_proto_rawDesc = "" +
 	"capital_in\x18\b \x01(\x03R\tcapitalIn\x12#\n" +
 	"\rcapital_goods\x18\t \x01(\x03R\fcapitalGoods\x12%\n" +
 	"\x0ecapital_assets\x18\n" +
-	" \x01(\x03R\rcapitalAssets\"\xe9\x02\n" +
+	" \x01(\x03R\rcapitalAssets\x12f\n" +
+	" supplier_receivables_by_supplier\x18\v \x03(\v2\x1d.finance_iface.v1.PartyAmountR\x1dsupplierReceivablesBySupplier\"\xe9\x02\n" +
 	"\x11StatementSettings\x12*\n" +
 	"\x11pph_final_enabled\x18\x01 \x01(\bR\x0fpphFinalEnabled\x12)\n" +
 	"\x11pph_final_rate_bp\x18\x02 \x01(\x05R\x0epphFinalRateBp\x121\n" +
@@ -1997,31 +2054,32 @@ var file_finance_iface_v1_statement_proto_depIdxs = []int32{
 	6,  // 8: finance_iface.v1.StatementNotes.advances_by_supplier:type_name -> finance_iface.v1.PartyAmount
 	7,  // 9: finance_iface.v1.StatementNotes.fixed_assets:type_name -> finance_iface.v1.FixedAssetGroup
 	10, // 10: finance_iface.v1.StatementNotes.tax_owed:type_name -> finance_iface.v1.TaxPeriod
-	21, // 11: finance_iface.v1.TaxPeriod.payments:type_name -> finance_iface.v1.TaxPayment
-	2,  // 12: finance_iface.v1.GetFinancialStatementsResponse.income:type_name -> finance_iface.v1.IncomeStatement
-	3,  // 13: finance_iface.v1.GetFinancialStatementsResponse.balance:type_name -> finance_iface.v1.BalanceSheet
-	3,  // 14: finance_iface.v1.GetFinancialStatementsResponse.opening_balance:type_name -> finance_iface.v1.BalanceSheet
-	4,  // 15: finance_iface.v1.GetFinancialStatementsResponse.cash_flow:type_name -> finance_iface.v1.CashFlowStatement
-	5,  // 16: finance_iface.v1.GetFinancialStatementsResponse.equity:type_name -> finance_iface.v1.EquityChanges
-	8,  // 17: finance_iface.v1.GetFinancialStatementsResponse.notes:type_name -> finance_iface.v1.StatementNotes
-	10, // 18: finance_iface.v1.ListTaxPeriodsResponse.periods:type_name -> finance_iface.v1.TaxPeriod
-	9,  // 19: finance_iface.v1.ListTaxPeriodsResponse.settings:type_name -> finance_iface.v1.StatementSettings
-	9,  // 20: finance_iface.v1.GetStatementSettingsResponse.settings:type_name -> finance_iface.v1.StatementSettings
-	9,  // 21: finance_iface.v1.SetStatementSettingsRequest.settings:type_name -> finance_iface.v1.StatementSettings
-	9,  // 22: finance_iface.v1.SetStatementSettingsResponse.settings:type_name -> finance_iface.v1.StatementSettings
-	11, // 23: finance_iface.v1.FinancialStatementService.GetFinancialStatements:input_type -> finance_iface.v1.GetFinancialStatementsRequest
-	13, // 24: finance_iface.v1.FinancialStatementService.ListTaxPeriods:input_type -> finance_iface.v1.ListTaxPeriodsRequest
-	15, // 25: finance_iface.v1.FinancialStatementService.GetStatementSettings:input_type -> finance_iface.v1.GetStatementSettingsRequest
-	17, // 26: finance_iface.v1.FinancialStatementService.SetStatementSettings:input_type -> finance_iface.v1.SetStatementSettingsRequest
-	12, // 27: finance_iface.v1.FinancialStatementService.GetFinancialStatements:output_type -> finance_iface.v1.GetFinancialStatementsResponse
-	14, // 28: finance_iface.v1.FinancialStatementService.ListTaxPeriods:output_type -> finance_iface.v1.ListTaxPeriodsResponse
-	16, // 29: finance_iface.v1.FinancialStatementService.GetStatementSettings:output_type -> finance_iface.v1.GetStatementSettingsResponse
-	18, // 30: finance_iface.v1.FinancialStatementService.SetStatementSettings:output_type -> finance_iface.v1.SetStatementSettingsResponse
-	27, // [27:31] is the sub-list for method output_type
-	23, // [23:27] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	6,  // 11: finance_iface.v1.StatementNotes.supplier_receivables_by_supplier:type_name -> finance_iface.v1.PartyAmount
+	21, // 12: finance_iface.v1.TaxPeriod.payments:type_name -> finance_iface.v1.TaxPayment
+	2,  // 13: finance_iface.v1.GetFinancialStatementsResponse.income:type_name -> finance_iface.v1.IncomeStatement
+	3,  // 14: finance_iface.v1.GetFinancialStatementsResponse.balance:type_name -> finance_iface.v1.BalanceSheet
+	3,  // 15: finance_iface.v1.GetFinancialStatementsResponse.opening_balance:type_name -> finance_iface.v1.BalanceSheet
+	4,  // 16: finance_iface.v1.GetFinancialStatementsResponse.cash_flow:type_name -> finance_iface.v1.CashFlowStatement
+	5,  // 17: finance_iface.v1.GetFinancialStatementsResponse.equity:type_name -> finance_iface.v1.EquityChanges
+	8,  // 18: finance_iface.v1.GetFinancialStatementsResponse.notes:type_name -> finance_iface.v1.StatementNotes
+	10, // 19: finance_iface.v1.ListTaxPeriodsResponse.periods:type_name -> finance_iface.v1.TaxPeriod
+	9,  // 20: finance_iface.v1.ListTaxPeriodsResponse.settings:type_name -> finance_iface.v1.StatementSettings
+	9,  // 21: finance_iface.v1.GetStatementSettingsResponse.settings:type_name -> finance_iface.v1.StatementSettings
+	9,  // 22: finance_iface.v1.SetStatementSettingsRequest.settings:type_name -> finance_iface.v1.StatementSettings
+	9,  // 23: finance_iface.v1.SetStatementSettingsResponse.settings:type_name -> finance_iface.v1.StatementSettings
+	11, // 24: finance_iface.v1.FinancialStatementService.GetFinancialStatements:input_type -> finance_iface.v1.GetFinancialStatementsRequest
+	13, // 25: finance_iface.v1.FinancialStatementService.ListTaxPeriods:input_type -> finance_iface.v1.ListTaxPeriodsRequest
+	15, // 26: finance_iface.v1.FinancialStatementService.GetStatementSettings:input_type -> finance_iface.v1.GetStatementSettingsRequest
+	17, // 27: finance_iface.v1.FinancialStatementService.SetStatementSettings:input_type -> finance_iface.v1.SetStatementSettingsRequest
+	12, // 28: finance_iface.v1.FinancialStatementService.GetFinancialStatements:output_type -> finance_iface.v1.GetFinancialStatementsResponse
+	14, // 29: finance_iface.v1.FinancialStatementService.ListTaxPeriods:output_type -> finance_iface.v1.ListTaxPeriodsResponse
+	16, // 30: finance_iface.v1.FinancialStatementService.GetStatementSettings:output_type -> finance_iface.v1.GetStatementSettingsResponse
+	18, // 31: finance_iface.v1.FinancialStatementService.SetStatementSettings:output_type -> finance_iface.v1.SetStatementSettingsResponse
+	28, // [28:32] is the sub-list for method output_type
+	24, // [24:28] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_finance_iface_v1_statement_proto_init() }

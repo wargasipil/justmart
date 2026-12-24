@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -50,7 +51,8 @@ func (s *TableService) OpenTable(
 		if err := tx.Create(&bill).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
-		return nil
+		// Riwayat: "Pesanan dibuka di meja" (card HS1).
+		return history.Record(ctx, tx, history.DocSale, bill.ID, history.SaleTableOpened, history.D{"table": t.Name, "guests": req.Msg.GuestCount})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

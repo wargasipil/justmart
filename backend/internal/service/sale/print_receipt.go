@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect"
+	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/model"
@@ -152,6 +153,12 @@ func (s *SaleService) PrintReceipt(
 		payload, req.Msg.SaleId,
 	); err != nil {
 		return nil, err
+	}
+	// Riwayat: "Struk dicetak" (a later one reads "dicetak ulang"), card HS1.
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return recordReceiptPrinted(ctx, tx, req.Msg.SaleId, "PRINTER")
+	}); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	return connect.NewResponse(&posifacev1.PrintReceiptResponse{
 		BytesSent: int32(len(payload)),

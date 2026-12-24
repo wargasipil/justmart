@@ -146,6 +146,15 @@ func (p *PurchaseReceipts) enrichReturnable(ctx context.Context, poID string, re
 		onHand[r.BatchID] = r.OnHand
 		moves[r.BatchID] = r.Moves
 	}
+	// Goods a Disiapkan supplier return holds are not returnable again, and
+	// a held lot is not untouched (card RT1).
+	held, err := common.HeldByBatch(p.db.WithContext(ctx), po.WarehouseID, batchIDs)
+	if err != nil {
+		return err
+	}
+	for id, h := range held {
+		onHand[id] -= h
+	}
 
 	// Lots held by an open stocktake can't be deleted (NOT NULL FK on
 	// stocktake_lines.batch_id) — see cancelBlockedStocktake.

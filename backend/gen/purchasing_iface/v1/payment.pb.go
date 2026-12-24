@@ -115,7 +115,11 @@ type PayPurchaseRequest struct {
 	// accounts: the payment is still recorded, nothing posts to Keuangan.
 	AccountId string `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
 	// When it was paid, unix seconds; 0 = now. Never in the future.
-	PaidOn        int64 `protobuf:"varint,5,opt,name=paid_on,json=paidOn,proto3" json:"paid_on,omitempty"`
+	PaidOn int64 `protobuf:"varint,5,opt,name=paid_on,json=paidOn,proto3" json:"paid_on,omitempty"`
+	// Part of amount taken from the supplier's credit (Saldo di pemasok,
+	// card RT1): at most min(credit, what the order still owes); the rest
+	// (amount - credit_amount) leaves account_id. 0 = no credit used.
+	CreditAmount  int64 `protobuf:"varint,6,opt,name=credit_amount,json=creditAmount,proto3" json:"credit_amount,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -185,6 +189,13 @@ func (x *PayPurchaseRequest) GetPaidOn() int64 {
 	return 0
 }
 
+func (x *PayPurchaseRequest) GetCreditAmount() int64 {
+	if x != nil {
+		return x.CreditAmount
+	}
+	return 0
+}
+
 type PayPurchaseResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// PurchaseOrder (the same shape as in order.proto) — referenced loosely via id
@@ -193,6 +204,7 @@ type PayPurchaseResponse struct {
 	PurchaseOrderId string `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
 	PaidAmount      int64  `protobuf:"varint,2,opt,name=paid_amount,json=paidAmount,proto3" json:"paid_amount,omitempty"`
 	Outstanding     int64  `protobuf:"varint,3,opt,name=outstanding,proto3" json:"outstanding,omitempty"`
+	CreditBalance   int64  `protobuf:"varint,4,opt,name=credit_balance,json=creditBalance,proto3" json:"credit_balance,omitempty"` // the supplier's credit left after this payment
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -244,6 +256,13 @@ func (x *PayPurchaseResponse) GetPaidAmount() int64 {
 func (x *PayPurchaseResponse) GetOutstanding() int64 {
 	if x != nil {
 		return x.Outstanding
+	}
+	return 0
+}
+
+func (x *PayPurchaseResponse) GetCreditBalance() int64 {
+	if x != nil {
+		return x.CreditBalance
 	}
 	return 0
 }
@@ -348,6 +367,7 @@ type SupplierPayment struct {
 	Note            string                 `protobuf:"bytes,6,opt,name=note,proto3" json:"note,omitempty"`
 	UserId          string                 `protobuf:"bytes,7,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	CreatedAt       int64                  `protobuf:"varint,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	CreditAmount    int64                  `protobuf:"varint,9,opt,name=credit_amount,json=creditAmount,proto3" json:"credit_amount,omitempty"` // part of amount taken from the supplier credit
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -434,6 +454,13 @@ func (x *SupplierPayment) GetUserId() string {
 func (x *SupplierPayment) GetCreatedAt() int64 {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return 0
+}
+
+func (x *SupplierPayment) GetCreditAmount() int64 {
+	if x != nil {
+		return x.CreditAmount
 	}
 	return 0
 }
@@ -672,6 +699,7 @@ type PurchasePaymentServiceErr struct {
 	//	*PurchasePaymentServiceErr_PoVoided
 	//	*PurchasePaymentServiceErr_Overpay
 	//	*PurchasePaymentServiceErr_AccountRequired
+	//	*PurchasePaymentServiceErr_CreditShort
 	Error         isPurchasePaymentServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -741,6 +769,15 @@ func (x *PurchasePaymentServiceErr) GetAccountRequired() *PaymentAccountRequired
 	return nil
 }
 
+func (x *PurchasePaymentServiceErr) GetCreditShort() *SupplierCreditShortErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchasePaymentServiceErr_CreditShort); ok {
+			return x.CreditShort
+		}
+	}
+	return nil
+}
+
 type isPurchasePaymentServiceErr_Error interface {
 	isPurchasePaymentServiceErr_Error()
 }
@@ -757,17 +794,23 @@ type PurchasePaymentServiceErr_AccountRequired struct {
 	AccountRequired *PaymentAccountRequiredErr `protobuf:"bytes,3,opt,name=account_required,json=accountRequired,proto3,oneof"`
 }
 
+type PurchasePaymentServiceErr_CreditShort struct {
+	CreditShort *SupplierCreditShortErr `protobuf:"bytes,4,opt,name=credit_short,json=creditShort,proto3,oneof"`
+}
+
 func (*PurchasePaymentServiceErr_PoVoided) isPurchasePaymentServiceErr_Error() {}
 
 func (*PurchasePaymentServiceErr_Overpay) isPurchasePaymentServiceErr_Error() {}
 
 func (*PurchasePaymentServiceErr_AccountRequired) isPurchasePaymentServiceErr_Error() {}
 
+func (*PurchasePaymentServiceErr_CreditShort) isPurchasePaymentServiceErr_Error() {}
+
 var File_purchasing_iface_v1_payment_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\n" +
-	"!purchasing_iface/v1/payment.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\"\xe1\x01\n" +
+	"!purchasing_iface/v1/payment.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\x1a purchasing_iface/v1/return.proto\"\xe1\x01\n" +
 	"\x0fSupplierBalance\x12\x1f\n" +
 	"\vsupplier_id\x18\x01 \x01(\tR\n" +
 	"supplierId\x12#\n" +
@@ -776,23 +819,25 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\n" +
 	"paid_total\x18\x04 \x01(\x03R\tpaidTotal\x12 \n" +
 	"\voutstanding\x18\x05 \x01(\x03R\voutstanding\x12\"\n" +
-	"\ropen_po_count\x18\x06 \x01(\x05R\vopenPoCount\"\xa4\x01\n" +
+	"\ropen_po_count\x18\x06 \x01(\x05R\vopenPoCount\"\xc9\x01\n" +
 	"\x12PayPurchaseRequest\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x16\n" +
 	"\x06amount\x18\x02 \x01(\x03R\x06amount\x12\x12\n" +
 	"\x04note\x18\x03 \x01(\tR\x04note\x12\x1d\n" +
 	"\n" +
 	"account_id\x18\x04 \x01(\tR\taccountId\x12\x17\n" +
-	"\apaid_on\x18\x05 \x01(\x03R\x06paidOn\"\x84\x01\n" +
+	"\apaid_on\x18\x05 \x01(\x03R\x06paidOn\x12#\n" +
+	"\rcredit_amount\x18\x06 \x01(\x03R\fcreditAmount\"\xab\x01\n" +
 	"\x13PayPurchaseResponse\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x1f\n" +
 	"\vpaid_amount\x18\x02 \x01(\x03R\n" +
 	"paidAmount\x12 \n" +
-	"\voutstanding\x18\x03 \x01(\x03R\voutstanding\"G\n" +
+	"\voutstanding\x18\x03 \x01(\x03R\voutstanding\x12%\n" +
+	"\x0ecredit_balance\x18\x04 \x01(\x03R\rcreditBalance\"G\n" +
 	"\x1aGetSupplierBalancesRequest\x12)\n" +
 	"\x10only_outstanding\x18\x01 \x01(\bR\x0fonlyOutstanding\"_\n" +
 	"\x1bGetSupplierBalancesResponse\x12@\n" +
-	"\bbalances\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierBalanceR\bbalances\"\xe9\x01\n" +
+	"\bbalances\x18\x01 \x03(\v2$.purchasing_iface.v1.SupplierBalanceR\bbalances\"\x8e\x02\n" +
 	"\x0fSupplierPayment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
 	"\x11purchase_order_id\x18\x02 \x01(\tR\x0fpurchaseOrderId\x12\x16\n" +
@@ -803,7 +848,8 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12\x17\n" +
 	"\auser_id\x18\a \x01(\tR\x06userId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\b \x01(\x03R\tcreatedAt\"w\n" +
+	"created_at\x18\b \x01(\x03R\tcreatedAt\x12#\n" +
+	"\rcredit_amount\x18\t \x01(\x03R\fcreditAmount\"w\n" +
 	"\x1bListSupplierPaymentsRequest\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
@@ -817,11 +863,12 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\x10requested_amount\x18\x03 \x01(\x03R\x0frequestedAmount\x12-\n" +
 	"\x12outstanding_amount\x18\x04 \x01(\x03R\x11outstandingAmount\"1\n" +
 	"\x19PaymentAccountRequiredErr\x12\x14\n" +
-	"\x05field\x18\x01 \x01(\tR\x05field\"\x8a\x02\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\"\xdc\x02\n" +
 	"\x19PurchasePaymentServiceErr\x12B\n" +
 	"\tpo_voided\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\bpoVoided\x12C\n" +
 	"\aoverpay\x18\x02 \x01(\v2'.purchasing_iface.v1.PurchaseOverpayErrH\x00R\aoverpay\x12[\n" +
-	"\x10account_required\x18\x03 \x01(\v2..purchasing_iface.v1.PaymentAccountRequiredErrH\x00R\x0faccountRequiredB\a\n" +
+	"\x10account_required\x18\x03 \x01(\v2..purchasing_iface.v1.PaymentAccountRequiredErrH\x00R\x0faccountRequired\x12P\n" +
+	"\fcredit_short\x18\x04 \x01(\v2+.purchasing_iface.v1.SupplierCreditShortErrH\x00R\vcreditShortB\a\n" +
 	"\x05error2\x8b\x03\n" +
 	"\x16PurchasePaymentService\x12h\n" +
 	"\vPayPurchase\x12'.purchasing_iface.v1.PayPurchaseRequest\x1a(.purchasing_iface.v1.PayPurchaseResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
@@ -854,6 +901,7 @@ var file_purchasing_iface_v1_payment_proto_goTypes = []any{
 	(*PaymentAccountRequiredErr)(nil),    // 9: purchasing_iface.v1.PaymentAccountRequiredErr
 	(*PurchasePaymentServiceErr)(nil),    // 10: purchasing_iface.v1.PurchasePaymentServiceErr
 	(*OrderStatusErr)(nil),               // 11: purchasing_iface.v1.OrderStatusErr
+	(*SupplierCreditShortErr)(nil),       // 12: purchasing_iface.v1.SupplierCreditShortErr
 }
 var file_purchasing_iface_v1_payment_proto_depIdxs = []int32{
 	0,  // 0: purchasing_iface.v1.GetSupplierBalancesResponse.balances:type_name -> purchasing_iface.v1.SupplierBalance
@@ -861,17 +909,18 @@ var file_purchasing_iface_v1_payment_proto_depIdxs = []int32{
 	11, // 2: purchasing_iface.v1.PurchasePaymentServiceErr.po_voided:type_name -> purchasing_iface.v1.OrderStatusErr
 	8,  // 3: purchasing_iface.v1.PurchasePaymentServiceErr.overpay:type_name -> purchasing_iface.v1.PurchaseOverpayErr
 	9,  // 4: purchasing_iface.v1.PurchasePaymentServiceErr.account_required:type_name -> purchasing_iface.v1.PaymentAccountRequiredErr
-	1,  // 5: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
-	3,  // 6: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
-	6,  // 7: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
-	2,  // 8: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
-	4,  // 9: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
-	7,  // 10: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
-	8,  // [8:11] is the sub-list for method output_type
-	5,  // [5:8] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	12, // 5: purchasing_iface.v1.PurchasePaymentServiceErr.credit_short:type_name -> purchasing_iface.v1.SupplierCreditShortErr
+	1,  // 6: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
+	3,  // 7: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
+	6,  // 8: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
+	2,  // 9: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
+	4,  // 10: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
+	7,  // 11: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
+	9,  // [9:12] is the sub-list for method output_type
+	6,  // [6:9] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_payment_proto_init() }
@@ -880,10 +929,12 @@ func file_purchasing_iface_v1_payment_proto_init() {
 		return
 	}
 	file_purchasing_iface_v1_order_proto_init()
+	file_purchasing_iface_v1_return_proto_init()
 	file_purchasing_iface_v1_payment_proto_msgTypes[10].OneofWrappers = []any{
 		(*PurchasePaymentServiceErr_PoVoided)(nil),
 		(*PurchasePaymentServiceErr_Overpay)(nil),
 		(*PurchasePaymentServiceErr_AccountRequired)(nil),
+		(*PurchasePaymentServiceErr_CreditShort)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

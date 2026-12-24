@@ -9,10 +9,12 @@ import (
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
 
+	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -27,6 +29,11 @@ import (
 // purchasing.overpay. Paying ahead of delivery is fine (the order total is the
 // limit, not what has arrived); once returns or an edit leave a supplier
 // credit, nothing more can be paid on that order.
+//
+// credit_amount (card RT1) takes part of the payment from the supplier's
+// credit (Saldo di pemasok): at most min(credit, what is owed). Only the rest
+// leaves account_id, so only the rest posts to Keuangan; a payment fully
+// covered by credit needs no account.
 func (p *PurchasePayments) PayPurchase(
 	ctx context.Context,
 	req *connect.Request[purchasingifacev1.PayPurchaseRequest],
@@ -50,6 +57,14 @@ func (p *PurchasePayments) PayPurchase(
 		}
 	}
 	accountID := strings.TrimSpace(req.Msg.AccountId)
+	creditPart := req.Msg.CreditAmount
+	if creditPart < 0 || creditPart > req.Msg.Amount {
+		return nil, errs.Invalid("purchasing.credit_amount_invalid", &errorifacev1.InvalidFieldErr{
+			Field: "credit_amount", Rule: "range", Min: 0, Max: req.Msg.Amount,
+		})
+	}
+	accountPart := req.Msg.Amount - creditPart
+	var creditLeft int64
 
 	var paid, outstanding int64
 	err = p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -73,7 +88,19 @@ func (p *PurchasePayments) PayPurchase(
 		// the OWNER may record one paid outside them (personal money). It still
 		// settles the order's debt; Keuangan books nothing for it. A shop with
 		// no account yet pays without one, whoever pays.
-		if accountID == "" && caller.Role != common.RoleOwner {
+		if creditPart > 0 {
+			if _, err := lockSupplier(tx, po.SupplierID); err != nil {
+				return err
+			}
+			bal, _, err := supplierCreditBalance(tx, po.SupplierID)
+			if err != nil {
+				return connect.NewError(connect.CodeInternal, err)
+			}
+			if creditPart > bal {
+				return errPaymentCreditShort(tx, po.SupplierID, bal, creditPart)
+			}
+		}
+		if accountID == "" && accountPart > 0 && caller.Role != common.RoleOwner {
 			var active int64
 			if err := tx.Model(&model.FinancialAccount{}).Where("status = ?", "ACTIVE").Count(&active).Error; err != nil {
 				return connect.NewError(connect.CodeInternal, err)
@@ -99,6 +126,13 @@ func (p *PurchasePayments) PayPurchase(
 			return connect.NewError(connect.CodeInternal, err)
 		}
 		po.PaidAmount = newPaid
+		// Riwayat (before a Selesai this payment may cause).
+		paidDetail := history.D{"amount": req.Msg.Amount, "account": accountNameOf(tx, accountID),
+			"outside": accountID == "" && accountPart > 0, "credit": creditPart,
+			"outstanding": po.OrderedTotal - po.PaidAmount - po.ReturnedAmount}
+		if err := recordPO(ctx, tx, po.ID, history.POPaid, paidDetail); err != nil {
+			return err
+		}
 		// CLOSED once every line is in and nothing is owed (settle.go).
 		if _, err := closeIfSettled(tx, po); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
@@ -110,21 +144,36 @@ func (p *PurchasePayments) PayPurchase(
 			PaidAt:          paidAt,
 			Note:            strings.TrimSpace(req.Msg.Note),
 			UserID:          caller.UserID,
+			CreditAmount:    creditPart,
 			CreatedAt:       now,
 		}
-		if accountID != "" {
+		if accountID != "" && accountPart > 0 {
 			payment.AccountID = &accountID
 		}
 		if err := tx.Create(&payment).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		if creditPart > 0 {
+			payID, poID := payment.ID, po.ID
+			e := model.SupplierCreditEntry{
+				SupplierID: po.SupplierID, Kind: creditPayment, Amount: -creditPart, OccurredAt: paidAt,
+				SupplierPaymentID: &payID, PurchaseOrderID: &poID, Note: common.Deref(po.PoNo), UserID: caller.UserID,
+			}
+			if err := postCredit(tx, &e); err != nil {
+				return err
+			}
+			creditLeft = e.BalanceAfter
+		} else if bal, _, err := supplierCreditBalance(tx, po.SupplierID); err == nil {
+			creditLeft = bal
+		}
 		if _, err := events.Enqueue(tx, events.TopicSupplierPaymentRecorded, events.SupplierPaymentRecorded{
 			PaymentID:       payment.ID,
 			PurchaseOrderID: po.ID,
 			WarehouseID:     po.WarehouseID,
-			AccountID:       accountID,
-			Amount:          payment.Amount,
+			AccountID:       common.Deref(payment.AccountID),
+			Amount:          accountPart,
 			OccurredAt:      paidAt.Unix(),
+			ActorID:         caller.UserID,
 		}); err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
@@ -141,5 +190,6 @@ func (p *PurchasePayments) PayPurchase(
 		PurchaseOrderId: req.Msg.PurchaseOrderId,
 		PaidAmount:      paid,
 		Outstanding:     outstanding,
+		CreditBalance:   creditLeft,
 	}), nil
 }

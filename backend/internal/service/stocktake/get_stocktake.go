@@ -53,9 +53,20 @@ func (s *StocktakeService) GetStocktake(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	// Goods set aside on a Disiapkan supplier return, shown apart (RT1).
+	lotIDs := make([]string, 0, len(rows))
+	for _, r := range rows {
+		lotIDs = append(lotIDs, r.BatchID)
+	}
+	held, err := common.HeldByBatch(s.db.WithContext(ctx), common.Deref(session.WarehouseID), lotIDs)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
 	lines := make([]*stocktakeifacev1.StocktakeLine, 0, len(rows))
 	for _, r := range rows {
-		lines = append(lines, lineRowToProto(r.StocktakeLine, r.ProductID, r.ProductName, r.ProductSku, r.BatchNumber, r.ExpiryDate))
+		line := lineRowToProto(r.StocktakeLine, r.ProductID, r.ProductName, r.ProductSku, r.BatchNumber, r.ExpiryDate)
+		line.HeldQty = int32(held[r.BatchID])
+		lines = append(lines, line)
 	}
 	return connect.NewResponse(&stocktakeifacev1.GetStocktakeResponse{
 		Session: sessProto,

@@ -3,6 +3,7 @@ package purchasing
 import (
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/model"
+	"github.com/justmart/backend/internal/service/common"
 )
 
 func poToProto(po *model.PurchaseOrder) *purchasingifacev1.PurchaseOrder {
@@ -176,7 +177,7 @@ func receiptItemToProto(it *model.PurchaseReceiptItem) *purchasingifacev1.Purcha
 func purchaseReturnToProto(r *model.PurchaseReturn) *purchasingifacev1.PurchaseReturn {
 	out := &purchasingifacev1.PurchaseReturn{
 		Id:              r.ID,
-		PurchaseOrderId: r.PurchaseOrderID,
+		PurchaseOrderId: common.Deref(r.PurchaseOrderID),
 		WarehouseId:     r.WarehouseID,
 		ReturnedAt:      r.ReturnedAt.Format("2006-01-02"),
 		ReturnedBy:      r.ReturnedBy,
@@ -187,6 +188,21 @@ func purchaseReturnToProto(r *model.PurchaseReturn) *purchasingifacev1.PurchaseR
 	}
 	if r.ReturnNo != nil {
 		out.ReturnNo = *r.ReturnNo
+	}
+	out.SupplierId = common.Deref(r.SupplierID)
+	out.Status = returnStatusToWire[r.Status]
+	out.IsLegacy = r.IsLegacy
+	out.SentBy = common.Deref(r.SentBy)
+	out.CancelledBy = common.Deref(r.CancelledBy)
+	out.CancelReason = r.CancelReason
+	if r.SentAt != nil {
+		out.SentAt = r.SentAt.Unix()
+	}
+	if r.DoneAt != nil {
+		out.DoneAt = r.DoneAt.Unix()
+	}
+	if r.CancelledAt != nil {
+		out.CancelledAt = r.CancelledAt.Unix()
 	}
 	for i := range r.Items {
 		out.Items = append(out.Items, purchaseReturnItemToProto(&r.Items[i]))
@@ -202,13 +218,34 @@ func purchaseReturnItemToProto(it *model.PurchaseReturnItem) *purchasingifacev1.
 	return &purchasingifacev1.PurchaseReturnItem{
 		Id:                    it.ID,
 		PurchaseReturnId:      it.PurchaseReturnID,
-		PurchaseReceiptItemId: it.PurchaseReceiptItemID,
-		PurchaseOrderItemId:   it.PurchaseOrderItemID,
+		PurchaseReceiptItemId: common.Deref(it.PurchaseReceiptItemID),
+		PurchaseOrderItemId:   common.Deref(it.PurchaseOrderItemID),
 		ProductId:             it.ProductID,
 		BatchId:               it.BatchID,
 		Qty:                   it.Qty,
 		UnitCostPrice:         it.UnitCostPrice,
 		UnitName:              it.UnitName,
 		UnitFactor:            factor,
+		ReasonCode:            reasonFromStored(it.Reason),
+		Reason:                it.Reason,
+		Note:                  it.Note,
+		ValueAmount:           it.Value,
+		SettlementId:          common.Deref(it.SettlementID),
+		SettleKind:            settleKindToWire(it.SettleKind),
+		SettledAmount:         it.SettledAmount,
+		LossAmount:            it.LossAmount,
+		ReplacementProductId:  common.Deref(it.ReplacementProductID),
+		ReplacementBatchId:    common.Deref(it.ReplacementBatchID),
+		ReplacementQty:        it.ReplacementQty,
 	}
+}
+
+func settleKindToWire(s string) purchasingifacev1.ReturnSettleKind {
+	switch s {
+	case settleReplace:
+		return purchasingifacev1.ReturnSettleKind_RETURN_SETTLE_KIND_REPLACE
+	case settleMoney:
+		return purchasingifacev1.ReturnSettleKind_RETURN_SETTLE_KIND_MONEY
+	}
+	return purchasingifacev1.ReturnSettleKind_RETURN_SETTLE_KIND_UNSPECIFIED
 }

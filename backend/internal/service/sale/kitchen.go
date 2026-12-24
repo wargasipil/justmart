@@ -8,7 +8,9 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/events"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/kitchen"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
@@ -153,7 +155,17 @@ func fireKitchen(tx *gorm.DB, sale *model.Sale, actorID string, paid bool, now t
 	if _, err := kitchen.Fire(tx, o, lines, now); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
-	return nil
+	// Riwayat: "Dikirim ke dapur" with the dishes (card HS1).
+	return recordSaleBy(tx, auth.Principal{UserID: actorID}, sale.ID, history.SaleSent, history.D{"lines": kitchenLines(lines), "paid": paid})
+}
+
+// kitchenLines is the dishes of a kitchen ticket for a Riwayat line.
+func kitchenLines(lines []kitchen.Line) []history.D {
+	out := make([]history.D, 0, len(lines))
+	for _, l := range lines {
+		out = append(out, history.D{"product": l.ProductName, "qty": l.Qty, "unit": l.UnitName})
+	}
+	return out
 }
 
 // kitchenOrder is the order as its kitchen tickets name it: the table (and
@@ -261,7 +273,8 @@ func voidFired(tx *gorm.DB, sale *model.Sale, actorID, reason string, offs []fir
 	if _, err := kitchen.Void(tx, o, lines, reason, now); err != nil {
 		return connect.NewError(connect.CodeInternal, err)
 	}
-	return nil
+	// Riwayat: "Menu dibatalkan (BATAL)" with the dishes and reason (card HS1).
+	return recordSaleBy(tx, auth.Principal{UserID: actorID}, sale.ID, history.SaleItemVoided, history.D{"lines": kitchenLines(lines), "reason": strings.TrimSpace(reason)})
 }
 
 // lineShare is what qty portions of a line of lineQty portions worth total

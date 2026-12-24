@@ -96,7 +96,7 @@ func TestV2Errors_TakenCategoryNameOnTheField(t *testing.T) {
 		} else {
 			p = s.OwnerPage(t)
 		}
-		p.Goto("/inventory/categories")
+		p.Goto("/products/categories")
 		p.Role("button", "Tambah kategori").First().Click()
 		add := p.Role("dialog", "Tambah kategori")
 		san_e2e.Expect(add).ToBeVisible()

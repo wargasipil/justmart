@@ -94,6 +94,8 @@ type entryArgs struct {
 	// shift's kas masuk / keluar move this entry posts.
 	ShiftID     string
 	ShiftMoveID string
+	// Money a supplier paid back (card RT1).
+	SupplierRefundID string
 }
 
 func nullable(s string) *string {
@@ -138,6 +140,7 @@ func post(tx *gorm.DB, acc *model.FinancialAccount, a entryArgs) (*model.Financi
 		TaxPaymentID:       nullable(a.TaxPaymentID),
 		ShiftID:            nullable(a.ShiftID),
 		ShiftMoveID:        nullable(a.ShiftMoveID),
+		SupplierRefundID:   nullable(a.SupplierRefundID),
 		CreatedAt:          now,
 	}
 	if err := tx.Create(&e).Error; err != nil {
@@ -257,10 +260,13 @@ func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
 // shows, in three batched queries (no N+1).
 func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDocs, error) {
 	docs := &entryDocs{saleNo: map[string]string{}, payPO: map[string]string{}, poNo: map[string]string{},
-		catName: map[string]string{}, undone: map[string]string{}}
-	var saleIDs, payIDs, catIDs, entryIDs []string
+		catName: map[string]string{}, undone: map[string]string{}, actor: map[string]actorRef{}}
+	var saleIDs, payIDs, catIDs, entryIDs, actorIDs []string
 	for _, e := range entries {
 		entryIDs = append(entryIDs, e.ID)
+		if e.ActorID != nil {
+			actorIDs = append(actorIDs, *e.ActorID)
+		}
 		if e.CategoryID != nil {
 			catIDs = append(catIDs, *e.CategoryID)
 		}
@@ -316,7 +322,23 @@ func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDoc
 			docs.undone[common.Deref(r.ReversalOf)] = r.ID
 		}
 	}
+	if len(actorIDs) > 0 {
+		var users []actorRef
+		if err := tx.Table("users").Select("id, name, role").Where("id IN ?", common.DedupeIDs(actorIDs)).Scan(&users).Error; err != nil {
+			return nil, err
+		}
+		for _, u := range users {
+			docs.actor[u.ID] = u
+		}
+	}
 	return docs, nil
+}
+
+// actorRef is a user as the "Oleh" column shows them (card HS1).
+type actorRef struct {
+	ID   string
+	Name string
+	Role string
 }
 
 // entriesOut converts freshly posted entries with their document numbers and

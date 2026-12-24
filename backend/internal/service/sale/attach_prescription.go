@@ -10,6 +10,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	prescriptionsvc "github.com/justmart/backend/internal/service/prescription"
@@ -56,7 +57,11 @@ func (s *SaleService) AttachPrescription(
 		}
 		// Recompute so the persisted total reflects the fee immediately (the
 		// CompleteSale cash guard reads sale.Total).
-		return recomputeSaleTotals(tx, sale.ID)
+		if err := recomputeSaleTotals(tx, sale.ID); err != nil {
+			return err
+		}
+		// Riwayat: "Resep dilampirkan" (card HS1).
+		return recordSale(ctx, tx, sale.ID, history.SaleRxAttached, history.D{"rx_no": common.Deref(rx.RxNo), "rx_id": rx.ID})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

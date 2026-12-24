@@ -13,6 +13,7 @@ import (
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -80,6 +81,11 @@ func checkReceiptInput(lines []*purchasingifacev1.ReceiveLineInput, receivedAtSt
 // same transaction, so the outstanding qty it checks against is the one left
 // after the replaced delivery was given back. receivedAt comes from
 // checkReceiptInput.
+// replacing marks createReceiptTx's context when ReplaceReceipt runs it: its
+// Riwayat line is then "Penerimaan diubah" (old receipt no., reason).
+type replacingKey struct{}
+type replacing struct{ oldNo, reason string }
+
 func createReceiptTx(
 	ctx context.Context,
 	tx *gorm.DB,
@@ -143,6 +149,10 @@ func createReceiptTx(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+
+	// Riwayat: the lines this delivery brought in.
+	var histLines []history.D
+	var histProducts []string
 
 	// Process each line: load PO item, validate qty, create batch + stock_movement.
 	for _, line := range msg.Lines {
@@ -214,6 +224,8 @@ func createReceiptTx(
 			}
 		}
 		baseQty := line.Qty * int32(unit.Factor)
+		histLines = append(histLines, history.D{"product_id": poItem.ProductID, "qty": line.Qty, "unit": unit.Name})
+		histProducts = append(histProducts, poItem.ProductID)
 
 		remaining := poItem.OrderedQty - poItem.ReceivedQty
 		if baseQty > remaining {
@@ -355,6 +367,22 @@ func createReceiptTx(
 
 	// Recompute PO status now that received_qty has changed.
 	if err := recomputePOStatus(tx, po); err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+	// Riwayat: "Barang diterima RCV-x" (or, from ReplaceReceipt, "Penerimaan
+	// diubah"), before the Selesai it may cause.
+	names := productNames(tx, histProducts)
+	for _, l := range histLines {
+		l["product"] = names[l["product_id"].(string)]
+		delete(l, "product_id")
+	}
+	action, detail := history.POReceived, history.D{"receipt_no": receiptNo, "invoice_no": invoiceNo, "lines": histLines}
+	if r, ok := ctx.Value(replacingKey{}).(replacing); ok {
+		action = history.POReceiptReplaced
+		detail["old_receipt_no"] = r.oldNo
+		detail["reason"] = r.reason
+	}
+	if err := history.RecordBy(tx, caller.UserID, caller.Role, history.DocPurchaseOrder, po.ID, action, detail); err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	// The last delivery of an order paid ahead finishes it (settle.go). Also

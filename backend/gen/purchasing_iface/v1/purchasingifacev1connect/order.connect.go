@@ -54,6 +54,9 @@ const (
 	// PurchaseOrderServiceVoidPurchaseOrderProcedure is the fully-qualified name of the
 	// PurchaseOrderService's VoidPurchaseOrder RPC.
 	PurchaseOrderServiceVoidPurchaseOrderProcedure = "/purchasing_iface.v1.PurchaseOrderService/VoidPurchaseOrder"
+	// PurchaseOrderServiceListPurchaseOrderEventsProcedure is the fully-qualified name of the
+	// PurchaseOrderService's ListPurchaseOrderEvents RPC.
+	PurchaseOrderServiceListPurchaseOrderEventsProcedure = "/purchasing_iface.v1.PurchaseOrderService/ListPurchaseOrderEvents"
 )
 
 // PurchaseOrderServiceClient is a client for the purchasing_iface.v1.PurchaseOrderService service.
@@ -69,6 +72,9 @@ type PurchaseOrderServiceClient interface {
 	UpdatePurchaseOrder(context.Context, *connect.Request[v1.UpdatePurchaseOrderRequest]) (*connect.Response[v1.UpdatePurchaseOrderResponse], error)
 	SendPurchaseOrder(context.Context, *connect.Request[v1.SendPurchaseOrderRequest]) (*connect.Response[v1.SendPurchaseOrderResponse], error)
 	VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error)
+	// The order's Riwayat (card HS1): what people did on it, newest first,
+	// paged. Same roles as GetPurchaseOrder.
+	ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error)
 }
 
 // NewPurchaseOrderServiceClient constructs a client for the
@@ -124,6 +130,12 @@ func NewPurchaseOrderServiceClient(httpClient connect.HTTPClient, baseURL string
 			connect.WithSchema(purchaseOrderServiceMethods.ByName("VoidPurchaseOrder")),
 			connect.WithClientOptions(opts...),
 		),
+		listPurchaseOrderEvents: connect.NewClient[v1.ListPurchaseOrderEventsRequest, v1.ListPurchaseOrderEventsResponse](
+			httpClient,
+			baseURL+PurchaseOrderServiceListPurchaseOrderEventsProcedure,
+			connect.WithSchema(purchaseOrderServiceMethods.ByName("ListPurchaseOrderEvents")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -136,6 +148,7 @@ type purchaseOrderServiceClient struct {
 	updatePurchaseOrder      *connect.Client[v1.UpdatePurchaseOrderRequest, v1.UpdatePurchaseOrderResponse]
 	sendPurchaseOrder        *connect.Client[v1.SendPurchaseOrderRequest, v1.SendPurchaseOrderResponse]
 	voidPurchaseOrder        *connect.Client[v1.VoidPurchaseOrderRequest, v1.VoidPurchaseOrderResponse]
+	listPurchaseOrderEvents  *connect.Client[v1.ListPurchaseOrderEventsRequest, v1.ListPurchaseOrderEventsResponse]
 }
 
 // ListPurchaseOrders calls purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrders.
@@ -173,6 +186,11 @@ func (c *purchaseOrderServiceClient) VoidPurchaseOrder(ctx context.Context, req 
 	return c.voidPurchaseOrder.CallUnary(ctx, req)
 }
 
+// ListPurchaseOrderEvents calls purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrderEvents.
+func (c *purchaseOrderServiceClient) ListPurchaseOrderEvents(ctx context.Context, req *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error) {
+	return c.listPurchaseOrderEvents.CallUnary(ctx, req)
+}
+
 // PurchaseOrderServiceHandler is an implementation of the purchasing_iface.v1.PurchaseOrderService
 // service.
 type PurchaseOrderServiceHandler interface {
@@ -187,6 +205,9 @@ type PurchaseOrderServiceHandler interface {
 	UpdatePurchaseOrder(context.Context, *connect.Request[v1.UpdatePurchaseOrderRequest]) (*connect.Response[v1.UpdatePurchaseOrderResponse], error)
 	SendPurchaseOrder(context.Context, *connect.Request[v1.SendPurchaseOrderRequest]) (*connect.Response[v1.SendPurchaseOrderResponse], error)
 	VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error)
+	// The order's Riwayat (card HS1): what people did on it, newest first,
+	// paged. Same roles as GetPurchaseOrder.
+	ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error)
 }
 
 // NewPurchaseOrderServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -238,6 +259,12 @@ func NewPurchaseOrderServiceHandler(svc PurchaseOrderServiceHandler, opts ...con
 		connect.WithSchema(purchaseOrderServiceMethods.ByName("VoidPurchaseOrder")),
 		connect.WithHandlerOptions(opts...),
 	)
+	purchaseOrderServiceListPurchaseOrderEventsHandler := connect.NewUnaryHandler(
+		PurchaseOrderServiceListPurchaseOrderEventsProcedure,
+		svc.ListPurchaseOrderEvents,
+		connect.WithSchema(purchaseOrderServiceMethods.ByName("ListPurchaseOrderEvents")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/purchasing_iface.v1.PurchaseOrderService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PurchaseOrderServiceListPurchaseOrdersProcedure:
@@ -254,6 +281,8 @@ func NewPurchaseOrderServiceHandler(svc PurchaseOrderServiceHandler, opts ...con
 			purchaseOrderServiceSendPurchaseOrderHandler.ServeHTTP(w, r)
 		case PurchaseOrderServiceVoidPurchaseOrderProcedure:
 			purchaseOrderServiceVoidPurchaseOrderHandler.ServeHTTP(w, r)
+		case PurchaseOrderServiceListPurchaseOrderEventsProcedure:
+			purchaseOrderServiceListPurchaseOrderEventsHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -289,4 +318,8 @@ func (UnimplementedPurchaseOrderServiceHandler) SendPurchaseOrder(context.Contex
 
 func (UnimplementedPurchaseOrderServiceHandler) VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder is not implemented"))
+}
+
+func (UnimplementedPurchaseOrderServiceHandler) ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrderEvents is not implemented"))
 }

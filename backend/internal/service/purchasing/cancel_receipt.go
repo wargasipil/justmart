@@ -13,6 +13,7 @@ import (
 	"github.com/justmart/backend/internal/auth"
 	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/events"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -73,7 +74,7 @@ func (p *PurchaseReceipts) CancelReceipt(
 	receiptID := strings.TrimSpace(req.Msg.Id)
 
 	err = p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		_, e := cancelReceiptTx(tx, caller, receiptID, reason)
+		_, e := cancelReceiptTx(tx, caller, receiptID, reason, true)
 		return e
 	})
 	if err != nil {
@@ -96,7 +97,10 @@ func (p *PurchaseReceipts) CancelReceipt(
 // a refusal from either half rolls the whole edit back. reason must already be
 // trimmed and non-empty. Returns the receipt as loaded BEFORE the cancel (its
 // items still name their lots).
-func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason string) (*model.PurchaseReceipt, error) {
+//
+// record writes its Riwayat line ("Penerimaan dibatalkan"); ReplaceReceipt
+// passes false and writes one "Penerimaan diubah" line instead.
+func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason string, record bool) (*model.PurchaseReceipt, error) {
 	var r model.PurchaseReceipt
 	if e := tx.Preload("Items").Where("id = ?", receiptID).First(&r).Error; e != nil {
 		if errors.Is(e, gorm.ErrRecordNotFound) {
@@ -152,6 +156,14 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 				return nil, connect.NewError(connect.CodeInternal, e)
 			}
 			if len(mvs) != 1 || mvs[0].Type != "PURCHASE" || mvs[0].Qty != item.Qty {
+				return nil, errReceiptLot(tx, cancelBlockedConsumed, &r, item)
+			}
+			// A supplier return lists the lot (card RT1): it is not untouched.
+			var returnLines int64
+			if e := tx.Model(&model.PurchaseReturnItem{}).Where("batch_id = ?", *item.BatchID).Count(&returnLines).Error; e != nil {
+				return nil, connect.NewError(connect.CodeInternal, e)
+			}
+			if returnLines > 0 {
 				return nil, errReceiptLot(tx, cancelBlockedConsumed, &r, item)
 			}
 
@@ -228,6 +240,12 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 	// back to SENT when this was the only receipt.
 	if e := recomputePOStatus(tx, po); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
+	}
+	if record {
+		if e := history.RecordBy(tx, caller.UserID, caller.Role, history.DocPurchaseOrder, po.ID, history.POReceiptCancelled,
+			history.D{"receipt_no": common.Deref(r.ReceiptNo), "reason": reason}); e != nil {
+			return nil, connect.NewError(connect.CodeInternal, e)
+		}
 	}
 	return &r, nil
 }

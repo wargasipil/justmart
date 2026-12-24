@@ -178,8 +178,14 @@ type Batch struct {
 	// cost_pack_price is cost-bearing (batch.redactCost).
 	CostPackPrice  int64 `protobuf:"varint,17,opt,name=cost_pack_price,json=costPackPrice,proto3" json:"cost_pack_price,omitempty"`
 	CostPackFactor int64 `protobuf:"varint,18,opt,name=cost_pack_factor,json=costPackFactor,proto3" json:"cost_pack_factor,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Base units of this lot set aside on a Disiapkan supplier return in the
+	// read's warehouse (card RT1): still the shop's stock (in
+	// current_quantity and its value) but not sellable, transferable or
+	// countable as a shortage. Sellable = current_quantity - held_qty.
+	HeldQty       int64    `protobuf:"varint,19,opt,name=held_qty,json=heldQty,proto3" json:"held_qty,omitempty"`
+	HeldReturnNos []string `protobuf:"bytes,20,rep,name=held_return_nos,json=heldReturnNos,proto3" json:"held_return_nos,omitempty"` // RTN-... holding it
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Batch) Reset() {
@@ -336,6 +342,20 @@ func (x *Batch) GetCostPackFactor() int64 {
 		return x.CostPackFactor
 	}
 	return 0
+}
+
+func (x *Batch) GetHeldQty() int64 {
+	if x != nil {
+		return x.HeldQty
+	}
+	return 0
+}
+
+func (x *Batch) GetHeldReturnNos() []string {
+	if x != nil {
+		return x.HeldReturnNos
+	}
+	return nil
 }
 
 type ListBatchesRequest struct {
@@ -2385,7 +2405,7 @@ var File_inventory_iface_v1_batch_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\n" +
-	"\x1einventory_iface/v1/batch.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1aerror_iface/v1/error.proto\x1a inventory_iface/v1/product.proto\"\xbb\x05\n" +
+	"\x1einventory_iface/v1/batch.proto\x12\x12inventory_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1aerror_iface/v1/error.proto\x1a inventory_iface/v1/product.proto\"\xfe\x05\n" +
 	"\x05Batch\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2411,7 +2431,9 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\x0fmanufacturer_id\x18\x0f \x01(\tR\x0emanufacturerId\x12E\n" +
 	"\rexpiry_source\x18\x10 \x01(\x0e2 .inventory_iface.v1.ExpirySourceR\fexpirySource\x12&\n" +
 	"\x0fcost_pack_price\x18\x11 \x01(\x03R\rcostPackPrice\x12(\n" +
-	"\x10cost_pack_factor\x18\x12 \x01(\x03R\x0ecostPackFactor\"\x8f\x04\n" +
+	"\x10cost_pack_factor\x18\x12 \x01(\x03R\x0ecostPackFactor\x12\x19\n" +
+	"\bheld_qty\x18\x13 \x01(\x03R\aheldQty\x12&\n" +
+	"\x0fheld_return_nos\x18\x14 \x03(\tR\rheldReturnNos\"\x8f\x04\n" +
 	"\x12ListBatchesRequest\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\"\n" +

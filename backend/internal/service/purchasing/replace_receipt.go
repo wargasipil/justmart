@@ -56,11 +56,12 @@ func (p *PurchaseReceipts) ReplaceReceipt(
 
 	var created *model.PurchaseReceipt
 	err = p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		old, e := cancelReceiptTx(tx, caller, receiptID, reason)
+		old, e := cancelReceiptTx(tx, caller, receiptID, reason, false)
 		if e != nil {
 			return e
 		}
-		created, e = createReceiptTx(ctx, tx, caller, &purchasingifacev1.CreateReceiptRequest{
+		rctx := context.WithValue(ctx, replacingKey{}, replacing{oldNo: common.Deref(old.ReceiptNo), reason: reason})
+		created, e = createReceiptTx(rctx, tx, caller, &purchasingifacev1.CreateReceiptRequest{
 			PurchaseOrderId: old.PurchaseOrderID,
 			ReceivedAt:      req.Msg.ReceivedAt,
 			Note:            req.Msg.Note,

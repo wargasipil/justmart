@@ -8,6 +8,7 @@ import (
 
 	"gorm.io/gorm"
 
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 )
 
@@ -62,6 +63,11 @@ func isSettled(tx *gorm.DB, po *model.PurchaseOrder) (bool, error) {
 		Select("purchase_order_item_id, SUM(qty) AS qty").
 		Where("purchase_order_item_id IN (?)",
 			tx.Model(&model.PurchaseOrderItem{}).Select("id").Where("purchase_order_id = ?", po.ID)).
+		// Only the old one-step return pulls received_qty down; a supplier
+		// return (card RT1, is_legacy = false) leaves it as received, so
+		// its qty must not be counted again (nor a Disiapkan / Batal one).
+		Where("purchase_return_id IN (?)",
+			tx.Model(&model.PurchaseReturn{}).Select("id").Where("is_legacy = ?", true)).
 		Group("purchase_order_item_id").
 		Scan(&rows).Error; err != nil {
 		return false, err
@@ -103,14 +109,18 @@ func closeIfSettled(tx *gorm.DB, po *model.PurchaseOrder) (bool, error) {
 }
 
 // closeOrder marks the order CLOSED at closedAt and enqueues po_changed in tx.
+// Riwayat: "Selesai", by Sistem (nobody pressed a button for it).
 func closeOrder(tx *gorm.DB, poID string, closedAt time.Time) error {
 	if err := enqueuePOChanged(tx, poID); err != nil {
 		return err
 	}
-	return tx.Model(&model.PurchaseOrder{}).Where("id = ?", poID).Updates(map[string]any{
+	if err := tx.Model(&model.PurchaseOrder{}).Where("id = ?", poID).Updates(map[string]any{
 		"status":    poStatusClosed,
 		"closed_at": closedAt,
-	}).Error
+	}).Error; err != nil {
+		return err
+	}
+	return history.RecordSystemAt(tx, history.DocPurchaseOrder, poID, history.POClosed, nil, closedAt)
 }
 
 // CloseSettledOrders is the boot repair for orders an older build left stuck

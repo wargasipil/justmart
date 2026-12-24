@@ -4,6 +4,7 @@ import (
 	"time"
 
 	financeifacev1 "github.com/justmart/backend/gen/finance_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -53,6 +54,7 @@ var kindNames = map[financeifacev1.EntryKind]string{
 	financeifacev1.EntryKind_ENTRY_KIND_RECEIVABLE:       kindReceivable,
 	financeifacev1.EntryKind_ENTRY_KIND_FIXED_ASSET:      kindFixedAsset,
 	financeifacev1.EntryKind_ENTRY_KIND_TAX_PAYMENT:      kindTaxPayment,
+	financeifacev1.EntryKind_ENTRY_KIND_SUPPLIER_REFUND:  kindSupplierRefund,
 }
 
 func categoryKindToString(k financeifacev1.CategoryKind) string {
@@ -136,11 +138,12 @@ func accountToProto(a *model.FinancialAccount, warehouseUse int32) *financeiface
 
 // entryDocs are the document numbers shown on a statement line.
 type entryDocs struct {
-	saleNo  map[string]string // sale id -> sale_no
-	payPO   map[string]string // supplier payment id -> purchase order id
-	poNo    map[string]string // purchase order id -> po_no
-	catName map[string]string // category id -> name
-	undone  map[string]string // entry id -> the entry that reversed it
+	saleNo  map[string]string   // sale id -> sale_no
+	payPO   map[string]string   // supplier payment id -> purchase order id
+	poNo    map[string]string   // purchase order id -> po_no
+	catName map[string]string   // category id -> name
+	undone  map[string]string   // entry id -> the entry that reversed it
+	actor   map[string]actorRef // user id -> name + role ("Oleh", card HS1)
 }
 
 func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeifacev1.AccountEntry {
@@ -167,6 +170,7 @@ func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeiface
 		SalePaymentId:      common.Deref(e.SalePaymentID),
 		FixedAssetId:       common.Deref(e.FixedAssetID),
 		TaxPaymentId:       common.Deref(e.TaxPaymentID),
+		SupplierRefundId:   common.Deref(e.SupplierRefundID),
 	}
 	if docs != nil {
 		out.SaleNo = docs.saleNo[out.SaleId]
@@ -174,6 +178,10 @@ func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeiface
 		out.PoNo = docs.poNo[out.PurchaseOrderId]
 		out.CategoryName = docs.catName[out.CategoryId]
 		out.ReversedById = docs.undone[out.Id]
+		if a, ok := docs.actor[out.ActorId]; ok {
+			out.ActorName = a.Name
+			out.ActorRole = history.RoleToProto(a.Role)
+		}
 	}
 	return out
 }

@@ -8,6 +8,7 @@ package purchasingifacev1
 
 import (
 	_ "github.com/justmart/backend/gen/auth_iface/v1"
+	v1 "github.com/justmart/backend/gen/history_iface/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -22,25 +23,325 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Partial purchase return ("retur pembelian"): received goods sent back to the
-// supplier. Each line reverses a receipt line (one batch) via a negative
-// PURCHASE_RETURN stock movement, decrements received_qty, and drops the PO
-// outstanding by the returned value.
+// Supplier return ("Retur ke pemasok", card RT1; was the purchase return of
+// migration 00043). ONE model: a return starts from any lots of ONE supplier,
+// with or without a restock order, and moves
+//   Disiapkan (PREPARED) -> Dikirim (SENT) -> Selesai (DONE); Batal
+//   (CANCELLED) only while Disiapkan.
+// Disiapkan holds the qty on its lot (not sellable, still the shop's stock);
+// Dikirim moves it out (a PURCHASE_RETURN movement); each line is then settled
+// once (SettleSupplierReturn, in rounds) by replacement goods or an agreed
+// money amount; a gap is Kerugian retur.
+//
+// Returns made before 00085 (and by the old CreatePurchaseReturn, kept for the
+// /lama screens) are DONE, is_legacy, settled as Potong tagihan on their order.
+type SupplierReturnStatus int32
+
+const (
+	SupplierReturnStatus_SUPPLIER_RETURN_STATUS_UNSPECIFIED SupplierReturnStatus = 0
+	SupplierReturnStatus_SUPPLIER_RETURN_STATUS_PREPARED    SupplierReturnStatus = 1 // Disiapkan
+	SupplierReturnStatus_SUPPLIER_RETURN_STATUS_SENT        SupplierReturnStatus = 2 // Dikirim
+	SupplierReturnStatus_SUPPLIER_RETURN_STATUS_DONE        SupplierReturnStatus = 3 // Selesai
+	SupplierReturnStatus_SUPPLIER_RETURN_STATUS_CANCELLED   SupplierReturnStatus = 4 // Batal
+)
+
+// Enum value maps for SupplierReturnStatus.
+var (
+	SupplierReturnStatus_name = map[int32]string{
+		0: "SUPPLIER_RETURN_STATUS_UNSPECIFIED",
+		1: "SUPPLIER_RETURN_STATUS_PREPARED",
+		2: "SUPPLIER_RETURN_STATUS_SENT",
+		3: "SUPPLIER_RETURN_STATUS_DONE",
+		4: "SUPPLIER_RETURN_STATUS_CANCELLED",
+	}
+	SupplierReturnStatus_value = map[string]int32{
+		"SUPPLIER_RETURN_STATUS_UNSPECIFIED": 0,
+		"SUPPLIER_RETURN_STATUS_PREPARED":    1,
+		"SUPPLIER_RETURN_STATUS_SENT":        2,
+		"SUPPLIER_RETURN_STATUS_DONE":        3,
+		"SUPPLIER_RETURN_STATUS_CANCELLED":   4,
+	}
+)
+
+func (x SupplierReturnStatus) Enum() *SupplierReturnStatus {
+	p := new(SupplierReturnStatus)
+	*p = x
+	return p
+}
+
+func (x SupplierReturnStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SupplierReturnStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_purchasing_iface_v1_return_proto_enumTypes[0].Descriptor()
+}
+
+func (SupplierReturnStatus) Type() protoreflect.EnumType {
+	return &file_purchasing_iface_v1_return_proto_enumTypes[0]
+}
+
+func (x SupplierReturnStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SupplierReturnStatus.Descriptor instead.
+func (SupplierReturnStatus) EnumDescriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{0}
+}
+
+type ReturnReason int32
+
+const (
+	ReturnReason_RETURN_REASON_UNSPECIFIED ReturnReason = 0
+	ReturnReason_RETURN_REASON_DAMAGED     ReturnReason = 1 // Rusak
+	ReturnReason_RETURN_REASON_EXPIRED     ReturnReason = 2 // Kedaluwarsa
+	ReturnReason_RETURN_REASON_NOT_SELLING ReturnReason = 3 // Tidak laku
+	ReturnReason_RETURN_REASON_OTHER       ReturnReason = 4 // Lainnya
+)
+
+// Enum value maps for ReturnReason.
+var (
+	ReturnReason_name = map[int32]string{
+		0: "RETURN_REASON_UNSPECIFIED",
+		1: "RETURN_REASON_DAMAGED",
+		2: "RETURN_REASON_EXPIRED",
+		3: "RETURN_REASON_NOT_SELLING",
+		4: "RETURN_REASON_OTHER",
+	}
+	ReturnReason_value = map[string]int32{
+		"RETURN_REASON_UNSPECIFIED": 0,
+		"RETURN_REASON_DAMAGED":     1,
+		"RETURN_REASON_EXPIRED":     2,
+		"RETURN_REASON_NOT_SELLING": 3,
+		"RETURN_REASON_OTHER":       4,
+	}
+)
+
+func (x ReturnReason) Enum() *ReturnReason {
+	p := new(ReturnReason)
+	*p = x
+	return p
+}
+
+func (x ReturnReason) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReturnReason) Descriptor() protoreflect.EnumDescriptor {
+	return file_purchasing_iface_v1_return_proto_enumTypes[1].Descriptor()
+}
+
+func (ReturnReason) Type() protoreflect.EnumType {
+	return &file_purchasing_iface_v1_return_proto_enumTypes[1]
+}
+
+func (x ReturnReason) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReturnReason.Descriptor instead.
+func (ReturnReason) EnumDescriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{1}
+}
+
+// How a line was settled.
+type ReturnSettleKind int32
+
+const (
+	ReturnSettleKind_RETURN_SETTLE_KIND_UNSPECIFIED ReturnSettleKind = 0 // still open
+	ReturnSettleKind_RETURN_SETTLE_KIND_REPLACE     ReturnSettleKind = 1 // Ganti barang
+	ReturnSettleKind_RETURN_SETTLE_KIND_MONEY       ReturnSettleKind = 2 // Uang / kredit
+)
+
+// Enum value maps for ReturnSettleKind.
+var (
+	ReturnSettleKind_name = map[int32]string{
+		0: "RETURN_SETTLE_KIND_UNSPECIFIED",
+		1: "RETURN_SETTLE_KIND_REPLACE",
+		2: "RETURN_SETTLE_KIND_MONEY",
+	}
+	ReturnSettleKind_value = map[string]int32{
+		"RETURN_SETTLE_KIND_UNSPECIFIED": 0,
+		"RETURN_SETTLE_KIND_REPLACE":     1,
+		"RETURN_SETTLE_KIND_MONEY":       2,
+	}
+)
+
+func (x ReturnSettleKind) Enum() *ReturnSettleKind {
+	p := new(ReturnSettleKind)
+	*p = x
+	return p
+}
+
+func (x ReturnSettleKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReturnSettleKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_purchasing_iface_v1_return_proto_enumTypes[2].Descriptor()
+}
+
+func (ReturnSettleKind) Type() protoreflect.EnumType {
+	return &file_purchasing_iface_v1_return_proto_enumTypes[2]
+}
+
+func (x ReturnSettleKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReturnSettleKind.Descriptor instead.
+func (ReturnSettleKind) EnumDescriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{2}
+}
+
+// The one money form of a settling round.
+type ReturnMoneyForm int32
+
+const (
+	ReturnMoneyForm_RETURN_MONEY_FORM_UNSPECIFIED ReturnMoneyForm = 0 // no money this round (goods only)
+	ReturnMoneyForm_RETURN_MONEY_FORM_REFUND      ReturnMoneyForm = 1 // Uang kembali, into a Kas & bank account
+	ReturnMoneyForm_RETURN_MONEY_FORM_CREDIT      ReturnMoneyForm = 2 // Saldo di pemasok
+	ReturnMoneyForm_RETURN_MONEY_FORM_BILL        ReturnMoneyForm = 3 // Potong tagihan on an unpaid order of this supplier
+)
+
+// Enum value maps for ReturnMoneyForm.
+var (
+	ReturnMoneyForm_name = map[int32]string{
+		0: "RETURN_MONEY_FORM_UNSPECIFIED",
+		1: "RETURN_MONEY_FORM_REFUND",
+		2: "RETURN_MONEY_FORM_CREDIT",
+		3: "RETURN_MONEY_FORM_BILL",
+	}
+	ReturnMoneyForm_value = map[string]int32{
+		"RETURN_MONEY_FORM_UNSPECIFIED": 0,
+		"RETURN_MONEY_FORM_REFUND":      1,
+		"RETURN_MONEY_FORM_CREDIT":      2,
+		"RETURN_MONEY_FORM_BILL":        3,
+	}
+)
+
+func (x ReturnMoneyForm) Enum() *ReturnMoneyForm {
+	p := new(ReturnMoneyForm)
+	*p = x
+	return p
+}
+
+func (x ReturnMoneyForm) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReturnMoneyForm) Descriptor() protoreflect.EnumDescriptor {
+	return file_purchasing_iface_v1_return_proto_enumTypes[3].Descriptor()
+}
+
+func (ReturnMoneyForm) Type() protoreflect.EnumType {
+	return &file_purchasing_iface_v1_return_proto_enumTypes[3]
+}
+
+func (x ReturnMoneyForm) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReturnMoneyForm.Descriptor instead.
+func (ReturnMoneyForm) EnumDescriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{3}
+}
+
+// One line of a supplier's credit history.
+type SupplierCreditKind int32
+
+const (
+	SupplierCreditKind_SUPPLIER_CREDIT_KIND_UNSPECIFIED SupplierCreditKind = 0
+	SupplierCreditKind_SUPPLIER_CREDIT_KIND_RETURN      SupplierCreditKind = 1 // in: a settled return (Saldo di pemasok)
+	SupplierCreditKind_SUPPLIER_CREDIT_KIND_PAYMENT     SupplierCreditKind = 2 // out: used on a payment (Bayar)
+	SupplierCreditKind_SUPPLIER_CREDIT_KIND_CASHOUT     SupplierCreditKind = 3 // out: Cairkan saldo
+)
+
+// Enum value maps for SupplierCreditKind.
+var (
+	SupplierCreditKind_name = map[int32]string{
+		0: "SUPPLIER_CREDIT_KIND_UNSPECIFIED",
+		1: "SUPPLIER_CREDIT_KIND_RETURN",
+		2: "SUPPLIER_CREDIT_KIND_PAYMENT",
+		3: "SUPPLIER_CREDIT_KIND_CASHOUT",
+	}
+	SupplierCreditKind_value = map[string]int32{
+		"SUPPLIER_CREDIT_KIND_UNSPECIFIED": 0,
+		"SUPPLIER_CREDIT_KIND_RETURN":      1,
+		"SUPPLIER_CREDIT_KIND_PAYMENT":     2,
+		"SUPPLIER_CREDIT_KIND_CASHOUT":     3,
+	}
+)
+
+func (x SupplierCreditKind) Enum() *SupplierCreditKind {
+	p := new(SupplierCreditKind)
+	*p = x
+	return p
+}
+
+func (x SupplierCreditKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SupplierCreditKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_purchasing_iface_v1_return_proto_enumTypes[4].Descriptor()
+}
+
+func (SupplierCreditKind) Type() protoreflect.EnumType {
+	return &file_purchasing_iface_v1_return_proto_enumTypes[4]
+}
+
+func (x SupplierCreditKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SupplierCreditKind.Descriptor instead.
+func (SupplierCreditKind) EnumDescriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{4}
+}
+
 type PurchaseReturn struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	ReturnNo        string                 `protobuf:"bytes,2,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"` // RTN-YYYY-NNNN
-	PurchaseOrderId string                 `protobuf:"bytes,3,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	ReturnNo        string                 `protobuf:"bytes,2,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"`                        // RTN-YYYY-NNNN
+	PurchaseOrderId string                 `protobuf:"bytes,3,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"` // "" = started from lots, no order
 	WarehouseId     string                 `protobuf:"bytes,4,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"`
-	ReturnedAt      string                 `protobuf:"bytes,5,opt,name=returned_at,json=returnedAt,proto3" json:"returned_at,omitempty"` // YYYY-MM-DD
+	ReturnedAt      string                 `protobuf:"bytes,5,opt,name=returned_at,json=returnedAt,proto3" json:"returned_at,omitempty"` // YYYY-MM-DD (Tanggal)
 	ReturnedBy      string                 `protobuf:"bytes,6,opt,name=returned_by,json=returnedBy,proto3" json:"returned_by,omitempty"`
-	Reason          string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"`
+	Reason          string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"` // the old header reason (legacy returns)
 	Note            string                 `protobuf:"bytes,8,opt,name=note,proto3" json:"note,omitempty"`
-	RefundAmount    int64                  `protobuf:"varint,9,opt,name=refund_amount,json=refundAmount,proto3" json:"refund_amount,omitempty"` // Σ line (qty × unit_cost_price)
+	RefundAmount    int64                  `protobuf:"varint,9,opt,name=refund_amount,json=refundAmount,proto3" json:"refund_amount,omitempty"` // Nilai barang: sum of the line values
 	CreatedAt       int64                  `protobuf:"varint,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	Items           []*PurchaseReturnItem  `protobuf:"bytes,11,rep,name=items,proto3" json:"items,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	SupplierId      string                 `protobuf:"bytes,12,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName    string                 `protobuf:"bytes,13,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	Status          SupplierReturnStatus   `protobuf:"varint,14,opt,name=status,proto3,enum=purchasing_iface.v1.SupplierReturnStatus" json:"status,omitempty"`
+	IsLegacy        bool                   `protobuf:"varint,15,opt,name=is_legacy,json=isLegacy,proto3" json:"is_legacy,omitempty"`
+	SentAt          int64                  `protobuf:"varint,16,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"` // unix seconds, 0 = not sent
+	DoneAt          int64                  `protobuf:"varint,17,opt,name=done_at,json=doneAt,proto3" json:"done_at,omitempty"`
+	CancelledAt     int64                  `protobuf:"varint,18,opt,name=cancelled_at,json=cancelledAt,proto3" json:"cancelled_at,omitempty"`
+	CancelReason    string                 `protobuf:"bytes,19,opt,name=cancel_reason,json=cancelReason,proto3" json:"cancel_reason,omitempty"`
+	PoNo            string                 `protobuf:"bytes,20,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	WarehouseName   string                 `protobuf:"bytes,21,opt,name=warehouse_name,json=warehouseName,proto3" json:"warehouse_name,omitempty"`
+	// Penyelesaian (S1): what the lines were settled as so far.
+	ReplacedAmount int64 `protobuf:"varint,22,opt,name=replaced_amount,json=replacedAmount,proto3" json:"replaced_amount,omitempty"` // Diganti (replacement goods' value)
+	RefundedAmount int64 `protobuf:"varint,23,opt,name=refunded_amount,json=refundedAmount,proto3" json:"refunded_amount,omitempty"` // Uang kembali
+	CreditAmount   int64 `protobuf:"varint,24,opt,name=credit_amount,json=creditAmount,proto3" json:"credit_amount,omitempty"`       // Saldo di pemasok
+	BillAmount     int64 `protobuf:"varint,25,opt,name=bill_amount,json=billAmount,proto3" json:"bill_amount,omitempty"`             // Potong tagihan
+	LossAmount     int64 `protobuf:"varint,26,opt,name=loss_amount,json=lossAmount,proto3" json:"loss_amount,omitempty"`             // Kerugian retur
+	OpenAmount     int64 `protobuf:"varint,27,opt,name=open_amount,json=openAmount,proto3" json:"open_amount,omitempty"`             // Belum selesai (value of the open lines)
+	LineCount      int32 `protobuf:"varint,28,opt,name=line_count,json=lineCount,proto3" json:"line_count,omitempty"`
+	OpenLineCount  int32 `protobuf:"varint,29,opt,name=open_line_count,json=openLineCount,proto3" json:"open_line_count,omitempty"`
+	// A SENT return with an open line 14 days or more after it was sent (the
+	// bell's reminder for Pemilik + Admin; red in the list).
+	Overdue       bool                        `protobuf:"varint,30,opt,name=overdue,proto3" json:"overdue,omitempty"`
+	DaysSinceSent int32                       `protobuf:"varint,31,opt,name=days_since_sent,json=daysSinceSent,proto3" json:"days_since_sent,omitempty"`
+	Settlements   []*PurchaseReturnSettlement `protobuf:"bytes,32,rep,name=settlements,proto3" json:"settlements,omitempty"` // GetPurchaseReturn only
+	SentBy        string                      `protobuf:"bytes,33,opt,name=sent_by,json=sentBy,proto3" json:"sent_by,omitempty"`
+	CancelledBy   string                      `protobuf:"bytes,34,opt,name=cancelled_by,json=cancelledBy,proto3" json:"cancelled_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PurchaseReturn) Reset() {
@@ -150,20 +451,197 @@ func (x *PurchaseReturn) GetItems() []*PurchaseReturnItem {
 	return nil
 }
 
+func (x *PurchaseReturn) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetStatus() SupplierReturnStatus {
+	if x != nil {
+		return x.Status
+	}
+	return SupplierReturnStatus_SUPPLIER_RETURN_STATUS_UNSPECIFIED
+}
+
+func (x *PurchaseReturn) GetIsLegacy() bool {
+	if x != nil {
+		return x.IsLegacy
+	}
+	return false
+}
+
+func (x *PurchaseReturn) GetSentAt() int64 {
+	if x != nil {
+		return x.SentAt
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetDoneAt() int64 {
+	if x != nil {
+		return x.DoneAt
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetCancelledAt() int64 {
+	if x != nil {
+		return x.CancelledAt
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetCancelReason() string {
+	if x != nil {
+		return x.CancelReason
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetWarehouseName() string {
+	if x != nil {
+		return x.WarehouseName
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetReplacedAmount() int64 {
+	if x != nil {
+		return x.ReplacedAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetRefundedAmount() int64 {
+	if x != nil {
+		return x.RefundedAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetCreditAmount() int64 {
+	if x != nil {
+		return x.CreditAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetBillAmount() int64 {
+	if x != nil {
+		return x.BillAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetLossAmount() int64 {
+	if x != nil {
+		return x.LossAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetOpenAmount() int64 {
+	if x != nil {
+		return x.OpenAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetLineCount() int32 {
+	if x != nil {
+		return x.LineCount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetOpenLineCount() int32 {
+	if x != nil {
+		return x.OpenLineCount
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetOverdue() bool {
+	if x != nil {
+		return x.Overdue
+	}
+	return false
+}
+
+func (x *PurchaseReturn) GetDaysSinceSent() int32 {
+	if x != nil {
+		return x.DaysSinceSent
+	}
+	return 0
+}
+
+func (x *PurchaseReturn) GetSettlements() []*PurchaseReturnSettlement {
+	if x != nil {
+		return x.Settlements
+	}
+	return nil
+}
+
+func (x *PurchaseReturn) GetSentBy() string {
+	if x != nil {
+		return x.SentBy
+	}
+	return ""
+}
+
+func (x *PurchaseReturn) GetCancelledBy() string {
+	if x != nil {
+		return x.CancelledBy
+	}
+	return ""
+}
+
 type PurchaseReturnItem struct {
-	state                 protoimpl.MessageState `protogen:"open.v1"`
-	Id                    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	PurchaseReturnId      string                 `protobuf:"bytes,2,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
-	PurchaseReceiptItemId string                 `protobuf:"bytes,3,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"`
-	PurchaseOrderItemId   string                 `protobuf:"bytes,4,opt,name=purchase_order_item_id,json=purchaseOrderItemId,proto3" json:"purchase_order_item_id,omitempty"`
-	ProductId             string                 `protobuf:"bytes,5,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
-	BatchId               string                 `protobuf:"bytes,6,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
-	Qty                   int32                  `protobuf:"varint,7,opt,name=qty,proto3" json:"qty,omitempty"`                                            // BASE units returned
-	UnitCostPrice         int64                  `protobuf:"varint,8,opt,name=unit_cost_price,json=unitCostPrice,proto3" json:"unit_cost_price,omitempty"` // per BASE unit
-	UnitName              string                 `protobuf:"bytes,9,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
-	UnitFactor            int64                  `protobuf:"varint,10,opt,name=unit_factor,json=unitFactor,proto3" json:"unit_factor,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	Id                     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	PurchaseReturnId       string                 `protobuf:"bytes,2,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	PurchaseReceiptItemId  string                 `protobuf:"bytes,3,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"` // "" = not from an order line
+	PurchaseOrderItemId    string                 `protobuf:"bytes,4,opt,name=purchase_order_item_id,json=purchaseOrderItemId,proto3" json:"purchase_order_item_id,omitempty"`
+	ProductId              string                 `protobuf:"bytes,5,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	BatchId                string                 `protobuf:"bytes,6,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Qty                    int32                  `protobuf:"varint,7,opt,name=qty,proto3" json:"qty,omitempty"`                                            // BASE units returned
+	UnitCostPrice          int64                  `protobuf:"varint,8,opt,name=unit_cost_price,json=unitCostPrice,proto3" json:"unit_cost_price,omitempty"` // per BASE unit (the lot's cost)
+	UnitName               string                 `protobuf:"bytes,9,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`                   // the unit the qty was entered in
+	UnitFactor             int64                  `protobuf:"varint,10,opt,name=unit_factor,json=unitFactor,proto3" json:"unit_factor,omitempty"`
+	ReasonCode             ReturnReason           `protobuf:"varint,11,opt,name=reason_code,json=reasonCode,proto3,enum=purchasing_iface.v1.ReturnReason" json:"reason_code,omitempty"`
+	Reason                 string                 `protobuf:"bytes,12,opt,name=reason,proto3" json:"reason,omitempty"` // stored word (RUSAK ...) or an old return's text
+	Note                   string                 `protobuf:"bytes,13,opt,name=note,proto3" json:"note,omitempty"`
+	ValueAmount            int64                  `protobuf:"varint,14,opt,name=value_amount,json=valueAmount,proto3" json:"value_amount,omitempty"` // Nilai barang of this line
+	ProductName            string                 `protobuf:"bytes,15,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ProductSku             string                 `protobuf:"bytes,16,opt,name=product_sku,json=productSku,proto3" json:"product_sku,omitempty"`
+	BatchNumber            string                 `protobuf:"bytes,17,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ExpiryDate             string                 `protobuf:"bytes,18,opt,name=expiry_date,json=expiryDate,proto3" json:"expiry_date,omitempty"`
+	SettlementId           string                 `protobuf:"bytes,19,opt,name=settlement_id,json=settlementId,proto3" json:"settlement_id,omitempty"` // "" = open
+	SettleKind             ReturnSettleKind       `protobuf:"varint,20,opt,name=settle_kind,json=settleKind,proto3,enum=purchasing_iface.v1.ReturnSettleKind" json:"settle_kind,omitempty"`
+	SettledAmount          int64                  `protobuf:"varint,21,opt,name=settled_amount,json=settledAmount,proto3" json:"settled_amount,omitempty"` // replacement value or agreed money
+	LossAmount             int64                  `protobuf:"varint,22,opt,name=loss_amount,json=lossAmount,proto3" json:"loss_amount,omitempty"`
+	ReplacementProductId   string                 `protobuf:"bytes,23,opt,name=replacement_product_id,json=replacementProductId,proto3" json:"replacement_product_id,omitempty"`
+	ReplacementProductName string                 `protobuf:"bytes,24,opt,name=replacement_product_name,json=replacementProductName,proto3" json:"replacement_product_name,omitempty"`
+	ReplacementBatchId     string                 `protobuf:"bytes,25,opt,name=replacement_batch_id,json=replacementBatchId,proto3" json:"replacement_batch_id,omitempty"`
+	ReplacementQty         int32                  `protobuf:"varint,26,opt,name=replacement_qty,json=replacementQty,proto3" json:"replacement_qty,omitempty"` // BASE units
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *PurchaseReturnItem) Reset() {
@@ -266,17 +744,270 @@ func (x *PurchaseReturnItem) GetUnitFactor() int64 {
 	return 0
 }
 
+func (x *PurchaseReturnItem) GetReasonCode() ReturnReason {
+	if x != nil {
+		return x.ReasonCode
+	}
+	return ReturnReason_RETURN_REASON_UNSPECIFIED
+}
+
+func (x *PurchaseReturnItem) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetValueAmount() int64 {
+	if x != nil {
+		return x.ValueAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnItem) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetProductSku() string {
+	if x != nil {
+		return x.ProductSku
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetExpiryDate() string {
+	if x != nil {
+		return x.ExpiryDate
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetSettlementId() string {
+	if x != nil {
+		return x.SettlementId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetSettleKind() ReturnSettleKind {
+	if x != nil {
+		return x.SettleKind
+	}
+	return ReturnSettleKind_RETURN_SETTLE_KIND_UNSPECIFIED
+}
+
+func (x *PurchaseReturnItem) GetSettledAmount() int64 {
+	if x != nil {
+		return x.SettledAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnItem) GetLossAmount() int64 {
+	if x != nil {
+		return x.LossAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnItem) GetReplacementProductId() string {
+	if x != nil {
+		return x.ReplacementProductId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetReplacementProductName() string {
+	if x != nil {
+		return x.ReplacementProductName
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetReplacementBatchId() string {
+	if x != nil {
+		return x.ReplacementBatchId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnItem) GetReplacementQty() int32 {
+	if x != nil {
+		return x.ReplacementQty
+	}
+	return 0
+}
+
+// One "Selesaikan" round.
+type PurchaseReturnSettlement struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	PurchaseReturnId string                 `protobuf:"bytes,2,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	MoneyForm        ReturnMoneyForm        `protobuf:"varint,3,opt,name=money_form,json=moneyForm,proto3,enum=purchasing_iface.v1.ReturnMoneyForm" json:"money_form,omitempty"`
+	AccountId        string                 `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	PurchaseOrderId  string                 `protobuf:"bytes,5,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo             string                 `protobuf:"bytes,6,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	MoneyAmount      int64                  `protobuf:"varint,7,opt,name=money_amount,json=moneyAmount,proto3" json:"money_amount,omitempty"`
+	ReplacedAmount   int64                  `protobuf:"varint,8,opt,name=replaced_amount,json=replacedAmount,proto3" json:"replaced_amount,omitempty"`
+	LossAmount       int64                  `protobuf:"varint,9,opt,name=loss_amount,json=lossAmount,proto3" json:"loss_amount,omitempty"`
+	SettledAt        int64                  `protobuf:"varint,10,opt,name=settled_at,json=settledAt,proto3" json:"settled_at,omitempty"` // unix seconds
+	Note             string                 `protobuf:"bytes,11,opt,name=note,proto3" json:"note,omitempty"`
+	UserId           string                 `protobuf:"bytes,12,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CreatedAt        int64                  `protobuf:"varint,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *PurchaseReturnSettlement) Reset() {
+	*x = PurchaseReturnSettlement{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PurchaseReturnSettlement) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PurchaseReturnSettlement) ProtoMessage() {}
+
+func (x *PurchaseReturnSettlement) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PurchaseReturnSettlement.ProtoReflect.Descriptor instead.
+func (*PurchaseReturnSettlement) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PurchaseReturnSettlement) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetPurchaseReturnId() string {
+	if x != nil {
+		return x.PurchaseReturnId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetMoneyForm() ReturnMoneyForm {
+	if x != nil {
+		return x.MoneyForm
+	}
+	return ReturnMoneyForm_RETURN_MONEY_FORM_UNSPECIFIED
+}
+
+func (x *PurchaseReturnSettlement) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetMoneyAmount() int64 {
+	if x != nil {
+		return x.MoneyAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnSettlement) GetReplacedAmount() int64 {
+	if x != nil {
+		return x.ReplacedAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnSettlement) GetLossAmount() int64 {
+	if x != nil {
+		return x.LossAmount
+	}
+	return 0
+}
+
+func (x *PurchaseReturnSettlement) GetSettledAt() int64 {
+	if x != nil {
+		return x.SettledAt
+	}
+	return 0
+}
+
+func (x *PurchaseReturnSettlement) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *PurchaseReturnSettlement) GetCreatedAt() int64 {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return 0
+}
+
 type ReturnLineInput struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	PurchaseReceiptItemId string                 `protobuf:"bytes,1,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"`
-	Qty                   int32                  `protobuf:"varint,2,opt,name=qty,proto3" json:"qty,omitempty"` // qty in the receipt line's purchasable unit (× unit_factor → base)
+	Qty                   int32                  `protobuf:"varint,2,opt,name=qty,proto3" json:"qty,omitempty"` // qty in the receipt line's purchasable unit (x unit_factor = base)
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
 
 func (x *ReturnLineInput) Reset() {
 	*x = ReturnLineInput{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[2]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -288,7 +1019,7 @@ func (x *ReturnLineInput) String() string {
 func (*ReturnLineInput) ProtoMessage() {}
 
 func (x *ReturnLineInput) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[2]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -301,7 +1032,7 @@ func (x *ReturnLineInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReturnLineInput.ProtoReflect.Descriptor instead.
 func (*ReturnLineInput) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{2}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ReturnLineInput) GetPurchaseReceiptItemId() string {
@@ -314,6 +1045,314 @@ func (x *ReturnLineInput) GetPurchaseReceiptItemId() string {
 func (x *ReturnLineInput) GetQty() int32 {
 	if x != nil {
 		return x.Qty
+	}
+	return 0
+}
+
+// A line of a new supplier return: one lot, a qty in any of the product's
+// active units (unit "" = base), at most what the lot has free in the
+// return's warehouse.
+type SupplierReturnLineInput struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	Qty           int32                  `protobuf:"varint,2,opt,name=qty,proto3" json:"qty,omitempty"`
+	ProductUnitId string                 `protobuf:"bytes,3,opt,name=product_unit_id,json=productUnitId,proto3" json:"product_unit_id,omitempty"`
+	Reason        ReturnReason           `protobuf:"varint,4,opt,name=reason,proto3,enum=purchasing_iface.v1.ReturnReason" json:"reason,omitempty"`
+	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	// Optional: the order line this lot arrived on (the order page's "Retur
+	// barang"); it must be a receipt line of this lot.
+	PurchaseReceiptItemId string `protobuf:"bytes,6,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *SupplierReturnLineInput) Reset() {
+	*x = SupplierReturnLineInput{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierReturnLineInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierReturnLineInput) ProtoMessage() {}
+
+func (x *SupplierReturnLineInput) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierReturnLineInput.ProtoReflect.Descriptor instead.
+func (*SupplierReturnLineInput) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SupplierReturnLineInput) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *SupplierReturnLineInput) GetQty() int32 {
+	if x != nil {
+		return x.Qty
+	}
+	return 0
+}
+
+func (x *SupplierReturnLineInput) GetProductUnitId() string {
+	if x != nil {
+		return x.ProductUnitId
+	}
+	return ""
+}
+
+func (x *SupplierReturnLineInput) GetReason() ReturnReason {
+	if x != nil {
+		return x.Reason
+	}
+	return ReturnReason_RETURN_REASON_UNSPECIFIED
+}
+
+func (x *SupplierReturnLineInput) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *SupplierReturnLineInput) GetPurchaseReceiptItemId() string {
+	if x != nil {
+		return x.PurchaseReceiptItemId
+	}
+	return ""
+}
+
+// How one open line is settled this round.
+type SettleLineInput struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	ItemId string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Kind   ReturnSettleKind       `protobuf:"varint,2,opt,name=kind,proto3,enum=purchasing_iface.v1.ReturnSettleKind" json:"kind,omitempty"`
+	// REPLACE: the goods received instead. Product "" (or the same product) =
+	// at the line's cost: value = the replaced base qty x that cost, at most
+	// the line's value. Another product needs value_amount (Nilai disepakati,
+	// at most the line's value); its lot costs value / base qty.
+	ReplacementProductId string `protobuf:"bytes,3,opt,name=replacement_product_id,json=replacementProductId,proto3" json:"replacement_product_id,omitempty"`
+	Qty                  int32  `protobuf:"varint,4,opt,name=qty,proto3" json:"qty,omitempty"` // in product_unit_id ("" = base)
+	ProductUnitId        string `protobuf:"bytes,5,opt,name=product_unit_id,json=productUnitId,proto3" json:"product_unit_id,omitempty"`
+	BatchNumber          string `protobuf:"bytes,6,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ExpiryDate           string `protobuf:"bytes,7,opt,name=expiry_date,json=expiryDate,proto3" json:"expiry_date,omitempty"` // YYYY-MM-DD ("" = the product's default / none)
+	// REPLACE with another product: the agreed value. MONEY: the amount the
+	// supplier agreed (may be below the line's value, never above).
+	ValueAmount   int64 `protobuf:"varint,8,opt,name=value_amount,json=valueAmount,proto3" json:"value_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SettleLineInput) Reset() {
+	*x = SettleLineInput{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleLineInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleLineInput) ProtoMessage() {}
+
+func (x *SettleLineInput) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleLineInput.ProtoReflect.Descriptor instead.
+func (*SettleLineInput) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SettleLineInput) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *SettleLineInput) GetKind() ReturnSettleKind {
+	if x != nil {
+		return x.Kind
+	}
+	return ReturnSettleKind_RETURN_SETTLE_KIND_UNSPECIFIED
+}
+
+func (x *SettleLineInput) GetReplacementProductId() string {
+	if x != nil {
+		return x.ReplacementProductId
+	}
+	return ""
+}
+
+func (x *SettleLineInput) GetQty() int32 {
+	if x != nil {
+		return x.Qty
+	}
+	return 0
+}
+
+func (x *SettleLineInput) GetProductUnitId() string {
+	if x != nil {
+		return x.ProductUnitId
+	}
+	return ""
+}
+
+func (x *SettleLineInput) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *SettleLineInput) GetExpiryDate() string {
+	if x != nil {
+		return x.ExpiryDate
+	}
+	return ""
+}
+
+func (x *SettleLineInput) GetValueAmount() int64 {
+	if x != nil {
+		return x.ValueAmount
+	}
+	return 0
+}
+
+type ListPurchaseReturnEventsRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturnId string                 `protobuf:"bytes,1,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	Limit            int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset           int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ListPurchaseReturnEventsRequest) Reset() {
+	*x = ListPurchaseReturnEventsRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPurchaseReturnEventsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPurchaseReturnEventsRequest) ProtoMessage() {}
+
+func (x *ListPurchaseReturnEventsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPurchaseReturnEventsRequest.ProtoReflect.Descriptor instead.
+func (*ListPurchaseReturnEventsRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListPurchaseReturnEventsRequest) GetPurchaseReturnId() string {
+	if x != nil {
+		return x.PurchaseReturnId
+	}
+	return ""
+}
+
+func (x *ListPurchaseReturnEventsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListPurchaseReturnEventsRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListPurchaseReturnEventsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Events        []*v1.DocumentEvent    `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"` // newest first
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPurchaseReturnEventsResponse) Reset() {
+	*x = ListPurchaseReturnEventsResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPurchaseReturnEventsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPurchaseReturnEventsResponse) ProtoMessage() {}
+
+func (x *ListPurchaseReturnEventsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPurchaseReturnEventsResponse.ProtoReflect.Descriptor instead.
+func (*ListPurchaseReturnEventsResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListPurchaseReturnEventsResponse) GetEvents() []*v1.DocumentEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+func (x *ListPurchaseReturnEventsResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
 	}
 	return 0
 }
@@ -331,7 +1370,7 @@ type CreatePurchaseReturnRequest struct {
 
 func (x *CreatePurchaseReturnRequest) Reset() {
 	*x = CreatePurchaseReturnRequest{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[3]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -343,7 +1382,7 @@ func (x *CreatePurchaseReturnRequest) String() string {
 func (*CreatePurchaseReturnRequest) ProtoMessage() {}
 
 func (x *CreatePurchaseReturnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[3]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -356,7 +1395,7 @@ func (x *CreatePurchaseReturnRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePurchaseReturnRequest.ProtoReflect.Descriptor instead.
 func (*CreatePurchaseReturnRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{3}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreatePurchaseReturnRequest) GetPurchaseOrderId() string {
@@ -403,7 +1442,7 @@ type CreatePurchaseReturnResponse struct {
 
 func (x *CreatePurchaseReturnResponse) Reset() {
 	*x = CreatePurchaseReturnResponse{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[4]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -415,7 +1454,7 @@ func (x *CreatePurchaseReturnResponse) String() string {
 func (*CreatePurchaseReturnResponse) ProtoMessage() {}
 
 func (x *CreatePurchaseReturnResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[4]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -428,7 +1467,7 @@ func (x *CreatePurchaseReturnResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePurchaseReturnResponse.ProtoReflect.Descriptor instead.
 func (*CreatePurchaseReturnResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{4}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreatePurchaseReturnResponse) GetPurchaseReturn() *PurchaseReturn {
@@ -443,13 +1482,23 @@ type ListPurchaseReturnsRequest struct {
 	PurchaseOrderId string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
 	Limit           int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
 	Offset          int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	SupplierId      string                 `protobuf:"bytes,4,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	// Empty = every status. needs_action (Perlu tindakan) = Disiapkan + Dikirim
+	// with something open; it wins over statuses.
+	Statuses      []SupplierReturnStatus `protobuf:"varint,5,rep,packed,name=statuses,proto3,enum=purchasing_iface.v1.SupplierReturnStatus" json:"statuses,omitempty"`
+	NeedsAction   bool                   `protobuf:"varint,6,opt,name=needs_action,json=needsAction,proto3" json:"needs_action,omitempty"`
+	Query         string                 `protobuf:"bytes,7,opt,name=query,proto3" json:"query,omitempty"`                        // return no. or supplier name
+	FromUnix      int64                  `protobuf:"varint,8,opt,name=from_unix,json=fromUnix,proto3" json:"from_unix,omitempty"` // created_at in [from, to); 0 = open bound
+	ToUnix        int64                  `protobuf:"varint,9,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`
+	OverdueOnly   bool                   `protobuf:"varint,10,opt,name=overdue_only,json=overdueOnly,proto3" json:"overdue_only,omitempty"` // the bell: SENT, open, sent 14+ days ago
+	BatchId       string                 `protobuf:"bytes,11,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`              // returns with a line on this lot
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListPurchaseReturnsRequest) Reset() {
 	*x = ListPurchaseReturnsRequest{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[5]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +1510,7 @@ func (x *ListPurchaseReturnsRequest) String() string {
 func (*ListPurchaseReturnsRequest) ProtoMessage() {}
 
 func (x *ListPurchaseReturnsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[5]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +1523,7 @@ func (x *ListPurchaseReturnsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPurchaseReturnsRequest.ProtoReflect.Descriptor instead.
 func (*ListPurchaseReturnsRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{5}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListPurchaseReturnsRequest) GetPurchaseOrderId() string {
@@ -498,6 +1547,62 @@ func (x *ListPurchaseReturnsRequest) GetOffset() int32 {
 	return 0
 }
 
+func (x *ListPurchaseReturnsRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *ListPurchaseReturnsRequest) GetStatuses() []SupplierReturnStatus {
+	if x != nil {
+		return x.Statuses
+	}
+	return nil
+}
+
+func (x *ListPurchaseReturnsRequest) GetNeedsAction() bool {
+	if x != nil {
+		return x.NeedsAction
+	}
+	return false
+}
+
+func (x *ListPurchaseReturnsRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *ListPurchaseReturnsRequest) GetFromUnix() int64 {
+	if x != nil {
+		return x.FromUnix
+	}
+	return 0
+}
+
+func (x *ListPurchaseReturnsRequest) GetToUnix() int64 {
+	if x != nil {
+		return x.ToUnix
+	}
+	return 0
+}
+
+func (x *ListPurchaseReturnsRequest) GetOverdueOnly() bool {
+	if x != nil {
+		return x.OverdueOnly
+	}
+	return false
+}
+
+func (x *ListPurchaseReturnsRequest) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
 type ListPurchaseReturnsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Returns       []*PurchaseReturn      `protobuf:"bytes,1,rep,name=returns,proto3" json:"returns,omitempty"`
@@ -508,7 +1613,7 @@ type ListPurchaseReturnsResponse struct {
 
 func (x *ListPurchaseReturnsResponse) Reset() {
 	*x = ListPurchaseReturnsResponse{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[6]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -520,7 +1625,7 @@ func (x *ListPurchaseReturnsResponse) String() string {
 func (*ListPurchaseReturnsResponse) ProtoMessage() {}
 
 func (x *ListPurchaseReturnsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[6]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -533,7 +1638,7 @@ func (x *ListPurchaseReturnsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPurchaseReturnsResponse.ProtoReflect.Descriptor instead.
 func (*ListPurchaseReturnsResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{6}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListPurchaseReturnsResponse) GetReturns() []*PurchaseReturn {
@@ -550,6 +1655,174 @@ func (x *ListPurchaseReturnsResponse) GetTotal() int32 {
 	return 0
 }
 
+type GetPurchaseReturnsSummaryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	Query         string                 `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
+	FromUnix      int64                  `protobuf:"varint,3,opt,name=from_unix,json=fromUnix,proto3" json:"from_unix,omitempty"`
+	ToUnix        int64                  `protobuf:"varint,4,opt,name=to_unix,json=toUnix,proto3" json:"to_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) Reset() {
+	*x = GetPurchaseReturnsSummaryRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPurchaseReturnsSummaryRequest) ProtoMessage() {}
+
+func (x *GetPurchaseReturnsSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPurchaseReturnsSummaryRequest.ProtoReflect.Descriptor instead.
+func (*GetPurchaseReturnsSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) GetFromUnix() int64 {
+	if x != nil {
+		return x.FromUnix
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryRequest) GetToUnix() int64 {
+	if x != nil {
+		return x.ToUnix
+	}
+	return 0
+}
+
+type GetPurchaseReturnsSummaryResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NeedsAction   int32                  `protobuf:"varint,1,opt,name=needs_action,json=needsAction,proto3" json:"needs_action,omitempty"`
+	Prepared      int32                  `protobuf:"varint,2,opt,name=prepared,proto3" json:"prepared,omitempty"`
+	Sent          int32                  `protobuf:"varint,3,opt,name=sent,proto3" json:"sent,omitempty"`
+	Done          int32                  `protobuf:"varint,4,opt,name=done,proto3" json:"done,omitempty"`
+	Cancelled     int32                  `protobuf:"varint,5,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	All           int32                  `protobuf:"varint,6,opt,name=all,proto3" json:"all,omitempty"`
+	OpenAmount    int64                  `protobuf:"varint,7,opt,name=open_amount,json=openAmount,proto3" json:"open_amount,omitempty"` // Belum selesai over the open returns
+	Overdue       int32                  `protobuf:"varint,8,opt,name=overdue,proto3" json:"overdue,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) Reset() {
+	*x = GetPurchaseReturnsSummaryResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPurchaseReturnsSummaryResponse) ProtoMessage() {}
+
+func (x *GetPurchaseReturnsSummaryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPurchaseReturnsSummaryResponse.ProtoReflect.Descriptor instead.
+func (*GetPurchaseReturnsSummaryResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetNeedsAction() int32 {
+	if x != nil {
+		return x.NeedsAction
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetPrepared() int32 {
+	if x != nil {
+		return x.Prepared
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetSent() int32 {
+	if x != nil {
+		return x.Sent
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetDone() int32 {
+	if x != nil {
+		return x.Done
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetCancelled() int32 {
+	if x != nil {
+		return x.Cancelled
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetAll() int32 {
+	if x != nil {
+		return x.All
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetOpenAmount() int64 {
+	if x != nil {
+		return x.OpenAmount
+	}
+	return 0
+}
+
+func (x *GetPurchaseReturnsSummaryResponse) GetOverdue() int32 {
+	if x != nil {
+		return x.Overdue
+	}
+	return 0
+}
+
 type GetPurchaseReturnRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -559,7 +1832,7 @@ type GetPurchaseReturnRequest struct {
 
 func (x *GetPurchaseReturnRequest) Reset() {
 	*x = GetPurchaseReturnRequest{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[7]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -571,7 +1844,7 @@ func (x *GetPurchaseReturnRequest) String() string {
 func (*GetPurchaseReturnRequest) ProtoMessage() {}
 
 func (x *GetPurchaseReturnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[7]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -584,7 +1857,7 @@ func (x *GetPurchaseReturnRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPurchaseReturnRequest.ProtoReflect.Descriptor instead.
 func (*GetPurchaseReturnRequest) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{7}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetPurchaseReturnRequest) GetId() string {
@@ -603,7 +1876,7 @@ type GetPurchaseReturnResponse struct {
 
 func (x *GetPurchaseReturnResponse) Reset() {
 	*x = GetPurchaseReturnResponse{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[8]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -615,7 +1888,7 @@ func (x *GetPurchaseReturnResponse) String() string {
 func (*GetPurchaseReturnResponse) ProtoMessage() {}
 
 func (x *GetPurchaseReturnResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[8]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -628,7 +1901,7 @@ func (x *GetPurchaseReturnResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPurchaseReturnResponse.ProtoReflect.Descriptor instead.
 func (*GetPurchaseReturnResponse) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{8}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetPurchaseReturnResponse) GetPurchaseReturn() *PurchaseReturn {
@@ -638,8 +1911,972 @@ func (x *GetPurchaseReturnResponse) GetPurchaseReturn() *PurchaseReturn {
 	return nil
 }
 
-// ---- Typed errors (docs/errors.md, card E4) ----
-// (More returned than the lot still holds = CommonErr.lot_insufficient_stock.)
+type CreateSupplierReturnRequest struct {
+	state           protoimpl.MessageState     `protogen:"open.v1"`
+	SupplierId      string                     `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`    // "" = the lots' supplier
+	WarehouseId     string                     `protobuf:"bytes,2,opt,name=warehouse_id,json=warehouseId,proto3" json:"warehouse_id,omitempty"` // "" = the caller's active warehouse
+	ReturnedAt      string                     `protobuf:"bytes,3,opt,name=returned_at,json=returnedAt,proto3" json:"returned_at,omitempty"`    // YYYY-MM-DD, "" = today
+	Note            string                     `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	Lines           []*SupplierReturnLineInput `protobuf:"bytes,5,rep,name=lines,proto3" json:"lines,omitempty"`
+	PurchaseOrderId string                     `protobuf:"bytes,6,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"` // optional: started from this order
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CreateSupplierReturnRequest) Reset() {
+	*x = CreateSupplierReturnRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSupplierReturnRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSupplierReturnRequest) ProtoMessage() {}
+
+func (x *CreateSupplierReturnRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSupplierReturnRequest.ProtoReflect.Descriptor instead.
+func (*CreateSupplierReturnRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *CreateSupplierReturnRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *CreateSupplierReturnRequest) GetWarehouseId() string {
+	if x != nil {
+		return x.WarehouseId
+	}
+	return ""
+}
+
+func (x *CreateSupplierReturnRequest) GetReturnedAt() string {
+	if x != nil {
+		return x.ReturnedAt
+	}
+	return ""
+}
+
+func (x *CreateSupplierReturnRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *CreateSupplierReturnRequest) GetLines() []*SupplierReturnLineInput {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
+func (x *CreateSupplierReturnRequest) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+type CreateSupplierReturnResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturn *PurchaseReturn        `protobuf:"bytes,1,opt,name=purchase_return,json=purchaseReturn,proto3" json:"purchase_return,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreateSupplierReturnResponse) Reset() {
+	*x = CreateSupplierReturnResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSupplierReturnResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSupplierReturnResponse) ProtoMessage() {}
+
+func (x *CreateSupplierReturnResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSupplierReturnResponse.ProtoReflect.Descriptor instead.
+func (*CreateSupplierReturnResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *CreateSupplierReturnResponse) GetPurchaseReturn() *PurchaseReturn {
+	if x != nil {
+		return x.PurchaseReturn
+	}
+	return nil
+}
+
+type SendSupplierReturnRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	SentOn        int64                  `protobuf:"varint,2,opt,name=sent_on,json=sentOn,proto3" json:"sent_on,omitempty"` // unix seconds, 0 = now; never in the future
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendSupplierReturnRequest) Reset() {
+	*x = SendSupplierReturnRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendSupplierReturnRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendSupplierReturnRequest) ProtoMessage() {}
+
+func (x *SendSupplierReturnRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendSupplierReturnRequest.ProtoReflect.Descriptor instead.
+func (*SendSupplierReturnRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *SendSupplierReturnRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SendSupplierReturnRequest) GetSentOn() int64 {
+	if x != nil {
+		return x.SentOn
+	}
+	return 0
+}
+
+type SendSupplierReturnResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturn *PurchaseReturn        `protobuf:"bytes,1,opt,name=purchase_return,json=purchaseReturn,proto3" json:"purchase_return,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SendSupplierReturnResponse) Reset() {
+	*x = SendSupplierReturnResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendSupplierReturnResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendSupplierReturnResponse) ProtoMessage() {}
+
+func (x *SendSupplierReturnResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendSupplierReturnResponse.ProtoReflect.Descriptor instead.
+func (*SendSupplierReturnResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SendSupplierReturnResponse) GetPurchaseReturn() *PurchaseReturn {
+	if x != nil {
+		return x.PurchaseReturn
+	}
+	return nil
+}
+
+type CancelSupplierReturnRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelSupplierReturnRequest) Reset() {
+	*x = CancelSupplierReturnRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSupplierReturnRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSupplierReturnRequest) ProtoMessage() {}
+
+func (x *CancelSupplierReturnRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelSupplierReturnRequest.ProtoReflect.Descriptor instead.
+func (*CancelSupplierReturnRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *CancelSupplierReturnRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CancelSupplierReturnRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type CancelSupplierReturnResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturn *PurchaseReturn        `protobuf:"bytes,1,opt,name=purchase_return,json=purchaseReturn,proto3" json:"purchase_return,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CancelSupplierReturnResponse) Reset() {
+	*x = CancelSupplierReturnResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelSupplierReturnResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelSupplierReturnResponse) ProtoMessage() {}
+
+func (x *CancelSupplierReturnResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelSupplierReturnResponse.ProtoReflect.Descriptor instead.
+func (*CancelSupplierReturnResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *CancelSupplierReturnResponse) GetPurchaseReturn() *PurchaseReturn {
+	if x != nil {
+		return x.PurchaseReturn
+	}
+	return nil
+}
+
+type SettleSupplierReturnRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Lines           []*SettleLineInput     `protobuf:"bytes,2,rep,name=lines,proto3" json:"lines,omitempty"`                                                                    // lines not named stay open (Nanti)
+	MoneyForm       ReturnMoneyForm        `protobuf:"varint,3,opt,name=money_form,json=moneyForm,proto3,enum=purchasing_iface.v1.ReturnMoneyForm" json:"money_form,omitempty"` // required when a line is MONEY
+	AccountId       string                 `protobuf:"bytes,4,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`                                           // REFUND
+	PurchaseOrderId string                 `protobuf:"bytes,5,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`                       // BILL
+	SettledOn       int64                  `protobuf:"varint,6,opt,name=settled_on,json=settledOn,proto3" json:"settled_on,omitempty"`                                          // unix seconds, 0 = now
+	Note            string                 `protobuf:"bytes,7,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SettleSupplierReturnRequest) Reset() {
+	*x = SettleSupplierReturnRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleSupplierReturnRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleSupplierReturnRequest) ProtoMessage() {}
+
+func (x *SettleSupplierReturnRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleSupplierReturnRequest.ProtoReflect.Descriptor instead.
+func (*SettleSupplierReturnRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *SettleSupplierReturnRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SettleSupplierReturnRequest) GetLines() []*SettleLineInput {
+	if x != nil {
+		return x.Lines
+	}
+	return nil
+}
+
+func (x *SettleSupplierReturnRequest) GetMoneyForm() ReturnMoneyForm {
+	if x != nil {
+		return x.MoneyForm
+	}
+	return ReturnMoneyForm_RETURN_MONEY_FORM_UNSPECIFIED
+}
+
+func (x *SettleSupplierReturnRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *SettleSupplierReturnRequest) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *SettleSupplierReturnRequest) GetSettledOn() int64 {
+	if x != nil {
+		return x.SettledOn
+	}
+	return 0
+}
+
+func (x *SettleSupplierReturnRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+type SettleSupplierReturnResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturn *PurchaseReturn        `protobuf:"bytes,1,opt,name=purchase_return,json=purchaseReturn,proto3" json:"purchase_return,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SettleSupplierReturnResponse) Reset() {
+	*x = SettleSupplierReturnResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SettleSupplierReturnResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SettleSupplierReturnResponse) ProtoMessage() {}
+
+func (x *SettleSupplierReturnResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SettleSupplierReturnResponse.ProtoReflect.Descriptor instead.
+func (*SettleSupplierReturnResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *SettleSupplierReturnResponse) GetPurchaseReturn() *PurchaseReturn {
+	if x != nil {
+		return x.PurchaseReturn
+	}
+	return nil
+}
+
+type SupplierCreditEntry struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	SupplierId        string                 `protobuf:"bytes,2,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	Kind              SupplierCreditKind     `protobuf:"varint,3,opt,name=kind,proto3,enum=purchasing_iface.v1.SupplierCreditKind" json:"kind,omitempty"`
+	Amount            int64                  `protobuf:"varint,4,opt,name=amount,proto3" json:"amount,omitempty"`                                 // signed: + in, - out
+	BalanceAfter      int64                  `protobuf:"varint,5,opt,name=balance_after,json=balanceAfter,proto3" json:"balance_after,omitempty"` // the balance right after this entry
+	OccurredAt        int64                  `protobuf:"varint,6,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	PurchaseReturnId  string                 `protobuf:"bytes,7,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	ReturnNo          string                 `protobuf:"bytes,8,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"`
+	SupplierPaymentId string                 `protobuf:"bytes,9,opt,name=supplier_payment_id,json=supplierPaymentId,proto3" json:"supplier_payment_id,omitempty"`
+	PurchaseOrderId   string                 `protobuf:"bytes,10,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo              string                 `protobuf:"bytes,11,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	AccountId         string                 `protobuf:"bytes,12,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"` // CASHOUT: where the money went
+	Note              string                 `protobuf:"bytes,13,opt,name=note,proto3" json:"note,omitempty"`
+	UserId            string                 `protobuf:"bytes,14,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *SupplierCreditEntry) Reset() {
+	*x = SupplierCreditEntry{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierCreditEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierCreditEntry) ProtoMessage() {}
+
+func (x *SupplierCreditEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierCreditEntry.ProtoReflect.Descriptor instead.
+func (*SupplierCreditEntry) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SupplierCreditEntry) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetKind() SupplierCreditKind {
+	if x != nil {
+		return x.Kind
+	}
+	return SupplierCreditKind_SUPPLIER_CREDIT_KIND_UNSPECIFIED
+}
+
+func (x *SupplierCreditEntry) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *SupplierCreditEntry) GetBalanceAfter() int64 {
+	if x != nil {
+		return x.BalanceAfter
+	}
+	return 0
+}
+
+func (x *SupplierCreditEntry) GetOccurredAt() int64 {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return 0
+}
+
+func (x *SupplierCreditEntry) GetPurchaseReturnId() string {
+	if x != nil {
+		return x.PurchaseReturnId
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetReturnNo() string {
+	if x != nil {
+		return x.ReturnNo
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetSupplierPaymentId() string {
+	if x != nil {
+		return x.SupplierPaymentId
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *SupplierCreditEntry) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetSupplierCreditRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSupplierCreditRequest) Reset() {
+	*x = GetSupplierCreditRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSupplierCreditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSupplierCreditRequest) ProtoMessage() {}
+
+func (x *GetSupplierCreditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSupplierCreditRequest.ProtoReflect.Descriptor instead.
+func (*GetSupplierCreditRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetSupplierCreditRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+type GetSupplierCreditResponse struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId        string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	Balance           int64                  `protobuf:"varint,2,opt,name=balance,proto3" json:"balance,omitempty"`                                                // Saldo di pemasok
+	OpenReturnsAmount int64                  `protobuf:"varint,3,opt,name=open_returns_amount,json=openReturnsAmount,proto3" json:"open_returns_amount,omitempty"` // Retur belum selesai (value)
+	OpenReturns       int32                  `protobuf:"varint,4,opt,name=open_returns,json=openReturns,proto3" json:"open_returns,omitempty"`
+	LossThisYear      int64                  `protobuf:"varint,5,opt,name=loss_this_year,json=lossThisYear,proto3" json:"loss_this_year,omitempty"` // Kerugian retur (tahun ini)
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetSupplierCreditResponse) Reset() {
+	*x = GetSupplierCreditResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSupplierCreditResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSupplierCreditResponse) ProtoMessage() {}
+
+func (x *GetSupplierCreditResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSupplierCreditResponse.ProtoReflect.Descriptor instead.
+func (*GetSupplierCreditResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GetSupplierCreditResponse) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *GetSupplierCreditResponse) GetBalance() int64 {
+	if x != nil {
+		return x.Balance
+	}
+	return 0
+}
+
+func (x *GetSupplierCreditResponse) GetOpenReturnsAmount() int64 {
+	if x != nil {
+		return x.OpenReturnsAmount
+	}
+	return 0
+}
+
+func (x *GetSupplierCreditResponse) GetOpenReturns() int32 {
+	if x != nil {
+		return x.OpenReturns
+	}
+	return 0
+}
+
+func (x *GetSupplierCreditResponse) GetLossThisYear() int64 {
+	if x != nil {
+		return x.LossThisYear
+	}
+	return 0
+}
+
+type ListSupplierCreditEntriesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSupplierCreditEntriesRequest) Reset() {
+	*x = ListSupplierCreditEntriesRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSupplierCreditEntriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSupplierCreditEntriesRequest) ProtoMessage() {}
+
+func (x *ListSupplierCreditEntriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSupplierCreditEntriesRequest.ProtoReflect.Descriptor instead.
+func (*ListSupplierCreditEntriesRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *ListSupplierCreditEntriesRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *ListSupplierCreditEntriesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListSupplierCreditEntriesRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type ListSupplierCreditEntriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*SupplierCreditEntry `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"` // newest first
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSupplierCreditEntriesResponse) Reset() {
+	*x = ListSupplierCreditEntriesResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSupplierCreditEntriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSupplierCreditEntriesResponse) ProtoMessage() {}
+
+func (x *ListSupplierCreditEntriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSupplierCreditEntriesResponse.ProtoReflect.Descriptor instead.
+func (*ListSupplierCreditEntriesResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ListSupplierCreditEntriesResponse) GetEntries() []*SupplierCreditEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *ListSupplierCreditEntriesResponse) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type CashOutSupplierCreditRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	AccountId     string                 `protobuf:"bytes,2,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"` // required: the money comes into it
+	Amount        int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	ReceivedOn    int64                  `protobuf:"varint,4,opt,name=received_on,json=receivedOn,proto3" json:"received_on,omitempty"` // unix seconds, 0 = now; never future, never in closed books
+	Note          string                 `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashOutSupplierCreditRequest) Reset() {
+	*x = CashOutSupplierCreditRequest{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashOutSupplierCreditRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashOutSupplierCreditRequest) ProtoMessage() {}
+
+func (x *CashOutSupplierCreditRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashOutSupplierCreditRequest.ProtoReflect.Descriptor instead.
+func (*CashOutSupplierCreditRequest) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *CashOutSupplierCreditRequest) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *CashOutSupplierCreditRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *CashOutSupplierCreditRequest) GetAmount() int64 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+func (x *CashOutSupplierCreditRequest) GetReceivedOn() int64 {
+	if x != nil {
+		return x.ReceivedOn
+	}
+	return 0
+}
+
+func (x *CashOutSupplierCreditRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+type CashOutSupplierCreditResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Balance       int64                  `protobuf:"varint,1,opt,name=balance,proto3" json:"balance,omitempty"`
+	Entry         *SupplierCreditEntry   `protobuf:"bytes,2,opt,name=entry,proto3" json:"entry,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CashOutSupplierCreditResponse) Reset() {
+	*x = CashOutSupplierCreditResponse{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CashOutSupplierCreditResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CashOutSupplierCreditResponse) ProtoMessage() {}
+
+func (x *CashOutSupplierCreditResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CashOutSupplierCreditResponse.ProtoReflect.Descriptor instead.
+func (*CashOutSupplierCreditResponse) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CashOutSupplierCreditResponse) GetBalance() int64 {
+	if x != nil {
+		return x.Balance
+	}
+	return 0
+}
+
+func (x *CashOutSupplierCreditResponse) GetEntry() *SupplierCreditEntry {
+	if x != nil {
+		return x.Entry
+	}
+	return nil
+}
+
+// ---- Typed errors (docs/errors.md, cards E4 + RT1) ----
+// (More returned than the lot has free = CommonErr.lot_insufficient_stock.)
 type ReturnLineErr struct {
 	state                 protoimpl.MessageState `protogen:"open.v1"`
 	PurchaseReceiptItemId string                 `protobuf:"bytes,1,opt,name=purchase_receipt_item_id,json=purchaseReceiptItemId,proto3" json:"purchase_receipt_item_id,omitempty"`
@@ -650,7 +2887,7 @@ type ReturnLineErr struct {
 
 func (x *ReturnLineErr) Reset() {
 	*x = ReturnLineErr{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -662,7 +2899,7 @@ func (x *ReturnLineErr) String() string {
 func (*ReturnLineErr) ProtoMessage() {}
 
 func (x *ReturnLineErr) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[9]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -675,7 +2912,7 @@ func (x *ReturnLineErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReturnLineErr.ProtoReflect.Descriptor instead.
 func (*ReturnLineErr) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{9}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ReturnLineErr) GetPurchaseReceiptItemId() string {
@@ -692,6 +2929,482 @@ func (x *ReturnLineErr) GetProductName() string {
 	return ""
 }
 
+// The return is not in the status the action needs.
+type ReturnStatusErr struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseReturnId string                 `protobuf:"bytes,1,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	ReturnNo         string                 `protobuf:"bytes,2,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"`
+	Status           string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ReturnStatusErr) Reset() {
+	*x = ReturnStatusErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnStatusErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnStatusErr) ProtoMessage() {}
+
+func (x *ReturnStatusErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnStatusErr.ProtoReflect.Descriptor instead.
+func (*ReturnStatusErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ReturnStatusErr) GetPurchaseReturnId() string {
+	if x != nil {
+		return x.PurchaseReturnId
+	}
+	return ""
+}
+
+func (x *ReturnStatusErr) GetReturnNo() string {
+	if x != nil {
+		return x.ReturnNo
+	}
+	return ""
+}
+
+func (x *ReturnStatusErr) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+// A lot from another supplier than the return's (one supplier per return).
+type ReturnSupplierMismatchErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	BatchId           string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	BatchNumber       string                 `protobuf:"bytes,2,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ProductName       string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	SupplierId        string                 `protobuf:"bytes,4,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName      string                 `protobuf:"bytes,5,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	OtherSupplierName string                 `protobuf:"bytes,6,opt,name=other_supplier_name,json=otherSupplierName,proto3" json:"other_supplier_name,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ReturnSupplierMismatchErr) Reset() {
+	*x = ReturnSupplierMismatchErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnSupplierMismatchErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnSupplierMismatchErr) ProtoMessage() {}
+
+func (x *ReturnSupplierMismatchErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnSupplierMismatchErr.ProtoReflect.Descriptor instead.
+func (*ReturnSupplierMismatchErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ReturnSupplierMismatchErr) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *ReturnSupplierMismatchErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *ReturnSupplierMismatchErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ReturnSupplierMismatchErr) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *ReturnSupplierMismatchErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *ReturnSupplierMismatchErr) GetOtherSupplierName() string {
+	if x != nil {
+		return x.OtherSupplierName
+	}
+	return ""
+}
+
+// The same lot twice on one return.
+type ReturnBatchDuplicateErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	BatchNumber   string                 `protobuf:"bytes,2,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReturnBatchDuplicateErr) Reset() {
+	*x = ReturnBatchDuplicateErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnBatchDuplicateErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnBatchDuplicateErr) ProtoMessage() {}
+
+func (x *ReturnBatchDuplicateErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnBatchDuplicateErr.ProtoReflect.Descriptor instead.
+func (*ReturnBatchDuplicateErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *ReturnBatchDuplicateErr) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *ReturnBatchDuplicateErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *ReturnBatchDuplicateErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// A line that is already settled, or not a line of this return.
+type ReturnItemErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReturnItemErr) Reset() {
+	*x = ReturnItemErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnItemErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnItemErr) ProtoMessage() {}
+
+func (x *ReturnItemErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnItemErr.ProtoReflect.Descriptor instead.
+func (*ReturnItemErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ReturnItemErr) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *ReturnItemErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+// A settled value above what the line is worth.
+type ReturnSettleOverErr struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	ItemId          string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	ProductName     string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ValueAmount     int64                  `protobuf:"varint,3,opt,name=value_amount,json=valueAmount,proto3" json:"value_amount,omitempty"`
+	RequestedAmount int64                  `protobuf:"varint,4,opt,name=requested_amount,json=requestedAmount,proto3" json:"requested_amount,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ReturnSettleOverErr) Reset() {
+	*x = ReturnSettleOverErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnSettleOverErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnSettleOverErr) ProtoMessage() {}
+
+func (x *ReturnSettleOverErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnSettleOverErr.ProtoReflect.Descriptor instead.
+func (*ReturnSettleOverErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ReturnSettleOverErr) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *ReturnSettleOverErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ReturnSettleOverErr) GetValueAmount() int64 {
+	if x != nil {
+		return x.ValueAmount
+	}
+	return 0
+}
+
+func (x *ReturnSettleOverErr) GetRequestedAmount() int64 {
+	if x != nil {
+		return x.RequestedAmount
+	}
+	return 0
+}
+
+// Potong tagihan on an order of another supplier / a voided order, or above
+// what it still owes.
+type ReturnBillOrderErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	PurchaseOrderId   string                 `protobuf:"bytes,1,opt,name=purchase_order_id,json=purchaseOrderId,proto3" json:"purchase_order_id,omitempty"`
+	PoNo              string                 `protobuf:"bytes,2,opt,name=po_no,json=poNo,proto3" json:"po_no,omitempty"`
+	SupplierName      string                 `protobuf:"bytes,3,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	OutstandingAmount int64                  `protobuf:"varint,4,opt,name=outstanding_amount,json=outstandingAmount,proto3" json:"outstanding_amount,omitempty"`
+	RequestedAmount   int64                  `protobuf:"varint,5,opt,name=requested_amount,json=requestedAmount,proto3" json:"requested_amount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ReturnBillOrderErr) Reset() {
+	*x = ReturnBillOrderErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReturnBillOrderErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReturnBillOrderErr) ProtoMessage() {}
+
+func (x *ReturnBillOrderErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReturnBillOrderErr.ProtoReflect.Descriptor instead.
+func (*ReturnBillOrderErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ReturnBillOrderErr) GetPurchaseOrderId() string {
+	if x != nil {
+		return x.PurchaseOrderId
+	}
+	return ""
+}
+
+func (x *ReturnBillOrderErr) GetPoNo() string {
+	if x != nil {
+		return x.PoNo
+	}
+	return ""
+}
+
+func (x *ReturnBillOrderErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *ReturnBillOrderErr) GetOutstandingAmount() int64 {
+	if x != nil {
+		return x.OutstandingAmount
+	}
+	return 0
+}
+
+func (x *ReturnBillOrderErr) GetRequestedAmount() int64 {
+	if x != nil {
+		return x.RequestedAmount
+	}
+	return 0
+}
+
+// More supplier credit asked for than the supplier holds.
+type SupplierCreditShortErr struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId      string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName    string                 `protobuf:"bytes,2,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	BalanceAmount   int64                  `protobuf:"varint,3,opt,name=balance_amount,json=balanceAmount,proto3" json:"balance_amount,omitempty"`
+	RequestedAmount int64                  `protobuf:"varint,4,opt,name=requested_amount,json=requestedAmount,proto3" json:"requested_amount,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SupplierCreditShortErr) Reset() {
+	*x = SupplierCreditShortErr{}
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierCreditShortErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierCreditShortErr) ProtoMessage() {}
+
+func (x *SupplierCreditShortErr) ProtoReflect() protoreflect.Message {
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierCreditShortErr.ProtoReflect.Descriptor instead.
+func (*SupplierCreditShortErr) Descriptor() ([]byte, []int) {
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *SupplierCreditShortErr) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *SupplierCreditShortErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *SupplierCreditShortErr) GetBalanceAmount() int64 {
+	if x != nil {
+		return x.BalanceAmount
+	}
+	return 0
+}
+
+func (x *SupplierCreditShortErr) GetRequestedAmount() int64 {
+	if x != nil {
+		return x.RequestedAmount
+	}
+	return 0
+}
+
 type PurchaseReturnServiceErr struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Error:
@@ -699,6 +3412,17 @@ type PurchaseReturnServiceErr struct {
 	//	*PurchaseReturnServiceErr_NotReturnable
 	//	*PurchaseReturnServiceErr_DuplicateLine
 	//	*PurchaseReturnServiceErr_NoBatch
+	//	*PurchaseReturnServiceErr_NotSendable
+	//	*PurchaseReturnServiceErr_NotCancellable
+	//	*PurchaseReturnServiceErr_NotSettleable
+	//	*PurchaseReturnServiceErr_SupplierMismatch
+	//	*PurchaseReturnServiceErr_DuplicateBatch
+	//	*PurchaseReturnServiceErr_ItemSettled
+	//	*PurchaseReturnServiceErr_ItemNotFound
+	//	*PurchaseReturnServiceErr_SettleOver
+	//	*PurchaseReturnServiceErr_BillOrder
+	//	*PurchaseReturnServiceErr_BillOver
+	//	*PurchaseReturnServiceErr_CreditShort
 	Error         isPurchaseReturnServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -706,7 +3430,7 @@ type PurchaseReturnServiceErr struct {
 
 func (x *PurchaseReturnServiceErr) Reset() {
 	*x = PurchaseReturnServiceErr{}
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -718,7 +3442,7 @@ func (x *PurchaseReturnServiceErr) String() string {
 func (*PurchaseReturnServiceErr) ProtoMessage() {}
 
 func (x *PurchaseReturnServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_purchasing_iface_v1_return_proto_msgTypes[10]
+	mi := &file_purchasing_iface_v1_return_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -731,7 +3455,7 @@ func (x *PurchaseReturnServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PurchaseReturnServiceErr.ProtoReflect.Descriptor instead.
 func (*PurchaseReturnServiceErr) Descriptor() ([]byte, []int) {
-	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{10}
+	return file_purchasing_iface_v1_return_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *PurchaseReturnServiceErr) GetError() isPurchaseReturnServiceErr_Error {
@@ -768,6 +3492,105 @@ func (x *PurchaseReturnServiceErr) GetNoBatch() *ReturnLineErr {
 	return nil
 }
 
+func (x *PurchaseReturnServiceErr) GetNotSendable() *ReturnStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_NotSendable); ok {
+			return x.NotSendable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetNotCancellable() *ReturnStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_NotCancellable); ok {
+			return x.NotCancellable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetNotSettleable() *ReturnStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_NotSettleable); ok {
+			return x.NotSettleable
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetSupplierMismatch() *ReturnSupplierMismatchErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_SupplierMismatch); ok {
+			return x.SupplierMismatch
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetDuplicateBatch() *ReturnBatchDuplicateErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_DuplicateBatch); ok {
+			return x.DuplicateBatch
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetItemSettled() *ReturnItemErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_ItemSettled); ok {
+			return x.ItemSettled
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetItemNotFound() *ReturnItemErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_ItemNotFound); ok {
+			return x.ItemNotFound
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetSettleOver() *ReturnSettleOverErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_SettleOver); ok {
+			return x.SettleOver
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetBillOrder() *ReturnBillOrderErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_BillOrder); ok {
+			return x.BillOrder
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetBillOver() *ReturnBillOrderErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_BillOver); ok {
+			return x.BillOver
+		}
+	}
+	return nil
+}
+
+func (x *PurchaseReturnServiceErr) GetCreditShort() *SupplierCreditShortErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReturnServiceErr_CreditShort); ok {
+			return x.CreditShort
+		}
+	}
+	return nil
+}
+
 type isPurchaseReturnServiceErr_Error interface {
 	isPurchaseReturnServiceErr_Error()
 }
@@ -784,17 +3607,83 @@ type PurchaseReturnServiceErr_NoBatch struct {
 	NoBatch *ReturnLineErr `protobuf:"bytes,3,opt,name=no_batch,json=noBatch,proto3,oneof"`
 }
 
+type PurchaseReturnServiceErr_NotSendable struct {
+	NotSendable *ReturnStatusErr `protobuf:"bytes,4,opt,name=not_sendable,json=notSendable,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_NotCancellable struct {
+	NotCancellable *ReturnStatusErr `protobuf:"bytes,5,opt,name=not_cancellable,json=notCancellable,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_NotSettleable struct {
+	NotSettleable *ReturnStatusErr `protobuf:"bytes,6,opt,name=not_settleable,json=notSettleable,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_SupplierMismatch struct {
+	SupplierMismatch *ReturnSupplierMismatchErr `protobuf:"bytes,7,opt,name=supplier_mismatch,json=supplierMismatch,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_DuplicateBatch struct {
+	DuplicateBatch *ReturnBatchDuplicateErr `protobuf:"bytes,8,opt,name=duplicate_batch,json=duplicateBatch,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_ItemSettled struct {
+	ItemSettled *ReturnItemErr `protobuf:"bytes,9,opt,name=item_settled,json=itemSettled,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_ItemNotFound struct {
+	ItemNotFound *ReturnItemErr `protobuf:"bytes,10,opt,name=item_not_found,json=itemNotFound,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_SettleOver struct {
+	SettleOver *ReturnSettleOverErr `protobuf:"bytes,11,opt,name=settle_over,json=settleOver,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_BillOrder struct {
+	BillOrder *ReturnBillOrderErr `protobuf:"bytes,12,opt,name=bill_order,json=billOrder,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_BillOver struct {
+	BillOver *ReturnBillOrderErr `protobuf:"bytes,13,opt,name=bill_over,json=billOver,proto3,oneof"`
+}
+
+type PurchaseReturnServiceErr_CreditShort struct {
+	CreditShort *SupplierCreditShortErr `protobuf:"bytes,14,opt,name=credit_short,json=creditShort,proto3,oneof"`
+}
+
 func (*PurchaseReturnServiceErr_NotReturnable) isPurchaseReturnServiceErr_Error() {}
 
 func (*PurchaseReturnServiceErr_DuplicateLine) isPurchaseReturnServiceErr_Error() {}
 
 func (*PurchaseReturnServiceErr_NoBatch) isPurchaseReturnServiceErr_Error() {}
 
+func (*PurchaseReturnServiceErr_NotSendable) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_NotCancellable) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_NotSettleable) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_SupplierMismatch) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_DuplicateBatch) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_ItemSettled) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_ItemNotFound) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_SettleOver) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_BillOrder) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_BillOver) isPurchaseReturnServiceErr_Error() {}
+
+func (*PurchaseReturnServiceErr_CreditShort) isPurchaseReturnServiceErr_Error() {}
+
 var File_purchasing_iface_v1_return_proto protoreflect.FileDescriptor
 
 const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\n" +
-	" purchasing_iface/v1/return.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1fpurchasing_iface/v1/order.proto\"\xfd\x02\n" +
+	" purchasing_iface/v1/return.proto\x12\x13purchasing_iface.v1\x1a\x1aauth_iface/v1/policy.proto\x1a\x1ehistory_iface/v1/history.proto\x1a\x1fpurchasing_iface/v1/order.proto\"\xc9\t\n" +
 	"\x0ePurchaseReturn\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\treturn_no\x18\x02 \x01(\tR\breturnNo\x12*\n" +
@@ -810,7 +3699,35 @@ const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\n" +
 	" \x01(\x03R\tcreatedAt\x12=\n" +
-	"\x05items\x18\v \x03(\v2'.purchasing_iface.v1.PurchaseReturnItemR\x05items\"\xf2\x02\n" +
+	"\x05items\x18\v \x03(\v2'.purchasing_iface.v1.PurchaseReturnItemR\x05items\x12\x1f\n" +
+	"\vsupplier_id\x18\f \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\r \x01(\tR\fsupplierName\x12A\n" +
+	"\x06status\x18\x0e \x01(\x0e2).purchasing_iface.v1.SupplierReturnStatusR\x06status\x12\x1b\n" +
+	"\tis_legacy\x18\x0f \x01(\bR\bisLegacy\x12\x17\n" +
+	"\asent_at\x18\x10 \x01(\x03R\x06sentAt\x12\x17\n" +
+	"\adone_at\x18\x11 \x01(\x03R\x06doneAt\x12!\n" +
+	"\fcancelled_at\x18\x12 \x01(\x03R\vcancelledAt\x12#\n" +
+	"\rcancel_reason\x18\x13 \x01(\tR\fcancelReason\x12\x13\n" +
+	"\x05po_no\x18\x14 \x01(\tR\x04poNo\x12%\n" +
+	"\x0ewarehouse_name\x18\x15 \x01(\tR\rwarehouseName\x12'\n" +
+	"\x0freplaced_amount\x18\x16 \x01(\x03R\x0ereplacedAmount\x12'\n" +
+	"\x0frefunded_amount\x18\x17 \x01(\x03R\x0erefundedAmount\x12#\n" +
+	"\rcredit_amount\x18\x18 \x01(\x03R\fcreditAmount\x12\x1f\n" +
+	"\vbill_amount\x18\x19 \x01(\x03R\n" +
+	"billAmount\x12\x1f\n" +
+	"\vloss_amount\x18\x1a \x01(\x03R\n" +
+	"lossAmount\x12\x1f\n" +
+	"\vopen_amount\x18\x1b \x01(\x03R\n" +
+	"openAmount\x12\x1d\n" +
+	"\n" +
+	"line_count\x18\x1c \x01(\x05R\tlineCount\x12&\n" +
+	"\x0fopen_line_count\x18\x1d \x01(\x05R\ropenLineCount\x12\x18\n" +
+	"\aoverdue\x18\x1e \x01(\bR\aoverdue\x12&\n" +
+	"\x0fdays_since_sent\x18\x1f \x01(\x05R\rdaysSinceSent\x12O\n" +
+	"\vsettlements\x18  \x03(\v2-.purchasing_iface.v1.PurchaseReturnSettlementR\vsettlements\x12\x17\n" +
+	"\asent_by\x18! \x01(\tR\x06sentBy\x12!\n" +
+	"\fcancelled_by\x18\" \x01(\tR\vcancelledBy\"\x8d\b\n" +
 	"\x12PurchaseReturnItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12,\n" +
 	"\x12purchase_return_id\x18\x02 \x01(\tR\x10purchaseReturnId\x127\n" +
@@ -824,10 +3741,75 @@ const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\tunit_name\x18\t \x01(\tR\bunitName\x12\x1f\n" +
 	"\vunit_factor\x18\n" +
 	" \x01(\x03R\n" +
-	"unitFactor\"\\\n" +
+	"unitFactor\x12B\n" +
+	"\vreason_code\x18\v \x01(\x0e2!.purchasing_iface.v1.ReturnReasonR\n" +
+	"reasonCode\x12\x16\n" +
+	"\x06reason\x18\f \x01(\tR\x06reason\x12\x12\n" +
+	"\x04note\x18\r \x01(\tR\x04note\x12!\n" +
+	"\fvalue_amount\x18\x0e \x01(\x03R\vvalueAmount\x12!\n" +
+	"\fproduct_name\x18\x0f \x01(\tR\vproductName\x12\x1f\n" +
+	"\vproduct_sku\x18\x10 \x01(\tR\n" +
+	"productSku\x12!\n" +
+	"\fbatch_number\x18\x11 \x01(\tR\vbatchNumber\x12\x1f\n" +
+	"\vexpiry_date\x18\x12 \x01(\tR\n" +
+	"expiryDate\x12#\n" +
+	"\rsettlement_id\x18\x13 \x01(\tR\fsettlementId\x12F\n" +
+	"\vsettle_kind\x18\x14 \x01(\x0e2%.purchasing_iface.v1.ReturnSettleKindR\n" +
+	"settleKind\x12%\n" +
+	"\x0esettled_amount\x18\x15 \x01(\x03R\rsettledAmount\x12\x1f\n" +
+	"\vloss_amount\x18\x16 \x01(\x03R\n" +
+	"lossAmount\x124\n" +
+	"\x16replacement_product_id\x18\x17 \x01(\tR\x14replacementProductId\x128\n" +
+	"\x18replacement_product_name\x18\x18 \x01(\tR\x16replacementProductName\x120\n" +
+	"\x14replacement_batch_id\x18\x19 \x01(\tR\x12replacementBatchId\x12'\n" +
+	"\x0freplacement_qty\x18\x1a \x01(\x05R\x0ereplacementQty\"\xd5\x03\n" +
+	"\x18PurchaseReturnSettlement\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12,\n" +
+	"\x12purchase_return_id\x18\x02 \x01(\tR\x10purchaseReturnId\x12C\n" +
+	"\n" +
+	"money_form\x18\x03 \x01(\x0e2$.purchasing_iface.v1.ReturnMoneyFormR\tmoneyForm\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x04 \x01(\tR\taccountId\x12*\n" +
+	"\x11purchase_order_id\x18\x05 \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\x06 \x01(\tR\x04poNo\x12!\n" +
+	"\fmoney_amount\x18\a \x01(\x03R\vmoneyAmount\x12'\n" +
+	"\x0freplaced_amount\x18\b \x01(\x03R\x0ereplacedAmount\x12\x1f\n" +
+	"\vloss_amount\x18\t \x01(\x03R\n" +
+	"lossAmount\x12\x1d\n" +
+	"\n" +
+	"settled_at\x18\n" +
+	" \x01(\x03R\tsettledAt\x12\x12\n" +
+	"\x04note\x18\v \x01(\tR\x04note\x12\x17\n" +
+	"\auser_id\x18\f \x01(\tR\x06userId\x12\x1d\n" +
+	"\n" +
+	"created_at\x18\r \x01(\x03R\tcreatedAt\"\\\n" +
 	"\x0fReturnLineInput\x127\n" +
 	"\x18purchase_receipt_item_id\x18\x01 \x01(\tR\x15purchaseReceiptItemId\x12\x10\n" +
-	"\x03qty\x18\x02 \x01(\x05R\x03qty\"\xd2\x01\n" +
+	"\x03qty\x18\x02 \x01(\x05R\x03qty\"\xf6\x01\n" +
+	"\x17SupplierReturnLineInput\x12\x19\n" +
+	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12\x10\n" +
+	"\x03qty\x18\x02 \x01(\x05R\x03qty\x12&\n" +
+	"\x0fproduct_unit_id\x18\x03 \x01(\tR\rproductUnitId\x129\n" +
+	"\x06reason\x18\x04 \x01(\x0e2!.purchasing_iface.v1.ReturnReasonR\x06reason\x12\x12\n" +
+	"\x04note\x18\x05 \x01(\tR\x04note\x127\n" +
+	"\x18purchase_receipt_item_id\x18\x06 \x01(\tR\x15purchaseReceiptItemId\"\xbc\x02\n" +
+	"\x0fSettleLineInput\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x129\n" +
+	"\x04kind\x18\x02 \x01(\x0e2%.purchasing_iface.v1.ReturnSettleKindR\x04kind\x124\n" +
+	"\x16replacement_product_id\x18\x03 \x01(\tR\x14replacementProductId\x12\x10\n" +
+	"\x03qty\x18\x04 \x01(\x05R\x03qty\x12&\n" +
+	"\x0fproduct_unit_id\x18\x05 \x01(\tR\rproductUnitId\x12!\n" +
+	"\fbatch_number\x18\x06 \x01(\tR\vbatchNumber\x12\x1f\n" +
+	"\vexpiry_date\x18\a \x01(\tR\n" +
+	"expiryDate\x12!\n" +
+	"\fvalue_amount\x18\b \x01(\x03R\vvalueAmount\"}\n" +
+	"\x1fListPurchaseReturnEventsRequest\x12,\n" +
+	"\x12purchase_return_id\x18\x01 \x01(\tR\x10purchaseReturnId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"q\n" +
+	" ListPurchaseReturnEventsResponse\x127\n" +
+	"\x06events\x18\x01 \x03(\v2\x1f.history_iface.v1.DocumentEventR\x06events\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xd2\x01\n" +
 	"\x1bCreatePurchaseReturnRequest\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x1f\n" +
 	"\vreturned_at\x18\x02 \x01(\tR\n" +
@@ -836,30 +3818,224 @@ const file_purchasing_iface_v1_return_proto_rawDesc = "" +
 	"\x04note\x18\x04 \x01(\tR\x04note\x12:\n" +
 	"\x05lines\x18\x05 \x03(\v2$.purchasing_iface.v1.ReturnLineInputR\x05lines\"l\n" +
 	"\x1cCreatePurchaseReturnResponse\x12L\n" +
-	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"v\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"\x8b\x03\n" +
 	"\x1aListPurchaseReturnsRequest\x12*\n" +
 	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x03 \x01(\x05R\x06offset\"r\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\x12\x1f\n" +
+	"\vsupplier_id\x18\x04 \x01(\tR\n" +
+	"supplierId\x12E\n" +
+	"\bstatuses\x18\x05 \x03(\x0e2).purchasing_iface.v1.SupplierReturnStatusR\bstatuses\x12!\n" +
+	"\fneeds_action\x18\x06 \x01(\bR\vneedsAction\x12\x14\n" +
+	"\x05query\x18\a \x01(\tR\x05query\x12\x1b\n" +
+	"\tfrom_unix\x18\b \x01(\x03R\bfromUnix\x12\x17\n" +
+	"\ato_unix\x18\t \x01(\x03R\x06toUnix\x12!\n" +
+	"\foverdue_only\x18\n" +
+	" \x01(\bR\voverdueOnly\x12\x19\n" +
+	"\bbatch_id\x18\v \x01(\tR\abatchId\"r\n" +
 	"\x1bListPurchaseReturnsResponse\x12=\n" +
 	"\areturns\x18\x01 \x03(\v2#.purchasing_iface.v1.PurchaseReturnR\areturns\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"*\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\x8f\x01\n" +
+	" GetPurchaseReturnsSummaryRequest\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12\x14\n" +
+	"\x05query\x18\x02 \x01(\tR\x05query\x12\x1b\n" +
+	"\tfrom_unix\x18\x03 \x01(\x03R\bfromUnix\x12\x17\n" +
+	"\ato_unix\x18\x04 \x01(\x03R\x06toUnix\"\xf5\x01\n" +
+	"!GetPurchaseReturnsSummaryResponse\x12!\n" +
+	"\fneeds_action\x18\x01 \x01(\x05R\vneedsAction\x12\x1a\n" +
+	"\bprepared\x18\x02 \x01(\x05R\bprepared\x12\x12\n" +
+	"\x04sent\x18\x03 \x01(\x05R\x04sent\x12\x12\n" +
+	"\x04done\x18\x04 \x01(\x05R\x04done\x12\x1c\n" +
+	"\tcancelled\x18\x05 \x01(\x05R\tcancelled\x12\x10\n" +
+	"\x03all\x18\x06 \x01(\x05R\x03all\x12\x1f\n" +
+	"\vopen_amount\x18\a \x01(\x03R\n" +
+	"openAmount\x12\x18\n" +
+	"\aoverdue\x18\b \x01(\x05R\aoverdue\"*\n" +
 	"\x18GetPurchaseReturnRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"i\n" +
 	"\x19GetPurchaseReturnResponse\x12L\n" +
-	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"k\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"\x86\x02\n" +
+	"\x1bCreateSupplierReturnRequest\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12!\n" +
+	"\fwarehouse_id\x18\x02 \x01(\tR\vwarehouseId\x12\x1f\n" +
+	"\vreturned_at\x18\x03 \x01(\tR\n" +
+	"returnedAt\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x12B\n" +
+	"\x05lines\x18\x05 \x03(\v2,.purchasing_iface.v1.SupplierReturnLineInputR\x05lines\x12*\n" +
+	"\x11purchase_order_id\x18\x06 \x01(\tR\x0fpurchaseOrderId\"l\n" +
+	"\x1cCreateSupplierReturnResponse\x12L\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"D\n" +
+	"\x19SendSupplierReturnRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\asent_on\x18\x02 \x01(\x03R\x06sentOn\"j\n" +
+	"\x1aSendSupplierReturnResponse\x12L\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"E\n" +
+	"\x1bCancelSupplierReturnRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"l\n" +
+	"\x1cCancelSupplierReturnResponse\x12L\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"\xac\x02\n" +
+	"\x1bSettleSupplierReturnRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12:\n" +
+	"\x05lines\x18\x02 \x03(\v2$.purchasing_iface.v1.SettleLineInputR\x05lines\x12C\n" +
+	"\n" +
+	"money_form\x18\x03 \x01(\x0e2$.purchasing_iface.v1.ReturnMoneyFormR\tmoneyForm\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x04 \x01(\tR\taccountId\x12*\n" +
+	"\x11purchase_order_id\x18\x05 \x01(\tR\x0fpurchaseOrderId\x12\x1d\n" +
+	"\n" +
+	"settled_on\x18\x06 \x01(\x03R\tsettledOn\x12\x12\n" +
+	"\x04note\x18\a \x01(\tR\x04note\"l\n" +
+	"\x1cSettleSupplierReturnResponse\x12L\n" +
+	"\x0fpurchase_return\x18\x01 \x01(\v2#.purchasing_iface.v1.PurchaseReturnR\x0epurchaseReturn\"\xe9\x03\n" +
+	"\x13SupplierCreditEntry\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vsupplier_id\x18\x02 \x01(\tR\n" +
+	"supplierId\x12;\n" +
+	"\x04kind\x18\x03 \x01(\x0e2'.purchasing_iface.v1.SupplierCreditKindR\x04kind\x12\x16\n" +
+	"\x06amount\x18\x04 \x01(\x03R\x06amount\x12#\n" +
+	"\rbalance_after\x18\x05 \x01(\x03R\fbalanceAfter\x12\x1f\n" +
+	"\voccurred_at\x18\x06 \x01(\x03R\n" +
+	"occurredAt\x12,\n" +
+	"\x12purchase_return_id\x18\a \x01(\tR\x10purchaseReturnId\x12\x1b\n" +
+	"\treturn_no\x18\b \x01(\tR\breturnNo\x12.\n" +
+	"\x13supplier_payment_id\x18\t \x01(\tR\x11supplierPaymentId\x12*\n" +
+	"\x11purchase_order_id\x18\n" +
+	" \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\v \x01(\tR\x04poNo\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\f \x01(\tR\taccountId\x12\x12\n" +
+	"\x04note\x18\r \x01(\tR\x04note\x12\x17\n" +
+	"\auser_id\x18\x0e \x01(\tR\x06userId\";\n" +
+	"\x18GetSupplierCreditRequest\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\"\xcf\x01\n" +
+	"\x19GetSupplierCreditResponse\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12\x18\n" +
+	"\abalance\x18\x02 \x01(\x03R\abalance\x12.\n" +
+	"\x13open_returns_amount\x18\x03 \x01(\x03R\x11openReturnsAmount\x12!\n" +
+	"\fopen_returns\x18\x04 \x01(\x05R\vopenReturns\x12$\n" +
+	"\x0eloss_this_year\x18\x05 \x01(\x03R\flossThisYear\"q\n" +
+	" ListSupplierCreditEntriesRequest\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12\x14\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x05R\x06offset\"}\n" +
+	"!ListSupplierCreditEntriesResponse\x12B\n" +
+	"\aentries\x18\x01 \x03(\v2(.purchasing_iface.v1.SupplierCreditEntryR\aentries\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xab\x01\n" +
+	"\x1cCashOutSupplierCreditRequest\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12\x1d\n" +
+	"\n" +
+	"account_id\x18\x02 \x01(\tR\taccountId\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\x03R\x06amount\x12\x1f\n" +
+	"\vreceived_on\x18\x04 \x01(\x03R\n" +
+	"receivedOn\x12\x12\n" +
+	"\x04note\x18\x05 \x01(\tR\x04note\"y\n" +
+	"\x1dCashOutSupplierCreditResponse\x12\x18\n" +
+	"\abalance\x18\x01 \x01(\x03R\abalance\x12>\n" +
+	"\x05entry\x18\x02 \x01(\v2(.purchasing_iface.v1.SupplierCreditEntryR\x05entry\"k\n" +
 	"\rReturnLineErr\x127\n" +
 	"\x18purchase_receipt_item_id\x18\x01 \x01(\tR\x15purchaseReceiptItemId\x12!\n" +
-	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"\xff\x01\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"t\n" +
+	"\x0fReturnStatusErr\x12,\n" +
+	"\x12purchase_return_id\x18\x01 \x01(\tR\x10purchaseReturnId\x12\x1b\n" +
+	"\treturn_no\x18\x02 \x01(\tR\breturnNo\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\"\xf2\x01\n" +
+	"\x19ReturnSupplierMismatchErr\x12\x19\n" +
+	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12!\n" +
+	"\fbatch_number\x18\x02 \x01(\tR\vbatchNumber\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12\x1f\n" +
+	"\vsupplier_id\x18\x04 \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\x05 \x01(\tR\fsupplierName\x12.\n" +
+	"\x13other_supplier_name\x18\x06 \x01(\tR\x11otherSupplierName\"z\n" +
+	"\x17ReturnBatchDuplicateErr\x12\x19\n" +
+	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12!\n" +
+	"\fbatch_number\x18\x02 \x01(\tR\vbatchNumber\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\"K\n" +
+	"\rReturnItemErr\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\"\x9f\x01\n" +
+	"\x13ReturnSettleOverErr\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12!\n" +
+	"\fvalue_amount\x18\x03 \x01(\x03R\vvalueAmount\x12)\n" +
+	"\x10requested_amount\x18\x04 \x01(\x03R\x0frequestedAmount\"\xd4\x01\n" +
+	"\x12ReturnBillOrderErr\x12*\n" +
+	"\x11purchase_order_id\x18\x01 \x01(\tR\x0fpurchaseOrderId\x12\x13\n" +
+	"\x05po_no\x18\x02 \x01(\tR\x04poNo\x12#\n" +
+	"\rsupplier_name\x18\x03 \x01(\tR\fsupplierName\x12-\n" +
+	"\x12outstanding_amount\x18\x04 \x01(\x03R\x11outstandingAmount\x12)\n" +
+	"\x10requested_amount\x18\x05 \x01(\x03R\x0frequestedAmount\"\xb0\x01\n" +
+	"\x16SupplierCreditShortErr\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\x02 \x01(\tR\fsupplierName\x12%\n" +
+	"\x0ebalance_amount\x18\x03 \x01(\x03R\rbalanceAmount\x12)\n" +
+	"\x10requested_amount\x18\x04 \x01(\x03R\x0frequestedAmount\"\xe8\b\n" +
 	"\x18PurchaseReturnServiceErr\x12L\n" +
 	"\x0enot_returnable\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\rnotReturnable\x12K\n" +
 	"\x0eduplicate_line\x18\x02 \x01(\v2\".purchasing_iface.v1.ReturnLineErrH\x00R\rduplicateLine\x12?\n" +
-	"\bno_batch\x18\x03 \x01(\v2\".purchasing_iface.v1.ReturnLineErrH\x00R\anoBatchB\a\n" +
-	"\x05error2\x9c\x03\n" +
+	"\bno_batch\x18\x03 \x01(\v2\".purchasing_iface.v1.ReturnLineErrH\x00R\anoBatch\x12I\n" +
+	"\fnot_sendable\x18\x04 \x01(\v2$.purchasing_iface.v1.ReturnStatusErrH\x00R\vnotSendable\x12O\n" +
+	"\x0fnot_cancellable\x18\x05 \x01(\v2$.purchasing_iface.v1.ReturnStatusErrH\x00R\x0enotCancellable\x12M\n" +
+	"\x0enot_settleable\x18\x06 \x01(\v2$.purchasing_iface.v1.ReturnStatusErrH\x00R\rnotSettleable\x12]\n" +
+	"\x11supplier_mismatch\x18\a \x01(\v2..purchasing_iface.v1.ReturnSupplierMismatchErrH\x00R\x10supplierMismatch\x12W\n" +
+	"\x0fduplicate_batch\x18\b \x01(\v2,.purchasing_iface.v1.ReturnBatchDuplicateErrH\x00R\x0eduplicateBatch\x12G\n" +
+	"\fitem_settled\x18\t \x01(\v2\".purchasing_iface.v1.ReturnItemErrH\x00R\vitemSettled\x12J\n" +
+	"\x0eitem_not_found\x18\n" +
+	" \x01(\v2\".purchasing_iface.v1.ReturnItemErrH\x00R\fitemNotFound\x12K\n" +
+	"\vsettle_over\x18\v \x01(\v2(.purchasing_iface.v1.ReturnSettleOverErrH\x00R\n" +
+	"settleOver\x12H\n" +
+	"\n" +
+	"bill_order\x18\f \x01(\v2'.purchasing_iface.v1.ReturnBillOrderErrH\x00R\tbillOrder\x12F\n" +
+	"\tbill_over\x18\r \x01(\v2'.purchasing_iface.v1.ReturnBillOrderErrH\x00R\bbillOver\x12P\n" +
+	"\fcredit_short\x18\x0e \x01(\v2+.purchasing_iface.v1.SupplierCreditShortErrH\x00R\vcreditShortB\a\n" +
+	"\x05error*\xcb\x01\n" +
+	"\x14SupplierReturnStatus\x12&\n" +
+	"\"SUPPLIER_RETURN_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fSUPPLIER_RETURN_STATUS_PREPARED\x10\x01\x12\x1f\n" +
+	"\x1bSUPPLIER_RETURN_STATUS_SENT\x10\x02\x12\x1f\n" +
+	"\x1bSUPPLIER_RETURN_STATUS_DONE\x10\x03\x12$\n" +
+	" SUPPLIER_RETURN_STATUS_CANCELLED\x10\x04*\x9b\x01\n" +
+	"\fReturnReason\x12\x1d\n" +
+	"\x19RETURN_REASON_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15RETURN_REASON_DAMAGED\x10\x01\x12\x19\n" +
+	"\x15RETURN_REASON_EXPIRED\x10\x02\x12\x1d\n" +
+	"\x19RETURN_REASON_NOT_SELLING\x10\x03\x12\x17\n" +
+	"\x13RETURN_REASON_OTHER\x10\x04*t\n" +
+	"\x10ReturnSettleKind\x12\"\n" +
+	"\x1eRETURN_SETTLE_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aRETURN_SETTLE_KIND_REPLACE\x10\x01\x12\x1c\n" +
+	"\x18RETURN_SETTLE_KIND_MONEY\x10\x02*\x8c\x01\n" +
+	"\x0fReturnMoneyForm\x12!\n" +
+	"\x1dRETURN_MONEY_FORM_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18RETURN_MONEY_FORM_REFUND\x10\x01\x12\x1c\n" +
+	"\x18RETURN_MONEY_FORM_CREDIT\x10\x02\x12\x1a\n" +
+	"\x16RETURN_MONEY_FORM_BILL\x10\x03*\x9f\x01\n" +
+	"\x12SupplierCreditKind\x12$\n" +
+	" SUPPLIER_CREDIT_KIND_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bSUPPLIER_CREDIT_KIND_RETURN\x10\x01\x12 \n" +
+	"\x1cSUPPLIER_CREDIT_KIND_PAYMENT\x10\x02\x12 \n" +
+	"\x1cSUPPLIER_CREDIT_KIND_CASHOUT\x10\x032\xee\f\n" +
 	"\x15PurchaseReturnService\x12\x83\x01\n" +
 	"\x14CreatePurchaseReturn\x120.purchasing_iface.v1.CreatePurchaseReturnRequest\x1a1.purchasing_iface.v1.CreatePurchaseReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
 	"\x13ListPurchaseReturns\x12/.purchasing_iface.v1.ListPurchaseReturnsRequest\x1a0.purchasing_iface.v1.ListPurchaseReturnsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12z\n" +
-	"\x11GetPurchaseReturn\x12-.purchasing_iface.v1.GetPurchaseReturnRequest\x1a..purchasing_iface.v1.GetPurchaseReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02BGZEgithub.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1b\x06proto3"
+	"\x11GetPurchaseReturn\x12-.purchasing_iface.v1.GetPurchaseReturnRequest\x1a..purchasing_iface.v1.GetPurchaseReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x92\x01\n" +
+	"\x19GetPurchaseReturnsSummary\x125.purchasing_iface.v1.GetPurchaseReturnsSummaryRequest\x1a6.purchasing_iface.v1.GetPurchaseReturnsSummaryResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x83\x01\n" +
+	"\x14CreateSupplierReturn\x120.purchasing_iface.v1.CreateSupplierReturnRequest\x1a1.purchasing_iface.v1.CreateSupplierReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12}\n" +
+	"\x12SendSupplierReturn\x12..purchasing_iface.v1.SendSupplierReturnRequest\x1a/.purchasing_iface.v1.SendSupplierReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x83\x01\n" +
+	"\x14CancelSupplierReturn\x120.purchasing_iface.v1.CancelSupplierReturnRequest\x1a1.purchasing_iface.v1.CancelSupplierReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x83\x01\n" +
+	"\x14SettleSupplierReturn\x120.purchasing_iface.v1.SettleSupplierReturnRequest\x1a1.purchasing_iface.v1.SettleSupplierReturnResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12z\n" +
+	"\x11GetSupplierCredit\x12-.purchasing_iface.v1.GetSupplierCreditRequest\x1a..purchasing_iface.v1.GetSupplierCreditResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x92\x01\n" +
+	"\x19ListSupplierCreditEntries\x125.purchasing_iface.v1.ListSupplierCreditEntriesRequest\x1a6.purchasing_iface.v1.ListSupplierCreditEntriesResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x86\x01\n" +
+	"\x15CashOutSupplierCredit\x121.purchasing_iface.v1.CashOutSupplierCreditRequest\x1a2.purchasing_iface.v1.CashOutSupplierCreditResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x8f\x01\n" +
+	"\x18ListPurchaseReturnEvents\x124.purchasing_iface.v1.ListPurchaseReturnEventsRequest\x1a5.purchasing_iface.v1.ListPurchaseReturnEventsResponse\"\x06\x8a\xb5\x18\x02\x01\x02BGZEgithub.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1b\x06proto3"
 
 var (
 	file_purchasing_iface_v1_return_proto_rawDescOnce sync.Once
@@ -873,41 +4049,125 @@ func file_purchasing_iface_v1_return_proto_rawDescGZIP() []byte {
 	return file_purchasing_iface_v1_return_proto_rawDescData
 }
 
-var file_purchasing_iface_v1_return_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_purchasing_iface_v1_return_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_purchasing_iface_v1_return_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_purchasing_iface_v1_return_proto_goTypes = []any{
-	(*PurchaseReturn)(nil),               // 0: purchasing_iface.v1.PurchaseReturn
-	(*PurchaseReturnItem)(nil),           // 1: purchasing_iface.v1.PurchaseReturnItem
-	(*ReturnLineInput)(nil),              // 2: purchasing_iface.v1.ReturnLineInput
-	(*CreatePurchaseReturnRequest)(nil),  // 3: purchasing_iface.v1.CreatePurchaseReturnRequest
-	(*CreatePurchaseReturnResponse)(nil), // 4: purchasing_iface.v1.CreatePurchaseReturnResponse
-	(*ListPurchaseReturnsRequest)(nil),   // 5: purchasing_iface.v1.ListPurchaseReturnsRequest
-	(*ListPurchaseReturnsResponse)(nil),  // 6: purchasing_iface.v1.ListPurchaseReturnsResponse
-	(*GetPurchaseReturnRequest)(nil),     // 7: purchasing_iface.v1.GetPurchaseReturnRequest
-	(*GetPurchaseReturnResponse)(nil),    // 8: purchasing_iface.v1.GetPurchaseReturnResponse
-	(*ReturnLineErr)(nil),                // 9: purchasing_iface.v1.ReturnLineErr
-	(*PurchaseReturnServiceErr)(nil),     // 10: purchasing_iface.v1.PurchaseReturnServiceErr
-	(*OrderStatusErr)(nil),               // 11: purchasing_iface.v1.OrderStatusErr
+	(SupplierReturnStatus)(0),                 // 0: purchasing_iface.v1.SupplierReturnStatus
+	(ReturnReason)(0),                         // 1: purchasing_iface.v1.ReturnReason
+	(ReturnSettleKind)(0),                     // 2: purchasing_iface.v1.ReturnSettleKind
+	(ReturnMoneyForm)(0),                      // 3: purchasing_iface.v1.ReturnMoneyForm
+	(SupplierCreditKind)(0),                   // 4: purchasing_iface.v1.SupplierCreditKind
+	(*PurchaseReturn)(nil),                    // 5: purchasing_iface.v1.PurchaseReturn
+	(*PurchaseReturnItem)(nil),                // 6: purchasing_iface.v1.PurchaseReturnItem
+	(*PurchaseReturnSettlement)(nil),          // 7: purchasing_iface.v1.PurchaseReturnSettlement
+	(*ReturnLineInput)(nil),                   // 8: purchasing_iface.v1.ReturnLineInput
+	(*SupplierReturnLineInput)(nil),           // 9: purchasing_iface.v1.SupplierReturnLineInput
+	(*SettleLineInput)(nil),                   // 10: purchasing_iface.v1.SettleLineInput
+	(*ListPurchaseReturnEventsRequest)(nil),   // 11: purchasing_iface.v1.ListPurchaseReturnEventsRequest
+	(*ListPurchaseReturnEventsResponse)(nil),  // 12: purchasing_iface.v1.ListPurchaseReturnEventsResponse
+	(*CreatePurchaseReturnRequest)(nil),       // 13: purchasing_iface.v1.CreatePurchaseReturnRequest
+	(*CreatePurchaseReturnResponse)(nil),      // 14: purchasing_iface.v1.CreatePurchaseReturnResponse
+	(*ListPurchaseReturnsRequest)(nil),        // 15: purchasing_iface.v1.ListPurchaseReturnsRequest
+	(*ListPurchaseReturnsResponse)(nil),       // 16: purchasing_iface.v1.ListPurchaseReturnsResponse
+	(*GetPurchaseReturnsSummaryRequest)(nil),  // 17: purchasing_iface.v1.GetPurchaseReturnsSummaryRequest
+	(*GetPurchaseReturnsSummaryResponse)(nil), // 18: purchasing_iface.v1.GetPurchaseReturnsSummaryResponse
+	(*GetPurchaseReturnRequest)(nil),          // 19: purchasing_iface.v1.GetPurchaseReturnRequest
+	(*GetPurchaseReturnResponse)(nil),         // 20: purchasing_iface.v1.GetPurchaseReturnResponse
+	(*CreateSupplierReturnRequest)(nil),       // 21: purchasing_iface.v1.CreateSupplierReturnRequest
+	(*CreateSupplierReturnResponse)(nil),      // 22: purchasing_iface.v1.CreateSupplierReturnResponse
+	(*SendSupplierReturnRequest)(nil),         // 23: purchasing_iface.v1.SendSupplierReturnRequest
+	(*SendSupplierReturnResponse)(nil),        // 24: purchasing_iface.v1.SendSupplierReturnResponse
+	(*CancelSupplierReturnRequest)(nil),       // 25: purchasing_iface.v1.CancelSupplierReturnRequest
+	(*CancelSupplierReturnResponse)(nil),      // 26: purchasing_iface.v1.CancelSupplierReturnResponse
+	(*SettleSupplierReturnRequest)(nil),       // 27: purchasing_iface.v1.SettleSupplierReturnRequest
+	(*SettleSupplierReturnResponse)(nil),      // 28: purchasing_iface.v1.SettleSupplierReturnResponse
+	(*SupplierCreditEntry)(nil),               // 29: purchasing_iface.v1.SupplierCreditEntry
+	(*GetSupplierCreditRequest)(nil),          // 30: purchasing_iface.v1.GetSupplierCreditRequest
+	(*GetSupplierCreditResponse)(nil),         // 31: purchasing_iface.v1.GetSupplierCreditResponse
+	(*ListSupplierCreditEntriesRequest)(nil),  // 32: purchasing_iface.v1.ListSupplierCreditEntriesRequest
+	(*ListSupplierCreditEntriesResponse)(nil), // 33: purchasing_iface.v1.ListSupplierCreditEntriesResponse
+	(*CashOutSupplierCreditRequest)(nil),      // 34: purchasing_iface.v1.CashOutSupplierCreditRequest
+	(*CashOutSupplierCreditResponse)(nil),     // 35: purchasing_iface.v1.CashOutSupplierCreditResponse
+	(*ReturnLineErr)(nil),                     // 36: purchasing_iface.v1.ReturnLineErr
+	(*ReturnStatusErr)(nil),                   // 37: purchasing_iface.v1.ReturnStatusErr
+	(*ReturnSupplierMismatchErr)(nil),         // 38: purchasing_iface.v1.ReturnSupplierMismatchErr
+	(*ReturnBatchDuplicateErr)(nil),           // 39: purchasing_iface.v1.ReturnBatchDuplicateErr
+	(*ReturnItemErr)(nil),                     // 40: purchasing_iface.v1.ReturnItemErr
+	(*ReturnSettleOverErr)(nil),               // 41: purchasing_iface.v1.ReturnSettleOverErr
+	(*ReturnBillOrderErr)(nil),                // 42: purchasing_iface.v1.ReturnBillOrderErr
+	(*SupplierCreditShortErr)(nil),            // 43: purchasing_iface.v1.SupplierCreditShortErr
+	(*PurchaseReturnServiceErr)(nil),          // 44: purchasing_iface.v1.PurchaseReturnServiceErr
+	(*v1.DocumentEvent)(nil),                  // 45: history_iface.v1.DocumentEvent
+	(*OrderStatusErr)(nil),                    // 46: purchasing_iface.v1.OrderStatusErr
 }
 var file_purchasing_iface_v1_return_proto_depIdxs = []int32{
-	1,  // 0: purchasing_iface.v1.PurchaseReturn.items:type_name -> purchasing_iface.v1.PurchaseReturnItem
-	2,  // 1: purchasing_iface.v1.CreatePurchaseReturnRequest.lines:type_name -> purchasing_iface.v1.ReturnLineInput
-	0,  // 2: purchasing_iface.v1.CreatePurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
-	0,  // 3: purchasing_iface.v1.ListPurchaseReturnsResponse.returns:type_name -> purchasing_iface.v1.PurchaseReturn
-	0,  // 4: purchasing_iface.v1.GetPurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
-	11, // 5: purchasing_iface.v1.PurchaseReturnServiceErr.not_returnable:type_name -> purchasing_iface.v1.OrderStatusErr
-	9,  // 6: purchasing_iface.v1.PurchaseReturnServiceErr.duplicate_line:type_name -> purchasing_iface.v1.ReturnLineErr
-	9,  // 7: purchasing_iface.v1.PurchaseReturnServiceErr.no_batch:type_name -> purchasing_iface.v1.ReturnLineErr
-	3,  // 8: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:input_type -> purchasing_iface.v1.CreatePurchaseReturnRequest
-	5,  // 9: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:input_type -> purchasing_iface.v1.ListPurchaseReturnsRequest
-	7,  // 10: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:input_type -> purchasing_iface.v1.GetPurchaseReturnRequest
-	4,  // 11: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:output_type -> purchasing_iface.v1.CreatePurchaseReturnResponse
-	6,  // 12: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:output_type -> purchasing_iface.v1.ListPurchaseReturnsResponse
-	8,  // 13: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:output_type -> purchasing_iface.v1.GetPurchaseReturnResponse
-	11, // [11:14] is the sub-list for method output_type
-	8,  // [8:11] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	6,  // 0: purchasing_iface.v1.PurchaseReturn.items:type_name -> purchasing_iface.v1.PurchaseReturnItem
+	0,  // 1: purchasing_iface.v1.PurchaseReturn.status:type_name -> purchasing_iface.v1.SupplierReturnStatus
+	7,  // 2: purchasing_iface.v1.PurchaseReturn.settlements:type_name -> purchasing_iface.v1.PurchaseReturnSettlement
+	1,  // 3: purchasing_iface.v1.PurchaseReturnItem.reason_code:type_name -> purchasing_iface.v1.ReturnReason
+	2,  // 4: purchasing_iface.v1.PurchaseReturnItem.settle_kind:type_name -> purchasing_iface.v1.ReturnSettleKind
+	3,  // 5: purchasing_iface.v1.PurchaseReturnSettlement.money_form:type_name -> purchasing_iface.v1.ReturnMoneyForm
+	1,  // 6: purchasing_iface.v1.SupplierReturnLineInput.reason:type_name -> purchasing_iface.v1.ReturnReason
+	2,  // 7: purchasing_iface.v1.SettleLineInput.kind:type_name -> purchasing_iface.v1.ReturnSettleKind
+	45, // 8: purchasing_iface.v1.ListPurchaseReturnEventsResponse.events:type_name -> history_iface.v1.DocumentEvent
+	8,  // 9: purchasing_iface.v1.CreatePurchaseReturnRequest.lines:type_name -> purchasing_iface.v1.ReturnLineInput
+	5,  // 10: purchasing_iface.v1.CreatePurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	0,  // 11: purchasing_iface.v1.ListPurchaseReturnsRequest.statuses:type_name -> purchasing_iface.v1.SupplierReturnStatus
+	5,  // 12: purchasing_iface.v1.ListPurchaseReturnsResponse.returns:type_name -> purchasing_iface.v1.PurchaseReturn
+	5,  // 13: purchasing_iface.v1.GetPurchaseReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	9,  // 14: purchasing_iface.v1.CreateSupplierReturnRequest.lines:type_name -> purchasing_iface.v1.SupplierReturnLineInput
+	5,  // 15: purchasing_iface.v1.CreateSupplierReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	5,  // 16: purchasing_iface.v1.SendSupplierReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	5,  // 17: purchasing_iface.v1.CancelSupplierReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	10, // 18: purchasing_iface.v1.SettleSupplierReturnRequest.lines:type_name -> purchasing_iface.v1.SettleLineInput
+	3,  // 19: purchasing_iface.v1.SettleSupplierReturnRequest.money_form:type_name -> purchasing_iface.v1.ReturnMoneyForm
+	5,  // 20: purchasing_iface.v1.SettleSupplierReturnResponse.purchase_return:type_name -> purchasing_iface.v1.PurchaseReturn
+	4,  // 21: purchasing_iface.v1.SupplierCreditEntry.kind:type_name -> purchasing_iface.v1.SupplierCreditKind
+	29, // 22: purchasing_iface.v1.ListSupplierCreditEntriesResponse.entries:type_name -> purchasing_iface.v1.SupplierCreditEntry
+	29, // 23: purchasing_iface.v1.CashOutSupplierCreditResponse.entry:type_name -> purchasing_iface.v1.SupplierCreditEntry
+	46, // 24: purchasing_iface.v1.PurchaseReturnServiceErr.not_returnable:type_name -> purchasing_iface.v1.OrderStatusErr
+	36, // 25: purchasing_iface.v1.PurchaseReturnServiceErr.duplicate_line:type_name -> purchasing_iface.v1.ReturnLineErr
+	36, // 26: purchasing_iface.v1.PurchaseReturnServiceErr.no_batch:type_name -> purchasing_iface.v1.ReturnLineErr
+	37, // 27: purchasing_iface.v1.PurchaseReturnServiceErr.not_sendable:type_name -> purchasing_iface.v1.ReturnStatusErr
+	37, // 28: purchasing_iface.v1.PurchaseReturnServiceErr.not_cancellable:type_name -> purchasing_iface.v1.ReturnStatusErr
+	37, // 29: purchasing_iface.v1.PurchaseReturnServiceErr.not_settleable:type_name -> purchasing_iface.v1.ReturnStatusErr
+	38, // 30: purchasing_iface.v1.PurchaseReturnServiceErr.supplier_mismatch:type_name -> purchasing_iface.v1.ReturnSupplierMismatchErr
+	39, // 31: purchasing_iface.v1.PurchaseReturnServiceErr.duplicate_batch:type_name -> purchasing_iface.v1.ReturnBatchDuplicateErr
+	40, // 32: purchasing_iface.v1.PurchaseReturnServiceErr.item_settled:type_name -> purchasing_iface.v1.ReturnItemErr
+	40, // 33: purchasing_iface.v1.PurchaseReturnServiceErr.item_not_found:type_name -> purchasing_iface.v1.ReturnItemErr
+	41, // 34: purchasing_iface.v1.PurchaseReturnServiceErr.settle_over:type_name -> purchasing_iface.v1.ReturnSettleOverErr
+	42, // 35: purchasing_iface.v1.PurchaseReturnServiceErr.bill_order:type_name -> purchasing_iface.v1.ReturnBillOrderErr
+	42, // 36: purchasing_iface.v1.PurchaseReturnServiceErr.bill_over:type_name -> purchasing_iface.v1.ReturnBillOrderErr
+	43, // 37: purchasing_iface.v1.PurchaseReturnServiceErr.credit_short:type_name -> purchasing_iface.v1.SupplierCreditShortErr
+	13, // 38: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:input_type -> purchasing_iface.v1.CreatePurchaseReturnRequest
+	15, // 39: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:input_type -> purchasing_iface.v1.ListPurchaseReturnsRequest
+	19, // 40: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:input_type -> purchasing_iface.v1.GetPurchaseReturnRequest
+	17, // 41: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturnsSummary:input_type -> purchasing_iface.v1.GetPurchaseReturnsSummaryRequest
+	21, // 42: purchasing_iface.v1.PurchaseReturnService.CreateSupplierReturn:input_type -> purchasing_iface.v1.CreateSupplierReturnRequest
+	23, // 43: purchasing_iface.v1.PurchaseReturnService.SendSupplierReturn:input_type -> purchasing_iface.v1.SendSupplierReturnRequest
+	25, // 44: purchasing_iface.v1.PurchaseReturnService.CancelSupplierReturn:input_type -> purchasing_iface.v1.CancelSupplierReturnRequest
+	27, // 45: purchasing_iface.v1.PurchaseReturnService.SettleSupplierReturn:input_type -> purchasing_iface.v1.SettleSupplierReturnRequest
+	30, // 46: purchasing_iface.v1.PurchaseReturnService.GetSupplierCredit:input_type -> purchasing_iface.v1.GetSupplierCreditRequest
+	32, // 47: purchasing_iface.v1.PurchaseReturnService.ListSupplierCreditEntries:input_type -> purchasing_iface.v1.ListSupplierCreditEntriesRequest
+	34, // 48: purchasing_iface.v1.PurchaseReturnService.CashOutSupplierCredit:input_type -> purchasing_iface.v1.CashOutSupplierCreditRequest
+	11, // 49: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturnEvents:input_type -> purchasing_iface.v1.ListPurchaseReturnEventsRequest
+	14, // 50: purchasing_iface.v1.PurchaseReturnService.CreatePurchaseReturn:output_type -> purchasing_iface.v1.CreatePurchaseReturnResponse
+	16, // 51: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturns:output_type -> purchasing_iface.v1.ListPurchaseReturnsResponse
+	20, // 52: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturn:output_type -> purchasing_iface.v1.GetPurchaseReturnResponse
+	18, // 53: purchasing_iface.v1.PurchaseReturnService.GetPurchaseReturnsSummary:output_type -> purchasing_iface.v1.GetPurchaseReturnsSummaryResponse
+	22, // 54: purchasing_iface.v1.PurchaseReturnService.CreateSupplierReturn:output_type -> purchasing_iface.v1.CreateSupplierReturnResponse
+	24, // 55: purchasing_iface.v1.PurchaseReturnService.SendSupplierReturn:output_type -> purchasing_iface.v1.SendSupplierReturnResponse
+	26, // 56: purchasing_iface.v1.PurchaseReturnService.CancelSupplierReturn:output_type -> purchasing_iface.v1.CancelSupplierReturnResponse
+	28, // 57: purchasing_iface.v1.PurchaseReturnService.SettleSupplierReturn:output_type -> purchasing_iface.v1.SettleSupplierReturnResponse
+	31, // 58: purchasing_iface.v1.PurchaseReturnService.GetSupplierCredit:output_type -> purchasing_iface.v1.GetSupplierCreditResponse
+	33, // 59: purchasing_iface.v1.PurchaseReturnService.ListSupplierCreditEntries:output_type -> purchasing_iface.v1.ListSupplierCreditEntriesResponse
+	35, // 60: purchasing_iface.v1.PurchaseReturnService.CashOutSupplierCredit:output_type -> purchasing_iface.v1.CashOutSupplierCreditResponse
+	12, // 61: purchasing_iface.v1.PurchaseReturnService.ListPurchaseReturnEvents:output_type -> purchasing_iface.v1.ListPurchaseReturnEventsResponse
+	50, // [50:62] is the sub-list for method output_type
+	38, // [38:50] is the sub-list for method input_type
+	38, // [38:38] is the sub-list for extension type_name
+	38, // [38:38] is the sub-list for extension extendee
+	0,  // [0:38] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_return_proto_init() }
@@ -916,23 +4176,35 @@ func file_purchasing_iface_v1_return_proto_init() {
 		return
 	}
 	file_purchasing_iface_v1_order_proto_init()
-	file_purchasing_iface_v1_return_proto_msgTypes[10].OneofWrappers = []any{
+	file_purchasing_iface_v1_return_proto_msgTypes[39].OneofWrappers = []any{
 		(*PurchaseReturnServiceErr_NotReturnable)(nil),
 		(*PurchaseReturnServiceErr_DuplicateLine)(nil),
 		(*PurchaseReturnServiceErr_NoBatch)(nil),
+		(*PurchaseReturnServiceErr_NotSendable)(nil),
+		(*PurchaseReturnServiceErr_NotCancellable)(nil),
+		(*PurchaseReturnServiceErr_NotSettleable)(nil),
+		(*PurchaseReturnServiceErr_SupplierMismatch)(nil),
+		(*PurchaseReturnServiceErr_DuplicateBatch)(nil),
+		(*PurchaseReturnServiceErr_ItemSettled)(nil),
+		(*PurchaseReturnServiceErr_ItemNotFound)(nil),
+		(*PurchaseReturnServiceErr_SettleOver)(nil),
+		(*PurchaseReturnServiceErr_BillOrder)(nil),
+		(*PurchaseReturnServiceErr_BillOver)(nil),
+		(*PurchaseReturnServiceErr_CreditShort)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_purchasing_iface_v1_return_proto_rawDesc), len(file_purchasing_iface_v1_return_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   11,
+			NumEnums:      5,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_purchasing_iface_v1_return_proto_goTypes,
 		DependencyIndexes: file_purchasing_iface_v1_return_proto_depIdxs,
+		EnumInfos:         file_purchasing_iface_v1_return_proto_enumTypes,
 		MessageInfos:      file_purchasing_iface_v1_return_proto_msgTypes,
 	}.Build()
 	File_purchasing_iface_v1_return_proto = out.File

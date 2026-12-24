@@ -7,6 +7,7 @@ import (
 	"gorm.io/gorm"
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -55,6 +56,16 @@ func (s *TableService) MoveTable(
 		if err := tx.Model(&model.Sale{}).Where("table_id = ? AND status = ?", from.ID, common.SaleStatusDraft).
 			Update("table_id", to.ID).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
+		}
+		// Riwayat on each bill that moved (card HS1).
+		var moved []string
+		if err := tx.Model(&model.Sale{}).Where("table_id = ? AND status = ?", to.ID, common.SaleStatusDraft).Pluck("id", &moved).Error; err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		for _, id := range moved {
+			if err := history.Record(ctx, tx, history.DocSale, id, history.SaleTableMoved, history.D{"from": from.Name, "to": to.Name}); err != nil {
+				return err
+			}
 		}
 		out, err = tableView(tx, to)
 		return err

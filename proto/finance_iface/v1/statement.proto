@@ -60,6 +60,7 @@ message IncomeStatement {
   int64 income_tax = 19;          // PPh Final accrued for the period
   int64 net_profit = 20;          // signed
   int64 service_charges = 21;     // pendapatan servis (restaurant service charge), not in goods_sales
+  int64 return_losses = 22;       // kerugian retur: supplier returns settled below the goods' cost (card RT1); an operating expense
 }
 
 message BalanceSheet {
@@ -87,6 +88,12 @@ message BalanceSheet {
   int64 total_equity = 19;
   int64 total_liabilities_equity = 20;
   bool balanced = 21;                 // total_assets == total_liabilities_equity
+  // Piutang pemasok (card RT1): what suppliers owe the shop = goods sent back
+  // on returns not settled yet (at lot cost) + supplier credit (Saldo di
+  // pemasok). In total_current_assets.
+  int64 supplier_receivables = 22;
+  int64 returns_in_transit = 23;     // the sent-not-settled part
+  int64 supplier_credit = 24;        // the credit part
 }
 
 // Arus kas from Keuangan's ledger (the money accounts only; cash outside
@@ -109,6 +116,7 @@ message CashFlowStatement {
   int64 financing = 15;               // signed
   int64 net_change = 16;              // signed
   int64 closing_cash = 17;
+  int64 refunds_from_suppliers = 18;  // Uang kembali + Cairkan saldo (card RT1), in operating
 }
 
 message EquityChanges {
@@ -148,6 +156,7 @@ message StatementNotes {
   int64 capital_in = 8;
   int64 capital_goods = 9;            // stock entered by hand (opening stock)
   int64 capital_assets = 10;          // fixed assets paid by the owner
+  repeated PartyAmount supplier_receivables_by_supplier = 11;   // card RT1
 }
 
 message StatementSettings {

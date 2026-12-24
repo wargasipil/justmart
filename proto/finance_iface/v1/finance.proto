@@ -39,6 +39,7 @@ enum EntryKind {
   ENTRY_KIND_RECEIVABLE = 11;      // a payment received on a credit sale (+)
   ENTRY_KIND_FIXED_ASSET = 12;     // a fixed asset bought (-) or the money from disposing of one (+)
   ENTRY_KIND_TAX_PAYMENT = 13;     // a PPh Final payment (setoran pajak) (-)
+  ENTRY_KIND_SUPPLIER_REFUND = 14; // money a supplier paid back (+): Uang kembali on a return, Cairkan saldo (card RT1)
 }
 
 // Which list a finance category belongs to.
@@ -123,7 +124,25 @@ message AccountEntry {
   // FIXED_ASSET: the asset bought or disposed of. TAX_PAYMENT: the tax payment.
   string fixed_asset_id = 26;
   string tax_payment_id = 27;
+  // SUPPLIER_REFUND: the supplier refund (card RT1).
+  string supplier_refund_id = 28;
+  // "Oleh" (card HS1): who pressed the button that moved this money
+  // (actor_id). Hand entries always had it; event-fed entries (sale,
+  // refund, payments, shift cash) have it from v2.1.0. Empty = none (an
+  // automatic entry from before the update). Current name / role of the user.
+  string actor_name = 29;
+  auth_iface.v1.Role actor_role = 30;
 }
+
+// One person who appears as "Oleh" on an account's statement (the Mutasi
+// "Oleh" filter's choices).
+message AccountActor {
+  string user_id = 1;
+  string name = 2;
+  auth_iface.v1.Role role = 3;
+}
+message ListAccountActorsRequest { string account_id = 1; }
+message ListAccountActorsResponse { repeated AccountActor actors = 1; }  // by name
 
 // A fixed asset (aset tetap): bought at historical cost and depreciated
 // straight-line per month over its useful life down to the residual value.
@@ -256,6 +275,11 @@ service FinanceService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
   rpc ListAccountEntries(ListAccountEntriesRequest) returns (ListAccountEntriesResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // The people who appear as "Oleh" on an account's statement (card HS1).
+  rpc ListAccountActors(ListAccountActorsRequest) returns (ListAccountActorsResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
@@ -496,6 +520,7 @@ message ListAccountEntriesRequest {
   repeated EntryKind kinds = 4;  // empty = every kind
   int64 from_unix = 5;           // on occurred_at, [from, to)
   int64 to_unix = 6;
+  string actor_id = 7;           // "Oleh" filter (card HS1); "" = everyone
 }
 message ListAccountEntriesResponse {
   repeated AccountEntry entries = 1;  // newest first (seq DESC)
@@ -533,6 +558,7 @@ message FinanceReportRow {
   int64 receivables = 14;        // payments received on credit sales
   int64 fixed_assets = 15;       // fixed assets bought (-) and disposed of (+)
   int64 tax_payments = 16;       // PPh Final paid (-)
+  int64 supplier_refunds = 17;   // money suppliers paid back (+): Uang kembali, Cairkan saldo (card RT1)
 }
 message FinanceReportAccountRow {
   string account_id = 1;

@@ -13,6 +13,7 @@ import { ReceivePaymentDialog } from "../credit/ReceivePaymentDialog";
 import { useLang } from "../suppliers/format";
 import { receiptText, waLink, waPhone } from "./model/orders";
 import { RefundDialog } from "./parts/RefundDialog";
+import { useRecordShared } from "../history/queries";
 import { orderKeys, usePrintReceipt } from "./queries";
 import { K, LIST, money, saleMoment } from "./words";
 
@@ -39,6 +40,7 @@ export function useOrderActions(): { actions: OrderActions; dialogs: ReactNode }
   const qc = useQueryClient();
   const shop = useAppTitle();
   const print = usePrintReceipt();
+  const recordShared = useRecordShared();
   const [dialog, setDialog] = useState<{ kind: "refund" | "receive"; sale: Sale; open: boolean } | null>(null);
 
   const actions: OrderActions = {
@@ -73,6 +75,8 @@ export function useOrderActions(): { actions: OrderActions; dialogs: ReactNode }
         thanks: t(`${K}waThanks`),
       });
       window.open(waLink(c.phone, text), "_blank", "noopener");
+      // Riwayat: "Struk dikirim lewat WhatsApp" (card HS1), best effort.
+      recordShared.mutate({ saleId: s.id, channel: "wa" });
     },
     duplicate: (s) => navigate(copyHref(s.id)),
     receive: (s) => setDialog({ kind: "receive", sale: s, open: true }),

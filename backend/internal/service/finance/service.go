@@ -40,6 +40,7 @@ const (
 	kindReceivable      = "RECEIVABLE"
 	kindFixedAsset      = "FIXED_ASSET"
 	kindTaxPayment      = "TAX_PAYMENT"
+	kindSupplierRefund  = "SUPPLIER_REFUND"
 
 	categoryIncome  = "INCOME"
 	categoryExpense = "EXPENSE"

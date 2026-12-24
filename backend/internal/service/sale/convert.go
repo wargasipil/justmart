@@ -72,6 +72,7 @@ func saleToProto(s *model.Sale) *posifacev1.Sale {
 	out.ChannelAccountId = common.Deref(s.ChannelAccountID)
 	out.ShiftId = common.Deref(s.ShiftID)
 	out.RefundShiftId = common.Deref(s.RefundShiftID)
+	out.RefundedBy = common.Deref(s.RefundedBy)
 	out.TableId = common.Deref(s.TableID)
 	out.GuestCount = s.GuestCount
 	out.BillLabel = s.BillLabel

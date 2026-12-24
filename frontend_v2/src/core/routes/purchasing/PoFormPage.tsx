@@ -111,6 +111,9 @@ interface FormViewProps {
 }
 
 function FormView({ start, editing, warehouses, suggest, keepFor }: FormViewProps) {
+  // ?from=<po id> on a new order = a duplicate (its Riwayat names the source).
+  const [routeParams] = useSearchParams();
+  const copyOf = editing ? "" : routeParams.get("from") || "";
   const { t } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
@@ -232,7 +235,9 @@ function FormView({ start, editing, warehouses, suggest, keepFor }: FormViewProp
               id = o.id;
               no = o.poNo;
             } else {
-              const o = await create.mutateAsync({ req: { supplierId: form.supplierId, ...requestOf(form) }, warehouseId: form.warehouseId });
+              // A duplicate names its source, for the new order's Riwayat (card HS1).
+              const copiedFromId = copyOf;
+              const o = await create.mutateAsync({ req: { supplierId: form.supplierId, ...requestOf(form), copiedFromId }, warehouseId: form.warehouseId });
               id = o.id;
               no = o.poNo;
             }

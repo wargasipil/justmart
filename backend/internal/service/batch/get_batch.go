@@ -31,6 +31,9 @@ func (s *BatchService) GetBatch(
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
 	out := batchToProto(batch, qty)
+	if err := s.attachHeld(ctx, warehouseID, []*inventoryifacev1.Batch{out}); err != nil {
+		return nil, err
+	}
 	redactCost(caller, []*inventoryifacev1.Batch{out})
 	return connect.NewResponse(&inventoryifacev1.GetBatchResponse{Batch: out}), nil
 }

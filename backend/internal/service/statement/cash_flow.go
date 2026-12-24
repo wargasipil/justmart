@@ -32,6 +32,8 @@ func cashFlowOf(db *gorm.DB, a, b time.Time) (*financeifacev1.CashFlowStatement,
 			cf.RefundsToCustomers -= r.Total
 		case "SUPPLIER_PAYMENT":
 			cf.PaymentsToSuppliers -= r.Total
+		case "SUPPLIER_REFUND":
+			cf.RefundsFromSuppliers += r.Total
 		case "EXPENSE", "TRANSFER_FEE":
 			cf.ExpensesPaid -= r.Total
 		case "INCOME":
@@ -59,7 +61,7 @@ func cashFlowOf(db *gorm.DB, a, b time.Time) (*financeifacev1.CashFlowStatement,
 		}
 	}
 	cf.Operating = cf.ReceiptsFromCustomers - cf.RefundsToCustomers - cf.PaymentsToSuppliers -
-		cf.ExpensesPaid + cf.OtherIncome - cf.TaxesPaid + cf.CashDifference + other
+		cf.ExpensesPaid + cf.OtherIncome - cf.TaxesPaid + cf.CashDifference + cf.RefundsFromSuppliers + other
 	cf.Investing = cf.FixedAssetsSold - cf.FixedAssetsBought
 	cf.Financing = cf.CapitalIn - cf.Drawings
 	cf.NetChange = cf.Operating + cf.Investing + cf.Financing

@@ -3,6 +3,7 @@ package sale
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -10,6 +11,7 @@ import (
 
 	posifacev1 "github.com/justmart/backend/gen/pos_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -61,7 +63,11 @@ func (s *SaleService) VoidSale(
 		if err := voidFired(tx, &sale, caller.UserID, req.Msg.Reason, offs, time.Now()); err != nil {
 			return err
 		}
-		return tx.Model(&sale).Update("status", saleStatusVoided).Error
+		if err := tx.Model(&sale).Update("status", saleStatusVoided).Error; err != nil {
+			return err
+		}
+		// Riwayat: "Draf dibatalkan" (card HS1).
+		return recordSaleBy(tx, caller, sale.ID, history.SaleVoided, history.D{"reason": strings.TrimSpace(req.Msg.Reason)})
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)

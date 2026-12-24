@@ -32,6 +32,8 @@ const (
 	TopicSaleRefunded            = "sale_refunded"
 	TopicSupplierPaymentRecorded = "supplier_payment_recorded"
 	TopicSalePaymentReceived     = "sale_payment_received"
+	// Money a supplier paid back (card RT1): Uang kembali on a return, Cairkan saldo.
+	TopicSupplierRefundRecorded = "supplier_refund_recorded"
 
 	// Buka / Tutup kasir (card R4): a shift's kas masuk / keluar and its
 	// close (the cash difference), posted by Keuangan.
@@ -107,6 +109,9 @@ type SaleCompleted struct {
 	// posted there as an expense "Komisi ojol".
 	ChannelName       string `json:"channel_name,omitempty"`
 	ChannelCommission int64  `json:"channel_commission,omitempty"`
+	// Who pressed the button (card HS1: the "Oleh" of the Keuangan entry).
+	// "" = an event written before v2.1.0, or a catch-up (no one).
+	ActorID string `json:"actor_id,omitempty"`
 }
 
 // AccountAmount is money for one Keuangan account (a split bill's tenders
@@ -136,6 +141,9 @@ type SaleRefunded struct {
 	// back into AccountID (the expense is reversed).
 	ChannelName       string `json:"channel_name,omitempty"`
 	ChannelCommission int64  `json:"channel_commission,omitempty"`
+	// Who pressed the button (card HS1: the "Oleh" of the Keuangan entry).
+	// "" = an event written before v2.1.0, or a catch-up (no one).
+	ActorID string `json:"actor_id,omitempty"`
 }
 
 // SalePaymentRefunded is one received credit-sale payment paid back by a refund.
@@ -154,6 +162,9 @@ type SalePaymentReceived struct {
 	AccountID     string `json:"account_id"`
 	Amount        int64  `json:"amount"`
 	OccurredAt    int64  `json:"occurred_at"` // paid_at
+	// Who pressed the button (card HS1: the "Oleh" of the Keuangan entry).
+	// "" = an event written before v2.1.0, or a catch-up (no one).
+	ActorID string `json:"actor_id,omitempty"`
 }
 
 // SupplierPaymentRecorded is published by PayPurchase.
@@ -164,6 +175,24 @@ type SupplierPaymentRecorded struct {
 	AccountID       string `json:"account_id"` // "" = paid outside the accounts
 	Amount          int64  `json:"amount"`
 	OccurredAt      int64  `json:"occurred_at"` // paid_at
+	// Who pressed the button (card HS1: the "Oleh" of the Keuangan entry).
+	// "" = an event written before v2.1.0, or a catch-up (no one).
+	ActorID string `json:"actor_id,omitempty"`
+}
+
+// SupplierRefundRecorded is published by SettleSupplierReturn (Uang kembali)
+// and CashOutSupplierCredit (Cairkan saldo): money in to AccountID.
+type SupplierRefundRecorded struct {
+	RefundID    string `json:"refund_id"`
+	SupplierID  string `json:"supplier_id"`
+	AccountID   string `json:"account_id"`
+	WarehouseID string `json:"warehouse_id"` // the return's warehouse; "" for a cash-out
+	Amount      int64  `json:"amount"`
+	Source      string `json:"source"` // RETURN | CREDIT
+	OccurredAt  int64  `json:"occurred_at"`
+	// Who pressed the button (card HS1: the "Oleh" of the Keuangan entry).
+	// "" = an event written before v2.1.0, or a catch-up (no one).
+	ActorID string `json:"actor_id,omitempty"`
 }
 
 // StockMoved is published for every stock_movements row written or deleted (model.StockMovement's AfterCreate hook;

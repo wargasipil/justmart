@@ -3,6 +3,7 @@ syntax = "proto3";
 package purchasing_iface.v1;
 
 import "auth_iface/v1/policy.proto";
+import "history_iface/v1/history.proto";
 
 option go_package = "github.com/justmart/backend/gen/purchasing_iface/v1;purchasingifacev1";
 
@@ -135,6 +136,22 @@ service PurchaseOrderService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
+  // The order's Riwayat (card HS1): what people did on it, newest first,
+  // paged. Same roles as GetPurchaseOrder.
+  rpc ListPurchaseOrderEvents(ListPurchaseOrderEventsRequest) returns (ListPurchaseOrderEventsResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+}
+
+message ListPurchaseOrderEventsRequest {
+  string purchase_order_id = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+message ListPurchaseOrderEventsResponse {
+  repeated history_iface.v1.DocumentEvent events = 1;  // newest first
+  int32 total = 2;
 }
 
 message ListPurchaseOrdersRequest {
@@ -210,6 +227,9 @@ message CreatePurchaseOrderRequest {
   int64 cart_discount = 7;
   bool ppn_enabled = 8;
   int32 ppn_rate = 9;             // percent (default 11 when 0; ignored when ppn_enabled=false)
+  // The order this one was duplicated from ("Duplikat"; optional). Only
+  // its Riwayat line uses it: "Dibuat dari salinan PO-x".
+  string copied_from_id = 10;
 }
 message CreatePurchaseOrderResponse { PurchaseOrder order = 1; }
 
@@ -230,7 +250,10 @@ message UpdatePurchaseOrderResponse { PurchaseOrder order = 1; }
 message SendPurchaseOrderRequest { string id = 1; }
 message SendPurchaseOrderResponse { PurchaseOrder order = 1; }
 
-message VoidPurchaseOrderRequest { string id = 1; }
+message VoidPurchaseOrderRequest {
+  string id = 1;
+  string reason = 2;  // optional; shown in the order's Riwayat (card HS1)
+}
 message VoidPurchaseOrderResponse { PurchaseOrder order = 1; }
 
 // ---- Typed errors (docs/errors.md, card E4) ----
