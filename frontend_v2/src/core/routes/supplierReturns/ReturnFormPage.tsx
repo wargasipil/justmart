@@ -39,6 +39,7 @@ import {
   lineOf,
   lineValue,
   maxInUnit,
+  noStartText,
   removeLine,
   type ReturnForm,
   setLine,
@@ -86,13 +87,14 @@ export default function ReturnFormPage() {
       </AppShell.Page>
     );
   }
-  if (!lots || lots.length === 0) return <NoStart />;
+  if (!lots || lots.length === 0) return <NoStart poId={poId} poNo={params.get("no") ?? ""} />;
   return <FormView lots={lots} warehouseId={warehouseId} poId={poId} poNo={params.get("no") ?? ""} key={lots.map((l) => l.batch.id).join()} />;
 }
 
-function NoStart() {
+function NoStart({ poId, poNo }: { poId: string; poNo: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const say = noStartText(poId, poNo);
   return (
     <AppShell.Page width="detail">
       <EmptyState.Root size="md">
@@ -100,11 +102,17 @@ function NoStart() {
           <BoxesIcon />
         </EmptyState.Indicator>
         <EmptyState.Title>{t(`${K}form.title`)}</EmptyState.Title>
-        <EmptyState.Description>{t(`${K}form.noStart`)}</EmptyState.Description>
+        <EmptyState.Description data-testid="return-no-start">{t(`${K}form.${say.key}`, { no: say.no })}</EmptyState.Description>
         <EmptyState.Actions>
-          <Button colorPalette="brand" onClick={() => navigate("/inventory/batches")}>
-            {t(`${K}form.toBatches`)}
-          </Button>
+          {say.back === "po" ? (
+            <Button colorPalette="brand" onClick={() => navigate(`/purchasing/${poId}`)}>
+              {t(`${K}form.toPo`, { no: say.no })}
+            </Button>
+          ) : (
+            <Button colorPalette="brand" onClick={() => navigate("/inventory/batches")}>
+              {t(`${K}form.toBatches`)}
+            </Button>
+          )}
         </EmptyState.Actions>
       </EmptyState.Root>
     </AppShell.Page>

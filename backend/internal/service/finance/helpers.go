@@ -260,8 +260,8 @@ func (f *accountFields) validate(tx *gorm.DB, typ, exceptID string) error {
 // shows, in three batched queries (no N+1).
 func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDocs, error) {
 	docs := &entryDocs{saleNo: map[string]string{}, payPO: map[string]string{}, poNo: map[string]string{},
-		catName: map[string]string{}, undone: map[string]string{}, actor: map[string]actorRef{}}
-	var saleIDs, payIDs, catIDs, entryIDs, actorIDs []string
+		catName: map[string]string{}, undone: map[string]string{}, actor: map[string]actorRef{}, refund: map[string]refundRef{}}
+	var saleIDs, payIDs, catIDs, entryIDs, actorIDs, refundIDs []string
 	for _, e := range entries {
 		entryIDs = append(entryIDs, e.ID)
 		if e.ActorID != nil {
@@ -275,6 +275,9 @@ func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDoc
 		}
 		if e.SupplierPaymentID != nil {
 			payIDs = append(payIDs, *e.SupplierPaymentID)
+		}
+		if e.SupplierRefundID != nil {
+			refundIDs = append(refundIDs, *e.SupplierRefundID)
 		}
 	}
 	if len(saleIDs) > 0 {
@@ -322,6 +325,22 @@ func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDoc
 			docs.undone[common.Deref(r.ReversalOf)] = r.ID
 		}
 	}
+	if len(refundIDs) > 0 {
+		// A supplier refund's supplier, and for Uang kembali the return its
+		// settlement belongs to (Cairkan saldo has no settlement).
+		var refs []refundRef
+		if err := tx.Table("supplier_refunds AS sr").
+			Select("sr.id AS id, sr.supplier_id AS supplier_id, s.name AS supplier_name, pr.id AS return_id, pr.return_no AS return_no").
+			Joins("LEFT JOIN suppliers s ON s.id = sr.supplier_id").
+			Joins("LEFT JOIN purchase_return_settlements prs ON prs.id = sr.purchase_return_settlement_id").
+			Joins("LEFT JOIN purchase_returns pr ON pr.id = prs.purchase_return_id").
+			Where("sr.id IN ?", common.DedupeIDs(refundIDs)).Scan(&refs).Error; err != nil {
+			return nil, err
+		}
+		for _, r := range refs {
+			docs.refund[r.ID] = r
+		}
+	}
 	if len(actorIDs) > 0 {
 		var users []actorRef
 		if err := tx.Table("users").Select("id, name, role").Where("id IN ?", common.DedupeIDs(actorIDs)).Scan(&users).Error; err != nil {
@@ -332,6 +351,16 @@ func entryDocsFor(tx *gorm.DB, entries []model.FinancialAccountEntry) (*entryDoc
 		}
 	}
 	return docs, nil
+}
+
+// refundRef is what a SUPPLIER_REFUND entry names (card RF1): the supplier,
+// and the return when the money settled one (nil for Cairkan saldo).
+type refundRef struct {
+	ID           string
+	SupplierID   string
+	SupplierName string
+	ReturnID     *string
+	ReturnNo     *string
 }
 
 // actorRef is a user as the "Oleh" column shows them (card HS1).

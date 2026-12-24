@@ -13,9 +13,11 @@ const input = (settings = sampleSettings()) => ({
 });
 
 describe("calkModel", () => {
-  it("numbers the notes 1 to 14 in the statements' order @RPT-22", () => {
+  it("numbers the notes 1 to 15 in the statements' order @RPT-22", () => {
     const notes = calkModel(idLabels, input());
-    expect(notes.map((n) => n.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    // 15 Piutang pemasok came with supplier returns (card RT1), after the
+    // original 14 so older printed notes keep their numbers.
+    expect(notes.map((n) => n.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
     expect(notes.map((n) => n.id)).toEqual(Object.keys(NOTE));
     expect(notes[2].title).toBe("Kas dan setara kas");
   });
@@ -46,7 +48,7 @@ describe("calkModel", () => {
     const res = sampleStatements();
     const notes = calkModel(idLabels, input());
     const numbered = notes.filter((n) => n.n >= NOTE.cash);
-    expect(numbered).toHaveLength(12);
+    expect(numbered).toHaveLength(13);
     for (const n of numbered) {
       expect({ note: n.n, total: noteTotal(n) }).toEqual({ note: n.n, total: noteLine(res, n.id) });
     }

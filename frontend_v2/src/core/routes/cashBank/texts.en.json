@@ -155,7 +155,9 @@
       "po": "Open PO {{name}}",
       "account": "Open {{name}}",
       "asset": "Open Fixed assets",
-      "tax": "Open Tax"
+      "tax": "Open Tax",
+      "return": "Open return {{name}}",
+      "supplier": "Open supplier {{name}}"
     }
   },
   "tx": {
@@ -171,6 +173,8 @@
     "assetBuy": "Fixed asset bought",
     "assetSale": "Fixed asset disposed of",
     "taxPayment": "Tax payment (final income tax)",
+    "supplierRefund": "Return refund",
+    "supplierCashOut": "Supplier credit paid out",
     "by": "by {{name}}",
     "reversal": "Cancellation of {{what}}"
   },
@@ -181,6 +185,7 @@
     "saleRefund": "Sale refund",
     "receivable": "Credit sale payment",
     "supplierPayment": "Supplier payment",
+    "supplierRefund": "Supplier refund",
     "transferIn": "Transfer in",
     "transferOut": "Transfer out",
     "transferFee": "Transfer fee",
@@ -396,6 +401,7 @@
     "saleRefund": "Sale refunds",
     "receivable": "Receivable payments",
     "supplierPayment": "Supplier payments",
+    "supplierRefund": "Supplier refunds",
     "transfer": "Transfers",
     "capital": "Capital & drawings",
     "income": "Other income",
@@ -440,6 +446,7 @@
       "receivables": "Receivable payments",
       "saleRefunds": "Refunds",
       "supplierPayments": "Supplier payments",
+      "supplierRefunds": "Supplier refunds",
       "transfers": "Transfers",
       "capital": "Capital & drawings",
       "income": "Other income",

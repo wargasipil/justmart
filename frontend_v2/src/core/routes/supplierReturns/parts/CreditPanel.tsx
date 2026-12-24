@@ -25,6 +25,7 @@ import { serverFieldError } from "../../../lib/formErrors";
 import { notify } from "../../../lib/notify";
 import { AccountSelect } from "../../cashBank/parts/AccountSelect";
 import { useMoneyAccounts } from "../../cashBank/queries";
+import { NoAccountHint } from "./NoAccountHint";
 import { momentOfDay, todayYmd } from "../../cashBank/time";
 import { Pager } from "../../suppliers/parts/Pager";
 import { ENTRIES_PAGE, useCashOut, useCreditEntries, useSupplierCredit, useSupplierReturns } from "../queries";
@@ -198,7 +199,9 @@ function CashOutDialog({ s, balance, open, onClose }: { s: Supplier; balance: bi
   const { t } = useTranslation();
   const lang = useLang();
   const cashOut = useCashOut();
-  const accounts = useMoneyAccounts(false, open).data ?? [];
+  const accountsQ = useMoneyAccounts(false, open);
+  const accounts = accountsQ.data ?? [];
+  const noAccounts = accountsQ.isSuccess && accounts.length === 0;
   const today = todayYmd();
   const [amount, setAmount] = useState<number | null>(Number(balance));
   const [accountId, setAccountId] = useState<string | null>(null);
@@ -260,8 +263,8 @@ function CashOutDialog({ s, balance, open, onClose }: { s: Supplier; balance: bi
           <Text textStyle="sm" fontWeight="medium">
             {t(`${K}credit.cashOutAccount`)}
           </Text>
-          <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />
-          {errors.account && (
+          {noAccounts ? <NoAccountHint /> : <AccountSelect accounts={accounts} value={accountId} onChange={setAccountId} />}
+          {errors.account && !noAccounts && (
             <chakra.span textStyle="xs" color="fg.error">
               {errors.account}
             </chakra.span>

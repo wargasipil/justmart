@@ -393,7 +393,7 @@
       "voided": "Cancelled",
       "reason": "Reason",
       "reasonPlaceholder": "e.g. entered twice by mistake",
-      "warning": "This removes the stock below from the warehouse and reopens the restock order, as if the delivery had never been recorded. Only possible while none of it has been used. If the goods physically went back to the supplier, record a purchase return instead.",
+      "warning": "This removes the stock below from the warehouse and reopens the restock order, as if the delivery had never been recorded. Only possible while none of it has been used. If the goods physically went back to the supplier, make a supplier return (Retur ke pemasok) instead.",
       "done": "Receipt cancelled"
     },
     "edit": {
@@ -1604,9 +1604,9 @@
       "duplicateLine": "A receipt line appears more than once in this return",
       "noBatch": "That receipt line has no batch to return",
       "accountRequired": "Choose the account the money comes from. Only the Owner can record a payment outside the accounts.",
-      "receiptLotConsumed": "This stock has already been used, so the receipt can no longer be cancelled. Record a purchase return instead.",
+      "receiptLotConsumed": "This stock has already been used, so the receipt can no longer be cancelled. Make a supplier return (Retur ke pemasok) instead.",
       "receiptLotInStocktake": "This stock is part of an open stocktake. Remove it from the count first.",
-      "receiptCancelPoClosed": "This restock order is already settled. Record a purchase return instead.",
+      "receiptCancelPoClosed": "This restock order is already settled. Make a supplier return (Retur ke pemasok) instead.",
       "receiptAlreadyVoided": "This receipt has already been cancelled",
       "poNotReceivable": "Only a sent or partially received restock order can receive goods",
       "receiveExceedsRemaining": "Cannot receive more than is still outstanding on this order",

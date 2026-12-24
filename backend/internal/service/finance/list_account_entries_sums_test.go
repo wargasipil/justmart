@@ -87,3 +87,35 @@ func TestListAccountEntries_SumsCoverEveryRowNotThePage(t *testing.T) {
 	require.Equal(t, int64(5_000), opening.Msg.SumIn)
 	require.Equal(t, int64(0), opening.Msg.SumOut)
 }
+
+// The Oleh filter (card HS1) narrows the sums as it narrows the rows: the
+// sums are taken over the same filtered query as the total.
+func TestListAccountEntries_SumsHonourTheOlehFilter(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	kas := e.create(t, &pb.CreateAccountRequest{Type: pb.AccountType_ACCOUNT_TYPE_CASH, Name: "Kas Oleh", OpeningBalance: 1_000, OpeningOn: daysAgo(10)})
+
+	now := time.Now()
+	owner := e.ownerID
+	rows := []model.FinancialAccountEntry{
+		{AccountID: kas.Id, Seq: 100, Kind: "CAPITAL", Amount: 300, OccurredAt: now.Add(-3 * time.Minute), ActorID: &owner},
+		{AccountID: kas.Id, Seq: 101, Kind: "CAPITAL", Amount: -120, OccurredAt: now.Add(-2 * time.Minute), ActorID: &owner},
+		{AccountID: kas.Id, Seq: 102, Kind: "CAPITAL", Amount: 900, OccurredAt: now.Add(-time.Minute)},
+	}
+	require.NoError(t, e.db.Create(&rows).Error)
+
+	mine, err := e.svc.ListAccountEntries(e.ctx, connect.NewRequest(&pb.ListAccountEntriesRequest{
+		AccountId: kas.Id, FromUnix: now.Add(-time.Hour).Unix(), ToUnix: now.Add(time.Hour).Unix(), ActorId: owner, Limit: 1,
+	}))
+	require.NoError(t, err)
+	require.Equal(t, int32(2), mine.Msg.Total)
+	require.Equal(t, int64(300), mine.Msg.SumIn)
+	require.Equal(t, int64(120), mine.Msg.SumOut)
+
+	everyone, err := e.svc.ListAccountEntries(e.ctx, connect.NewRequest(&pb.ListAccountEntriesRequest{
+		AccountId: kas.Id, FromUnix: now.Add(-time.Hour).Unix(), ToUnix: now.Add(time.Hour).Unix(), Limit: 1,
+	}))
+	require.NoError(t, err)
+	require.Equal(t, int64(1_200), everyone.Msg.SumIn)
+	require.Equal(t, int64(120), everyone.Msg.SumOut)
+}

@@ -63,6 +63,20 @@ describe("statement row links", () => {
     // a sale row with no sale behind it (never in practice) leads nowhere
     expect(docLinkOf(txn({ kind: EntryKind.SALE }))).toBeNull();
   });
+
+  it("money a supplier paid back has its own Jenis and leads to the return, or the supplier for Cairkan saldo @FIN-61", () => {
+    expect(kindsOf("supplierRefund")).toEqual([EntryKind.SUPPLIER_REFUND]);
+    // Rekap has its column too, so the movements add up to the change.
+    expect(MOVEMENTS).toContain("supplierRefunds");
+    expect(
+      docLinkOf(txn({ kind: EntryKind.SUPPLIER_REFUND, purchaseReturnId: "r1", returnNo: "RTN-2026-0004", supplierId: "s1", supplierName: "PBF Sehat" })),
+    ).toEqual({ kind: "return", href: "/supplier-returns/r1", label: "RTN-2026-0004" });
+    expect(docLinkOf(txn({ kind: EntryKind.SUPPLIER_REFUND, supplierId: "s1", supplierName: "PBF Sehat" }))).toEqual({
+      kind: "supplier",
+      href: "/inventory/suppliers/s1?tab=returns",
+      label: "PBF Sehat",
+    });
+  });
 });
 
 describe("Rekap", () => {

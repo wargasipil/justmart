@@ -11,7 +11,8 @@ import { amt, type Column, keyed, type Labels, line, nonZero } from "./shared";
 //   only when non-zero), Retur
 //   penjualan (-) -> Pendapatan bersih; Beban pokok penjualan (-) -> Laba
 //   kotor; Beban usaha: one line per expense category, Biaya transfer,
-//   Kerugian persediaan, Beban penyusutan (all -) -> Jumlah beban usaha ->
+//   Kerugian persediaan, Beban penyusutan, Kerugian retur (supplier returns
+//   settled below the goods' cost, only when non-zero) (all -) -> Jumlah beban usaha ->
 //   Laba usaha; Pendapatan dan beban lain: one line per income category,
 //   Selisih persediaan, Selisih kas, Laba (rugi) pelepasan aset tetap
 //   (signed) -> Jumlah; Laba sebelum pajak; Beban pajak penghasilan (-);
@@ -22,6 +23,8 @@ export function profitLossModel(l: Labels, cols: readonly Column<IncomeStatement
   const fees = v((s) => s.serviceFees);
   // Pendapatan servis: a restaurant's service charge (only when non-zero).
   const service = v((s) => s.serviceCharges);
+  // Kerugian retur (card RT1): only when some column has one.
+  const returnLosses = v((s) => s.returnLosses, -1);
   const keyOf = (c: { categoryId: string; name: string }) => c.categoryId || c.name;
   const expenses = keyed(cols, (s) => s.expenses, keyOf, (e) => amt(e.amount, -1));
   const income = keyed(cols, (s) => s.otherIncome, keyOf, (e) => amt(e.amount));
@@ -37,6 +40,7 @@ export function profitLossModel(l: Labels, cols: readonly Column<IncomeStatement
     line("transferFees", l.text("pl.transferFees"), v((s) => s.transferFees, -1)),
     line("inventoryLoss", l.text("pl.inventoryLoss"), v((s) => s.inventoryLoss, -1)),
     line("depreciation", l.text("pl.depreciation"), v((s) => s.depreciation, -1)),
+    ...(nonZero(returnLosses) ? [line("returnLosses", l.text("pl.returnLosses"), returnLosses)] : []),
   ];
   const other: StatementRow[] = [
     ...income.map((e) => line(`inc:${e.key}`, e.first.name, e.values)),

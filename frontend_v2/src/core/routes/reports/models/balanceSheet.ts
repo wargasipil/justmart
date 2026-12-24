@@ -10,7 +10,9 @@ import { amt, type Column, keyed, type Labels, line, nonZero } from "./shared";
 //   ASET
 //     Aset lancar: Kas dan setara kas (one line per money account, plus "Kas
 //     di luar akun" only when non-zero), Piutang usaha, Persediaan, Uang muka
-//     pembelian (only when non-zero) -> Jumlah aset lancar;
+//     pembelian (only when non-zero), Piutang pemasok (card RT1, only when
+//     non-zero: Barang retur dalam perjalanan + Saldo di pemasok) -> Jumlah
+//     aset lancar;
 //     Aset tetap: Harga perolehan, Akumulasi penyusutan (-) -> Jumlah aset
 //     tetap;
 //   JUMLAH ASET;
@@ -25,6 +27,21 @@ export function balanceSheetModel(l: Labels, cols: readonly Column<BalanceSheet>
   const accounts = keyed(cols, (s) => s.cash, (a) => a.accountId, (a) => amt(a.balance));
   const outside = v((s) => s.cashOutside);
   const advances = v((s) => s.supplierAdvances);
+  // Piutang pemasok (card RT1): goods sent back and not settled yet + the
+  // supplier credit. Its two parts add up to the server's supplier_receivables.
+  const inTransit = v((s) => s.returnsInTransit);
+  const credit = v((s) => s.supplierCredit);
+  const supplierReceivables: StatementRow[] =
+    nonZero(inTransit) || nonZero(credit)
+      ? [
+          {
+            kind: "group",
+            id: "supplierReceivables",
+            label: l.noted(l.text("bs.supplierReceivables"), NOTE.supplierReceivables),
+            rows: [line("returnsInTransit", l.text("bs.returnsInTransit"), inTransit), line("supplierCredit", l.text("bs.supplierCredit"), credit)],
+          },
+        ]
+      : [];
 
   const cashLabel = l.noted(l.text("bs.cash"), NOTE.cash);
   const cashLines = [
@@ -53,6 +70,7 @@ export function balanceSheetModel(l: Labels, cols: readonly Column<BalanceSheet>
               line("receivables", l.noted(l.text("bs.receivables"), NOTE.receivables), v((s) => s.receivables)),
               line("inventory", l.noted(l.text("bs.inventory"), NOTE.inventory), v((s) => s.inventory)),
               ...(nonZero(advances) ? [line("supplierAdvances", l.noted(l.text("bs.supplierAdvances"), NOTE.advances), advances)] : []),
+              ...supplierReceivables,
             ],
           },
           { kind: "subtotal", id: "totalCurrent", label: l.text("bs.totalCurrent"), sum: ["current"] },

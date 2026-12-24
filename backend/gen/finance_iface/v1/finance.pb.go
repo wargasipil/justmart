@@ -611,10 +611,17 @@ type AccountEntry struct {
 	// (actor_id). Hand entries always had it; event-fed entries (sale,
 	// refund, payments, shift cash) have it from v2.1.0. Empty = none (an
 	// automatic entry from before the update). Current name / role of the user.
-	ActorName     string  `protobuf:"bytes,29,opt,name=actor_name,json=actorName,proto3" json:"actor_name,omitempty"`
-	ActorRole     v1.Role `protobuf:"varint,30,opt,name=actor_role,json=actorRole,proto3,enum=auth_iface.v1.Role" json:"actor_role,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ActorName string  `protobuf:"bytes,29,opt,name=actor_name,json=actorName,proto3" json:"actor_name,omitempty"`
+	ActorRole v1.Role `protobuf:"varint,30,opt,name=actor_role,json=actorRole,proto3,enum=auth_iface.v1.Role" json:"actor_role,omitempty"`
+	// SUPPLIER_REFUND (card RF1): the supplier and, for Uang kembali on a
+	// return, the return it settles (Cairkan saldo has none). Denormalized for
+	// the statement's words and its link.
+	PurchaseReturnId string `protobuf:"bytes,31,opt,name=purchase_return_id,json=purchaseReturnId,proto3" json:"purchase_return_id,omitempty"`
+	ReturnNo         string `protobuf:"bytes,32,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"` // RTN-…
+	SupplierId       string `protobuf:"bytes,33,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName     string `protobuf:"bytes,34,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AccountEntry) Reset() {
@@ -855,6 +862,34 @@ func (x *AccountEntry) GetActorRole() v1.Role {
 		return x.ActorRole
 	}
 	return v1.Role(0)
+}
+
+func (x *AccountEntry) GetPurchaseReturnId() string {
+	if x != nil {
+		return x.PurchaseReturnId
+	}
+	return ""
+}
+
+func (x *AccountEntry) GetReturnNo() string {
+	if x != nil {
+		return x.ReturnNo
+	}
+	return ""
+}
+
+func (x *AccountEntry) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *AccountEntry) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
 }
 
 // One person who appears as "Oleh" on an account's statement (the Mutasi
@@ -7680,7 +7715,7 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x121\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x1d.finance_iface.v1.AccountTypeR\x04type\x127\n" +
-	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\"\x98\b\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x1f.finance_iface.v1.AccountStatusR\x06status\"\xa9\t\n" +
 	"\fAccountEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -7718,7 +7753,12 @@ const file_finance_iface_v1_finance_proto_rawDesc = "" +
 	"\n" +
 	"actor_name\x18\x1d \x01(\tR\tactorName\x122\n" +
 	"\n" +
-	"actor_role\x18\x1e \x01(\x0e2\x13.auth_iface.v1.RoleR\tactorRole\"d\n" +
+	"actor_role\x18\x1e \x01(\x0e2\x13.auth_iface.v1.RoleR\tactorRole\x12,\n" +
+	"\x12purchase_return_id\x18\x1f \x01(\tR\x10purchaseReturnId\x12\x1b\n" +
+	"\treturn_no\x18  \x01(\tR\breturnNo\x12\x1f\n" +
+	"\vsupplier_id\x18! \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\" \x01(\tR\fsupplierName\"d\n" +
 	"\fAccountActor\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12'\n" +

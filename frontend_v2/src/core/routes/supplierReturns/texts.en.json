@@ -122,7 +122,9 @@
     "empty": "No batch yet",
     "emptyHint": "Add batches of this supplier to send back.",
     "noStart": "Pick batches on the Batch page first, then Return to supplier.",
+    "noStartPo": "Nothing from {{no}} is left to return: every lot from this order has been sold, used, or is already set aside for another return.",
     "toBatches": "Open the Batch page",
+    "toPo": "Back to {{no}}",
     "errQty": "Enter a quantity",
     "errMax": "At most {{max}}",
     "errReason": "Pick a reason",
@@ -151,12 +153,12 @@
   "doc": {
     "back": "Returns",
     "subtitleRest": "made {{date}} by {{who}} · {{warehouse}}",
+    "sentInfo": "sent {{date}} by {{who}}",
     "fromPo": "from {{no}}",
     "track": "Return status",
     "stepPrepared": "Prepared {{date}}",
     "stepPreparedPlain": "Prepared",
     "stepSent": "Sent {{date}}",
-    "stepSentBy": "Sent {{date}} · taken by {{who}}",
     "stepSentPlain": "Sent",
     "stepDone": "Done {{done}}/{{all}}",
     "stepCancelled": "Cancelled {{date}}",
@@ -193,9 +195,9 @@
     "sendTitle": "Send return {{no}}?",
     "sendText": "The supplier's salesman takes the goods and they leave {{warehouse}}'s stock. The return can no longer be cancelled.",
     "sendNota": "Print the return note and have the salesman write his name and sign it.",
-    "sendWho": "Taken by (salesman)",
-    "sendWhoPh": "Salesman's name, optional",
     "sendDate": "Sent on",
+    "sendFuture": "The send date cannot be after today",
+    "sendClosed": "The books are closed through {{date}}: pick a later date",
     "sent": "Return {{no}} sent",
     "cancelTitle": "Cancel return {{no}}?",
     "cancelText": "The goods set aside can be sold again.",
@@ -340,5 +342,9 @@
     "title": "Return {{no}} still open after {{days}} days",
     "detail": "{{supplier}} · {{amount}} open",
     "source": "Supplier returns"
+  },
+  "noAccount": {
+    "text": "There is no active Kas & bank account to receive the money.",
+    "link": "Add an account in Kas & bank"
   }
 }

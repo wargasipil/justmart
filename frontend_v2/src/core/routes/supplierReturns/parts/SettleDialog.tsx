@@ -14,6 +14,7 @@ import { notify } from "../../../lib/notify";
 import { productClient } from "../../../lib/clients";
 import { AccountSelect } from "../../cashBank/parts/AccountSelect";
 import { useMoneyAccounts } from "../../cashBank/queries";
+import { NoAccountHint } from "./NoAccountHint";
 import { momentOfDay, todayYmd } from "../../cashBank/time";
 import { PickSearch } from "../../stock/parts/PickSearch";
 import { useSupplierBills } from "../../suppliers/queries";
@@ -70,7 +71,9 @@ export function SettleDialog({ r, open, onClose }: { r: PurchaseReturn; open: bo
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, r.id, r.openLineCount]);
-  const accounts = useMoneyAccounts(false, open).data ?? [];
+  const accountsQ = useMoneyAccounts(false, open);
+  const accounts = accountsQ.data ?? [];
+  const noAccounts = accountsQ.isSuccess && accounts.length === 0;
   const credit = useSupplierCredit(r.supplierId, open).data;
   const bills = useSupplierBills(r.supplierId, open).data?.rows ?? [];
   const items = r.items;
@@ -182,14 +185,18 @@ export function SettleDialog({ r, open, onClose }: { r: PurchaseReturn; open: bo
                   </RadioCard.ItemControl>
                   {s.moneyForm === ReturnMoneyForm.REFUND && (
                     <RadioCard.ItemAddon onClick={(e) => e.stopPropagation()}>
-                      <Field.Root invalid={errors.account}>
-                        <AccountSelect
-                          accounts={accounts}
-                          value={s.accountId || null}
-                          onChange={(id) => setS((cur) => ({ ...cur, accountId: id }))}
-                        />
-                        <Field.ErrorText>{t(`${K}settle.errAccount`)}</Field.ErrorText>
-                      </Field.Root>
+                      {noAccounts ? (
+                        <NoAccountHint />
+                      ) : (
+                        <Field.Root invalid={errors.account}>
+                          <AccountSelect
+                            accounts={accounts}
+                            value={s.accountId || null}
+                            onChange={(id) => setS((cur) => ({ ...cur, accountId: id }))}
+                          />
+                          <Field.ErrorText>{t(`${K}settle.errAccount`)}</Field.ErrorText>
+                        </Field.Root>
+                      )}
                     </RadioCard.ItemAddon>
                   )}
                 </RadioCard.Item>

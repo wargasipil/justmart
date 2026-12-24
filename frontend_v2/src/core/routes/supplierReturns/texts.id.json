@@ -122,7 +122,9 @@
     "empty": "Belum ada batch",
     "emptyHint": "Tambah batch dari pemasok ini untuk dikembalikan.",
     "noStart": "Pilih batch dulu di halaman Batch, lalu Retur ke pemasok.",
+    "noStartPo": "Tidak ada lagi barang dari {{no}} yang bisa diretur: semua batch dari pesanan ini sudah terjual, dipakai, atau sedang disisihkan untuk retur lain.",
     "toBatches": "Buka halaman Batch",
+    "toPo": "Kembali ke {{no}}",
     "errQty": "Isi jumlah",
     "errMax": "Paling banyak {{max}}",
     "errReason": "Pilih alasan",
@@ -151,12 +153,12 @@
   "doc": {
     "back": "Retur",
     "subtitleRest": "dibuat {{date}} oleh {{who}} · {{warehouse}}",
+    "sentInfo": "dikirim {{date}} oleh {{who}}",
     "fromPo": "dari {{no}}",
     "track": "Status retur",
     "stepPrepared": "Disiapkan {{date}}",
     "stepPreparedPlain": "Disiapkan",
     "stepSent": "Dikirim {{date}}",
-    "stepSentBy": "Dikirim {{date}} · dibawa {{who}}",
     "stepSentPlain": "Dikirim",
     "stepDone": "Selesai {{done}}/{{all}}",
     "stepCancelled": "Batal {{date}}",
@@ -193,9 +195,9 @@
     "sendTitle": "Kirim retur {{no}}?",
     "sendText": "Barang dibawa sales pemasok dan keluar dari stok {{warehouse}}. Retur tidak bisa dibatalkan lagi.",
     "sendNota": "Cetak Nota retur lalu minta sales menulis nama dan tanda tangan.",
-    "sendWho": "Dibawa oleh (sales)",
-    "sendWhoPh": "Nama sales, opsional",
     "sendDate": "Tanggal kirim",
+    "sendFuture": "Tanggal kirim tidak boleh setelah hari ini",
+    "sendClosed": "Buku sudah ditutup sampai {{date}}: pilih tanggal sesudahnya",
     "sent": "Retur {{no}} dikirim",
     "cancelTitle": "Batalkan retur {{no}}?",
     "cancelText": "Barang yang disisihkan kembali bisa dijual.",
@@ -340,5 +342,9 @@
     "title": "Retur {{no}} belum selesai {{days}} hari",
     "detail": "{{supplier}} · belum selesai {{amount}}",
     "source": "Retur ke pemasok"
+  },
+  "noAccount": {
+    "text": "Belum ada akun Kas & bank yang aktif untuk menerima uangnya.",
+    "link": "Tambah akun di Kas & bank"
   }
 }

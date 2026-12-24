@@ -138,12 +138,13 @@ func accountToProto(a *model.FinancialAccount, warehouseUse int32) *financeiface
 
 // entryDocs are the document numbers shown on a statement line.
 type entryDocs struct {
-	saleNo  map[string]string   // sale id -> sale_no
-	payPO   map[string]string   // supplier payment id -> purchase order id
-	poNo    map[string]string   // purchase order id -> po_no
-	catName map[string]string   // category id -> name
-	undone  map[string]string   // entry id -> the entry that reversed it
-	actor   map[string]actorRef // user id -> name + role ("Oleh", card HS1)
+	saleNo  map[string]string    // sale id -> sale_no
+	payPO   map[string]string    // supplier payment id -> purchase order id
+	poNo    map[string]string    // purchase order id -> po_no
+	catName map[string]string    // category id -> name
+	undone  map[string]string    // entry id -> the entry that reversed it
+	actor   map[string]actorRef  // user id -> name + role ("Oleh", card HS1)
+	refund  map[string]refundRef // supplier refund id -> its supplier + return (card RF1)
 }
 
 func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeifacev1.AccountEntry {
@@ -181,6 +182,10 @@ func entryToProto(e *model.FinancialAccountEntry, docs *entryDocs) *financeiface
 		if a, ok := docs.actor[out.ActorId]; ok {
 			out.ActorName = a.Name
 			out.ActorRole = history.RoleToProto(a.Role)
+		}
+		if r, ok := docs.refund[out.SupplierRefundId]; ok {
+			out.SupplierId, out.SupplierName = r.SupplierID, r.SupplierName
+			out.PurchaseReturnId, out.ReturnNo = common.Deref(r.ReturnID), common.Deref(r.ReturnNo)
 		}
 	}
 	return out

@@ -65,6 +65,7 @@ export type KindChoice =
   | "saleRefund"
   | "receivable"
   | "supplierPayment"
+  | "supplierRefund"
   | "transfer"
   | "capital"
   | "income"
@@ -79,6 +80,7 @@ export const KIND_CHOICES: Readonly<Record<KindChoice, readonly EntryKind[]>> = 
   saleRefund: [EntryKind.SALE_REFUND],
   receivable: [EntryKind.RECEIVABLE],
   supplierPayment: [EntryKind.SUPPLIER_PAYMENT],
+  supplierRefund: [EntryKind.SUPPLIER_REFUND],
   transfer: [EntryKind.TRANSFER, EntryKind.TRANSFER_FEE],
   capital: [EntryKind.CAPITAL],
   income: [EntryKind.INCOME],
@@ -100,7 +102,7 @@ export const isKindChoice = (v: string | null | undefined): v is KindChoice => !
 export const emptyHintKey = (p: StatementPeriod, kind: KindChoice | null) =>
   kind ? "statement.emptyHintKind" : p.preset === "all" ? "statement.emptyHintAll" : "statement.emptyHint";
 
-export type DocKind = "sale" | "po" | "account" | "asset" | "tax";
+export type DocKind = "sale" | "po" | "account" | "asset" | "tax" | "return" | "supplier";
 
 export interface DocLink {
   kind: DocKind;
@@ -113,12 +115,15 @@ export interface DocLink {
 export type LinkTxn = Pick<
   MoneyTxn,
   "kind" | "saleId" | "saleNo" | "purchaseOrderId" | "poNo" | "otherAccountId" | "otherAccountName" | "fixedAssetId" | "taxPaymentId" | "occurredAt"
->;
+> &
+  Partial<Pick<MoneyTxn, "purchaseReturnId" | "returnNo" | "supplierId" | "supplierName">>;
 
 // docLinkOf is where a statement row leads: a sale, its refund and a credit
 // payment open the sale (Pesanan); a supplier payment its restock order; a
 // transfer the other account; a fixed asset the Aset tetap page; a tax
-// payment the Pajak page on that year. null when the row has no document
+// payment the Pajak page on that year; money a supplier paid back its
+// supplier return, or (Cairkan saldo) the supplier's Retur & saldo tab. null
+// when the row has no document
 // (an opening balance, income, an expense, the owner's money, a check).
 export function docLinkOf(x: LinkTxn): DocLink | null {
   switch (x.kind) {
@@ -133,6 +138,9 @@ export function docLinkOf(x: LinkTxn): DocLink | null {
       return x.otherAccountId ? { kind: "account", href: `/cash-bank/${x.otherAccountId}`, label: x.otherAccountName } : null;
     case EntryKind.FIXED_ASSET:
       return x.fixedAssetId ? { kind: "asset", href: "/reports/fixed-assets", label: "" } : null;
+    case EntryKind.SUPPLIER_REFUND:
+      if (x.purchaseReturnId) return { kind: "return", href: `/supplier-returns/${x.purchaseReturnId}`, label: x.returnNo ?? "" };
+      return x.supplierId ? { kind: "supplier", href: `/inventory/suppliers/${x.supplierId}?tab=returns`, label: x.supplierName ?? "" } : null;
     case EntryKind.TAX_PAYMENT: {
       if (!x.taxPaymentId) return null;
       const year = x.occurredAt > 0n ? new Date(Number(x.occurredAt) * 1000).getFullYear() : 0;

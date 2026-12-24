@@ -36,7 +36,7 @@ describe("Excel rows", () => {
     const notes = calkModel(idLabels, { statements: sampleStatements(), settings: sampleSettings(), company: "Apotek Sehat", period: "Desember 2026", lang: "id" });
     const sheet = calkSheet(notes, { ...texts, title: "Catatan atas Laporan Keuangan", period: "Untuk bulan Desember 2026" });
     expect(sheet.rows.slice(0, 3).map(firstCell)).toEqual(["Apotek Sehat", "Catatan atas Laporan Keuangan", "Untuk bulan Desember 2026 · dalam Rupiah"]);
-    expect(sheet.rows.filter((r) => r.kind === "section").map(firstCell)).toHaveLength(14);
+    expect(sheet.rows.filter((r) => r.kind === "section").map(firstCell)).toHaveLength(15);
     expect(firstCell(sheet.rows[sheet.rows.length - 1])).toBe(id.notes.sakEmkm);
   });
 });

@@ -37,6 +37,18 @@ describe("keterangan", () => {
     expect(word(txn({ kind: EntryKind.ADJUSTMENT, note: "biaya admin" }), t)).toEqual({ main: "Selisih pencocokan", sub: "biaya admin" });
   });
 
+  it("words money a supplier paid back: the return and the supplier, or Cairkan saldo @FIN-61", () => {
+    expect(word(txn({ kind: EntryKind.SUPPLIER_REFUND, amount: 900n, returnNo: "RTN-2026-0004", supplierName: "PBF Sehat" }), t)).toEqual({
+      main: "Uang kembali retur RTN-2026-0004",
+      sub: "PBF Sehat",
+    });
+    expect(word(txn({ kind: EntryKind.SUPPLIER_REFUND, amount: 400n, supplierName: "PBF Sehat", note: "tunai dari sales" }), t)).toEqual({
+      main: "Cairkan saldo pemasok",
+      sub: "PBF Sehat · tunai dari sales",
+    });
+    expect(kindWord(EntryKind.SUPPLIER_REFUND, 400n, t)).toBe("Uang kembali pemasok");
+  });
+
   it("words the owner's own money by its sign, the note first", () => {
     expect(word(txn({ kind: EntryKind.CAPITAL, amount: 100n }), t).main).toBe("Modal masuk");
     expect(word(txn({ kind: EntryKind.CAPITAL, amount: -100n, note: "Bayar sekolah" }), t)).toEqual({

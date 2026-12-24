@@ -17,6 +17,9 @@ export const NOTE = {
   cogs: 12,
   opex: 13,
   incomeTax: 14,
+  // Added with supplier returns (card RT1): numbered after the original 14 so
+  // the notes of statements printed before keep their numbers.
+  supplierReceivables: 15,
 } as const;
 
 // The statement rows each note explains (row ids of the balance sheet and
@@ -42,7 +45,11 @@ const ROWS: Record<string, number> = {
   transferFees: NOTE.opex,
   inventoryLoss: NOTE.opex,
   depreciation: NOTE.opex,
+  returnLosses: NOTE.opex,
   incomeTax: NOTE.incomeTax,
+  supplierReceivables: NOTE.supplierReceivables,
+  returnsInTransit: NOTE.supplierReceivables,
+  supplierCredit: NOTE.supplierReceivables,
 };
 
 // noteOfRow is the CaLK note a statement line opens (undefined = none).

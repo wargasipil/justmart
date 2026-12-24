@@ -15,7 +15,9 @@ import { amt, type Labels } from "./shared";
 //   2 Ikhtisar kebijakan akuntansi: SAK EMKM, accrual basis, historical
 //     cost, inventory per lot under FEFO, straight-line depreciation, PPh
 //     Final UMKM (or "not applied"), revenue recognition;
-//   3..14 one note per statement line with its breakdown (see NOTE).
+//   3..14 one note per statement line with its breakdown (see NOTE);
+//   15 Piutang pemasok (card RT1): per supplier, the in-transit and credit
+//     parts named in its text.
 //
 // Amounts are as the note reads them: costs and expenses POSITIVE (the note
 // explains a cost line), a sales return and accumulated depreciation
@@ -219,6 +221,7 @@ export function calkModel(l: Labels, input: CalkInput): CalkNote[] {
     { id: "transferFees", label: l.text("pl.transferFees"), values: [amt(income?.transferFees ?? 0n)] },
     { id: "inventoryLoss", label: l.text("pl.inventoryLoss"), values: [amt(income?.inventoryLoss ?? 0n)] },
     { id: "depreciation", label: l.text("pl.depreciation"), values: [amt(income?.depreciation ?? 0n)] },
+    ...(income && income.returnLosses !== 0n ? [{ id: "returnLosses", label: l.text("pl.returnLosses"), values: [amt(income.returnLosses)] }] : []),
   ];
   const opex: CalkNote = {
     n: NOTE.opex,
@@ -242,6 +245,13 @@ export function calkModel(l: Labels, input: CalkInput): CalkNote[] {
   };
 
   const unnamed = t("unnamed");
+
+  // ----- 15 Piutang pemasok -----
+  const supplierReceivables = parties("supplierReceivables", notes?.supplierReceivablesBySupplier ?? [], unnamed);
+  if (bs && bs.supplierReceivables !== 0n) {
+    supplierReceivables.paragraphs.push(t("supplierReceivables.parts", { transit: money(bs.returnsInTransit), credit: money(bs.supplierCredit) }));
+  }
+
   return [
     general,
     policies,
@@ -257,6 +267,7 @@ export function calkModel(l: Labels, input: CalkInput): CalkNote[] {
     cogs,
     opex,
     incomeTax,
+    supplierReceivables,
   ];
 }
 
@@ -291,6 +302,8 @@ export function noteLine(res: GetFinancialStatementsResponse, id: keyof typeof N
       return pl && amt(pl.totalOperatingExpenses);
     case "incomeTax":
       return pl && amt(pl.incomeTax);
+    case "supplierReceivables":
+      return bs && amt(bs.supplierReceivables);
     default:
       return undefined;
   }

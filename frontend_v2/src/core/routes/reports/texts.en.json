@@ -46,6 +46,7 @@
     "transferFees": "Transfer fees",
     "inventoryLoss": "Inventory losses",
     "depreciation": "Depreciation",
+    "returnLosses": "Supplier return losses",
     "totalOpex": "Total operating expenses",
     "operatingProfit": "Operating profit",
     "other": "Other income and expenses",
@@ -65,6 +66,9 @@
     "receivables": "Trade receivables",
     "inventory": "Inventory",
     "supplierAdvances": "Advances to suppliers",
+    "supplierReceivables": "Due from suppliers",
+    "returnsInTransit": "Returned goods in transit",
+    "supplierCredit": "Supplier credit",
     "totalCurrent": "Total current assets",
     "fixed": "Fixed assets",
     "fixedCost": "Cost",
@@ -88,6 +92,7 @@
     "receipts": "Receipts from customers",
     "refunds": "Refunds to customers",
     "suppliers": "Payments to suppliers",
+    "supplierRefunds": "Refunds from suppliers",
     "expenses": "Expenses paid",
     "otherIncome": "Other receipts",
     "taxesPaid": "Taxes paid",
@@ -213,7 +218,7 @@
     },
     "opex": {
       "title": "Operating expenses",
-      "text": "Operating expenses per category, including transfer fees, inventory losses and depreciation.",
+      "text": "Operating expenses per category, including transfer fees, inventory losses, depreciation and supplier return losses.",
       "total": "Total operating expenses"
     },
     "incomeTax": {
@@ -222,6 +227,13 @@
       "off": "The final MSME income tax is not applied.",
       "line": "Final income tax {{rate}} of gross turnover",
       "total": "Total income tax expense"
+    },
+    "supplierReceivables": {
+      "title": "Due from suppliers",
+      "text": "What suppliers still owe the shop at the end of the period: goods sent back on returns not settled yet (at their cost) and the supplier credit, per supplier.",
+      "none": "Nothing due from suppliers at the end of the period.",
+      "total": "Total due from suppliers",
+      "parts": "Made up of returned goods in transit {{transit}} and supplier credit {{credit}}."
     }
   },
   "print": {

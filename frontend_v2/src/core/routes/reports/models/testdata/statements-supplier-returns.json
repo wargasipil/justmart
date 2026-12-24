@@ -1,0 +1,82 @@
+{
+  "income": {
+    "goodsSales": "2000",
+    "netRevenue": "2000",
+    "cogs": "1000",
+    "grossProfit": "1000",
+    "totalOperatingExpenses": "700",
+    "operatingProfit": "300",
+    "profitBeforeTax": "300",
+    "netProfit": "300",
+    "returnLosses": "700"
+  },
+  "balance": {
+    "cash": [
+      {
+        "accountId": "8dd1bd73-c3b2-4d1a-bf3f-791e2beb16a3",
+        "name": "Kas",
+        "type": "ACCOUNT_TYPE_CASH",
+        "status": "ACCOUNT_STATUS_ACTIVE",
+        "balance": "94000"
+      }
+    ],
+    "totalCash": "94000",
+    "inventory": "5300",
+    "totalCurrentAssets": "101300",
+    "totalAssets": "101300",
+    "payables": "1000",
+    "totalLiabilities": "1000",
+    "capital": "100000",
+    "currentProfit": "300",
+    "totalEquity": "100300",
+    "totalLiabilitiesEquity": "101300",
+    "balanced": true,
+    "supplierReceivables": "2000",
+    "returnsInTransit": "1000",
+    "supplierCredit": "1000"
+  },
+  "openingBalance": {
+    "balanced": true
+  },
+  "cashFlow": {
+    "receiptsFromCustomers": "2000",
+    "paymentsToSuppliers": "10000",
+    "operating": "-6000",
+    "capitalIn": "100000",
+    "financing": "100000",
+    "netChange": "94000",
+    "closingCash": "94000",
+    "refundsFromSuppliers": "2000"
+  },
+  "equity": {
+    "capitalIn": "100000",
+    "netProfit": "300",
+    "closingCapital": "100000",
+    "closingRetained": "300",
+    "closingEquity": "100300"
+  },
+  "notes": {
+    "inventoryByWarehouse": [
+      {
+        "id": "00000000-0000-0000-0000-0000000000a1",
+        "name": "Gudang Utama",
+        "amount": "5300"
+      }
+    ],
+    "payablesBySupplier": [
+      {
+        "id": "e203ad27-3bcd-4cef-b713-b9f81676faee",
+        "name": "PBF RT",
+        "amount": "1000"
+      }
+    ],
+    "capitalOpeningBalances": "100000",
+    "supplierReceivablesBySupplier": [
+      {
+        "id": "e203ad27-3bcd-4cef-b713-b9f81676faee",
+        "name": "PBF RT",
+        "amount": "2000"
+      }
+    ]
+  }
+}

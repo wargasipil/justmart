@@ -46,6 +46,7 @@
     "transferFees": "Biaya transfer",
     "inventoryLoss": "Kerugian persediaan",
     "depreciation": "Beban penyusutan",
+    "returnLosses": "Kerugian retur",
     "totalOpex": "Jumlah beban usaha",
     "operatingProfit": "Laba usaha",
     "other": "Pendapatan dan beban lain",
@@ -65,6 +66,9 @@
     "receivables": "Piutang usaha",
     "inventory": "Persediaan",
     "supplierAdvances": "Uang muka pembelian",
+    "supplierReceivables": "Piutang pemasok",
+    "returnsInTransit": "Barang retur dalam perjalanan",
+    "supplierCredit": "Saldo di pemasok",
     "totalCurrent": "Jumlah aset lancar",
     "fixed": "Aset tetap",
     "fixedCost": "Harga perolehan",
@@ -88,6 +92,7 @@
     "receipts": "Penerimaan dari pelanggan",
     "refunds": "Pengembalian ke pelanggan",
     "suppliers": "Pembayaran ke pemasok",
+    "supplierRefunds": "Uang kembali dari pemasok",
     "expenses": "Pembayaran beban",
     "otherIncome": "Penerimaan lain",
     "taxesPaid": "Pembayaran pajak",
@@ -213,7 +218,7 @@
     },
     "opex": {
       "title": "Beban usaha",
-      "text": "Beban usaha per kategori, termasuk biaya transfer, kerugian persediaan, dan beban penyusutan.",
+      "text": "Beban usaha per kategori, termasuk biaya transfer, kerugian persediaan, beban penyusutan, dan kerugian retur.",
       "total": "Jumlah beban usaha"
     },
     "incomeTax": {
@@ -222,6 +227,13 @@
       "off": "PPh Final UMKM tidak diterapkan.",
       "line": "PPh Final {{rate}} dari peredaran bruto",
       "total": "Jumlah beban pajak penghasilan"
+    },
+    "supplierReceivables": {
+      "title": "Piutang pemasok",
+      "text": "Yang masih menjadi hak toko dari pemasok pada akhir periode: barang retur yang sudah dikirim tetapi belum selesai (dinilai sebesar harga pokoknya) dan saldo di pemasok, per pemasok.",
+      "none": "Tidak ada piutang pemasok pada akhir periode.",
+      "total": "Jumlah piutang pemasok",
+      "parts": "Terdiri dari barang retur dalam perjalanan {{transit}} dan saldo di pemasok {{credit}}."
     }
   },
   "print": {

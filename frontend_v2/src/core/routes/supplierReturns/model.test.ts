@@ -23,6 +23,7 @@ import {
   hasSettleErrors,
   lineOf,
   lineOutcome,
+  noStartText,
   payPlan,
   type ReturnForm,
   setLine,
@@ -31,6 +32,7 @@ import {
   startPay,
   startSettle,
   statusView,
+  sendDayError,
   stockText,
   supplierOf,
   trackSteps,
@@ -298,5 +300,20 @@ describe("status", () => {
     expect(trackSteps(r({ status: SupplierReturnStatus.PREPARED })).map((s) => s.state)).toEqual(["current", "todo", "todo"]);
     expect(trackSteps(r({ status: SupplierReturnStatus.DONE, openLineCount: 0 })).map((s) => s.state)).toEqual(["done", "done", "done"]);
     expect(trackSteps(r({ status: SupplierReturnStatus.CANCELLED })).map((s) => s.key)).toEqual(["prepared", "cancelled"]);
+  });
+});
+
+describe("Kirim and the empty form (card RF1)", () => {
+  it("Kirim takes a past date, never a future one or one inside closed books @RET-38", () => {
+    expect(sendDayError("2026-12-20", "2026-12-24", "")).toBeNull();
+    expect(sendDayError("2026-12-24", "2026-12-24", "2026-11-30")).toBeNull();
+    expect(sendDayError("2026-12-25", "2026-12-24", "")).toBe("future");
+    expect(sendDayError("2026-11-30", "2026-12-24", "2026-11-30")).toBe("closed");
+    expect(sendDayError("2026-11-02", "2026-12-24", "2026-11-30")).toBe("closed");
+  });
+
+  it("Retur barang from an order with nothing left says so for that order @RET-39", () => {
+    expect(noStartText("po1", "PO-2026-0007")).toEqual({ key: "noStartPo", back: "po", no: "PO-2026-0007" });
+    expect(noStartText("", "")).toEqual({ key: "noStart", back: "batches" });
   });
 });

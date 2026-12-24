@@ -84,6 +84,12 @@ export interface MoneyTxn {
   actorId: string;
   actorName: string;
   actorRole: Role;
+  // Money a supplier paid back (card RF1): the supplier, and for Uang
+  // kembali the return it settles ("" for Cairkan saldo).
+  supplierId: string;
+  supplierName: string;
+  purchaseReturnId: string;
+  returnNo: string;
 }
 
 // The kinds "Batalkan transaksi" can undo: the hand-booked income,
@@ -144,6 +150,10 @@ export function txnOf(e: AccountEntry, names: ReadonlyMap<string, string> = new 
     actorId: e.actorId,
     actorName: e.actorName,
     actorRole: e.actorRole,
+    supplierId: e.supplierId,
+    supplierName: e.supplierName,
+    purchaseReturnId: e.purchaseReturnId,
+    returnNo: e.returnNo,
   };
 }
 

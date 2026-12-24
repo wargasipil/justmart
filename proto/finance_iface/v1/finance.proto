@@ -132,6 +132,13 @@ message AccountEntry {
   // automatic entry from before the update). Current name / role of the user.
   string actor_name = 29;
   auth_iface.v1.Role actor_role = 30;
+  // SUPPLIER_REFUND (card RF1): the supplier and, for Uang kembali on a
+  // return, the return it settles (Cairkan saldo has none). Denormalized for
+  // the statement's words and its link.
+  string purchase_return_id = 31;
+  string return_no = 32;           // RTN-…
+  string supplier_id = 33;
+  string supplier_name = 34;
 }
 
 // One person who appears as "Oleh" on an account's statement (the Mutasi

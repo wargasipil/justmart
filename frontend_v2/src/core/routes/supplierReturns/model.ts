@@ -78,6 +78,23 @@ export function statusView(r: RetLike): {
 
 // What the document's buttons may do.
 export const canSend = (r: Pick<PurchaseReturn, "status">) => r.status === SupplierReturnStatus.PREPARED;
+
+// sendDayError: why a Kirim date (YYYY-MM-DD) cannot be used, null when it
+// can (card RF1). Never after today; never on or before the day the books
+// are closed through (closedThrough "" = books open), where the server
+// refuses it too (Tutup buku).
+export function sendDayError(day: string, today: string, closedThrough: string): "future" | "closed" | null {
+  if (day > today) return "future";
+  if (closedThrough && day <= closedThrough) return "closed";
+  return null;
+}
+
+// noStartText: what the empty Retur ke pemasok page says. Opened from a
+// restock order ("Retur barang") with nothing left to send back, it says so
+// for that order; opened with no lots at all, it points at the Batch page.
+export function noStartText(poId: string, poNo: string): { key: "noStartPo" | "noStart"; back: "po" | "batches"; no?: string } {
+  return poId ? { key: "noStartPo", back: "po", no: poNo || "PO" } : { key: "noStart", back: "batches" };
+}
 export const canCancel = canSend;
 export const canSettle = (r: Pick<PurchaseReturn, "status" | "openLineCount">) => r.status === SupplierReturnStatus.SENT && r.openLineCount > 0;
 

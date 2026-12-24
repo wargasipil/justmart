@@ -17,7 +17,7 @@ export interface Wording {
 }
 
 export type TxnLike = Pick<MoneyTxn, "kind" | "amount" | "note" | "saleNo" | "poNo" | "otherAccountName"> &
-  Partial<Pick<MoneyTxn, "categoryName" | "counterparty" | "reversalOfId">>;
+  Partial<Pick<MoneyTxn, "categoryName" | "counterparty" | "reversalOfId" | "returnNo" | "supplierName">>;
 
 // kindKey names a movement in the texts (kind.sale, kind.transferOut...). A
 // transfer and an owner's capital movement read by their sign: money in is
@@ -52,6 +52,8 @@ export function kindKey(kind: EntryKind, amount: bigint): string {
       return amount < 0n ? "assetBuy" : "assetSale";
     case EntryKind.TAX_PAYMENT:
       return "taxPayment";
+    case EntryKind.SUPPLIER_REFUND:
+      return "supplierRefund";
     default:
       return "other";
   }
@@ -107,6 +109,12 @@ export function describe(x: TxnLike, t: TFunction): Wording {
       return { main: t(x.amount < 0n ? `${K}tx.assetBuy` : `${K}tx.assetSale`), sub: joined(note) };
     case EntryKind.TAX_PAYMENT:
       return { main: t(`${K}tx.taxPayment`), sub: joined(note) };
+    // Money a supplier paid back (card RF1): Uang kembali on a return names
+    // the return, Cairkan saldo says it was the supplier credit.
+    case EntryKind.SUPPLIER_REFUND:
+      return x.returnNo
+        ? { main: withNo(t(`${K}tx.supplierRefund`), x.returnNo), sub: joined(x.supplierName, note) }
+        : { main: t(`${K}tx.supplierCashOut`), sub: joined(x.supplierName, note) };
     default:
       return { main: note || kindWord(x.kind, x.amount, t) };
   }

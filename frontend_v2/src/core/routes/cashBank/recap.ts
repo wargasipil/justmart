@@ -46,13 +46,15 @@ export function recapWindow(p: RecapPeriod, today: Ymd): { from: number; to: num
 }
 
 // The movement columns in the order the table and the CSV show them: what
-// the old report showed, plus other income and expenses.
+// the old report showed, plus other income and expenses, and money suppliers
+// paid back (card RF1; the server sent it, the table left it out).
 export const MOVEMENTS = [
   "openingEntries",
   "sales",
   "receivables",
   "saleRefunds",
   "supplierPayments",
+  "supplierRefunds",
   "transfers",
   "capital",
   "income",

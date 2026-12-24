@@ -1,5 +1,5 @@
 import { Field, Input, Link, Stack, Text } from "@chakra-ui/react";
-import { AppShell, type DetailAction, DetailPage, FormDialog, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
+import { AppShell, DatePicker, type DetailAction, DetailPage, FormDialog, fromIsoDate, SanSkeleton, StatusBadge, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
 import { CheckCheckIcon, CircleXIcon, CopyIcon, PrinterIcon, TruckIcon, Undo2Icon } from "lucide-react";
 import { type MouseEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,20 +7,21 @@ import { Link as RouterLink, useNavigate, useParams } from "react-router";
 
 import type { PurchaseReturn } from "@gen/purchasing_iface/v1/return_pb";
 
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 import { QueryArea } from "../../app/QueryArea";
 import { errorCode } from "../../lib/errors";
 import { serverFieldError } from "../../lib/formErrors";
 import { notify } from "../../lib/notify";
+import { momentOfDay, todayYmd } from "../cashBank/time";
 import { DETAILS_TAB, docTabs, HistoryTabPanel, useDocTab, useHistoryCount } from "../history/tabs";
 import { useUserNames } from "../purchasing/queries";
-import { canCancel, canSend, canSettle, statusKey } from "./model";
+import { useBooks } from "../reports/queries";
+import { canCancel, canSend, canSettle, sendDayError, statusKey } from "./model";
 import { LinesCard, ReturnTrack, SettlementCard } from "./parts/Lines";
 import { NotaRetur } from "./parts/Nota";
 import { returnPath } from "./parts/Picking";
 import { SettleDialog } from "./parts/SettleDialog";
 import { duplicateIds, useCancelReturn, useReturn, useSendReturn } from "./queries";
-import { K, LIST, statusText, unixDate, useLang } from "./words";
+import { isoText, K, LIST, statusText, unixDate, useLang } from "./words";
 
 // ReturnDetailPage is one supplier return (/supplier-returns/:id) as a
 // document (S1, ret_1.png): the track on top, rail tabs Rincian | Riwayat
@@ -34,7 +35,7 @@ export default function ReturnDetailPage() {
   const navigate = useNavigate();
   const q = useReturn(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={
@@ -55,7 +56,8 @@ function ReturnView({ r }: { r: PurchaseReturn }) {
   const { t } = useTranslation();
   const lang = useLang();
   const navigate = useNavigate();
-  const who = useUserNames([r.returnedBy]).data?.get(r.returnedBy) ?? "—";
+  const names = useUserNames([r.returnedBy, r.sentBy]).data;
+  const who = names?.get(r.returnedBy) ?? "—";
   const [settling, setSettling] = useState(false);
   const [sending, setSending] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -123,6 +125,14 @@ function ReturnView({ r }: { r: PurchaseReturn }) {
           </Link>
         </>
       )}
+      {r.sentAt > 0n && (
+        <>
+          {" · "}
+          <span data-testid="return-sent-by">
+            {t(`${K}doc.sentInfo`, { date: unixDate(r.sentAt, lang), who: (r.sentBy && names?.get(r.sentBy)) || "—" })}
+          </span>
+        </>
+      )}
     </>
   );
 
@@ -148,7 +158,7 @@ function ReturnView({ r }: { r: PurchaseReturn }) {
         />
         <ReturnTrack r={r} />
         <DetailPage.Tabs>
-          {tab === DETAILS_TAB ? (
+          <DetailPage.Panel value={DETAILS_TAB} plain>
             <DetailPage.Document
               side={
                 <>
@@ -177,9 +187,8 @@ function ReturnView({ r }: { r: PurchaseReturn }) {
                 <LinesCard r={r} />
               </DetailPage.Card>
             </DetailPage.Document>
-          ) : (
-            <HistoryTabPanel kind="return" id={r.id} />
-          )}
+          </DetailPage.Panel>
+          <HistoryTabPanel kind="return" id={r.id} />
         </DetailPage.Tabs>
       </DetailPage.Root>
       <NotaRetur r={r} who={who} />
@@ -190,19 +199,38 @@ function ReturnView({ r }: { r: PurchaseReturn }) {
   );
 }
 
+const isoOf = (d: Ymd) => `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
+
+// SendDialog is Kirim (card RF1: the day the goods left, today by default;
+// never in the future, never inside closed books).
 function SendDialog({ r, open, onClose }: { r: PurchaseReturn; open: boolean; onClose(): void }) {
   const { t } = useTranslation();
+  const lang = useLang();
   const send = useSendReturn();
+  const closedThrough = useBooks().data ?? "";
+  const today = todayYmd();
+  const [day, setDay] = useState(isoOf(today));
+  const [tried, setTried] = useState(false);
+  const problem = sendDayError(day, isoOf(today), closedThrough);
   return (
     <FormDialog
       open={open}
-      onOpenChange={({ open: o }) => !o && onClose()}
+      onOpenChange={({ open: o }) => {
+        if (!o) {
+          onClose();
+          setDay(isoOf(todayYmd()));
+          setTried(false);
+        }
+      }}
       title={t(`${K}doc.sendTitle`, { no: r.returnNo })}
       description={t(`${K}doc.sendText`, { warehouse: r.warehouseName || "—" })}
       saveLabel={t(`${K}doc.send`)}
       cancelLabel={t("common.cancel")}
       onSubmit={async () => {
-        await send.mutateAsync({ id: r.id, sentOn: 0n });
+        setTried(true);
+        if (problem) return false;
+        const picked = fromIsoDate(day) ?? today;
+        await send.mutateAsync({ id: r.id, sentOn: BigInt(momentOfDay(picked)) });
         notify(t(`${K}doc.sent`, { no: r.returnNo }), "success");
       }}
       onError={(err) =>
@@ -215,9 +243,25 @@ function SendDialog({ r, open, onClose }: { r: PurchaseReturn; open: boolean; on
       }
       data-testid="send-dialog"
     >
-      <Text textStyle="sm" color="ink.muted">
-        {t(`${K}doc.sendNota`)}
-      </Text>
+      <Stack gap="3">
+        <Field.Root invalid={tried && !!problem}>
+          <Field.Label>{t(`${K}doc.sendDate`)}</Field.Label>
+          <DatePicker
+            value={toDateValue(fromIsoDate(day) ?? today)}
+            max={toDateValue(today)}
+            onValueChange={({ iso }) => iso && setDay(iso)}
+            label={t(`${K}doc.sendDate`)}
+          />
+          {problem && (
+            <Field.ErrorText>
+              {problem === "future" ? t(`${K}doc.sendFuture`) : t(`${K}doc.sendClosed`, { date: isoText(closedThrough, lang) })}
+            </Field.ErrorText>
+          )}
+        </Field.Root>
+        <Text textStyle="sm" color="ink.muted">
+          {t(`${K}doc.sendNota`)}
+        </Text>
+      </Stack>
     </FormDialog>
   );
 }
