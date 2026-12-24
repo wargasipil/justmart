@@ -72,6 +72,7 @@ type spaBuild struct {
 	env, def string   // env var naming it, default path (both relative to the repo root)
 	extra    []string // more source dirs the bundle includes (repo-relative)
 	hint     string   // how to build it, when not `npx vite build`
+	index    string   // the file that proves a build, relative to the dist dir ("" = index.html)
 	once     sync.Once
 	dir      string
 	err      error
@@ -88,6 +89,13 @@ var (
 	// /lama/ (npm run build:lama -> frontend/dist-lama) and served under /lama.
 	buildLama = &spaBuild{env: "JUSTMART_E2E_DIST_LAMA", def: filepath.Join("frontend", "dist-lama"),
 		hint: "cd frontend && npm run build:lama"}
+	// buildManual is the user manual (user_manual/dist: apotek/ + toko/), served
+	// at /manual. It reads the app's glossary from frontend/src/locales and its
+	// content model from user_manual/scripts.
+	buildManual = &spaBuild{env: "JUSTMART_E2E_DIST_MANUAL", def: filepath.Join("user_manual", "dist"),
+		index: filepath.Join("toko", "index.html"),
+		extra: []string{filepath.Join("user_manual", "scripts"), filepath.Join("frontend", "src", "locales")},
+		hint:  "cd user_manual && npm run build"}
 )
 
 // path returns the build's directory or fails t with how to build it.
@@ -164,7 +172,11 @@ func spaDist(b *spaBuild) (string, error) {
 	if b.hint != "" {
 		hint = "build it first: " + b.hint + " (make acceptance does this for you)"
 	}
-	built, err := os.Stat(filepath.Join(dist, "index.html"))
+	index := "index.html"
+	if b.index != "" {
+		index = b.index
+	}
+	built, err := os.Stat(filepath.Join(dist, index))
 	if err != nil {
 		return "", fmt.Errorf("no SPA build at %s: %s", dist, hint)
 	}
@@ -226,6 +238,8 @@ type shopConfig struct {
 	// key left out of config.yaml, as in a v1.x shop); set by Shipped.
 	legacy   *spaBuild
 	legacyUI *bool
+	// manual serves the user manual at /manual (set by WithManual).
+	manual *spaBuild
 	// printerAddr turns printing on to a raw-TCP printer at this address
 	// (a test's own 127.0.0.1 listener); set by NetworkPrinter.
 	printerAddr string
@@ -265,6 +279,10 @@ func V2() ShopOption { return func(c *shopConfig) { c.build = buildV2 } }
 func Shipped(legacyUI *bool) ShopOption {
 	return func(c *shopConfig) { c.build, c.legacy, c.legacyUI = buildV2, buildLama, legacyUI }
 }
+
+// WithManual serves the user manual (user_manual/dist) at /manual, as a
+// release binary does.
+func WithManual() ShopOption { return func(c *shopConfig) { c.manual = buildManual } }
 
 // Business sets the shop's business pack (config business.type): "retail"
 // (the default) or "pharmacy". The type is fixed for the shop's life, as in a
@@ -344,11 +362,15 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 	if sc.legacy != nil {
 		legacy = web.HandlerFS(os.DirFS(sc.legacy.path(t)))
 	}
+	var manual server.ManualFS
+	if sc.manual != nil {
+		manual = os.DirFS(sc.manual.path(t))
+	}
 	if err := os.WriteFile(cfgPath, []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
-	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), server.BuildVersion(version), server.SPAHandler(web.HandlerFS(os.DirFS(distDir))), legacy)
+	app, cleanup, err := server.InitApp(server.ConfigPath(cfgPath), server.BuildVersion(version), server.SPAHandler(web.HandlerFS(os.DirFS(distDir))), legacy, manual)
 	if err != nil {
 		t.Fatalf("init shop: %v", err)
 	}

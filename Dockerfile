@@ -11,10 +11,14 @@ WORKDIR /app
 # frontend/src/gen (the @gen alias), resolved from frontend/node_modules.
 COPY frontend/package.json frontend/package-lock.json ./frontend/
 COPY frontend_v2/package.json frontend_v2/package-lock.json ./frontend_v2/
-RUN cd frontend && npm ci && cd ../frontend_v2 && npm ci
+COPY user_manual/package.json user_manual/package-lock.json ./user_manual/
+RUN cd frontend && npm ci && cd ../frontend_v2 && npm ci && cd ../user_manual && npm ci
 COPY frontend/ ./frontend/
 COPY frontend_v2/ ./frontend_v2/
-RUN cd frontend_v2 && npm run build && cd ../frontend && npm run build:lama
+COPY user_manual/ ./user_manual/
+# The user manual (served at /manual) reads the app's glossary from
+# frontend/src/locales, so it builds after frontend/ is in place.
+RUN cd frontend_v2 && npm run build && cd ../frontend && npm run build:lama && cd ../user_manual && npm run build
 
 # --- Stage 2: build the Go binary (SPA + migrations embedded) -----------------
 FROM golang:1.26 AS build
@@ -28,6 +32,7 @@ COPY backend/ ./backend/
 # Drop the real SPA builds into the embed dirs (overlay the committed stubs).
 COPY --from=web /app/frontend_v2/dist/ ./backend/internal/web/dist/
 COPY --from=web /app/frontend/dist-lama/ ./backend/internal/web/dist_lama/
+COPY --from=web /app/user_manual/dist/ ./backend/internal/web/dist_manual/
 # No separate `go mod download` layer: a bare download fetches EVERY module in
 # go.mod, including github.com/wargasipil/getresolved_license — a PRIVATE module
 # only the `-tags license` portable flavor links. Builders with no GitHub

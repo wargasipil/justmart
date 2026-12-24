@@ -4,6 +4,8 @@
 
     frontend_v2  (npm run build)       -> backend\internal\web\dist       served at /
     frontend     (npm run build:lama)  -> backend\internal\web\dist_lama  served at /lama
+    user_manual  (npm run build)       -> backend\internal\web\dist_manual served at /manual
+                 (one MDX source built twice: apotek\ and toko\)
 
   /lama is the old screens, kept as an emergency fallback that config.yaml
   web.legacy_ui switches (docs/packaging.md). frontend\ is installed first:
@@ -22,7 +24,9 @@ function Build-EmbeddedWeb([string] $root) {
       @{ dir = "frontend";    args = @("ci") },
       @{ dir = "frontend_v2"; args = @("ci") },
       @{ dir = "frontend_v2"; args = @("run", "build") },
-      @{ dir = "frontend";    args = @("run", "build:lama") })) {
+      @{ dir = "frontend";    args = @("run", "build:lama") },
+      @{ dir = "user_manual"; args = @("ci") },
+      @{ dir = "user_manual"; args = @("run", "build") })) {
     Push-Location (Join-Path $root $step.dir)
     & npm @($step.args)
     $code = $LASTEXITCODE
@@ -38,8 +42,11 @@ function Build-EmbeddedWeb([string] $root) {
   $web = Join-Path $root "backend\internal\web"
   foreach ($pair in @(
       @{ src = (Join-Path $root "frontend_v2\dist");  dst = (Join-Path $web "dist") },
-      @{ src = (Join-Path $root "frontend\dist-lama"); dst = (Join-Path $web "dist_lama") })) {
-    if (-not (Test-Path (Join-Path $pair.src "index.html"))) { throw "no build at $($pair.src)" }
+      @{ src = (Join-Path $root "frontend\dist-lama"); dst = (Join-Path $web "dist_lama") },
+      @{ src = (Join-Path $root "user_manual\dist");  dst = (Join-Path $web "dist_manual"); index = "toko\index.html" })) {
+    $index = "index.html"
+    if ($pair.index) { $index = $pair.index }
+    if (-not (Test-Path (Join-Path $pair.src $index))) { throw "no build at $($pair.src)" }
     # Empty the embed dir but keep its committed .gitkeep stub.
     Get-ChildItem -Force $pair.dst -ErrorAction SilentlyContinue |
       Where-Object { $_.Name -ne ".gitkeep" } |

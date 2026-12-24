@@ -1,0 +1,93 @@
+# Riwayat pesanan
+
+Semua penjualan yang sudah selesai di Kasir: cari, lihat rinciannya, cetak ulang struk, terima pembayaran tempo, dan
+kembalikan barang (refund).
+
+<Roles>
+  semua peran membuka halaman ini. Pemilik dan Admin melihat semua penjualan gudang aktif; <Only type="pharmacy">Apoteker
+  dan </Only>Kasir hanya melihat penjualannya sendiri. Refund hanya untuk Pemilik dan Admin.
+</Roles>
+
+## Mencari penjualan
+
+Buka **Pesanan › Riwayat pesanan**. Di atas daftar ada ringkasan periode yang dipilih: jumlah **Transaksi**,
+**Pendapatan**, **Rata-rata transaksi**, dan **Item terjual**.
+
+<Shot name="pesanan-daftar" alt="Riwayat pesanan: ringkasan, periode, status, dan daftar transaksi" />
+
+- **Periode**: Hari ini (bawaan), Kemarin, 7 hari terakhir, 30 hari terakhir, Bulan ini, Semua waktu, atau **Pilih
+  tanggal…** untuk rentang sendiri. Bila hari ini belum ada transaksi, tekan **Lihat semua waktu**.
+- **Status**: **Semua**, **Selesai**, **Belum lunas** (penjualan tempo yang masih ada sisa tagihan, berapa pun umurnya),
+  **Dikembalikan** (sudah di-refund), dan **Dibatalkan** (transaksi lama yang dibatalkan sebelum selesai).
+- **Kotak cari**: nomor transaksi (misalnya INV-2026-0178), nama pelanggan, atau nama <W k="product" /> yang terjual.
+- **Semua kasir** (Pemilik dan Admin): tampilkan penjualan satu kasir saja.
+- **Lainnya › Ekspor CSV** mengunduh semua transaksi yang cocok dengan saringan, bukan hanya halaman yang terlihat.
+
+Tekan satu baris untuk membuka rinciannya. Ikon struk di ujung baris langsung mencetak ulang struknya.
+
+## Melihat rincian penjualan
+
+Halaman rincian menunjukkan barang yang terjual (jumlah, satuan, harga, harga grosir atau diskon bila ada),
+pembayaran (tunai, non-tunai, kembalian, atau uang muka dan sisa tagihan untuk tempo), dan **Informasi**: pelanggan,
+kasir, gudang, cara bayar<Only type="pharmacy">, dan resep yang dilampirkan</Only>.
+
+<Shot name="pesanan-rincian" alt="Rincian penjualan: barang, pembayaran, dan informasi" />
+
+Tombol di atas:
+
+- **Cetak struk**: cetak ulang struk ke printer struk komputer ini.
+- **Kirim WA**: kirim struk lewat WhatsApp ke no. HP pelanggan. Transaksi umum (tanpa pelanggan) atau pelanggan tanpa
+  no. HP tidak bisa dikirimi; isi no. HP-nya di halaman [Pelanggan](pelanggan).
+- **Duplikat ke kasir**: membuka Kasir dengan keranjang berisi barang yang sama, untuk pembeli yang membeli lagi
+  barang yang sama.
+
+Tab **Riwayat** mencatat siapa melakukan apa pada penjualan ini dan kapan (dibuat, struk dicetak atau dikirim,
+pembayaran, refund). Catatan ini dimulai sejak pembaruan v2.1.0.
+
+## Menerima pembayaran tempo
+
+Penjualan tempo yang belum lunas berstatus **Belum lunas**, atau **Lewat tempo** bila tanggal jatuh temponya sudah
+lewat. Pembayarannya boleh dicicil.
+
+1. Buka penjualannya (pilih status **Belum lunas** untuk menemukannya), lalu tekan **Terima pembayaran**.
+2. Isi **Jumlah** (paling banyak sisa piutang), pilih **Masuk ke akun** (akun Kas & bank tempat uangnya masuk), dan
+   **Tanggal bayar** (tidak boleh di masa depan atau sebelum tanggal penjualan). **Catatan** boleh diisi, misalnya
+   "cicilan ke-2, transfer BCA".
+3. Tekan **Terima pembayaran**. Bila sisanya nol, penjualan menjadi **Selesai** (lunas).
+
+<Shot name="pesanan-terima" alt="Jendela Terima pembayaran untuk penjualan tempo" />
+
+Semua peran boleh menerima pembayaran tempo. Pemilik dan Admin juga bisa menerimanya dari tab **Piutang** di halaman
+[pelanggan](pelanggan#melihat-dan-menagih-piutang).
+
+## Refund (pengembalian barang)
+
+Refund membatalkan **seluruh** penjualan yang sudah selesai: transaksinya ditandai **Dikembalikan** dan uangnya kembali
+ke pelanggan. Hanya Pemilik dan Admin yang bisa melakukannya.
+
+1. Buka penjualannya, tekan **Aksi lain** (ikon titik tiga), lalu **Refund**.
+2. Tulis **Alasan** (wajib), misalnya "Salah barang".
+3. Biarkan **Kembalikan barang ke stok** menyala bila barangnya masih layak dijual. Matikan untuk kemasan rusak atau
+   sudah dibuka: stoknya tidak bertambah.
+4. Tekan **Refund**.
+
+<Shot name="pesanan-refund" alt="Jendela Refund: alasan dan pilihan kembalikan barang ke stok" />
+
+<Video name="can-an-order-be-cancelled" title="Pesanan yang sudah selesai, bisa dibatalkan? Refund, stok kembali, dan batas 7 hari" />
+
+<Note tone="warning">
+Refund hanya bisa dalam **Batas waktu refund** setelah transaksi, bawaannya 7 hari. Pemilik mengubahnya di
+Pengaturan › Umum (0 = tanpa batas). Setelah lewat, tombol Refund tidak muncul dan halaman menulis "Refund hanya dalam
+N hari setelah transaksi." Refund tidak bisa dibatalkan, dan satu transaksi hanya bisa di-refund sekali.
+</Note>
+
+- Untuk penjualan tempo, hanya uang yang sudah diterima (uang muka dan cicilan) yang dikembalikan; sisa tagihannya
+  dihapus.
+- Refund tercatat pada hari refund dilakukan: laporan hari penjualan itu tidak berubah, angka refund muncul di hari
+  refund (lihat [Analitik](analitik)).
+<Only type="pharmacy">
+
+Penjualan dengan resep: bila **Kembalikan barang ke stok** menyala, obatnya dihitung belum diberikan, jadi sisa obat di
+resep bertambah lagi dan bisa ditebus kembali. Bila dimatikan (pasien tetap membawa obatnya), resep tidak berubah.
+
+</Only>

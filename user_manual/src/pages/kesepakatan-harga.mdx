@@ -1,0 +1,63 @@
+# Kesepakatan harga
+
+Harga beli yang disepakati dengan pemasok untuk satu <W k="product" /> dan satu satuan, dengan masa berlakunya
+sendiri. Saat membuat PO ke pemasok itu, harga ini menjadi harga awal barisnya, dan harga yang lebih mahal ditandai
+merah.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir tidak melihat menu ini.
+</Roles>
+
+## Daftar kesepakatan
+
+Buka **Inventori › Kesepakatan harga**. Kesepakatan dikelompokkan per pemasok; setiap baris menunjukkan
+<W k="product" />, satuan, **Harga sepakat**, **Masa berlaku**, dan status.
+
+<Shot name="kesepakatan-daftar" alt="Daftar Kesepakatan harga per pemasok: harga sepakat, masa berlaku, dan status" />
+
+- Pilihan status: **Sedang berlaku** (pilihan awal, termasuk yang segera habis), **Segera habis** (berakhir dalam 30
+  hari), **Akan datang** (baru mulai nanti), dan **Kedaluwarsa** (sudah berakhir). **Diarsipkan** muncul bila
+  **Filter › Tampilkan diarsipkan** menyala.
+- **Filter** juga memilih satu pemasok. Dari halaman pemasok, **Kelola kesepakatan** membuka daftar ini untuk pemasok
+  itu saja.
+- **Kotak cari**: nama pemasok atau <W k="product" />.
+- Bila pembelian terakhir dari pemasok itu (satuan yang sama) lebih mahal dari harga sepakat, di bawah harganya muncul
+  baris merah dengan selisihnya, misalnya "terakhir beli Rp 45.000 (+3.000)".
+
+## Membuat kesepakatan
+
+1. Tekan **Kesepakatan baru**.
+2. Pilih **Pemasok**, lalu **Berlaku dari** (awalnya hari ini) dan **s/d**. Kosongkan **s/d** bila tanpa batas.
+3. Cari <W k="product" /> (nama atau SKU) untuk ditambahkan. Satu formulir boleh berisi banyak <W k="products" />.
+4. Di setiap baris, pilih **Satuan** beli (misalnya box atau dus) dan isi **Harga sepakat** per satuan itu. Di
+   sebelahnya terlihat harga beli terakhir dari pemasok ini.
+5. Tekan **Simpan**. Semua baris tersimpan sekaligus, atau tidak sama sekali bila ada yang ditolak.
+
+<Shot name="kesepakatan-baru" alt="Formulir Kesepakatan baru: pemasok, masa berlaku, dan baris barang" />
+
+<Note tone="warning">
+Satu pemasok hanya boleh punya satu kesepakatan aktif untuk satu <W k="product" /> dan satu satuan, apa pun tanggalnya,
+termasuk yang sudah kedaluwarsa. Bila sudah ada, barisnya ditandai "Sudah ada kesepakatan aktif untuk satuan ini (…).
+Arsipkan dulu yang lama." Harga sepakat harus di atas 0, dan **s/d** tidak boleh sebelum **Berlaku dari**.
+<W k="productCap" /> yang belum punya satuan beli tidak bisa ditambahkan.
+</Note>
+
+## Mengubah, mengarsipkan, dan memulihkan
+
+- **Ubah**: tekan barisnya, atau ikon titik tiga › **Ubah**. Yang bisa diubah hanya harga sepakat, masa berlaku, dan
+  catatan. Pemasok, <W k="product" />, dan satuannya tetap; untuk pasangan lain, buat kesepakatan baru.
+- **Arsipkan**: ikon titik tiga › **Arsipkan**. Kesepakatan yang diarsipkan tidak dipakai lagi di PO. Setelah itu
+  Anda bisa membuat kesepakatan baru untuk <W k="product" /> dan satuan yang sama, misalnya untuk harga tahun depan.
+- **Pulihkan**: nyalakan **Tampilkan diarsipkan**, pilih **Diarsipkan**, lalu ikon titik tiga › **Pulihkan**.
+  Pemulihan ditolak bila sudah ada kesepakatan aktif lain untuk <W k="product" /> dan satuan yang sama.
+
+## Dipakai di Buat PO
+
+Saat Anda memilih pemasok di [Buat PO](restok#membuat-po) lalu menambah <W k="product" />:
+
+- baris langsung memakai satuan yang punya kesepakatan dengan pemasok itu, dan harga sepakatnya menjadi harga awal;
+- bila harga diubah lebih mahal dari kesepakatan, kolom harga merah dan tertulis "Di atas harga kesepakatan Rp …".
+  PO tetap bisa disimpan; tanda merah hanya pengingat.
+
+Hanya kesepakatan yang **sedang berlaku** pada hari itu yang dipakai. Kesepakatan yang akan datang, kedaluwarsa, atau
+diarsipkan tidak mengisi harga.

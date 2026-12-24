@@ -90,8 +90,10 @@ function LabelForm({ product: p, onClose }: { product: Product; onClose(): void 
         try {
           const res = await print.mutateAsync({ productId: p.id, productUnitId: unitId, copies: n, mode: wireMode(mode) });
           notify(t("inventory.products.label.sent", { count: res.copies }), "success");
-        } catch {
-          return false; // the global failed toast says why (printing off, no printer)
+        } catch (err) {
+          // Why it failed (printing off, no printer, a SKU too long for the paper).
+          notify.failed({ title: t("v2.productDetail.label.printFailed"), error: err });
+          return false;
         }
         onClose();
       }}

@@ -7,6 +7,10 @@
 # Cloudflare tunnel token stripped, so recording an FAQ video can never publish
 # the dev database on a public hostname.
 /.faq-config.yaml
+# The throwaway shop `make faq-video` records against (justdev faq-shop --home).
+/.faq-shop/
+# Per-take moments the thumbnail tool reads (faq/tools/make_thumbnail.py).
+faq/videos/*/marks.json
 
 # Generated FAQ artifacts. `make faq-video` re-records tutorial.webm from the
 # live app and make_thumbnail.py re-renders thumbnail.jpg from a frame of it, so
@@ -65,6 +69,9 @@ node_modules/
 !/backend/internal/web/dist/.gitkeep
 /backend/internal/web/dist_lama/*
 !/backend/internal/web/dist_lama/.gitkeep
+# The user manual (user_manual/dist: apotek/ + toko/), served at /manual.
+/backend/internal/web/dist_manual/*
+!/backend/internal/web/dist_manual/.gitkeep
 
 # Storybook static build (`make storybook-build`)
 frontend/storybook-static/

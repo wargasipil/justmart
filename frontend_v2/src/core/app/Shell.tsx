@@ -1,6 +1,7 @@
-import type { MouseEvent } from "react";
+import { createElement, type MouseEvent } from "react";
 import { HStack } from "@chakra-ui/react";
-import { AppShell } from "@wargasipil/san-ui-kit";
+import { AppShell, type MenuTree } from "@wargasipil/san-ui-kit";
+import { BookOpenText } from "lucide-react";
 import { notify } from "../lib/notify";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,8 @@ import { usePack } from "../pack/active";
 import { useAppTitle } from "../queries/settings";
 import { AppIcon } from "./AppIcon";
 import { Bell } from "./Bell";
+import { manualHome } from "./manual";
+import { ManualHelp } from "./ManualHelp";
 import { WarehouseSwitch } from "./WarehouseSwitch";
 import { buildMenu } from "./menu";
 import { PAGES, pageFor, pagesOf } from "./pages";
@@ -23,6 +26,9 @@ import { PAGES, pageFor, pagesOf } from "./pages";
 //
 // Menu links are real hrefs (middle click works); a plain click is turned into
 // a client-side navigation, so the app never reloads.
+// The Panduan menu item's value (never a page path).
+const MANUAL_ITEM = "manual";
+
 export function Shell() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
@@ -32,7 +38,14 @@ export function Shell() {
   const { pathname } = useLocation();
 
   const pages = useMemo(() => pagesOf(pack), [pack]);
-  const menu = useMemo(() => buildMenu(t, { role: user?.role, pack }), [t, user?.role, pack]);
+  // The menu, plus Panduan at its foot for every role when the shop has a
+  // manual: it opens the shop's own manual in a new tab.
+  const manual = manualHome(pack);
+  const menu = useMemo<MenuTree>(() => {
+    const tree = buildMenu(t, { role: user?.role, pack });
+    if (!manual) return tree;
+    return [...tree, { items: [{ value: MANUAL_ITEM, href: manual, label: t("v2.manual.menu"), icon: createElement(BookOpenText) }] }];
+  }, [t, user?.role, pack, manual]);
   const current = pageFor(pages, pathname);
 
   const go = (event: MouseEvent<HTMLElement>, to: string) => {
@@ -45,7 +58,11 @@ export function Shell() {
     <AppShell.Root
       menu={menu}
       value={current ? pages[current].path : undefined}
-      onValueChange={({ value, event }) => go(event, value)}
+      onValueChange={({ value, event }) => {
+        if (value !== MANUAL_ITEM) return go(event, value);
+        event.preventDefault();
+        window.open(manual, "_blank", "noopener");
+      }}
       sidebarStorageKey="justmart_sidebar"
       account={
         user
@@ -73,6 +90,7 @@ export function Shell() {
           // The active warehouse sits beside the bell: on phones too (the
           // kit's notifications slot is the one phone top-bar spot it keeps).
           <HStack gap={{ base: "1", md: "2" }}>
+            <ManualHelp page={current} />
             <WarehouseSwitch />
             <Bell />
           </HStack>

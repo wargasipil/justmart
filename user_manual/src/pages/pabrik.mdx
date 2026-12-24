@@ -1,0 +1,58 @@
+# Pabrik
+
+Pabrik adalah perusahaan yang **membuat** <W k="product" />. Pemasok adalah yang **menjual** barang itu ke toko Anda.
+Satu pabrik bisa sampai ke toko lewat beberapa pemasok, dan satu pemasok membawa barang dari banyak pabrik, jadi
+keduanya dicatat terpisah. Rekening bank hanya ada di [Pemasok](pemasok): toko membayar pemasok, bukan pabrik.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir hanya melihat nama pabrik di halaman
+  <W k="product" />.
+</Roles>
+
+## Melihat daftar pabrik
+
+Buka **Inventori › Pabrik**. Daftarnya menunjukkan kode, nama, kontak (telepon dan email), dan status.
+
+<Shot name="pabrik-daftar" alt="Daftar pabrik: kode, nama, kontak, dan status" />
+
+- **Cari kode / nama…** mencari di semua halaman.
+- **Filter › Tampilkan arsip** ikut menampilkan pabrik yang diarsipkan.
+- **Aksi lain** (ikon titik tiga) › **Kolom** memilih kolom yang tampil.
+- Tekan satu pabrik untuk membuka halamannya: **Ringkasan** (kontak dan jumlah <W k="product" />) dan **Katalog**:
+  semua <W k="product" /> yang mencantumkan pabrik ini, dengan stok siap di gudang aktif.
+
+## Menambah pabrik
+
+1. Tekan **Tambah Pabrik**.
+2. Isi **Kode** (wajib; huruf, angka, dan tanda hubung, misalnya PAB-006) dan **Nama** (wajib).
+3. **Telepon**, **Email**, **Alamat**, dan **Catatan** (misalnya prinsipal, no. izin edar) boleh dikosongkan.
+4. Tekan **Simpan**. Halaman pabrik itu terbuka.
+
+<Note tone="warning">
+Kode pabrik tidak boleh sama dengan pabrik lain, termasuk yang diarsipkan. Nama tidak boleh sama dengan pabrik
+**aktif** lain.
+</Note>
+
+## Pabrik di <W k="product" /> dan di batch
+
+Justmart mencatat dua hal yang berbeda:
+
+- **Pabrik yang boleh menjadi sumber** sebuah <W k="product" />: daftar di formulir <W k="product" /> (bagian
+  **Pabrik**) atau di tab **Lainnya › Pabrik** halaman <W k="product" />. Tekan **Tambah pabrik**, cari nama atau
+  kodenya. Satu ditandai **Utama**; ganti dengan **Jadikan utama**. Menghapus pabrik dari daftar ini tidak mengubah
+  batch yang sudah diterima.
+- **Pabrik asli satu kiriman**: dicatat di batch. Di [Restok](restok), setiap baris pesanan bisa memilih pabriknya;
+  pabrik itu menjadi pabrik batch saat barang diterima. Memilih pabrik yang belum ada di daftar <W k="product" />
+  sekaligus menambahkannya ke daftar. Di [Tambah batch](batch), pabrik diisi di kolom **Pabrik**.
+
+Batch tanpa pabrik berarti pabriknya tidak dicatat. Untuk penarikan barang (recall), buka [Batch](batch) lalu
+**Filter › Pabrik**: daftar menunjukkan stok dari pabrik itu yang masih ada di gudang.
+
+## Mengubah dan mengarsipkan pabrik
+
+Buka pabriknya lalu tekan **Ubah**. Pabrik yang tidak dipakai lagi diarsipkan (**Arsipkan** di menu titik tiga, atau
+centang beberapa di daftar lalu **Arsipkan (n)**). <W k="productsCap" /> dan riwayatnya tetap ada.
+
+- Pabrik yang diarsipkan tidak bisa ditambahkan ke daftar <W k="product" /> lagi; <W k="product" /> yang sudah
+  mencantumkannya tetap bisa disimpan.
+- **Pulihkan** (di menu titik tiga halaman pabrik) mengaktifkan lagi, asal namanya belum dipakai pabrik aktif lain.

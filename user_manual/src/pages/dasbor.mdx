@@ -1,0 +1,49 @@
+# Dasbor
+
+Halaman pertama setelah masuk: ringkasan penjualan dan hal yang perlu ditindaklanjuti. Isinya berbeda untuk pengelola
+(Pemilik, Admin) dan untuk <Only type="pharmacy">Apoteker dan </Only>Kasir.
+
+<Roles>
+  semua peran. Pemilik dan Admin melihat seluruh <W k="shop" /> (gudang aktif); <Only type="pharmacy">Apoteker
+  dan </Only>Kasir melihat penjualannya sendiri.
+</Roles>
+
+## Dasbor Pemilik dan Admin
+
+<Shot name="beranda" alt="Dasbor Pemilik: pendapatan, profit, transaksi, uang di kas, grafik 7 hari, dan Perlu tindakan" />
+
+- **Periode**: Hari ini (bawaan), 7 hari terakhir, atau Bulan ini. Setiap angka dibandingkan dengan periode
+  sebelumnya, misalnya "vs Kamis lalu" untuk Hari ini.
+- **Pendapatan**, **Profit** (dengan margin), dan **Transaksi** (dengan rata-rata per transaksi) untuk periode itu.
+- **Uang di kas**: saldo semua akun kas di Kas & bank saat ini (tidak mengikuti periode).
+- **Pendapatan 7 hari**: grafik 7 hari terakhir dibanding 7 hari sebelumnya. **Analitik** membuka laporan lengkap.
+- **Perlu tindakan**: hanya hal yang ada isinya, yang paling mendesak di atas. Tekan satu baris untuk membuka
+  halamannya:
+  - **Batch kedaluwarsa** dan **Batch kedaluwarsa &lt; 1 bulan**,
+  - **Tagihan pemasok lewat tempo** dan **Piutang pelanggan lewat tempo**,
+  - **<W k="productCap" /> menipis** dan **PO menunggu barang**.
+- **<W k="productCap" /> terlaris**, **Per kasir**, dan **Aktivitas terbaru** (penjualan, penerimaan barang, opname
+  yang baru terjadi).
+
+<Only type="pharmacy">
+
+Di apotek, Perlu tindakan juga menghitung **Resep aktif** (resep yang masih bisa ditebus).
+
+</Only>
+
+Tekan **Buka kasir** untuk langsung ke [Kasir](kasir).
+
+## Dasbor Kasir
+
+<Only type="pharmacy">Apoteker melihat dasbor yang sama.</Only>
+
+<Shot name="dasbor-kasir" alt="Dasbor Kasir: penjualan saya, item terjual, transaksi terakhir, Untuk shift ini" />
+
+- **Periode**: Hari ini, 7 hari terakhir, Bulan ini, Bulan lalu, 90 hari terakhir, atau Tahun ini.
+- **Penjualan saya**, **Item terjual**, dan **Transaksi terakhir** Anda.
+- **Untuk shift ini**: penjualan tempo Anda yang belum lunas<Only type="pharmacy">, dan resep yang menunggu
+  ditebus</Only>.
+- Grafik **Penjualan saya** per jam (Hari ini, dibanding hari yang sama minggu lalu), per hari, per minggu, atau per
+  bulan, sesuai periode.
+
+Tekan **Buka kasir** untuk mulai menjual.

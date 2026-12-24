@@ -1,0 +1,85 @@
+# Pindah stok
+
+Pindah stok memindahkan barang dari satu gudang ke gudang lain, misalnya dari gudang utama ke cabang. Pemilik dan Admin
+memindahkan langsung; peran lain **meminta** stok, dan permintaan itu disetujui oleh yang punya akses ke gudang asal.
+
+<Roles>
+  semua peran membuka halaman ini. Pemilik dan Admin memindahkan stok langsung dan melihat semua transfer.
+  <Only type="pharmacy">Apoteker dan </Only>Kasir hanya bisa membuat permintaan (**Minta stok**), dan menyetujui atau
+  menolak permintaan dari gudang tempat mereka bekerja.
+</Roles>
+
+## Memindahkan stok
+
+1. Buka **Inventori › Transfer**, lalu tekan **Pindahkan stok**. Dari halaman [Gudang](gudang), **Pindahkan stok**
+   langsung mengisi gudang asalnya.
+2. Pilih **Dari** (gudang asal) dan **Ke** (gudang tujuan). Ikon tukar membalik keduanya.
+3. Cari atau scan <W k="product" /> yang ada stoknya di gudang asal. Di bawah setiap baris tertulis stok di gudang
+   asal.
+4. Atur jumlahnya dengan **−** dan **+** atau ketik angkanya, dalam satuan dasar.
+5. **Catatan** (opsional), misalnya "Isi rak depan".
+6. Tekan **Pindahkan n <W k="product" />**.
+
+<Shot name="pindah-stok-form" alt="Jendela Pindahkan stok: gudang Dari dan Ke, pencarian produk, jumlah, dan catatan" />
+
+Justmart memilih batch-nya sendiri: yang kedaluwarsa paling dulu keluar dulu (FEFO), dan batch-nya tertulis di bawah
+setiap baris. Stok langsung berkurang di gudang asal dan bertambah di gudang tujuan, dengan nomor transfer TRF-….
+
+<Note tone="warning">
+Batch yang sudah kedaluwarsa tidak pernah dipindah: Justmart menulis berapa yang tertahan ("… kedaluwarsa tidak ikut
+dipindah"). Musnahkan atau retur stok itu dari [Batch](batch). Jumlah tidak boleh lebih dari stok yang bisa dipindah,
+dan gudang asal dan tujuan harus berbeda.
+</Note>
+
+## Melihat transfer
+
+Halaman **Pindah stok** menunjukkan transfer terbaru di atas: **No. transfer**, **Tanggal**, **Dari → Ke**, **Catatan**,
+dan **Oleh**.
+
+<Shot name="pindah-stok-daftar" alt="Daftar pindah stok: pilihan status, nomor transfer, gudang asal dan tujuan" />
+
+- Pilihan **Status**: **Selesai dipindah** (transfer; hanya Pemilik dan Admin), lalu permintaan: **Perlu persetujuan**
+  (menunggu keputusan Anda, kuning bila ada), **Menunggu**, **Disetujui**, **Ditolak**, **Dibatalkan**.
+- **Cari no transfer / catatan**, dan **Filter**: **Gudang** (transfer dari atau ke gudang itu; awalnya **Semua
+  gudang**) dan **Periode**.
+- **Lainnya › Ekspor CSV** mengunduh transfer yang cocok dengan saringan, dengan barang yang dipindah.
+
+Tekan satu transfer untuk melihat batch dan jumlah yang dipindah.
+
+<Note tone="warning">
+Transfer tidak bisa diubah atau dibatalkan. Bila salah, tekan **Pindahkan kembali** di halaman transfer itu: form
+pindah stok terbuka dari gudang tujuan, untuk memindahkan barangnya kembali.
+</Note>
+
+## Meminta stok dari gudang lain
+
+Permintaan dipakai bila stok belum perlu atau belum boleh pindah sekarang: yang punya akses ke gudang asal
+menyetujuinya dulu.
+
+1. Tekan **Minta stok** (<Only type="pharmacy">Apoteker dan </Only>Kasir), atau **Pindahkan stok** lalu **Simpan sebagai
+   permintaan** (Pemilik dan Admin; di HP ada di menu titik tiga).
+2. Pilih **Dari** dan **Ke**, tambahkan <W k="product" /> dan jumlahnya, dan bila perlu **Catatan**.
+3. Tekan **Kirim permintaan** (atau **Simpan sebagai permintaan**). Halaman permintaan TRQ-… terbuka.
+
+Selain Pemilik dan Admin, permintaan hanya bisa dibuat oleh pengguna yang punya akses ke gudang asal atau tujuan.
+Stok belum pindah. Jumlah boleh melebihi stok gudang asal sekarang: stok diperiksa saat disetujui. Yang boleh
+menyetujui melihat permintaan ini di **Perlu persetujuan** dan di ikon lonceng di bar atas.
+
+## Menyetujui atau menolak permintaan
+
+Buka permintaannya. Halaman ini menunjukkan yang diminta, yang **Tersedia di asal**, dan bila stok asal kurang,
+tanda "kurang n".
+
+<Shot name="pindah-stok-permintaan" alt="Permintaan pindah stok yang menunggu: barang yang diminta, stok tersedia, tombol Setujui dan Tolak" />
+
+- **Setujui**: stok dipindahkan saat itu juga, batch dipilih FEFO (yang kedaluwarsa tidak ikut), dan transfer TRF-…
+  dibuat. **Lihat transfer** membukanya.
+- **Tolak**: tulis **Alasan** (wajib), lalu **Tolak permintaan**.
+- **Batalkan permintaan** (menu titik tiga): hanya untuk yang membuat permintaan, selama masih menunggu. Tidak ada stok
+  yang dipindah.
+
+<Note tone="warning">
+Yang boleh menyetujui atau menolak: Pemilik, Admin, dan pengguna yang punya akses ke **gudang asal**. Bila stok gudang
+asal belum cukup untuk semua barang, persetujuan ditolak dan tidak ada yang dipindah; permintaan tetap menunggu sampai
+stoknya ada, atau ditolak. Permintaan yang sudah disetujui, ditolak, atau dibatalkan tidak bisa diubah lagi.
+</Note>

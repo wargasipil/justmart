@@ -1,0 +1,94 @@
+# Pemasok
+
+Pihak yang menjual barang ke <W k="shop" /> Anda: kontak dan rekeningnya, PO dan tagihannya, retur dan saldo di
+pemasok, serta harga belinya.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir tidak melihat menu ini.
+</Roles>
+
+## Daftar pemasok
+
+Buka **Inventori › Pemasok**. Di atas ada **Total tertunggak ke pemasok** (berapa yang masih harus dibayar, dan ke
+berapa pemasok) dan **PO terbuka** (PO yang belum diterima penuh atau belum lunas).
+
+<Shot name="pemasok-daftar" alt="Daftar Pemasok: total tertunggak, PO terbuka, dan daftar pemasok dengan tombol Bayar" />
+
+- Setiap baris menunjukkan kode, nama, kontak, PO terbuka, dan **Tertunggak**. Pemasok yang masih ditagih punya tombol
+  **Bayar** di ujung barisnya (lihat [Membayar PO](restok#membayar-po)).
+- **Kotak cari**: kode atau nama pemasok.
+- **Filter › Tampilkan arsip** ikut menampilkan pemasok yang diarsipkan.
+- Tekan baris untuk membuka halaman pemasok. Ikon titik tiga berisi **Buka detail**, **Ubah**, dan **Arsipkan**.
+
+## Menambah pemasok
+
+1. Tekan **Tambah Pemasok**.
+2. Isi **Kode** dan **Nama** (wajib), lalu **Telepon**, **Email**, **Alamat**, dan **Data rekening** (**Bank**, **No.
+   Rekening**, **Atas Nama**) bila ada.
+3. Tekan **Simpan**. Halaman pemasok baru langsung terbuka.
+
+<Note tone="warning">
+Kode dan nama pemasok tidak boleh sama dengan pemasok lain. Bila sudah dipakai, Justmart menolak dan menandai kolomnya.
+Telepon hanya boleh berisi angka, spasi, dan + ( ) -.
+</Note>
+
+## Mengubah dan mengarsipkan pemasok
+
+- **Ubah**: dari ikon titik tiga di daftar atau di halaman pemasok. Semua kolom bisa diubah, termasuk kode.
+- **Arsipkan**: pemasok disembunyikan dari daftar aktif, tetapi riwayatnya (PO, tagihan, retur) tetap tersimpan.
+  Di komputer, beberapa pemasok bisa dicentang sekaligus di daftar lalu **Arsipkan (n)**.
+- **Pulihkan**: buka pemasok yang diarsipkan (nyalakan **Tampilkan arsip**), lalu ikon titik tiga › **Pulihkan**.
+
+Pemasok yang diarsipkan tidak bisa dipilih lagi di Buat PO, dan tombol **PO baru** hilang dari halamannya. Tagihannya yang masih terbuka tetap bisa
+dibayar dari tab **Tagihan & bayar**.
+
+## Halaman pemasok
+
+Di atas ada nama, status, kode, dan telepon; tombol **PO baru** (membuka Buat PO dengan pemasok ini), **Bayar**
+(selama ada tagihan), dan ikon titik tiga (**Ubah**, **Arsipkan** atau **Pulihkan**). Tagihan yang lewat jatuh tempo
+muncul sebagai peringatan merah, yang jatuh tempo dalam seminggu sebagai peringatan kuning, dengan tautan **Lihat
+tagihan**.
+
+Tab-tabnya:
+
+- **Ringkasan**: **Tagihan** (total yang belum dibayar dan jatuh tempo terdekat), **PO terbuka**, **Restok terakhir**,
+  lalu kontak dan rekening pemasok.
+- **Pesanan (PO)**: semua PO ke pemasok ini.
+- **Tagihan & bayar**: PO yang masih ada sisa tagihan, yang jatuh tempo paling dulu di atas, dengan tombol **Bayar** per
+  tagihan. Pembayaran selalu untuk satu PO.
+- **Retur & saldo**: retur ke pemasok ini dan saldo Anda di pemasok (lihat di bawah).
+- **<W k="productsCap" /> & harga**: setiap <W k="product" /> yang pernah dikirim pemasok ini ke gudang ini, dengan
+  harga restok, jumlah, diskon, dan tanggal datang terakhir.
+- **Kesepakatan Harga**: harga yang disepakati dengan pemasok ini. **Kelola kesepakatan** membuka halaman
+  [Kesepakatan harga](kesepakatan-harga) untuk pemasok ini.
+
+<Shot name="pemasok-tagihan" alt="Halaman pemasok, tab Tagihan & bayar: PO yang belum lunas dengan sisa dan jatuh tempo" />
+
+Tagihan, PO, dan harga di halaman ini adalah milik gudang yang sedang aktif. Untuk melihat gudang lain, ganti gudang di
+bar atas.
+
+## Retur & saldo
+
+Tab **Retur & saldo** menunjukkan:
+
+- **Saldo di pemasok**: uang Anda yang masih dipegang pemasok, dari retur yang diselesaikan sebagai **Saldo di
+  pemasok**. Saldo ini dipakai saat membayar PO berikutnya.
+- **Retur belum selesai**: jumlah dan nilai retur yang masih Disiapkan atau Dikirim.
+- **Kerugian retur (tahun ini)**: selisih nilai barang yang tidak diganti pemasok.
+- Daftar retur ke pemasok ini, dan **Riwayat saldo**: setiap saldo masuk dari retur, dipakai membayar PO, atau
+  dicairkan, dengan saldo setelahnya.
+
+**Retur baru** membuka halaman Batch untuk memilih barang yang dikembalikan. Cara lengkapnya ada di
+[Retur ke pemasok](retur-ke-pemasok).
+
+### Memakai saldo saat membayar
+
+Saat **Bayar** ke pemasok yang punya saldo, **Pakai saldo di pemasok** sudah menyala dan terisi sebanyak mungkin
+(paling banyak saldo atau sisa tagihan, mana yang lebih kecil). Sisanya dibayar dari akun yang dipilih. Bagian yang
+dibayar dengan saldo tidak mengurangi akun mana pun.
+
+### Mencairkan saldo
+
+Bila pemasok mengembalikan saldo itu dalam bentuk uang, tekan **Cairkan saldo** (muncul selama ada saldo). Isi
+**Jumlah** (paling banyak saldo sekarang), **Masuk ke akun** (wajib), dan **Tanggal terima** (tidak boleh di masa depan), lalu tekan **Cairkan saldo**. Uangnya
+masuk ke akun itu di [Kas & bank](kas-dan-bank) dan saldo di pemasok berkurang.

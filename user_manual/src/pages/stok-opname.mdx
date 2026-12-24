@@ -1,0 +1,88 @@
+# Stok opname
+
+Stok opname adalah menghitung barang di rak lalu menyamakan stok di Justmart dengan hasil hitungan. Setiap opname
+dikerjakan per gudang dan per batch.
+
+<Roles>
+  Pemilik dan Admin.
+</Roles>
+
+## Memulai opname
+
+1. Buka **Inventori › Stok opname**, lalu tekan **Mulai opname**. Bila Anda punya lebih dari satu gudang, pilih dulu
+   gudangnya di daftar (opname dimulai di gudang yang ditampilkan). Dari halaman [Gudang](gudang), tombol **Mulai
+   opname** juga membuka jendela ini untuk gudang itu.
+2. Isi **Nama**, misalnya "Opname rak depan".
+3. **Masukkan semua batch yang ada stok** (tercentang sejak awal): semua batch yang ada stok di gudang itu masuk ke
+   opname. Hapus centangnya untuk memulai opname kosong dan menambahkan batch satu per satu saat dihitung.
+4. Tekan **Mulai opname**. Lembar hitung terbuka.
+
+<Note tone="warning">
+Satu gudang hanya bisa punya satu opname yang berjalan. Bila masih ada yang belum selesai, Justmart menulis "Masih
+ada opname berjalan" dan menawarkan **Buka opname itu**.
+</Note>
+
+## Menghitung
+
+Lembar hitung menunjukkan gudang, kapan dan oleh siapa opname dimulai, kemajuan ("12 / 80 dihitung", dan jumlah
+selisih), dan kotak **Scan SKU atau nomor batch untuk menghitung**.
+
+<Shot name="stok-opname-hitung" alt="Lembar hitung opname: kemajuan, kotak scan, dan baris dengan jumlah sistem, dihitung, dan selisih" />
+
+1. Scan barcode <W k="product" /> (SKU) atau ketik nomor batch lalu **Enter**. Barisnya naik ke atas dan kolom
+   **Dihitung** siap diisi.
+2. Ketik jumlah yang ada di rak, dalam satuan dasar. Angkanya tersimpan sendiri.
+3. Kolom **Selisih** menunjukkan bedanya dengan **Sistem**.
+
+- Pilihan **Status hitung**: **Belum dihitung**, **Selisih**, dan **Cocok**.
+- **Tambah batch**: cari <W k="product" />, SKU, atau no. batch, lalu centang batch yang mau dihitung. Batch yang di
+  sistem kosong juga bisa ditambahkan, untuk barang yang ditemukan di rak. Kode yang di-scan tetapi tidak ada di opname
+  membuka jendela ini.
+- **Tambah semua batch yang ada stok** (menu titik tiga): memasukkan setiap batch yang ada stok dan belum ada di daftar.
+- **Hapus baris**: batch itu tidak ikut dihitung; stoknya tetap sesuai sistem.
+- **Jeda** kembali ke daftar opname. Hitungan tersimpan, dan opname bisa dilanjutkan dengan **Lanjutkan**.
+
+Jumlah **Sistem** dicatat saat batch masuk ke opname. Barang yang terjual selama menghitung akan terlihat sebagai
+selisih, jadi sebaiknya opname dilakukan di luar jam ramai.
+
+## Menentukan tindakan untuk selisih
+
+Setiap baris punya **Tindakan**. Pada baris yang kurang (hitungan lebih sedikit dari sistem), tindakannya berupa tombol:
+
+- **Penyesuaian** (bawaan): stok disamakan dengan hasil hitung.
+- **Musnah**: barang yang kurang dicatat sebagai musnah. Tekan tindakan di baris itu, pilih **Musnahkan (write-off)**,
+  pilih **Alasan** (**Kedaluwarsa**, **Rusak**, **Hilang**, **Pencurian**, **Lainnya**), dan bila perlu
+  **Catatan**, lalu **Simpan**.
+
+Barang yang lebih (hitungan lebih banyak dari sistem) selalu menjadi penyesuaian: kelebihan tidak bisa dimusnahkan.
+
+## Menyelesaikan opname
+
+1. Tekan **Selesaikan opname** (di HP: **Selesaikan**).
+2. Periksa ringkasannya: semua selisih dengan tindakannya, dan jumlah yang **Belum dihitung** (stoknya tetap sesuai
+   sistem).
+3. Tekan **Sesuaikan stok**.
+
+Justmart mencatat setiap selisih di [Mutasi stok](mutasi-stok) (sebagai **Opname** atau **Musnah**) dan opname
+menjadi **Selesai**.
+
+<Note tone="warning">
+Opname tidak bisa diselesaikan selama ada baris Musnah tanpa alasan atau Musnah pada barang yang lebih: Justmart
+menulis berapa baris yang perlu diperbaiki. Opname yang sudah **Selesai** tidak bisa dibuka lagi atau dibatalkan;
+untuk membetulkannya, pakai [Koreksi stok](batch#mengoreksi-stok-satu-batch) atau mulai opname baru.
+</Note>
+
+## Membatalkan opname
+
+Di lembar hitung, buka menu titik tiga lalu **Batalkan opname**. Hitungan dibuang dan stok tidak berubah. Ini tidak
+bisa dikembalikan.
+
+## Melihat opname lama
+
+Daftar **Stok opname** menunjukkan setiap opname di gudang yang dipilih: nama, status (**Berjalan**, **Selesai**,
+**Dibatalkan**), berapa yang sudah dihitung, jumlah selisih, kapan dimulai, dan oleh siapa. Saring dengan **Status**.
+
+<Shot name="stok-opname-daftar" alt="Daftar stok opname: nama, status, kemajuan hitung, dan tombol Lanjutkan" />
+
+Opname yang **Selesai** atau **Dibatalkan** hanya bisa dilihat. Di [Daftar <W k="products" />](produk),
+**Filter › Opname sebelum** mencari <W k="product" /> yang belum diopname sejak tanggal tertentu.

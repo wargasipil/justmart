@@ -1,0 +1,79 @@
+# Buka / tutup kasir
+
+Shift kasir mencatat uang tunai di laci: laci dibuka dengan modal awal, uang keluar-masuk selain penjualan dicatat,
+lalu laci ditutup dengan menghitung uangnya. Justmart menghitung berapa yang seharusnya ada, dan selisihnya tercatat.
+
+<Roles>
+  semua peran bisa membuka dan menutup kasir. Daftar **Shift kasir** hanya untuk Pemilik dan Admin; pengaturan
+  **Wajib buka kasir** hanya untuk Pemilik.
+</Roles>
+
+Tombol laci ada di bar atas Kasir, misalnya **Laci 1 · tutup** (belum dibuka) atau **Laci 1 · Owner** (dibuka oleh
+Owner). Satu laci hanya bisa dibuka satu orang pada satu waktu. Setiap komputer kasir mengingat lacinya sendiri.
+
+## Membuka kasir
+
+1. Di Kasir, tekan tombol laci, lalu **Buka kasir**.
+2. Hitung uang di laci dan isi **Uang di laci (modal awal)**. Justmart menunjukkan berapa uang yang ditinggal saat laci
+   ini terakhir ditutup.
+3. Tekan **Buka kasir**. **Nanti** menutup jendela tanpa membuka laci.
+
+<Shot name="shift-buka" alt="Jendela Buka kasir: uang di laci (modal awal)" />
+
+Selama laci belum dibuka, Kasir tetap bisa menjual, tetapi penjualan itu tidak masuk laporan shift mana pun. Bila
+Pemilik menyalakan **Wajib buka kasir**, Kasir terkunci ("Buka kasir dulu") sampai laci dibuka.
+
+## Mencatat kas masuk / keluar
+
+Untuk uang yang masuk atau keluar dari laci selain penjualan, misalnya membeli air galon atau menambah uang kembalian:
+
+1. Tekan tombol laci, lalu **Kas masuk / keluar**.
+2. Pilih **Keluar** atau **Masuk**, isi **Jumlah** dan **Untuk** (wajib, untuk apa uangnya).
+3. Tekan **Simpan**.
+
+Kas keluar tercatat di Keuangan sebagai pengeluaran dari kas laci, kas masuk sebagai pemasukan. Tombol laci juga
+menunjukkan **Tunai seharusnya**: uang yang seharusnya ada di laci sekarang.
+
+## Menutup kasir
+
+1. Tekan tombol laci, lalu **Tutup kasir**.
+2. Hitung uang di laci: isi jumlah lembar untuk setiap pecahan (100.000, 50.000, ... 1.000), lalu total **Koin**.
+3. Justmart menunjukkan **Dihitung**, **Seharusnya**, dan **Selisih**. Bila ada selisih, tulis penyebabnya di
+   **Catatan** (boleh dikosongkan).
+4. Tekan **Tutup kasir**. Laporan shift langsung terbuka.
+
+<Shot name="shift-tutup" alt="Jendela Tutup kasir: hitungan per pecahan, dihitung, seharusnya, dan selisih" />
+
+**Seharusnya** = modal awal + penjualan tunai (termasuk uang muka tempo dan cicilan tempo yang dibayar tunai di laci
+ini) + kas masuk − kas keluar − refund tunai yang dibayar dari laci ini. Penjualan non-tunai dan sisa tempo tidak
+masuk laci. Selisihnya dicatat ke Keuangan sebagai **Selisih kas** dan muncul di laporan shift.
+
+## Laporan shift
+
+Laporan satu shift: siapa yang membuka, laci, waktu buka-tutup, jumlah transaksi, lalu rinciannya: **Modal awal**,
+**Penjualan tunai**, non-tunai, tempo yang belum dibayar, kas masuk / keluar, refund tunai, **Tunai seharusnya**,
+**Tunai dihitung**, **Selisih**, jumlah <W k="products" /> terjual, dan hitungan uang per pecahan.
+
+<Shot name="shift-laporan" alt="Laporan shift: modal awal, penjualan tunai, kas keluar, tunai seharusnya, dihitung, selisih" />
+
+- **Cetak** mencetak halaman laporan; **Kirim WA** mengirim ringkasannya lewat WhatsApp.
+- Kasir membuka laporan shift yang sedang berjalan dari tombol laci › **Laporan shift**. Setelah laci ditutup,
+  laporannya terbuka sendiri.
+- Pemilik mendapat notifikasi di lonceng setiap laci ditutup (3 hari terakhir), dengan selisihnya.
+
+## Daftar shift kasir
+
+**Pesanan › Shift kasir** (Pemilik dan Admin) berisi semua shift: laci, kasir, waktu, jumlah transaksi,
+**Seharusnya**, **Dihitung**, **Selisih**, dan status. Pilih **Sedang buka** atau **Ditutup** untuk menyaring, dan
+tekan satu baris untuk membuka laporannya.
+
+<Shot name="shift-daftar" alt="Daftar Shift kasir dengan selisih tiap shift" />
+
+## Mengatur laci dan Wajib buka kasir
+
+Pemilik mengatur ini di **Pengaturan › Kasir & laci**:
+
+- **Wajib buka kasir**: menyala = Kasir terkunci sampai laci dibuka dengan modal awal. Mati = Kasir bisa menjual tanpa
+  membuka laci.
+- **Laci kasir**: satu laci per komputer kasir. **Tambah laci**, ganti nama dengan **Ubah**, atau **Nonaktifkan** laci
+  yang tidak dipakai (laci yang sedang dibuka tidak bisa dinonaktifkan). Setiap gudang punya **Laci 1** sejak awal.

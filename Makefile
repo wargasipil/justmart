@@ -2,7 +2,7 @@
         migrate-up migrate-down migrate-status migrate-create \
         web-install web storybook storybook-build test-stories test-web-unit acceptance acceptance-check \
         embed-web build dist-windows dist-windows-licensed dist-connector-windows docker-build docker-up docker-down installer \
-        portable-windows portable-windows-licensed test-license backup faq-video justdev \
+        portable-windows portable-windows-licensed test-license backup faq-video faq-video-lama justdev \
         release-demo release-seed release-video release-encode release-all \
         graph graph-full graph-label graph-viz \
         fly-app fly-volume fly-secrets fly-setup fly-deploy fly-status fly-logs fly-ssh
@@ -114,6 +114,8 @@ graph-viz: ## Emit graphify-out/GRAPH_TREE.html (browsable code tree)
 # frontend built for /lama (vite --base=/lama/, the emergency fallback that
 # config web.legacy_ui switches) -> backend/internal/web/dist_lama. `build` and
 # `dist-windows` then compile a single binary with both UIs + migrations.
+# The user manual (user_manual: one MDX source built twice, apotek/ + toko/)
+# goes to backend/internal/web/dist_manual, served at /manual.
 # frontend/ is installed first: frontend_v2 compiles its generated clients
 # (frontend/src/gen, the @gen alias). justdev reads these lines to build a
 # commit the same way (internal/justdev/recipe.go): keep their shape.
@@ -127,6 +129,12 @@ embed-web:
 	touch backend/internal/web/dist/.gitkeep backend/internal/web/dist_lama/.gitkeep
 	cp -r frontend_v2/dist/. backend/internal/web/dist/
 	cp -r frontend/dist-lama/. backend/internal/web/dist_lama/
+	npm --prefix user_manual ci
+	npm --prefix user_manual run build
+	rm -rf backend/internal/web/dist_manual
+	mkdir -p backend/internal/web/dist_manual
+	touch backend/internal/web/dist_manual/.gitkeep
+	cp -r user_manual/dist/. backend/internal/web/dist_manual/
 
 # Developer CLI -> bin/justdev(.exe). `bin/justdev build --commit <ref>` builds a
 # commit's full release set in a temporary git worktree (never this tree) into
@@ -501,12 +509,21 @@ acceptance-check:
 
 # --- FAQ tutorial videos -----------------------------------------------------
 # Re-record the screen-capture tutorials in faq/videos/<question>/tutorial.webm
-# by driving the real app (frontend/tests/faq/*.spec.ts). Deliberately NOT part
-# of test-all: these assert nothing and take minutes each.
-# Same prerequisites as test-browser (`make run` + `make web` up, dev DB), plus
-# JUSTMART_TEST_OWNER_PASSWORD matching config.yaml bootstrap.owner_password.
+# by driving the real app (frontend_v2/tests/faq/*.rec.ts). Deliberately NOT
+# part of test-all: these assert nothing and take minutes each.
+# Self-contained: it builds frontend_v2 + justdev, then records against a
+# throwaway shop (`justdev faq-shop`, 127.0.0.1:18190, seeded fresh into
+# .faq-shop/ every run) - never the dev database, never config.yaml.
 # Narrow to one question with q=<slug substring>. See faq/README.md.
-faq-video:
+# Then refresh the manual's copies: python faq/tools/make_manual_video.py --all
+faq-video: justdev
+	cd frontend_v2 && node node_modules/vite/bin/vite.js build
+	cd frontend_v2 && npx playwright test -c playwright.faq.config.ts $(q)
+
+# The old screens' recorders (frontend/tests/faq/*.spec.ts) for the questions
+# not yet re-recorded on frontend_v2. Old prerequisites: `make run` + `make web`
+# up on the dev DB, JUSTMART_TEST_OWNER_PASSWORD = bootstrap.owner_password.
+faq-video-lama:
 	cd frontend && npx playwright test -c playwright.faq.config.ts $(q)
 
 # --- Release video -----------------------------------------------------------

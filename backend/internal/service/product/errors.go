@@ -57,7 +57,9 @@ func errSkuNotPrintable(p *model.Product) *connect.Error {
 	})
 }
 
-// errSkuTooWide: widthMM is the paper width the label was laid out for.
+// errSkuTooWide: widthMM is the paper width the label was laid out for, in
+// millimetres (58 or 80; printer.PaperMMForWidth), never the receipt width in
+// characters: the message reads "kertas {{paperWidthMm}} mm".
 func errSkuTooWide(p *model.Product, widthMM int) *connect.Error {
 	return productErr(connect.CodeFailedPrecondition, "product.sku_too_wide_for_paper", &inventoryifacev1.ProductServiceErr{
 		Error: &inventoryifacev1.ProductServiceErr_SkuTooWideForPaper{

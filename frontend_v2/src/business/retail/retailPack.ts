@@ -2,7 +2,7 @@ import en from "@locales/en.json";
 import id from "@locales/id.json";
 
 import type { Pack } from "../../core/pack/types";
-import { brand, features, menuLayout, pages, roles } from "./menu";
+import { brand, features, manual, menuLayout, pages, roles } from "./menu";
 import { routes, workRoutes } from "./routes";
 
 // The retail pack (toko): core as it is, "Produk" for the catalog and the
@@ -19,6 +19,7 @@ const retailPack: Pack = {
   roles,
   brand,
   features,
+  manual,
 };
 
 export default retailPack;

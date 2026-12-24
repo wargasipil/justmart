@@ -105,6 +105,13 @@
       "pick": "Pilih tanggal",
       "pickDots": "Pilih tanggal…",
       "anyDate": "Semua tanggal"
+    },
+    "manual": {
+      "menu": "Panduan",
+      "help": "Panduan halaman ini",
+      "profileTitle": "Panduan",
+      "profileText": "Cara memakai setiap layar Justmart, langkah demi langkah dengan gambar. Terbuka di tab baru.",
+      "open": "Buka panduan"
     }
   },
   "serverErrors": {

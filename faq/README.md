@@ -7,17 +7,19 @@ faq/videos/<question-slug>/
   question.md      the question + the written answer (Indonesian — shop staff read this)
   youtube.md       optional: title / description / tags, if the video is published
   tutorial.webm    GITIGNORED — the screen recording, from `make faq-video`
+  marks.json       GITIGNORED — moments the recorder noted (thumbnail + poster frames)
   thumbnail.jpg    GITIGNORED — 1280x720 upload thumbnail, from faq/tools/make_thumbnail.py
 
 faq/assets/music/   the looping bed every video is scored with (generated — see its README)
-faq/tools/          make_music.py (the bed) + make_thumbnail.py (upload thumbnails)
+faq/tools/          make_music.py (the bed), make_thumbnail.py (upload thumbnails),
+                    make_manual_video.py (the user manual's copy of each video)
 ```
 
 **The renders are not committed.** `tutorial.webm` and `thumbnail.jpg` are
 gitignored: each is a multi-megabyte binary that changes wholesale on every
 re-record, which is the worst possible shape for git history, and both are
-reproducible from what *is* committed — the recorder spec in
-[`frontend/tests/faq/`](../frontend/tests/faq/) and the `Variant` in
+reproducible from what *is* committed — the recorder in
+[`frontend_v2/tests/faq/`](../frontend_v2/tests/faq/) and the `Variant` in
 [`make_thumbnail.py`](tools/make_thumbnail.py). Regenerate either with:
 
 ```sh
@@ -30,6 +32,22 @@ of the renders. The published copies live on YouTube; the local ones are build
 output. The music bed is the one generated asset that stays tracked — it is
 small, shared by every video, and changes only when someone edits the
 generator.
+
+## In the user manual
+
+Each video also plays in the manual page section it answers (`<Video name="<slug>"
+title="..." />` in `user_manual/src/pages/*.mdx`; see [docs/manual.md](../docs/manual.md)).
+The manual does not ship `tutorial.webm` (a 720p VP8 capture, 5-15 MB): it ships a
+compact VP9 copy at the same frame size plus a poster frame, **committed** like the
+manual's screenshots, because the manual is embedded in `justmart.exe`:
+
+```sh
+python faq/tools/make_manual_video.py --all   # -> user_manual/public/videos/<slug>.{webm,webp}
+```
+
+The manual's build fails when a page plays a video that has no copy, and
+`user_manual/src/videos.test.ts` (MAN-16) pins which page plays which video and the
+size budget (4 MB each).
 
 ## Publishing
 
@@ -58,47 +76,52 @@ fails loudly rather than shipping a lie.
 
 ## Where the recorders live
 
-In [`frontend/tests/faq/`](../frontend/tests/faq/), one `<question-slug>.spec.ts`
-per question, sharing [`_recorder.ts`](../frontend/tests/faq/_recorder.ts).
+In [`frontend_v2/tests/faq/`](../frontend_v2/tests/faq/), one `<question-slug>.rec.ts`
+per question, sharing [`_recorder.ts`](../frontend_v2/tests/faq/_recorder.ts), run by
+[`frontend_v2/playwright.faq.config.ts`](../frontend_v2/playwright.faq.config.ts).
+They record frontend_v2, the screens every shop runs since v2.0.0.
 
-They sit under `frontend/` only because that is where `node_modules` resolves
-from — a spec in `faq/` could not `import { test } from "@playwright/test"`.
+They sit under `frontend_v2/` only because that is where `node_modules` resolves
+from — a recorder in `faq/` could not `import { test } from "@playwright/test"`.
 The artifact they produce is what lives here.
 
-**They are not tests.** They assert nothing, they run for minutes, and
-`playwright.faq.config.ts` keeps them out of `make test-browser` / `make test-all`.
+**They are not tests.** They assert nothing and run for minutes. They are named
+`*.rec.ts`, so neither vitest (`src/**/*.test.ts`) nor any test config picks them up.
+
+The old screens' recorders (`frontend/tests/faq/*.spec.ts`, `make faq-video-lama`)
+remain for five questions that have no folder here yet; port one to frontend_v2
+before giving it a folder.
 
 ## Re-recording
 
-One command, from nothing running:
+One command, from nothing running, no password needed:
 
 ```sh
-export JUSTMART_TEST_OWNER_PASSWORD=<config.yaml bootstrap.owner_password>
 make faq-video                        # every question
-make faq-video q=can-an-accepted      # just the ones matching a slug substring
+make faq-video q=can-an-order         # just the ones matching a slug substring
+python faq/tools/make_manual_video.py --all   # then refresh the manual's copies
 ```
 
-It starts the Go backend and the Vite dev server itself, waits for both, records,
-and tears them down (`webServer` in
-[playwright.faq.config.ts](../frontend/playwright.faq.config.ts)). An already
-running `make dev` is reused rather than fought over the port. It writes to the
-dev DB; each recorder seeds its own scenario through the Connect API and cleans
-up after itself. The recorder overwrites `faq/videos/<slug>/tutorial.webm` in
-place.
+It builds frontend_v2 and `bin/justdev`, then the config's `webServer` runs
+**`justdev faq-shop`**: a throwaway retail shop ("Toko Sinar Jaya", a small demo
+catalog with stock and a few weeks of sales) seeded fresh into `.faq-shop/` on every
+run and served with frontend_v2 on 127.0.0.1:18190. It never touches the dev
+database or `config.yaml`. The recorders sign in over the API as the shop's owner
+(no password typed on camera), seed what their scenario needs over the Connect API
+off camera, and overwrite `faq/videos/<slug>/tutorial.webm` in place. Set
+`FAQ_REUSE=1` to record against a faq-shop you started yourself
+(`bin/justdev faq-shop --home .faq-shop --port 18190`).
 
-**Recording never opens a Cloudflare tunnel**, even when `config.yaml` carries a
-`cloudflare_tunnel_token`. The backend is started against `.faq-config.yaml` — a
-generated copy of your `config.yaml` with that one key blanked out — and the env
-var is pinned empty so a token exported in your shell cannot leak in either.
+The shop carries a **printer sink**: a TCP listener standing in for the receipt
+printer, so "Printer termal" really prints ("N label dikirim ke printer") with no
+hardware. Its staff have camera names (Budi, Rina, Dewi, Sari) instead of dev logins.
 
-This used to be a single `JUSTMART_CLOUDFLARE_TUNNEL_TOKEN=off`, which is why
-that sentinel exists at all (an empty env value means "not set", so a token in
-`config.yaml` could not otherwise be overridden). The stripped copy replaced it
-for two reasons: the process cannot read a token it was never handed, which is
-the stronger guarantee, and `off` puts the Settings ▸ Akses jarak jauh panel
-into a state — "disabled by the environment" — that no shop owner will ever see,
-which is unrecordable for the question about that very panel. The sentinel is
-still supported and still the right tool outside recording.
+**Recording never opens a Cloudflare tunnel.** The faq-shop's config has no token
+and its environment drops `JUSTMART_CLOUDFLARE_TUNNEL_TOKEN`, so Pengaturan ▸ Akses
+jarak jauh reads "Mati", as on a fresh shop PC. A token typed on camera is saved but
+never starts a tunnel: that needs a restart, and the shop is thrown away first.
+(The `off` sentinel would put that panel into a "disabled by the environment" state
+no shop owner ever sees, which is why it is not used here.)
 
 **ffmpeg is needed for the music**, not for the capture. Without it on PATH a
 recording still succeeds and is simply written silent, with a warning — a
@@ -119,12 +142,16 @@ cycle each. The steps it follows, for when you are doing it by hand:
 1. `faq/videos/<slug>/question.md` — the question and the written answer. The
    text has to stand on its own; the video is the demonstration, not the source
    of truth.
-2. `frontend/tests/faq/<slug>.spec.ts` — copy an existing recorder. Seed the
-   scenario over the Connect API (never on camera), then narrate with the
-   `_recorder` helpers: `card` for a title, `say` for a caption, `spotlight` to
-   ring what you are talking about, `click`/`type` to move the synthetic cursor.
-   Save to `faq/videos/<slug>/tutorial.webm` — `save()` scores it for you.
-3. Record it, watch it once end to end, and clean up the seeded rows.
+2. `frontend_v2/tests/faq/<slug>.rec.ts` — copy an existing recorder. Seed the
+   scenario over the Connect API (`rpc`, never on camera), open with `opening`
+   (title card before the first paint, no white flash), then narrate with the
+   `_recorder` helpers: `say` for a caption, `spotlight` to ring what you are
+   talking about, `click`/`type`/`paste` to move the synthetic cursor, and
+   `stage.mark(name)` at the moments a thumbnail or the manual's poster should
+   show. `save()` scores it and writes `tutorial.webm` + `marks.json`.
+3. Record it and watch it once end to end.
+4. Play it in the manual: a `<Video>` in the page section it answers, then
+   `make_manual_video.py <slug>` (see "In the user manual").
 
 **Show the boundary, not just the happy path.** Most of these questions are
 really about when something is *not* allowed — that half is what stops someone
@@ -132,14 +159,9 @@ filing a bug when the button they saw in the video isn't there.
 
 ## Questions
 
-| Question | Rekam ulang |
-|---|---|
-| [Penerimaan restock yang sudah diterima, bisa dibatalkan?](videos/can-an-accepted-restock-be-cancelled/question.md) | `make faq-video q=can-an-accepted-restock-be-cancelled` |
-| [Bagaimana kasir membuat transaksi (order)?](videos/how-does-a-cashier-create-an-order/question.md) | `make faq-video q=how-does-a-cashier-create-an-order` |
-| [Bagaimana cara membuat restock (pesanan ke pemasok)?](videos/how-do-i-create-a-restock-order/question.md) | `make faq-video q=how-do-i-create-a-restock-order` |
-| [Bagaimana cara memperbarui aplikasi Justmart?](videos/how-do-i-update-the-app/question.md) | `make faq-video q=how-do-i-update-the-app` |
-| [Bagaimana memasukkan stok yang sudah ada di toko?](videos/how-do-i-enter-existing-stock/question.md) | `make faq-video q=how-do-i-enter-existing-stock` |
-| [Bagaimana cara mengganti judul / nama toko yang tampil?](videos/how-do-i-change-the-shop-name/question.md) | `make faq-video q=how-do-i-change-the-shop-name` |
-| [Bagaimana cara mencetak label barcode produk?](videos/how-do-i-print-a-product-barcode-label/question.md) | `make faq-video q=how-do-i-print-a-product-barcode-label` |
-| [Pesanan yang sudah selesai, bisa dibatalkan?](videos/can-an-order-be-cancelled/question.md) | `make faq-video q=can-an-order-be-cancelled` |
-| [Bagaimana cara mengisi token tunnel Cloudflare?](videos/how-do-i-add-a-cloudflare-tunnel-token/question.md) | `make faq-video q=how-do-i-add-a-cloudflare-tunnel-token` |
+| Question | Rekam ulang | Di panduan |
+|---|---|---|
+| [Pesanan yang sudah selesai, bisa dibatalkan?](videos/can-an-order-be-cancelled/question.md) | `make faq-video q=can-an-order-be-cancelled` | Riwayat pesanan › Refund |
+| [Bagaimana cara mengisi token tunnel Cloudflare?](videos/how-do-i-add-a-cloudflare-tunnel-token/question.md) | `make faq-video q=how-do-i-add-a-cloudflare-tunnel-token` | Pengaturan › Akses jarak jauh |
+| [Bagaimana memasukkan stok yang sudah ada di toko?](videos/how-do-i-enter-existing-stock/question.md) | `make faq-video q=how-do-i-enter-existing-stock` | Batch › Mengimpor stok awal dari file |
+| [Bagaimana cara mencetak label barcode produk?](videos/how-do-i-print-a-product-barcode-label/question.md) | `make faq-video q=how-do-i-print-a-product-barcode-label` | Produk › Mencetak label barcode |

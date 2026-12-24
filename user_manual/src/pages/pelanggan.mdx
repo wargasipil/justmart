@@ -1,0 +1,60 @@
+# Pelanggan
+
+Data pembeli: nama, no. HP, alamat, dan catatan<Only type="pharmacy">, resep</Only>, serta piutang (penjualan tempo
+yang belum lunas).
+
+<Roles>
+  semua peran melihat dan menambah pelanggan. Hanya Pemilik dan Admin yang mengubah, mengarsipkan, dan melihat tab
+  Piutang.
+</Roles>
+
+## Mencari pelanggan
+
+Buka **Pelanggan** di menu. Cari dengan nama atau no. telepon di kotak **Cari nama / telepon**. Pelanggan yang sudah
+diarsipkan tidak tampil; buka **Filter** dan nyalakan **Tampilkan arsip** untuk melihatnya.
+
+<Shot name="pelanggan-daftar" alt="Daftar pelanggan dengan kotak cari dan tombol Tambah Pelanggan" />
+
+## Menambah pelanggan
+
+1. Tekan **Tambah Pelanggan**.
+2. Isi **Nama** (wajib). **Telepon**, **Alamat**, dan **Catatan** boleh diisi. Nama dan no. HP sudah cukup; no. HP
+   dipakai untuk mengirim struk lewat WhatsApp. Telepon hanya boleh berisi angka, spasi, dan + ( ) -.
+3. Tekan **Simpan**. Halaman pelanggan itu langsung terbuka.
+
+Di Kasir, pelanggan baru juga bisa dibuat langsung dari **Pilih pelanggan › Pelanggan baru** (lihat
+[Menjual di Kasir](kasir#memilih-pelanggan)).<Only type="pharmacy"> Di Resep baru, pasien baru dibuat dengan **Pasien
+baru**; pasien disimpan sebagai pelanggan.</Only>
+
+## Mengubah dan mengarsipkan
+
+Buka pelanggannya, lalu tekan **Ubah** untuk memperbaiki data, atau **Aksi lain › Arsipkan** untuk mengeluarkannya
+dari daftar aktif. Beberapa pelanggan sekaligus bisa diarsipkan: centang barisnya di daftar.
+
+<Note tone="warning">
+Pelanggan yang diarsipkan tidak bisa diaktifkan lagi. Penjualan lamanya tetap ada di Riwayat pesanan.
+</Note>
+
+## Halaman pelanggan
+
+Tab **Ringkasan** berisi telepon, alamat, catatan, dan tanggal pelanggan ditambahkan.<Only type="pharmacy"> Tab
+**Resep** berisi semua resep yang ditulis untuk pelanggan ini, dengan jumlah **Resep aktif** (masih bisa ditebus).</Only>
+
+Halaman pelanggan tidak memuat daftar belanjanya. Untuk melihat apa saja yang pernah dibeli seorang pelanggan, ketik
+namanya di kotak cari [Riwayat pesanan](pesanan) dan pilih periode **Semua waktu**.
+
+## Melihat dan menagih piutang
+
+Tab **Piutang** (Pemilik dan Admin) berisi penjualan tempo pelanggan ini yang belum lunas:
+
+- **Sisa piutang**: jumlah yang masih harus dibayar, dari berapa penjualan tempo.
+- **Lewat tempo**: bagian yang sudah melewati tanggal jatuh tempo.
+- **Jatuh tempo terlama**: tanggal jatuh tempo paling lama yang belum dibayar.
+- **Umur piutang**: sisa piutang dikelompokkan menurut umur penjualannya (0-30, 31-60, 61-90, dan lebih dari 90 hari).
+- Daftar penjualan dengan **Total**, **Dibayar**, **Sisa**, dan **Status** (**Belum lunas**, **Lewat tempo**, berapa
+  hari lagi jatuh tempo atau sudah lewat berapa hari).
+
+<Shot name="pelanggan-piutang" alt="Tab Piutang: sisa piutang, umur piutang, dan penjualan tempo yang belum lunas" />
+
+Tekan **Terima pembayaran** di baris penjualan untuk mencatat pembayaran; caranya sama dengan
+[menerima pembayaran tempo](pesanan#menerima-pembayaran-tempo) dari Riwayat pesanan.

@@ -20,7 +20,6 @@ import { customerText, payText, SaleStatusBadge } from "./parts/rows";
 import { useOrder, useRefundWindow, useUserNames } from "./queries";
 import { useOrderActions } from "./useOrderActions";
 import { K, LIST, moment, money, saleMoment } from "./words";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // OrderDetailPage is one sale (/orders/:id) as a document: the items on the
 // left with the payment under them (credit sales show the down payment,
@@ -34,7 +33,7 @@ export default function OrderDetailPage() {
   const navigate = useNavigate();
   const q = useOrder(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={
@@ -140,7 +139,7 @@ function SaleView({ s }: { s: Sale }) {
         </Alert.Root>
       )}
       <DetailPage.Tabs>
-      {tab === DETAILS_TAB ? (
+      <DetailPage.Panel value={DETAILS_TAB} plain>
       <DetailPage.Document
         side={
           <DetailPage.Card title={t(`${K}info`)} data-testid="card-info">
@@ -233,9 +232,8 @@ function SaleView({ s }: { s: Sale }) {
           <Fragment key={sec.id}>{sec.render(s)}</Fragment>
         ))}
       </DetailPage.Document>
-      ) : (
-        <HistoryTabPanel kind="sale" id={s.id} />
-      )}
+      </DetailPage.Panel>
+      <HistoryTabPanel kind="sale" id={s.id} />
       </DetailPage.Tabs>
       {dialogs}
     </DetailPage.Root>

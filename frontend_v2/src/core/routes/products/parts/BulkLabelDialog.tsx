@@ -95,8 +95,10 @@ function BulkForm({ products, onClose, onPrinted }: { products: readonly Product
         try {
           const res = await print.mutateAsync({ items: requestItems(lines, all), mode: wireMode(mode) });
           notify(t("v2.products.labels.sent", { count: res.labels, products: res.products }), "success");
-        } catch {
-          return false; // the global failed toast says why (printing off, no printer, over the cap)
+        } catch (err) {
+          // Why it failed (printing off, no printer, over the cap, a SKU too long).
+          notify.failed({ title: t("v2.productDetail.label.printFailed"), error: err });
+          return false;
         }
         onPrinted();
         onClose();

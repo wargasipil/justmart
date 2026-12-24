@@ -1,0 +1,67 @@
+# Kategori
+
+Kategori merapikan daftar <W k="product" />: untuk mencari, memfilter, dan membaca laporan. Ada dua tingkat:
+**<W k="group" />** dan **sub-kategori** di bawahnya.
+
+<Roles>
+  Pemilik dan Admin membuka halaman ini dan mengatur kategori. Semua peran melihat kategori di daftar dan halaman
+  <W k="product" />.
+</Roles>
+
+## Melihat kategori
+
+Buka **<W k="productCap" /> › Kategori**. Daftarnya berupa pohon: setiap <W k="group" /> (ikon map) dengan
+sub-kategorinya di bawahnya, keterangan, dan jumlah <W k="product" /> aktif. Jumlah di <W k="group" /> sudah termasuk
+<W k="product" /> di sub-kategorinya.
+
+<Shot name="kategori-daftar" alt="Daftar kategori: kelompok dengan sub-kategori, keterangan, dan jumlah produk" />
+
+- **Cari kategori** untuk menemukan nama.
+- **Aksi lain** (ikon titik tiga): **Atur kolom**, dan **Tampilan**: **Kategori aktif** atau **Kategori diarsipkan**.
+- Tekan satu kategori untuk membuka halamannya: **Ringkasan**, lalu **Isi**: daftar <W k="products" /> di kategori itu
+  dan, untuk <W k="group" />, daftar sub-kategorinya.
+
+## Menambah kategori
+
+1. Tekan **Tambah kategori**.
+2. Isi **Nama** (paling banyak 80 huruf).
+3. **Induk**: biarkan **— Tanpa induk (<W k="group" />)** untuk membuat <W k="group" /> baru, atau pilih
+   <W k="group" /> untuk membuat sub-kategori. Cara cepat: buka menu titik tiga sebuah <W k="group" />, lalu **Tambah
+   sub-kategori**.
+4. **Keterangan** (opsional, paling banyak 200 huruf), misalnya "Logo lingkaran biru".
+5. Tekan **Simpan**. Halaman kategori itu terbuka.
+
+<Only type="pharmacy">
+
+**Perlu resep** di kategori hanyalah penanda: tampil di daftar dan halaman kategori. Obat baru di kategori ini memakai
+nilai itu sebagai awal, tetapi aturan resep setiap obat tetap diatur di obat itu (lihat [Daftar obat](produk)).
+
+</Only>
+
+<Note tone="warning">
+Hanya dua tingkat: sub-kategori tidak bisa menjadi induk, dan <W k="group" /> yang sudah punya sub-kategori tetap
+<W k="group" />. Nama kategori tidak boleh sama dengan kategori aktif lain di tempat yang sama (di bawah induk yang
+sama).
+</Note>
+
+## Memasukkan <W k="product" /> ke kategori
+
+Kategori dipilih di formulir <W k="product" /> (**Tambah** atau **Ubah** di [Daftar <W k="products" />](produk)).
+<W k="productCap" /> boleh masuk ke <W k="group" /> langsung atau ke salah satu sub-kategorinya. Di daftar
+<W k="product" />, **Filter › Kategori** bisa memilih satu sub-kategori atau satu <W k="group" /> beserta semua
+sub-kategorinya.
+
+## Mengubah dan mengarsipkan kategori
+
+Buka kategorinya lalu tekan **Ubah**, atau pakai menu titik tiga di barisnya. Kategori tidak dihapus, tetapi
+diarsipkan: **Arsipkan** (merah, di menu titik tiga). Kategori yang diarsipkan tidak ditawarkan lagi saat menambah
+<W k="product" />.
+
+<Note tone="warning">
+Kategori yang masih berisi <W k="product" /> aktif tidak bisa diarsipkan: pindahkan dulu <W k="products" />-nya ke
+kategori lain. <W k="groupCap" /> yang masih punya sub-kategori aktif juga tidak bisa diarsipkan: pindahkan atau arsipkan dulu
+sub-kategorinya.
+</Note>
+
+Untuk memakainya lagi, pilih **Aksi lain › Tampilan › Kategori diarsipkan**, lalu **Pulihkan**. Sub-kategori hanya
+bisa dipulihkan bila <W k="group" /> induknya aktif, dan namanya belum dipakai kategori aktif lain di tempat yang sama.

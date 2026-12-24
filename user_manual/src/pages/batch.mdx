@@ -1,0 +1,130 @@
+# Batch
+
+Batch adalah stok per kedatangan barang: setiap batch punya nomor, tanggal kedaluwarsa, harga modal, pemasok, dan
+pabriknya. Kasir selalu menjual dari batch yang kedaluwarsanya paling dekat lebih dulu. Barang yang tidak kedaluwarsa
+(misalnya ember atau baterai) tetap punya batch, dengan tanda **Tidak kedaluwarsa**.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir melihat batch di tab Batch halaman
+  <W k="product" />, tanpa bisa mengubahnya.
+</Roles>
+
+## Melihat batch dan kedaluwarsa
+
+Buka **Inventori › Batch**. Daftar menunjukkan batch yang masih ada stok di gudang yang dipilih, kedaluwarsa paling
+dekat di atas: <W k="product" />, **No. batch**, **Kedaluwarsa**, **Sisa**, **Modal**, **Pemasok**, **Pabrik**, dan
+**Diterima**.
+
+<Shot name="batch-daftar" alt="Daftar batch: pilihan Perlu tindakan, tanda kedaluwarsa, dan tombol Musnahkan" />
+
+Pilihan **Kedaluwarsa** di atas daftar (dengan jumlahnya):
+
+- **Perlu tindakan** (pilihan awal): sudah kedaluwarsa atau kedaluwarsa dalam 30 hari.
+- **Kedaluwarsa**: tanggalnya sudah lewat. Batch yang kedaluwarsa hari ini masih dihitung berlaku.
+- **&lt; 1 bulan** (merah) dan **&lt; 3 bulan** (kuning): kedaluwarsa dalam 30 atau 90 hari.
+- **Semua**.
+
+Penyaring lain:
+
+- **Cari batch / <W k="product" />**.
+- **Tanggal**: **Semua tanggal**, atau rentang tanggal pada **Diterima** atau **Kedaluwarsa**.
+- **Gudang** (bila Anda punya lebih dari satu gudang): batch di gudang lain, tanpa mengganti gudang aktif Anda.
+- **Filter**: **Pemasok** dan **Pabrik**. Filter Pabrik menunjukkan stok dari satu pabrik, berguna untuk penarikan
+  barang.
+
+Tekan satu baris untuk membuka tab Batch <W k="product" />-nya. Menu titik tiga di baris berisi **Buka
+<W k="product" />**, **Koreksi stok**, **Retur ke pemasok**, dan **Musnahkan**. Batch yang dikembalikan ke pemasok
+dipilih dari halaman ini juga: lihat [Retur ke pemasok](retur-ke-pemasok).
+
+## Menambah stok tanpa restok (Tambah batch)
+
+Barang yang datang lewat pesanan diterima di [Restok](restok). **Tambah batch** untuk stok yang masuk tanpa pesanan:
+stok awal saat mulai memakai Justmart, barang pemberian, atau dus yang ditemukan.
+
+1. Tekan **Tambah batch**. Stoknya masuk ke gudang yang sedang ditampilkan halaman ini.
+2. Cari dan pilih **<W k="productCap" />** (nama atau SKU).
+3. Isi **Jumlah** dan pilih **Satuan** bila <W k="product" /> itu punya beberapa satuan, misalnya 2 dus. Di bawahnya
+   tertulis jumlahnya dalam satuan dasar ("= 80 pcs").
+4. **No. batch** (opsional), seperti tercetak di kemasan.
+5. **Kedaluwarsa**: tulis seperti di kemasan, misalnya 0327 (berarti 31 Maret 2027) atau 31/03/2027. Bila
+   <W k="product" /> diatur **Isi otomatis**, tanggal perkiraan sudah terisi; ganti dengan tanggal di kemasan. Tekan
+   **Tidak kedaluwarsa** untuk barang tanpa tanggal kedaluwarsa (**Isi tanggal** mengembalikan kolomnya).
+6. **Tanggal masuk** (tidak boleh setelah hari ini).
+7. **Harga modal per …**: harga untuk satuan yang dipilih, seperti di faktur (misalnya harga satu dus). Di bawahnya
+   tertulis modal per satuan dasar. Boleh 0 bila belum tahu, tetapi nilai stok dan laba memakai angka ini.
+8. **Pemasok** dan **Pabrik** (opsional). Pabrik dicatat untuk penarikan barang.
+9. Tekan **Simpan batch**.
+
+<Shot name="batch-tambah" alt="Jendela Tambah batch: produk, jumlah dan satuan, kedaluwarsa, dan harga modal per satuan" />
+
+<Only type="pharmacy">
+
+Obat yang perlu resep tidak pernah diisi tanggal otomatis, dan tidak boleh disimpan sebagai **Tidak kedaluwarsa**.
+
+</Only>
+
+## Mengimpor stok awal dari file
+
+Untuk memasukkan stok banyak <W k="product" /> sekaligus (misalnya saat pertama memakai Justmart), tekan **Impor
+stok** (di HP: menu titik tiga di atas). Stoknya masuk ke gudang yang sedang ditampilkan.
+
+1. **Pilih file**: CSV atau Excel (.xlsx), satu baris per batch. Kolom wajib **sku** dan **jumlah**; opsional
+   **satuan** (nama kemasan; kosong = satuan dasar), **modal** (per satuan dasar), **no_batch**, **kedaluwarsa** (seperti
+   di kemasan, misalnya 11/2027; kosong = tidak kedaluwarsa), dan **kode_pabrik**. **Unduh templat** memberi file
+   contoh.
+2. **Periksa**: setiap baris diperiksa tanpa menyimpan apa pun. Baris **Salah** menunjukkan alasannya (SKU tidak ada,
+   satuan tidak ada untuk <W k="product" /> itu, kode pabrik tidak ada, tanggal tidak terbaca).
+3. **Hasil**: jumlah **Dibuat** dan **Dilewati**.
+
+<Video name="how-do-i-enter-existing-stock" title="Memasukkan stok yang sudah ada di rak: Impor stok dari satu file" />
+
+<Note tone="warning">
+Baris dengan SKU dan no. batch yang sudah ada dilewati, jadi file yang sama aman diimpor ulang. Baris **tanpa** no.
+batch dibuat lagi setiap kali file diimpor: isi no. batch bila file mungkin diimpor dua kali. Satu file paling banyak
+5.000 baris.
+</Note>
+
+## Mengoreksi stok satu batch
+
+**Koreksi stok** menambah atau mengurangi stok satu batch tanpa [stok opname](stok-opname), misalnya setelah salah
+hitung. Buka dari menu titik tiga baris batch, atau dari tab Batch halaman <W k="product" /> (di sana tersedia juga
+batch yang stoknya kosong di sistem).
+
+1. Pilih **Koreksi**: **Tambah** atau **Kurangi**.
+2. Isi **Jumlah** dalam satuan dasar. Di bawahnya tertulis stok batch sebelum dan sesudah.
+3. Pilih **Alasan**: **Barang ditemukan**, **Salah hitung**, **Salah catat**, atau **Lainnya** (lalu tulis
+   **Catatan**).
+4. Tekan **Simpan koreksi**.
+
+Mengurangi paling banyak sebanyak stok batch itu di gudang itu. Koreksi tercatat di [Mutasi stok](mutasi-stok) sebagai
+**Penyesuaian**.
+
+## Memusnahkan barang kedaluwarsa atau rusak
+
+Batch yang sudah kedaluwarsa punya tombol merah **Musnahkan** di barisnya. Batch lain bisa dimusnahkan dari menu
+titik tiga barisnya.
+
+1. **Jumlah dimusnahkan**: awalnya semua stok batch itu di gudang ini; boleh dikurangi.
+2. **Alasan**: **Kedaluwarsa**, **Rusak**, **Hilang**, **Pencurian**, atau **Lainnya**.
+3. **Catatan** (opsional), lalu **Musnahkan**.
+
+<Note tone="warning">
+Stok yang dimusnahkan keluar dari gudang dan tercatat sebagai **Musnah** di [Mutasi stok](mutasi-stok). Tidak ada
+tombol untuk membatalkannya; bila salah, tambahkan lagi stoknya dengan **Koreksi stok**. Stok yang sudah kedaluwarsa
+tidak pernah dijual di Kasir, tetapi tetap terhitung di gudang sampai dimusnahkan atau diretur.
+</Note>
+
+## Membetulkan tanggal kedaluwarsa
+
+Bila tanggal kedaluwarsa salah ketik saat diterima, buka <W k="product" />-nya, tab **Batch**, lalu tekan ikon pensil
+**Ubah kedaluwarsa** di kolom kedaluwarsa. Isi **Kedaluwarsa baru** (atau nyalakan **Tidak kedaluwarsa**), tulis
+**Alasan** (wajib), lalu **Simpan kedaluwarsa**.
+
+- Tanggal bertanda **default** masih perkiraan dari pengaturan <W k="product" />, belum dicek di kemasan. Cek
+  kemasannya: menyimpan tanpa mengubah tanggal berarti mengonfirmasinya.
+- Setiap perubahan dicatat di **Riwayat perubahan** pada jendela yang sama: tanggal lama dan baru, siapa, kapan, dan alasannya.
+
+<Note tone="warning">
+Mengganti tanggal yang sudah lewat dengan tanggal yang belum lewat membuat stok yang tadinya kedaluwarsa bisa dijual lagi. Hanya Pemilik dan
+Admin yang bisa mengubah tanggal kedaluwarsa.
+</Note>

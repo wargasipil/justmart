@@ -33,6 +33,15 @@ func PaperDotsForWidth(chars int) int {
 	return Paper58Dots
 }
 
+// PaperMMForWidth maps the receipt width in characters to the paper's width
+// in millimetres (32 -> 58, 48 -> 80): what a person reads on the roll.
+func PaperMMForWidth(chars int) int {
+	if chars > 40 {
+		return 80
+	}
+	return 58
+}
+
 // LogoMaxHeight caps a logo's height at half the head width, so a square or
 // tall logo does not eat paper on every receipt: 192 dots (24 mm) on 58 mm,
 // 288 dots (36 mm) on 80 mm.

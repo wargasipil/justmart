@@ -12,54 +12,39 @@ pertanyaan yang diketik orang.
 ## Deskripsi
 
 ```
-Buka produknya, klik Cetak barcode. Barcode yang dicetak memakai SKU produk itu,
-jadi hasil cetakannya pasti terbaca waktu discan di kasir.
+Buka produknya, klik Cetak barcode. Barcode yang dicetak adalah SKU produk itu,
+jadi labelnya pasti terbaca waktu discan di Kasir. Tidak perlu kolom barcode
+tersendiri.
 
-Tidak perlu aplikasi barcode terpisah dan tidak perlu mendaftarkan kode baru:
-di Justmart, SKU produk ITU barcode-nya. Satu label memuat nama produk, barcode
-dari SKU, dan harga sesuai satuan yang dipilih. Label tidak memuat harga modal,
-jadi kasir pun boleh mencetaknya.
+SATU LABEL BERISI
+Nama produk, barcode dari SKU (dengan SKU tercetak di bawahnya), dan harga dari
+satuan yang dipilih. Tidak ada harga modal, jadi kasir pun boleh mencetak.
 
 LANGKAHNYA
-1. Buka Produk (di mode apotek namanya Obat), lalu klik produknya.
-2. Klik Cetak barcode di kanan atas.
-3. Harga yang ditampilkan: pilih satuannya. Label untuk box memuat harga box,
-   bukan harga per butir.
-4. Jumlah: berapa lembar label yang sama. Maksimal 100 sekali cetak.
-5. Cetak ke: pilih Printer termal atau Lembar label.
-6. Lihat Pratinjau, lalu klik Cetak.
+1. Buka Produk (di apotek: Obat), klik produknya.
+2. Klik Cetak barcode.
+3. Pilih satuan harga, jumlah label (paling banyak 100), Barcode atau QR.
+4. Pilih Printer termal (printer struk) atau Kertas A4 (kertas stiker, printer
+   biasa, paling banyak 6 label per baris).
+5. Klik Cetak.
 
-DUA TUJUAN CETAK
-Printer termal mengirim ke printer struk toko, printer yang sama dipakai kasir.
-Lembar label membuka dialog cetak browser untuk kertas stiker A4 di printer
-biasa (inkjet atau laser), lengkap dengan garis putus-putus sebagai panduan
-gunting. Kalau printer termal toko belum diatur, Lembar label tetap bisa dipakai.
+BANYAK PRODUK SEKALIGUS
+Di daftar Produk, centang produk-produknya, lalu Cetak label. Jumlah per produk
+bisa diatur; paling banyak 300 label sekali cetak.
 
-PANJANG SKU ITU ADA BATASNYA
-Kertas struk sempit, jadi barcode yang terlalu lebar tidak muat:
-kertas 58mm muat sekitar 12 karakter, kertas 80mm sekitar 21 karakter.
-Kalau SKU-nya lebih panjang, aplikasi menolak mencetak dan memberi tahu
-alasannya. Itu disengaja: printer termal tidak memberi peringatan apa pun kalau
-barcode kelewat lebar, dia memotong gambarnya, dan hasilnya stiker yang
-kelihatan normal tapi tidak terbaca sama sekali di kasir. Lebih baik ditolak
-sekarang daripada ketahuan berminggu-minggu kemudian di depan antrean pembeli.
-Untuk SKU pendek, garis barcode-nya otomatis dibuat lebih tebal sehingga makin
-gampang discan. Jalur Lembar label tidak punya batas panjang ini.
+QR ATAU BARCODE
+Isinya sama, yaitu SKU. QR hanya terbaca scanner 2D (kamera atau imager);
+scanner laser biasa hanya membaca barcode.
 
-KALAU TIDAK BISA DICETAK
-- SKU memuat karakter yang tidak bisa dibawa barcode: pakai huruf, angka, dan
-  tanda baca biasa saja.
-- SKU terlalu panjang untuk lebar kertas: pakai kertas 80mm, perpendek SKU, atau
-  cetak lewat Lembar label.
-- Satuan yang dipilih sudah diarsipkan: pilih satuan lain.
-- Printer termal belum diatur: atur di Pengaturan ▸ Pencetakan, atau pakai
-  Lembar label.
+SKU TERLALU PANJANG
+Kertas struk 58 mm muat SKU sekitar 12 karakter, 80 mm sekitar 21. SKU yang
+lebih panjang ditolak dengan alasannya ("Label tidak dapat dicetak ... terlalu
+panjang untuk barcode yang bisa dipindai di kertas 58 mm"), karena printer
+termal akan memotong barcode-nya diam-diam dan labelnya tidak bisa dipindai.
+Cetak lewat Kertas A4 (tanpa batas ini) atau perpendek SKU-nya.
 
-CATATAN
-Mencetak label tidak mengubah data apa pun, jadi aman diulang berapa kali pun.
-Tapi harga di label adalah harga saat dicetak: kalau harga jualnya diubah, cetak
-ulang labelnya. Semua peran boleh mencetak, yaitu Owner, Admin, Kasir, dan
-Apoteker.
+Mencetak label tidak mengubah data apa pun. Harga di label adalah harga saat
+dicetak: kalau harga jual diubah, cetak ulang labelnya.
 
 Video ini rekaman aplikasi yang benar-benar berjalan, bukan animasi.
 ```
@@ -68,8 +53,8 @@ Video ini rekaman aplikasi yang benar-benar berjalan, bukan animasi.
 
 ```
 cetak barcode produk, label barcode, label harga, barcode SKU, cetak label harga,
-printer termal, printer struk, kertas stiker, barcode toko, barcode apotek,
-aplikasi kasir, aplikasi apotek, manajemen stok, POS Indonesia, justmart
+QR code produk, printer termal, printer struk, kertas stiker, barcode toko,
+barcode apotek, aplikasi kasir, aplikasi apotek, POS Indonesia, justmart
 ```
 
 ## Catatan
@@ -80,9 +65,13 @@ aplikasi kasir, aplikasi apotek, manajemen stok, POS Indonesia, justmart
 - **Tanpa bab/timestamp.** Panjang rekaman berubah tiap kali direkam ulang, jadi
   timestamp yang di-hardcode langsung meleset.
 - Video ini **tanpa narasi suara**, jadi YouTube tidak punya transkrip untuk
-  diindeks — deskripsi inilah satu-satunya teks yang terbaca mesin. Karena itu
-  setiap istilah yang mungkin diketik orang ("label harga", "kertas stiker",
-  "printer termal", "SKU") sengaja muncul di dalamnya.
-- Thumbnail: `thumbnail.jpg` (varian **a**). Varian **b** memakai frame barcode
-  kepanjangan beserta pesan penolakannya — pakai itu kalau kaitnya mau dibuat
-  dari kesalahannya, bukan dari langkahnya.
+  diindeks: deskripsi inilah satu-satunya teks yang terbaca mesin.
+- Direkam ulang di tampilan baru (Justmart v2) oleh `make faq-video`, di toko
+  contoh "Toko Sinar Jaya" (`justdev faq-shop`), bukan data toko sungguhan.
+- Istilah yang mungkin diketik orang ("label harga", "kertas stiker", "printer
+  termal", "SKU", "QR") sengaja muncul di deskripsi.
+- Printer termal di rekaman adalah printer tiruan (penerima TCP di toko
+  contoh), jadi "label dikirim ke printer" sungguhan terjadi tanpa kertas.
+- Thumbnail: `thumbnail.jpg` (varian **a**): pratinjau label, kait "SKU =
+  BARCODE". Varian **b** memakai penolakan SKU kepanjangan (toast merah) dengan
+  kait "SKU PENDEK"; pakai itu kalau kaitnya mau dibuat dari kesalahannya.

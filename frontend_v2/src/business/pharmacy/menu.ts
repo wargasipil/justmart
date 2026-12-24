@@ -37,3 +37,6 @@ export const roles: Pack["roles"] = {
 export const brand: Pack["brand"] = { icon: Pill, favicon: "/favicon-pharmacy.svg", nameKey: "app.pharmacyName" };
 
 export const features: Pack["features"] = { prescriptions: true, expiredLotsUnsellable: true };
+
+// The apotek manual (/manual/apotek): Resep has its own page there.
+export const manual: Pack["manual"] = { variant: "apotek", pages: { prescriptions: "resep" } };

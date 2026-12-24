@@ -1,0 +1,75 @@
+# Mulai memakai Justmart
+
+Justmart adalah aplikasi kasir dan stok untuk <W k="shop" /> Anda: menjual di kasir, mencatat <W k="product" /> dan
+stoknya, membeli dari pemasok, dan melihat uang yang masuk dan keluar. Panduan ini menjelaskan setiap layar dengan
+kata-kata yang sama dengan yang Anda lihat di aplikasi.
+
+## Masuk
+
+1. Buka Justmart di browser, di alamat yang dipakai <W k="shop" /> Anda.
+2. Isi **Email** dan **Kata sandi** akun Anda.
+3. Tekan **Masuk**.
+
+<Shot name="masuk" alt="Halaman masuk: Email, Kata sandi, lalu Masuk" />
+
+Setelah masuk, Justmart membuka **Dasbor**. Akun dibuat oleh Pemilik di halaman [Pengguna](pengguna); Anda tidak bisa
+mendaftar sendiri.
+
+<Note tone="warning">
+Salah kata sandi berkali-kali membuat Justmart menolak sebentar: "Terlalu banyak percobaan. Tunggu sebentar, lalu coba
+lagi." Akun yang dinonaktifkan Pemilik tidak bisa masuk sama sekali.
+</Note>
+
+### Lupa kata sandi
+
+Tekan **Lupa kata sandi?** di halaman masuk. Anda perlu **token** dari Pemilik: Pemilik membuatnya di
+**Pengguna › Kata sandi › Buat token**. Token berlaku 24 jam dan hanya bisa dipakai sekali. Isi token, buat kata sandi
+baru (minimal 8 karakter, berisi huruf dan angka), lalu tekan **Simpan kata sandi** dan masuk lagi.
+
+## Peran pengguna
+
+Setiap pengguna punya satu peran. Peran menentukan menu yang terlihat dan apa yang boleh dilakukan; menu yang tidak
+boleh dibuka tidak ditampilkan sama sekali.
+
+<Only type="pharmacy">
+
+| Peran | Untuk siapa | Yang bisa dibuka |
+| --- | --- | --- |
+| **Pemilik** | Pemilik apotek | Semua menu, termasuk Pengguna, Gudang, dan Pengaturan. |
+| **Admin** | Pengelola harian | Semua menu kecuali Pengguna, Gudang, dan Pengaturan: Kasir, pesanan, obat, inventori, restok, laporan, dan Kas & bank. |
+| **Apoteker** | Apoteker yang menulis resep | Dasbor, Kasir, Riwayat pesanan, Obat (melihat), Pindah stok (meminta), Pelanggan, dan **Resep**. |
+| **Kasir** | Petugas kasir | Dasbor, Kasir, Riwayat pesanan, Obat (melihat), Pindah stok (meminta), dan Pelanggan. |
+
+</Only>
+
+<Only type="retail">
+
+| Peran | Untuk siapa | Yang bisa dibuka |
+| --- | --- | --- |
+| **Pemilik** | Pemilik toko | Semua menu, termasuk Pengguna, Gudang, dan Pengaturan. |
+| **Admin** | Pengelola harian | Semua menu kecuali Pengguna, Gudang, dan Pengaturan: Kasir, pesanan, produk, inventori, restok, laporan, dan Kas & bank. |
+| **Kasir** | Petugas kasir | Dasbor, Kasir, Riwayat pesanan, Produk (melihat), Pindah stok (meminta), dan Pelanggan. |
+
+</Only>
+
+Hanya Pemilik yang mengubah peran seseorang, di halaman [Pengguna](pengguna). Setiap peran melihat harga beli
+<W k="product" />; hanya Pemilik dan Admin yang boleh mengubah data <W k="product" />.
+
+## Menu dan layar
+
+Di komputer, menu ada di sisi kiri. Di sebelah lonceng di bar atas ada **gudang aktif**: stok, kasir, dan daftar yang
+Anda lihat mengikuti gudang ini. Tekan nama gudang untuk menggantinya (hanya gudang yang boleh Anda buka).
+
+<Shot name="beranda" alt="Dasbor dengan menu di kiri dan gudang aktif di bar atas" />
+
+Di ponsel, menu ada di bar bawah: tombol tengah membuka semua menu, tombol kanan **Akun** membuka profil Anda.
+
+## Notifikasi
+
+Lonceng di bar atas berisi hal yang perlu Anda tindak lanjuti. Isinya tergantung peran Anda. Tekan satu notifikasi
+untuk membuka halamannya.
+
+## Bantuan di setiap halaman
+
+- Menu **Panduan** membuka panduan ini di tab baru.
+- Tombol **?** di bar atas setiap halaman membuka bagian panduan untuk halaman yang sedang Anda buka.

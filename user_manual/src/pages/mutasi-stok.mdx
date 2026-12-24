@@ -1,0 +1,55 @@
+# Mutasi stok
+
+Mutasi stok adalah catatan setiap barang yang masuk dan keluar gudang: penjualan, penerimaan, pindah stok, opname,
+koreksi, retur, dan pemusnahan. Catatan ini tidak bisa diubah atau dihapus; stok setiap batch adalah jumlah semua
+mutasinya.
+
+<Roles>
+  Pemilik dan Admin membuka halaman ini. <Only type="pharmacy">Apoteker dan </Only>Kasir melihat mutasi satu
+  <W k="product" /> di tab Mutasi stok halaman <W k="product" />.
+</Roles>
+
+## Melihat mutasi
+
+Buka **Inventori › Mutasi**. Daftar menunjukkan mutasi gudang yang dipilih, terbaru di atas: **Waktu**,
+**<W k="productCap" /> · batch**, **Jenis**, **Oleh** (siapa), **Jumlah** (hijau = masuk, merah = keluar), dan
+**Sisa** (stok batch itu di gudang ini sesudah mutasi). Di HP, mutasi dikelompokkan per hari.
+
+<Shot name="mutasi-stok" alt="Mutasi stok: periode Hari ini, jenis, jumlah masuk dan keluar, dan sisa" />
+
+Tekan satu baris untuk membuka tab Mutasi stok <W k="product" />-nya.
+
+## Jenis mutasi
+
+- **Jual**: terjual di [Kasir](kasir).
+- **Terima**: barang masuk dari [Restok](restok), [Tambah batch, atau Impor stok](batch).
+- **Pindah masuk** dan **Pindah keluar**: [pindah stok](pindah-stok) antar gudang; satu pindah stok membuat keduanya,
+  satu di setiap gudang.
+- **Opname**: selisih hasil [stok opname](stok-opname) yang disesuaikan.
+- **Penyesuaian**: [Koreksi stok](batch#mengoreksi-stok-satu-batch).
+- **Retur**: barang yang dikembalikan ke stok saat [refund](pesanan#refund-pengembalian-barang).
+- **Retur ke pemasok**: barang yang dikirim kembali ke [pemasok](retur-ke-pemasok).
+- **Musnah**: barang yang [dimusnahkan](batch#memusnahkan-barang-kedaluwarsa-atau-rusak), dari halaman Batch atau dari
+  opname.
+
+## Menyaring mutasi
+
+- **Cari <W k="product" /> / batch**.
+- **Periode**: **Hari ini** (pilihan awal), **7 hari**, **30 hari**, **Semua waktu**, atau **Pilih tanggal…** untuk
+  rentang sendiri. Bila daftar kosong, pilih periode yang lebih panjang.
+- **Jenis**: satu jenis mutasi. Opname dan Penyesuaian disaring bersama sebagai **Opname / penyesuaian**.
+- **Gudang** (bila Anda punya lebih dari satu gudang): mutasi gudang lain, tanpa mengganti gudang aktif Anda.
+
+Di HP, periode, jenis, dan gudang ada di satu tombol filter.
+
+## Mengekspor mutasi
+
+**Lainnya › Ekspor CSV** mengunduh semua mutasi yang cocok dengan saringan (semua halaman, bukan hanya yang terlihat):
+waktu, <W k="product" />, SKU, no. batch, kedaluwarsa, gudang, jenis, jumlah, satuan, sisa setelahnya, oleh, dan
+catatan. Bila hasilnya terlalu banyak untuk satu file, Justmart memberi tahu berapa yang terunduh; persempit periode
+untuk sisanya.
+
+<Note>
+Mutasi tidak bisa dihapus. Untuk membetulkan stok yang salah, buat mutasi baru: [Koreksi stok](batch), atau hitung
+ulang lewat [stok opname](stok-opname).
+</Note>

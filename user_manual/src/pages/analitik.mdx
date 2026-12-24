@@ -1,0 +1,55 @@
+# Analitik
+
+Angka penjualan, HPP (harga pokok penjualan), profit, dan stok untuk periode yang Anda pilih, dalam grafik atau tabel.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir melihat penjualannya sendiri di [Dasbor](dasbor).
+</Roles>
+
+## Membaca angka utama
+
+Buka **Analitik** di menu. Di atas ada angka utama periode yang dipilih, masing-masing dibanding periode sebelumnya
+yang sama panjang (misalnya "vs 14 hari sebelumnya"):
+
+- **Terjual**: nilai penjualan.
+- **HPP**: harga beli barang yang terjual, dari batch yang benar-benar diambil.
+- **Profit**: Terjual dikurangi HPP.
+- **Rata-rata / hari**.
+- **Refund**: nilai penjualan yang di-refund, dan berapa penjualannya.
+
+<Shot name="analitik" alt="Analitik tampilan Harian: angka utama dan grafik terjual dan profit per hari" />
+
+<Note>
+Refund dicatat pada hari refund dilakukan, bukan pada hari penjualannya. Jadi angka hari yang sudah lewat tidak
+berubah; hari refund bisa menunjukkan angka minus.
+</Note>
+
+## Memilih periode dan tampilan
+
+- **Periode**: Hari ini, 7 hari terakhir, 14 hari terakhir (bawaan), 30 hari terakhir, Bulan ini, Bulan lalu, 90 hari
+  terakhir, atau **Rentang sendiri** (**Pilih tanggal**). Rentang paling panjang 366 hari.
+- Tiga tampilan:
+  - **Harian**: penjualan per periode. **Kelompokkan per** Hari, Minggu, atau Bulan.
+  - **Produk**: <W k="products" /> yang terjual, diurutkan menurut nilai, dengan jumlah terjual, profit, margin, dan
+    stok sekarang (ditandai **Menipis**, **Habis**, atau **Kedaluwarsa &lt; 30 hr**). Bila banyak, hanya yang teratas
+    menurut nilai yang ditampilkan.
+  - **Pengguna**: penjualan, profit, dan rata-rata transaksi per kasir.
+- **Grafik** atau **Tabel**: cara menampilkan angka yang sama.
+
+<Shot name="analitik-produk" alt="Analitik tampilan per barang: terjual, nilai, profit, margin, stok" />
+
+## Menyaring
+
+Tekan **Filter** untuk melihat satu **Kasir**, satu <W k="product" />, atau satu **Pelanggan**. Filter
+<W k="product" /> dan pelanggan tidak bisa dipakai bersamaan: memilih satu menghapus yang lain. Beberapa angka tidak
+bisa disaring per <W k="product" /> atau per pelanggan (misalnya jumlah transaksi dan refund); Analitik menuliskannya
+di bawah angka itu. **Hapus semua filter** mengembalikan semuanya.
+
+## Kolom dan ekspor
+
+Di **Lainnya**:
+
+- **Kolom**: pilih kolom tabel yang ditampilkan.
+- **Ekspor CSV**: unduh baris tampilan ini sebagai file CSV (bisa dibuka di Excel).
+
+Untuk laporan keuangan resmi (laba rugi, posisi keuangan), buka [Laporan keuangan](laporan-keuangan).

@@ -33,6 +33,7 @@ func serve(ctx context.Context, cmd *cli.Command) error {
 		server.BuildVersion(version),
 		server.SPAHandler(web.Handler()),
 		server.LegacySPAHandler(web.LegacyHandler()),
+		server.ManualFS(web.ManualFS()),
 	)
 	if err != nil {
 		if code := upgrade.ExitCodeOf(err); code != 1 {

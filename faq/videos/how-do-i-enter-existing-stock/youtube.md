@@ -1,96 +1,78 @@
-# YouTube — how-do-i-enter-existing-stock
+# YouTube
 
-Assets: `tutorial.webm` (102 s, no narration) · `thumbnail.jpg` (variant a)
+## Judul (pilih satu)
 
-## Title
+1. **Cara Input Stok Awal ke Aplikasi Kasir (Impor CSV)** (49)
+2. **Pindah dari Buku Catatan: Masukkan Stok Lama Sekali Unggah** (59)
+3. **Stok Sudah di Rak? Jangan Bikin Restok, Impor Saja** (51)
 
-Front-loaded with what a shop owner actually types into search ("cara input stok
-awal"), no brand name — the channel name already sits under the title.
+Pilihan 1 paling aman: yang diketik pemilik toko di pencarian ("cara input stok
+awal") ada di depan, tanpa nama merek.
 
-**Primary (49 chars)**
-
-> Cara Input Stok Awal ke Aplikasi Kasir (Impor CSV)
-
-**Alternates**
-
-> Stok Lama di Rak, Cara Memasukkannya Sekali Unggah   (50)
-> Impor Stok Awal: 1 File CSV, Tanpa Order Restock     (48)
-
-## Description
-
-The first two lines are all that show before "Selengkapnya", so they carry the
-answer. **These videos have no narration**, so YouTube has no transcript to
-index — every term someone might search has to appear in this text.
+## Deskripsi
 
 ```
-Barang yang sudah ada di rak tidak perlu dibeli ulang lewat order restock. Pakai
-Impor Stok di halaman Batch: satu file CSV, semua stok awal masuk sekaligus.
+Barang yang sudah ada di rak tidak perlu dibeli lagi, cukup dicatat. Pakai Impor
+stok di halaman Batch: unggah satu file (CSV atau Excel) berisi isi rak Anda
+sekarang. Tidak perlu membuat restok, dan tidak menimbulkan utang ke pemasok.
 
-Video ini merekam aplikasi Justmart yang sebenarnya — bukan animasi, bukan
-mockup. Termasuk apa yang terjadi kalau file yang sama diimpor dua kali.
+LANGKAHNYA
+1. Buka Inventori ▸ Batch, klik Impor stok.
+2. Unduh templat, isi di Excel atau Google Sheets, lalu pilih filenya.
+3. Periksa: setiap baris diberi status Baru, Dilewati, atau Salah beserta
+   alasannya. Belum ada yang tersimpan.
+4. Klik Impor. Baris yang salah tidak ikut.
+5. Hasil: jumlah Dibuat dan Dilewati.
 
-CARANYA
-1. Pastikan produknya sudah ada di katalog (Produk > Impor CSV kalau masih kosong).
-   Baris CSV dicocokkan lewat SKU.
-2. Cek gudang aktif di kanan atas — stok masuk ke gudang itu.
-3. Buka Inventaris > Batch, klik Impor Stok.
-4. Klik Unduh templat, isi di Excel atau Google Sheets.
-5. Klik Pilih file CSV. Semua baris ditampilkan dulu beserta statusnya.
-6. Klik Impor. Muncul ringkasan: X dibuat, Y dilewati, Z error.
-
-KOLOM CSV
-sku          wajib, harus sama persis dengan SKU produk
-quantity     wajib, bilangan bulat lebih dari 0
-unit         opsional, nama paket (mis. box). 5 box isi 100 = 500 unit dasar
-cost         opsional, harga modal PER UNIT DASAR (per tablet, bukan per box)
-batch_number opsional, tapi sangat disarankan diisi
-expiry_date  opsional, format YYYY-MM-DD. Kosong = tidak kedaluwarsa
-
-Nama kolom boleh bahasa Indonesia: jumlah, satuan, harga, modal, kedaluwarsa.
+KOLOMNYA
+Wajib: sku dan jumlah. Boleh kosong: satuan (misal dus), modal per satuan dasar,
+no_batch, kedaluwarsa (seperti di kemasan: 0327 atau 12/2027), kode_pabrik.
+Produknya harus sudah ada di katalog; stok masuk ke gudang yang sedang aktif.
 
 KALAU FILE DIIMPOR DUA KALI
-Baris yang ada nomor batch-nya akan DILEWATI, jadi aman diulang.
-Baris TANPA nomor batch akan dibuat lagi — stoknya jadi dobel.
-Karena itu isilah batch_number. Kalau sudah terlanjur dobel, betulkan lewat Stok
-opname.
+Baris yang punya nomor batch dikenali dan dilewati, jadi stok tidak dobel.
+Baris tanpa nomor batch dibuat lagi setiap kali impor. Karena itu, isi no_batch.
+Kalau sudah terlanjur dobel, betulkan lewat Stok opname.
 
-KALAU ADA BARIS YANG GAGAL
-Impor bersifat per baris: satu baris rusak tidak membatalkan yang lain.
-- product not found for this SKU: SKU belum ada di katalog
-- unit tidak ditemukan: nama satuan tidak cocok dengan satuan produk
-- quantity harus bilangan bulat lebih dari 0
-- expiry_date harus YYYY-MM-DD (mis. 2027-12-31, bukan 31/12/2027)
-- Kolom wajib hilang: baris judul CSV tidak sesuai templat
+SATU BARIS SALAH TIDAK MEMBATALKAN YANG LAIN
+SKU yang tidak ada di katalog, satuan yang salah, atau tanggal yang tidak
+terbaca hanya menahan baris itu. Unduh baris yang salah, betulkan, impor lagi.
 
-CATATAN
-- Impor Stok tidak membuat utang ke pemasok dan tidak membuat PO maupun faktur.
-  Untuk barang yang baru dibeli, pakai Restok.
-- Batch hasil impor tidak punya pemasok, dan tanggal terimanya hari impor.
-- Hanya Owner dan Admin yang bisa mengimpor stok.
-- Satu kali impor menampung sampai 5.000 baris.
-- Setelah impor, stok langsung siap dijual di Kasir dan mengikuti antrean FEFO
-  (yang paling dekat kedaluwarsa terjual lebih dulu).
+Hanya Pemilik dan Admin yang bisa mengimpor stok. Batch hasil impor tidak punya
+pemasok: ini saldo awal, bukan pembelian.
 
-Justmart — aplikasi kasir dan stok untuk toko dan apotek.
+Video ini rekaman aplikasi yang benar-benar berjalan, bukan animasi.
 ```
 
-**No chapters or timestamps.** Recording length varies run to run (this take is
-102 s; an identical earlier take was 103 s), so hardcoded times go stale on the
-next re-record.
-
-## Tags
+## Tag
 
 ```
-stok awal, cara input stok awal, impor stok, impor csv, stok opname, aplikasi kasir,
-aplikasi stok barang, aplikasi apotek, manajemen stok toko, saldo awal stok,
-input stok barang, aplikasi kasir toko, software apotek, justmart, batch stok,
-nomor batch, kedaluwarsa, pindah dari catatan manual, stok dobel
+stok awal, cara input stok awal, impor stok, impor csv, impor excel, stok opname,
+aplikasi kasir, aplikasi stok barang, aplikasi apotek, manajemen stok toko, saldo
+awal stok, input stok barang, nomor batch, kedaluwarsa, stok dobel, justmart
 ```
 
-## Pinned comment
+## Komentar yang disematkan
 
 ```
-Ringkasan tertulis + tabel penyebab baris gagal ada di FAQ. Kalau stok Anda
-sudah terlanjur dobel karena file diimpor dua kali, betulkan lewat Stok opname —
-hitung ulang fisiknya dan biarkan sistem yang menyesuaikan.
+Ringkasan tertulis + tabel penyebab baris salah ada di FAQ dan di Panduan
+aplikasi (Batch ▸ Mengimpor stok awal dari file). Kalau stok sudah terlanjur
+dobel karena file diimpor dua kali, betulkan lewat Stok opname: hitung ulang
+fisiknya dan biarkan sistem yang menyesuaikan.
 ```
+
+## Catatan
+
+- **Tanpa `<` dan `>`** di judul, deskripsi, dan tag. YouTube membaca kurung
+  sudut sebagai markup dan diam-diam memotong teks di sekitarnya, padahal
+  langkah-langkah di sini semuanya berupa jalur menu. Pakai `▸` atau tulis biasa.
+- **Tanpa bab/timestamp.** Panjang rekaman berubah tiap kali direkam ulang, jadi
+  timestamp yang di-hardcode langsung meleset.
+- Video ini **tanpa narasi suara**, jadi YouTube tidak punya transkrip untuk
+  diindeks: deskripsi inilah satu-satunya teks yang terbaca mesin.
+- Direkam ulang di tampilan baru (Justmart v2) oleh `make faq-video`, di toko
+  contoh "Toko Sinar Jaya" (`justdev faq-shop`), bukan data toko sungguhan.
+- Thumbnail: `thumbnail.jpg` (varian **a**): langkah Periksa, baris hijau Baru
+  di samping satu baris merah Salah, kait "UNGGAH SEKALI". Varian **b** memakai
+  impor ulang file yang sama (baris berbatch dilewati) dengan kait "ISI NO.
+  BATCH"; pakai itu kalau kaitnya mau dibuat dari stok dobel.

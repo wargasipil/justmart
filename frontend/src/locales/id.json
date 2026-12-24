@@ -393,7 +393,7 @@
       "voided": "Dibatalkan",
       "reason": "Alasan",
       "reasonPlaceholder": "mis. terinput dua kali",
-      "warning": "Stok di bawah ini akan dihapus dari gudang dan order restock dibuka kembali, seolah pengiriman tidak pernah dicatat. Hanya bisa selama stoknya belum terpakai. Kalau barangnya memang dikembalikan ke pemasok, buat retur pembelian saja.",
+      "warning": "Stok di bawah ini akan dihapus dari gudang dan order restock dibuka kembali, seolah pengiriman tidak pernah dicatat. Hanya bisa selama stoknya belum terpakai. Kalau barangnya memang dikembalikan ke pemasok, buat Retur ke pemasok saja.",
       "done": "Penerimaan dibatalkan"
     },
     "edit": {
@@ -1601,9 +1601,9 @@
       "duplicateLine": "Baris penerimaan muncul lebih dari sekali pada retur ini",
       "noBatch": "Baris penerimaan tidak punya batch untuk diretur",
       "accountRequired": "Pilih akun asal uang. Hanya Pemilik yang bisa mencatat pembayaran di luar akun.",
-      "receiptLotConsumed": "Stok ini sudah terpakai, jadi penerimaan tidak bisa dibatalkan lagi. Buat retur pembelian saja.",
+      "receiptLotConsumed": "Stok ini sudah terpakai, jadi penerimaan tidak bisa dibatalkan lagi. Buat Retur ke pemasok saja.",
       "receiptLotInStocktake": "Stok ini sedang dipakai di stok opname yang masih terbuka. Hapus dulu dari opname.",
-      "receiptCancelPoClosed": "Order restock ini sudah lunas. Buat retur pembelian saja.",
+      "receiptCancelPoClosed": "Order restock ini sudah lunas. Buat Retur ke pemasok saja.",
       "receiptAlreadyVoided": "Penerimaan ini sudah dibatalkan",
       "poNotReceivable": "Hanya order restock yang sudah dikirim atau diterima sebagian yang bisa menerima barang",
       "receiveExceedsRemaining": "Tidak bisa menerima melebihi sisa yang belum diterima pada order ini",

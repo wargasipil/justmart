@@ -5,7 +5,7 @@
   and run with no PostgreSQL, no services, and no install step:
 
     dist\justmart-portable-<version>\
-      justmart.exe          (web UI at / + old screens at /lama + migrations embedded)
+      justmart.exe          (web UI at / + old screens at /lama + manual at /manual + migrations embedded)
       config.yaml           (SQLite; host 127.0.0.1; generated JWT secret)
       Start Justmart.bat    (launcher: runs the exe, opens the browser)
       README.txt
@@ -78,7 +78,8 @@ if ($SkipExeBuild -and (Test-Path $exe)) {
   # NOTE: $ErrorActionPreference="Stop" only catches cmdlet errors, NOT native-exe
   # exit codes. Check $LASTEXITCODE after each tool so a failed build can never be
   # silently packaged as if it succeeded.
-  # frontend_v2 at / and the old screens at /lama (embed-web.ps1, = Makefile embed-web).
+  # frontend_v2 at /, the old screens at /lama and the user manual at /manual
+  # (embed-web.ps1, = Makefile embed-web).
   . (Join-Path $here "embed-web.ps1")
   Build-EmbeddedWeb $root
   Push-Location (Join-Path $root "backend")

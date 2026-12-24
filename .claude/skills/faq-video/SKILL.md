@@ -67,9 +67,16 @@ Indonesian, aimed at a shop owner, not a developer. Structure that works:
 
 ## Phase 3 — The recorder
 
-`frontend/tests/faq/<slug>.spec.ts`. Copy the reference recorder
-([can-an-accepted-restock-be-cancelled.spec.ts](../../../frontend/tests/faq/can-an-accepted-restock-be-cancelled.spec.ts))
-— it is the template, not just an example.
+`frontend_v2/tests/faq/<slug>.rec.ts` (frontend_v2 = the screens shops run). Copy
+the reference recorder
+([can-an-order-be-cancelled.rec.ts](../../../frontend_v2/tests/faq/can-an-order-be-cancelled.rec.ts))
+— it is the template, not just an example. It records against a throwaway shop
+(`justdev faq-shop`, a small retail demo seeded fresh per run, with a printer
+sink), so seed what the scenario needs with `rpc(...)` backstage; nothing needs
+cleaning up. Call `stage.mark("<name>")` at the moments a thumbnail
+(`Variant.mark`) or the manual's poster (`"poster"`) should show, BEFORE the
+spotlight dims the page. (The old screens' `frontend/tests/faq/*.spec.ts`
+recorders remain for unported questions only: `make faq-video-lama`.)
 
 Shape:
 
@@ -136,9 +143,12 @@ Then record:
 make faq-video q=<slug>
 ```
 
-It starts the backend and Vite itself, waits for both, and tears them down after
-— nothing to set up, nothing left running. Needs
-`JUSTMART_TEST_OWNER_PASSWORD` matching `config.yaml` `bootstrap.owner_password`.
+It builds frontend_v2 + `bin/justdev`, starts the faq-shop on 127.0.0.1:18190,
+records, and stops it: nothing to set up, nothing left running, no password
+(recorders sign in over the API). Then put the video in its manual page: a
+`<Video name="<slug>" title="…" />` in the section it answers, and
+`python faq/tools/make_manual_video.py <slug>` (docs/manual.md "FAQ videos in
+the manual").
 
 ## Phase 4 — Watch the take (do not skip)
 
@@ -226,4 +236,6 @@ re-implement them, and do not undo them.
       tags; `faq/README.md` table updated.
 - [ ] No leftover dev servers (the config handles this — verify if you started
       any by hand).
-- [ ] `npx tsc --noEmit` passes in `frontend/`.
+- [ ] `npx tsc -p tests/tsconfig.json` passes in `frontend_v2/`.
+- [ ] The video plays in its manual page (`<Video>`, `make_manual_video.py`,
+      `user_manual/src/videos.test.ts` updated).

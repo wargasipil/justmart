@@ -36,6 +36,8 @@ export default defineConfig({
     // and strips the prefix itself, so the proxy does not rewrite.
     proxy: {
       "/api": { target: process.env.JUSTMART_API ?? "http://127.0.0.1:8080", changeOrigin: true },
+      // The user manual is served by the backend too (/manual/apotek, /manual/toko).
+      "/manual": { target: process.env.JUSTMART_API ?? "http://127.0.0.1:8080", changeOrigin: true },
     },
   },
   test: {

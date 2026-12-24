@@ -121,3 +121,37 @@ func TestV2Settings_BranchesListAndAdd(t *testing.T) {
 	p.ExpectURL(`/warehouses/` + other.ID + `$`)
 	san_e2e.Expect(p.Role("heading", other.Name).First()).ToBeVisible()
 }
+
+// acceptance: SET-22
+func TestV2Settings_SavedTunnelTokenLeavesNoUnsavedChange(t *testing.T) {
+	t.Parallel()
+	s := NewShop(t, V2())
+	p := s.OwnerPage(t)
+	p.Goto("/settings?section=remote")
+	field := p.CSS("#set-token")
+	san_e2e.Expect(field).ToBeVisible()
+
+	// The whole cloudflared command is refused on the field; nothing is saved.
+	field.Fill("cloudflared.exe service install eyJhIjoiY29udG9oLXRva2VuLXBhbHN1In0")
+	p.TestID("settings-save").Click()
+	san_e2e.Expect(p.Text("/^Isi tokennya saja/").First()).ToBeVisible()
+
+	// The token alone is saved, and the page is clean again: the token is
+	// write-only (never read back), so the field empties and no "1 perubahan
+	// belum disimpan" bar is left behind.
+	field.Fill("eyJhIjoiY29udG9oLXRva2VuLXBhbHN1IiwidCI6IjEyMzQifQ")
+	bar := p.TestID("settings-unsaved-bar")
+	san_e2e.Expect(bar).ToContainText("1 perubahan")
+	p.TestID("settings-save").Click()
+	san_e2e.Expect(p.Text("Pengaturan disimpan").First()).ToBeVisible()
+	san_e2e.Expect(bar).ToBeHidden()
+	san_e2e.Expect(field).ToHaveValue("")
+	san_e2e.Expect(p.Text("/^Tersimpan: /").First()).ToBeVisible()
+	san_e2e.Expect(p.Role("button", "Hapus token")).ToBeVisible()
+
+	r := rpc(s.As.Settings.GetTunnelSettings(context.Background(),
+		connect.NewRequest(&settingsv1.GetTunnelSettingsRequest{}))).Must(t, "GetTunnelSettings")
+	if !r.GetConfigured() {
+		t.Fatal("the token was not saved")
+	}
+}

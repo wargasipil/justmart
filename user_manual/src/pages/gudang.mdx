@@ -1,0 +1,87 @@
+# Gudang
+
+Gudang adalah tempat stok disimpan: toko, ruang cadangan, atau cabang. Setiap gudang punya stoknya sendiri, dan setiap
+penjualan, penerimaan, opname, dan koreksi tercatat di satu gudang.
+
+<Roles>
+  Pemilik mengatur gudang dan siapa yang boleh bekerja di mana. Semua peran bisa berpindah di antara gudang yang boleh
+  mereka buka.
+</Roles>
+
+## Melihat gudang
+
+Buka **Gudang** di menu. Daftarnya menunjukkan setiap gudang dengan **Jenis <W k="product" />**
+(yang ada stoknya), **Nilai stok** (dengan harga beli), **Perhatian** (berapa yang menipis, segera kedaluwarsa, atau
+sudah kedaluwarsa; "Stok aman" bila tidak ada), dan **Status**. Gudang **Utama** bertanda.
+
+<Shot name="gudang-daftar" alt="Daftar gudang: gudang utama dan cabang, jenis produk, nilai stok, dan yang perlu perhatian" />
+
+- **Cari kode atau nama gudang**, dan pilihan **Aktif** / **Semua** (termasuk yang diarsipkan).
+- **Pindahkan stok** di ujung baris membuka [pindah stok](pindah-stok) dari gudang itu.
+- Tekan satu gudang untuk membuka halamannya.
+
+## Halaman gudang
+
+<Shot name="gudang-rincian" alt="Halaman gudang: ringkasan stok, informasi gudang, dan pengguna dengan akses" />
+
+- **Ringkasan**: **Jenis <W k="product" />**, **Nilai stok**, **Menipis** (di bawah batas stok menipis), **Segera
+  kedaluwarsa** (batch dalam 90 hari, dengan yang sudah kedaluwarsa), informasi gudang, dan **Pengguna dengan akses**.
+- **Stok**: **Stok per <W k="product" />**, **Batch**, **Mutasi**, dan **Opname**, semuanya untuk gudang ini saja.
+- **Pindah**: **Pindah stok** dari atau ke gudang ini, termasuk permintaannya.
+
+Tombol di atas: **Pindahkan stok**, **Mulai opname** (lihat [Stok opname](stok-opname)), dan menu titik tiga dengan
+**Ubah**, **Jadikan gudang utama**, dan **Arsipkan**.
+
+## Menambah gudang
+
+1. Tekan **Tambah gudang**.
+2. Isi **Kode** (huruf besar, misalnya CBG-02) dan **Nama**. **Alamat** dan **Telepon** opsional.
+3. Tekan **Simpan**. Halaman gudang baru terbuka, dan Anda langsung punya akses ke gudang itu.
+
+<Note tone="warning">
+Kode gudang tidak bisa diubah setelah disimpan, dan tidak boleh sama dengan gudang lain. Nama, alamat, dan telepon bisa
+diubah kapan saja dengan **Ubah**.
+</Note>
+
+Setiap gudang baru mendapat satu akun kas **Kas &lt;nama gudang&gt;** bersaldo Rp 0 di [Kas & bank](kas-dan-bank),
+sebagai akun penerimaan tunai gudang itu: uang tunai penjualan di gudang ini masuk ke sana. Akun ini dibuat sekali
+saja; bila Pemilik mengganti, mengganti namanya, atau mengarsipkannya, Justmart tidak membuatnya lagi. Akun non-tunai
+(bank atau dompet digital) dipilih sendiri oleh Pemilik.
+
+## Memberi akses ke gudang
+
+Seseorang hanya bisa bekerja di gudang yang aksesnya ia punya. Di **Ringkasan** halaman gudang, kartu **Pengguna dengan
+akses** menunjukkan siapa saja, perannya, dan gudang default-nya.
+
+- **Beri akses**: cari nama atau email, pilih orangnya, dan bila perlu centang **Jadikan gudang default orang ini**.
+  Lalu **Beri akses**.
+- **Jadikan default orang ini**: gudang yang aktif saat orang itu masuk.
+- **Cabut akses**: orang itu tidak bisa lagi bekerja di gudang ini. Akses ke gudang yang menjadi default orang itu
+  tidak bisa dicabut: pindahkan dulu default-nya ke gudang lain.
+
+Setiap pengguna juga bisa memilih gudang default-nya sendiri di [Profil saya](profil).
+
+## Berpindah gudang
+
+Bila Anda punya akses ke lebih dari satu gudang, bar atas menunjukkan gudang aktif (kode di HP, kode dan nama di
+komputer). Tekan, lalu pilih gudang lain di **Pindah gudang**. Daftar stok, batch, mutasi, dan dasbor langsung memakai
+gudang itu.
+
+Pilihan ini hanya untuk sesi ini. Saat masuk lagi, Justmart kembali ke gudang default Anda (diatur di [Profil
+saya](profil)). Di Kasir, gudangnya dipilih lewat **Pilih gudang kasir** (lihat [Menjual di Kasir](kasir)).
+
+## Gudang utama
+
+Gudang **Utama** dipakai bila seseorang belum memilih gudang. Hanya ada satu. Untuk menggantinya, buka menu titik tiga
+gudang lain, lalu **Jadikan gudang utama**.
+
+## Mengarsipkan gudang
+
+Gudang yang tidak dipakai lagi diarsipkan: **Arsipkan** di menu titik tiga. Gudang itu hilang dari daftar dan tidak
+bisa menerima stok lagi.
+
+<Note tone="warning">
+Gudang utama tidak bisa diarsipkan: jadikan gudang lain sebagai gudang utama dulu. Gudang yang masih punya stok juga
+tidak bisa diarsipkan: pindahkan dulu semua stoknya ([Pindah stok](pindah-stok)). Gudang yang sudah diarsipkan tidak
+bisa diaktifkan lagi; datanya hanya bisa dilihat dan diubah.
+</Note>

@@ -34,7 +34,8 @@ New-Item -ItemType Directory -Force -Path $dist,$cache | Out-Null
 $exe = Join-Path $dist "justmart.exe"
 if (-not $SkipExeBuild -or -not (Test-Path $exe)) {
   Write-Host "Building the web UIs + Windows binary..."
-  # frontend_v2 at / and the old screens at /lama (embed-web.ps1, = Makefile embed-web).
+  # frontend_v2 at /, the old screens at /lama and the user manual at /manual
+  # (embed-web.ps1, = Makefile embed-web).
   . (Join-Path $here "embed-web.ps1")
   Build-EmbeddedWeb $root
   Push-Location (Join-Path $root "backend")

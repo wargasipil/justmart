@@ -46,10 +46,12 @@ jobs:
           node-version: "20"
           cache: npm
           # Both web UIs are built: frontend_v2 (at /) and frontend (the old
-          # screens at /lama; frontend_v2 also compiles its generated clients).
+          # screens at /lama; frontend_v2 also compiles its generated clients),
+          # plus the user manual (/manual).
           cache-dependency-path: |
             frontend/package-lock.json
             frontend_v2/package-lock.json
+            user_manual/package-lock.json
 
       # Gate the build on the unit suite (SQLite, no external DB — servicetest
       # uses throwaway sqlite files). Keeps a broken commit from being packaged.

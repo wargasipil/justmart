@@ -65,6 +65,7 @@
     "sheet": "Kertas A4",
     "sheetHint": "Membuka dialog cetak browser, untuk kertas stiker A4 di printer biasa.",
     "sheetPreview": "Pratinjau lembar: {{n}} label, {{cols}} per baris, {{rows}} baris",
+    "printFailed": "Label tidak dapat dicetak",
     "mode": "Kode",
     "modeBarcode": "Barcode",
     "modeQr": "QR",

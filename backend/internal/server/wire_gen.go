@@ -42,7 +42,7 @@ import (
 // InitApp builds the whole server object graph: config -> DB (migrated) ->
 // auth primitives -> every ConnectRPC service -> the HTTP stack. The returned
 // cleanup closes the DB pool.
-func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy LegacySPAHandler) (*App, func(), error) {
+func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy LegacySPAHandler, manual ManualFS) (*App, func(), error) {
 	config, err := provideConfig(path)
 	if err != nil {
 		return nil, nil, err
@@ -145,7 +145,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy Legac
 	}
 	v := provideAuthPolicy()
 	handlerOption := provideInterceptors(issuer, v, db, businessType)
-	handler := provideRootHandler(handlers, handlerOption, gate, spa, legacy, config)
+	handler := provideRootHandler(handlers, handlerOption, gate, spa, legacy, manual, businessType, config)
 	server := provideHTTPServer(config, handler)
 	tunnelRunner := provideTunnelRunner(serverTunnelToken)
 	registry := provideEventRegistry(financeService, saleAnalytic, stockAnalytic)

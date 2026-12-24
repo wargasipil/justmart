@@ -1,0 +1,68 @@
+# Resep
+
+Resep dokter untuk pasien: ditulis di Justmart, lalu obatnya ditebus di Kasir, sekaligus atau sedikit demi sedikit.
+Justmart mencatat berapa obat yang sudah diberikan dan berapa sisanya.
+
+<Roles>
+  Pemilik, Admin, dan Apoteker menulis, mengubah, dan membatalkan resep. Kasir tidak melihat menu Resep, tetapi bisa
+  melampirkan resep yang sudah ada saat menjual di Kasir.
+</Roles>
+
+## Daftar resep
+
+Buka **Resep** di menu. Daftar dibuka pada status **Aktif**. Arti setiap status:
+
+- **Aktif**: masih ada obat yang belum diberikan, dan tanggal **Berlaku hingga** belum lewat.
+- **Diberikan**: semua obat di resep sudah diberikan.
+- **Kedaluwarsa**: tanggal Berlaku hingga sudah lewat (resep masih aktif sepanjang tanggal itu). Sisa obatnya tidak bisa
+  ditebus lagi.
+- **Dibatalkan**: resep dibatalkan.
+- **Semua**: semua resep.
+
+Cari dengan nomor resep (misalnya RX-2026-0003), nama pasien, atau nama dokter. Kolom **Diberikan** menunjukkan berapa
+item yang sudah diberikan dari semua item resep.
+
+<Shot name="resep-daftar" alt="Daftar resep dengan status Aktif, Diberikan, Kedaluwarsa, Dibatalkan" />
+
+## Menulis resep baru
+
+1. Tekan **Resep baru**.
+2. **Pasien**: cari nama atau no. HP pelanggan. Belum terdaftar? Tekan **Pasien baru** (atau "Tambah ... sebagai
+   pasien baru" di bawah pencarian): pasien disimpan sebagai pelanggan dan langsung dipakai di resep ini.
+3. Isi **Dokter / penerbit** (wajib). **Usia**, **Berat badan**, dan **Alergi** boleh diisi; alergi pasien
+   ditampilkan di Kasir saat resep dilampirkan.
+4. **Tanggal terbit** (wajib) dan **Berlaku hingga**: bawaannya 90 hari sejak terbit, dan harus setelah tanggal terbit.
+5. Di bagian **Obat**, cari obat (nama atau SKU), isi **Jumlah** (bilangan bulat mulai 1) dan **Aturan pakai**
+   (misalnya "3 × sehari sesudah makan"). **Tambah obat** untuk baris berikutnya. Minimal satu obat.
+6. Di **Lainnya**, **Biaya jasa** (misalnya jasa racik) ditambahkan ke total saat resep ditebus di Kasir.
+   **Catatan** boleh diisi.
+7. Tekan **Simpan**, atau **Simpan & tebus di kasir** untuk langsung membuka Kasir dengan resep ini terlampir.
+
+<Shot name="resep-baru" alt="Formulir Resep baru: pasien dan dokter, obat, biaya jasa" />
+
+## Menebus resep di Kasir
+
+Dari daftar atau halaman resep, tekan **Tebus** (Tebus di kasir). Kasir terbuka dengan resep terlampir dan pasiennya
+sebagai pelanggan. Tambahkan obatnya ke keranjang, lalu selesaikan penjualan seperti biasa (lihat
+[Melampirkan resep](kasir#melampirkan-resep)).
+
+- Obat boleh diberikan sebagian. Sisanya tetap tercatat di resep dan bisa ditebus lagi nanti, selama resep masih
+  **Aktif**.
+- Jumlah yang dijual tidak boleh melebihi sisa obat di resep.
+- Bila penjualannya di-refund dengan **Kembalikan barang ke stok**, obatnya dihitung belum diberikan lagi.
+
+## Mengubah atau membatalkan resep
+
+- **Ubah** hanya bisa selama resep masih **Aktif** dan belum ada obat yang diberikan. Setelah sebagian obat diberikan,
+  resep tidak bisa diubah lagi ("Sebagian sudah diberikan"). Bila ada yang salah, batalkan resep itu lalu buat resep
+  baru untuk sisanya.
+- **Batalkan resep** (di menu baris atau halaman resep): obat yang belum diberikan tidak bisa ditebus lagi dengan resep
+  ini. Pembatalan tidak bisa diurungkan.
+
+## Wajib scan resep
+
+Pengaturan **Wajib scan resep** (Pengaturan › Umum, diatur Pemilik) menentukan apakah obat bertanda "perlu resep" harus
+dilampiri resep:
+
+- **Aktif**: obat keras hanya bisa dijual dengan resep terlampir.
+- **Mati**: obat keras dijual seperti obat biasa tanpa resep; kasir tetap bisa melampirkan resep.

@@ -1,0 +1,124 @@
+# Pengguna
+
+Akun orang yang memakai Justmart: tambah akun, atur peran dan gudangnya, ganti kata sandi, buat token atur ulang kata
+sandi, dan nonaktifkan akun.
+
+<Roles>
+  hanya Pemilik. Peran lain tidak melihat menu Pengguna; data akunnya sendiri ada di [Profil saya](profil).
+</Roles>
+
+## Melihat daftar pengguna
+
+Buka **Pengguna** di menu. Setiap baris menunjukkan nama dan email, peran, tanggal **Ditambahkan**, dan **Status**
+(Aktif atau tidak aktif). Akun terlama ada di atas. Tekan satu baris untuk membuka rincian orangnya, atau tombol titik
+tiga di ujung baris untuk aksi cepat.
+
+<Shot name="pengguna-daftar" alt="Daftar pengguna: nama, email, peran, tanggal ditambahkan, dan status" />
+
+## Menambah pengguna
+
+1. Tekan **Tambah pengguna**.
+2. Isi **Nama** (boleh kosong), **Email** (wajib, dipakai untuk masuk), dan **Kata sandi** (minimal 8 karakter).
+3. Pilih **Peran** (lihat di bawah). Bawaannya Kasir.
+4. Tekan **Simpan**.
+
+<Shot name="pengguna-tambah" alt="Jendela Tambah pengguna: nama, email, kata sandi, dan peran" />
+
+Akun baru langsung aktif dan langsung boleh bekerja di gudang utama. Justmart tidak mengirim undangan lewat email:
+berikan email dan kata sandinya langsung kepada orang tersebut. Email yang sudah dipakai akun lain ditolak.
+
+## Peran
+
+Peran menentukan menu dan apa yang boleh dilakukan seseorang. Hak akses tidak bisa diatur satu per satu: untuk
+mengubahnya, ubah perannya.
+
+<Only type="pharmacy">
+
+- **Pemilik**: semua akses, termasuk pengguna dan pengaturan.
+- **Admin**: kelola katalog, stok, restok, dan analitik.
+- **Apoteker**: kasir, ditambah membuat, mengubah, dan membatalkan resep. Peran ini hanya ada di apotek.
+- **Kasir**: jual di kasir dan tambah pelanggan.
+
+</Only>
+
+<Only type="retail">
+
+- **Pemilik**: semua akses, termasuk pengguna dan pengaturan.
+- **Admin**: kelola katalog, stok, restok, dan analitik.
+- **Kasir**: jual di kasir dan tambah pelanggan.
+
+</Only>
+
+Tab **Peran & akses** di rincian pengguna menunjukkan semua hak peran orang itu (Boleh / Tidak boleh); **Bandingkan
+peran** menunjukkan semua peran berdampingan. Ringkasan per peran juga ada di
+[Peran pengguna](mulai#peran-pengguna).
+
+Untuk mengganti peran: buka orangnya, tekan **Ubah peran**, pilih peran baru, lalu **Simpan**. Nama dan email tidak bisa
+diubah setelah akun dibuat.
+
+<Only type="retail">
+
+### Peran lama dari jenis usaha lain
+
+Bila Justmart sebelumnya dipakai sebagai apotek, mungkin masih ada akun dengan peran khusus apotek. Halaman Pengguna
+lalu menampilkan peringatan berapa pengguna yang perlu diubah perannya. Sampai perannya diubah, akun itu bekerja sebagai
+**Kasir**. Buka akunnya dan tekan **Ubah peran**.
+
+</Only>
+
+## Mengatur akses gudang
+
+Seseorang hanya bisa bekerja di gudang yang boleh ia buka. Buka orangnya, lalu tab **Gudang**. Gudang utamanya bertanda
+**Default untuk pengguna ini**: gudang ini yang aktif saat ia masuk.
+
+<Shot name="pengguna-gudang" alt="Tab Gudang di rincian pengguna: gudang utama dan tombol Beri akses gudang" />
+
+- **Beri akses gudang**: pilih gudang, lalu **Beri akses**.
+- Tombol titik tiga di baris gudang lain › **Jadikan gudang utama**.
+- Tombol titik tiga › **Cabut akses**: ia tidak bisa lagi bekerja di gudang itu. Akses bisa diberikan lagi kapan saja.
+
+<Note tone="warning">
+Akses ke gudang utama tidak bisa dicabut: jadikan gudang lain sebagai gudang utama dulu.
+</Note>
+
+## Mengganti kata sandi pengguna
+
+Untuk orang yang lupa kata sandinya, ada dua cara di tab **Kata sandi** (atau tombol titik tiga di daftar):
+
+- **Ubah kata sandi**: Anda menentukan kata sandi baru (minimal 8 karakter) dan memberikannya langsung. Kata sandi
+  lamanya langsung tidak berlaku.
+- **Token atur ulang kata sandi** › **Buat token**: orangnya membuat kata sandinya sendiri (lihat di bawah).
+
+Mengubah kata sandi tidak mengeluarkan perangkat yang sedang masuk dengan akun itu. Kata sandi akun Anda sendiri
+diganti di [Profil saya](profil#mengganti-kata-sandi) (perlu kata sandi saat ini). Akun yang tidak aktif harus diaktifkan
+dulu sebelum kata sandinya diatur.
+
+### Token atur ulang kata sandi
+
+1. Tekan **Buat token**, lalu konfirmasi.
+2. Justmart menunjukkan **Tautan** dan **Token**. Tekan **Salin tautan** atau **Salin token**, lalu berikan langsung
+   kepada orangnya.
+3. Orangnya membuka tautan itu, atau menekan **Lupa kata sandi?** di halaman masuk dan menempelkan tokennya, lalu
+   membuat kata sandi baru (minimal 8 karakter, berisi huruf dan angka) dan menekan **Simpan kata sandi**.
+
+<Note tone="warning">
+Token berlaku 24 jam, hanya bisa dipakai sekali, dan hanya ditampilkan sekali: setelah jendelanya ditutup, token tidak
+bisa dilihat lagi (buat token baru). Kata sandi lama tetap berlaku sampai token dipakai. Token yang salah, sudah
+dipakai, atau sudah lewat 24 jam ditolak di halaman atur ulang.
+</Note>
+
+## Menonaktifkan pengguna
+
+Untuk orang yang berhenti bekerja: buka orangnya (atau tombol titik tiga di daftar), tekan **Nonaktifkan**, lalu
+konfirmasi.
+
+- Ia tidak bisa masuk lagi. Penjualan dan riwayatnya tetap tercatat.
+- Perangkat yang sedang masuk dengan akun itu tidak dikeluarkan otomatis.
+- Akun bisa diaktifkan lagi dengan **Aktifkan**; ia masuk dengan kata sandi lamanya.
+
+Akun tidak bisa dihapus, hanya dinonaktifkan.
+
+<Note tone="warning">
+Menonaktifkan akun Anda sendiri membuat Anda tidak bisa masuk lagi sampai Pemilik lain mengaktifkannya. Jangan lakukan
+bila Anda satu-satunya Pemilik.
+</Note>

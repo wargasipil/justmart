@@ -1,21 +1,23 @@
 # Pesanan yang sudah selesai, bisa dibatalkan?
 
-**Bisa — lewat tombol Refund di halaman pesanannya, maksimal 7 hari setelah
-transaksi (bawaan; Owner bisa mengubahnya), dan hanya oleh Owner atau Admin. Pesanannya tidak dihapus: statusnya
-berubah jadi Dikembalikan, lengkap dengan alasannya.**
+**Bisa, lewat Refund di halaman pesanannya (menu ⋯), paling lama 7 hari setelah
+transaksi (bawaan; Pemilik bisa mengubahnya), dan hanya oleh Pemilik atau Admin.
+Pesanannya tidak dihapus: statusnya berubah jadi Dikembalikan, lengkap dengan
+alasannya.**
 
-[Lihat videonya](tutorial.webm)
+[Lihat videonya](tutorial.webm) · Juga ada di Panduan: **Riwayat pesanan › Refund**.
 
 ## Ringkasnya
 
-Yang dibatalkan di sini adalah **transaksi yang sudah diselesaikan di Kasir** —
-yang sudah punya nomor `INV-…` dan sudah masuk Riwayat order.
+Yang dibatalkan di sini adalah **transaksi yang sudah diselesaikan di Kasir**:
+yang sudah punya nomor `INV-…` dan sudah masuk **Riwayat pesanan** dengan status
+**Selesai** (atau **Belum lunas** untuk penjualan tempo).
 
 Membatalkannya **bukan menghapusnya**. Pesanan itu tetap ada di riwayat, dengan:
 
 - status **Dikembalikan**,
-- **waktu refund**, **jumlah refund**, dan **alasan** yang Anda tulis,
-- keterangan apakah **barangnya kembali ke stok** atau tidak.
+- **jumlah yang dikembalikan** dan **alasan** yang Anda tulis,
+- keterangan **Kembali ke stok: Ya / Tidak**.
 
 Itu disengaja. Nomor `INV-…` sudah terlanjur dipakai dan mungkin sudah tercetak
 di struk pelanggan; kalau barisnya dihapus, nomor itu hilang tanpa penjelasan
@@ -25,67 +27,60 @@ dan tidak ada lagi jejak siapa membatalkan apa.
 penuh. Kalau pelanggan hanya mengembalikan satu barang dari lima, refund seluruh
 pesanannya lalu buat transaksi baru berisi empat barang yang jadi dibeli.
 
-### Ini beda dengan keranjang yang belum selesai
+### Ini beda dengan keranjang yang belum dibayar
 
-Keranjang di Kasir yang **belum ditekan Selesaikan** bukan pesanan sama sekali.
-Keranjang seperti itu dibuang begitu Anda keluar dari Kasir — tidak pernah masuk
-Riwayat order, tidak perlu di-refund, dan tidak mengurangi stok.
+Keranjang di Kasir yang **belum dibayar** bukan pesanan yang selesai: stoknya
+belum berkurang dan uangnya belum tercatat. Hapus saja barangnya di Kasir, tidak
+perlu refund.
 
 ## Caranya
 
-1. Buka **Riwayat order**, lalu klik pesanannya.
-2. Klik **Refund** di kanan atas.
-3. Isi **Alasan** — misalnya "pelanggan berubah pikiran". Alasan ini ikut
+1. Buka **Riwayat pesanan**, lalu klik pesanannya.
+2. Klik **⋯** (aksi lain) di kanan atas, lalu **Refund**.
+3. Isi **Alasan**, misalnya "pelanggan salah beli". Alasan wajib diisi dan ikut
    tersimpan di pesanannya.
-4. Tentukan **Kembalikan barang ke stok** — ini keputusan yang penting, lihat di
+4. Tentukan **Kembalikan barang ke stok**: ini keputusan yang penting, lihat di
    bawah.
-5. Klik **Refund pesanan**.
+5. Klik **Refund**.
 
 ## Sakelar "Kembalikan barang ke stok"
 
 | Posisi | Artinya | Dipakai kalau |
 |---|---|---|
 | **Nyala** (bawaan) | barangnya masuk lagi ke stok, ke **batch yang sama** dengan waktu dijual | barangnya benar-benar kembali ke toko dan masih layak dijual |
-| **Mati** | hanya uangnya yang dikembalikan; stok tidak berubah | barangnya tidak kembali, sudah rusak, atau salah input harga saja |
+| **Mati** | hanya uangnya yang dikembalikan; stok tidak berubah | kemasan rusak atau sudah dibuka, barangnya tidak kembali, atau hanya salah harga |
 
-Kalau nyala, di mode apotek **jumlah obat yang sudah dilayani pada resep ikut
-dikembalikan**, jadi sisa resep pasien kembali seperti semula. Kalau mati, obat
-dianggap tetap dibawa pasien dan resepnya tidak diutak-atik.
+Di apotek, kalau sakelar nyala dan penjualannya memakai resep, **jumlah obat yang
+sudah diberikan pada resep ikut dikembalikan**, jadi sisa resep pasien kembali
+seperti semula. Kalau mati, obat dianggap tetap dibawa pasien dan resepnya tidak
+berubah.
 
 ## Setelah di-refund
 
-- Pesanannya **hilang dari laporan omzet dan laba** — semua laporan hanya
-  menghitung pesanan berstatus Selesai. Tidak perlu koreksi manual.
-- Pesanan itu bisa dicari lewat tab **Dikembalikan** di Riwayat order.
-- **Tombol Cetak struk hilang.** Kalau Anda butuh struknya sebagai bukti,
-  cetak dulu sebelum di-refund.
-- Kalau stoknya dikembalikan, barangnya masuk lagi ke batch asalnya — jadi
+- **Refund tercatat pada hari refund**, bukan hari penjualan: Analitik dan Kas &
+  bank mencatatnya di hari refund dilakukan, jadi laporan hari-hari yang sudah
+  lewat tidak berubah.
+- Untuk penjualan **tempo**, hanya uang yang sudah diterima (uang muka dan
+  cicilan) yang dikembalikan; sisa tagihannya dihapus.
+- Pesanan itu bisa dicari lewat status **Dikembalikan** di Riwayat pesanan,
+  nomornya tetap utuh.
+- Struknya masih bisa dicetak ulang dari halaman pesanan.
+- Kalau stoknya dikembalikan, barangnya masuk lagi ke batch asalnya, jadi
   tanggal kedaluwarsanya tetap benar, bukan jadi barang baru.
 
-## Kalau tombol Refund tidak muncul
+## Kalau Refund tidak ada di menu
 
 | Keadaan | Kenapa | Yang bisa dilakukan |
 |---|---|---|
-| Pesanan sudah **lebih dari 7 hari** | batas refund (bawaan 7 hari) sejak transaksi diselesaikan | Owner bisa memperpanjang batasnya di **Pengaturan ▸ Umum** — atau tangani manual: buat penyesuaian stok kalau barangnya kembali, dan catat uangnya di luar aplikasi |
-| Status sudah **Dikembalikan** | satu pesanan hanya bisa di-refund sekali | tidak ada yang perlu dilakukan — refundnya sudah tercatat |
-| Anda masuk sebagai **Kasir** atau **Apoteker** | refund menyangkut uang dan stok sekaligus, jadi dibatasi ke tingkat pengelola | minta Owner atau Admin yang melakukannya |
-| Status **Dibatalkan** atau **Draf** | belum pernah jadi penjualan | tidak perlu di-refund |
+| Pesanan sudah **lebih dari 7 hari** | batas refund (bawaan 7 hari) sejak transaksi; halaman pesanan menulis "Refund hanya dalam 7 hari setelah transaksi." | Pemilik bisa mengubah batasnya di **Pengaturan ▸ Umum ▸ Batas waktu refund** (0 = tanpa batas), atau tangani manual: koreksi stok kalau barangnya kembali, dan catat uangnya di Kas & bank |
+| Status sudah **Dikembalikan** | satu pesanan hanya bisa di-refund sekali | tidak ada yang perlu dilakukan, refundnya sudah tercatat |
+| Anda masuk sebagai **Kasir** atau **Apoteker** | refund menyangkut uang dan stok sekaligus, jadi dibatasi ke Pemilik dan Admin | minta Pemilik atau Admin yang melakukannya |
+| Status **Dibatalkan** | belum pernah jadi penjualan | tidak perlu di-refund |
 
-## Kenapa dibatasi 7 hari
+## Kenapa ada batas waktu
 
 Seminggu cukup untuk kebanyakan pengembalian: pelanggan yang salah beli atau
-barangnya ternyata cacat biasanya kembali dalam beberapa hari.
-
-Tapi refund **mengubah laporan hari transaksinya**, bukan hari refundnya.
-Pesanan yang di-refund keluar dari omzet dan laba **tanggal ia dijual** — jadi
-refund atas penjualan hari Senin yang dilakukan hari Sabtu akan menurunkan omzet
-hari Senin, padahal laporan Senin mungkin sudah Anda baca. Barang yang kembali
-ke stok dicatat masuk **hari ini**.
-
-Makin lama jendelanya, makin jauh ke belakang laporan yang bisa berubah. Karena
-itu Justmart menutup jalurnya setelah 7 hari daripada membiarkan koreksi lama
-diam-diam mengubah laporan yang sudah jadi.
-
-Batas 7 hari itu bawaan. Owner bisa mengubahnya di **Pengaturan ▸ Umum ▸ Batas
-waktu refund** — isi 0 untuk tanpa batas. Ingat saja: makin panjang batasnya,
-makin lama laporan lama masih bisa berubah.
+barangnya ternyata cacat biasanya kembali dalam beberapa hari. Batas ini menjaga
+supaya transaksi lama tidak dibatalkan tanpa sengaja, misalnya pesanan yang
+salah diklik berbulan-bulan kemudian. Kalau toko Anda memang menerima
+pengembalian lebih lama, Pemilik bisa memperpanjangnya.

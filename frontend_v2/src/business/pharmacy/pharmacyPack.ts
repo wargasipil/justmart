@@ -2,7 +2,7 @@ import en from "@locales/en.json";
 import id from "@locales/id.json";
 
 import type { Pack } from "../../core/pack/types";
-import { brand, features, menuLayout, pages, roles } from "./menu";
+import { brand, features, manual, menuLayout, pages, roles } from "./menu";
 import rxEn from "./prescriptions/texts.en.json";
 import rxId from "./prescriptions/texts.id.json";
 import { routes, workRoutes } from "./routes";
@@ -30,6 +30,7 @@ const pharmacyPack: Pack = {
   roles,
   brand,
   features,
+  manual,
 };
 
 export default pharmacyPack;

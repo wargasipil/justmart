@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"time"
@@ -91,6 +92,11 @@ type SPAHandler http.Handler
 // web.LegacyHandler() (nil when it was built without them); the e2e harness
 // passes web.HandlerFS over frontend/dist-lama, or nil.
 type LegacySPAHandler http.Handler
+
+// ManualFS is the user manual's builds (apotek/ + toko/, see web.Manual),
+// served under /manual. The binary passes web.ManualFS() (nil when built
+// without it); the e2e harness passes os.DirFS over user_manual/dist, or nil.
+type ManualFS fs.FS
 
 // Handlers aggregates every ConnectRPC service implementation. Wire fills it
 // with wire.Struct(new(Handlers), "*"), so adding a service is: add a field
@@ -434,7 +440,7 @@ func provideSettingsService(
 // provideRootHandler mounts the Connect handlers under /api (so the embedded
 // SPA can share the same origin — frontend transport baseUrl="/api"), adds the
 // /healthz liveness probe, and serves the web UI (web.Site) from everything else.
-func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate, spa SPAHandler, legacy LegacySPAHandler, cfg *config.Config) http.Handler {
+func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *maintenance.Gate, spa SPAHandler, legacy LegacySPAHandler, manual ManualFS, bt business.Type, cfg *config.Config) http.Handler {
 	apiMux := http.NewServeMux()
 	apiMux.Handle(healthifacev1connect.NewHealthServiceHandler(h.Health, interceptors))
 	apiMux.Handle(userifacev1connect.NewAuthServiceHandler(h.Auth, interceptors))
@@ -485,6 +491,10 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 	})
 	// frontend_v2 at "/", the old screens at /lama while web.legacy_ui is on.
 	root.Handle("/", web.Site(spa, legacy, cfg.Web.LegacyUIEnabled()))
+	// The user manual: /manual sends the shop to its own type's build.
+	manualSite := web.Manual(manual, web.ManualVariant(string(bt)))
+	root.Handle(web.ManualPrefix, manualSite)
+	root.Handle(web.ManualPrefix+"/", manualSite)
 	return root
 }
 

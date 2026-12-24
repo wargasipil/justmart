@@ -1,0 +1,73 @@
+# Tampilan lama (/lama)
+
+Layar lama Justmart (versi 1.x) yang masih dibawa sebagai cadangan darurat, untuk dipakai sebentar bila layar baru
+bermasalah.
+
+<Roles>
+  semua peran, dengan akun dan peran yang sama seperti di layar baru.
+</Roles>
+
+## Apa itu Tampilan lama
+
+Sejak versi 2.0, Justmart memakai layar baru yang dijelaskan di panduan ini. Layar versi 1.x masih ikut terpasang di
+alamat **/lama**, memakai data yang sama: penjualan, stok, dan pengaturan yang dibuat di sana langsung terlihat di
+layar baru, dan sebaliknya.
+
+<Note tone="warning">
+Tampilan lama tidak mendapat fitur baru dan tidak punya panduan (tidak ada menu Panduan dan tombol **?**). Pakai hanya
+bila layar baru tidak bisa dipakai, lalu kembali ke layar baru.
+</Note>
+
+## Membuka Tampilan lama
+
+Tambahkan **/lama** di belakang alamat Justmart Anda di browser. Misalnya, bila Justmart dibuka di
+`http://192.168.1.10:8080`, buka `http://192.168.1.10:8080/lama`.
+
+Anda tidak perlu masuk lagi: akun yang sedang masuk di layar baru ikut masuk di Tampilan lama (di browser yang sama),
+begitu juga gudang aktif dan printer kasir yang dipilih di komputer itu. Untuk kembali, buka alamat Justmart tanpa
+/lama.
+
+Bila Tampilan lama dimatikan (lihat di bawah), alamat /lama langsung membuka layar baru.
+
+## Yang tidak ada di Tampilan lama
+
+Fitur yang dibuat setelah versi 1.x hanya ada di layar baru, antara lain:
+
+- [Buka / tutup kasir](shift-kasir) dan daftar **Shift kasir**.
+- [Kategori](kategori) <W k="products" />.
+- [Retur ke pemasok](retur-ke-pemasok).
+- **Aset tetap** dan **Pajak** di [Laporan keuangan](laporan-keuangan).
+- **Lupa kata sandi?** di halaman masuk (atur ulang kata sandi dengan token).
+- **Logo struk**, dan bagian **Cabang** serta **Kasir & laci** di Pengaturan.
+- Panduan ini.
+
+<Note tone="warning">
+Bila **Wajib buka kasir** menyala (Pengaturan › Kasir & laci), Kasir di Tampilan lama tidak bisa menyelesaikan
+penjualan: Tampilan lama tidak bisa membuka kasir, dan Justmart menolak pembayaran dengan pesan "Buka kasir dulu
+sebelum menerima pembayaran". Menjual di Tampilan lama hanya bisa bila Wajib buka kasir mati.
+</Note>
+
+<Only type="pharmacy">
+
+Kasir di Tampilan lama selalu meminta resep untuk obat bertanda perlu resep, juga ketika **Wajib scan resep** mati.
+
+</Only>
+
+## Berpindah dengan keranjang yang masih terbuka
+
+Keranjang Kasir yang belum selesai ikut pindah antara layar baru dan Tampilan lama: buka Kasir di tampilan lain, dan
+keranjang yang sama muncul lagi. Syaratnya keranjang itu masih terbuka (belum selesai dan belum dibatalkan), milik
+kasir yang sama, dan di gudang aktif yang sama.
+
+## Mematikan Tampilan lama
+
+Pemilik bisa mematikan Tampilan lama supaya tidak ada yang memakainya. Ini tidak diatur di Pengaturan, tetapi di file
+config.yaml server, oleh orang yang memasang Justmart:
+
+```yaml
+web:
+  legacy_ui: false
+```
+
+Tanpa baris ini, Tampilan lama menyala. Setelah file diubah, jalankan ulang Justmart. Untuk menyalakannya lagi, ubah
+menjadi `true` atau hapus barisnya.

@@ -24,3 +24,6 @@ export const roles: Pack["roles"] = {
 export const brand: Pack["brand"] = { icon: Store, favicon: "/favicon.svg", nameKey: "app.name" };
 
 export const features: Pack["features"] = { prescriptions: false, expiredLotsUnsellable: true };
+
+// The toko manual (/manual/toko): the retail pack adds no pages of its own.
+export const manual: Pack["manual"] = { variant: "toko", pages: {} };

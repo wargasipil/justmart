@@ -204,3 +204,28 @@ jobs:
         run: npx vitest --run
       - name: Build
         run: npx vite build
+
+  # The user manual (served at /manual): one MDX source built twice (apotek +
+  # toko). It reads the app's glossary from ../frontend/src/locales (in the
+  # checkout, no install needed). frontend_v2's src/manual.test.ts (above) is
+  # the guard that every app page has its manual section.
+  manual:
+    name: User manual build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: user_manual
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: user_manual/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npx vitest --run
+      # tsc -b + both builds; fails on a screenshot a page names but nobody shot.
+      - name: Build
+        run: npm run build

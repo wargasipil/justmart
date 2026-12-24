@@ -156,6 +156,17 @@ export interface PosOptionsDialogProps {
   onSubmit(pick: PosOptionsPick): Promise<boolean>;
 }
 
+// The user manual of a pack (./user_manual, served at /manual): its build
+// and the manual section of each of the pack's own pages (core's pages are in
+// core/app/manual.ts). A pack without it has no Panduan and no "?".
+export interface PackManual {
+  // The build: /manual/<variant>/ ("apotek" | "toko").
+  variant: string;
+  // Page key -> "<manual page>" or "<manual page>#<section id>"; a key of a
+  // core page replaces core's target.
+  pages: Record<string, string>;
+}
+
 export interface Pack {
   type: BusinessType;
   // The pack's own pages (merged with core's PAGES; a pack page with a core
@@ -177,6 +188,8 @@ export interface Pack {
   roles: PackRoles;
   brand: PackBrand;
   features: PackFeatures;
+  // The user manual (Panduan + the "?" on every page).
+  manual?: PackManual;
 
   // Optional slots: core renders each only when the pack fills it. Pharmacy
   // and retail fill none today (their content is core's, switched by

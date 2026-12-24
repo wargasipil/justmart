@@ -12,6 +12,7 @@
 //	justdev test unit|pg|e2e|acceptance|all
 //	justdev check                          # every gate a card must pass, one table
 //	justdev down                           # stop the dev Postgres (compose down, never -v)
+//	justdev manual-shots [--type pharmacy] # the user manual's screenshots, from demo shops
 package main
 
 import (
@@ -25,7 +26,7 @@ import (
 )
 
 func commands() []*cli.Command {
-	return []*cli.Command{buildCmd, upCmd, seedCmd, resetCmd, genCmd, testCmd, checkCmd, downCmd}
+	return []*cli.Command{buildCmd, upCmd, seedCmd, resetCmd, genCmd, testCmd, checkCmd, downCmd, manualShotsCmd, faqShopCmd}
 }
 
 func main() {

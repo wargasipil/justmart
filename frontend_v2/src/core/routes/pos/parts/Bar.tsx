@@ -151,13 +151,15 @@ export interface CashierBarProps {
   printer: ReactNode;
   user: string;
   today: string | null;
+  // The "?" that opens the Kasir's page of the user manual.
+  help?: ReactNode;
   onExit(): void;
 }
 
 // CashierBar is the slim bar of the full-screen cashier on desktop (no
 // sidebar): the app icon and "Kasir", the warehouse, the printer, who is at
 // the till, today's takings in green and Keluar kasir.
-export function CashierBar({ warehouse, shift, printer, user, today, onExit }: CashierBarProps) {
+export function CashierBar({ warehouse, shift, printer, user, today, help, onExit }: CashierBarProps) {
   const { t } = useTranslation();
   return (
     <Flex as="header" align="center" gap="3" px="4" h="14" bg="surface" borderBottomWidth="1px" borderColor="border" flexShrink={0}>
@@ -172,6 +174,7 @@ export function CashierBar({ warehouse, shift, printer, user, today, onExit }: C
         {user}
       </Badge>
       <HStack ms="auto" gap="3">
+        {help}
         {printer}
         {today && (
           <Badge variant="subtle" colorPalette="green" size="lg" rounded="full" data-testid="pos-today">

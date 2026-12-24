@@ -58,6 +58,9 @@ type FrontendResult struct {
 	// Legacy is the second SPA built and embedded beside it ("frontend
 	// build:lama" since v2.0.0), empty when the commit embeds one.
 	Legacy string `json:"legacy,omitempty"`
+	// Manual is the user manual built and embedded (user_manual since
+	// v2.1.0), empty when the commit has none.
+	Manual string `json:"manual,omitempty"`
 }
 
 var siblingRE = regexp.MustCompile(`\.\./([A-Za-z0-9_\-]+)/`)
@@ -179,33 +182,73 @@ func buildFrontend(ctx context.Context, r *Runner, wt *Worktree, rec Recipe, cac
 	if err := CopyDir(dist, embed); err != nil {
 		return res, fmt.Errorf("copy %s/dist into %s: %w", rec.FrontendDir, rec.EmbedDir, err)
 	}
-	if rec.LegacyDir == "" {
-		return res, nil
+	if rec.LegacyDir != "" {
+		if err := buildLegacy(ctx, r, wt, rec, cacheRoot, nodeVersion, installed, &res); err != nil {
+			return res, err
+		}
 	}
+	if rec.ManualDir != "" {
+		if err := buildManual(ctx, r, wt, rec, cacheRoot, nodeVersion, installed, &res); err != nil {
+			return res, err
+		}
+	}
+	return res, nil
+}
 
+// buildManual builds the user manual (both variants into <manual>/dist) and
+// copies it into its embed dir, as the commit's embed-web does.
+func buildManual(ctx context.Context, r *Runner, wt *Worktree, rec Recipe, cacheRoot, nodeVersion string, installed map[string]bool, res *FrontendResult) error {
+	if !installed[rec.ManualDir] {
+		if _, _, err := installDeps(ctx, r, wt, rec.ManualDir, cacheRoot, nodeVersion); err != nil {
+			return err
+		}
+	}
+	mfe := filepath.Join(wt.Path, filepath.FromSlash(rec.ManualDir))
+	label := "npm run build (" + rec.ManualDir + ")"
+	if err := r.Run(ctx, label, mfe, nil, "npm", "run", "build"); err != nil {
+		return err
+	}
+	mdist := filepath.Join(mfe, "dist")
+	entries, err := os.ReadDir(mdist)
+	if err != nil || len(entries) == 0 {
+		return fmt.Errorf("%s produced no dist/", label)
+	}
+	membed := filepath.Join(wt.Path, filepath.FromSlash(rec.ManualEmbedDir))
+	for _, e := range entries {
+		_ = os.RemoveAll(filepath.Join(membed, e.Name()))
+	}
+	if err := CopyDir(mdist, membed); err != nil {
+		return fmt.Errorf("copy %s/dist into %s: %w", rec.ManualDir, rec.ManualEmbedDir, err)
+	}
+	res.Manual = rec.ManualDir
+	return nil
+}
+
+// buildLegacy builds the second SPA and copies it into its embed dir.
+func buildLegacy(ctx context.Context, r *Runner, wt *Worktree, rec Recipe, cacheRoot, nodeVersion string, installed map[string]bool, res *FrontendResult) error {
 	// The second SPA (the old frontend at /lama): its own npm script and output
 	// folder, copied into its own embed dir, as the commit's embed-web does.
 	if !installed[rec.LegacyDir] {
 		if _, _, err := installDeps(ctx, r, wt, rec.LegacyDir, cacheRoot, nodeVersion); err != nil {
-			return res, err
+			return err
 		}
 	}
 	lfe := filepath.Join(wt.Path, filepath.FromSlash(rec.LegacyDir))
 	label := "npm run " + rec.LegacyScript + " (" + rec.LegacyDir + ")"
 	if err := r.Run(ctx, label, lfe, nil, "npm", "run", rec.LegacyScript); err != nil {
-		return res, err
+		return err
 	}
 	ldist := filepath.Join(lfe, filepath.FromSlash(rec.LegacyOut))
 	if _, err := os.Stat(filepath.Join(ldist, "index.html")); err != nil {
-		return res, fmt.Errorf("%s produced no %s/index.html", label, rec.LegacyOut)
+		return fmt.Errorf("%s produced no %s/index.html", label, rec.LegacyOut)
 	}
 	lembed := filepath.Join(wt.Path, filepath.FromSlash(rec.LegacyEmbedDir))
 	_ = os.RemoveAll(filepath.Join(lembed, "assets"))
 	if err := CopyDir(ldist, lembed); err != nil {
-		return res, fmt.Errorf("copy %s/%s into %s: %w", rec.LegacyDir, rec.LegacyOut, rec.LegacyEmbedDir, err)
+		return fmt.Errorf("copy %s/%s into %s: %w", rec.LegacyDir, rec.LegacyOut, rec.LegacyEmbedDir, err)
 	}
 	res.Legacy = rec.LegacyDir + " " + rec.LegacyScript
-	return res, nil
+	return nil
 }
 
 // CopyDir copies src's contents into dst (dst may exist).

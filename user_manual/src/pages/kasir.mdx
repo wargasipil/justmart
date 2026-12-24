@@ -1,0 +1,169 @@
+# Menjual di Kasir
+
+Kasir adalah layar penjualan: cari <W k="product" />, isi keranjang, terima pembayaran, lalu cetak struk.
+
+<Roles>
+  semua peran (Pemilik, Admin, <Only type="pharmacy">Apoteker, </Only>Kasir).
+</Roles>
+
+## Membuka Kasir
+
+1. Di menu, buka **Pesanan › Kasir** (atau tekan **Buka kasir** di Dasbor). Kasir terbuka satu layar penuh.
+2. Jika Anda boleh membuka lebih dari satu gudang, Justmart bertanya **Pilih gudang kasir**: stok dijual dari gudang
+   ini. Gudangnya bisa diganti nanti dari bar atas.
+
+Bar atas Kasir menunjukkan gudang, laci kasir (lihat [Buka / tutup kasir](shift-kasir)), printer struk komputer ini,
+dan penjualan hari ini (Pemilik melihat seluruh penjualan, peran lain melihat penjualannya sendiri). **Keluar kasir**
+(atau **Esc**) kembali ke menu.
+
+<Shot name="kasir-cari" alt="Kasir: kolom pencarian dan daftar barang di kiri, keranjang di kanan" />
+
+## Mencari dan menambah <W k="product" />
+
+- **Scan barcode**: barang langsung masuk keranjang.
+- **Ketik nama atau SKU** di kolom "Scan barcode atau ketik nama / SKU" (tombol **F2** membawa Anda ke kolom ini).
+  Pilih dengan tombol panah, lalu **Enter** untuk menambah.
+- Atau tekan <W k="product" /> di daftar **Semua <W k="product" />**. Setiap satuan (misalnya tablet, strip, box)
+  tampil sebagai baris sendiri, dengan harga dan stoknya.
+
+**Tampilkan stok habis** menyala sejak awal: <W k="products" /> yang stoknya habis di gudang ini ikut tampil, dengan
+stok 0 berwarna merah. Matikan untuk menyembunyikannya; Kasir mengingat pilihan ini di komputer ini.
+
+<Note tone="warning">
+Stok yang sudah lewat tanggal kedaluwarsa tidak pernah dijual. Barang dengan stok seperti itu menunjukkan
+"N kedaluwarsa"; Kasir hanya mengambil stok yang masih berlaku. Kasir juga tidak menjual lebih dari stok yang ada di
+gudang ini: bila kurang, Justmart menolak dengan pesan "Stok ... tinggal ..., diminta ...".
+</Note>
+
+### Memakai scanner barcode
+
+Scanner barcode USB bekerja seperti keyboard: arahkan ke barcode, kodenya masuk ke kolom pencarian, lalu barangnya
+langsung masuk keranjang. Kode yang dibaca adalah **SKU** <W k="product" />. Bila scan tidak menemukan apa-apa,
+periksa SKU-nya di halaman [Daftar <W k="products" />](produk).
+
+## Mengubah keranjang
+
+Di keranjang, ubah jumlah dengan **−** dan **+** atau ketik angkanya, ganti satuan (misalnya strip atau box) bila
+<W k="product" /> itu punya beberapa satuan, atau hapus barisnya dengan ikon tempat sampah. Harga grosir berlaku
+sendiri ketika jumlahnya cukup; Kasir menunjukkan berapa lagi untuk mendapat harga grosir.
+
+### Memberi diskon
+
+- Diskon satu baris: tekan ikon **%** di baris itu, isi nominal atau persen, lalu **Terapkan**. **Pakai diskon
+  otomatis** mengembalikan diskon bawaan <W k="product" /> (yang bertanda **Promo**).
+- Diskon seluruh keranjang: buka **Diskon**<Only type="pharmacy"> (di apotek: **Diskon & biaya jasa**)</Only> di bawah
+  total, lalu isi **Diskon keranjang**.
+
+Semua peran boleh memberi diskon.
+
+## Memilih pelanggan
+
+Penjualan tanpa pelanggan tercatat sebagai **Pelanggan umum**. Untuk mencatat pembeli, tekan **Pilih** di kotak
+Pelanggan (atau **F4**), lalu cari nama atau no. HP. Pembeli baru bisa langsung dibuat dengan **Pelanggan baru**:
+setelah disimpan, pelanggan itu langsung terpilih. Ikon **×** (Lepas pelanggan) kembali ke Pelanggan umum.
+
+<Only type="pharmacy">
+
+## Melampirkan resep
+
+Obat bertanda **perlu resep** harus dilampiri resep sebelum dijual, bila pengaturan **Wajib scan resep** aktif
+(Pengaturan › Umum; hanya Pemilik yang mengubahnya).
+
+1. Tekan **Lampirkan resep** (atau **F5**). Bila Anda menekan obat yang perlu resep, jendela ini terbuka sendiri.
+2. Pilih resep aktif milik pasien. Pasiennya otomatis menjadi pelanggan transaksi ini.
+3. Belum ada resepnya? Pemilik, Admin, dan Apoteker bisa menekan **Buat resep baru**: halaman Resep baru terbuka, dan
+   keranjang tetap disimpan. Setelah **Simpan & tebus di kasir**, Anda kembali ke Kasir dengan resep terlampir. Kasir
+   tidak boleh menulis resep: minta Apoteker membuatnya.
+
+<Shot name="kasir-resep" alt="Jendela Lampirkan resep: resep aktif milik pasien dan tombol Buat resep baru" />
+
+Selama ada obat yang belum tertutup resep, di bawah tombol Selesai tertulis "Lampirkan resep untuk obat yang perlu
+resep". Jumlah yang dijual tidak boleh melebihi sisa obat di resep. Bila **Wajib scan resep** dimatikan, obat itu dijual
+seperti obat biasa; resep tetap boleh dilampirkan. Cara menulis resep ada di [Resep](resep).
+
+</Only>
+
+## Menerima pembayaran
+
+Pilih **Cara bayar**:
+
+- **Tunai**: isi **Uang diterima**, atau tekan **Uang pas** atau salah satu nominal cepat. Kasir menghitung
+  **Kembalian**.
+- **Non-tunai**: QRIS, debit, atau transfer. Uangnya diterima di luar aplikasi; Justmart mencatatnya ke akun non-tunai
+  gudang.
+- **Tempo**: pembeli membayar nanti (lihat [Menjual tempo](#menjual-tempo-bayar-nanti)).
+
+Lalu tekan **Selesai** (atau **F8**). Bila ada yang kurang, tulisan di bawah tombol menjelaskan apa yang perlu
+dilengkapi, misalnya "Uang diterima kurang dari yang harus dibayar".
+
+<Shot name="kasir-bayar" alt="Keranjang berisi barang, cara bayar Tunai, dan tombol Selesai" />
+
+## Menjual tempo (bayar nanti)
+
+1. Pilih pelanggan dulu: penjualan tempo selalu butuh pelanggan.
+2. Pilih **Tempo** di Cara bayar.
+3. Atur **Jatuh tempo** (tidak boleh sebelum hari ini).
+4. Bila pembeli membayar sebagian sekarang, isi **Uang muka** (harus kurang dari total). Boleh dikosongkan.
+5. Tekan **Selesai**. **Sisa tagihan** tercatat sebagai piutang pelanggan.
+
+<Shot name="kasir-tempo" alt="Cara bayar Tempo: tanggal jatuh tempo, uang muka, dan sisa tagihan" />
+
+Struk penjualan tempo mencetak uang muka, sisa, dan tanggal jatuh tempo. Pembayaran berikutnya diterima dari
+[Riwayat pesanan](pesanan#menerima-pembayaran-tempo) atau dari halaman pelanggan.
+
+## Setelah transaksi selesai
+
+Jendela **Transaksi selesai** menunjukkan total dan kembalian. Dari sini:
+
+- **Cetak struk** ke printer struk komputer ini,
+- **Kirim WA** untuk mengirim struk lewat WhatsApp (perlu pelanggan yang punya no. HP),
+- **Transaksi baru** untuk melayani pembeli berikutnya.
+
+<Shot name="kasir-selesai" alt="Jendela Transaksi selesai dengan Cetak struk, Kirim WA, dan Transaksi baru" />
+
+Penjualan yang sudah selesai ada di [Riwayat pesanan](pesanan): dari sana struk bisa dicetak ulang, dan barang bisa
+dikembalikan (refund).
+
+## Membatalkan transaksi
+
+- Selama belum **Selesai**, transaksi masih bisa diubah atau dibuang: hapus barisnya, atau tekan **Keluar kasir**.
+  Justmart bertanya "Keluar dari kasir?" lalu membuang isi keranjang. Keranjang yang dibuang tidak tercatat di mana
+  pun dan tidak mengubah stok.
+- Keranjang yang ditinggal tanpa diselesaikan lebih dari 24 jam dihapus sendiri.
+- Transaksi yang sudah **Selesai** tidak bisa dibatalkan. Bila barang dikembalikan, Pemilik atau Admin melakukan
+  [refund](pesanan#refund-pengembalian-barang) dari Riwayat pesanan, dalam batas waktu refund.
+
+## Printer struk
+
+Tombol printer di bar atas memilih printer struk **untuk komputer ini saja**. Pilihannya disimpan di browser komputer
+ini, jadi setiap komputer kasir bisa punya printer sendiri, dan pilihan itu tidak berubah sampai Anda memilih printer
+lain.
+
+- **Printer otomatis** memakai printer bawaan toko (diatur Pemilik di Pengaturan › Pencetakan).
+- Printer bertanda **tidak tersambung** sedang mati, atau komputernya belum menjalankan Justmart Connector. Nyalakan
+  Justmart Connector di komputer itu, atau pilih printer lain. Justmart tidak pindah sendiri ke printer lain.
+
+## Tombol keyboard
+
+<Only type="pharmacy">
+
+| Tombol | Fungsi |
+| --- | --- |
+| **F2** | Cari <W k="product" /> |
+| **F4** | Pilih pelanggan |
+| **F5** | Lampirkan resep |
+| **F8** | Selesai |
+| **Esc** | Keluar kasir |
+
+</Only>
+
+<Only type="retail">
+
+| Tombol | Fungsi |
+| --- | --- |
+| **F2** | Cari <W k="product" /> |
+| **F4** | Pilih pelanggan |
+| **F8** | Selesai |
+| **Esc** | Keluar kasir |
+
+</Only>

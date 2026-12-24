@@ -1,0 +1,224 @@
+# Laporan keuangan
+
+Laporan keuangan <W k="shop" /> mengikuti format SAK EMKM: Posisi keuangan, Laba rugi, Arus kas, Perubahan ekuitas, dan
+Catatan atas laporan keuangan (CaLK), ditambah daftar Aset tetap dan Pajak (PPh Final). Semua angka dihitung sendiri dari
+catatan <W k="shop" />: penjualan, stok, restok, [Kas & bank](kas-dan-bank), aset tetap, dan pajak. Tidak ada jurnal yang
+perlu diisi.
+
+<Roles>
+  Pemilik dan Admin membuka semua laporan. Hanya Pemilik yang bisa menutup dan membuka kembali buku, mengubah catatan
+  umum CaLK, menambah dan melepas aset tetap, mengatur pajak, dan mencatat setoran pajak; Admin hanya membaca.
+  <Only type="pharmacy">Apoteker dan </Only>Kasir tidak membuka laporan keuangan.
+</Roles>
+
+<Note tone="warning">
+Laporan ini disusun mengikuti format SAK EMKM, tetapi tetap harus diperiksa akuntan sebelum dipakai resmi, misalnya untuk
+pengajuan ke bank, pelaporan pajak, atau investor. Setiap laporan menulis hal yang sama di bawahnya: "Disusun mengikuti
+format SAK EMKM; tinjau bersama akuntan sebelum dipakai resmi."
+</Note>
+
+## Memilih periode
+
+Buka **Laporan** di menu, lalu pilih laporannya. Semua laporan punya bagian atas yang sama:
+
+- Jenis periode: **Harian**, **Mingguan**, **Bulanan** (bawaan), atau **Tahunan** (Januari sampai Desember).
+- Kalender **Pilih satu hari dalam periode**: pilih hari mana saja di periode yang diinginkan, misalnya tanggal berapa
+  pun di bulan Oktober untuk laporan bulan Oktober. Hari setelah hari ini tidak bisa dipilih.
+- **Bandingkan** (menyala sejak awal) menambah kolom periode sebelumnya dan kolom **Perubahan**.
+
+Periode yang dipilih ikut ke laporan lain selama tab browser yang sama masih terbuka, jadi Laba rugi dan Posisi
+keuangan menunjukkan periode yang sama.
+
+Baris yang bertanda **(Cat. n)** dijelaskan di CaLK: tekan angkanya untuk membuka catatan itu.
+
+<Shot name="laporan-laba-rugi" alt="Laporan Laba Rugi bulanan dengan kolom pembanding, perubahan, dan catatan SAK EMKM di bawahnya" />
+
+## Mengunduh dan mencetak
+
+- **Unduh PDF** membuka jendela cetak browser; pilih "Simpan sebagai PDF" atau printer. Salinan cetaknya memakai kop
+  (nama <W k="shop" />, alamat, NPWP) dan tanda tangan dari **Pengaturan pajak** (lihat [Pajak](#pajak)), dan tertulis
+  **Draf** atau **Final** di bawahnya.
+- **Aksi lain › Unduh Excel** mengunduh laporan sebagai file CSV yang bisa dibuka di Excel.
+- Di halaman **Catatan (CaLK)**, Unduh PDF mencetak satu paket lengkap: Posisi keuangan, Laba rugi, Arus kas,
+  Perubahan ekuitas, lalu CaLK, masing-masing di halaman baru.
+
+## Tutup buku
+
+Setelah sebuah periode selesai dan diperiksa, Pemilik menutup bukunya supaya catatan uang di periode itu tidak berubah
+lagi.
+
+1. Buka salah satu laporan dengan periode yang mau ditutup (misalnya **Bulanan**, November).
+2. Tekan **Aksi lain › Tutup buku**, lalu setujui pertanyaan "Tutup buku sampai ...?".
+3. Laporan periode itu mendapat tanda **Final** (ikon gembok).
+
+- Tutup buku hanya bisa setelah periodenya lewat. Sebelum itu Justmart menjawab "Periode ini belum selesai. Tutup buku
+  bisa dilakukan mulai ...". Hari ini tidak pernah bisa ditutup.
+- Buku ditutup sampai hari terakhir periode, dan hanya bisa maju: menutup periode yang lebih awal dari penutupan
+  sekarang ditolak.
+- Setelah ditutup, semua catatan uang yang dibuat tangan dan bertanggal sampai hari itu ditolak (lihat
+  [Kas & bank](kas-dan-bank#tutup-buku)).
+
+<Note tone="warning">
+Tutup buku hanya mengunci catatan uang yang dibuat tangan. Angka laporan tetap dihitung dari data <W k="shop" />, jadi
+masih bisa berubah bila data lain berubah, misalnya stok. Periksa laporannya dulu sebelum menutup buku.
+</Note>
+
+**Membuka kembali**: pada laporan yang Final, Pemilik menekan **Aksi lain › Buka kembali periode**, menyetujui
+pertanyaannya, lalu menulis **Alasan** (wajib), misalnya "ada pengeluaran November yang belum dicatat", dan menekan **Buka
+kembali**. Buku terbuka lagi mulai hari pertama periode itu, termasuk semua periode sesudahnya. Alasannya disimpan.
+
+## Posisi keuangan
+
+**Laporan Posisi Keuangan** (neraca) menunjukkan apa yang dimiliki dan apa yang menjadi kewajiban <W k="shop" /> pada
+hari terakhir periode:
+
+- **ASET**
+  - **Kas dan setara kas**: saldo setiap akun Kas & bank. **Kas di luar akun** muncul bila ada uang penjualan yang tidak
+    masuk akun mana pun (gudang tanpa akun penjualan) atau pemasok yang dibayar di luar aplikasi.
+  - **Piutang usaha**: penjualan tempo yang belum dibayar.
+  - **Persediaan**: stok yang ada, sebesar harga beli setiap batch.
+  - **Uang muka pembelian** (bila ada): pembayaran ke pemasok yang lebih besar dari barang yang sudah diterima.
+  - **Piutang pemasok** (bila ada, Cat. 15): yang masih menjadi hak <W k="shop" /> dari pemasok karena
+    [Retur ke pemasok](retur-ke-pemasok): **Barang retur dalam perjalanan** (barang yang sudah dikirim tetapi returnya
+    belum selesai, sebesar harga belinya) dan **Saldo di pemasok**.
+  - **Aset tetap**: **Harga perolehan** dikurangi **Akumulasi penyusutan**.
+- **LIABILITAS**: **Utang usaha** (barang dari pemasok yang sudah diterima tetapi belum dibayar) dan **Utang pajak** (PPh
+  Final yang belum disetor).
+- **EKUITAS**: **Modal**, **Prive**, **Saldo laba** (laba periode-periode sebelumnya), dan **Laba periode berjalan**.
+
+Di bawahnya tertulis **Seimbang: aset = liabilitas + ekuitas**. Bila tertulis tidak seimbang, catat periode dan
+selisihnya, lalu hubungi pembuat aplikasi.
+
+## Laba rugi
+
+**Laporan Laba Rugi** menunjukkan untung atau rugi dalam periode:
+
+- **Pendapatan**: penjualan yang selesai dalam periode, dikurangi **Retur penjualan** (refund dihitung pada tanggal
+  refund), menjadi **Pendapatan bersih**.
+- **Beban pokok penjualan**: harga beli batch yang benar-benar terjual. Pendapatan bersih dikurangi beban ini adalah
+  **Laba kotor**.
+- **Beban usaha**: satu baris per kategori pengeluaran di Kas & bank, ditambah **Biaya transfer**, **Kerugian
+  persediaan**, **Beban penyusutan** aset tetap, dan **Kerugian retur** (bila ada: barang retur yang diselesaikan pemasok
+  di bawah harga belinya), menjadi **Laba usaha**.
+- **Pendapatan dan beban lain**: kategori pemasukan, **Selisih persediaan**, **Selisih kas** (selisih pencocokan dan
+  tutup kasir), dan laba atau rugi pelepasan aset tetap.
+- **Beban pajak penghasilan**: PPh Final, hanya bila diterapkan (lihat [Pajak](#pajak)).
+- **LABA (RUGI) BERSIH**.
+
+Penjualan tempo dihitung sebagai pendapatan saat penjualannya selesai, bukan saat dibayar. Modal masuk dan Prive tidak
+masuk laba rugi.
+
+## Arus kas
+
+**Laporan Arus Kas** menunjukkan dari mana uang masuk dan ke mana uang keluar, dari mutasi akun Kas & bank:
+
+- **Arus kas dari aktivitas operasi**: **Penerimaan dari pelanggan** (penjualan, uang muka, dan pelunasan tempo),
+  **Pengembalian ke pelanggan**, **Pembayaran ke pemasok**, **Uang kembali dari pemasok** (bila ada: Uang kembali retur dan
+  Cairkan saldo), **Pembayaran beban** (termasuk biaya transfer), **Penerimaan lain**, **Pembayaran pajak**, dan **Selisih
+  kas**.
+- **Arus kas dari aktivitas investasi**: **Pembelian aset tetap** dan **Penjualan aset tetap**.
+- **Arus kas dari aktivitas pendanaan**: **Setoran modal (termasuk saldo awal akun)** dan **Prive**.
+
+Lalu **Kenaikan (penurunan) kas bersih**, **Kas awal periode**, dan **Kas akhir periode**. Pindah dana antar akun tidak
+muncul, karena uangnya tetap di <W k="shop" />.
+
+## Perubahan ekuitas
+
+**Laporan Perubahan Ekuitas** menunjukkan bagaimana ekuitas pemilik berubah dalam periode: **Ekuitas awal periode**
+(**Modal awal** dan **Saldo laba awal**), ditambah **Setoran modal**, dikurangi **Prive**, ditambah **Laba (rugi)
+bersih**, menjadi **Ekuitas akhir periode**.
+
+Modal berasal dari saldo awal akun Kas & bank, Modal masuk, stok yang dimasukkan tangan (bukan dari restok), dan aset
+tetap yang dibayar pemilik.
+
+## Catatan atas laporan keuangan
+
+Halaman **Catatan (CaLK)** menjelaskan angka-angka laporan untuk periode yang dipilih (tanpa kolom pembanding):
+
+1. **Umum**: keterangan tentang usaha. Tanpa isian, Justmart memakai kalimat bawaan dengan nama <W k="shop" />, periode,
+   alamat, dan NPWP. Pemilik menekan **Ubah catatan umum** untuk menulis sendiri (bentuk usaha, kegiatan, alamat, NPWP);
+   kosongkan untuk kembali ke teks bawaan.
+2. **Ikhtisar kebijakan akuntansi**: dasar penyusunan (SAK EMKM, akrual, biaya historis), cara menilai persediaan, cara
+   menyusutkan aset tetap, dan PPh Final.
+3. Catatan 3 sampai 15: rincian setiap pos, misalnya kas per akun, piutang per pelanggan, persediaan per gudang, aset
+   tetap per kelompok, utang per pemasok, utang pajak per masa, rincian modal, pendapatan, beban pokok, beban usaha per
+   kategori (termasuk kerugian retur), beban pajak, dan piutang pemasok per pemasok (catatan 15). Setiap catatan
+   berjumlah sama dengan barisnya di laporan.
+
+## Aset tetap
+
+Aset tetap adalah barang yang dipakai <W k="shop" /> lebih dari setahun dan tidak dijual: etalase, lemari pendingin,
+komputer, kendaraan, bangunan. Buka **Laporan › Aset tetap**. Di atas ada **Total harga perolehan** dan **Total nilai
+buku**; daftarnya menunjukkan harga perolehan, **Penyusutan/bulan**, **Akumulasi**, **Nilai buku**, dan status.
+
+<Shot name="laporan-aset-tetap" alt="Daftar Aset tetap: total harga perolehan, total nilai buku, dan penyusutan setiap aset" />
+
+**Menambah aset** (Pemilik):
+
+1. Tekan **Tambah aset**.
+2. Isi **Nama aset**, **Kelompok** (misalnya Peralatan, Kendaraan, Bangunan), **Tanggal perolehan** (tidak boleh di masa
+   depan), dan **Harga perolehan** (di atas 0).
+3. Isi **Umur manfaat** dalam bulan (1 sampai 1200; misalnya 48 bulan untuk peralatan) dan **Nilai sisa** (perkiraan
+   nilai di akhir umur; 0 sampai di bawah harga perolehan, kosongkan bila 0).
+4. Pilih **Dibayar dari**: **Akun kas/bank** (uangnya keluar dari akun itu, tercatat "Beli aset tetap" di mutasinya),
+   atau **Dibayar pemilik** (tidak ada uang keluar dari akun; dicatat sebagai modal pemilik).
+5. Periksa **Penyusutan per bulan**, lalu tekan **Simpan**.
+
+**Penyusutan** dihitung garis lurus per bulan: (harga perolehan − nilai sisa) ÷ umur manfaat. Bulan perolehan ikut
+disusutkan, penyusutan berhenti di nilai sisa, dan masuk Laba rugi sebagai **Beban penyusutan** setiap bulan.
+
+**Mengubah**: titik tiga di ujung baris › **Ubah**. Hanya nama, kelompok, umur manfaat, nilai sisa, dan catatan yang bisa
+diubah; umur dan nilai sisa yang baru berlaku untuk bulan-bulan berikutnya. Harga perolehan, tanggal, dan sumber dana
+tidak bisa diubah.
+
+**Melepas aset** (dijual atau dibuang): titik tiga › **Lepas aset**. Isi **Tanggal dilepas** (tidak sebelum tanggal
+perolehan), **Uang diterima** (0 bila dibuang), dan **Masuk ke akun** (wajib bila ada uang diterima). Justmart
+menunjukkan laba atau rugi pelepasan terhadap nilai buku, lalu bertanya sekali lagi. Aset yang dilepas disembunyikan;
+centang **Tampilkan yang dilepas** untuk melihatnya.
+
+<Note tone="warning">
+Melepas aset tidak bisa dibatalkan, dan aset yang sudah dilepas tidak bisa diubah lagi. Aset juga tidak bisa diubah
+bila buku sudah ditutup untuk bulan yang sudah disusutkan. Tanggal perolehan dan tanggal dilepas tidak boleh jatuh di
+periode yang bukunya sudah ditutup.
+</Note>
+
+## Pajak
+
+Halaman **Pajak (PPh Final)** menghitung PPh Final UMKM (PP 55/2022): tarif 0,5% dari omzet bulanan. Justmart hanya
+menghitung dan mencatat. Justmart tidak terhubung ke DJP: pembayaran (kode billing) dan pelaporan tetap Anda lakukan
+sendiri lewat layanan DJP. Justmart juga tidak membuat e-Faktur.
+
+**Menerapkan PPh Final** (Pemilik): selama belum diterapkan, halaman ini hanya menjelaskannya. Tekan **Atur PPh Final**
+(atau **Pengaturan pajak**) lalu isi:
+
+- **Terapkan PPh Final UMKM** (nyala/mati) dan **Tarif** (bawaan 0,5%).
+- **Mulai masa pajak**: bulan pertama yang dikenai pajak. Bila dikosongkan, mulai bulan ini.
+- **Omzet bebas pajak per tahun**: Rp 500.000.000 untuk wajib pajak orang pribadi, 0 untuk badan usaha.
+- **Kop dan tanda tangan laporan**: **NPWP**, **Alamat usaha**, **Nama penanda tangan**, dan **Jabatan**. Ini dipakai di
+  semua PDF laporan keuangan.
+
+Setelah diterapkan, PPh setiap bulan masuk Laba rugi sebagai **Beban pajak penghasilan** dan Posisi keuangan sebagai
+**Utang pajak** sampai disetor.
+
+<Shot name="laporan-pajak" alt="Pajak (PPh Final): total PPh, dibayar, sisa, dan daftar masa pajak dengan statusnya" />
+
+**Membaca daftar**: pilih **Tahun** dengan tombol panah. Setiap baris adalah satu **Masa pajak** (bulan): **Omzet**
+(penjualan selesai dikurangi refund), **PPh**, **Dibayar**, **Sisa**, dan **Status**:
+
+- **Nihil**: tidak ada pajak bulan itu.
+- **Lunas**: sudah disetor penuh.
+- **Belum jatuh tempo**: harus dibayar paling lambat tanggal 15 bulan berikutnya.
+- **Lewat tempo**: tanggal 15 sudah lewat dan masih ada sisa.
+
+Di bawah setiap bulan tertulis batas lapor (tanggal 20 bulan berikutnya). Omzet bebas pajak dipakai berurutan dari
+Januari. PPh bulan yang sedang berjalan masih bisa bertambah sampai bulannya selesai.
+
+**Mencatat setoran** (Pemilik), setelah membayar lewat DJP:
+
+1. Tekan **Bayar** di baris bulannya (hanya muncul bila masih ada sisa).
+2. Pilih **Dibayar dari** (akun Kas & bank), periksa **Jumlah** (paling banyak sisa pajak bulan itu), atur **Tanggal
+   setor**, dan isi **NTPN** dari bukti setor (boleh diisi nanti).
+3. Tekan **Catat setoran**. Uangnya keluar dari akun sebagai "Setoran pajak (PPh Final)" dan utang pajak berkurang.
+
+Setoran pajak tidak bisa dibatalkan di Kas & bank, dan tanggal setor tidak boleh jatuh di periode yang bukunya sudah
+ditutup.

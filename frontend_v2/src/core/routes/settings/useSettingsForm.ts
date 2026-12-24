@@ -41,6 +41,10 @@ export function useSettingsForm(saved: ShopSettings | undefined) {
       setErrors(found);
       if (hasErrors(found)) return false;
       await save.mutateAsync({ values, parts: pendingWrites(values, saved) });
+      // The tunnel token is write-only: the server never sends it back, so a
+      // fresh read cannot clear the field. Clear it here, or the page keeps
+      // "1 perubahan belum disimpan" for a token that is already saved.
+      setValues((v) => (v ? { ...v, tunnelToken: "" } : v));
       return true;
     },
   };

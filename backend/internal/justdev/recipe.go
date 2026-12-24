@@ -28,6 +28,12 @@ type Recipe struct {
 	LegacyOut      string `json:"legacy_out,omitempty"`       // its output folder in LegacyDir, e.g. "dist-lama"
 	LegacyEmbedDir string `json:"legacy_embed_dir,omitempty"` // e.g. backend/internal/web/dist_lama
 
+	// The user manual the commit embeds (since v2.1.0): `npm --prefix
+	// user_manual run build` (both variants into user_manual/dist), copied
+	// into backend/internal/web/dist_manual. Empty on every older commit.
+	ManualDir      string `json:"manual_dir,omitempty"`       // e.g. "user_manual"
+	ManualEmbedDir string `json:"manual_embed_dir,omitempty"` // e.g. backend/internal/web/dist_manual
+
 	ServerPkg string `json:"server_pkg"` // relative to backend/, e.g. ./cmd/server
 	// LDFlags is the server's -ldflags with the version left as {{VERSION}}.
 	LDFlags       string `json:"ldflags"`
@@ -111,6 +117,9 @@ var (
 	xSymbolRE = regexp.MustCompile(`-X\s+([^\s=]+)=`)
 )
 
+// cpManualRE: the user manual's build copied into its embed dir.
+var cpManualRE = regexp.MustCompile(`cp\s+-r\s+(\S+?)/dist/\.?\s+(\S*dist_manual)/?$`)
+
 // DetectRecipe reads the recipe of the commit checked out at root.
 func DetectRecipe(root string) (Recipe, error) {
 	r := Recipe{}
@@ -120,8 +129,31 @@ func DetectRecipe(root string) (Recipe, error) {
 		r.Notes = append(r.Notes, "no Makefile at this commit: using the default recipe")
 	}
 
+	// --- the user manual: its own lines of embed-web, read first so the SPA
+	// rules below never take them for the app's build ------------------------
+	for _, line := range mf.targets["embed-web"] {
+		if m := cpManualRE.FindStringSubmatch(line); m != nil {
+			r.ManualDir, r.ManualEmbedDir = m[1], m[2]
+		}
+	}
+	isManualLine := func(line string) bool {
+		return r.ManualDir != "" && (strings.Contains(line, "--prefix "+r.ManualDir+" ") || strings.HasSuffix(line, "--prefix "+r.ManualDir) ||
+			strings.Contains(line, r.ManualEmbedDir) || cpManualRE.MatchString(line))
+	}
+	if r.ManualDir != "" {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(r.ManualDir), "package.json")); err != nil {
+			return r, fmt.Errorf("user manual %q has no package.json at this commit", r.ManualDir)
+		}
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(r.ManualEmbedDir))); err != nil {
+			return r, fmt.Errorf("embed dir %q does not exist at this commit", r.ManualEmbedDir)
+		}
+	}
+
 	// --- frontend + embed dir: the commit's embed-web recipe ----------------
 	for _, line := range mf.targets["embed-web"] {
+		if isManualLine(line) {
+			continue
+		}
 		if m := npmBuildRE.FindStringSubmatch(line); m != nil {
 			r.FrontendDir, r.FrontendSource = m[1], "Makefile embed-web"
 		} else if m := cdBuildRE.FindStringSubmatch(line); m != nil && r.FrontendDir == "" {

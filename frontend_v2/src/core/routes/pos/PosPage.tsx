@@ -10,6 +10,7 @@ import { Role } from "@gen/auth_iface/v1/policy_pb";
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
 import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 
+import { ManualHelp } from "../../app/ManualHelp";
 import { useAuth } from "../../lib/auth";
 import { loadShowOutOfStock, saveResepRoundTrip, saveShowOutOfStock, takeResepRoundTrip } from "../../lib/posStorage";
 import { setActiveWarehouse, useActiveWarehouse } from "../../lib/warehouse";
@@ -399,6 +400,7 @@ export default function PosPage() {
             printer={printerMenu(false)}
             user={user?.name || user?.email || ""}
             today={todayText}
+            help={<ManualHelp page="pos" />}
             onExit={() => void leave()}
           />
           <Grid templateColumns={{ md: "minmax(0, 1fr) 24rem", lg: "minmax(0, 1fr) 28rem" }} templateRows="minmax(0, 1fr)" flex="1" minH="0">

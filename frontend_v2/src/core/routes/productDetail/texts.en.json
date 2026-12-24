@@ -65,6 +65,7 @@
     "sheet": "A4 paper",
     "sheetHint": "Opens the browser print dialog, for A4 sticker paper on an ordinary printer.",
     "sheetPreview": "Sheet preview: {{n}} labels, {{cols}} per row, {{rows}} rows",
+    "printFailed": "Labels could not be printed",
     "mode": "Code",
     "modeBarcode": "Barcode",
     "modeQr": "QR",

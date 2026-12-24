@@ -120,7 +120,7 @@ func (s *shop) open(t *testing.T) *gorm.DB {
 func (s *shop) boot(t *testing.T, version string) (*server.App, string) {
 	t.Helper()
 	t.Setenv("JUSTMART_CLOUDFLARE_TUNNEL_TOKEN", "off")
-	app, cleanup, err := server.InitApp(server.ConfigPath(s.cfgPath), server.BuildVersion(version), server.SPAHandler(http.NotFoundHandler()), nil)
+	app, cleanup, err := server.InitApp(server.ConfigPath(s.cfgPath), server.BuildVersion(version), server.SPAHandler(http.NotFoundHandler()), nil, nil)
 	require.NoError(t, err, "boot v2 on the v1.7.0 data")
 	ctx, cancel := context.WithCancel(context.Background())
 	require.NoError(t, app.Boot(ctx))

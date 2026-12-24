@@ -13,6 +13,8 @@ frontend/dist
 frontend/dist-lama
 frontend_v2/node_modules
 frontend_v2/dist
+user_manual/node_modules
+user_manual/dist
 frontend/.vite
 frontend/test-results
 frontend/playwright-report
@@ -31,5 +33,7 @@ backend/connector-identity.json
 # The embedded SPA is rebuilt in-image; never copy a host build of it in.
 backend/internal/web/dist/assets
 backend/internal/web/dist_lama/assets
+backend/internal/web/dist_manual/apotek
+backend/internal/web/dist_manual/toko
 # Local runtime config (secrets) — provided via env / compose, never baked in.
 config.yaml

@@ -98,7 +98,7 @@ func labelRun(prod *model.Product, unitName string, price int64, mode printer.La
 	if mode == printer.LabelQR {
 		qr, err := printer.QRBitmap(prod.SKU, printer.PaperDots(width))
 		if err != nil {
-			return run, errSkuTooWide(prod, width)
+			return run, errSkuTooWide(prod, printer.PaperMMForWidth(width))
 		}
 		run.QR = qr
 		return run, nil
@@ -108,7 +108,7 @@ func labelRun(prod *model.Product, unitName string, price int64, mode printer.La
 	// the symbol — a label that looks right and scans as nothing. Refuse instead.
 	barWidth, fits := printer.FitModuleWidth(len(prod.SKU), printer.PaperDots(width))
 	if !fits {
-		return run, errSkuTooWide(prod, width)
+		return run, errSkuTooWide(prod, printer.PaperMMForWidth(width))
 	}
 	run.BarcodeWidth = barWidth
 	return run, nil

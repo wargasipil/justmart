@@ -1,0 +1,257 @@
+# Pengaturan
+
+Pengaturan <W k="shop" />: nama aplikasi, batas stok dan refund, cabang, satuan, printer dan struk, laci kasir,
+cadangan data, akses dari luar <W k="shop" />, dan pembaruan aplikasi.
+
+<Roles>
+  hanya Pemilik. Peran lain tidak melihat menu Pengaturan.
+</Roles>
+
+## Membuka Pengaturan
+
+Buka **Pengaturan** di menu (kelompok terakhir, bersama Pengguna dan Gudang). Di kiri ada daftar bagian, dalam tiga
+kelompok:
+
+- **Toko**: Umum, Cabang, Satuan.
+- **Perangkat**: Pencetakan, Kasir & laci.
+- **Sistem**: Cadangan, Akses jarak jauh, Pembaruan.
+
+Di ponsel, Pengaturan dibuka sebagai daftar bagian, masing-masing dengan isinya sekarang (nama aplikasi, jumlah cabang,
+waktu cadangan terakhir, versi). Tekan satu bagian untuk membukanya satu layar penuh.
+
+### Menyimpan perubahan
+
+Umum, Pencetakan, jadwal Cadangan, dan token Akses jarak jauh disimpan bersama. Setelah Anda mengubah sesuatu, muncul
+bar gelap "N perubahan belum disimpan" di bawah: tekan **Simpan** untuk menyimpan, atau **Batalkan** untuk membuang
+perubahan. Bila Anda pindah bagian atau meninggalkan Pengaturan sebelum menyimpan, Justmart bertanya dulu.
+
+Isian yang salah ditandai merah dan tidak disimpan ("Belum disimpan: periksa isian yang ditandai").
+
+Cabang, Satuan, Kasir & laci, daftar Cadangan, **Hapus token**, dan Pembaruan langsung tersimpan saat tombolnya
+ditekan, tanpa bar Simpan.
+
+## Umum
+
+<Shot name="pengaturan-umum" alt="Pengaturan Umum: nama aplikasi, batas stok menipis, dan batas waktu refund" />
+
+- **Nama aplikasi**: tampil di tab browser, menu, dan halaman masuk. Paling banyak 60 karakter. Kosongkan untuk
+  memakai nama bawaan (Justmart).
+- **Batas stok menipis**: <W k="products" /> dengan stok di bawah atau sama dengan angka ini ditandai stok menipis.
+  Bilangan bulat dari 0 sampai 999.999.
+- **Batas waktu refund**: berapa hari setelah transaksi sebuah penjualan masih boleh di-refund (lihat
+  [Refund](pesanan#refund-pengembalian-barang)). Bawaannya 7 hari; 0 = tanpa batas; paling banyak 3650.
+
+<Only type="pharmacy">
+
+**Wajib scan resep**: menyala = obat bertanda perlu resep (obat keras) hanya bisa dijual dengan resep terlampir di
+Kasir. Mati = obat keras dijual seperti barang biasa tanpa resep; kasir tetap bisa melampirkan resep. Lihat
+[Melampirkan resep](kasir#melampirkan-resep). Bawaannya menyala.
+
+</Only>
+
+Tekan **Simpan** di bar bawah.
+
+<Note>
+Jenis usaha (apotek atau toko) tidak bisa diganti di Pengaturan: tidak ada tombolnya. Jenis usaha diatur di file
+config.yaml oleh orang yang memasang Justmart.
+</Note>
+
+## Cabang
+
+Cabang adalah gudang <W k="shop" />: masing-masing punya stok sendiri. Daftarnya menunjukkan nama dan alamat; gudang
+utama bertanda **Utama**.
+
+- **Tambah cabang** membuka jendela gudang baru. Cabang langsung tersimpan.
+- Tekan satu baris untuk membuka halaman gudangnya (stok, akses pengguna). Bila cabangnya banyak, tekan **Buka Gudang**
+  untuk melihat semuanya.
+
+Selengkapnya di halaman [Gudang](gudang).
+
+## Satuan
+
+Satuan dipakai saat membuat <W k="product" />: satuan dasar (misalnya tablet, ml, pcs) dan turunannya (misalnya strip
+isi 10, box isi 100).
+
+1. Satuan dasar baru: ketik namanya di **Satuan dasar baru**, lalu tekan **Tambah** (atau Enter).
+2. Turunan: di baris satuan dasarnya, tekan **Tambah turunan**, isi **Nama turunan** dan **Isi** (berapa satuan dasar
+   dalam satu turunan, harus lebih dari 1).
+
+Semua perubahan Satuan langsung tersimpan. Nama satuan yang sudah dipakai ditolak.
+
+Untuk mengarsipkan, tekan **×** pada turunan atau ikon tempat sampah pada satuan dasar, lalu **Arsipkan**. Satuan yang
+diarsipkan tidak ditawarkan lagi untuk <W k="product" /> baru; <W k="products" /> yang sudah memakainya tidak berubah.
+
+## Pencetakan
+
+<Shot name="pengaturan-pencetakan" alt="Pengaturan Pencetakan: printer default toko dan isi struk" />
+
+### Printer
+
+**Cara mencetak** menunjukkan cara server mengirim struk ke printer: **Printer jaringan**, **Printer di PC server
+(USB)**, atau **Konektor cetak**. Cara ini diatur di config.yaml server, bukan di sini.
+
+Dengan **Konektor cetak** (program Justmart Connector di komputer yang tersambung ke printer):
+
+- **Konektor terhubung**: komputer yang sedang tersambung, dengan printernya.
+- **Komputer default toko** dan **Printer default toko**: printer yang dipakai komputer kasir yang **belum memilih
+  printernya sendiri**. **Otomatis** = satu-satunya konektor yang terhubung; **Default konektor** = printer bawaan
+  konektor itu.
+- **Printer komputer ini**: printer yang dipilih komputer yang sedang Anda pakai, dari menu printer di Kasir. Hanya
+  ditampilkan di sini; menggantinya dari Kasir.
+
+Setiap komputer kasir boleh memilih printernya sendiri dari menu printer di Kasir (lihat
+[Printer struk](kasir#printer-struk)). Pilihan kasir di komputernya tidak mengubah printer default toko, dan printer
+default toko tidak mengubah pilihan komputer yang sudah memilih.
+
+Dengan **Printer di PC server (USB)**, pilih **Printer lokal** (kosong = printer default Windows). Dengan **Printer
+jaringan**, alamat printernya ada di config.yaml.
+
+### Struk
+
+- **Lebar kertas**: 58 mm atau 80 mm, sesuai gulungan struk.
+- **Kepala struk**: nama toko, alamat. Satu baris teks = satu baris di struk.
+- **Teks di bawah total**: dicetak di akhir setiap struk, misalnya "Terima kasih!".
+
+### Logo struk
+
+Satu logo untuk seluruh <W k="shop" /> (semua cabang), dicetak di atas kepala struk.
+
+1. Tekan **Unggah logo**, lalu pilih gambar PNG atau JPG, paling besar 2 MB.
+2. Justmart mengubah gambarnya menjadi hitam-putih (titik hitam atau putih saja, tanpa abu-abu) dan menunjukkan
+   **pratinjau** persis seperti tercetak, selebar kertas yang dipilih, dengan ukurannya dalam titik.
+3. Tekan **Simpan** di bar bawah.
+
+- **Ganti logo** memilih gambar lain. **Hapus logo** ada di tombol titik tiga di sebelahnya.
+- **Cetak logo di struk**: matikan untuk mencetak tanpa logo tanpa menghapusnya.
+- Semua perubahan logo baru berlaku setelah **Simpan**.
+
+<Note tone="warning">
+Hanya Pemilik yang bisa mengunggah, mengganti, atau menghapus logo. Gambar yang bukan PNG/JPG, lebih dari 2 MB, atau
+seluruhnya putih ditolak. Logo hanya dicetak di struk penjualan, tidak di label barcode.
+</Note>
+
+## Kasir & laci
+
+Di sini Pemilik menyalakan **Wajib buka kasir** dan mengatur laci kasir setiap gudang. Penjelasannya ada di
+[Buka / tutup kasir](shift-kasir#mengatur-laci-dan-wajib-buka-kasir).
+
+## Cadangan
+
+Cadangan adalah salinan seluruh data <W k="shop" /> pada satu waktu. Cadangan disimpan di folder cadangan di komputer
+server.
+
+<Shot name="pengaturan-cadangan" alt="Pengaturan Cadangan: daftar cadangan, tombol Cadangkan sekarang, dan Jadwal" />
+
+Daftar cadangan menunjukkan **Waktu**, **Jenis**, **Ukuran**, dan **Status**. Jenisnya:
+
+- **Otomatis**: dibuat jadwal harian.
+- **Manual**: dibuat dengan **Cadangkan sekarang**, dengan nama pembuatnya.
+- **Sebelum pulihkan**: dibuat sendiri tepat sebelum data dipulihkan.
+- **Unggahan**: berkas cadangan yang diunggah dari komputer.
+- **Sebelum pembaruan**, misalnya "Sebelum pembaruan v1.7.0 → v2.0.0": dibuat sendiri saat versi baru Justmart
+  pertama kali berjalan, sebelum datanya disesuaikan ke versi itu.
+
+### Membuat dan mengunduh cadangan
+
+- Tekan **Cadangkan sekarang** untuk membuat cadangan saat itu juga.
+- **Unduh** di ujung baris menyimpan berkas cadangannya ke komputer Anda. Simpan salinannya di tempat lain (flashdisk
+  atau penyimpanan online): cadangan di folder server ikut hilang bila komputer servernya rusak.
+- Tombol titik tiga › **Hapus** menghapus cadangan dari server. Cadangan yang dihapus tidak bisa dikembalikan.
+
+### Jadwal cadangan otomatis
+
+Kartu **Jadwal**:
+
+- **Cadangan otomatis**: menyala = satu cadangan setiap hari pada jam yang diisi (jam toko, format JJ:MM). Bawaannya
+  menyala, pukul 02:00.
+- **Simpan cadangan otomatis**: berapa hari cadangan otomatis disimpan (1 sampai 365, bawaannya 30). Yang lebih lama
+  dihapus sendiri. Cadangan manual, unggahan, sebelum pulihkan, dan sebelum pembaruan tidak pernah dihapus sendiri, dan
+  cadangan otomatis terbaru selalu disimpan.
+- **Terakhir berjalan**: waktu cadangan otomatis terakhir, berhasil atau gagal dengan alasannya, dan jadwal berikutnya.
+
+Bila komputer server mati pada jam cadangan, cadangannya dibuat segera setelah Justmart menyala lagi. Tekan **Simpan**
+di bar bawah setelah mengubah jadwal.
+
+### Memulihkan dari cadangan
+
+Memulihkan mengganti **semua** data sekarang dengan isi sebuah cadangan.
+
+1. Di kartu merah **Pulihkan dari cadangan**, tekan **Pulihkan…** (atau di baris cadangan: tombol titik tiga ›
+   **Pulihkan**).
+2. Pilih cadangannya. Berkas dari komputer lain? Tekan **Unggah berkas cadangan** (berkas .sqlite, .gz, atau .sql dari
+   cadangan Justmart); berkas itu masuk daftar sebagai **Unggahan**.
+3. Tekan **Lanjut**, ketik nama <W k="shop" /> persis seperti yang diminta ("Ketik … untuk melanjutkan": Nama aplikasi
+   di Umum, atau Justmart bila kosong), lalu tekan **Pulihkan**.
+4. Jendela **Memulihkan data** menunjukkan langkahnya: menunggu transaksi yang sedang berjalan, membuat cadangan
+   pengaman, mengganti data, menyesuaikan data ke versi aplikasi, mengeluarkan semua pengguna.
+5. Setelah **Pemulihan selesai**, tekan **Masuk lagi** dan masuk dengan akun Anda.
+
+Selama pemulihan, semua orang lain melihat layar **Sedang memulihkan data** dan tidak bisa bekerja. Setelah selesai,
+halamannya dimuat ulang sendiri dan semua orang perlu masuk lagi.
+
+<Note tone="warning">
+Semua transaksi sejak cadangan itu dibuat hilang dari data. Justmart membuat cadangan **Sebelum pulihkan** dulu, jadi
+data sebelum pemulihan masih bisa dikembalikan dengan memulihkan cadangan itu. Pemulihan ditolak bila cadangannya dari
+versi Justmart yang lebih baru, dari jenis database lain, atau bila transaksi yang sedang berjalan tidak selesai dalam
+30 detik. Bila pemulihan gagal di tengah jalan, data dikembalikan seperti sebelumnya. Server yang tidak bisa memulihkan
+dari aplikasi menuliskan alasannya dan tautan **Langkah pemulihan manual** sebagai ganti tombolnya.
+</Note>
+
+### Cadangan sebelum pembaruan
+
+Saat versi baru Justmart pertama kali berjalan dan datanya perlu disesuaikan, Justmart membuat cadangan **Sebelum
+pembaruan vX → vY** lebih dulu. Bila penyesuaian gagal, data dikembalikan sendiri seperti sebelum pembaruan. Cadangan
+ini tidak pernah dihapus sendiri, dan bisa dipulihkan seperti cadangan lain bila Anda ingin kembali ke data sebelum
+pembaruan.
+
+## Akses jarak jauh
+
+Membuka Justmart dari luar <W k="shop" /> (misalnya dari rumah) lewat Cloudflare Tunnel.
+
+- **Status**: **aktif** = <W k="shop" /> bisa dibuka lewat alamat Cloudflare-nya; **mati** = hanya bisa dibuka dari
+  komputer server dan jaringan lokal.
+- **Token tunnel**: tempel token baru dari Cloudflare, lalu tekan **Simpan**. Isi **tokennya saja** (32 karakter atau
+  lebih, tanpa spasi), bukan seluruh perintah `cloudflared service install …`. Token yang tersimpan hanya ditampilkan
+  sebagian.
+- **Hapus token**: menghapus token setelah Anda konfirmasi. Langsung tersimpan.
+
+<Video name="how-do-i-add-a-cloudflare-tunnel-token" title="Mengisi token tunnel Cloudflare: tokennya saja, simpan, lalu jalankan ulang" />
+
+<Note tone="warning">
+Perubahan token baru berlaku setelah Justmart dijalankan ulang ("Jalankan ulang Justmart supaya perubahan berlaku").
+Tunnel otomatis hanya tersedia di Windows. Token yang diatur di komputer server lewat environment variable mengalahkan
+token di sini; Status lalu menuliskannya.
+</Note>
+
+## Pembaruan
+
+Versi Justmart di komputer ini dan versi terbaru yang tersedia.
+
+- **Versi**: versi yang sedang berjalan. **Periksa lagi** menanyakan versi terbaru saat itu juga.
+- **Versi terbaru**: **Sudah terbaru**, atau **Ada pembaruan: vX** dengan catatan rilisnya (atau tautan **Lihat
+  catatan rilis**).
+- Pesan bila pemeriksaan gagal: tidak bisa menghubungi server pembaruan (periksa internet), server sedang sibuk, atau
+  server sedang bermasalah. Coba lagi nanti.
+
+### Memperbarui
+
+1. Tekan **Perbarui sekarang**, lalu konfirmasi.
+2. Justmart mengunduh versi baru di server, di belakang layar: "Mengunduh vX: … dari …" dengan bilah kemajuan, lalu
+   memeriksa berkasnya. Halaman ini boleh ditutup; unduhan tetap berjalan.
+3. Setelah tertulis "vX diunduh: jalankan ulang Justmart untuk menyelesaikan", jalankan ulang Justmart. Versi baru
+   terpasang saat Justmart menyala lagi.
+
+Bila unduhan gagal, Justmart menuliskan alasannya (internet terputus, unduhan berhenti, berkas rusak, disk penuh, atau
+server menolak) dengan tombol **Coba lagi**. Berkas yang rusak tidak pernah dipasang.
+
+<Note tone="warning">
+**Perbarui sekarang** dan **Kembalikan** hanya ada pada Justmart portable di Windows. Pada pemasangan lain, pembaruan
+dipasang oleh orang yang memasang Justmart. Bila pemeriksaan dimatikan di config.yaml, bagian ini hanya menuliskan
+bahwa pemeriksaan pembaruan dimatikan.
+</Note>
+
+### Kembali ke versi sebelumnya
+
+Setelah pembaruan, tombol **Kembalikan ke vX** memasang lagi versi sebelumnya. Konfirmasi, lalu jalankan ulang
+Justmart. Ini hanya mengganti program, bukan data: untuk mengembalikan data seperti sebelum pembaruan, pulihkan cadangan
+**Sebelum pembaruan** di [Cadangan](pengaturan#cadangan).

@@ -1,0 +1,164 @@
+# Retur ke pemasok
+
+Mengembalikan barang ke pemasok, misalnya yang rusak, kedaluwarsa, atau tidak laku. Satu retur berjalan dalam tiga
+langkah: **Disiapkan** (barang disisihkan), **Dikirim** (barang dibawa sales pemasok), lalu **Selesai** (pemasok
+mengganti barang atau uangnya).
+
+<Roles>
+  hanya Pemilik dan Admin. Peran lain tidak melihat menu, tombol, maupun pilihan retur, dan server juga menolak mereka.
+</Roles>
+
+## Memilih barang yang diretur
+
+Retur dimulai dari batch (lot) yang ada di gudang:
+
+1. Buka **Inventori › Batch**, atau tab Batch di halaman sebuah <W k="product" />.
+2. Centang batch yang akan dikembalikan. Pilihan tetap tersimpan saat Anda pindah halaman daftar. Di ponsel, tekan
+   lama sebuah batch untuk mulai memilih, lalu ketuk batch lain.
+3. Bilah pilihan menulis "N batch dipilih · semua dari (nama pemasok)". Tekan **Retur ke pemasok**.
+
+Untuk satu batch saja, buka ikon titik tiga di barisnya lalu **Retur ke pemasok**. **Retur baru** di daftar retur
+membuka halaman Batch yang langsung dalam mode memilih. Retur juga bisa dimulai dari sebuah PO lewat **Retur barang**
+(lihat [Restok](restok#retur-barang-dari-po)): formulirnya langsung berisi batch yang diterima lewat PO itu. Bila semua
+batch dari PO itu sudah terjual, terpakai, atau sedang disisihkan untuk retur lain, halaman itu menulis "Tidak ada lagi
+barang dari PO-… yang bisa diretur" dengan tombol kembali ke PO-nya.
+
+<Note tone="warning">
+Satu retur hanya untuk satu pemasok. Bila batch yang dicentang berasal dari dua pemasok atau lebih, **Retur ke
+pemasok** abu-abu dengan keterangan "Pilih batch dari satu pemasok (sekarang N pemasok)". Batch tanpa pemasok boleh
+ikut retur pemasok mana pun.
+</Note>
+
+## Membuat retur
+
+Formulir **Retur ke pemasok** menampilkan pemasok, jumlah batch, dan gudangnya.
+
+<Shot name="retur-form" alt="Formulir Retur ke pemasok: batch, jumlah, alasan, nilai, dan ringkasan" />
+
+1. Setiap baris berisi satu batch, dengan kedaluwarsa dan stoknya. **Jumlah** sudah terisi semua stok yang bebas
+   dalam kemasan utuh; ubah bila hanya sebagian yang diretur. Jumlah bisa diisi dalam satuan apa pun milik
+   <W k="product" /> itu.
+2. Pilih **Alasan**: **Rusak**, **Kedaluwarsa**, **Tidak laku**, atau **Lainnya** (wajib). Batch yang sudah lewat
+   kedaluwarsa langsung terpilih **Kedaluwarsa**. Keterangan per baris boleh diisi.
+3. **Tambah batch** menambah batch lain dari pemasok yang sama (dan batch tanpa pemasok). Ikon tempat sampah
+   menghapus baris.
+4. Di **Info retur**, periksa **Tanggal** dan isi **Catatan untuk pemasok** bila perlu.
+5. Tekan **Simpan retur**.
+
+**Nilai** setiap baris adalah harga beli batch itu sendiri dikali jumlahnya. Retur tersimpan dengan nomor RTN-…
+berstatus **Disiapkan**.
+
+<Note tone="warning">
+Jumlah tidak boleh melebihi stok bebas batch itu (stok dikurangi yang sudah disisihkan retur lain). Batch yang sama
+tidak boleh muncul dua kali dalam satu retur.
+</Note>
+
+### Barang yang disisihkan
+
+Selama retur **Disiapkan**, barangnya disisihkan: masih tercatat sebagai stok dan nilai persediaan, tetapi tidak bisa
+dijual di Kasir atau dipindah ke gudang lain. Di halaman Batch, batch itu memakai label "N disisihkan · RTN-…" dan
+menunjukkan sisa stok yang masih bebas.
+
+## Mengirim retur
+
+Saat sales pemasok mengambil barangnya:
+
+1. Buka returnya, tekan **Nota retur** untuk mencetak nota A4 lewat browser. Nota berisi pemasok, gudang, barang
+   (batch, kedaluwarsa, jumlah, alasan, nilai), total nilai, dan tempat nama serta tanda tangan sales pemasok.
+2. Minta sales menulis nama dan menandatangani nota.
+3. Tekan **Kirim**. Di jendela konfirmasi, **Tanggal kirim** berisi hari ini; ganti bila barang sudah dibawa sales di
+   hari sebelumnya (tidak boleh setelah hari ini, dan tidak boleh di periode yang sudah ditutup buku). Tekan **Kirim**
+   lagi.
+
+Barang keluar dari stok gudang pada tanggal kirim itu dan retur menjadi **Dikirim**. Di atas halaman retur tertulis
+"dikirim (tanggal) oleh (nama)".
+
+<Note tone="warning">
+Setelah dikirim, retur tidak bisa dibatalkan lagi. Pastikan barang dan jumlahnya benar sebelum menekan Kirim.
+</Note>
+
+### Membatalkan retur
+
+Selama masih **Disiapkan**, retur bisa dibatalkan: ikon titik tiga › **Batal retur**, isi **Alasan batal** bila mau,
+lalu **Batal retur**. Barang yang disisihkan bisa dijual lagi. Retur yang sudah Dikirim tidak bisa dibatalkan.
+
+## Menyelesaikan retur
+
+Saat pemasok sudah memberi kabar (barang pengganti datang, atau uangnya disepakati), buka retur yang **Dikirim** lalu
+tekan **Selesaikan**. Setiap barang yang belum selesai punya tiga pilihan:
+
+- **Nanti**: belum ada kabar; barang ini tetap terbuka.
+- **Ganti barang**: pemasok mengganti dengan barang. Awalnya <W k="product" /> yang sama; isi **Jumlah**, **No. batch
+  baru**, dan **Kedaluwarsa** (ditulis BB/TTTT, misalnya 11/2028). Barang pengganti masuk ke gudang retur sebagai batch
+  baru dengan harga beli yang sama. Untuk <W k="product" /> lain, pilih **lain**, cari <W k="product" />-nya, lalu isi
+  **Nilai disepakati**: harga beli batch barunya adalah nilai itu dibagi jumlahnya.
+- **Uang / kredit**: pemasok membayar dengan uang. Isi **Disepakati pemasok**, boleh lebih kecil dari nilai barang.
+
+<Shot name="retur-selesaikan" alt="Jendela Selesaikan retur: pilihan per barang dan cara uang dicatat" />
+
+Bila ada barang yang diselesaikan dengan **Uang / kredit**, pilih satu cara uang itu dicatat untuk putaran ini:
+
+- **Uang kembali**: uang masuk ke akun Kas & bank yang dipilih.
+- **Saldo di pemasok**: uang disimpan sebagai saldo, dipakai saat membayar PO berikutnya ke pemasok ini (lihat
+  [Pemasok](pemasok)).
+- **Potong tagihan**: mengurangi tagihan satu PO pemasok ini yang belum lunas. Bila tagihannya jadi nol dan barangnya
+  sudah lengkap, PO itu menjadi Selesai.
+
+Isi **Tanggal** dan **Catatan** bila perlu, lalu **Simpan**. Bagian bawah jendela merangkum hasilnya (ganti, uang,
+saldo, potong tagihan, rugi).
+
+- **Kerugian retur**: bila barang diganti atau dibayar kurang dari nilainya, selisihnya langsung dicatat sebagai
+  **Kerugian retur**, dan barang itu dianggap selesai.
+- **Selesaikan** boleh dilakukan beberapa kali, misalnya satu barang diganti minggu ini dan sisanya dibayar bulan
+  depan. Barang yang sudah selesai tidak ditawarkan lagi.
+- Retur menjadi **Selesai** setelah semua barangnya selesai.
+
+<Note tone="warning">
+Barang pengganti (<W k="product" /> yang sama) tidak boleh lebih banyak dari yang diretur. **Nilai disepakati** dan
+uang yang disepakati tidak boleh lebih besar dari nilai barang. **Potong tagihan** paling banyak sisa tagihan PO itu,
+dan **Uang kembali** wajib memilih akun. Bila belum ada akun Kas & bank yang aktif, di tempat pilihan akun tertulis
+"Belum ada akun Kas & bank yang aktif untuk menerima uangnya" dengan tautan ke Kas & bank: tambah (atau aktifkan lagi)
+akunnya dulu. Tanggal yang masuk periode yang sudah ditutup buku ditolak. Penyelesaian yang
+sudah disimpan tidak bisa diubah.
+</Note>
+
+## Halaman retur
+
+Di atas ada nomor RTN, status, pemasok (tekan untuk ke tab Retur & saldo pemasok itu), tanggal dan pembuatnya, gudang,
+dan PO asalnya bila retur dimulai dari PO. Di bawahnya langkah **Disiapkan › Dikirim › Selesai n/m** (n dari m barang
+selesai), lalu dua tab:
+
+- **Rincian**: daftar barang (batch, kedaluwarsa, jumlah, alasan, nilai, dan hasil penyelesaiannya),
+  **Penyelesaian** (nilai barang, diganti, uang kembali, saldo, potong tagihan, kerugian retur, belum selesai), dan
+  **Catatan**.
+- **Riwayat**: siapa membuat, mengirim, menyelesaikan, atau membatalkan retur ini, dan kapan.
+
+Tombol utamanya **Kirim** (Disiapkan) atau **Selesaikan** (Dikirim). Ikon titik tiga berisi **Duplikat** (formulir
+retur baru dengan batch yang sama, selama masih ada stoknya) dan **Batal retur** (hanya Disiapkan).
+
+## Daftar retur
+
+Buka **Inventori › Retur ke pemasok**.
+
+<Shot name="retur-daftar" alt="Daftar Retur ke pemasok: pilihan status dan daftar retur dengan nilai dan status" />
+
+- **Perlu tindakan** (pilihan awal): retur Disiapkan dan Dikirim. Lalu **Disiapkan**, **Dikirim**, **Selesai**,
+  **Batal**, dan **Semua**.
+- Kolom: nomor, pemasok, tanggal, jumlah barang, **Nilai**, **Belum selesai**, dan status dengan keterangan singkat
+  (misalnya "siap diambil sales", "dikirim 3 Des", atau hasil penyelesaiannya).
+- **Periode**, **Filter** pemasok, dan **kotak cari** (nomor retur, pemasok, atau <W k="product" />).
+
+Retur yang sudah **Dikirim** 14 hari atau lebih tetapi belum selesai ditandai merah ("Dikirim · N hari", "belum ada
+kabar") dan muncul di lonceng notifikasi Pemilik dan Admin. Tanyakan ke pemasok, lalu selesaikan.
+
+## Saldo dan kerugian di pemasok
+
+Ringkasan per pemasok ada di tab **Retur & saldo** di halaman pemasok: **Saldo di pemasok**, **Retur belum selesai**,
+**Kerugian retur (tahun ini)**, daftar retur, dan **Riwayat saldo**.
+
+<Shot name="retur-saldo" alt="Tab Retur & saldo di halaman pemasok: saldo, retur belum selesai, kerugian retur, dan riwayat saldo" />
+
+- Saldo dipakai saat **Bayar**: **Pakai saldo di pemasok** menyala sendiri selama ada saldo.
+- **Cairkan saldo**: bila pemasok mengembalikan saldo dalam bentuk uang, catat uangnya masuk ke akun Kas & bank.
+
+Cara memakai dan mencairkan saldo dijelaskan di [Pemasok](pemasok).

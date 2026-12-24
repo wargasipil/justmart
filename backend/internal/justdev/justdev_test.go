@@ -242,6 +242,62 @@ func TestDetectRecipe_TwoSPAs(t *testing.T) {
 	require.Equal(t, "backend/internal/web/dist_lama", rec.LegacyEmbedDir)
 }
 
+// v2.1.0's embed-web also builds the user manual (user_manual -> dist_manual).
+// Its lines must not be taken for the app's own build (npm --prefix ... run
+// build, cp -r .../dist/.), an older commit without them builds as before, and
+// this checkout's Makefile is read the same way.
+//
+// acceptance: MAN-9
+func TestDetectRecipe_Manual(t *testing.T) {
+	files := baseTree()
+	files["frontend_v2/package.json"] = "{}"
+	files["user_manual/package.json"] = "{}"
+	files["backend/internal/web/dist_lama/.gitkeep"] = ""
+	files["backend/internal/web/dist_manual/.gitkeep"] = ""
+	mf := strings.ReplaceAll(oldMakefile, "npm --prefix frontend run build", "npm --prefix frontend_v2 run build")
+	mf = strings.ReplaceAll(mf, "cp -r frontend/dist/. backend/internal/web/dist/",
+		strings.Join([]string{
+			"cp -r frontend_v2/dist/. backend/internal/web/dist/",
+			"npm --prefix frontend run build:lama",
+			"cp -r frontend/dist-lama/. backend/internal/web/dist_lama/",
+			"npm --prefix user_manual ci",
+			"npm --prefix user_manual run build",
+			"rm -rf backend/internal/web/dist_manual",
+			"mkdir -p backend/internal/web/dist_manual",
+			"cp -r user_manual/dist/. backend/internal/web/dist_manual/",
+		}, string([]byte{13, 10, 9})))
+	files["Makefile"] = mf
+	rec, err := DetectRecipe(writeTree(t, files))
+	require.NoError(t, err)
+	require.Equal(t, "frontend_v2", rec.FrontendDir)
+	require.Equal(t, "backend/internal/web/dist", rec.EmbedDir)
+	require.Equal(t, "frontend", rec.LegacyDir)
+	require.Equal(t, "backend/internal/web/dist_lama", rec.LegacyEmbedDir)
+	require.Equal(t, "user_manual", rec.ManualDir)
+	require.Equal(t, "backend/internal/web/dist_manual", rec.ManualEmbedDir)
+
+	// The embed dir must exist at the commit (its .gitkeep is committed).
+	delete(files, "backend/internal/web/dist_manual/.gitkeep")
+	_, err = DetectRecipe(writeTree(t, files))
+	require.ErrorContains(t, err, "dist_manual")
+
+	// A v2.0.x commit (no manual lines) has none.
+	files["Makefile"] = strings.ReplaceAll(oldMakefile, "npm --prefix frontend run build", "npm --prefix frontend_v2 run build")
+	rec, err = DetectRecipe(writeTree(t, files))
+	require.NoError(t, err)
+	require.Empty(t, rec.ManualDir)
+
+	// This checkout's own Makefile.
+	root, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	require.NoError(t, err)
+	rec, err = DetectRecipe(root)
+	require.NoError(t, err)
+	require.Equal(t, "frontend_v2", rec.FrontendDir)
+	require.Equal(t, "backend/internal/web/dist", rec.EmbedDir)
+	require.Equal(t, "user_manual", rec.ManualDir)
+	require.Equal(t, "backend/internal/web/dist_manual", rec.ManualEmbedDir)
+}
+
 // acceptance: JUSTDEV-3
 func TestDetectRecipe_FrontendV2AndMovedVersion(t *testing.T) {
 	files := baseTree()

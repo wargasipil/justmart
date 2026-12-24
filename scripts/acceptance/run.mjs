@@ -46,6 +46,10 @@ const FRONTEND_V2 = path.join(ROOT, "frontend_v2");
 const VITEST = path.join(FRONTEND, "node_modules", "vitest", "vitest.mjs");
 const VITEST_V2 = path.join(FRONTEND_V2, "node_modules", "vitest", "vitest.mjs");
 const hasV2 = () => fs.existsSync(VITEST_V2);
+// The user manual (user_manual/: Vite + MDX, built twice into dist/apotek + dist/toko).
+const MANUAL = path.join(ROOT, "user_manual");
+const VITEST_MANUAL = path.join(MANUAL, "node_modules", "vitest", "vitest.mjs");
+const hasManual = () => fs.existsSync(VITEST_MANUAL);
 const PLAYWRIGHT = path.join(FRONTEND, "node_modules", "@playwright", "test", "cli.js");
 // Browser acceptance tests in Go (san_e2e): the package, relative to backend/.
 const GO_BROWSER_DIR = "e2e/browser";
@@ -189,6 +193,7 @@ function scanTests() {
   const ts = [
     ...walk(path.join(FRONTEND, "src"), (p) => /\.test\.ts$/.test(p)).map((f) => [f, "vitest-unit", "unit_test"]),
     ...walk(path.join(FRONTEND_V2, "src"), (p) => /\.test\.tsx?$/.test(p)).map((f) => [f, "vitest-v2", "unit_test"]),
+    ...walk(path.join(MANUAL, "src"), (p) => /\.test\.tsx?$/.test(p)).map((f) => [f, "vitest-manual", "unit_test"]),
     ...walk(path.join(FRONTEND, "src"), (p) => /\.stories\.tsx$/.test(p)).map((f) => [f, "vitest-story", "component_test"]),
     ...walk(path.join(FRONTEND, "tests", "e2e"), (p) => /\.spec\.ts$/.test(p)).map((f) => [f, "playwright", "e2e_test"]),
   ];
@@ -414,8 +419,8 @@ function writeServerConfig(dir, port) {
 // harness (backend/e2e/browser spaDist): the build's index.html is older than a
 // source file (src/, public/, index.html, the vite/ts/package config; stories and
 // unit tests are not in the bundle, so they don't count).
-function spaStaleness(dist) {
-  const built = path.join(dist, "index.html");
+function spaStaleness(dist, index = "index.html") {
+  const built = path.join(dist, index);
   if (!fs.existsSync(built)) return "no build yet";
   const builtAt = fs.statSync(built).mtimeMs;
   const app = path.dirname(dist);
@@ -443,6 +448,12 @@ function spaStaleness(dist) {
   // translations (locales/): the same extra dirs as the Go harness's buildV2.
   if (path.basename(app) === "frontend_v2") {
     visit(path.join(ROOT, "frontend", "src", "gen"));
+    visit(path.join(ROOT, "frontend", "src", "locales"));
+  }
+  // The manual reads its content model from scripts/ and the app's glossary
+  // from the shared locales (same extra dirs as the Go harness's buildManual).
+  if (path.basename(app) === "user_manual") {
+    visit(path.join(app, "scripts"));
     visit(path.join(ROOT, "frontend", "src", "locales"));
   }
   return newest > builtAt ? `older than ${rel(newestFile)}` : "";
@@ -553,6 +564,7 @@ async function main() {
       ...(opt.postgres ? [["go unit (Postgres)", "go", ["-C", BACKEND, "test", ...GO_UNIT_PG_PKGS, "-count=1", "-p", "1", "-parallel", "4", ...goSkip("unit_test")], { JUSTMART_TEST_DB_DRIVER: "postgres" }]] : []),
       ["web unit (vitest)", process.execPath, [VITEST, "--project=unit", "--run", "-t", `^(?!.*${ANY_TAG})`], { cwd: FRONTEND }],
       ...(hasV2() ? [["frontend_v2 unit (vitest)", process.execPath, [VITEST_V2, "--run", "-t", `^(?!.*${ANY_TAG})`], { cwd: FRONTEND_V2 }]] : []),
+      ...(hasManual() ? [["user_manual unit (vitest)", process.execPath, [VITEST_MANUAL, "--run", "-t", `^(?!.*${ANY_TAG})`], { cwd: MANUAL }]] : []),
       ...(opt.stories ? [["storybook stories", process.execPath, [VITEST, "--project=storybook", "--run", "--no-file-parallelism", "--testTimeout=60000", "-t", `^(?!.*${ANY_TAG})`], { cwd: FRONTEND }]] : []),
     ];
     for (const [label, cmd, args, extra] of steps) {
@@ -595,6 +607,12 @@ async function main() {
       const out = path.join(runDir, "vitest-frontend_v2.json");
       await run(process.execPath, [VITEST_V2, "--run", "-t", idGrep("unit_test"), "--reporter=default", "--reporter=json", `--outputFile.json=${out}`, ...v2.map((f) => rel(path.join(ROOT, f.file), FRONTEND_V2))], { cwd: FRONTEND_V2, label: "acceptance: frontend_v2 unit (vitest)" });
       entries.push(...vitestEntries(out, "unit_test", v2).out);
+    }
+    const um = tsFiles("vitest-manual", "unit_test");
+    if (um.length && hasManual()) {
+      const out = path.join(runDir, "vitest-user_manual.json");
+      await run(process.execPath, [VITEST_MANUAL, "--run", "-t", idGrep("unit_test"), "--reporter=default", "--reporter=json", `--outputFile.json=${out}`, ...um.map((f) => rel(path.join(ROOT, f.file), MANUAL))], { cwd: MANUAL, label: "acceptance: user_manual unit (vitest)" });
+      entries.push(...vitestEntries(out, "unit_test", um).out);
     }
   }
 
@@ -639,18 +657,22 @@ async function main() {
       if (fs.existsSync(path.join(BACKEND, "internal", "web", "dist_lama"))) {
         builds.push(["JUSTMART_E2E_DIST_LAMA", process.env.JUSTMART_E2E_DIST_LAMA || "frontend/dist-lama", "/lama/"]);
       }
+      // The user manual (NewShop(t, WithManual())): both variants into
+      // user_manual/dist by its own build script.
+      if (hasManual()) builds.push(["JUSTMART_E2E_DIST_MANUAL", process.env.JUSTMART_E2E_DIST_MANUAL || "user_manual/dist", "", "toko/index.html", "scripts/build.mjs"]);
       const distEnv = {};
       let buildOk = true;
-      for (const [envName, distRel, base] of builds) {
+      for (const [envName, distRel, base, index, script] of builds) {
         const dist = path.resolve(ROOT, distRel);
         distEnv[envName] = dist;
-        const stale = spaStaleness(dist);
+        const stale = spaStaleness(dist, index);
         if (!stale || !buildOk) continue;
         console.log(`\nSPA build ${rel(dist)}: ${stale}; rebuilding it.`);
         const appDir = path.dirname(dist);
         const vite = path.join(appDir, "node_modules", "vite", "bin", "vite.js");
         const baseArgs = base ? ["--base", base] : [];
-        const b = await run(process.execPath, [vite, "build", ...baseArgs, "--outDir", dist, "--emptyOutDir"], { cwd: appDir, label: `vite build (${rel(dist)})` });
+        const args = script ? [path.join(appDir, script)] : [vite, "build", ...baseArgs, "--outDir", dist, "--emptyOutDir"];
+        const b = await run(process.execPath, args, { cwd: appDir, label: `${script ? "node " + script : "vite build"} (${rel(dist)})` });
         buildOk = b.code === 0;
         if (!buildOk) fatal.e2e_test = `vite build of ${rel(appDir)} failed (exit ${b.code})`;
       }

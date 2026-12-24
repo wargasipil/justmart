@@ -108,6 +108,8 @@ export function usePrintLabel() {
         printerName: target.printerName,
       });
     },
+    // The dialog says it with its own title ("Label tidak dapat dicetak").
+    meta: { silentError: true },
   });
 }
 
@@ -123,5 +125,6 @@ export function usePrintLabels() {
         printerName: target.printerName,
       });
     },
+    meta: { silentError: true },
   });
 }

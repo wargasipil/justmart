@@ -12,6 +12,7 @@ import (
 
 	inventoryifacev1 "github.com/justmart/backend/gen/inventory_iface/v1"
 	"github.com/justmart/backend/internal/config"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/model"
 	"github.com/justmart/backend/internal/service/common"
 	productsvc "github.com/justmart/backend/internal/service/product"
@@ -286,6 +287,8 @@ func TestPrintProductLabel_NotConfigured(t *testing.T) {
 // A SKU too long for the configured paper must be refused, not truncated by the
 // printer into a label that looks right and scans as nothing. 16 chars needs 422
 // dots; 58mm paper (width 32) prints 384.
+//
+// acceptance: LABEL-16
 func TestPrintProductLabel_RefusesSkuTooWideForPaper(t *testing.T) {
 	t.Parallel()
 	svc, db, ctx, fake := labelEnv(t)
@@ -301,6 +304,11 @@ func TestPrintProductLabel_RefusesSkuTooWideForPaper(t *testing.T) {
 	require.True(t, errors.As(err, &ce))
 	require.Equal(t, "product.sku_too_wide_for_paper", ce.Message())
 	require.False(t, fake.called, "nothing should reach the printer")
+	// The detail names the paper in millimetres ("kertas 58 mm"), not the
+	// receipt width in characters (32).
+	detail, ok := errs.Detail[*inventoryifacev1.ProductServiceErr](err)
+	require.True(t, ok)
+	require.Equal(t, int32(58), detail.GetSkuTooWideForPaper().GetPaperWidthMm())
 }
 
 // The same SKU prints on 80mm paper (576 dots).

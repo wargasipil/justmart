@@ -22,6 +22,7 @@ spends the one visual asset saying something the viewer is already reading.
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import tempfile
@@ -89,6 +90,12 @@ class Variant:
     ring_color: tuple[int, int, int] = RED
     badge: str = ""
     badge_color: tuple[int, int, int] = field(default_factory=lambda: RED)
+    # A moment the recorder noted while recording (faq/videos/<slug>/marks.json,
+    # `stage.mark(name)`): the frame is taken at that moment + offset instead
+    # of at `at`. A take's length varies run to run, so a fixed second drifts
+    # off its screen on every re-record; a mark does not.
+    mark: str = ""
+    offset: float = 0.0
 
 
 # Keyed by slug, then by variant letter: a frame time and a crop box only mean
@@ -169,73 +176,66 @@ VARIANTS["how-do-i-update-the-app"] = {
 
 
 VARIANTS["how-do-i-enter-existing-stock"] = {
-    # The preview table, taken BEFORE the spotlight ring is drawn — the ring
-    # dims everything outside itself, and a crop of dimmed UI reads as a
-    # switched-off screen at feed size. Five rows of green OK against one red
-    # is the whole promise of the feature in one silhouette: you hand it a file
-    # and it tells you what is wrong before anything is saved.
+    # The Periksa step of the import dialog (frontend_v2), taken at the
+    # "check" mark, before the recorder's spotlight dims the page: three green
+    # Baru rows against one red Salah row is the whole promise in one
+    # silhouette: you hand it a file and it says what is wrong before anything
+    # is saved.
     "a": Variant(
-        at=33.0,
-        crop=(206, 246, 1074, 516),
+        at=40.0,
+        mark="check",
+        offset=0.2,
+        crop=(240, 130, 1040, 600),
         kicker="STOK LAMA?",
         kicker_color=AMBER,
         hero=["UNGGAH", "SEKALI"],
-        sub="satu file CSV, tanpa order restock",
+        sub="satu file, tanpa restok",
         ring=None,
     ),
-    # The boundary instead: the second import of the same file. Use this one if
-    # the entry is published alongside the restock videos, where the audience
-    # already knows the feature and the question is what re-running costs.
+    # The boundary instead: the same file imported again. Rows with a batch
+    # number are skipped; the one without is created again.
     "b": Variant(
-        at=96.0,
-        crop=(192, 62, 1088, 340),
+        at=85.0,
+        mark="again",
+        offset=0.2,
+        crop=(240, 130, 1040, 600),
         kicker="IMPOR 2 KALI?",
         kicker_color=AMBER,
-        hero=["TIDAK", "DOBEL"],
-        sub="asalkan nomor batch diisi",
-        ring=(19, 84, 186, 28),  # the "2 dilewati" in the summary line
-        ring_color=GREEN,
+        hero=["ISI NO.", "BATCH"],
+        sub="supaya stok tidak dobel",
+        ring=None,
     ),
 }
 
 
 VARIANTS["how-do-i-add-a-cloudflare-tunnel-token"] = {
-    # The mistake, caught at the moment it is refused: a whole "cloudflared.exe
-    # service install ..." line in the field, red border, red message. That is
-    # the paste almost everyone tries first, because it is what Cloudflare puts
-    # on screen — so showing it rejected answers the question faster than
-    # showing it done right.
-    #
-    # 29.7 s is deliberate: the error appears while the click's trailing beat is
-    # still running, and the spotlight lands ~0.8 s later. The ring dims
-    # everything outside itself, and a crop of dimmed UI reads as a switched-off
-    # screen at feed size.
+    # The mistake, caught when it is refused: the whole "cloudflared.exe
+    # service install ..." line in the field, red border, red message under
+    # it. That is the paste almost everyone tries first, so showing it
+    # rejected answers the question faster than showing it done right. Taken
+    # at the "rejected" mark, before the spotlight dims the page.
     "a": Variant(
-        at=29.7,
-        crop=(455, 245, 995, 400),
+        at=31.0,
+        mark="rejected",
+        offset=0.1,
+        crop=(500, 136, 1258, 382),
         kicker="SALAH TEMPEL?",
         kicker_color=AMBER,
         hero=["TOKEN", "SAJA"],
         sub="bukan satu baris perintah",
-        # The input holding the rejected command line. Doubling the field's own
-        # red border is what makes the "this is wrong" read survive the
-        # downscale; kept clear of the message underneath it.
-        ring=(10, 31, 518, 41),
-        ring_color=RED,
+        ring=None,
     ),
-    # The gotcha instead of the how-to. Use this one if the entry is published
-    # next to the other Settings videos, where the audience already knows where
-    # the field is and the thing that actually catches them is that saving alone
-    # does nothing.
+    # The gotcha instead: saved, but the tunnel only starts after a restart.
     "b": Variant(
-        at=54.0,
-        crop=(455, 145, 995, 320),
+        at=47.0,
+        mark="saved",
+        offset=0.1,
+        crop=(500, 136, 1258, 382),
         kicker="SUDAH DISIMPAN?",
         kicker_color=AMBER,
-        hero=["BELUM", "MENYALA"],
-        sub="tunnel ikut jalan setelah restart",
-        ring=(8, 78, 522, 85),  # the "jalankan ulang" notice
-        ring_color=BLUE,
+        hero=["JALANKAN", "ULANG"],
+        sub="tunnel menyala setelah restart",
+        ring=None,
     ),
 }
 
@@ -338,67 +338,65 @@ VARIANTS["how-do-i-change-the-shop-name"] = {
 }
 
 VARIANTS["how-do-i-print-a-product-barcode-label"] = {
-    # The label preview itself, cropped to just the three things that get
-    # printed: name, barcode, price. It reads as "a price sticker" at feed size
-    # even once the words are gone, which is the whole job. The dialog chrome
-    # around it adds nothing at 168 px.
+    # The label preview of the Cetak label barcode dialog (frontend_v2), at
+    # the "preview" mark, before the spotlight: name, barcode, price. It reads
+    # as "a price sticker" at feed size even once the words are gone.
     "a": Variant(
-        at=42.0,
-        crop=(495, 375, 790, 522),
+        at=15.0,
+        mark="preview",
+        offset=-0.6,
+        crop=(320, 372, 960, 540),
         kicker="PERLU LABEL RAK?",
         kicker_color=BLUE,
         # The title asks how to print; the answer is that there is no separate
-        # barcode to manage — the SKU already is one.
+        # barcode to manage: the SKU already is one.
         hero=["SKU", "= BARCODE"],
         sub="cetak langsung dari halaman produk",
         ring=None,
     ),
-    # The trap instead: a barcode too wide for the paper, bursting out of the
-    # dialog with the refusal beside it. Use this if the hook should be the
-    # mistake rather than the steps — it is the more arresting frame, but it
-    # answers a question the title does not ask.
+    # The trap instead: a SKU too long for 58 mm receipt paper, refused with
+    # the reason (the red toast), before a label that cannot scan is printed.
     "b": Variant(
-        at=77.0,
-        crop=(288, 8, 1272, 500),
+        at=83.0,
+        mark="tooLong",
+        offset=0.3,
+        crop=(780, 560, 1280, 720),
         kicker="BARCODE TAK TERBACA?",
         kicker_color=RED,
         hero=["SKU", "PENDEK"],
-        sub="kertas struk cuma muat sekitar 12 huruf",
+        sub="kertas 58 mm muat sekitar 12 huruf",
         ring=None,
     ),
 }
 
 
 VARIANTS["can-an-order-be-cancelled"] = {
-    # The confirm dialog, cropped to itself. It is the one element in the video
-    # that reads as "a refund is being made" even once the words are gone: a
-    # small card with a toggle and an orange button. The frame is taken while
-    # the spotlight is off, so the page behind it is not dimmed — a dimmed crop
-    # reads as a switched-off screen at feed size.
+    # The Refund dialog (frontend_v2), at the "dialog" mark: the reason typed,
+    # the restock switch on, before the spotlight dims the page. It reads as
+    # "a refund is being made" even once the words are gone.
     "a": Variant(
-        at=40.0,
-        crop=(416, 62, 864, 390),
+        at=45.0,
+        mark="dialog",
+        offset=0.2,
+        crop=(384, 180, 896, 540),
         kicker="SALAH TRANSAKSI?",
         kicker_color=AMBER,
         hero=["UANG", "KEMBALI"],
         sub="stok ikut balik kalau Anda mau",
-        # The switch row: the only real decision in the whole dialog. The width
-        # has to clear the end of "ke stok" — at 218 the ring cut through the
-        # last letter, which reads as a rendering fault rather than a highlight.
-        ring=(24, 212, 236, 36),
-        ring_color=BLUE,
+        ring=None,
     ),
-    # The outcome instead, for a hook built on the thing people get wrong —
-    # they expect the order to vanish. Crop starts below the success toast and
-    # runs to the bottom of the Refund panel, so it carries the orange
-    # Dikembalikan badge, the totals, and the recorded reason in one block.
+    # The outcome instead, for a hook built on the thing people get wrong:
+    # they expect the order to vanish. The order page, Dikembalikan, with the
+    # reason recorded.
     "b": Variant(
-        at=56.0,
-        crop=(250, 100, 1270, 585),
+        at=57.0,
+        mark="refunded",
+        offset=0.2,
+        crop=(250, 80, 1270, 520),
         kicker="BATAL BUKAN HAPUS",
         kicker_color=BLUE,
         hero=["TETAP", "TERCATAT"],
-        sub="lengkap dengan alasan dan waktunya",
+        sub="lengkap dengan alasannya",
         ring=None,
     ),
 }
@@ -413,6 +411,18 @@ def grab_frame(video: Path, at: float) -> Image.Image:
             check=True,
         )
         return Image.open(out).convert("RGB").copy()
+
+
+def frame_time(video: Path, v: Variant) -> float:
+    """The design's moment: its mark in the take's marks.json, else `at`."""
+    if v.mark:
+        marks_file = video.parent / "marks.json"
+        if marks_file.exists():
+            marks = json.loads(marks_file.read_text(encoding="utf-8"))
+            if v.mark in marks:
+                return float(marks[v.mark]) + v.offset
+        print(f"  ! no mark {v.mark!r} in {marks_file}: using at={v.at}", file=sys.stderr)
+    return v.at
 
 
 def shadowed(size: tuple[int, int], box, radius: int, blur: int, spread: int) -> Image.Image:
@@ -435,7 +445,7 @@ def build(video: Path, v: Variant) -> Image.Image:
     draw = ImageDraw.Draw(canvas)
 
     # --- the screenshot card ------------------------------------------------
-    shot = grab_frame(video, v.at).crop(v.crop)
+    shot = grab_frame(video, frame_time(video, v)).crop(v.crop)
     cw, ch = shot.size
 
     card_w = 700

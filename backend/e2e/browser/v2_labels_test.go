@@ -266,3 +266,29 @@ func TestV2Label_SingleProductQRMode(t *testing.T) {
 	p.Role("button", "Cetak barcode").First().Click()
 	san_e2e.Expect(p.Role("dialog", "Cetak label barcode").TestID("label-preview")).ToHaveAttr("data-mode", "qr")
 }
+
+// acceptance: LABEL-17
+func TestV2Label_LongSkuRefusedOnReceiptPaper(t *testing.T) {
+	t.Parallel()
+	addr, jobs := logoPrinter(t)
+	s := NewShop(t, V2(), NetworkPrinter(addr))
+	sku := "PANJANG-" + marker() + "-SEKALI"
+	prod := s.Product(t, sku, "Label Panjang "+marker(), "pcs", 2000)
+
+	p := s.OwnerPage(t)
+	p.Goto("/products/" + prod.GetId())
+	p.Role("button", "Cetak barcode").First().Click()
+	dlg := p.Role("dialog", "Cetak label barcode")
+	dlg.TestID("label-destination").Text("Printer termal").Click()
+	dlg.Role("button", "Cetak").Click()
+	// Refused with a print title and the paper in millimetres (58 mm = the
+	// 32-character receipt width), never "kertas 32 mm"; the dialog stays open.
+	san_e2e.Expect(p.Text("Label tidak dapat dicetak").First()).ToBeVisible()
+	san_e2e.Expect(p.Text("/kertas 58 mm/").First()).ToBeVisible()
+	san_e2e.Expect(dlg).ToBeVisible()
+	select {
+	case b := <-jobs:
+		t.Fatalf("a refused label reached the printer (%d bytes)", len(b))
+	case <-time.After(1500 * time.Millisecond):
+	}
+}

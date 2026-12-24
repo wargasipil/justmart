@@ -155,7 +155,9 @@
       "po": "Buka PO {{name}}",
       "account": "Buka {{name}}",
       "asset": "Buka Aset tetap",
-      "tax": "Buka Pajak"
+      "tax": "Buka Pajak",
+      "return": "Buka retur {{name}}",
+      "supplier": "Buka pemasok {{name}}"
     }
   },
   "tx": {
@@ -171,6 +173,8 @@
     "assetBuy": "Beli aset tetap",
     "assetSale": "Pelepasan aset tetap",
     "taxPayment": "Setoran pajak (PPh Final)",
+    "supplierRefund": "Uang kembali retur",
+    "supplierCashOut": "Cairkan saldo pemasok",
     "by": "oleh {{name}}",
     "reversal": "Pembatalan {{what}}"
   },
@@ -181,6 +185,7 @@
     "saleRefund": "Refund penjualan",
     "receivable": "Pelunasan piutang",
     "supplierPayment": "Bayar pemasok",
+    "supplierRefund": "Uang kembali pemasok",
     "transferIn": "Pindahan masuk",
     "transferOut": "Pindah keluar",
     "transferFee": "Biaya transfer",
@@ -396,6 +401,7 @@
     "saleRefund": "Refund penjualan",
     "receivable": "Pelunasan piutang",
     "supplierPayment": "Bayar pemasok",
+    "supplierRefund": "Uang kembali pemasok",
     "transfer": "Pindah dana",
     "capital": "Modal & prive",
     "income": "Pemasukan lain",
@@ -440,6 +446,7 @@
       "receivables": "Pelunasan piutang",
       "saleRefunds": "Refund",
       "supplierPayments": "Bayar pemasok",
+      "supplierRefunds": "Uang kembali pemasok",
       "transfers": "Pindah dana",
       "capital": "Modal & prive",
       "income": "Pemasukan lain",

@@ -1,0 +1,215 @@
+# Restok
+
+Pesanan pembelian (PO) ke pemasok: buat, kirim, terima barang, lalu bayar. Stok baru masuk lewat penerimaan barang,
+dan modal setiap batch diambil dari harga di PO.
+
+<Roles>
+  Pemilik dan Admin. <Only type="pharmacy">Apoteker dan </Only>Kasir tidak melihat menu ini, dan server juga menolak
+  mereka.
+</Roles>
+
+## Daftar PO
+
+Buka **Inventori › Restok**. Daftar menampilkan PO gudang yang sedang aktif, yang terbaru di atas: nomor PO dan
+tanggalnya, pemasok, berapa yang sudah diterima, total, dan status.
+
+<Shot name="restok-daftar" alt="Daftar Restok: pilihan status, pencarian, dan daftar PO dengan tombol cepat" />
+
+- **Perlu tindakan** (pilihan awal): PO berstatus Draf, Dikirim, Sebagian Diterima, dan Diterima yang masih ada sisa
+  tagihan. Pilihan ini mengabaikan periode, jadi tagihan lama yang belum dibayar tetap muncul.
+- **Semua**, lalu satu pilihan per status: **Draf**, **Dikirim**, **Sebagian Diterima**, **Diterima**, **Selesai**,
+  **Dibatalkan**. Angka di setiap pilihan adalah jumlah PO-nya.
+- **Periode**: Bulan ini (bawaan), Bulan lalu, Tahun ini, Semua waktu, atau tanggal sendiri. **Tanggal** memilih
+  apakah periode dibaca dari tanggal PO dibuat atau tanggal barang diterima.
+- **Filter**: satu pemasok dan satu pabrik (PO yang salah satu barisnya dari pabrik itu).
+- **Kotak cari**: nomor PO, nama atau kode pemasok, atau nama <W k="product" />. Bila tidak ketemu, tekan **Cari di
+  semua status & waktu**.
+- **Lainnya › Ekspor CSV** (ikon titik tiga) mengunduh semua PO yang cocok dengan saringan.
+
+Tombol cepat di ujung baris mengikuti status PO: **Kirim** (Draf), **Terima** (Dikirim), **Terima sisa** (Sebagian
+Diterima), **Bayar** (Diterima dan masih ada tagihan). Di komputer, ikon titik tiga di baris berisi **Buka**, **Ubah
+PO**, **Duplikat**, **Cetak PO**, **Retur barang**, dan **Batalkan PO** (hanya yang boleh untuk status itu). Tekan
+baris untuk membuka PO-nya.
+
+## Membuat PO
+
+Tekan **Buat PO**. Atau tekan **Saran restok**: formulir langsung terisi <W k="products" /> yang stoknya di bawah
+batas minimum (batas <W k="product" /> itu sendiri, atau batas stok menipis <W k="shop" />), dengan jumlah sampai dua kali
+batasnya. Stok yang sedang dipesan di PO lain ikut dihitung.
+
+
+1. **Pemasok**: cari nama atau kodenya. **Gudang tujuan**: gudang tempat barang akan masuk. Keduanya wajib.
+2. Isi **Jatuh tempo bayar**, **No. faktur**, **Tanggal faktur**, dan **Catatan** bila ada. Jatuh tempo tidak boleh
+   sebelum tanggal faktur.
+3. Di kotak "Cari atau scan <W k="product" /> untuk ditambahkan", cari atau scan barangnya. Scan barang yang sama dua
+   kali menambah jumlahnya.
+4. Di setiap baris, pilih **Satuan** (misalnya box, strip, dus), isi jumlah dan **Harga / satuan** (harga untuk satu
+   satuan yang dipilih). Di bawah nama barang terlihat stok di gudang dan yang sedang dipesan.
+5. Bila perlu, pilih **Pabrik** dan isi **Diskon item**: **Nominal**, **Persen**, **Nominal / item**, atau **Persen /
+   item**.
+6. Di **Diskon & PPN**, isi **Diskon** untuk seluruh PO, dan nyalakan **Termasuk PPN** bila faktur pemasok memakai
+   PPN (tarif awal 11%, bisa diubah).
+7. Tekan **Simpan & kirim**, atau **Simpan draf** bila belum mau dikirim.
+
+
+<Shot name="restok-buat" alt="Formulir Buat PO: pemasok, gudang tujuan, baris barang dengan satuan, harga, dan total" />
+
+- Harga awal sebuah baris adalah harga dari [kesepakatan harga](kesepakatan-harga) yang sedang berlaku dengan pemasok
+  itu, dan baris langsung memakai satuan kesepakatannya. Tanpa kesepakatan, harga awal diambil dari harga beli
+  terakhir. Harga di atas kesepakatan ditandai merah: "Di atas harga kesepakatan ...".
+- Kolom **Harga / satuan dasar** menunjukkan modal satu satuan terkecil (misalnya per tablet atau per pcs) setelah
+  diskon item, ditambah PPN bila PPN menyala. Itulah modal yang akan dicatat pada batch saat barang diterima.
+- **Duplikat** (dari daftar atau halaman PO) membuka formulir baru berisi barang yang sama.
+
+### Isian yang belum disimpan
+
+Selama Anda mengetik PO baru, isiannya disimpan di browser ini, untuk pengguna Anda. Bila halaman tertutup atau
+dimuat ulang, kali berikutnya Anda membuka **Buat PO** muncul "Lanjutkan input sebelumnya?": tekan **Lanjutkan** untuk
+memakainya, atau **Buang**. Isian ini terhapus setelah PO disimpan, setelah **Buang**, atau bila Anda meninggalkan
+formulir dengan **Batal**. Mengubah PO yang sudah ada tidak disimpan seperti ini.
+
+## Mengubah PO
+
+Buka PO-nya, tekan ikon titik tiga, lalu **Ubah PO**.
+
+- PO **Draf** selalu bisa diubah. Simpan lagi sebagai draf, atau **Simpan & kirim**.
+- PO **Dikirim** hanya bisa diubah selama belum pernah ada barang yang diterima (penerimaan yang sudah dibatalkan
+  juga dihitung). PO tetap Dikirim, dan perubahannya tidak terkirim ke pemasok: kabari pemasok sendiri bila isi
+  pesanan berubah.
+
+<Note tone="warning">
+Pemasok dan gudang tujuan tidak bisa diubah setelah PO dibuat. PO yang sudah menerima barang, Selesai, atau
+Dibatalkan tidak bisa diubah lagi. Bila pemasoknya salah, batalkan PO itu (selama masih Draf atau Dikirim) lalu buat
+PO baru.
+</Note>
+
+## Mengirim PO
+
+Tekan **Kirim** pada PO Draf. Statusnya menjadi **Dikirim** dan tanggal kirim tercatat. Justmart tidak mengirim apa pun
+ke pemasok: sampaikan pesanannya sendiri, misalnya dengan **Cetak PO** (mencetak halaman PO lewat browser).
+
+## Menerima barang
+
+Saat kiriman datang, buka PO-nya lalu tekan **Terima barang** (atau **Terima sisa** bila sebagian sudah datang).
+
+
+1. Isi **No. faktur** dari pemasok, **Diterima pada** (tidak boleh di masa depan), dan **Catatan** bila perlu
+   (misalnya "2 dus penyok, sisa menyusul").
+2. Setiap baris sudah terisi sisa yang belum datang. Ubah **Datang** menjadi jumlah yang benar-benar datang. Barang
+   yang tidak datang diisi 0: sisanya tetap tercatat di PO.
+3. Bila barang datang dalam satuan lain (dipesan per box, datang per strip), pilih satuannya di sebelah jumlah.
+   Pilihannya adalah satuan beli <W k="product" /> itu ditambah satuan baris PO itu sendiri. Di bawahnya terlihat
+   jumlahnya dalam satuan terkecil.
+4. Isi **No. batch** dan **Kedaluwarsa** dari kemasan. Kedaluwarsa ditulis seperti di kemasan, misalnya 0327 atau
+   05/03/2027. Bila <W k="product" /> punya pengaturan umur simpan, kolom ini sudah terisi; ubah bila kemasannya
+   berbeda. <W k="productCap" /> yang tidak kedaluwarsa tidak perlu diisi.
+5. Tekan tombol **Terima** (tombolnya menyebut jumlah yang masuk, misalnya "Terima 20 box").
+
+
+Tekan **Enter** di sebuah kolom untuk pindah ke kolom yang sama di baris berikutnya; Enter tidak pernah menyimpan.
+
+<Shot name="restok-terima" alt="Jendela Terima barang: no. faktur, tanggal, dan per baris jumlah datang, satuan, batch, kedaluwarsa" />
+
+Stok masuk ke gudang tujuan PO sebagai batch baru. Status PO menjadi **Sebagian Diterima** atau **Diterima**.
+
+- Jumlah dipesan, sudah masuk, dan sisa ditulis sampai satuan terkecil (misalnya "1 box + 4 strip"), supaya tepat.
+  Saat ganti satuan, jumlah tetap bila pas dalam satuan baru (2 box menjadi 20 strip); bila tidak pas, kolomnya
+  dikosongkan, tidak dibulatkan.
+- Modal batch tidak bergantung pada satuan yang dipilih saat menerima: modalnya dihitung dari baris PO, yaitu harga
+  setelah diskon item dibagi jumlah satuan terkecil, ditambah PPN bila PO memakai PPN. **Diskon** keseluruhan PO tidak
+  ikut mengurangi modal batch.
+
+<Note tone="warning">
+Justmart menolak menerima lebih dari sisa yang dipesan. Untuk barang lebih, buat PO baru.
+<Only type="pharmacy">Apotek tidak boleh menerima obat yang sudah kedaluwarsa: tanggal yang sudah lewat ditolak.</Only>
+<Only type="retail">Tanggal kedaluwarsa yang sudah lewat hanya diberi peringatan "Lot ini sudah kedaluwarsa"; stok
+kedaluwarsa tidak pernah dijual di Kasir.</Only>
+</Note>
+
+### Membatalkan penerimaan yang salah
+
+Bila penerimaan salah input (misalnya tercatat dua kali), buka kartu **Tanda terima** di halaman PO lalu tekan
+**Batalkan** pada penerimaan itu. Tulis **Alasan** (wajib), lalu **Batalkan penerimaan**. Stok dari penerimaan itu
+dihapus dari gudang dan PO terbuka kembali, seolah kiriman tidak pernah dicatat. Penerimaan itu tetap tampil dicoret
+dengan alasannya.
+
+<Note tone="warning">
+Penerimaan hanya bisa dibatalkan selama stoknya belum terpakai sama sekali (belum terjual, dipindah, dikoreksi, atau
+diretur), tidak sedang ada di stok opname yang masih terbuka, dan PO-nya belum Selesai. Bila tidak bisa, alasannya
+tertulis di tempat tombol Batalkan. Barang yang memang dikembalikan ke pemasok dicatat sebagai retur, bukan
+pembatalan.
+</Note>
+
+## Retur barang dari PO
+
+Pada PO yang **Sebagian Diterima**, **Diterima**, atau **Selesai**, tekan ikon titik tiga lalu **Retur barang**.
+Formulir [Retur ke pemasok](retur-ke-pemasok) terbuka berisi batch yang diterima lewat PO ini dan masih ada stoknya.
+Selanjutnya sama seperti retur lain: simpan, kirim, lalu selesaikan.
+
+## Membayar PO
+
+Tekan **Bayar** (di daftar, di halaman PO, atau di halaman pemasok). Jendela **Catat pembayaran** terbuka.
+
+
+1. **Tagihan (PO)**: PO yang dibayar. Satu pembayaran untuk satu PO.
+2. Bila pemasok masih punya saldo dari retur, **Pakai saldo di pemasok** sudah menyala: sebagian atau seluruh tagihan
+   dibayar dari saldo itu (paling banyak saldo atau sisa tagihan, mana yang lebih kecil). Matikan bila tidak mau
+   memakainya.
+3. Isi **Jumlah** (atau **Dibayar dari akun** bila memakai saldo). Paling banyak sisa tagihan PO itu.
+4. **Dari akun**: akun Kas & bank tempat uangnya keluar.
+5. **Tanggal bayar** (tidak boleh di masa depan) dan **Catatan**, misalnya nomor referensi transfer.
+6. Tekan **Bayar**.
+
+
+- Pembayaran tercatat di kartu **Pembayaran** pada PO: tanggal, jumlah, akunnya, catatan, dan siapa yang mencatat.
+  Uangnya keluar dari akun itu di [Kas & bank](kas-dan-bank).
+- PO boleh dibayar sebelum barangnya datang (yang Dikirim atau Sebagian Diterima), tetapi tidak lebih dari sisa
+  tagihannya.
+- Pemilik bisa memilih **Di luar akun** (misalnya uang pribadi): tagihan berkurang, tapi tidak ada saldo akun yang
+  berkurang dan tidak ada yang dibukukan di Keuangan.
+
+<Note tone="warning">
+Selama <W k="shop" /> punya akun aktif di Kas & bank, setiap pembayaran harus memilih akun; hanya Pemilik yang boleh memilih
+**Di luar akun**. Pembayaran tidak bisa melebihi sisa tagihan, dan tanggalnya tidak boleh masuk periode yang sudah
+ditutup buku. **Bayar** tidak muncul pada PO Draf atau PO yang dibatalkan.
+</Note>
+
+## Kapan PO menjadi Selesai
+
+Tidak ada tombol Selesai. PO menjadi **Selesai** dengan sendirinya ketika dua hal terpenuhi:
+
+- semua barisnya sudah diterima, dan
+- tidak ada lagi yang terutang: yang sudah dibayar ditambah potongan dari retur (**Potong tagihan**) sama dengan
+  total PO.
+
+Mana pun yang terakhir (penerimaan terakhir atau pembayaran terakhir) membuat PO Selesai. Di bagian atas halaman PO,
+langkah **Draf › Dikirim › Diterima › Dibayar › Selesai** menunjukkan posisinya.
+
+<Note tone="warning">
+PO yang sudah Selesai tidak bisa diubah, dan penerimaannya tidak bisa dibatalkan lagi: koreksi barangnya lewat
+**Retur barang**. PO Sebagian Diterima juga tidak bisa dibatalkan atau ditutup: bila pemasok tidak akan mengirim
+sisanya, PO itu tetap Sebagian Diterima.
+</Note>
+
+## Membatalkan PO
+
+Tekan ikon titik tiga lalu **Batalkan PO**. Isi alasan (tidak wajib), lalu **Batalkan PO**. Hanya PO **Draf** atau
+**Dikirim** yang bisa dibatalkan. PO yang dibatalkan tidak bisa dikirim atau diterima lagi, dan tidak ada stok yang
+berubah.
+
+## Halaman PO
+
+Tekan sebuah PO untuk membukanya. Di atas ada nomor PO, status, pemasok (tekan untuk ke tagihan pemasok), tanggal dan
+pembuatnya, serta gudang. Di bawahnya ada langkah status, lalu dua tab:
+
+<Shot name="restok-rincian" alt="Halaman PO: langkah status, daftar barang, Total & bayar, Tanda terima" />
+
+- **Rincian**: barang yang dipesan (jumlah diterima, harga, harga per satuan dasar), **Total & bayar** (subtotal,
+  diskon, PPN, total, dibayar, **Sisa tagihan**), **Info** (gudang, no. faktur, tanggal faktur, pembuat, catatan),
+  **Tanda terima** (setiap penerimaan dengan batch dan kedaluwarsanya), **Retur**, dan **Pembayaran**.
+- **Riwayat**: siapa melakukan apa pada PO ini dan kapan (dibuat, diubah, dikirim, diterima, dibayar, dibatalkan).
+  Riwayat dicatat sejak pembaruan v2.1.0.
+
+Tombol utama mengikuti status: **Kirim**, **Terima barang**, **Terima sisa**, atau **Bayar**. **Bayar** juga muncul di
+sebelahnya selama masih ada tagihan. Ikon titik tiga berisi **Ubah PO**, **Retur barang**, **Cetak PO**, **Duplikat**,
+dan **Batalkan PO**, sesuai status.

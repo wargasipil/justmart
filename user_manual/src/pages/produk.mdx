@@ -1,0 +1,185 @@
+# Daftar <W k="products" />
+
+Semua <W k="product" /> yang dijual dan disimpan: harga jual, satuan, harga grosir, diskon, stok, dan label barcode.
+
+<Roles>
+  semua peran membuka daftar dan halaman <W k="product" />. Hanya Pemilik dan Admin yang menambah, mengubah, mengimpor,
+  dan mengarsipkan; <Only type="pharmacy">Apoteker dan </Only>Kasir hanya melihat dan boleh mencetak label.
+</Roles>
+
+## Mencari <W k="product" />
+
+Buka **<W k="productCap" /> › Daftar <W k="products" />**. Di atas daftar ada empat angka: **Stok siap** dan **Nilai stok
+siap** (di gudang aktif, dinilai dengan harga modal), **Stok dipesan** dan **Nilai stok dipesan** (barang yang masih
+dipesan di [Restok](restok), untuk semua gudang).
+
+<Shot name="produk-daftar" alt="Daftar produk: ringkasan stok, kotak cari, Filter, dan daftar dengan stok dan harga" />
+
+- **Kotak cari**: nama atau SKU.
+- **Filter**: **Kategori** (satu sub-kategori, atau satu <W k="group" /> beserta semua sub-kategorinya), **Status**
+  (**<W k="productsCap" /> Aktif** atau **<W k="productsCap" /> Diarsipkan**), dan **Opname sebelum** (hanya
+  <W k="product" /> yang belum diopname sejak tanggal itu). Tekan **Terapkan**.
+- Stok bertanda **Menipis** bila sama dengan atau di bawah **Batas stok menipis** (diatur Pemilik di
+  [Pengaturan](pengaturan)), dan **Habis** bila nol.
+- **Lainnya** (ikon titik tiga): **Kolom** untuk menampilkan atau menyembunyikan kolom (termasuk kolom restok terakhir),
+  **Tampilkan stok … dalam** untuk membaca stok dalam kemasan (misalnya dus, bukan pcs), dan **Ekspor CSV**. Di HP,
+  semuanya ada di tombol **Filter**.
+
+**Ekspor CSV** mengunduh semua <W k="product" /> yang cocok dengan pencarian dan filter, bukan hanya halaman yang
+terlihat. Bila hasilnya terlalu banyak untuk satu file, Justmart memberi tahu berapa baris yang terunduh; persempit
+filter untuk sisanya.
+
+Tekan satu baris untuk membuka halaman <W k="product" /> itu.
+
+## Menambah <W k="product" />
+
+Tekan **Tambah <W k="productCap" />**. Formulirnya punya empat bagian.
+
+<Shot name="produk-tambah" alt="Formulir Tambah produk: Informasi, Satuan & harga, Pabrik, dan Kedaluwarsa" />
+
+**Informasi**
+
+- **Nama** dan **SKU** wajib. SKU dicetak sebagai barcode di label dan dibaca scanner di [Kasir](kasir), jadi satu SKU
+  hanya untuk satu <W k="product" />.
+- **Kategori** (opsional): pilih <W k="group" /> atau sub-kategorinya. Kategori dibuat di [Kategori](kategori).
+- **Foto** (opsional): JPG, PNG, atau WebP. Foto persegi dengan latar polos paling terbaca di Kasir.
+
+**Satuan & harga**
+
+- Baris pertama adalah **satuan dasar** (misalnya pcs<Only type="pharmacy"> atau tablet</Only>) dengan harga jualnya.
+  Stok selalu dihitung dalam satuan dasar.
+- **Tambah satuan** untuk kemasan yang lebih besar, misalnya dus atau box. **Isi** = berapa satuan dasar dalam satu
+  kemasan: bilangan bulat, paling sedikit 2. Setiap satuan punya harga jualnya sendiri, dan nama satuan tidak boleh
+  dobel.
+- Setelah ada harga modal (dari barang yang sudah diterima), di bawah harga tampil modal dan margin, dan **Markup**
+  membantu menghitung harga jual dari modal.
+
+**Pabrik** (opsional)
+
+Daftar pabrik yang boleh menjadi sumber <W k="product" /> ini. Cari dengan nama atau kode, lalu tandai satu sebagai
+**Utama** (**Jadikan utama**). Pabrik asli setiap kiriman dicatat di batch-nya. Lihat [Pabrik](pabrik).
+
+**Kedaluwarsa**<Only type="pharmacy"> (di apotek: **Resep & kedaluwarsa**)</Only>
+
+**Kedaluwarsa saat terima barang** menentukan cara tanggal kedaluwarsa diisi saat barang datang:
+
+- **Ketik dari kemasan**: kolomnya kosong, yang menerima mengetik tanggal di kemasan.
+- **Isi otomatis: bulan setelah diterima**: isi **Bulan** (1 sampai 120). Tanggalnya terisi sendiri dan tetap bisa
+  diketik ulang. Pakai sisa umur terpendek yang biasa datang dari pemasok.
+- **Tidak kedaluwarsa**: untuk barang yang tidak punya tanggal kedaluwarsa (ember, baterai, korek).
+
+<Only type="pharmacy">
+
+**Perlu resep**: obat ini hanya dijual dengan resep di Kasir (bila Wajib scan resep aktif). Selama belum diubah,
+nilainya mengikuti kategori obat; setelah diubah, berlaku untuk obat ini saja. Obat yang perlu resep selalu diketik
+tanggalnya dari kemasan, dan tidak boleh dicatat "Tidak kedaluwarsa".
+
+</Only>
+
+Tekan **Simpan** (halaman <W k="product" /> terbuka) atau **Simpan & tambah lagi** (formulir kosong untuk
+<W k="product" /> berikutnya). Stok tidak diisi di sini: stok masuk lewat [Restok](restok), [Tambah batch atau Impor
+stok](batch), atau [Stok opname](stok-opname).
+
+## Mengubah <W k="product" />
+
+Buka <W k="product" />-nya lalu tekan **Ubah** (atau **Ubah** di menu titik tiga baris itu). Formulirnya sama dengan
+Tambah. Perubahan harga dicatat di tab **Riwayat**. **Batal** atau kembali tanpa menyimpan menanyakan "Keluar tanpa
+menyimpan?" dulu.
+
+## Halaman <W k="product" />
+
+Halaman satu <W k="product" /> menunjukkan namanya, status (**Aktif** atau **Diarsipkan**), dan tab di kiri (di HP:
+deretan tombol di atas).
+
+<Shot name="produk-rincian" alt="Halaman produk: Ringkasan dan tab Harga, Stok, Riwayat, dan Lainnya" />
+
+- **Ringkasan**: stok, harga jual dengan modal dan margin, kedaluwarsa terdekat, dan informasi <W k="product" />.
+  Peringatan merah muncul bila ada batch yang sudah atau hampir kedaluwarsa (kurang dari 1 bulan), kuning bila dalam 3
+  bulan; **Lihat batch** membuka tab Batch.
+- **Harga**: **Satuan & harga**, **Grosir**, dan **Diskon** (lihat di bawah).
+- **Stok**: **Batch** (batch yang ada stok di gudang aktif, kedaluwarsa terdekat di atas) dan **Mutasi stok**.
+- **Riwayat**: **Harga jual**, **Harga grosir**, dan **Harga restok** (harga, jumlah, pemasok, dan pabrik setiap
+  restok).
+- **Lainnya**: **Pabrik** (hanya Pemilik dan Admin), **Foto**, dan **Label & barcode**.
+
+Di tab **Batch**, Pemilik dan Admin juga bisa **Tambah batch**, **Koreksi stok**, dan membetulkan tanggal kedaluwarsa
+(lihat [Batch](batch)).
+
+### Harga grosir
+
+Grosir adalah harga lebih murah bila pembeli mengambil cukup banyak dari **satu satuan**. Di tab **Grosir**, tekan
+**Tambah tingkat**, pilih **Satuan**, isi **Jumlah Beli Minimum** (paling sedikit 2) dan **Harga Grosir**.
+
+- Tingkat hanya berlaku untuk satuannya sendiri: grosir "pcs ≥ 12" tidak berlaku bila pembeli mengambil 1 dus.
+- Harga grosir hanya dipakai bila lebih murah dari harga normal. Tingkat yang tidak lebih murah ditandai **Di atas
+  harga normal — tidak pernah dipakai**.
+- Pada baris yang mendapat harga grosir, diskon otomatis <W k="product" /> tidak dipakai; diskon manual dari kasir
+  tetap berlaku.
+
+### Diskon <W k="product" />
+
+Di tab **Diskon**, tekan **Tambah diskon**. Pilih **Mode** (**Tetap (Rp)**, **Persen (%)**, **Tetap per item**, atau
+**Persen per item**), isi **Nilai**, dan bila perlu **Jumlah Beli Minimum** dengan satuannya serta tanggal
+**Kedaluwarsa** diskon (kosong = tanpa kedaluwarsa). Diskon ini terpasang sendiri di Kasir dan ditandai **Promo**.
+
+Hanya Pemilik dan Admin yang menambah, mengubah, atau menghapus grosir dan diskon. Menghapus tidak bisa dibatalkan.
+
+## Mengarsipkan <W k="product" />
+
+<W k="productCap" /> yang tidak dijual lagi diarsipkan, tidak dihapus: buka menu titik tiga di baris atau di halaman
+<W k="product" />, lalu **Arsipkan**.
+
+<Note tone="warning">
+<W k="productCap" /> yang diarsipkan keluar dari daftar dan tidak bisa dijual lagi. Stok, batch, dan riwayatnya tetap
+ada. Untuk memakainya lagi, pilih **Filter › Status › <W k="productsCap" /> Diarsipkan**, buka
+<W k="product" />-nya, lalu **Pulihkan**.
+</Note>
+
+## Mengimpor <W k="products" /> dari file
+
+Untuk memasukkan banyak <W k="product" /> sekaligus, tekan **Impor** (di HP: menu titik tiga di atas). Ada tiga
+langkah:
+
+1. **Pilih file**: CSV atau Excel (.xlsx). Kolom wajib **sku**, **nama**, **satuan**, **harga**; opsional
+   **satuan_lain**<Only type="pharmacy"> dan **resep** (ya / tidak)</Only>. **satuan_lain** ditulis nama:isi:harga,
+   dipisah titik koma, misalnya dus:40:128000. **Unduh templat** memberi file contoh.
+2. **Periksa**: Justmart memeriksa setiap baris tanpa menyimpan apa pun. Baris **Baru** akan dibuat, baris **Ubah**
+   mengubah <W k="product" /> yang SKU-nya sudah ada (nama, harga, satuan<Only type="pharmacy">, resep</Only>), baris
+   **Salah** menunjukkan alasannya dan bisa diunduh dengan **Unduh baris yang salah**.
+3. **Hasil**: jumlah **Dibuat**, **Diubah**, dan **Dilewati**, dan **Unduh laporan**.
+
+<Note tone="warning">
+Impor mencocokkan <W k="product" /> lewat SKU. Satuan dasar dan isi kemasan <W k="product" /> yang sudah ada tidak
+bisa diubah lewat impor: ubah di formulir <W k="product" />. Satu file paling banyak 5.000 baris.
+</Note>
+
+## Mencetak label barcode
+
+Label memuat nama, harga per satuan, dan kode SKU sebagai **Barcode** (terbaca semua scanner kasir) atau **QR** (hanya
+terbaca scanner 2D: kamera atau imager, bukan scanner laser biasa). Semua peran boleh mencetak label.
+
+**Satu <W k="product" />**: di halaman <W k="product" />, tekan **Cetak barcode**. Pilih **Kode**, **Cetak ke**,
+**Harga yang ditampilkan** (satuan mana), **Jumlah** (paling banyak 100), dan untuk kertas A4 **Per baris**.
+
+**Banyak <W k="product" /> sekaligus**:
+
+1. Di daftar, centang <W k="product" /> yang mau dicetak. Pilihan tetap ada saat pindah halaman, mencari, atau
+   memfilter.
+2. Tekan **Cetak label (n)** pada bilah pilihan (**Batal pilih** mengosongkan pilihan).
+3. Isi **Jumlah per <W k="product" />**; jumlah dan satuan harga bisa diubah per <W k="product" /> di daftar bawah.
+4. Pilih **Kode** dan **Cetak ke**, lalu **Cetak n label**.
+
+<Shot name="produk-label" alt="Jendela Cetak label untuk dua produk: kode, tujuan cetak, jumlah, dan total label" />
+
+- **Printer termal** mengirim label ke printer toko (printer yang sama dipakai kasir untuk struk).
+- **Kertas A4** membuka dialog cetak browser, untuk kertas stiker di printer biasa, paling banyak 6 label per baris.
+
+<Video name="how-do-i-print-a-product-barcode-label" title="Mencetak label barcode: SKU = barcode, printer termal, kertas A4, banyak sekaligus" />
+
+<Note tone="warning">
+Paling banyak 300 label sekali cetak. Bila totalnya lebih, Justmart tidak mencetak sebagian: kurangi jumlahnya atau
+cetak bertahap. <W k="productCap" /> yang SKU-nya memuat karakter yang tidak bisa dibawa barcode dilewati; pakai hanya
+huruf, angka, dan tanda baca dasar di SKU. Di **Printer termal**, barcode harus muat di lebar kertas: kertas 58 mm muat
+SKU sekitar 12 karakter, 80 mm sekitar 21 (lebih dari 14 dan 23 karakter pasti ditolak). SKU yang lebih panjang ditolak ("terlalu panjang untuk barcode yang bisa
+dipindai di kertas 58 mm"); cetak lewat **Kertas A4**, yang tidak punya batas ini, atau perpendek SKU-nya.
+</Note>

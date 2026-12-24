@@ -1,0 +1,38 @@
+{
+  "sections": [
+    { "id": "mulai", "title": "Mulai" },
+    { "id": "penjualan", "title": "Penjualan" },
+    { "id": "produk", "title": "{productsCap} & kategori" },
+    { "id": "inventori", "title": "Inventori" },
+    { "id": "uang", "title": "Uang & laporan" },
+    { "id": "pengaturan", "title": "Pengaturan & akun" }
+  ],
+  "pages": [
+    { "slug": "mulai", "title": "Mulai memakai Justmart", "section": "mulai", "description": "Masuk, peran pengguna, dan cara membaca layar." },
+    { "slug": "kasir", "title": "Menjual di Kasir", "section": "penjualan", "description": "Cari {product}, isi keranjang, terima pembayaran, cetak struk." },
+    { "slug": "pesanan", "title": "Riwayat pesanan", "section": "penjualan" },
+    { "slug": "shift-kasir", "title": "Buka / tutup kasir", "section": "penjualan" },
+    { "slug": "pelanggan", "title": "Pelanggan", "section": "penjualan" },
+    { "slug": "resep", "title": "Resep", "section": "penjualan", "types": ["pharmacy"] },
+    { "slug": "produk", "title": "Daftar {products}", "section": "produk" },
+    { "slug": "kategori", "title": "Kategori", "section": "produk" },
+    { "slug": "restok", "title": "Restok", "section": "inventori" },
+    { "slug": "pemasok", "title": "Pemasok", "section": "inventori" },
+    { "slug": "retur-ke-pemasok", "title": "Retur ke pemasok", "section": "inventori" },
+    { "slug": "pabrik", "title": "Pabrik", "section": "inventori" },
+    { "slug": "kesepakatan-harga", "title": "Kesepakatan harga", "section": "inventori" },
+    { "slug": "batch", "title": "Batch", "section": "inventori" },
+    { "slug": "mutasi-stok", "title": "Mutasi stok", "section": "inventori" },
+    { "slug": "stok-opname", "title": "Stok opname", "section": "inventori" },
+    { "slug": "pindah-stok", "title": "Pindah stok", "section": "inventori" },
+    { "slug": "dasbor", "title": "Dasbor", "section": "uang" },
+    { "slug": "analitik", "title": "Analitik", "section": "uang" },
+    { "slug": "kas-dan-bank", "title": "Kas & bank", "section": "uang" },
+    { "slug": "laporan-keuangan", "title": "Laporan keuangan", "section": "uang" },
+    { "slug": "pengguna", "title": "Pengguna", "section": "pengaturan" },
+    { "slug": "gudang", "title": "Gudang", "section": "pengaturan" },
+    { "slug": "pengaturan", "title": "Pengaturan", "section": "pengaturan" },
+    { "slug": "profil", "title": "Profil saya", "section": "pengaturan" },
+    { "slug": "tampilan-lama", "title": "Tampilan lama (/lama)", "section": "pengaturan" }
+  ]
+}

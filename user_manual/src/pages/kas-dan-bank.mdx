@@ -1,0 +1,235 @@
+# Kas & bank
+
+Semua tempat uang <W k="shop" /> disimpan: laci kas, rekening bank, dan dompet digital (QRIS, e-wallet). Di sini Anda
+melihat saldo dan mutasi, mencatat pemasukan dan pengeluaran, memindahkan uang, dan mencocokkan saldo.
+
+<Roles>
+  Pemilik dan Admin membuka halaman ini. Hanya Pemilik yang bisa mengubah apa pun (menambah akun, mencatat,
+  memindahkan, membatalkan, mencocokkan); Admin hanya membaca, tanpa tombol-tombol itu. <Only type="pharmacy">Apoteker
+  dan </Only>Kasir tidak membuka halaman ini, tetapi uang penjualan mereka tetap masuk ke akun.
+</Roles>
+
+## Melihat semua akun
+
+Buka **Kas & bank** di menu. Di atas ada **Total uang** (semua akun aktif) dan jumlah per jenis. Di bawahnya daftar
+akun dikelompokkan per jenis: **Kas**, **Rekening bank**, dan **Dompet digital**, masing-masing dengan mutasi
+terakhir dan **Saldo**. Saldo boleh minus; saldo minus tampil merah.
+
+<Shot name="kas-daftar" alt="Kas & bank: total uang, lalu akun kas, rekening bank, dan dompet digital dengan saldonya" />
+
+Tekan satu akun untuk membuka halamannya. Halaman akun punya tab:
+
+- **Ringkasan**: **Saldo** sekarang, **Masuk bulan ini** (hijau) dan **Keluar bulan ini** (merah), lalu data akun:
+  jenis, nomor, atas nama, **Dipakai untuk** (penjualan tunai atau non-tunai), **Saldo awal**, dan kapan terakhir
+  dicocokkan atau dihitung.
+- **Mutasi**: semua uang masuk dan keluar (lihat [Melihat mutasi](#melihat-mutasi)).
+- **Rekap**: uang masuk dan keluar per hari atau per bulan.
+- **Cocokkan saldo** (rekening bank, dompet digital) atau **Hitung kas** (akun kas).
+
+Bila laci kas belum dihitung lebih dari 7 hari, atau rekening bank dan dompet digital belum dicocokkan lebih dari 30
+hari, halaman akun menampilkan peringatan kuning dengan tombol **Hitung** atau **Cocokkan**.
+
+## Menambah akun
+
+1. Tekan **Tambah akun**.
+2. Pilih **Jenis akun**: **Kas**, **Bank**, atau **Dompet digital**.
+3. Isi **Nama akun** (paling banyak 60 huruf, tidak boleh sama dengan akun lain). Untuk bank dan dompet digital isi juga
+   nama bank atau **Penyedia**, dan **No. rekening** atau **Nomor akun / HP** (wajib). **Atas nama** boleh dikosongkan.
+4. Isi **Saldo awal**: uang di akun ini saat mulai dicatat di Justmart, dan **Per tanggal** (hari ini atau sebelumnya,
+   tidak boleh di masa depan).
+5. Tekan **Simpan**. Halaman akun baru langsung terbuka.
+
+<Note tone="warning">
+**Jenis akun** dan **Saldo awal** hanya diisi sekali, saat akun dibuat. Setelah itu yang bisa diubah hanya nama, bank
+atau penyedia, nomor, atas nama, dan catatan. Saldo awal yang salah dibetulkan lewat
+[Cocokkan saldo / Hitung kas](#mencocokkan-saldo-dan-menghitung-kas) atau **Catat transaksi**.
+</Note>
+
+## Akun untuk penjualan
+
+Uang penjualan masuk ke akun secara otomatis. Setiap gudang punya dua akun penjualan: satu untuk **Penjualan tunai**
+(uang yang diterima kasir) dan satu untuk **Penjualan non-tunai** (kartu, QRIS, transfer).
+
+1. Di **Kas & bank**, tekan **Aksi lainnya** (ikon titik tiga di kanan atas), lalu **Akun untuk penjualan**.
+2. Bila ada lebih dari satu gudang, pilih **Gudang** dulu. Jendela ini mulai dari gudang yang sedang aktif.
+3. Pilih akun **Penjualan tunai** dan **Penjualan non-tunai**. Keduanya wajib diisi.
+4. Tekan **Simpan**.
+
+<Shot name="kas-akun-penjualan" alt="Jendela Akun untuk penjualan: gudang, akun penjualan tunai, dan akun penjualan non-tunai" />
+
+- Gudang yang belum punya akun penjualan tunai otomatis mendapat akun kas bernama "Kas" diikuti nama gudangnya
+  (misalnya Kas Gudang Utama), bersaldo 0, sekali saja.
+  Lonceng pemberitahuan Pemilik menulis "Akun ... dibuat otomatis untuk penjualan tunai." Bila akun itu Anda ganti atau
+  arsipkan, Justmart tidak membuatnya lagi.
+- Akun yang berlaku adalah akun yang tersimpan saat penjualan terjadi. Mengganti akun tidak memindahkan penjualan yang
+  sudah tercatat.
+
+<Note tone="warning">
+Gudang yang belum punya akun penjualan tidak mencatat uang penjualannya di Kas & bank sama sekali: saldo akun tidak
+bertambah. Di laporan keuangan uang itu tetap dihitung, sebagai **Kas di luar akun**. Pasang akun penjualan sebelum mulai
+berjualan.
+</Note>
+
+## Dari mana uang masuk dan keluar sendiri
+
+Banyak baris mutasi dibuat Justmart sendiri, bukan dicatat tangan. Semuanya tercatat pada tanggal kejadiannya:
+
+- **Penjualan** tunai masuk ke akun penjualan tunai gudang, non-tunai ke akun non-tunai gudang.
+- **Penjualan tempo**: hanya uang muka yang masuk saat penjualan. Setiap cicilan (**Pelunasan piutang**) masuk ke akun
+  yang dipilih di **Masuk ke akun** saat [menerima pembayaran](pesanan#menerima-pembayaran-tempo).
+- **Refund penjualan** keluar dari akun penjualan gudang. Untuk penjualan tempo, hanya uang yang sudah diterima yang
+  dikembalikan, masing-masing dari akun tempat uang itu masuk.
+- **Bayar pemasok**: pembayaran restok keluar dari akun yang dipilih saat membayar (lihat [Restok](restok)).
+- **Uang kembali pemasok** (retur atau mencairkan saldo di pemasok) masuk ke akun yang dipilih saat itu (lihat
+  [Retur ke pemasok](retur-ke-pemasok)). Di Mutasi barisnya tertulis "Uang kembali retur RTN-…" (tekan untuk membuka
+  returnya) atau "Cairkan saldo pemasok" (membuka tab Retur & saldo pemasoknya), dengan nama pemasok di bawahnya.
+- **Kas masuk / keluar** di laci kasir tercatat sebagai pemasukan atau pengeluaran akun penjualan tunai gudang, dan
+  selisih saat **Tutup kasir** tercatat sebagai **Selisih pencocokan** ("Selisih kas ...") di akun yang sama (lihat
+  [Buka / tutup kasir](shift-kasir)).
+- **Aset tetap** yang dibeli dari akun dan **Setoran pajak** keluar dari akun yang dipilih (lihat
+  [Laporan keuangan](laporan-keuangan#aset-tetap)).
+
+Baris otomatis seperti ini tidak bisa dibatalkan di Kas & bank: betulkan lewat dokumennya sendiri (misalnya refund
+di Riwayat pesanan).
+
+## Melihat mutasi
+
+Tab **Mutasi** menampilkan uang masuk dan keluar, terbaru di atas, dengan saldo sesudah setiap baris. Kolomnya
+**Waktu**, **Keterangan**, **Oleh** (siapa yang mencatat), **Jumlah**, dan **Saldo**. Satu halaman berisi 40 baris.
+
+<Shot name="kas-mutasi" alt="Tab Mutasi rekening bank: periode, filter, dan daftar uang masuk dan keluar dengan saldonya" />
+
+- **Periode**: **Bulan ini** (bawaan), **Bulan lalu**, **3 bulan terakhir**, **Tahun ini**, **Semua waktu**, atau
+  **Pilih tanggal…** untuk rentang hari sendiri (boleh lebih dari sebulan).
+- **Filter › Jenis**: hanya satu jenis, misalnya **Penjualan**, **Pindah dana** (termasuk biaya transfernya),
+  **Modal & prive**, **Pengeluaran**, **Uang kembali pemasok**, atau **Setoran pajak**.
+- **Filter › Oleh**: hanya yang dicatat satu orang. Filter yang aktif tampil sebagai label yang bisa dihapus.
+- **Lainnya › Unduh (Excel)** mengunduh semua mutasi yang cocok dengan filter (bukan hanya halaman yang terlihat) sebagai
+  file CSV, lengkap dengan kolom Oleh.
+
+Keterangan sebuah baris adalah tautan ke dokumennya: penjualan, restok, akun lain pada pindah dana, Aset tetap, atau
+Pajak. **Aksi untuk ...** (titik tiga di ujung baris) juga membukanya, dan **Salin keterangan**.
+
+## Mencatat pemasukan dan pengeluaran
+
+Untuk uang yang bukan penjualan atau pembelian: listrik, gaji, sewa, bunga bank, atau uang pribadi pemilik.
+
+1. Buka akunnya, lalu tekan **Catat transaksi**.
+2. Pilih **Masuk** atau **Keluar**.
+3. Periksa **Akun**, lalu isi **Jumlah** (di atas 0).
+4. Pilih **Kategori**. Daftarnya mengikuti Masuk atau Keluar (lihat [Kategori transaksi](#kategori-transaksi)). Di
+   bagian **Uang pemilik** ada **Modal masuk** (pemilik menambah uang ke <W k="shop" />) dan **Prive** (pemilik
+   mengambil uang untuk keperluan pribadi).
+5. Atur **Tanggal** (hari ini atau sebelumnya) dan tulis **Keterangan**, misalnya "Tagihan PLN November".
+6. Tekan **Simpan**.
+
+<Shot name="kas-catat" alt="Jendela Catat transaksi: masuk atau keluar, akun, jumlah, kategori, tanggal, dan keterangan" />
+
+Pemasukan dan pengeluaran masuk ke [Laba rugi](laporan-keuangan#laba-rugi) per kategori. Modal masuk dan Prive tidak
+masuk laba rugi, tetapi ke [Perubahan ekuitas](laporan-keuangan#perubahan-ekuitas).
+
+## Memindahkan uang antar akun
+
+Misalnya menyetor uang laci ke bank, atau menarik saldo QRIS ke rekening.
+
+1. Tekan **Pindahkan uang** di Kas & bank, atau **Pindahkan** di halaman akun.
+2. Pilih **Dari** dan **Ke** (harus akun yang berbeda; tombol panah menukar keduanya). Di bawah jumlah tampil saldo kedua
+   akun setelah dipindah.
+3. Isi **Jumlah**. Bila bank memotong biaya, isi **Biaya transfer**: biaya ini ikut keluar dari akun asal dan tercatat
+   sebagai baris **Biaya transfer** sendiri (masuk laba rugi sebagai beban).
+4. Atur **Tanggal** (tanggal dan jam) dan **Catatan**, lalu tekan **Pindahkan**.
+
+Justmart tidak menolak pemindahan yang membuat saldo akun asal minus; saldo minus tampil merah. Pemindahan antar akun
+tidak mengubah total uang dan tidak masuk laba rugi.
+
+## Membatalkan transaksi
+
+Mutasi di Kas & bank tidak pernah diubah atau dihapus. Kesalahan dibetulkan dengan baris pembatalan.
+
+1. Di tab **Mutasi**, tekan titik tiga di ujung baris yang salah, lalu **Batalkan transaksi**.
+2. Tulis **Alasan pembatalan** (wajib), misalnya "salah catat jumlah".
+3. Tekan **Batalkan transaksi**.
+
+Baris lama tetap ada dan ditandai **Dibatalkan**. Baris baru "Pembatalan ..." ditambahkan hari ini dengan jumlah
+kebalikannya, sehingga saldo kembali. Pada pindah dana, kedua sisinya dan biaya transfernya ikut dibatalkan. Setelah itu
+catat ulang yang benar.
+
+<Note tone="warning">
+Hanya Pemilik yang bisa membatalkan, dan hanya untuk yang dicatat tangan: pemasukan, pengeluaran, Modal masuk, Prive, dan
+pindah dana. Satu baris hanya bisa dibatalkan sekali, dan baris pembatalan tidak bisa dibatalkan lagi. Saldo awal,
+penjualan, refund, pelunasan piutang, bayar pemasok, selisih pencocokan, aset tetap, dan setoran pajak tidak bisa
+dibatalkan di sini: betulkan lewat dokumennya sendiri atau lewat Cocokkan saldo.
+</Note>
+
+## Mencocokkan saldo dan menghitung kas
+
+Cocokkan saldo di Justmart dengan uang yang sebenarnya, supaya selisih cepat ketahuan.
+
+**Rekening bank dan dompet digital** (tab **Cocokkan saldo**):
+
+1. Pilih **Tanggal rekening koran** (atau **Tanggal riwayat** untuk dompet digital), lalu ketik **Saldo menurut bank**
+   dari rekening koran atau m-banking.
+2. Justmart menampilkan **Saldo di aplikasi** pada akhir tanggal itu dan **Selisih**. Bila sama, tertulis **Cocok**.
+3. Bila ada selisih, **Mungkin penyebabnya** menampilkan mutasi hari itu dan sehari sebelumnya untuk dicentang, lalu
+   tulis **Alasan selisih** (wajib bila ada selisih).
+
+**Akun kas** (tab **Hitung kas**): isi **Jumlah per pecahan** (berapa lembar 100.000, 50.000, dan seterusnya) dan
+**Koin** sebagai satu jumlah. Justmart menjumlahkan **Total dihitung** dan membandingkannya dengan saldo sekarang.
+
+Lalu pilih:
+
+- **Simpan pencocokan** / **Simpan hitungan**: hasilnya disimpan dan selisihnya hanya dicatat; saldo tidak berubah.
+- **Catat selisih sebagai biaya** (atau **sebagai pendapatan** bila uangnya lebih): selisih ditulis ke mutasi sebagai
+  baris **Selisih pencocokan**, sehingga saldo di aplikasi sama dengan uang sebenarnya.
+
+Pencocokan dan hitungan sebelumnya tampil di bawahnya. Admin hanya melihat riwayat ini.
+
+## Rekap kas & bank
+
+Rekap menjumlahkan uang masuk dan keluar per hari atau per bulan. Buka tab **Rekap** di halaman akun, atau di Kas & bank
+tekan **Aksi lainnya › Rekap per hari** untuk semua akun sekaligus (bisa dipilih satu akun).
+
+- Pilih **Periode** dan **Kelompokkan per** **Harian** atau **Bulanan**. Rentang paling panjang 366 hari.
+- Di atas tabel: **Saldo awal**, **Masuk**, **Keluar**, dan **Saldo akhir**. Kolom tabel hanya jenis yang bergerak
+  (Penjualan, Pengeluaran, Pindah dana, Uang kembali pemasok, dan seterusnya), ditutup baris **Total**. Pindah dana antara dua akun yang sama-sama
+  direkap saling menghapus.
+- Rekap semua akun juga menampilkan saldo awal dan akhir **Per akun**.
+- **Lainnya › Ekspor CSV** mengunduh rekapnya.
+
+## Kategori transaksi
+
+Kategori adalah pilihan di **Catat transaksi**. Di Kas & bank, buka **Aksi lainnya › Kategori transaksi**. Bawaannya untuk pengeluaran:
+Listrik & air, Gaji, Sewa, Transport, Perlengkapan, dan Lain-lain; untuk pemasukan: Lain-lain.
+
+- **Tambah kategori**: pilih **Pengeluaran** atau **Pemasukan**, lalu tulis nama (paling banyak 60 huruf, tidak boleh
+  sama dengan kategori lain di daftar yang sama).
+- Titik tiga di ujung baris: **Ubah nama** (nama baru juga tampil di mutasi lama), **Arsipkan** (kategori hilang dari
+  pilihan, mutasi lama tetap memakainya), atau **Pulihkan**.
+
+Hanya Pemilik yang mengubah kategori; Admin hanya melihat daftarnya.
+
+## Mengubah dan mengarsipkan akun
+
+Di halaman akun, tekan **Aksi lain**:
+
+- **Ubah**: nama, bank atau penyedia, nomor, atas nama, dan catatan. Jenis akun dan saldo awal tidak bisa diubah.
+- **Arsipkan**: akun keluar dari daftar dan total, mutasinya tetap ada di laporan. Akun yang diarsipkan tidak bisa
+  dipakai untuk mencatat atau memindahkan uang.
+
+<Note tone="warning">
+Akun hanya bisa diarsipkan bila saldonya 0 dan tidak dipakai sebagai akun penjualan gudang mana pun. Pindahkan dulu
+saldonya, dan ganti dulu [Akun untuk penjualan](#akun-untuk-penjualan).
+</Note>
+
+Akun yang diarsipkan ada di Kas & bank, **Aksi lainnya › Lihat arsip**; tekan **Pulihkan** untuk memakainya lagi.
+
+## Tutup buku
+
+Setelah sebuah periode selesai diperiksa, Pemilik bisa menutup bukunya dari halaman laporan keuangan (lihat
+[Tutup buku](laporan-keuangan#tutup-buku)). Sesudah itu, semua yang dicatat tangan dan bertanggal sampai hari penutupan
+ditolak dengan pesan "Buku sudah ditutup sampai ...": saldo awal akun baru, Catat transaksi, Pindahkan uang, pencocokan
+saldo, pembayaran restok, pembayaran tempo, aset tetap, dan setoran pajak. Pilih tanggal sesudahnya, atau minta Pemilik
+membuka kembali bukunya.
+
+Penjualan, refund, dan pembayaran pemasok yang datang belakangan dengan tanggal di periode yang sudah ditutup dicatat
+pada hari pertama yang masih terbuka; tanggal aslinya tetap tertulis di barisnya.
