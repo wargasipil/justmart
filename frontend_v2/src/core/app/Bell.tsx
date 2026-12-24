@@ -174,12 +174,13 @@ export function Bell() {
 }
 
 // NotificationsPage is the bell's full list (phones open it from the bell).
+// A reading page: width="form" keeps it at the kit's 720 px on a wide screen.
 export function NotificationsScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { items, loading, mark } = useLowStockNotes();
   return (
-    <AppShell.Page width="detail" title={t("v2.bell.title")}>
+    <AppShell.Page width="form" title={t("v2.bell.title")}>
       <NotificationsPage
         items={items}
         loading={loading}

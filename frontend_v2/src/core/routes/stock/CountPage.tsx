@@ -15,7 +15,7 @@ export default function CountPage() {
     <QueryArea
       query={q}
       skeleton={
-        <AppShell.Page back="/inventory/stocktake">
+        <AppShell.Page width="detail" back="/inventory/stocktake">
           <TableSkeleton rows={8} />
         </AppShell.Page>
       }

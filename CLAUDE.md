@@ -697,6 +697,9 @@ Exports read ALL pages via `core/lib/fetchAll.ts`; product labels. Full section 
 ### App shell: old links, missing records, warehouse switch, bell (frontend_v2, P3)
 P3: `core/app/legacy.ts` redirects, missing-record pages, warehouse switch, low-stock bell. Full section (moved verbatim): [docs/frontend-v2-features.md](docs/frontend-v2-features.md).
 
+### Page widths (frontend_v2, v2.0.4)
+Kit 0.4.0: detail/document pages are `AppShell.Page width="detail"` (full width), create/edit forms are `width="detail"` around the kit's `FormPage` (keeps ~60rem), Profil/Notifikasi `width="form"` (720 px), lists no width. Every page is classed in ONE table, `frontend_v2/src/pageWidths.test.ts` (WIDTH-1): a new page is added there. Full section: [docs/frontend-v2-features.md](docs/frontend-v2-features.md) "Page widths".
+
 ### Find by date (frontend_v2, P4)
 P4: date filters per list, "Lihat semua waktu", Batch received/expiry ranges (DATE-1..13). Full section (moved verbatim): [docs/frontend-v2-features.md](docs/frontend-v2-features.md).
 
