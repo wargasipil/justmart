@@ -3,7 +3,7 @@ import { DataTable, EmptyState, QuickFilter, SearchInput, todayOf } from "@warga
 import { BoxesIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { type PeriodPickerProps, PeriodMenu, PeriodSheetSections } from "../../app/period/PeriodPicker";
 import { QueryArea } from "../../app/QueryArea";
@@ -21,6 +21,7 @@ import { DisposeDialog, type DisposeTarget } from "./parts/DisposeDialog";
 import { type Chip, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
 import { TableSkeleton } from "./parts/Skeleton";
 import { ServerPager, WarehousePicker } from "./parts/Toolbar";
+import { PickBar, useLongPress, usePicking } from "../supplierReturns/parts/Picking";
 
 export interface StockViewProps {
   // the warehouse to show ("" = the active one) and its name (dialogs).
@@ -86,9 +87,29 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
       })),
     [batches, products, suppliers, makers],
   );
+  // Retur ke pemasok (card RT2): pick lots across pages; a phone starts
+  // picking with a long press on a card.
+  // ?pick=return: "Retur baru" from the returns list opens the page picking.
+  const [params] = useSearchParams();
+  const pick = usePicking(warehouseId, params.get("pick") === "return");
+  const { startReturn, toggle, setPicking } = pick;
+  const longPress = useLongPress((id) => {
+    const r = rows.find((x) => x.b.id === id);
+    if (!r) return;
+    setPicking(true);
+    if (!pick.picked.has(id)) toggle(r);
+  });
+  const selecting = canWrite && (!phone || pick.picking);
   const actions = useMemo<BatchActions>(
     () => ({
-      dispose: (r) => setDisposing({ b: r.b, productName: r.product, warehouseId, warehouseName }),
+      returnTo: (r) => startReturn([r]),
+      dispose: (r) =>
+        setDisposing({
+          b: r.b,
+          productName: r.product,
+          warehouseId,
+          warehouseName,
+        }),
       adjust: (r) =>
         setAdjusting({
           warehouseId,
@@ -100,7 +121,30 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
         }),
       open: (r) => navigate(`/products/${r.b.productId}?tab=batches`),
     }),
-    [navigate, warehouseId, warehouseName],
+    [navigate, warehouseId, warehouseName, startReturn],
+  );
+  const onRow = (r: BatchRow) => {
+    if (longPress.consume()) return;
+    if (phone && pick.picking) toggle(r);
+    else actions.open(r);
+  };
+  const bar = (place: "table" | "cards") => (
+    <PickBar
+      place={place}
+      rows={pick.rows}
+      onClear={pick.clear}
+      onReturn={() => startReturn(pick.rows)}
+      onDispose={() => {
+        const r = pick.rows[0];
+        if (r)
+          setDisposing({
+            b: r.b,
+            productName: r.product,
+            warehouseId,
+            warehouseName,
+          });
+      }}
+    />
   );
   const columns = useMemo(() => batchColumns({ t, lang, actions, phone, canWrite }), [t, lang, actions, phone, canWrite]);
 
@@ -111,7 +155,12 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
   const nameOf = (list: readonly { value: string; label: string }[] | undefined, id: string) => list?.find((o) => o.value === id)?.label ?? "…";
   const groups: FilterGroup[] = [
     { name: t("v2.stock.bat.supplier"), value: filter.supplierId, options: choices?.suppliers ?? [], onChange: (v) => set({ supplierId: v ?? "" }) },
-    { name: t("v2.stock.bat.manufacturer"), value: filter.manufacturerId, options: choices?.manufacturers ?? [], onChange: (v) => set({ manufacturerId: v ?? "" }) },
+    {
+      name: t("v2.stock.bat.manufacturer"),
+      value: filter.manufacturerId,
+      options: choices?.manufacturers ?? [],
+      onChange: (v) => set({ manufacturerId: v ?? "" }),
+    },
   ];
   const chips: Chip[] = [];
   if (filter.supplierId) {
@@ -156,11 +205,17 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
         columns={columns}
         rowKey={(r) => r.b.id}
         pageSize={pageSize}
-        onRowClick={actions.open}
+        onRowClick={onRow}
         label={t("v2.stock.bat.label")}
         surface={panel ? "plain" : undefined}
         size={panel ? "sm" : undefined}
         data-testid="batch-list"
+        selectable={selecting}
+        selection={pick.keys}
+        onSelectionChange={({ selection }) => pick.onTable(rows, selection)}
+        // our PickBar replaces the kit's count-only phone bar
+        css={{ "& [data-testid=bulk-bar]": { display: "none" } }}
+        {...(phone && canWrite ? longPress.handlers : {})}
       >
         <DataTable.Toolbar>
           <Box flex={{ base: "1", md: "none" }} minW="0" w={{ base: "auto", md: "72" }}>
@@ -195,6 +250,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
             tone: q !== "all" && (counts[q] ?? 0) > 0 ? "action" : "plain",
           }))}
         />
+        {bar("table")}
         <QueryArea query={listQ} refreshing={listQ.isPlaceholderData} skeleton={<TableSkeleton />}>
           {() => (
             <DataTable.Table
@@ -210,6 +266,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
             />
           )}
         </QueryArea>
+        {bar("cards")}
       </DataTable.Root>
       <ServerPager page={page} pageSize={pageSize} total={listQ.data?.total ?? 0} onPageChange={setPage} />
       <DisposeDialog target={disposing} onClose={() => setDisposing(null)} />

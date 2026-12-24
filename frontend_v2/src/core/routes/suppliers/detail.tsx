@@ -7,6 +7,7 @@ import {
   ClipboardListIcon,
   FilePlusIcon,
   HandshakeIcon,
+  Undo2Icon,
   LayoutGridIcon,
   PackageIcon,
   WalletIcon,
@@ -27,6 +28,8 @@ export interface TabCounts {
   due: boolean;
   prices?: number;
   agreements?: number;
+  // Retur & saldo (card RT2): open returns; credit = the supplier holds some.
+  returns?: number;
 }
 
 const count = (n: number | undefined) => (n === undefined ? {} : { count: n });
@@ -46,6 +49,7 @@ export function tabsOf(t: TFunction, c: TabCounts): DetailTabTree {
           icon: <WalletIcon />,
           ...(c.bills > 0 ? { count: c.bills, needsAction: c.due } : {}),
         },
+        { value: "returns", label: t("v2.supplierReturns.credit.tab"), icon: <Undo2Icon />, ...count(c.returns) },
         { value: "prices", label: t("v2.suppliers.tab.prices"), icon: <PackageIcon />, ...count(c.prices) },
         { value: "agreements", label: t("inventory.priceAgreements.supplierSection"), icon: <HandshakeIcon />, ...count(c.agreements) },
       ],

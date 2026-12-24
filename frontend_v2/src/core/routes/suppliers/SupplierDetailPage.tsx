@@ -12,6 +12,8 @@ import { headerActions, tabsOf, warningsOf } from "./detail";
 import { dueOf, initialsOf, useLang } from "./format";
 import { BillsPanel, OrdersPanel } from "./parts/OrderPanels";
 import { AgreementsPanel, PricesPanel } from "./parts/PricePanels";
+import { CreditPanel } from "../supplierReturns/parts/CreditPanel";
+import { useSupplierCredit } from "../supplierReturns/queries";
 import { SummaryPanel } from "./parts/SummaryPanel";
 import {
   useBalances,
@@ -23,6 +25,7 @@ import {
   useSupplierRestocks,
 } from "./queries";
 import { useSupplierActions } from "./useSupplierActions";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/inventory/suppliers";
 
@@ -37,7 +40,7 @@ export default function SupplierDetailPage() {
   const supQ = useSupplier(id);
   const back = () => navigate(LIST);
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: back }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: back }}>
       <QueryArea
         query={supQ}
         skeleton={
@@ -68,6 +71,7 @@ function SupplierView({ s }: { s: Supplier }) {
   const restocksQ = useSupplierRestocks(s.id, "", 0);
   const agreementsQ = useSupplierAgreements(s.id, 0);
   const balancesQ = useBalances();
+  const creditQ = useSupplierCredit(s.id);
   const newest = restocksQ.data?.rows[0];
   const newestRef = useProductRefs(newest ? [newest.productId] : []);
 
@@ -79,6 +83,7 @@ function SupplierView({ s }: { s: Supplier }) {
     due,
     prices: restocksQ.data?.total,
     agreements: agreementsQ.data?.total,
+    returns: creditQ.data?.openReturns,
   });
   const warnings = useMemo(() => warningsOf(t, lang, bills), [t, lang, bills]);
 
@@ -121,6 +126,7 @@ function SupplierView({ s }: { s: Supplier }) {
           />
           <OrdersPanel s={s} />
           <BillsPanel s={s} onPay={(poId) => actions.pay(s, poId)} />
+          <CreditPanel s={s} />
           <PricesPanel s={s} />
           <AgreementsPanel s={s} />
         </DetailPage.Tabs>

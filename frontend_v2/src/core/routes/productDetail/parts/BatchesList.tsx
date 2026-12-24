@@ -1,4 +1,4 @@
-import { Button, chakra, HStack, IconButton } from "@chakra-ui/react";
+import { Button, chakra, HStack, IconButton, Stack, useBreakpointValue } from "@chakra-ui/react";
 import { type Column, DetailPage, icons, type SortState, StatusBadge } from "@wargasipil/san-ui-kit";
 import { SlidersHorizontalIcon } from "lucide-react";
 import type { TFunction } from "i18next";
@@ -17,6 +17,8 @@ import { baseUnitsIn, costForUnit, costUnitsOf, count, day, daysUntil, expiryLev
 import { useBatches, useSupplierRefs } from "../queries";
 import { ExpiryDialog } from "./ExpiryDialog";
 import { ServerTable } from "./ServerTable";
+import { stockText } from "../../supplierReturns/model";
+import { HeldChip, PickBar, type PickRow, useLongPress, usePicking } from "../../supplierReturns/parts/Picking";
 
 // The Batches tab (old ProductBatchesTab): the in-stock lots in the active
 // warehouse, sorted on the SERVER (ListBatches sort_by) so the order spans
@@ -73,6 +75,25 @@ export function BatchesList({ product: p, canManage, onAdjust }: { product: Prod
   const [editing, setEditing] = useState<Batch | null>(null);
   const query = useBatches(p.id, page, sort ? { key: serverKey(sort.key), desc: sort.desc } : null);
   const suppliers = useSupplierRefs((query.data?.rows ?? []).map((b) => b.supplierId));
+  // Retur ke pemasok (card RT2): managers pick this product's lots (a long
+  // press starts it on a phone) and send them to the return form.
+  const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  const pick = usePicking(activeWarehouseId());
+  const rowOf = (b: Batch): PickRow => ({
+    b,
+    product: p.name,
+    sku: p.sku,
+    supplier: suppliers.get(b.supplierId)?.name ?? "",
+  });
+  const longPress = useLongPress((id) => {
+    const b = query.data?.rows.find((x) => x.id === id);
+    if (!b) return;
+    pick.setPicking(true);
+    if (!pick.picked.has(id)) pick.toggle(rowOf(b));
+  });
+  const bar = (place: "table" | "cards") => (
+    <PickBar place={place} rows={pick.rows} onClear={pick.clear} onReturn={() => pick.startReturn(pick.rows)} />
+  );
 
   const perUnit = costUnitsOf(p.units);
   const costCols =
@@ -81,7 +102,18 @@ export function BatchesList({ product: p, canManage, onAdjust }: { product: Prod
       : perUnit.map((u) => ({ key: `cost:${u.id}`, label: t("inventory.batches.costInUnit", { unit: u.name }), factor: baseUnitsIn(u) }));
 
   const columns: Column<Batch>[] = [
-    { key: "batch", header: t("inventory.batches.batchNumber"), value: (b) => b.batchNumber, cell: (b) => b.batchNumber || "—", card: "title" },
+    {
+      key: "batch",
+      header: t("inventory.batches.batchNumber"),
+      value: (b) => b.batchNumber,
+      cell: (b) => (
+        <Stack as="span" gap="0" align="flex-start" data-pick-key={b.id}>
+          <span>{b.batchNumber || "—"}</span>
+          <HeldChip b={b} text={stockText(Number(b.heldQty), p.units, count)} />
+        </Stack>
+      ),
+      card: "title",
+    },
     {
       key: "supplier",
       header: t("inventory.batches.supplier"),
@@ -97,15 +129,27 @@ export function BatchesList({ product: p, canManage, onAdjust }: { product: Prod
       value: (b) => b.expiryDate,
       cell: (b) => <ExpiryCell batch={b} onEdit={canManage ? () => setEditing(b) : undefined} />,
     },
-    ...costCols.map(
-      (c): Column<Batch> => ({
-        key: c.key,
-        header: c.label,
-        value: (b) => b.costPrice,
-        cell: (b) => money(costForUnit(b.costPrice, b.costPackPrice, b.costPackFactor, c.factor)),
-        numeric: true,
-      }),
-    ),
+    ...costCols.map((c): Column<Batch> => ({
+      key: c.key,
+      header: c.label,
+      value: (b) => b.costPrice,
+      cell: (b) => money(costForUnit(b.costPrice, b.costPackPrice, b.costPackFactor, c.factor)),
+      numeric: true,
+    })),
+    {
+      key: "qty",
+      header: t("inventory.batches.qty"),
+      value: (b) => b.currentQuantity,
+      cell: (b) => count(b.currentQuantity - b.heldQty),
+      numeric: true,
+    },
+    ...costCols.map((c): Column<Batch> => ({
+      key: c.key,
+      header: c.label,
+      value: (b) => b.costPrice,
+      cell: (b) => money(costForUnit(b.costPrice, b.costPackPrice, b.costPackFactor, c.factor)),
+      numeric: true,
+    })),
     { key: "qty", header: t("inventory.batches.qty"), value: (b) => b.currentQuantity, cell: (b) => count(b.currentQuantity), numeric: true },
   ];
   if (canManage && onAdjust) {
@@ -141,6 +185,24 @@ export function BatchesList({ product: p, canManage, onAdjust }: { product: Prod
         page={page}
         onPageChange={setPage}
         empty={t("common.noResults")}
+        pick={
+          canManage
+            ? {
+                selectable: !phone || pick.picking,
+                selection: pick.keys,
+                onSelectionChange: (rows, sel) => pick.onTable(rows.map(rowOf), sel),
+                onRowClick: phone
+                  ? (b) => {
+                      if (longPress.consume()) return;
+                      if (pick.picking) pick.toggle(rowOf(b));
+                    }
+                  : undefined,
+                top: bar("table"),
+                bottom: bar("cards"),
+                rootProps: phone ? longPress.handlers : undefined,
+              }
+            : undefined
+        }
         sort={sort}
         onSortChange={(s) => {
           setSort(s);
@@ -165,7 +227,13 @@ function ExpiryCell({ batch: b, onEdit }: { batch: Batch; onEdit?: () => void })
       {none ? t("inventory.batches.noExpiry") : day(b.expiryDate)}
       {level && <StatusBadge status={level === "urgent" ? "failed" : "warning"} size="sm" label={expiryBadge(t, days)} />}
       {b.expirySource === ExpirySource.DEFAULT && (
-        <StatusBadge status="skipped" variant="outline" size="sm" label={t("inventory.batches.defaultTag")} title={t("inventory.batches.defaultTagHint")} />
+        <StatusBadge
+          status="skipped"
+          variant="outline"
+          size="sm"
+          label={t("inventory.batches.defaultTag")}
+          title={t("inventory.batches.defaultTagHint")}
+        />
       )}
       {onEdit && (
         <IconButton

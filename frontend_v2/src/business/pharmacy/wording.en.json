@@ -25,6 +25,14 @@
       "archive": {
         "text": "The customer leaves the active list; past sales and prescriptions stay. An archived customer cannot be restored."
       }
+    },
+    "history": {
+      "act": {
+        "sale": {
+          "rxAttached": "Prescription attached",
+          "rxDetached": "Prescription removed"
+        }
+      }
     }
   }
 }

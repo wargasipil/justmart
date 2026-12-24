@@ -16,6 +16,7 @@
     "loadFailed": "Data tidak dapat dimuat",
     "nav": {
       "categories": "Kategori",
+      "productList": "Daftar $t(glossary.products)",
       "reports": "Laporan",
       "balanceSheet": "Posisi keuangan",
       "profitLoss": "Laba rugi",
@@ -326,7 +327,14 @@
       "dateMax": "Tanggal akhir",
       "fromUnix": "Tanggal mulai",
       "toUnix": "Tanggal akhir",
-      "branchId": "Cabang"
+      "branchId": "Cabang",
+      "sentOn": "Tanggal kirim",
+      "settledOn": "Tanggal selesai",
+      "receivedOn": "Tanggal terima",
+      "moneyForm": "Bentuk uang",
+      "creditAmount": "Pakai saldo di pemasok",
+      "batchNumber": "No. batch",
+      "valueAmount": "Nilai disepakati"
     },
     "saleService": {
       "productNotSellable": "{{productName}} adalah bahan baku, tidak dijual di kasir",
@@ -399,7 +407,9 @@
       "cancelled": "dibatalkan",
       "sent": "dikirim",
       "partially_received": "diterima sebagian",
-      "received": "diterima"
+      "received": "diterima",
+      "prepared": "disiapkan",
+      "done": "selesai"
     },
     "batchService": {
       "expiryRequired": "{{productName}} wajib punya tanggal kedaluwarsa. Isi tanggal dari kemasannya.",
@@ -462,12 +472,24 @@
     "purchaseReturnService": {
       "notReturnable": "Restok {{poNo}} sedang {{status}}; retur hanya untuk barang yang sudah diterima.",
       "duplicateLine": "{{productName}} muncul dua kali di retur ini.",
-      "noBatch": "{{productName}} tidak punya lot yang bisa diretur."
+      "noBatch": "{{productName}} tidak punya lot yang bisa diretur.",
+      "notSendable": "Retur {{returnNo}} sedang {{status}}; hanya retur yang disiapkan yang bisa dikirim.",
+      "notCancellable": "Retur {{returnNo}} sedang {{status}}; hanya retur yang disiapkan yang bisa dibatalkan.",
+      "notSettleable": "Retur {{returnNo}} sedang {{status}}; hanya retur yang sudah dikirim yang bisa diselesaikan.",
+      "supplierMismatch": "Batch {{batchNumber}} ({{productName}}) dari {{otherSupplierName}}, bukan {{supplierName}}. Satu retur untuk satu pemasok.",
+      "duplicateBatch": "Batch {{batchNumber}} ({{productName}}) muncul dua kali di retur ini.",
+      "itemSettled": "{{productName}} di retur ini sudah diselesaikan.",
+      "itemNotFound": "Baris ini bukan bagian dari retur ini.",
+      "settleOver": "Nilai {{requestedAmount}} untuk {{productName}} melebihi nilai barangnya ({{valueAmount}}).",
+      "billOrder": "Restok {{poNo}} ({{supplierName}}) tidak bisa dipotong tagihannya: pilih restok pemasok ini yang masih berjalan.",
+      "billOver": "Potong tagihan {{requestedAmount}} melebihi sisa tagihan restok {{poNo}} ({{outstandingAmount}}).",
+      "creditShort": "Saldo di pemasok {{supplierName}} hanya {{balanceAmount}}; tidak bisa dicairkan {{requestedAmount}}."
     },
     "purchasePaymentService": {
       "poVoided": "Restok {{poNo}} sudah dibatalkan, jadi tidak bisa dibayar.",
       "overpay": "Pembayaran {{requestedAmount}} melebihi sisa utang restok {{poNo}} ({{outstandingAmount}}).",
-      "accountRequired": "Pilih akun kas atau bank tempat uangnya keluar."
+      "accountRequired": "Pilih akun kas atau bank tempat uangnya keluar.",
+      "creditShort": "Saldo di pemasok {{supplierName}} hanya {{balanceAmount}}; tidak bisa dipakai {{requestedAmount}}."
     },
     "financeService": {
       "balanceNotZero": "Akun {{accountName}} masih bersaldo {{balanceAmount}}. Kosongkan saldonya dulu sebelum diarsipkan.",

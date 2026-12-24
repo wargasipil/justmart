@@ -93,6 +93,38 @@ export function keepSeenKeys(seen: Set<string>, live: readonly string[], storage
   storage.setItem(SEEN_KEY, JSON.stringify([...seen].filter((k) => keep.has(k))));
 }
 
+// ---- Supplier returns still open 14 days after they were sent (RT2) ----
+// Pemilik + Admin (S4 = a): a SENT return with something open 14+ days after
+// it left appears ONCE (read per device by return id), opening the return.
+
+export interface OverdueReturnLike {
+  id: string;
+  returnNo: string;
+  supplierName: string;
+  daysSinceSent: number;
+  openAmount: bigint;
+}
+
+export const returnSeenKey = (r: Pick<OverdueReturnLike, "id">) => `rtn:${r.id}`;
+
+export function returnNotes(rows: readonly OverdueReturnLike[], seen: Set<string>, t: T, money: (v: bigint) => string): NotificationItem[] {
+  return rows.map((r) => ({
+    id: returnSeenKey(r),
+    title: t("v2.supplierReturns.bell.title", {
+      no: r.returnNo,
+      days: String(r.daysSinceSent),
+    }),
+    detail: t("v2.supplierReturns.bell.detail", {
+      supplier: r.supplierName || "—",
+      amount: money(r.openAmount),
+    }),
+    source: t("v2.supplierReturns.bell.source", {}),
+    status: "failed",
+    unread: !seen.has(returnSeenKey(r)),
+    href: `/supplier-returns/${r.id}`,
+  }));
+}
+
 // ---- More low stock than the bell lists (the old bell's "1-50 of N") ----
 // ListLowStock is one page; its total counts every match. When more products
 // are low than the bell lists, one extra item says how many more, and the

@@ -55,6 +55,7 @@
   "sendFailed": "{{no}} gagal dikirim",
   "savedDraft": "{{no}} disimpan sebagai draf",
   "cancelTitle": "Batalkan {{no}}?",
+  "cancelReason": "Alasan (tidak wajib)",
   "cancelText": "PO yang dibatalkan tidak bisa dikirim atau diterima lagi. Tidak ada stok yang berubah.",
   "cancelled": "{{no}} dibatalkan",
   "keep": "Jangan",

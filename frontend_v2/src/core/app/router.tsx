@@ -19,6 +19,7 @@ import { routes as settingsRoutes } from "../routes/settings";
 import { reportRoutes as shiftReportRoutes, routes as shiftsRoutes } from "../routes/shifts";
 import { batchesRoutes, movementsRoutes, stocktakeRoutes } from "../routes/stock";
 import { routes as suppliersRoutes } from "../routes/suppliers";
+import { routes as supplierReturnsRoutes } from "../routes/supplierReturns";
 import { routes as taxRoutes } from "../routes/tax";
 import { routes as transfersRoutes } from "../routes/transfers";
 import { routes as usersRoutes } from "../routes/users";
@@ -91,6 +92,8 @@ const CORE_ROUTES: Record<string, RouteObject[]> = {
   priceAgreements: priceAgreementsRoutes,
   // F4: restock orders (list, document, form, receive / pay / return dialogs).
   purchasing: purchasingRoutes,
+  // RT2: Retur ke pemasok (list, form, document).
+  supplierReturns: supplierReturnsRoutes,
   // F5: Pesanan. The cashier (/pos) is a pack work route: Pack.workRoutes.
   orders: ordersRoutes,
   // R4: Buka / Tutup kasir (the history and a shift's report).

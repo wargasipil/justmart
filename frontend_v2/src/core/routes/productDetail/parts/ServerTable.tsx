@@ -22,6 +22,18 @@ interface ServerTableProps<T> {
   onSortChange?(sort: SortState | null): void;
   // rows under headings (the grosir ladder per unit), within the page.
   groups?: DataTableGroups<T>;
+  // picking rows (the Batch tab's Retur ke pemasok, card RT2): the kit's
+  // checkboxes over the whole selection; `top` / `bottom` render inside the
+  // table (the bulk bar); rootProps reach the kit's Root (long press).
+  pick?: {
+    selectable: boolean;
+    selection: readonly RowKey[];
+    onSelectionChange(rows: readonly T[], selection: readonly RowKey[]): void;
+    onRowClick?(row: T): void;
+    top?: ReactNode;
+    bottom?: ReactNode;
+    rootProps?: Record<string, unknown>;
+  };
 }
 
 // ServerTable is a related list of the product page: one server page of rows
@@ -29,8 +41,22 @@ interface ServerTableProps<T> {
 // (the kit's DataTable pages rows it already holds; these lists are paged by
 // the server like the old tabs: limit/offset -> total).
 export function ServerTable<T>(props: ServerTableProps<T>) {
-  const { query, columns, rowKey, label, page, onPageChange, empty, sort, onSortChange, groups } = props;
-  const cols = onSortChange ? columns : columns.map((c) => ({ ...c, sortable: false }));
+  const {
+    query,
+    columns,
+    rowKey,
+    label,
+    page,
+    onPageChange,
+    empty,
+    sort,
+    onSortChange,
+    groups,
+    pick,
+  } = props;
+  const cols = onSortChange
+    ? columns
+    : columns.map((c) => ({ ...c, sortable: false }));
   return (
     <QueryArea query={query} skeleton={<SanSkeleton shape="line" lines={6} />}>
       {(data) => (
@@ -45,9 +71,24 @@ export function ServerTable<T>(props: ServerTableProps<T>) {
             loading={query.isPlaceholderData && query.isFetching}
             sort={sort}
             groups={groups}
-            onSortChange={onSortChange ? ({ sort }) => onSortChange(sort) : undefined}
+            onSortChange={
+              onSortChange ? ({ sort }) => onSortChange(sort) : undefined
+            }
+            {...(pick
+              ? {
+                  selectable: pick.selectable,
+                  selection: pick.selection,
+                  onSelectionChange: ({ selection }: { selection: RowKey[] }) =>
+                    pick.onSelectionChange(data.rows, selection),
+                  onRowClick: pick.onRowClick,
+                  css: { "& [data-testid=bulk-bar]": { display: "none" } },
+                  ...pick.rootProps,
+                }
+              : {})}
           >
+            {pick?.top}
             <DataTable.Table empty={empty} />
+            {pick?.bottom}
           </DataTable.Root>
           <Pager page={page} total={data.total} onPageChange={onPageChange} />
         </>

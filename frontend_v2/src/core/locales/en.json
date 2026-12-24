@@ -16,6 +16,7 @@
     "loadFailed": "The data could not be loaded",
     "nav": {
       "categories": "Categories",
+      "productList": "$t(glossary.productCap) list",
       "reports": "Reports",
       "balanceSheet": "Financial position",
       "profitLoss": "Profit and loss",
@@ -326,7 +327,14 @@
       "dateMax": "End date",
       "fromUnix": "Start date",
       "toUnix": "End date",
-      "branchId": "Branch"
+      "branchId": "Branch",
+      "sentOn": "Sent on",
+      "settledOn": "Settled on",
+      "receivedOn": "Received on",
+      "moneyForm": "Money form",
+      "creditAmount": "Use supplier credit",
+      "batchNumber": "Batch no.",
+      "valueAmount": "Agreed value"
     },
     "saleService": {
       "productNotSellable": "{{productName}} is an ingredient and is not sold at the till",
@@ -399,7 +407,9 @@
       "cancelled": "cancelled",
       "sent": "sent",
       "partially_received": "partly received",
-      "received": "received"
+      "received": "received",
+      "prepared": "prepared",
+      "done": "done"
     },
     "batchService": {
       "expiryRequired": "{{productName}} must have an expiry date. Enter the date on the pack.",
@@ -462,12 +472,24 @@
     "purchaseReturnService": {
       "notReturnable": "Restock {{poNo}} is {{status}}; only received goods can be returned.",
       "duplicateLine": "{{productName}} appears twice in this return.",
-      "noBatch": "{{productName}} has no lot that can be returned."
+      "noBatch": "{{productName}} has no lot that can be returned.",
+      "notSendable": "Return {{returnNo}} is {{status}}; only a prepared return can be sent.",
+      "notCancellable": "Return {{returnNo}} is {{status}}; only a prepared return can be cancelled.",
+      "notSettleable": "Return {{returnNo}} is {{status}}; only a sent return can be settled.",
+      "supplierMismatch": "Batch {{batchNumber}} ({{productName}}) is from {{otherSupplierName}}, not {{supplierName}}. One return is for one supplier.",
+      "duplicateBatch": "Batch {{batchNumber}} ({{productName}}) appears twice on this return.",
+      "itemSettled": "{{productName}} on this return is already settled.",
+      "itemNotFound": "This line is not part of this return.",
+      "settleOver": "{{requestedAmount}} for {{productName}} is more than the goods are worth ({{valueAmount}}).",
+      "billOrder": "Restock {{poNo}} ({{supplierName}}) cannot take the deduction: pick an open restock of this supplier.",
+      "billOver": "A deduction of {{requestedAmount}} is more than restock {{poNo}} still owes ({{outstandingAmount}}).",
+      "creditShort": "{{supplierName}}'s supplier credit is only {{balanceAmount}}; {{requestedAmount}} cannot be paid out."
     },
     "purchasePaymentService": {
       "poVoided": "Restock {{poNo}} is cancelled, so it cannot be paid.",
       "overpay": "The payment of {{requestedAmount}} is more than what is still owed on restock {{poNo}} ({{outstandingAmount}}).",
-      "accountRequired": "Choose the cash or bank account the money leaves."
+      "accountRequired": "Choose the cash or bank account the money leaves.",
+      "creditShort": "{{supplierName}}'s supplier credit is only {{balanceAmount}}; {{requestedAmount}} cannot be used."
     },
     "financeService": {
       "balanceNotZero": "Account {{accountName}} still holds {{balanceAmount}}. Empty it before archiving.",

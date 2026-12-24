@@ -1,4 +1,4 @@
-import { Input, Text } from "@chakra-ui/react";
+import { Box, HStack, Input, Switch, Text } from "@chakra-ui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { DatePicker, FormDialog, fromIsoDate, MoneyInput, SanSkeleton, toDateValue, type Ymd } from "@wargasipil/san-ui-kit";
 import { notify } from "../../../lib/notify";
@@ -23,6 +23,8 @@ import { accountIdOf, accountMissing, payAccountRule } from "../model/payAccount
 import { usePayPurchase, useSupplierBills } from "../queries";
 import { FormField } from "./FormField";
 import { ChoiceSelect } from "../../../components/ChoiceSelect";
+import { creditMax, payPlan, startPay } from "../../supplierReturns/model";
+import { useSupplierCredit } from "../../supplierReturns/queries";
 
 // byDue puts the bill due first on top (no due day last, then the oldest PO).
 export function byDue(a: PurchaseOrder, b: PurchaseOrder): number {
@@ -60,7 +62,15 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
   const pay = usePayPurchase();
   const bills = useMemo(() => [...(billsQ.data?.rows ?? [])].sort(byDue), [billsQ.data]);
   const [billId, setBillId] = useState(poId ?? "");
+  // amount is what leaves the account; credit what the supplier's credit
+  // pays ("Pakai saldo di pemasok", card RT2: on by default while the
+  // supplier holds credit, at most min(credit, what is left on the bill)).
   const [amount, setAmount] = useState<number | null>(null);
+  const creditQ = useSupplierCredit(s.id, open);
+  const balance = creditQ.data?.balance ?? 0n;
+  const [useCredit, setUseCredit] = useState(false);
+  const [credit, setCredit] = useState<number | null>(null);
+  const [creditErr, setCreditErr] = useState<string>();
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<{ bill?: string; amount?: string; account?: string; date?: string }>({});
   const [started, setStarted] = useState(false);
@@ -86,20 +96,41 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
     const list = accountsQ.data;
     const active = localStorage.getItem(WAREHOUSE_KEY);
     const takings = takingsQ.data.find((w) => w.warehouseId === active) ?? takingsQ.data[0];
-    const start =
-      list.find((a) => a.id === takings?.nonCashAccountId) ?? list.find((a) => a.type === AccountType.BANK) ?? list[0];
+    const start = list.find((a) => a.id === takings?.nonCashAccountId) ?? list.find((a) => a.type === AccountType.BANK) ?? list[0];
     if (start) setAccountId(start.id);
   }, [accountId, accountsQ.data, takingsQ.data]);
 
   // Once the bills are in: start on the asked bill or the one due first, with
   // what is left on it as the amount.
+  const startOn = (b: PurchaseOrder) => {
+    const plan = startPay(balance, b.outstanding);
+    setUseCredit(plan.useCredit);
+    setCredit(plan.credit);
+    setAmount(plan.fromAccount);
+  };
   useEffect(() => {
-    if (bills.length === 0 || started) return;
+    if (bills.length === 0 || started || creditQ.isPending) return;
     const start = bills.find((b) => b.id === poId) ?? bills[0]!;
     setStarted(true);
     setBillId(start.id);
-    setAmount(Number(start.outstanding));
-  }, [bills, poId, started]);
+    startOn(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bills, poId, started, creditQ.isPending]);
+  const plan = payPlan(useCredit && balance > 0n, credit, amount);
+  const maxCredit = bill ? creditMax(balance, bill.outstanding) : 0;
+  const accountName = accounts.find((a) => a.id === accountId)?.name ?? t("v2.suppliers.pay.fromAccount");
+  const footer =
+    plan.credit > 0 && bill
+      ? plan.fromAccount === 0
+        ? t("v2.supplierReturns.pay.footerCreditOnly", {
+            credit: money(plan.credit, lang),
+          })
+        : t(plan.total === Number(bill.outstanding) ? "v2.supplierReturns.pay.footer" : "v2.supplierReturns.pay.footerPart", {
+            credit: money(plan.credit, lang),
+            account: accountName,
+            amount: money(plan.fromAccount, lang),
+          })
+      : undefined;
 
   return (
     <FormDialog
@@ -109,25 +140,44 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
       description={t("v2.suppliers.pay.description", { name: s.name })}
       saveLabel={t("purchasing.actions.pay")}
       cancelLabel={t("common.cancel")}
+      summary={footer ? { label: footer } : undefined}
       onSubmit={async () => {
         const e: typeof errors = {};
+        const cErr =
+          plan.credit > maxCredit
+            ? t("v2.supplierReturns.pay.errCreditMax", {
+                max: money(maxCredit, lang),
+              })
+            : undefined;
+        setCreditErr(cErr);
         if (!bill) e.bill = t("v2.suppliers.pay.billRequired");
-        if (!amount || amount <= 0) e.amount = t("v2.suppliers.pay.amountRequired");
-        else if (bill && amount > Number(bill.outstanding)) e.amount = t("v2.suppliers.pay.amountOver", { left: money(bill.outstanding, lang) });
-        if (accountMissing(rule, accountId)) e.account = t("v2.suppliers.pay.accountRequired");
+        if (plan.total <= 0) e.amount = t("v2.suppliers.pay.amountRequired");
+        else if (bill && plan.total > Number(bill.outstanding))
+          e.amount = t("v2.suppliers.pay.amountOver", {
+            left: money(bill.outstanding, lang),
+          });
+        if (plan.fromAccount > 0 && accountMissing(rule, accountId)) e.account = t("v2.suppliers.pay.accountRequired");
         if (!day) e.date = t("v2.suppliers.pay.dateRequired");
         setErrors(e);
-        if (e.bill || e.amount || e.account || !bill || !amount || !day) return false;
+        if (cErr || e.bill || e.amount || e.account || !bill || plan.total <= 0 || !day) return false;
         await pay.mutateAsync({
           purchaseOrderId: bill.id,
-          amount: BigInt(amount),
+          amount: BigInt(plan.total),
+          creditAmount: BigInt(plan.credit),
           note: note.trim(),
           accountId: accountIdOf(accountId),
           paidOn: BigInt(momentOfDay(day)),
         });
         // The payment is a row in the account's statement too.
         void qc.invalidateQueries({ queryKey: moneyKeys.all });
-        notify(t("v2.suppliers.pay.done", { amount: money(amount, lang), po: bill.poNo, name: s.name }), "success");
+        notify(
+          t("v2.suppliers.pay.done", {
+            amount: money(plan.total, lang),
+            po: bill.poNo,
+            name: s.name,
+          }),
+          "success",
+        );
       }}
       onError={(err) => {
         // purchasing.paid_on_future -> the date, purchasing.overpay -> the
@@ -153,7 +203,7 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
               onChange={(v) => {
                 const next = bills.find((b) => b.id === v);
                 setBillId(v);
-                if (next) setAmount(Number(next.outstanding));
+                if (next) startOn(next);
               }}
               items={bills.map((b) => {
                 const due = dueOf(b.dueAt);
@@ -163,18 +213,58 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
               })}
             />
           </FormField>
+          {balance > 0n && bill && (
+            <Box borderWidth="1px" borderColor="brand.muted" bg="brand.subtle" rounded="md" p="3" data-testid="pay-credit">
+              <HStack justify="space-between" mb={useCredit ? "2" : "0"}>
+                <Switch.Root
+                  checked={useCredit}
+                  onCheckedChange={({ checked }) => {
+                    setUseCredit(checked);
+                    const c = checked ? maxCredit : 0;
+                    setCredit(c);
+                    setAmount(Math.max(0, Number(bill.outstanding) - c));
+                  }}
+                  colorPalette="brand"
+                  data-testid="pay-credit-switch"
+                >
+                  <Switch.HiddenInput />
+                  <Switch.Control />
+                  <Switch.Label fontWeight="semibold">{t("v2.supplierReturns.pay.useCredit")}</Switch.Label>
+                </Switch.Root>
+                <Text textStyle="xs" color="ink.muted">
+                  {t("v2.supplierReturns.pay.creditOf", {
+                    amount: money(balance, lang),
+                  })}
+                </Text>
+              </HStack>
+              {useCredit && (
+                <FormField label="" hint={creditErr ? undefined : t("v2.supplierReturns.pay.creditHint")} error={creditErr}>
+                  <MoneyInput
+                    value={credit}
+                    aria-label={t("v2.supplierReturns.pay.useCredit")}
+                    onValueChange={({ value }) => {
+                      setCredit(value);
+                      setAmount(Math.max(0, Number(bill.outstanding) - Math.min(value ?? 0, maxCredit)));
+                    }}
+                    data-testid="pay-credit-amount"
+                  />
+                </FormField>
+              )}
+            </Box>
+          )}
           <FormField
-            label={t("purchasing.amount")}
-            required
-            hint={bill ? t("v2.suppliers.pay.amountHint", { left: money(bill.outstanding, lang) }) : undefined}
+            label={balance > 0n && useCredit ? t("v2.supplierReturns.pay.fromAccount") : t("purchasing.amount")}
+            required={!(balance > 0n && useCredit)}
+            hint={
+              bill
+                ? t("v2.suppliers.pay.amountHint", {
+                    left: money(bill.outstanding, lang),
+                  })
+                : undefined
+            }
             error={errors.amount}
           >
-            <MoneyInput
-              size="lg"
-              value={amount}
-              onValueChange={({ value }) => setAmount(value)}
-              css={{ fontSize: "xl", fontWeight: "semibold" }}
-            />
+            <MoneyInput size="lg" value={amount} onValueChange={({ value }) => setAmount(value)} css={{ fontSize: "xl", fontWeight: "semibold" }} />
           </FormField>
           <FormField
             label={t("v2.suppliers.pay.fromAccount")}

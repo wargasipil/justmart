@@ -171,24 +171,31 @@ func TestV2Dash_RestockDesktopFlow(t *testing.T) {
 	san_e2e.Expect(p.TestID("card-payments")).ToContainText(dashMoney(total))
 	countIs(0)
 
-	// Retur barang: 2 of A go back (2 x 6 000 off the bill: the supplier owes it).
+	// Retur barang: the supplier return form with this order's lots (card
+	// RT2): 2 of A set aside (2 x 6 000); the bill changes once it is settled.
+	poURL := p.URL()
 	p.TestID("detail-header").Role("button", "Aksi lain").Click()
 	p.Role("menuitem", "Retur barang").Click()
-	ret := p.TestID("return-dialog")
-	san_e2e.Expect(ret).ToBeVisible()
-	ret.TestID("ret-reason").Fill("Kemasan rusak")
-	ret.Role("textbox", "/ "+nameA+"$/").Fill("2")
-	ret.Role("button", "Retur barang").Click()
-	san_e2e.Expect(ret).ToBeHidden()
+	p.ExpectURL(`/supplier-returns/new`)
+	form := p.TestID("return-form")
+	lineB := form.CSS(`[data-testid^="return-line-"]`).Filter(nameB)
+	lineB.Role("button", "Hapus "+nameB).Click()
+	lineA := form.CSS(`[data-testid^="return-line-"]`).Filter(nameA)
+	lineA.TestID("return-qty").Fill("2")
+	choose(lineA.TestID("return-reason"), "Rusak")
+	san_e2e.Expect(p.TestID("return-total")).ToContainText(dashMoney(12000))
+	p.Role("button", "Simpan retur").Click()
+	p.ExpectURL(`/supplier-returns/[0-9a-f-]{36}$`)
+	san_e2e.Expect(p.TestID("detail-header")).ToContainText("Disiapkan")
+	p.Goto(poURL[len(s.URL):])
 	san_e2e.Expect(p.TestID("card-returns")).ToContainText(dashMoney(12000))
-	san_e2e.Expect(p.TestID("po-totals")).ToContainText("Diretur")
-	san_e2e.Expect(p.TestID("po-totals")).ToContainText("Kredit pemasok")
+	san_e2e.Expect(p.TestID("card-returns")).ToContainText("Disiapkan")
 	countIs(0)
 
 	// The API agrees.
 	o := rpc(s.As.POs.GetPurchaseOrder(context.Background(), connect.NewRequest(&purchasingv1.GetPurchaseOrderRequest{Id: id}))).
 		Must(t, "GetPurchaseOrder").GetOrder()
-	if o.GetStatus() == purchasingv1.POStatus_PO_STATUS_PARTIALLY_RECEIVED || o.GetStatus() == purchasingv1.POStatus_PO_STATUS_SENT || o.GetOrderedTotal() != total || o.GetReturnedAmount() != 12000 {
+	if o.GetStatus() == purchasingv1.POStatus_PO_STATUS_PARTIALLY_RECEIVED || o.GetStatus() == purchasingv1.POStatus_PO_STATUS_SENT || o.GetOrderedTotal() != total || o.GetReturnedAmount() != 0 {
 		t.Fatalf("order after the flow: status %v total %d returned %d", o.GetStatus(), o.GetOrderedTotal(), o.GetReturnedAmount())
 	}
 }

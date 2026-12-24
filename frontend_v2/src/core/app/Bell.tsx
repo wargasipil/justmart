@@ -13,6 +13,8 @@ import { hasRole, MANAGERS } from "../lib/roles";
 import { useActiveWarehouse } from "../lib/warehouse";
 import { rolesOf, usePack } from "../pack/active";
 import { useUpdateInfo } from "../routes/settings/queries";
+import { useOverdueReturns } from "../routes/supplierReturns/queries";
+import { money as moneyText } from "../routes/supplierReturns/words";
 import { signed } from "../routes/shifts/words";
 import { useLang } from "../routes/suppliers/format";
 import { ShiftStatus } from "@gen/pos_iface/v1/shift_pb";
@@ -26,6 +28,7 @@ import {
   readSeen,
   requestNotes,
   requestSeenKey,
+  returnNotes,
   seenKey,
   shiftNotes,
   shiftSeenKey,
@@ -95,6 +98,8 @@ export function useLowStockNotes() {
     staleTime: 5 * 60_000,
     meta: { silentError: true },
   });
+  // Supplier returns open 14 days after they left (RT2): Pemilik + Admin.
+  const overdue = useOverdueReturns(manager).data ?? [];
   const lang = useLang();
   const shifts = sq.data ?? [];
   const defaultCash = cq.data ?? [];
@@ -115,12 +120,26 @@ export function useLowStockNotes() {
       ...(owner ? updateNotes(update, seen, tr) : []),
       ...(owner ? defaultCashNotes(defaultCash, seen, tr) : []),
       ...shiftNotes(shifts, seen, tr, (v) => signed(v, lang)),
+      ...returnNotes(overdue, seen, tr, (v) => moneyText(v, lang)),
       ...requestNotes(requests, seen, tr),
       ...lowStockNotes(products, seen, tr),
       ...moreLowStockNotes(total, products.length, seen, tr),
     ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [owner, update, defaultCash, shifts, lang, requests, products, total, seen, t, JSON.stringify(packItems.map((i) => [i.id, i.title, i.detail]))]);
+  }, [
+    owner,
+    update,
+    defaultCash,
+    shifts,
+    overdue,
+    lang,
+    requests,
+    products,
+    total,
+    seen,
+    t,
+    JSON.stringify(packItems.map((i) => [i.id, i.title, i.detail])),
+  ]);
   const mark = useCallback(
     (ids: readonly string[]) => {
       const next = new Set(seen);

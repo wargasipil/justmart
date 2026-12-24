@@ -25,6 +25,14 @@
       "archive": {
         "text": "Pelanggan ini keluar dari daftar aktif; penjualan dan resep lamanya tetap ada. Pelanggan yang diarsipkan tidak bisa diaktifkan lagi."
       }
+    },
+    "history": {
+      "act": {
+        "sale": {
+          "rxAttached": "Resep dilampirkan",
+          "rxDetached": "Resep dilepas"
+        }
+      }
     }
   }
 }

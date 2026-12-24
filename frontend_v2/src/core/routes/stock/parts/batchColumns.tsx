@@ -1,10 +1,12 @@
 import { Button, chakra, HStack, IconButton, Menu, Portal, Stack } from "@chakra-ui/react";
 import { type Column, icons, type Lang } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ExternalLinkIcon, SlidersHorizontalIcon, Trash2Icon } from "lucide-react";
+import { ExternalLinkIcon, SlidersHorizontalIcon, Trash2Icon, Undo2Icon } from "lucide-react";
 
 import type { Batch } from "@gen/inventory_iface/v1/batch_pb";
 
+import { stockText } from "../../supplierReturns/model";
+import { HeldChip } from "../../supplierReturns/parts/Picking";
 import { isoText, money, num } from "../format";
 import { ExpiryBadge, levelOf } from "./ExpiryBadge";
 
@@ -20,6 +22,8 @@ export interface BatchActions {
   dispose(r: BatchRow): void;
   adjust(r: BatchRow): void;
   open(r: BatchRow): void;
+  // Retur ke pemasok (card RT2): the form with this one lot.
+  returnTo?(r: BatchRow): void;
 }
 
 export type BatColumn = "product" | "batch" | "expiry" | "qty" | "cost" | "supplier" | "manufacturer" | "received" | "dispose" | "actions";
@@ -78,6 +82,12 @@ function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActio
                   {t("v2.stock.adj.action")}
                 </Menu.Item>
               )}
+              {canWrite && actions.returnTo && (
+                <Menu.Item value="return" onSelect={() => actions.returnTo?.(r)}>
+                  <Undo2Icon />
+                  {t("v2.supplierReturns.pick.return")}
+                </Menu.Item>
+              )}
               {canWrite && (
                 <Menu.Item value="dispose" color="fg.error" onSelect={() => actions.dispose(r)}>
                   <Trash2Icon />
@@ -94,15 +104,28 @@ function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActio
 
 const muted = { textStyle: "xs", color: "ink.muted", fontWeight: "normal" } as const;
 
+// sellable: what may still be sold of a lot (its stock minus what a
+// Disiapkan supplier return holds, card RT2).
+export const sellable = (b: Batch) => b.currentQuantity - b.heldQty;
+
+function Held({ r, lang }: { r: BatchRow; lang: Lang }) {
+  return <HeldChip b={r.b} text={stockText(Number(r.b.heldQty), r.b.units, (n) => num(n, lang))} />;
+}
+
 // batchColumns: the Batch table (kit stock example batchColumns), server
 // sorted by expiry so no column sorts on the client. A phone card: the
 // product with its batch and expiry under it, the badge top right, what is
 // left under it and Musnahkan as a full-width button.
-export function batchColumns(o: { t: TFunction; lang: Lang; actions: BatchActions; phone: boolean; canWrite: boolean }): Column<BatchRow, BatColumn>[] {
+export function batchColumns(o: {
+  t: TFunction;
+  lang: Lang;
+  actions: BatchActions;
+  phone: boolean;
+  canWrite: boolean;
+}): Column<BatchRow, BatColumn>[] {
   const { t, lang, actions, phone, canWrite } = o;
   const c = (k: string) => t(`v2.stock.bat.col.${k}`);
-  const expiryText = (r: BatchRow) =>
-    levelOf(r.b) === "none" ? t("v2.stock.bat.noExpiry") : isoText(r.b.expiryDate, lang);
+  const expiryText = (r: BatchRow) => (levelOf(r.b) === "none" ? t("v2.stock.bat.noExpiry") : isoText(r.b.expiryDate, lang));
   if (phone) {
     const cols: Column<BatchRow, BatColumn>[] = [
       {
@@ -110,18 +133,31 @@ export function batchColumns(o: { t: TFunction; lang: Lang; actions: BatchAction
         header: c("product"),
         sortable: false,
         cell: (r) => (
-          <Stack as="span" gap="0">
+          <Stack as="span" gap="0" data-pick-key={r.b.id}>
             <chakra.span>{r.product}</chakra.span>
             <chakra.span {...muted}>
               <chakra.span fontFamily="mono">{r.b.batchNumber || "—"}</chakra.span> · {r.sku}
             </chakra.span>
-            <chakra.span {...muted}>{t("v2.stock.bat.expiresOn", { date: expiryText(r) })}</chakra.span>
+            <Held r={r} lang={lang} />
           </Stack>
         ),
         card: "title",
       },
-      { key: "expiry", header: c("expiry"), sortable: false, cell: (r) => <ExpiryBadge b={r.b} />, card: "value" },
-      { key: "qty", header: c("qty"), sortable: false, numeric: true, cell: (r) => num(r.b.currentQuantity, lang), card: "badge" },
+      {
+        key: "expiry",
+        header: c("expiry"),
+        sortable: false,
+        cell: (r) => <ExpiryBadge b={r.b} />,
+        card: "value",
+      },
+      {
+        key: "qty",
+        header: c("qty"),
+        sortable: false,
+        numeric: true,
+        cell: (r) => num(sellable(r.b), lang),
+        card: "badge",
+      },
     ];
     if (canWrite) {
       cols.push({ key: "dispose", header: "", sortable: false, cell: (r) => <DisposeButton r={r} actions={actions} t={t} full />, card: "action" });
@@ -141,6 +177,7 @@ export function batchColumns(o: { t: TFunction; lang: Lang; actions: BatchAction
           <chakra.span {...muted} fontFamily="mono">
             {r.sku}
           </chakra.span>
+          <Held r={r} lang={lang} />
         </Stack>
       ),
       card: "title",
@@ -157,11 +194,44 @@ export function batchColumns(o: { t: TFunction; lang: Lang; actions: BatchAction
         </HStack>
       ),
     },
-    { key: "qty", header: c("qty"), sortable: false, numeric: true, cell: (r) => num(r.b.currentQuantity, lang) },
-    { key: "cost", header: c("cost"), sortable: false, numeric: true, cell: (r) => money(r.b.costPrice, lang) },
-    { key: "supplier", header: c("supplier"), sortable: false, cell: (r) => r.supplier || "—" },
-    { key: "manufacturer", header: c("manufacturer"), sortable: false, cell: (r) => r.manufacturer || "—" },
-    { key: "received", header: c("received"), sortable: false, cell: (r) => isoText(r.b.receivedAt, lang) },
-    { key: "actions", header: "", sortable: false, cell: (r) => <RowMenu r={r} actions={actions} t={t} canWrite={canWrite} />, width: "9rem" },
+    {
+      key: "qty",
+      header: c("qty"),
+      sortable: false,
+      numeric: true,
+      cell: (r) => num(sellable(r.b), lang),
+    },
+    {
+      key: "cost",
+      header: c("cost"),
+      sortable: false,
+      numeric: true,
+      cell: (r) => money(r.b.costPrice, lang),
+    },
+    {
+      key: "supplier",
+      header: c("supplier"),
+      sortable: false,
+      cell: (r) => r.supplier || "—",
+    },
+    {
+      key: "manufacturer",
+      header: c("manufacturer"),
+      sortable: false,
+      cell: (r) => r.manufacturer || "—",
+    },
+    {
+      key: "received",
+      header: c("received"),
+      sortable: false,
+      cell: (r) => isoText(r.b.receivedAt, lang),
+    },
+    {
+      key: "actions",
+      header: "",
+      sortable: false,
+      cell: (r) => <RowMenu r={r} actions={actions} t={t} canWrite={canWrite} />,
+      width: "9rem",
+    },
   ];
 }

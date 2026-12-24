@@ -55,6 +55,7 @@
   "sendFailed": "{{no}} could not be sent",
   "savedDraft": "{{no}} saved as a draft",
   "cancelTitle": "Cancel {{no}}?",
+  "cancelReason": "Reason (optional)",
   "cancelText": "A cancelled PO cannot be sent or received any more. No stock changes.",
   "cancelled": "{{no}} cancelled",
   "keep": "Keep",

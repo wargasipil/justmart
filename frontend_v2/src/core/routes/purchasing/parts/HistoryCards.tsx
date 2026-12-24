@@ -1,5 +1,6 @@
-import { Box, Button, Flex, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Flex, Link, Stack, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
+import { Link as RouterLink } from "react-router";
 
 import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 import type { PurchaseReceipt } from "@gen/purchasing_iface/v1/receipt_pb";
@@ -10,6 +11,7 @@ import { describeError } from "../../../lib/errors";
 import { deliveryLines, type DocLine, returnLines } from "../model/doc";
 import { useAccountNames, useUserNames } from "../queries";
 import { dayText, K, money, num, unixDay, useLang } from "../words";
+import { statusText as returnStatus } from "../../supplierReturns/words";
 
 // The order page's history cards (right column; one column on phones):
 // Penerimaan, Retur and Pembayaran, each entry with its own lines.
@@ -114,15 +116,25 @@ export function ReturnsCard({ o, receipts, returns }: { o: PurchaseOrder; receip
       {returns.map((r) => (
         <Box key={r.id} data-testid={`return-${r.returnNo}`}>
           <Flex justify="space-between" align="baseline" gap="3">
-            <Text textStyle="sm" fontFamily="mono">
-              {r.returnNo}
-            </Text>
-            <Text textStyle="sm" fontWeight="semibold" fontVariantNumeric="tabular-nums">
+            <Link asChild textStyle="sm" fontFamily="mono" color="brand.fg">
+              <RouterLink to={`/supplier-returns/${r.id}`}>
+                {r.returnNo}
+              </RouterLink>
+            </Link>
+            <Text
+              textStyle="sm"
+              fontWeight="semibold"
+              fontVariantNumeric="tabular-nums"
+            >
               {money(r.refundAmount, lang)}
             </Text>
           </Flex>
           <Text textStyle="xs" color="ink.muted">
-            {t(`${K}receiptWho`, { date: dayText(r.returnedAt, lang), who: users?.get(r.returnedBy) ?? "—" })} · {r.reason}
+            {t(`${K}receiptWho`, {
+              date: dayText(r.returnedAt, lang),
+              who: users?.get(r.returnedBy) ?? "—",
+            })}{" "}
+            · {r.reason || returnStatus(t, r).label}
           </Text>
           {r.note && (
             <Text textStyle="xs" color="ink.muted">

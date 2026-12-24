@@ -161,11 +161,11 @@ func TestV2Retail_ReadsLikeAShop(t *testing.T) {
 	p := s.OwnerPage(t)
 
 	// Kategori: no "Perlu resep" anywhere, "kelompok" for a group.
-	p.Goto("/inventory/categories")
+	p.Goto("/products/categories")
 	san_e2e.Expect(p.Text(group.GetName()).First()).ToBeVisible()
 	retNoPharmacyWords(t, p, "Kategori list")
 	p.Text(group.GetName()).First().Click()
-	p.ExpectURL(`/inventory/categories/` + group.GetId() + `$`)
+	p.ExpectURL(`/products/categories/` + group.GetId() + `$`)
 	san_e2e.Expect(p.Text("/Kelompok · 0 sub-kategori/").First()).ToBeVisible()
 	retNoPharmacyWords(t, p, "Kategori detail")
 	stinShot(p, "retail3-category-detail-desktop")
@@ -181,7 +181,7 @@ func TestV2Retail_ReadsLikeAShop(t *testing.T) {
 	if !got.GetPrescriptionOnly() {
 		t.Fatalf("saving the category in retail cleared its prescription mark")
 	}
-	p.Goto("/inventory/categories")
+	p.Goto("/products/categories")
 	p.Role("button", "Tambah kategori").First().Click()
 	add := p.Role("dialog", "Tambah kategori")
 	san_e2e.Expect(add).ToContainText("Kelompok berisi sub-kategori")
@@ -236,7 +236,7 @@ func TestV2Retail_ReadsLikeAShop(t *testing.T) {
 
 	// Phone: the category page, no sideways scroll, no pharmacy word.
 	pp := s.OwnerPage(t, Phone())
-	pp.Goto("/inventory/categories/" + group.GetId())
+	pp.Goto("/products/categories/" + group.GetId())
 	san_e2e.Expect(pp.Text("/Kelompok · 0 sub-kategori/").First()).ToBeVisible()
 	retNoPharmacyWords(t, pp, "Kategori detail (phone)")
 	NoSideScroll(t, pp)
@@ -255,7 +255,7 @@ func TestV2Retail_PharmacyKeepsItsOwnWords(t *testing.T) {
 		t.Fatalf("pharmacy receipt placeholders %q: want APOTEK SEHAT / semoga lekas sembuh", ph)
 	}
 
-	p.Goto("/inventory/categories")
+	p.Goto("/products/categories")
 	p.Role("button", "Tambah kategori").First().Click()
 	add := p.Role("dialog", "Tambah kategori")
 	san_e2e.Expect(add).ToContainText("Golongan berisi sub-kategori")
@@ -285,15 +285,15 @@ func TestV2Stock_NoExpiryNeverShownAsADate(t *testing.T) {
 
 	p := s.OwnerPage(t)
 
-	// Retur barang: each lot line says it does not expire.
+	// Retur barang (the supplier return form, card RT2): each lot line says
+	// it does not expire.
 	p.Goto("/purchasing/" + o.GetId())
 	p.Role("button", "Aksi lain").Click()
 	p.Role("menuitem", "Retur barang").Click()
-	ret := p.Role("dialog", "").First()
-	san_e2e.Expect(ret).ToContainText("Batch NX-" + a.GetSku() + " · tidak kedaluwarsa")
+	ret := p.TestID("return-form")
+	san_e2e.Expect(ret).ToContainText("NX-" + a.GetSku() + " · tidak kedaluwarsa")
 	san_e2e.Expect(ret.Text("2099")).ToHaveCount(0)
-	stinShot(p, "stock24-return-dialog-desktop")
-	p.Press("Escape")
+	stinShot(p, "stock24-return-form-desktop")
 
 	// Opname: the counting sheet's line says so too.
 	p.Goto("/inventory/stocktake")
