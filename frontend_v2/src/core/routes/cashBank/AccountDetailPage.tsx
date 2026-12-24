@@ -20,6 +20,7 @@ import { SummaryPanel } from "./parts/SummaryPanel";
 import { type AccountData, useMoneyAccount, useStatement } from "./queries";
 import { kindsOf, statementWindow } from "./statementFilter";
 import { LIST, useAccountActions } from "./useAccountActions";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // AccountDetailPage is one money account (/cash-bank/:id): the header (type
 // icon, name and status, "type · number · holder", Pindahkan, Catat
@@ -32,7 +33,7 @@ export default function AccountDetailPage() {
   const navigate = useNavigate();
   const accountQ = useMoneyAccount(id);
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={accountQ}
         skeleton={
@@ -76,7 +77,7 @@ function AccountView({ data }: { data: AccountData }) {
   const [filter, setFilter] = useState<StatementFilter>(firstStatementFilter);
   const span = statementWindow(filter.period, todayOf());
   const kinds = useMemo(() => kindsOf(filter.kind), [filter.kind]);
-  const statementCount = useStatement(a.id, { from: span.from, to: span.to, page: 0, kinds }).data?.total;
+  const statementCount = useStatement(a.id, { from: span.from, to: span.to, page: 0, kinds, actorId: filter.actor ?? "" }).data?.total;
   const tabs = useMemo(() => tabsOf(t, data, statementCount), [t, data, statementCount]);
   const warnings = useMemo(() => warningsOf(t, lang, data), [t, lang, data]);
   const subtitle = [t(`${K}type.${type}`), a.accountNumber ? maskNumber(a.accountNumber) : "", a.holder ? t(`${K}holder`, { holder: a.holder }) : ""]

@@ -25,6 +25,10 @@ export const LEGACY_LINKS: readonly { from: string; to: string }[] = [
   { from: "purchasing/closed", to: "/purchasing?q=closed" },
   { from: "purchasing/voided", to: "/purchasing?q=voided" },
   { from: "purchasing/suppliers", to: "/inventory/suppliers" },
+  // Kategori moved under Produk / Obat in v2.1 (card FB1); its v2.0 address
+  // still opens it.
+  { from: "inventory/categories", to: "/products/categories" },
+  { from: "inventory/categories/:id", to: "/products/categories/:id" },
   // Keuangan became Kas & bank. Its per-day report is Kas & bank > Rekap
   // (P7); the formal statements are under Laporan (D9).
   { from: "finance", to: "/cash-bank" },

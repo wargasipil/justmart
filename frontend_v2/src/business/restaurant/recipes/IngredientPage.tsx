@@ -22,6 +22,7 @@ import { useCategoryRefs, useProduct } from "../../../core/routes/productDetail/
 import { Pager } from "../../../core/routes/suppliers/parts/Pager";
 import { avgDaily, levelOf, packPriceText, qtyText, stockText, unitPriceText, useLangOf } from "./lang";
 import { PAGE_SIZE, useIngredient, useRecipeUses, useSetMinStock } from "./queries";
+import { DOCUMENT_WIDTH } from "../../../core/app/pageWidth";
 
 // /ingredients/:id (mockup resto_bahan_1, phone "one ingredient"): the
 // tiles Stok / Minimum / Harga beli terakhir / Pakai rata-rata, and the tabs
@@ -32,7 +33,7 @@ export default function IngredientPage() {
   const { id = "" } = useParams();
   const query = useProduct(id);
   return (
-    <AppShell.Page width="detail" back="/ingredients">
+    <AppShell.Page width={DOCUMENT_WIDTH} back="/ingredients">
       <QueryArea
         query={query}
         skeleton={

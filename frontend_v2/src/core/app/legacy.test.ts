@@ -20,4 +20,10 @@ describe("old links", () => {
     // every target is a real v2 address, never another old one
     for (const { to } of LEGACY_LINKS) expect(legacyFor(to.split("?")[0]!.replace(":id", "x"))).toBeUndefined();
   });
+
+  it("send v2.0's Kategori address to its place under Produk @MENU-4", () => {
+    expect(legacyFor("/inventory/categories")).toBe("/products/categories");
+    expect(legacyFor("/inventory/categories/cat-1")).toBe("/products/categories/cat-1");
+    expect(legacyFor("/products/categories")).toBeUndefined();
+  });
 });

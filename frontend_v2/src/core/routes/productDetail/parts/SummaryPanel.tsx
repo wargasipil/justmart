@@ -76,7 +76,14 @@ export function SummaryPanel({ product: p, nearest }: { product: Product; neares
             {
               id: "category",
               label: tx("facts.category"),
-              value: category ? link(`/inventory/categories/${category.id}`, category.name) : tx("facts.uncategorized"),
+              value: category
+                ? link(`/products/categories/${category.id}`, category.name)
+                : tx("facts.uncategorized"),
+            },
+            {
+              id: "unit",
+              label: t("inventory.products.baseUnit"),
+              value: baseUnit,
             },
             { id: "unit", label: t("inventory.products.baseUnit"), value: baseUnit },
             {

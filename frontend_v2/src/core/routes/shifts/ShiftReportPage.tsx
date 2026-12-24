@@ -15,6 +15,7 @@ import { useLang } from "../suppliers/format";
 import { reportGroups, type ReportLine, waText } from "./model";
 import { useShift } from "./queries";
 import { clock, day, K, money, signed } from "./words";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/shifts";
 
@@ -33,7 +34,7 @@ export default function ShiftReportPage() {
   const back = manager ? LIST : "/pos";
   const q = useShift(id);
   return (
-    <AppShell.Page width="detail" back={{ href: back, onClick: () => navigate(back) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: back, onClick: () => navigate(back) }}>
       <QueryArea
         query={q}
         skeleton={

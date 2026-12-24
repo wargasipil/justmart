@@ -30,7 +30,7 @@ const skeleton = (
   </Stack>
 );
 
-// CategoriesList is /inventory/categories, the kit example's tree list on the
+// CategoriesList is /products/categories, the kit example's tree list on the
 // real API: search, "..." (columns, active / archived view), the open table
 // as a tree of groups and their sub-categories with each one's description
 // and active product count (a group's includes its sub-categories'). No fast
@@ -121,7 +121,7 @@ export default function CategoriesList() {
         onSaved={(c) => {
           // As in the kit example: the saved category's page opens.
           setDialog({ open: false });
-          navigate(`/inventory/categories/${c.id}`);
+          navigate(`/products/categories/${c.id}`);
         }}
       />
     </AppShell.Page>

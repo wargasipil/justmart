@@ -2,7 +2,7 @@ import { Ban, Boxes, ChefHat, FileText, LayoutGrid, Truck, Utensils, Wheat } fro
 
 import { Role } from "@gen/auth_iface/v1/policy_pb";
 
-import { PAGES } from "../../core/app/pages";
+import { CATALOG_GROUP, PAGES } from "../../core/app/pages";
 import type { Pack } from "../../core/pack/types";
 
 // The restaurant pack's menu side (pure data, no screens): its pages, menu,
@@ -67,19 +67,20 @@ export const menuLayout: Pack["menuLayout"] = [
     { page: "tables" },
     { page: "orders" },
     { page: "shifts" },
-    { page: "products" },
+    // Menu: the list (Daftar menu) and Kategori, like core's Produk (FB1).
+    CATALOG_GROUP,
     { page: "ingredients" },
     {
       parent: "inventory",
       labelKey: "v2.nav.inventory",
       icon: Boxes,
-      pages: ["batches", "movements", "stocktake", "transfers", "categories", "warehouses"],
+      pages: ["batches", "movements", "stocktake", "transfers"],
     },
     {
       parent: "buying",
       labelKey: "pack.restaurant.nav.buying",
       icon: Truck,
-      pages: ["purchasing", "suppliers", "priceAgreements", "manufacturers"],
+      pages: ["purchasing", "suppliers", "supplierReturns", "priceAgreements", "manufacturers"],
     },
     { page: "customers" },
     { page: "analytics" },
@@ -91,7 +92,7 @@ export const menuLayout: Pack["menuLayout"] = [
     },
     { page: "cashBank" },
   ],
-  [{ page: "users" }, { page: "settings" }],
+  [{ page: "users" }, { page: "warehouses" }, { page: "settings" }],
 ];
 
 export const roles: Pack["roles"] = {

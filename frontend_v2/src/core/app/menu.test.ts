@@ -51,12 +51,15 @@ const MONEY = [
   "/cash-bank",
 ];
 
+// FB1: Produk is a group of its list and Kategori.
+const CATALOG = ["catalog>", "/products", "/products/categories"];
+
 const INVENTORY = [
   "inventory>",
   "/purchasing",
   "/inventory/suppliers",
+  "/supplier-returns",
   "/inventory/manufacturers",
-  "/inventory/categories",
   "/inventory/price-agreements",
   "/inventory/batches",
   "/inventory/movements",
@@ -74,31 +77,52 @@ describe("buildMenu", () => {
       "/pos",
       "/orders",
       "/shifts",
-      "/products",
+      ...CATALOG,
       ...INVENTORY,
-      "/warehouses",
       "/customers",
       "/users",
+      "/warehouses",
       "/settings",
     ]);
   });
 
-  it("puts Gudang under Inventori for the owner only, beside Pengaturan's Cabang @MENU-1", () => {
+  it("puts Gudang in the owner's group beside Pengguna and Pengaturan, not under Inventori @MENU-1", () => {
     const owner = buildMenu(t, { role: Role.OWNER, pack });
     const inv = owner.flatMap((g) => ("items" in g ? g.items : [])).find((i) => i.value === "inventory");
-    expect(inv?.children?.map((c) => c.value)).toContain("/warehouses");
-    const top = owner.flatMap((g) => ("items" in g ? g.items : [])).map((i) => i.value);
-    expect(top).not.toContain("/warehouses");
+    expect(inv?.children?.map((c) => c.value)).not.toContain("/warehouses");
+    const last = owner[owner.length - 1]!;
+    expect(("items" in last ? last.items : []).map((i) => i.value)).toEqual(["/users", "/warehouses", "/settings"]);
     const admin = values(buildMenu(t, { role: Role.PHARMACIST, pack }));
     expect(admin).not.toContain("/warehouses");
     expect(admin).not.toContain("/settings");
   });
 
-
+  it("makes Produk a group of its list and Kategori; Inventori has no Kategori @MENU-2", () => {
+    for (const role of [Role.OWNER, Role.PHARMACIST]) {
+      const items = buildMenu(t, { role, pack }).flatMap((g) => ("items" in g ? g.items : []));
+      const catalog = items.find((i) => i.value === "catalog");
+      // The group takes the catalog page's label (a pack's "Obat" / "Menu").
+      expect(catalog?.label).toBe("nav.products");
+      expect(catalog?.children?.map((c) => [c.value, c.label])).toEqual([
+        ["/products", "v2.nav.productList"],
+        ["/products/categories", "v2.nav.categories"],
+      ]);
+      const inv = items.find((i) => i.value === "inventory");
+      expect(inv?.children?.map((c) => c.value)).not.toContain("/products/categories");
+      expect(items.map((i) => i.value)).not.toContain("/products");
+    }
+    // The till cannot open Kategori: Produk stays one plain item, not a group of one.
+    const till = buildMenu(t, { role: Role.CASHIER, pack }).flatMap((g) => ("items" in g ? g.items : []));
+    expect(till.find((i) => i.value === "/products")?.label).toBe("nav.products");
+    expect(till.map((i) => i.value)).not.toContain("catalog");
+    expect(pageFor(PAGES, "/products/categories")).toBe("categories");
+    expect(pageFor(PAGES, "/products/categories/abc")).toBe("categories");
+    expect(pageFor(PAGES, "/products/abc")).toBe("products");
+  });
 
   it("gives the admin (PHARMACIST) the manager pages but no owner tools", () => {
     const v = values(buildMenu(t, { role: Role.PHARMACIST, pack }));
-    expect(v).toEqual(["/", "/analytics", ...MONEY, "order>", "/pos", "/orders", "/shifts", "/products", ...INVENTORY, "/customers"]);
+    expect(v).toEqual(["/", "/analytics", ...MONEY, "order>", "/pos", "/orders", "/shifts", ...CATALOG, ...INVENTORY, "/customers"]);
   });
 
   it("gives the cashier the till pages only, no separate Kinerja saya @DASH-8", () => {

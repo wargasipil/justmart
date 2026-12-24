@@ -17,6 +17,7 @@ import { StatusTrack } from "./parts/StatusTrack";
 import { usePayments, usePo, useReceipts, useReturns, useSupplierNames, useUserNames } from "./queries";
 import { type PoActions, usePoActions } from "./usePoActions";
 import { dayText, K, LIST, statusText, unixDay, useLang } from "./words";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // PoDetailPage is one restock order (/purchasing/:id) as a document (kit
 // Detail pages rule 2, one page without tabs; the purchases example): the
@@ -32,7 +33,7 @@ export default function PoDetailPage() {
   const q = usePo(id);
   const { actions, dialogs } = usePoActions();
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

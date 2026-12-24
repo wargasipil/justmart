@@ -11,6 +11,7 @@ import { QueryArea } from "../../app/QueryArea";
 import { expiryText, num, unixDateTime, useLang } from "./format";
 import { useTransfer, useUserNames } from "./queries";
 import { useTransferDialog } from "./useTransferDialog";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/inventory/transfers";
 
@@ -24,7 +25,7 @@ export default function TransferDetailPage() {
   const navigate = useNavigate();
   const q = useTransfer(id);
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

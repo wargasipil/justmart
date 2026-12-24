@@ -36,7 +36,7 @@ export function useCategoryActions(list: readonly Category[], canManage: boolean
   const { t } = useTranslation();
   const navigate = useNavigate();
   const setActive = useSetActive();
-  const open = (c: Category) => navigate(`/inventory/categories/${c.id}`);
+  const open = (c: Category) => navigate(`/products/categories/${c.id}`);
   if (!canManage) return { open };
 
   return {

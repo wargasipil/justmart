@@ -24,6 +24,7 @@ import {
   Tags,
   TrendingUp,
   Truck,
+  Undo2,
   UserRound,
   Users,
   Vault,
@@ -83,9 +84,35 @@ export const PAGES = {
   shifts: { path: "/shifts", labelKey: "v2.nav.shifts", icon: Vault, roles: "managers", card: "F5" },
   shiftReport: { path: "/shifts/report", labelKey: "v2.shifts.report.title", icon: Vault, roles: "staff", card: "F5" },
   // The catalog: "Produk" here; a pack may rename it (pharmacy: "Obat").
-  products: { path: "/products", labelKey: "nav.products", icon: Package, roles: "staff", card: "F2" },
-  purchasing: { path: "/purchasing", labelKey: "nav.purchasing", icon: Truck, roles: "managers", card: "F4" },
-  suppliers: { path: "/inventory/suppliers", labelKey: "inventory.tabs.suppliers", icon: Building2, roles: "managers", card: "F2" },
+  products: {
+    path: "/products",
+    labelKey: "nav.products",
+    icon: Package,
+    roles: "staff",
+    card: "F2",
+  },
+  purchasing: {
+    path: "/purchasing",
+    labelKey: "nav.purchasing",
+    icon: Truck,
+    roles: "managers",
+    card: "F4",
+  },
+  suppliers: {
+    path: "/inventory/suppliers",
+    labelKey: "inventory.tabs.suppliers",
+    icon: Building2,
+    roles: "managers",
+    card: "F2",
+  },
+  // Retur ke pemasok (card RT2): Pemilik + Admin, like the server.
+  supplierReturns: {
+    path: "/supplier-returns",
+    labelKey: "v2.supplierReturns.title",
+    icon: Undo2,
+    roles: "managers",
+    card: "F4",
+  },
   manufacturers: {
     path: "/inventory/manufacturers",
     labelKey: "inventory.manufacturers.title",
@@ -95,9 +122,10 @@ export const PAGES = {
   },
   // New in v2 (the old frontend has no categories): every role may READ them
   // (the product form/list show them), but the page manages them, so it is a
-  // manager page like pemasok and pabrik.
+  // manager page like pemasok and pabrik. It sits under Produk / Obat (San's
+  // v2.0.0 feedback, card FB1); the old /inventory/categories links redirect.
   categories: {
-    path: "/inventory/categories",
+    path: "/products/categories",
     labelKey: "v2.nav.categories",
     icon: Tags,
     roles: "managers",
@@ -137,48 +165,64 @@ export type PageKey = string;
 // menu: it is the account button in the top bar and the bottom bar.
 export type MenuNode =
   | { page: PageKey }
-  | { parent: string; labelKey: string; icon: LucideIcon; pages: readonly PageKey[] };
+  | {
+      parent: string;
+      labelKey: string;
+      icon: LucideIcon;
+      pages: readonly PageKey[];
+      // A group that stands for one page (Produk: its list + Kategori): the
+      // group takes that page's label and icon (so a pack's "Obat" / "Menu"
+      // names it), the page's own item in the group reads `homeLabelKey`
+      // ("Daftar obat"), and a role that sees only that page gets the page
+      // as a plain item, not a group of one.
+      home?: PageKey;
+      homeLabelKey?: string;
+    };
+
+// The Produk / Obat / Menu group: the catalog list and Kategori (card FB1).
+export const CATALOG_GROUP: MenuNode = {
+  parent: "catalog",
+  labelKey: "nav.products",
+  icon: Package,
+  home: "products",
+  homeLabelKey: "v2.nav.productList",
+  pages: ["products", "categories"],
+};
 
 // coreMenu is the standard menu every pack starts from; `afterInventory` is
 // where a pack puts its own top-level pages (pharmacy: Resep), between
 // Inventori and Pelanggan as in the old sidebar.
 export function coreMenu(afterInventory: readonly MenuNode[] = []): readonly (readonly MenuNode[])[] {
   return [
-  [
-    { page: "dashboard" },
-    { page: "analytics" },
-    {
-      parent: "reports",
-      labelKey: "v2.nav.reports",
-      icon: FileText,
-      pages: ["balanceSheet", "profitLoss", "cashFlow", "equity", "notes", "fixedAssets", "tax"],
-    },
-    { page: "cashBank" },
-    { parent: "order", labelKey: "v2.nav.order", icon: ShoppingBag, pages: ["pos", "orders", "shifts"] },
-    { page: "products" },
-    {
-      parent: "inventory",
-      labelKey: "v2.nav.inventory",
-      icon: Package,
-      pages: [
-        "purchasing",
-        "suppliers",
-        "manufacturers",
-        "categories",
-        "priceAgreements",
-        "batches",
-        "movements",
-        "stocktake",
-        "transfers",
-        "warehouses",
-      ],
-    },
-    ...afterInventory,
-    { page: "customers" },
-  ],
-  // Gudang sits under Inventori (design wh_1); Cabang in Pengaturan lists the
-  // same warehouses.
-  [{ page: "users" }, { page: "settings" }],
+    [
+      { page: "dashboard" },
+      { page: "analytics" },
+      {
+        parent: "reports",
+        labelKey: "v2.nav.reports",
+        icon: FileText,
+        pages: ["balanceSheet", "profitLoss", "cashFlow", "equity", "notes", "fixedAssets", "tax"],
+      },
+      { page: "cashBank" },
+      {
+        parent: "order",
+        labelKey: "v2.nav.order",
+        icon: ShoppingBag,
+        pages: ["pos", "orders", "shifts"],
+      },
+      CATALOG_GROUP,
+      {
+        parent: "inventory",
+        labelKey: "v2.nav.inventory",
+        icon: Package,
+        pages: ["purchasing", "suppliers", "supplierReturns", "manufacturers", "priceAgreements", "batches", "movements", "stocktake", "transfers"],
+      },
+      ...afterInventory,
+      { page: "customers" },
+    ],
+    // Gudang sits with the owner's tools (San's v2.0.0 feedback, card FB1);
+    // Cabang in Pengaturan lists the same warehouses.
+    [{ page: "users" }, { page: "warehouses" }, { page: "settings" }],
   ];
 }
 

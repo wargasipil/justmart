@@ -20,6 +20,7 @@ import { ProductPicture } from "./parts/ProductPicture";
 import { SummaryPanel } from "./parts/SummaryPanel";
 import { useExpiryOverview, useManufacturerRefs, useProduct } from "./queries";
 import { tabsFor, warningsOf } from "./tabs";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // /products/:id — one product (kit example product-detail on the real API):
 // the header with the picture, name, SKU and badges; Edit (solid, opens the
@@ -30,7 +31,7 @@ export default function ProductDetailPage() {
   const { id = "" } = useParams();
   const query = useProduct(id);
   return (
-    <AppShell.Page width="detail" back="/products">
+    <AppShell.Page width={DOCUMENT_WIDTH} back="/products">
       <QueryArea
         query={query}
         skeleton={

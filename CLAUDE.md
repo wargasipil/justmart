@@ -770,6 +770,9 @@ RT2: `core/routes/supplierReturns/` (Pemilik + Admin only): pick lots on Batch /
 ### New customer at the Kasir + Tempo receipt (frontend_v2 + printer, CU1)
 "Pilih pelanggan" (both Kasirs) has **+ Pelanggan baru** (`canCreateCustomer`): the Pelanggan form opens in place of the picker, pre-filled from the search (number = Telepon), Simpan picks the new customer. Tempo with no uang muka sends no payment source (`paymentPart`); a Tempo receipt prints Uang muka / Sisa / Jatuh tempo (`printer.Receipt.Credit`). Rows POS-28..34, CREDIT-22..24. Detail: [docs/frontend-v2-features.md](docs/frontend-v2-features.md) "New customer at the Kasir".
 
+### Menu + page width (frontend_v2, FB1)
+- Produk / Obat / Menu is a menu GROUP (`CATALOG_GROUP` in `core/app/pages.ts`: Daftar + Kategori; a role that sees only the list gets one plain entry); Kategori lives at `/products/categories` (old `/inventory/categories` links redirect); Gudang sits in the owner's group (Pengguna, Gudang, Pengaturan). Detail and document pages are full width on a desktop (`core/app/pageWidth.ts` `DOCUMENT_WIDTH`), forms keep the kit's reading width. Detail: [docs/frontend-v2-features.md](docs/frontend-v2-features.md) "Menu: Kategori under Produk"; rows MENU-1..6, SHELL-1..2.
+
 ## Keuangan / financial accounts (branch `accounting`)
 Keuangan: accounts + append-only ledger fed by sale/refund/payment events over the in-process outbox + san_message bus; gaps (fees, income/expense, reverse, reconcile, Tutup buku), credit sales, SAK EMKM statements. Full section (moved verbatim): [docs/finance.md](docs/finance.md).
 - **A split bill posts per account**: `SaleCompleted` / `SaleRefunded` may carry `postings` (money per account); `postFromEvent`'s sale-level idempotency is per (kind, sale, account). Detail: docs/restaurant.md R3.

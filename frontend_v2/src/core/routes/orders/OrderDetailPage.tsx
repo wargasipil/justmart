@@ -20,6 +20,7 @@ import { customerText, payText, SaleStatusBadge } from "./parts/rows";
 import { useOrder, useRefundWindow, useUserNames } from "./queries";
 import { useOrderActions } from "./useOrderActions";
 import { K, LIST, moment, money, saleMoment } from "./words";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // OrderDetailPage is one sale (/orders/:id) as a document: the items on the
 // left with the payment under them (credit sales show the down payment,
@@ -33,7 +34,7 @@ export default function OrderDetailPage() {
   const navigate = useNavigate();
   const q = useOrder(id);
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

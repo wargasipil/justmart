@@ -26,6 +26,7 @@ import { ManufacturerDialog } from "./parts/ManufacturerDialog";
 import { ProductsPanel } from "./parts/ProductsPanel";
 import { SummaryPanel } from "./parts/SummaryPanel";
 import { useManufacturerQuery, useProductCounts } from "./queries";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/inventory/manufacturers";
 
@@ -75,7 +76,7 @@ export default function ManufacturerDetail() {
   };
 
   return (
-    <AppShell.Page width="detail" back={{ onClick: toList }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ onClick: toList }}>
       <QueryArea
         query={q}
         skeleton={

@@ -22,6 +22,7 @@ import { DispositionDialog } from "./DispositionDialog";
 import { FinishDialog } from "./FinishDialog";
 import { PhoneCount } from "./PhoneCount";
 import { useCountEdit } from "./useCountEdit";
+import { DOCUMENT_WIDTH } from "../../../app/pageWidth";
 
 const LIST = "/inventory/stocktake";
 
@@ -156,7 +157,12 @@ export function CountSheet({ session, lines }: { session: StocktakeSession; line
   const vars = { warehouse: session.warehouseName, date: unixDate(session.createdAt, lang), time: clock(session.createdAt) };
 
   return (
-    <AppShell.Page back={{ onClick: () => navigate(LIST) }} title={session.name} width="detail" data-testid="count-sheet">
+    <AppShell.Page
+      back={{ onClick: () => navigate(LIST) }}
+      title={session.name}
+      width={DOCUMENT_WIDTH}
+      data-testid="count-sheet"
+    >
       <PageHeader.Root>
         <PageHeader.Back href={LIST} onClick={(e) => { e.preventDefault(); navigate(LIST); }}>
           {t("v2.stock.cnt.back")}

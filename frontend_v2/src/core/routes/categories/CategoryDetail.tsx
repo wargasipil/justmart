@@ -28,8 +28,9 @@ import { SubsPanel, SummaryPanel } from "./parts/panels";
 import { ProductsPanel } from "./parts/ProductsPanel";
 import { useAllCategories } from "./queries";
 import { countOf, isGroup, rowsOf, subsOf } from "./tree";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
-const LIST = "/inventory/categories";
+const LIST = "/products/categories";
 
 // tabsOf: the summary, then the Contents group with the products and, on a
 // group, its sub-categories (two levels only).
@@ -63,7 +64,7 @@ function headerActions(t: TFunction, c: Category, a: RowActions): DetailActions 
   };
 }
 
-// CategoryDetail is /inventory/categories/:id (kit guidelines section 5,
+// CategoryDetail is /products/categories/:id (kit guidelines section 5,
 // "Detail pages"): the header (a folder for a group, a tag for a
 // sub-category, "Perlu resep" in amber when marked, "Sub-kategori dari ..." or
 // "Golongan · N sub-kategori"), the rail and the tab's panel.
@@ -73,7 +74,7 @@ export default function CategoryDetail() {
   const q = useAllCategories();
   const toList = () => navigate(LIST);
   return (
-    <AppShell.Page width="detail" back={{ onClick: toList }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ onClick: toList }}>
       <QueryArea
         query={q}
         skeleton={

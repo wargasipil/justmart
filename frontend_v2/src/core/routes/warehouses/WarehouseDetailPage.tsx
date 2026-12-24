@@ -19,6 +19,7 @@ import { StockPanel } from "./parts/StockPanel";
 import { SummaryPanel } from "./parts/SummaryPanel";
 import { useWarehouse, useWarehouseStats, useWarehouseTransfers } from "./queries";
 import { useWarehouseActions } from "./useWarehouseActions";
+import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/warehouses";
 const NO_BATCH_FILTER: BatchFilter = { query: "", supplierId: "", manufacturerId: "", dates: noDates };
@@ -35,7 +36,7 @@ export default function WarehouseDetailPage() {
   const navigate = useNavigate();
   const q = useWarehouse(id);
   return (
-    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

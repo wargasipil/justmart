@@ -166,16 +166,17 @@ describe("the restaurant pack @RESTO-1", () => {
       "/orders",
       // Shift kasir (card R4, core): the managers' shift history.
       "/shifts",
+      // FB1: Menu is a group of its list and Kategori.
       "/products",
+      "/products/categories",
       "/ingredients",
       "/inventory/batches",
       "/inventory/movements",
       "/inventory/stocktake",
       "/inventory/transfers",
-      "/inventory/categories",
-      "/warehouses",
       "/purchasing",
       "/inventory/suppliers",
+      "/supplier-returns",
       "/inventory/price-agreements",
       "/inventory/manufacturers",
       "/customers",
@@ -183,13 +184,30 @@ describe("the restaurant pack @RESTO-1", () => {
       ...REPORTS,
       "/cash-bank",
       "/users",
+      "/warehouses",
       "/settings",
     ]);
     const tree = buildMenu(t, { role: Role.OWNER, pack: restaurantPack });
-    expect(label(tree, "/products")).toBe("pack.restaurant.nav.menu");
+    expect(label(tree, "catalog")).toBe("pack.restaurant.nav.menu");
     expect(label(tree, "/ingredients")).toBe("pack.restaurant.nav.ingredients");
     expect(label(tree, "buying")).toBe("pack.restaurant.nav.buying");
     expect(menu(Role.OWNER)).not.toContain("/prescriptions");
+  });
+
+  it("puts Kategori under Menu and Gudang beside Pengguna and Pengaturan @MENU-6", () => {
+    const items = buildMenu(t, { role: Role.OWNER, pack: restaurantPack }).flatMap((g) => ("items" in g ? g.items : []));
+    const catalog = items.find((i) => i.value === "catalog");
+    expect(catalog?.label).toBe("pack.restaurant.nav.menu");
+    expect(catalog?.children?.map((c) => [c.value, c.label])).toEqual([
+      ["/products", "v2.nav.productList"],
+      ["/products/categories", "v2.nav.categories"],
+    ]);
+    const inv = items.find((i) => i.value === "inventory");
+    expect(inv?.children?.map((c) => c.value)).not.toContain("/products/categories");
+    expect(inv?.children?.map((c) => c.value)).not.toContain("/warehouses");
+    const tree = buildMenu(t, { role: Role.OWNER, pack: restaurantPack });
+    const last = tree[tree.length - 1]!;
+    expect(("items" in last ? last.items : []).map((i) => i.value)).toEqual(["/users", "/warehouses", "/settings"]);
   });
 
   it("gives the Kasir the till, no Bahan baku and no money pages", () => {

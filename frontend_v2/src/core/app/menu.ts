@@ -25,10 +25,15 @@ export function pageLabel(page: PageDef, t: T): string {
   return t(page.labelKey);
 }
 
-function itemOf(page: PageDef, t: T): MenuItem {
+function itemOf(page: PageDef, t: T, labelKey?: string): MenuItem {
   // value = href = the page's path, so the current page is found from the URL
   // and a menu link also works with a middle click.
-  return { value: page.path, href: page.path, label: pageLabel(page, t), icon: createElement(page.icon) };
+  return {
+    value: page.path,
+    href: page.path,
+    label: labelKey ? t(labelKey) : pageLabel(page, t),
+    icon: createElement(page.icon),
+  };
 }
 
 // buildMenu is the one menu tree for the sidebar and the phone drawer, for
@@ -47,9 +52,18 @@ export function buildMenu(t: T, ctx: MenuContext): MenuTree {
         if (shown(node.page)) items.push(itemOf(pages[node.page], t));
         continue;
       }
-      const children = node.pages.filter(shown).map((k) => itemOf(pages[k], t));
+      const keys = node.pages.filter(shown);
+      const home = node.home && pages[node.home] ? pages[node.home] : undefined;
+      // A home group the role sees only the home page of is that page.
+      if (home && keys.length === 1 && keys[0] === node.home) {
+        items.push(itemOf(home, t));
+        continue;
+      }
+      const children = keys.map((k) => itemOf(pages[k], t, k === node.home ? node.homeLabelKey : undefined));
       if (children.length > 0) {
-        items.push({ value: node.parent, label: t(node.labelKey), icon: createElement(node.icon), children });
+        const label = home ? pageLabel(home, t) : t(node.labelKey);
+        const icon = createElement(home ? home.icon : node.icon);
+        items.push({ value: node.parent, label, icon, children });
       }
     }
     return { items };

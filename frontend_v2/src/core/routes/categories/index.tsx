@@ -6,6 +6,6 @@ import CategoryDetail from "./CategoryDetail";
 // Kategori: the tree list and one category's page (manager pages; the
 // router's role gate covers both).
 export const routes: RouteObject[] = [
-  { path: "inventory/categories", element: <CategoriesList /> },
-  { path: "inventory/categories/:id", element: <CategoryDetail /> },
+  { path: "products/categories", element: <CategoriesList /> },
+  { path: "products/categories/:id", element: <CategoryDetail /> },
 ];
