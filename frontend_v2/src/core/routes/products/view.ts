@@ -52,3 +52,10 @@ export interface AddState {
   backLabel: string;
   title: string;
 }
+
+// The state the products list's split view hands the edit page: the list's
+// address (search, page and the open panel), so Save and Cancel come back to
+// it instead of the product's own page.
+export interface EditState {
+  back: string;
+}

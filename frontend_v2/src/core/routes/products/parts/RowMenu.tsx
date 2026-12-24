@@ -1,6 +1,6 @@
 import { IconButton, Menu, Portal } from "@chakra-ui/react";
 import { icons } from "@wargasipil/san-ui-kit";
-import { ArchiveIcon, ArchiveRestoreIcon, ChevronRightIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Product } from "@gen/inventory_iface/v1/product_pb";
@@ -14,7 +14,8 @@ export interface RowActions {
   restore(p: Product): void;
 }
 
-// RowMenu is the "..." at the end of a product's row and card: open, edit,
+// RowMenu is the "..." at the end of a product's row and card: open (the
+// full page, "Buka halaman penuh": a row click may open the split view), edit,
 // and archive (or restore, on an archived one) last, under a divider. The
 // till only gets Open. A click on it does not open the row.
 export function RowMenu({ p, actions }: { p: Product; actions: RowActions }) {
@@ -36,7 +37,7 @@ export function RowMenu({ p, actions }: { p: Product; actions: RowActions }) {
         <Menu.Positioner>
           <Menu.Content minW="44" onClick={(e) => e.stopPropagation()}>
             <Menu.Item value="open" onSelect={() => actions.open(p)}>
-              <ChevronRightIcon />
+              <icons.openExternal />
               {t("v2.products.row.open")}
             </Menu.Item>
             {actions.manage && p.active && (

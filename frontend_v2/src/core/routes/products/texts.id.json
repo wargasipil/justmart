@@ -37,7 +37,7 @@
   },
   "row": {
     "menu": "Aksi untuk {{name}}",
-    "open": "Buka"
+    "open": "Buka halaman penuh"
   },
   "archive": {
     "title": "Arsipkan {{name}}?",
@@ -162,5 +162,16 @@
     "notPrintable": "Tidak bisa dicetak",
     "previewFirst": "Pratinjau label pertama",
     "sent": "{{count}} label ({{products}} $t(glossary.product)) dikirim ke printer"
+  },
+  "split": {
+    "full": "Buka halaman penuh",
+    "close": "Tutup panel",
+    "more": "Aksi lain",
+    "tabs": "Bagian",
+    "needsAction": "perlu tindakan",
+    "resize": "Ubah lebar panel",
+    "hintMove": "pindah",
+    "hintFull": "halaman penuh",
+    "hintClose": "tutup"
   }
 }

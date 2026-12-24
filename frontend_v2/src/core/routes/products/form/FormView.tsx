@@ -52,7 +52,9 @@ export function FormView({ editing, categories, pharmacy }: FormViewProps) {
   const dirty = !sameForm(form, start) || photo.file !== null || photo.removed;
   const title = t(editing ? "inventory.products.editTitle" : (from?.title ?? "inventory.products.addTitle"));
   const props = { form, errors, categories, pharmacy, cost: Number(editing?.referenceCost ?? 0n) };
-  const back = editing ? `/products/${editing.id}` : (from?.back ?? "/products");
+  // Editing returns to the product's page, or to the list when the split
+  // view's panel opened the form (its address carries the open panel).
+  const back = editing ? (from?.back ?? `/products/${editing.id}`) : (from?.back ?? "/products");
 
   const change = (next: ProductForm) => {
     setForm(next);
@@ -110,7 +112,7 @@ export function FormView({ editing, categories, pharmacy }: FormViewProps) {
           const { name, sku, id } = out.product;
           if (editing) notify(t("v2.products.form.saved", { name }), "success");
           else notify(t("v2.products.form.added", { name }), "success", t(andNew ? "v2.products.form.addedNext" : "v2.products.form.skuLine", { sku }));
-          if (!andNew) navigate(`/products/${id}`);
+          if (!andNew) navigate(editing && from?.back ? from.back : `/products/${id}`);
         }}
       >
         <FormPage.Nav />

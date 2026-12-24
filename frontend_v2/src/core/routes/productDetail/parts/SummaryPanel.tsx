@@ -1,4 +1,4 @@
-import { Link as ChakraLink, SimpleGrid } from "@chakra-ui/react";
+import { Box, Link as ChakraLink, SimpleGrid } from "@chakra-ui/react";
 import { DetailPage, FactList, SummaryTiles } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
@@ -59,7 +59,18 @@ export function SummaryPanel({ product: p, nearest }: { product: Product; neares
         />
         <SummaryTiles.Tile
           label={tx("tile.expiry")}
-          value={!nearest ? "—" : noExpiry ? t("inventory.batches.noExpiry") : day(nearest.expiryDate)}
+          value={
+            !nearest ? (
+              "—"
+            ) : noExpiry ? (
+              // A narrow tile (the products list's side panel) wraps this text instead of cutting it.
+              <Box as="span" whiteSpace="normal">
+                {t("inventory.batches.noExpiry")}
+              </Box>
+            ) : (
+              day(nearest.expiryDate)
+            )
+          }
           context={
             nearest
               ? tx("tile.expiryContext", { qty: count(nearest.currentQuantity), unit: baseUnit, batch: nearest.batchNumber || "—" })
@@ -79,11 +90,6 @@ export function SummaryPanel({ product: p, nearest }: { product: Product; neares
               value: category
                 ? link(`/products/categories/${category.id}`, category.name)
                 : tx("facts.uncategorized"),
-            },
-            {
-              id: "unit",
-              label: t("inventory.products.baseUnit"),
-              value: baseUnit,
             },
             { id: "unit", label: t("inventory.products.baseUnit"), value: baseUnit },
             {

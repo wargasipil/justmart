@@ -31,6 +31,10 @@ interface ColumnsOptions {
   stockUnits: StockUnitsByBase;
   // supplierName: the last supplier's name by id ("" while unknown).
   supplierName(id: string): string;
+  // split view: the product open in the side panel ("" = none), and what a
+  // click on a name does there (opens the panel instead of the full page).
+  openId?: string;
+  onOpen?: (p: Product) => void;
 }
 
 // columnsOf gives the list's columns (kit example): the picture and name with
@@ -42,7 +46,7 @@ interface ColumnsOptions {
 // server pages and searches, so no column sorts. On phones a card shows the
 // name with the category and "price per unit", the stock badge and the "...".
 export function columnsOf(o: ColumnsOptions): Column<Product, ProdColumn>[] {
-  const { t, lang, actions, categories, threshold, pharmacy, phone, hidden, stockUnits, supplierName } = o;
+  const { t, lang, actions, categories, threshold, pharmacy, phone, hidden, stockUnits, supplierName, openId = "", onOpen } = o;
   const price = (p: Product) => formatMoney(Number(p.unitPrice), lang);
   const num = (n: bigint) => n.toLocaleString(lang === "en" ? "en-US" : "id-ID");
   const inUnit = (qty: bigint, p: Product) => {
@@ -63,6 +67,8 @@ export function columnsOf(o: ColumnsOptions): Column<Product, ProdColumn>[] {
         sku={p.sku}
         to={`/products/${p.id}`}
         lines={lines(p)}
+        open={openId !== "" && p.id === openId}
+        onOpen={onOpen ? () => onOpen(p) : undefined}
       />
     ),
     sortable: false,

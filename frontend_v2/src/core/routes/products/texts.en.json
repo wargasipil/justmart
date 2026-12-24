@@ -37,7 +37,7 @@
   },
   "row": {
     "menu": "Actions for {{name}}",
-    "open": "Open"
+    "open": "Open full page"
   },
   "archive": {
     "title": "Archive {{name}}?",
@@ -162,5 +162,16 @@
     "notPrintable": "Cannot print",
     "previewFirst": "Preview of the first label",
     "sent": "{{count}} labels ({{products}} $t(glossary.products)) sent to the printer"
+  },
+  "split": {
+    "full": "Open full page",
+    "close": "Close panel",
+    "more": "More actions",
+    "tabs": "Sections",
+    "needsAction": "needs action",
+    "resize": "Resize panel",
+    "hintMove": "move",
+    "hintFull": "full page",
+    "hintClose": "close"
   }
 }

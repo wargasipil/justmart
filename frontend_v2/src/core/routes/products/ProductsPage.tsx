@@ -1,9 +1,9 @@
-import { Button, Stack, useBreakpointValue } from "@chakra-ui/react";
+import { Button, Stack, useBreakpointValue, useMediaQuery } from "@chakra-ui/react";
 import { AppShell, confirm, DataTable, icons, PageHeader, SanSkeleton, useT } from "@wargasipil/san-ui-kit";
 import { notify } from "../../lib/notify";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 import { ProductKind, type Product } from "@gen/inventory_iface/v1/product_pb";
 
@@ -28,7 +28,7 @@ import { PhoneFilters } from "./parts/PhoneFilters";
 import type { RowActions } from "./parts/RowMenu";
 import { SummaryRow } from "./parts/SummaryRow";
 import { TableMenu } from "./parts/TableMenu";
-import { type OptionalColumn, readHidden, readStockUnits, saveHidden, saveStockUnits, toggled } from "./prefs";
+import { type OptionalColumn, optionalColumns, readHidden, readStockUnits, saveHidden, saveStockUnits, toggled } from "./prefs";
 import {
   fetchProductsForExport,
   PAGE_SIZE,
@@ -42,13 +42,18 @@ import {
   useUnarchiveProduct,
   useUnitCatalog,
 } from "./queries";
+import { SplitView } from "./split/SplitView";
+import { useSplitKeys } from "./split/useSplitKeys";
 import { useListState } from "./useListState";
-import { newProductPath, PRODUCTS_VIEW, type AddState, type CatalogView } from "./view";
+import { newProductPath, PRODUCTS_VIEW, type AddState, type CatalogView, type EditState } from "./view";
 
 // The table's row key, stable across renders (the kit re-runs its selection
 // prune whenever it changes).
 const productKey = (p: Product) => p.id;
 const NO_PICKS: Picked<Product> = new Map();
+// While the split view is open the list shows only the name, stock and price
+// (and the row's "..."); the user's own Kolom choice is left as it is.
+const SPLIT_HIDDEN: ReadonlySet<OptionalColumn> = new Set(optionalColumns.filter((c) => c !== "stock" && c !== "price"));
 
 // ProductsPage is /products, the catalog ("Obat" in pharmacy mode), ported
 // from the kit's Products example onto ListProducts: the count, Import
@@ -62,6 +67,10 @@ const NO_PICKS: Picked<Product> = new Map();
 // till sees no write control. Search, filters and pages run on the server.
 // `view` narrows it to one kind of product with its own words (a pack page:
 // the restaurant's Menu and Bahan baku); the default is the whole catalog.
+// Split view (desktop, 1280 px wide and up): a row click opens the product's
+// page beside the list (?view=<id>&vtab=<tab>) instead of leaving it; the row
+// "..." and the panel's "Buka halaman penuh" open the full page. Narrower
+// screens and phones open the full page, as before.
 export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogView }) {
   const { t } = useTranslation();
   const { lang } = useT();
@@ -71,12 +80,21 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
   const rx = usePack().features.prescriptions;
   const shop = useAppTitle();
   const phone = useBreakpointValue({ base: true, md: false }, { ssr: false }) ?? false;
+  const [wide] = useMediaQuery(["(min-width: 1280px)"], { ssr: false });
+  const location = useLocation();
   const [importOpen, setImportOpen] = useState(false);
   const [hidden, setHidden] = useState<ReadonlySet<OptionalColumn>>(() => readHidden());
   const [stockUnits, setStockUnits] = useState<Record<string, string>>(() => readStockUnits());
 
   const list = useListState(view.kind);
   const { filter } = list;
+  const splitOpen = wide && list.view !== "";
+  // Narrower than the split's breakpoint (window resized, or a link opened on
+  // a small screen): the panel closes and the list stays.
+  useEffect(() => {
+    if (!wide && list.view) list.closeView();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wide, list.view]);
   const listQ = useProductList(filter, list.page);
   const summaryQ = useProductSummary(filter);
   const categoriesQ = useCategories();
@@ -141,11 +159,14 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
         threshold,
         pharmacy: rx,
         phone,
-        hidden,
+        hidden: splitOpen ? SPLIT_HIDDEN : hidden,
         stockUnits,
         supplierName: (id) => names?.get(id) ?? "",
+        openId: splitOpen ? list.view : "",
+        onOpen: wide ? (p: Product) => list.openView(p.id) : undefined,
       }),
-    [t, lang, actions, categories, threshold, rx, phone, hidden, stockUnits, names],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, lang, actions, categories, threshold, rx, phone, splitOpen ? SPLIT_HIDDEN : hidden, stockUnits, names, splitOpen, list.view, wide],
   );
 
   const toggleColumn = (c: OptionalColumn) =>
@@ -181,6 +202,24 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
   const add = { value: "add", label: t(view.add), icon: <icons.add />, onSelect: onAdd };
   const importAction = { value: "import", label: t("v2.products.list.import"), icon: <icons.upload />, onSelect: () => setImportOpen(true) };
   const total = listQ.data?.total ?? 0;
+
+  // The split view's panel: the full page opens on the panel's tab; Ubah goes
+  // to the edit page and comes back here, the panel still open.
+  const fullPage = (id: string, tab: string) => navigate(`/products/${id}${tab && tab !== "summary" ? `?tab=${tab}` : ""}`);
+  const editFromPanel = (p: Product) =>
+    navigate(`/products/${p.id}/edit`, { state: { back: location.pathname + location.search } satisfies EditState });
+  const rowIds = useMemo(() => (rows ?? []).map((p) => p.id), [rows]);
+  useSplitKeys({
+    on: splitOpen,
+    ids: rowIds,
+    current: list.view,
+    move: (id) => {
+      list.openView(id);
+      requestAnimationFrame(() => document.querySelector("[data-open-row]")?.closest("tr")?.scrollIntoView({ block: "nearest" }));
+    },
+    full: () => fullPage(list.view, list.vtab),
+    close: list.closeView,
+  });
   // The import file makes items sold at the till: not offered on a list of
   // ingredients (they are added one by one until an ingredient import exists).
   const canImport = manage && view.kind !== ProductKind.INGREDIENT;
@@ -214,8 +253,8 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
       <SummaryRow data={summaryQ.data} loading={summaryQ.isPending} />
 
       <QueryArea query={listQ} skeleton={<ListSkeleton />}>
-        {(data) => (
-          <>
+        {(data) => {
+          const table = (
             <DataTable.Root<Product, ProdColumn>
               rows={data.rows}
               columns={columns}
@@ -226,13 +265,19 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
               onQueryChange={({ query }) => list.setSearch(query)}
               pageSize={PAGE_SIZE}
               loading={listQ.isPlaceholderData && listQ.isFetching}
-              onRowClick={actions.open}
+              onRowClick={wide ? (p) => list.openView(p.id) : actions.open}
               label={t(view.title)}
-              selectable={printLabels}
+              // the split view's narrow list has no tick boxes (the picks stay)
+              selectable={printLabels && !splitOpen}
               selection={pickedKeys}
               onSelectionChange={({ selection }) => setPicked((cur) => applyTableSelection(cur, data.rows, productKey, selection))}
               // our LabelSelectionBar replaces the kit's count-only phone bar
-              css={{ "& [data-testid=bulk-bar]": { display: "none" } }}
+              css={{
+                "& [data-testid=bulk-bar]": { display: "none" },
+                // the row open in the split view: tinted, with an accent edge
+                "& tr:has([data-open-row]) > td": { bg: "brand.subtle" },
+                "& tr:has([data-open-row]) > td:first-of-type": { boxShadow: "inset 3px 0 0 {colors.brand.solid}" },
+              }}
             >
               <DataTable.Toolbar>
                 <DataTable.Search placeholder={t("inventory.products.searchPlaceholder")} />
@@ -272,9 +317,33 @@ export default function ProductsPage({ view = PRODUCTS_VIEW }: { view?: CatalogV
               />
               <LabelSelectionBar place="cards" count={picked.size} onClear={clearPicks} onPrint={() => setLabeling(true)} />
             </DataTable.Root>
-            <Pager page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} />
-          </>
-        )}
+          );
+          const pager = <Pager page={list.page} pageSize={PAGE_SIZE} total={data.total} onPageChange={list.setPage} />;
+          if (!splitOpen) {
+            return (
+              <>
+                {table}
+                {pager}
+              </>
+            );
+          }
+          return (
+            <SplitView
+              list={
+                <>
+                  {table}
+                  {pager}
+                </>
+              }
+              id={list.view}
+              tab={list.vtab}
+              onTab={list.setVtab}
+              onClose={list.closeView}
+              onFull={(tab) => fullPage(list.view, tab)}
+              onEdit={editFromPanel}
+            />
+          );
+        }}
       </QueryArea>
 
       {canImport && <ImportDialog open={importOpen} onOpenChange={setImportOpen} pharmacy={rx} />}

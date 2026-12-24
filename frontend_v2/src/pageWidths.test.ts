@@ -12,6 +12,8 @@ import { describe, expect, it } from "vitest";
 //   reading = a short reading page (Profil, Notifikasi): width="form" (720 px);
 //   list   = a list, dashboard or report: no width (full).
 // A new page must be added here, so its width is a decision, not an accident.
+// v2.1: the products split view opens ProductDetailPage as its full page, and
+// Kategori (/products/categories) is CategoryDetail / CategoriesList.
 
 type Kind = "detail" | "form" | "reading" | "list";
 
@@ -31,6 +33,7 @@ const PAGE_WIDTHS: Record<string, Kind> = {
   "core/routes/shifts/ShiftReportPage.tsx": "detail",
   "core/routes/stock/CountPage.tsx": "detail",
   "core/routes/stock/parts/CountSheet.tsx": "detail",
+  "core/routes/supplierReturns/ReturnDetailPage.tsx": "detail",
   "core/routes/suppliers/SupplierDetailPage.tsx": "detail",
   "core/routes/transfers/RequestDetailPage.tsx": "detail",
   "core/routes/transfers/TransferDetailPage.tsx": "detail",
@@ -43,6 +46,7 @@ const PAGE_WIDTHS: Record<string, Kind> = {
   "core/routes/products/form/FormView.tsx": "form",
   "core/routes/products/form/pages.tsx": "form",
   "core/routes/purchasing/PoFormPage.tsx": "form",
+  "core/routes/supplierReturns/ReturnFormPage.tsx": "form",
   // Reading pages.
   "core/app/Bell.tsx": "reading",
   "core/routes/profile/ProfilePage.tsx": "reading",
@@ -68,6 +72,7 @@ const PAGE_WIDTHS: Record<string, Kind> = {
   "core/routes/settings/SettingsScreen.tsx": "list",
   "core/routes/shifts/ShiftsPage.tsx": "list",
   "core/routes/stock/pages.tsx": "list",
+  "core/routes/supplierReturns/ReturnsListPage.tsx": "list",
   "core/routes/suppliers/SuppliersPage.tsx": "list",
   "core/routes/tax/TaxPage.tsx": "list",
   "core/routes/transfers/TransfersPage.tsx": "list",
@@ -90,8 +95,9 @@ function sources(dir: string): string[] {
 
 // The width prop of every <AppShell.Page ...> opening tag in a file ("" = none).
 function pageWidthsIn(text: string): string[] {
-  // Each opening tag is on one line (its props hold arrows, so ">" cannot end it).
-  return [...text.matchAll(/<AppShell\.Page\b([^\r\n]*)/g)].map((m) => /\bwidth="([^"]+)"/.exec(m[1]!)?.[1] ?? "");
+  // An opening tag may span lines; its props hold arrows ("=>"), so only a ">"
+  // that is not part of "=>" ends it.
+  return [...text.matchAll(/<AppShell\.Page\b((?:=>|[^>])*)>/g)].map((m) => /\bwidth="([^"]+)"/.exec(m[1]!)?.[1] ?? "");
 }
 
 const pageFiles = sources(SRC).filter((f) => /<AppShell\.Page\b/.test(readFileSync(f, "utf8")));
