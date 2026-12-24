@@ -48,6 +48,13 @@ export function canPrintLabels(role: Role | undefined): boolean {
   return role !== undefined && (ALL_ROLES as readonly Role[]).includes(role);
 }
 
+// canCreateCustomer mirrors CreateCustomer's allowed_roles: every shop role
+// adds a customer (the Kasir does it from "Pilih pelanggan"); the
+// restaurant's Pelayan and Dapur do not.
+export function canCreateCustomer(role: Role | undefined): boolean {
+  return role !== undefined && (ALL_ROLES as readonly Role[]).includes(role);
+}
+
 // canMoveStock gates moving stock between warehouses directly (CreateTransfer
 // and the transfer list are OWNER + PHARMACIST). Everyone else may only ASK
 // (transfer requests, open to every role; warehouse membership decides).

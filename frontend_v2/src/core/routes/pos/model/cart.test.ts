@@ -23,12 +23,14 @@ import {
   type FinishState,
   nudge,
   paidAmount,
+  paymentPart,
   quickAmounts,
   rxMissingLines,
   searchRows,
   sourceOf,
   sumStockByProduct,
 } from "./cart";
+import { addDays, checkCreditCheckout, creditOwed, creditRequest } from "../../credit/model";
 
 const unit = (id: string, name: string, factor: number, price: number, extra = {}) =>
   create(ProductUnitSchema, { id, name, factor: BigInt(factor), sellPrice: BigInt(price), sellable: true, active: true, isBase: factor === 1, ...extra });
@@ -137,6 +139,24 @@ describe("finishing a sale", () => {
     expect(quickAmounts(0)).toEqual([]);
     expect(quickAmounts(102_500)).toEqual([105_000, 110_000, 150_000]);
     expect(quickAmounts(45_000)).toEqual([50_000, 100_000]);
+  });
+
+  it("Tempo with no uang muka (empty or 0) takes no money and needs no payment method @CREDIT-22", () => {
+    const today = { year: 2026, month: 12, day: 15 };
+    for (const down of [null, 0]) {
+      const tempo = { ...base, credit: true, paid: 50_000, downPayment: down };
+      // nothing paid, no payment source, whatever was typed under Tunai before
+      expect(paymentPart(tempo)).toEqual({ source: PaymentSource.UNSPECIFIED, paid: 0n });
+      expect(paymentPart({ ...tempo, pay: "nonCash" })).toEqual({ source: PaymentSource.UNSPECIFIED, paid: 0n });
+      // the form is complete without a payment: the whole total is owed
+      const form = { customerId: "c1", dueDate: addDays(today, 30), downPayment: down, total: 10_000, cash: true, paid: null };
+      expect(checkCreditCheckout(form, today)).toEqual({});
+      expect(creditOwed(form)).toBe(10_000);
+      expect(creditRequest(form).downPayment).toBe(0n);
+      expect(finishProblem({ ...base, credit: true, paid: null, downPayment: 0 })).toBeNull();
+    }
+    // with a down payment the till takes it as usual
+    expect(paymentPart({ ...base, credit: true, paid: 5_000, downPayment: 4_000 })).toEqual({ source: PaymentSource.CASH, paid: 5_000n });
   });
 });
 

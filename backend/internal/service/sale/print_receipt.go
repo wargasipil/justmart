@@ -93,6 +93,13 @@ func (s *SaleService) PrintReceipt(
 	if paymentStr == paymentCash && sale.PaidAmount > sale.Total {
 		change = sale.PaidAmount - sale.Total
 	}
+	// Tempo: the cash handed over pays the down payment, not the total.
+	if sale.IsCredit {
+		change = 0
+		if paymentStr == paymentCash && sale.PaidAmount > sale.DownPayment {
+			change = sale.PaidAmount - sale.DownPayment
+		}
+	}
 	// Split payment (restaurant): one "Bayar" line per tender, the change
 	// from its cash tender.
 	tenders := make([]printer.ReceiptTender, 0, len(sale.Tenders))
@@ -125,6 +132,10 @@ func (s *SaleService) PrintReceipt(
 		OrderType:       orderTypeWords(sale.OrderType),
 		Channel:         sale.ChannelName,
 		ChannelRef:      sale.ChannelRef,
+		Credit:          sale.IsCredit,
+		DownPayment:     sale.DownPayment,
+		Outstanding:     saleOutstanding(sale),
+		DueDate:         sale.DueDate,
 	}
 	// Header/footer/width come from app_settings (seeded at boot from config.yaml,
 	// editable in Settings ▸ Printing); fall back to the config only if the

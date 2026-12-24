@@ -37,6 +37,13 @@ type Receipt struct {
 	// platform's order number; the platform pays, so "Bayar (GoFood)".
 	Channel    string
 	ChannelRef string
+	// Tempo (credit sale, card CU1): the receipt prints "Uang muka" (the down
+	// payment, Rp 0 when none), "Sisa" (still owed) and the due date in place
+	// of the Bayar line. DueDate is "YYYY-MM-DD".
+	Credit      bool
+	DownPayment int64
+	Outstanding int64
+	DueDate     string
 }
 
 // ReceiptTender is one tender of a split payment.
@@ -172,6 +179,21 @@ func Render(r Receipt, s Settings) []byte {
 		}
 		if r.Change > 0 {
 			b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
+		}
+	} else if r.Credit {
+		// Tempo: what was paid now (Rp 0 with no down payment), the change of
+		// a cash down payment, what is still owed and when.
+		label := "Uang muka"
+		if r.DownPayment > 0 && (r.Payment == "CASH" || r.Payment == "NON_CASH") {
+			label += " (" + paymentLabel(r.Payment) + ")"
+		}
+		b.Line(twoCol(s.Width, label, formatIDR(r.DownPayment)))
+		if r.Payment == "CASH" && r.Change > 0 {
+			b.Line(twoCol(s.Width, "Kembali", formatIDR(r.Change)))
+		}
+		b.Bold(true).Line(twoCol(s.Width, "Sisa", formatIDR(r.Outstanding))).Bold(false)
+		if d, err := time.Parse("2006-01-02", r.DueDate); err == nil {
+			b.Line(twoCol(s.Width, "Jatuh tempo", d.Format("02-01-2006")))
 		}
 	} else {
 		payLabel := paymentLabel(r.Payment)

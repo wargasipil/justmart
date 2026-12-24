@@ -1,16 +1,22 @@
 import { Button, chakra, CloseButton, Dialog, Flex, HStack, Kbd, Portal, Stack, Text } from "@chakra-ui/react";
 import { formatShortDate, SearchInput } from "@wargasipil/san-ui-kit";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CheckIcon, FileTextIcon, PlusIcon, PrinterIcon, SendIcon, UserIcon } from "lucide-react";
+import { CheckIcon, FileTextIcon, PlusIcon, PrinterIcon, SendIcon, UserIcon, UserPlusIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Customer } from "@gen/customer_iface/v1/customer_pb";
 import { PaymentSource, type Sale, TenderMethod } from "@gen/pos_iface/v1/sale_pb";
 
+import { useAuth } from "../../../lib/auth";
+import { notify } from "../../../lib/notify";
+import { canCreateCustomer } from "../../../lib/roles";
 import { ymdOfIso } from "../../credit/model";
+import { type CustForm, CustomerDialog as CustomerFormDialog } from "../../customers/parts/CustomerDialog";
+import { useCreateCustomer } from "../../customers/queries";
 import { leftOf } from "../../../lib/rx";
 import { useLang } from "../../suppliers/format";
+import { newCustomerPrefill } from "../model/newCustomer";
 import { searchCustomers, useActiveRx } from "../queries";
 import { K, money } from "../words";
 
@@ -30,10 +36,16 @@ export interface CustomerDialogProps {
 }
 
 // CustomerDialog picks who buys (F4): a server search by name or phone, or
-// "Tanpa pelanggan (umum)".
+// "Tanpa pelanggan (umum)", or "+ Pelanggan baru" (card CU1): the customer
+// form (the Pelanggan page's, imported as CustomerFormDialog) opens in its
+// place, pre-filled from the search, and the new customer is picked. Cancel
+// brings the picker back with the search kept.
 export function CustomerDialog({ open, onClose, onPick }: CustomerDialogProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const create = useCreateCustomer();
   const [q, setQ] = useState("");
+  const [adding, setAdding] = useState(false);
   const query = useDebounced(q);
   const found = useQuery({
     queryKey: ["pos", "customers", query],
@@ -46,8 +58,16 @@ export function CustomerDialog({ open, onClose, onPick }: CustomerDialogProps) {
     setQ("");
     onClose();
   };
+  const prefill = newCustomerPrefill(q);
+  const addCustomer = async (form: CustForm) => {
+    const made = await create.mutateAsync(form);
+    notify(t(`${K}pickNewAdded`, { name: made.name }), "success");
+    setAdding(false);
+    pick(made);
+  };
   return (
-    <Dialog.Root open={open} onOpenChange={({ open: o }) => !o && onClose()} placement="center">
+    <>
+    <Dialog.Root open={open && !adding} onOpenChange={({ open: o }) => !o && onClose()} placement="center">
       <Portal>
         <Dialog.Backdrop />
         <Dialog.Positioner>
@@ -57,6 +77,12 @@ export function CustomerDialog({ open, onClose, onPick }: CustomerDialogProps) {
             </Dialog.Header>
             <Dialog.Body>
               <SearchInput value={q} onValueChange={({ value }) => setQ(value)} placeholder={t(`${K}pickSearch`)} aria-label={t(`${K}pickSearch`)} autoFocus />
+              {canCreateCustomer(user?.role) && (
+                <Button mt="2" size="sm" variant="outline" w="full" onClick={() => setAdding(true)} data-testid="pos-customer-new">
+                  <UserPlusIcon />
+                  {t(`${K}pickNew`)}
+                </Button>
+              )}
               <Stack gap="1" mt="3">
                 <Button variant="ghost" justifyContent="start" onClick={() => pick(null)} data-testid="pick-none">
                   <UserIcon />
@@ -86,6 +112,16 @@ export function CustomerDialog({ open, onClose, onPick }: CustomerDialogProps) {
         </Dialog.Positioner>
       </Portal>
     </Dialog.Root>
+    <CustomerFormDialog
+      open={open && adding}
+      onOpenChange={({ open: o }) => !o && setAdding(false)}
+      initialName={prefill.name}
+      initialPhone={prefill.phone}
+      title={t(`${K}pickNew`)}
+      description={t(`${K}pickNewDescription`)}
+      onSave={addCustomer}
+    />
+    </>
   );
 }
 

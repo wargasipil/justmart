@@ -5,10 +5,10 @@
 import { todayOf, type Ymd } from "@wargasipil/san-ui-kit";
 import { useEffect, useState } from "react";
 
-import { PaymentSource, type Sale } from "@gen/pos_iface/v1/sale_pb";
+import type { Sale } from "@gen/pos_iface/v1/sale_pb";
 
 import { addDays, checkCreditCheckout, creditRequest, DEFAULT_DUE_DAYS } from "../credit/model";
-import { changeDue, type DiscountType, discountFromWire, discountToWire, dueNow, type PayMode, paidAmount, sourceOf } from "./model/cart";
+import { changeDue, type DiscountType, discountFromWire, discountToWire, dueNow, type PayMode, paymentPart } from "./model/cart";
 import type { PosCart } from "./usePosCart";
 
 export type Mode = PayMode | "credit";
@@ -82,8 +82,7 @@ export function usePosPayment(sale: Sale | null, cart: Pick<PosCart, "setService
     // request: CompleteSale's payment part.
     request: () => ({
       // a Tempo sale with no down payment takes no money now
-      source: credit && (downPayment ?? 0) === 0 ? PaymentSource.UNSPECIFIED : sourceOf(pay),
-      paid: credit && (downPayment ?? 0) === 0 ? 0n : paidAmount(f),
+      ...paymentPart({ sale, pay, paid, credit, downPayment }),
       credit: credit
         ? creditRequest({ customerId: sale?.customerId ?? "", dueDate, downPayment, total, cash: pay === "cash", paid })
         : undefined,

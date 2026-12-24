@@ -28,6 +28,9 @@ export interface CustomerDialogProps {
   // search that found no one); title/description replace the dialog's words
   // (the prescription form calls it "Pasien baru").
   initialName?: string;
+  // initialPhone fills the phone of a NEW customer (the Kasir's picker passes
+  // a typed number here).
+  initialPhone?: string;
   title?: string;
   description?: string;
   onSave(form: CustForm): Promise<unknown>;
@@ -35,7 +38,7 @@ export interface CustomerDialogProps {
 
 // CustomerDialog adds or edits a customer: four fields in a dialog, full
 // screen on phones. Only the name is required.
-export function CustomerDialog({ open, onOpenChange, editing, initialName, title, description, onSave }: CustomerDialogProps) {
+export function CustomerDialog({ open, onOpenChange, editing, initialName, initialPhone, title, description, onSave }: CustomerDialogProps) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<Errors>({});
 
@@ -78,7 +81,7 @@ export function CustomerDialog({ open, onOpenChange, editing, initialName, title
       </FormField>
       <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
         <FormField label={t("customers.phone")} error={errors.phone}>
-          <Input name="phone" type="tel" defaultValue={editing?.phone} placeholder="08…" />
+          <Input name="phone" type="tel" defaultValue={editing?.phone ?? initialPhone} placeholder="08…" />
         </FormField>
         <FormField label={t("customers.address")}>
           <Input name="address" defaultValue={editing?.address} />

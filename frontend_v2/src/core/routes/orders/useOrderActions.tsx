@@ -1,4 +1,5 @@
 import { notify } from "../../lib/notify";
+import { formatShortDate } from "@wargasipil/san-ui-kit";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,7 @@ import { customerClient } from "../../lib/clients";
 import { serverFieldError } from "../../lib/formErrors";
 import { useAppTitle } from "../../queries/settings";
 import { ReceivePaymentDialog } from "../credit/ReceivePaymentDialog";
+import { ymdOfIso } from "../credit/model";
 import { useLang } from "../suppliers/format";
 import { receiptText, waLink, waPhone } from "./model/orders";
 import { RefundDialog } from "./parts/RefundDialog";
@@ -42,6 +44,16 @@ export function useOrderActions(): { actions: OrderActions; dialogs: ReactNode }
   const print = usePrintReceipt();
   const recordShared = useRecordShared();
   const [dialog, setDialog] = useState<{ kind: "refund" | "receive"; sale: Sale; open: boolean } | null>(null);
+  // A Tempo sale's WhatsApp receipt: Uang muka (Rp 0 with none), what is
+  // still owed and the due date.
+  const creditLines = (s: Sale) => {
+    const due = ymdOfIso(s.dueDate);
+    return [
+      { label: t(`${K}downPayment`), value: money(s.downPayment, lang) },
+      { label: t(`${K}owed`), value: money(s.outstanding, lang) },
+      ...(due ? [{ label: t(`${K}due`), value: formatShortDate(due, lang) }] : []),
+    ];
+  };
 
   const actions: OrderActions = {
     open: (s) => navigate(`${LIST}/${s.id}`),
@@ -71,7 +83,7 @@ export function useOrderActions(): { actions: OrderActions; dialogs: ReactNode }
         lines: s.items.map((i) => ({ name: i.productName, qty: i.qty, unit: i.unitName, total: money(i.lineTotal, lang) })),
         totalLabel: t(`${K}total`),
         total: money(s.total, lang),
-        extra: s.isCredit && s.outstanding > 0n ? [{ label: t(`${K}owed`), value: money(s.outstanding, lang) }] : [],
+        extra: s.isCredit ? creditLines(s) : [],
         thanks: t(`${K}waThanks`),
       });
       window.open(waLink(c.phone, text), "_blank", "noopener");

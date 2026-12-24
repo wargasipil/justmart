@@ -253,3 +253,14 @@ export function paidAmount(f: Pick<FinishState, "sale" | "pay" | "paid" | "credi
 
 export const changeDue = (f: Pick<FinishState, "sale" | "pay" | "paid" | "credit" | "downPayment">) =>
   f.pay === "cash" && f.paid !== null ? f.paid - dueNow(f) : 0;
+
+// paymentPart: CompleteSale's payment source + paid_amount. A Tempo sale with
+// no down payment (empty or 0) takes no money now: no payment source and
+// nothing paid, whatever was typed under Tunai before switching to Tempo.
+export function paymentPart(
+  f: Pick<FinishState, "sale" | "pay" | "paid" | "credit"> & { downPayment: number | null },
+): { source: PaymentSource; paid: bigint } {
+  const down = f.downPayment ?? 0;
+  if (f.credit && down === 0) return { source: PaymentSource.UNSPECIFIED, paid: 0n };
+  return { source: sourceOf(f.pay), paid: paidAmount({ ...f, downPayment: down }) };
+}
