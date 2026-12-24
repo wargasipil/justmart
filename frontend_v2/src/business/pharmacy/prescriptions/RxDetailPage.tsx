@@ -13,7 +13,6 @@ import { canEditRx, givenOf, quickOfStatus } from "../../../core/lib/rx";
 import { dayOf, K, RxStatus, statusText } from "./parts/rows";
 import { useCustomerPhone, useProductUnits, useRx } from "./queries";
 import { LIST, useRxActions } from "./useRxActions";
-import { DOCUMENT_WIDTH } from "../../../core/app/pageWidth";
 
 // RxDetailPage is one prescription (/prescriptions/:id) as a document (kit
 // Detail pages rule 2): the medicines with what was given of each on the
@@ -25,7 +24,7 @@ export default function RxDetailPage() {
   const navigate = useNavigate();
   const q = useRx(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

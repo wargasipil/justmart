@@ -25,7 +25,6 @@ import {
   useSupplierRestocks,
 } from "./queries";
 import { useSupplierActions } from "./useSupplierActions";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/inventory/suppliers";
 
@@ -40,7 +39,7 @@ export default function SupplierDetailPage() {
   const supQ = useSupplier(id);
   const back = () => navigate(LIST);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: back }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: back }}>
       <QueryArea
         query={supQ}
         skeleton={

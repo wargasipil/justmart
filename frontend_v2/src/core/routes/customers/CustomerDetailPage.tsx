@@ -18,7 +18,6 @@ import { archivedBadge } from "./columns";
 import { PrescriptionsPanel, SummaryPanel } from "./parts/Panels";
 import { useActivePrescriptionCount, useCustomer, useCustomerPrescriptions } from "./queries";
 import { useCustomerActions } from "./useCustomerActions";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/customers";
 
@@ -31,7 +30,7 @@ export default function CustomerDetailPage() {
   const navigate = useNavigate();
   const q = useCustomer(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

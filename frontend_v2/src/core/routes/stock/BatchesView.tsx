@@ -155,12 +155,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
   const nameOf = (list: readonly { value: string; label: string }[] | undefined, id: string) => list?.find((o) => o.value === id)?.label ?? "…";
   const groups: FilterGroup[] = [
     { name: t("v2.stock.bat.supplier"), value: filter.supplierId, options: choices?.suppliers ?? [], onChange: (v) => set({ supplierId: v ?? "" }) },
-    {
-      name: t("v2.stock.bat.manufacturer"),
-      value: filter.manufacturerId,
-      options: choices?.manufacturers ?? [],
-      onChange: (v) => set({ manufacturerId: v ?? "" }),
-    },
+    { name: t("v2.stock.bat.manufacturer"), value: filter.manufacturerId, options: choices?.manufacturers ?? [], onChange: (v) => set({ manufacturerId: v ?? "" }) },
   ];
   const chips: Chip[] = [];
   if (filter.supplierId) {

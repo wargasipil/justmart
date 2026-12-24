@@ -23,7 +23,6 @@ import { RecipePanel } from "./parts/RecipePanel";
 import { useMenuItem, useRecipe, useSetSoldOut } from "./queries";
 import { OptionsPanel } from "../options/OptionsPanel";
 import { useOptions } from "../options/queries";
-import { DOCUMENT_WIDTH } from "../../../core/app/pageWidth";
 
 // /products/:id in a restaurant (mockup resto_menu_1): a menu item with its
 // tiles (selling price, HPP from the recipe at the latest purchase prices,
@@ -34,7 +33,7 @@ export default function MenuItemPage() {
   const { id = "" } = useParams();
   const query = useProduct(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back="/products">
+    <AppShell.Page width="detail" back="/products">
       <QueryArea
         query={query}
         skeleton={

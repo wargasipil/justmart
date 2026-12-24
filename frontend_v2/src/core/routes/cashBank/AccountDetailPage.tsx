@@ -20,7 +20,6 @@ import { SummaryPanel } from "./parts/SummaryPanel";
 import { type AccountData, useMoneyAccount, useStatement } from "./queries";
 import { kindsOf, statementWindow } from "./statementFilter";
 import { LIST, useAccountActions } from "./useAccountActions";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 // AccountDetailPage is one money account (/cash-bank/:id): the header (type
 // icon, name and status, "type · number · holder", Pindahkan, Catat
@@ -33,7 +32,7 @@ export default function AccountDetailPage() {
   const navigate = useNavigate();
   const accountQ = useMoneyAccount(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={accountQ}
         skeleton={

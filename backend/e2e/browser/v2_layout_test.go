@@ -154,7 +154,13 @@ func layWide(t *testing.T, p *san_e2e.Page, url, ready, name string, wide bool) 
 	p.Goto(url)
 	san_e2e.Expect(p.Text(ready).First()).ToBeVisible()
 	side := p.TestID("sidebar").BoundingBox()
-	page := p.CSS(`[data-testid="page"], [data-testid="count-sheet"]`).First().BoundingBox()
+	sel := `[data-testid="page"], [data-testid="count-sheet"]`
+	if !wide {
+		// Since San UI Kit 0.4.0 (card KU1) a form page sits in the full-width
+		// "detail" page and the kit's FormPage keeps its own reading width.
+		sel = `[data-testid="page"] form`
+	}
+	page := p.CSS(sel).First().BoundingBox()
 	room := 1920 - (side.X + side.Width)
 	if wide {
 		// The page starts by the sidebar and takes (almost) all the room; the
@@ -166,6 +172,18 @@ func layWide(t *testing.T, p *san_e2e.Page, url, ready, name string, wide bool) 
 		t.Errorf("%s: a form is %.0f px wide at 1920, want its reading width", name, page.Width)
 	}
 	layShot(p, "fb1-"+name+"-1920")
+}
+
+// layNarrow opens url at 1920 and checks the page is at most max px wide
+// (the kit's "form" width, 720 px).
+func layNarrow(t *testing.T, p *san_e2e.Page, url, ready, name string, max float64) {
+	t.Helper()
+	p.Goto(url)
+	san_e2e.Expect(p.Text(ready).First()).ToBeVisible()
+	if w := p.TestID("page").BoundingBox().Width; w > max {
+		t.Errorf("%s: page %.0f px wide at 1920, want at most %.0f (width=\"form\")", name, w, max)
+	}
+	layShot(p, "ku1-"+name+"-1920")
 }
 
 // acceptance: SHELL-1, SHELL-2
@@ -204,5 +222,87 @@ func TestV2Shell_DetailPagesFullWidth(t *testing.T) {
 		n.Goto(url)
 		san_e2e.Expect(n.TestID("page")).ToBeVisible()
 		layShot(n, "fb1-"+name+"-1280")
+	}
+}
+
+// acceptance: SHELL-3
+func TestV2Shell_ProfileAndNotificationsAtFormWidth(t *testing.T) {
+	t.Parallel()
+	s := NewShop(t, V2(), Business("pharmacy"))
+	w := s.OwnerPage(t, func(o *san_e2e.PageOptions) { o.Viewport = san_e2e.Viewport{Width: 1920, Height: 1080} })
+	layNarrow(t, w, "/profile", "Profil saya", "profile", 760)
+	layNarrow(t, w, "/notifications", "Notifikasi", "notifications", 760)
+}
+
+// layDocTabs checks a Rincian | Riwayat document (kit 0.4.0, card KU1): the
+// status track sits above the tabs, Rincian is a plain panel holding the
+// document (no second card around its cards), ?tab=riwayat shows Riwayat.
+func layDocTabs(t *testing.T, p *san_e2e.Page, url, ready, name string, track bool) {
+	t.Helper()
+	p.Goto(url)
+	san_e2e.Expect(p.Text(ready).First()).ToBeVisible()
+	san_e2e.Expect(p.TestID("panel-rincian").TestID("detail-document")).ToBeVisible()
+	var wrapped bool
+	p.Evaluate(`!!document.querySelector('[data-testid="detail-document"]').closest('[data-testid="detail-card"]')`, &wrapped)
+	if wrapped {
+		t.Errorf("%s: the document's cards sit inside another card", name)
+	}
+	if track {
+		var above bool
+		p.Evaluate(`(() => { const tr = document.querySelector('[data-testid="po-track"]'); const pn = document.querySelector('[data-testid="panel-rincian"]'); return !!tr && !!pn && !pn.contains(tr) && !!(tr.compareDocumentPosition(pn) & Node.DOCUMENT_POSITION_FOLLOWING); })()`, &above)
+		if !above {
+			t.Errorf("%s: the status track is not above the tabs", name)
+		}
+	}
+	p.Goto(url + "?tab=riwayat")
+	san_e2e.Expect(p.TestID("panel-riwayat")).ToBeVisible()
+	if p.TestID("detail-document").Count() != 0 {
+		t.Errorf("%s: Riwayat still shows the document", name)
+	}
+}
+
+// acceptance: SHELL-4
+func TestV2Shell_DocumentTabsInPlainPanel(t *testing.T) {
+	t.Parallel()
+	s := NewShop(t, V2(), Business("pharmacy"))
+	m := marker()
+	sup := s.Supplier(t, "SQ"+m, "PBF Dokumen "+m)
+	a := s.Product(t, "QA-"+m, "Amoxicillin "+m, "tablet", 1500, Unit("box", 30, 40000))
+	b := s.Product(t, "QB-"+m, "Paracetamol "+m, "strip", 5000)
+	s.Stock(t, b, "QB"+m, 40, 3000)
+	sale := sellCashSale(t, s, 2, b)
+	po := docSentPO(t, s, sup, a, b)
+	ret := retHold(t, s, retLot(t, s, a, sup, "RQ"+m, 60, 1000), 5)
+
+	pages := map[string][2]string{
+		"product": {"/products/" + a.GetId(), "Ringkasan"},
+		"restock": {"/purchasing/" + po.GetId(), po.GetPoNo()},
+		"riwayat": {"/purchasing/" + po.GetId() + "?tab=riwayat", po.GetPoNo()},
+		"return":  {"/supplier-returns/" + ret.GetId(), ret.GetReturnNo()},
+		"po-form": {"/purchasing/new", "Buat PO"},
+		"profile": {"/profile", "Profil saya"},
+	}
+	for _, size := range []struct {
+		name string
+		opt  PageOption
+	}{
+		{"1280", func(o *san_e2e.PageOptions) {}},
+		{"1920", func(o *san_e2e.PageOptions) { o.Viewport = san_e2e.Viewport{Width: 1920, Height: 1080} }},
+		{"390", Phone()},
+	} {
+		p := s.OwnerPage(t, size.opt)
+		if size.name == "1280" {
+			layDocTabs(t, p, "/purchasing/"+po.GetId(), po.GetPoNo(), "restock", true)
+			layDocTabs(t, p, "/orders/"+sale.GetId(), sale.GetSaleNo(), "order", false)
+			layDocTabs(t, p, "/supplier-returns/"+ret.GetId(), ret.GetReturnNo(), "return", false)
+		}
+		for name, pg := range pages {
+			p.Goto(pg[0])
+			san_e2e.Expect(p.Text(pg[1]).First()).ToBeVisible()
+			if size.name == "390" {
+				NoSideScroll(t, p)
+			}
+			layShot(p, "ku1-"+name+"-"+size.name)
+		}
 	}
 }

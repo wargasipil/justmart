@@ -15,7 +15,6 @@ import { WarehousesPanel } from "./parts/WarehousesPanel";
 import { useUser, useUserWarehouses } from "./queries";
 import { useUserActions } from "./useUserActions";
 import { nameOf, roleName } from "./words";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const TABS = ["summary", "access", "warehouses", "password"];
 
@@ -46,7 +45,7 @@ export default function UserDetailPage() {
     );
 
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ onClick: back }}>
+    <AppShell.Page width="detail" back={{ onClick: back }}>
       <QueryArea query={query} skeleton={<DetailSkeleton />}>
         {(u) =>
           !u ? (

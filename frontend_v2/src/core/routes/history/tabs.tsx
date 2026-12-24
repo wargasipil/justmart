@@ -12,6 +12,9 @@ import { type DocKind, useHistory } from "./queries";
 // A document page's two rail tabs (card HS1): "Rincian" (the page as it was)
 // and "Riwayat" (count). The tab is in the address (?tab=riwayat) so a link
 // can open it; on a phone the kit shows them as chips under the header.
+// Rincian holds the DetailPage.Document in a `plain` DetailPage.Panel (kit
+// 0.4.0, card KU1: no second card around the document's cards); Riwayat is
+// HistoryTabPanel below. Both render only while their tab is on show.
 
 export const DETAILS_TAB = "rincian";
 export const HISTORY_TAB = "riwayat";

@@ -116,16 +116,11 @@ function Held({ r, lang }: { r: BatchRow; lang: Lang }) {
 // sorted by expiry so no column sorts on the client. A phone card: the
 // product with its batch and expiry under it, the badge top right, what is
 // left under it and Musnahkan as a full-width button.
-export function batchColumns(o: {
-  t: TFunction;
-  lang: Lang;
-  actions: BatchActions;
-  phone: boolean;
-  canWrite: boolean;
-}): Column<BatchRow, BatColumn>[] {
+export function batchColumns(o: { t: TFunction; lang: Lang; actions: BatchActions; phone: boolean; canWrite: boolean }): Column<BatchRow, BatColumn>[] {
   const { t, lang, actions, phone, canWrite } = o;
   const c = (k: string) => t(`v2.stock.bat.col.${k}`);
-  const expiryText = (r: BatchRow) => (levelOf(r.b) === "none" ? t("v2.stock.bat.noExpiry") : isoText(r.b.expiryDate, lang));
+  const expiryText = (r: BatchRow) =>
+    levelOf(r.b) === "none" ? t("v2.stock.bat.noExpiry") : isoText(r.b.expiryDate, lang);
   if (phone) {
     const cols: Column<BatchRow, BatColumn>[] = [
       {

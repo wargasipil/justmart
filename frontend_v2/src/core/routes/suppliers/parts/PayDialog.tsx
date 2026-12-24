@@ -96,7 +96,8 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
     const list = accountsQ.data;
     const active = localStorage.getItem(WAREHOUSE_KEY);
     const takings = takingsQ.data.find((w) => w.warehouseId === active) ?? takingsQ.data[0];
-    const start = list.find((a) => a.id === takings?.nonCashAccountId) ?? list.find((a) => a.type === AccountType.BANK) ?? list[0];
+    const start =
+      list.find((a) => a.id === takings?.nonCashAccountId) ?? list.find((a) => a.type === AccountType.BANK) ?? list[0];
     if (start) setAccountId(start.id);
   }, [accountId, accountsQ.data, takingsQ.data]);
 
@@ -264,7 +265,12 @@ export function PayDialog({ open, onOpenChange, s, poId }: PayDialogProps) {
             }
             error={errors.amount}
           >
-            <MoneyInput size="lg" value={amount} onValueChange={({ value }) => setAmount(value)} css={{ fontSize: "xl", fontWeight: "semibold" }} />
+            <MoneyInput
+              size="lg"
+              value={amount}
+              onValueChange={({ value }) => setAmount(value)}
+              css={{ fontSize: "xl", fontWeight: "semibold" }}
+            />
           </FormField>
           <FormField
             label={t("v2.suppliers.pay.fromAccount")}

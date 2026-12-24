@@ -227,13 +227,7 @@ function ExpiryCell({ batch: b, onEdit }: { batch: Batch; onEdit?: () => void })
       {none ? t("inventory.batches.noExpiry") : day(b.expiryDate)}
       {level && <StatusBadge status={level === "urgent" ? "failed" : "warning"} size="sm" label={expiryBadge(t, days)} />}
       {b.expirySource === ExpirySource.DEFAULT && (
-        <StatusBadge
-          status="skipped"
-          variant="outline"
-          size="sm"
-          label={t("inventory.batches.defaultTag")}
-          title={t("inventory.batches.defaultTagHint")}
-        />
+        <StatusBadge status="skipped" variant="outline" size="sm" label={t("inventory.batches.defaultTag")} title={t("inventory.batches.defaultTagHint")} />
       )}
       {onEdit && (
         <IconButton

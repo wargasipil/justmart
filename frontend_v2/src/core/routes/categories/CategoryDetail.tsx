@@ -28,7 +28,6 @@ import { SubsPanel, SummaryPanel } from "./parts/panels";
 import { ProductsPanel } from "./parts/ProductsPanel";
 import { useAllCategories } from "./queries";
 import { countOf, isGroup, rowsOf, subsOf } from "./tree";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/products/categories";
 
@@ -74,7 +73,7 @@ export default function CategoryDetail() {
   const q = useAllCategories();
   const toList = () => navigate(LIST);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ onClick: toList }}>
+    <AppShell.Page width="detail" back={{ onClick: toList }}>
       <QueryArea
         query={q}
         skeleton={

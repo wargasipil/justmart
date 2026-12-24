@@ -15,7 +15,6 @@ import { num, unixDateTime, useLang } from "./format";
 import { RequestStatus, requestRoute } from "./requestColumns";
 import { useApproveRequest, useCancelRequest, useRejectRequest, useRequest } from "./requestQueries";
 import { requestActions, shortLines } from "./requests";
-import { DOCUMENT_WIDTH } from "../../app/pageWidth";
 
 const LIST = "/inventory/transfers";
 const k = "v2.transfers.req.";
@@ -33,7 +32,7 @@ export default function RequestDetailPage() {
   const navigate = useNavigate();
   const q = useRequest(id);
   return (
-    <AppShell.Page width={DOCUMENT_WIDTH} back={{ href: LIST, onClick: () => navigate(LIST) }}>
+    <AppShell.Page width="detail" back={{ href: LIST, onClick: () => navigate(LIST) }}>
       <QueryArea
         query={q}
         skeleton={

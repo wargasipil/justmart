@@ -105,6 +105,13 @@
       "pick": "Pick dates",
       "pickDots": "Pick dates…",
       "anyDate": "Any date"
+    },
+    "manual": {
+      "menu": "Guide",
+      "help": "Guide for this page",
+      "profileTitle": "Guide",
+      "profileText": "How to use every Justmart screen, step by step with pictures (in Indonesian). Opens in a new tab.",
+      "open": "Open the guide"
     }
   },
   "serverErrors": {
