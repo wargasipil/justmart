@@ -55,7 +55,10 @@ export function useDeleteAvatar() {
 // Own password: the current one is required (ChangePassword's self rule).
 export function useChangeMyPassword() {
   return useMutation({
-    mutationFn: (v: { userId: string; oldPassword: string; newPassword: string }) => userClient.changePassword(v),
+    // This device's refresh token keeps THIS session signed in; every other
+    // session of the account ends (card BF2).
+    mutationFn: (v: { userId: string; oldPassword: string; newPassword: string }) =>
+      userClient.changePassword({ ...v, refreshToken: localStorage.getItem(REFRESH_KEY) ?? "" }),
     meta: { silentError: true },
   });
 }

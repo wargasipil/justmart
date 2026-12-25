@@ -96,11 +96,13 @@
   "downPayment": "Uang muka",
   "owed": "Sisa tagihan",
   "downPaidBy": "Uang muka dibayar",
+  "payInFull": "Bayar lunas",
   "finish": "Selesai",
   "problem": {
     "empty": "Keranjang masih kosong",
     "rx": "Lampirkan resep untuk obat yang perlu resep",
     "credit": "Lengkapi data tempo: pelanggan, jatuh tempo, uang muka",
+    "creditZero": "Total Rp 0 tidak bisa tempo: selesaikan dengan Tunai",
     "short": "Uang diterima kurang dari yang harus dibayar"
   },
   "pickCustomer": "Pilih pelanggan",

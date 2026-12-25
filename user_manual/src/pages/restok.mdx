@@ -116,8 +116,10 @@ Stok masuk ke gudang tujuan PO sebagai batch baru. Status PO menjadi **Sebagian 
   Saat ganti satuan, jumlah tetap bila pas dalam satuan baru (2 box menjadi 20 strip); bila tidak pas, kolomnya
   dikosongkan, tidak dibulatkan.
 - Modal batch tidak bergantung pada satuan yang dipilih saat menerima: modalnya dihitung dari baris PO, yaitu harga
-  setelah diskon item dibagi jumlah satuan terkecil, ditambah PPN bila PO memakai PPN. **Diskon** keseluruhan PO tidak
-  ikut mengurangi modal batch.
+  setelah diskon item dikurangi bagian baris itu dari **Diskon** keseluruhan PO, dibagi jumlah satuan terkecil, ditambah
+  PPN bila PO memakai PPN. Diskon keseluruhan dibagi ke setiap baris sebanding dengan total barisnya (setelah diskon
+  item); contohnya diskon Rp 10.000 pada baris Rp 60.000 dan Rp 40.000 menjadi Rp 6.000 dan Rp 4.000. Batch yang
+  diterima sebelum versi 2.1.1 tetap memakai modal lamanya.
 
 <Note tone="warning">
 Justmart menolak menerima lebih dari sisa yang dipesan. Untuk barang lebih, buat PO baru.
@@ -171,7 +173,8 @@ Tekan **Bayar** (di daftar, di halaman PO, atau di halaman pemasok). Jendela **C
 <Note tone="warning">
 Selama <W k="shop" /> punya akun aktif di Kas & bank, setiap pembayaran harus memilih akun; hanya Pemilik yang boleh memilih
 **Di luar akun**. Pembayaran tidak bisa melebihi sisa tagihan, dan tanggalnya tidak boleh masuk periode yang sudah
-ditutup buku. **Bayar** tidak muncul pada PO Draf atau PO yang dibatalkan.
+ditutup buku. PO Draf dan PO yang dibatalkan tidak bisa dibayar: **Bayar** tidak muncul di sana, dan Justmart
+menolaknya.
 </Note>
 
 ## Kapan PO menjadi Selesai
@@ -187,8 +190,26 @@ langkah **Draf › Dikirim › Diterima › Dibayar › Selesai** menunjukkan po
 
 <Note tone="warning">
 PO yang sudah Selesai tidak bisa diubah, dan penerimaannya tidak bisa dibatalkan lagi: koreksi barangnya lewat
-**Retur barang**. PO Sebagian Diterima juga tidak bisa dibatalkan atau ditutup: bila pemasok tidak akan mengirim
-sisanya, PO itu tetap Sebagian Diterima.
+**Retur barang**.
+</Note>
+
+## Menutup PO yang tidak akan dikirim lengkap (Tutup PO)
+
+Bila pemasok tidak akan mengirim sisa barang dari PO yang **Sebagian Diterima**, buka PO-nya, tekan ikon titik tiga
+lalu **Tutup PO** (Pemilik dan Admin).
+
+1. Jendela Tutup PO menampilkan barang yang **Tidak dikirim**, tagihan sebelum dan sesudah ditutup, dan sisa yang harus
+   dibayar.
+2. Isi **Alasan** (wajib), misalnya "pemasok kehabisan stok", lalu tekan **Tutup PO**.
+
+Setelah ditutup, sisa barang tidak ditunggu lagi dan tagihan menjadi barang yang sudah diterima saja: total setiap
+baris, **Diskon** keseluruhan, dan PPN ikut disesuaikan. Pembayaran yang sudah ada tetap tercatat. Bila masih ada yang
+harus dibayar, PO menjadi **Diterima** dan selesai saat dibayar; bila sudah lunas, PO langsung **Selesai**. Setiap
+baris menulis berapa yang tidak dikirim, dan **Riwayat** mencatat siapa yang menutupnya beserta alasannya.
+
+<Note tone="warning">
+PO yang belum menerima barang apa pun tidak bisa ditutup: batalkan saja. Setelah ditutup, PO tidak bisa menerima
+barang lagi, dan penerimaannya tidak bisa dibatalkan: koreksi barangnya lewat **Retur ke pemasok**.
 </Note>
 
 ## Membatalkan PO

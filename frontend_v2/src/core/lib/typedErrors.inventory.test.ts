@@ -78,7 +78,9 @@ describe("typed errors: inventory", () => {
     );
     expect(describeError(notPending)).toBe("Permintaan REQ-2026-0003 sudah ditolak, jadi tidak bisa diputuskan lagi");
     expect(describeError(mainWh)).toContain("Gudang Utama adalah gudang utama toko");
-    expect(describeError(agreement)).toBe("PBF Sehat sudah punya kesepakatan harga aktif untuk Amoxicillin 500 per box");
+    expect(describeError(agreement)).toBe(
+      "PBF Sehat sudah punya kesepakatan harga aktif untuk Amoxicillin 500 per box yang tanggal berlakunya bertumpuk. Ubah tanggalnya, atau arsipkan yang lama.",
+    );
     expect(describeError(tier).replace(/\s/g, " ")).toBe("Sudah ada harga grosir Mie Goreng mulai 5 dus (Rp 100.000)");
     expect(serverFieldError(discount)).toEqual({ field: "value", message: "Nilai diskon harus antara 0 sampai 100" });
     // The parent refusals carry no field of their own: the token's field (parent) is used.
@@ -91,7 +93,9 @@ describe("typed errors: inventory", () => {
     expect(describeError(lotShort("MG-1"))).toBe("Only 5 pcs of Minyak Goreng lot MG-1 left in Gudang Utama, 8 pcs asked");
     expect(serverFieldError(categoryTaken).message).toBe("Name minuman is already used by Minuman");
     expect(describeError(notPending)).toBe("Request REQ-2026-0003 is already rejected and cannot be decided again");
-    expect(describeError(agreement)).toBe("PBF Sehat already has an active price agreement for Amoxicillin 500 per box");
+    expect(describeError(agreement)).toBe(
+      "PBF Sehat already has an active price agreement for Amoxicillin 500 per box whose dates overlap. Change the dates, or archive the old one.",
+    );
     await i18n.changeLanguage("id");
   });
 

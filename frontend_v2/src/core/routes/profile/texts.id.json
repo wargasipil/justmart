@@ -26,7 +26,7 @@
   "security": "Keamanan",
   "securityText": "Gunakan kata sandi yang tidak Anda pakai di tempat lain",
   "password": "Kata sandi",
-  "passwordHelp": "Minimal 8 karakter",
+  "passwordHelp": "Minimal 8 karakter, huruf dan angka",
   "changePassword": "Ganti kata sandi",
   "sessions": "Sesi masuk",
   "sessionsHelp": "Perangkat yang sedang masuk dengan akun ini",
@@ -41,7 +41,7 @@
   "signedOutAll_other": "Keluar dari {{count}} perangkat",
   "signOut": "Keluar",
   "pw": {
-    "text": "Anda tetap masuk di perangkat ini.",
+    "text": "Anda tetap masuk di perangkat ini; perangkat lain yang masuk dengan akun ini dikeluarkan.",
     "current": "Kata sandi sekarang",
     "new": "Kata sandi baru",
     "repeat": "Ulangi kata sandi baru",
@@ -59,7 +59,7 @@
       "rules": "Kata sandi baru belum memenuhi semua syarat",
       "repeat": "Tidak sama dengan kata sandi baru"
     },
-    "changed": "Kata sandi diganti"
+    "changed": "Kata sandi diganti. Perangkat lain yang masuk dengan akun ini sudah dikeluarkan."
   },
   "warehouseCard": "Gudang",
   "warehouseCardText": "Tersimpan di akun Anda, berlaku di semua perangkat",

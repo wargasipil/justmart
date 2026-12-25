@@ -331,6 +331,9 @@ export const useUpdatePo = () => useWrite(async (req: UpdateReq) => (await purch
 export const useSendPo = () => useWrite(async (id: string) => (await purchaseOrderClient.sendPurchaseOrder({ id })).order!);
 export const useVoidPo = () =>
   useWrite(async ({ id, reason }: { id: string; reason?: string }) => (await purchaseOrderClient.voidPurchaseOrder({ id, reason: reason ?? "" })).order!);
+// Tutup PO (card BF2): close a partly received order with what came in.
+export const useClosePo = () =>
+  useWrite(async ({ id, reason }: { id: string; reason: string }) => (await purchaseOrderClient.closePurchaseOrder({ id, reason })).order!);
 
 // A receipt lands in the order's own warehouse.
 export const useReceive = () =>

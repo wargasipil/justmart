@@ -187,6 +187,7 @@ const (
 	POReturned         = "po.returned"
 	POPaid             = "po.paid"
 	POClosed           = "po.closed"
+	POShortClosed      = "po.short_closed"
 	POVoided           = "po.voided"
 	// Supplier returns.
 	RTNCreated   = "rtn.created"

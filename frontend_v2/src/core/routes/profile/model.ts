@@ -1,5 +1,6 @@
 // Profil saya's logic: the avatar's initials and the new password's checks.
 // Plain functions, tested in Node. (The session's warehouse: lib/warehouse.)
+import { passwordLongEnough, passwordMixed } from "../../lib/password";
 
 // initials are the first letters of the first two words ("RK").
 export function initials(name: string): string {
@@ -13,13 +14,12 @@ export function initials(name: string): string {
 
 export type PasswordRule = "length" | "mix" | "differs";
 
-// passwordRules are the new password's checks (kit profile example): at least
-// 8 characters (the server's rule), letters and numbers, and not the current
-// password.
+// passwordRules are the new password's checks (kit profile example): the one
+// password rule (lib/password, the server's) and not the current password.
 export function passwordRules(current: string, next: string): Record<PasswordRule, boolean> {
   return {
-    length: next.length >= 8,
-    mix: /[A-Za-z]/.test(next) && /\d/.test(next),
+    length: passwordLongEnough(next),
+    mix: passwordMixed(next),
     differs: next !== "" && next !== current,
   };
 }

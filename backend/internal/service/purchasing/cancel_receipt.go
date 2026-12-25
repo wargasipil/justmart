@@ -37,6 +37,10 @@ const (
 	cancelBlockedPOClosed = "purchasing.receipt_cancel_po_closed"
 	// Already cancelled — nothing left to undo.
 	cancelBlockedVoided = "purchasing.receipt_already_voided"
+	// The order was closed with Tutup PO (card BF2): its bill was cut to what
+	// came in, so taking a delivery back out would leave a bill for goods the
+	// shop never kept. A wrong delivery is corrected with a supplier return.
+	cancelBlockedShortClosed = "purchasing.po_short_closed"
 )
 
 // CancelReceipt undoes an accepted restock that was entered in error ("batal
@@ -119,6 +123,9 @@ func cancelReceiptTx(tx *gorm.DB, caller auth.Principal, receiptID, reason strin
 	}
 	if po.Status == poStatusClosed {
 		return nil, errCancelPOClosed(po)
+	}
+	if po.ShortClosedAt != nil {
+		return nil, errPOShortClosed(po)
 	}
 
 	// Lock every lot first, in one deterministic-order statement, so a

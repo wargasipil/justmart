@@ -96,8 +96,19 @@ message SameWarehouseErr {
 
 // StockTransferServiceErr: a lot short in the source warehouse is the shared
 // CommonErr.lot_insufficient_stock.
+// ExpiredLotTransferErr: the lot is past its expiry and cannot be moved
+// (token transfer.lot_expired). Expired stock is destroyed (Musnahkan) or
+// returned to the supplier where it is, never moved between warehouses.
+message ExpiredLotTransferErr {
+  string batch_id = 1;
+  string batch_number = 2;
+  string product_name = 3;
+  int64 expiry_unix = 4;
+}
+
 message StockTransferServiceErr {
   oneof error {
     SameWarehouseErr same_warehouse = 1;
+    ExpiredLotTransferErr lot_expired = 2;
   }
 }

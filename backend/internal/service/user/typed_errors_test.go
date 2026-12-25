@@ -27,12 +27,12 @@ func TestTypedErrors_UserRefusalsCarryData(t *testing.T) {
 	svc := usersvc.NewUserService(db)
 
 	first, err := svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "kasir@test.local", Name: "Sinta", Password: "supersecret", Role: authifacev1.Role_ROLE_CASHIER,
+		Email: "kasir@test.local", Name: "Sinta", Password: "supersecret1", Role: authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
 
 	_, err = svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "kasir@test.local", Name: "Lain", Password: "supersecret", Role: authifacev1.Role_ROLE_CASHIER,
+		Email: "kasir@test.local", Name: "Lain", Password: "supersecret1", Role: authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.Equal(t, connect.CodeAlreadyExists, connect.CodeOf(err))
 	tk := errs.CommonOf(err).GetTaken()
@@ -53,7 +53,7 @@ func TestTypedErrors_UserRefusalsCarryData(t *testing.T) {
 	// Apoteker in a retail shop: the role and the shop's type.
 	require.NoError(t, common.SetBussinessType(context.Background(), db, common.BussinessTypeRetail))
 	_, err = svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "apt@test.local", Password: "supersecret", Role: authifacev1.Role_ROLE_APOTEKER,
+		Email: "apt@test.local", Password: "supersecret1", Role: authifacev1.Role_ROLE_APOTEKER,
 	}))
 	require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err))
 	d, ok := errs.Detail[*userifacev1.UserServiceErr](err)

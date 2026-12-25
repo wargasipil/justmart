@@ -47,7 +47,8 @@
     "duplicate": "Duplikat",
     "print": "Cetak PO",
     "return": "Retur barang",
-    "cancel": "Batalkan PO"
+    "cancel": "Batalkan PO",
+    "close": "Tutup PO"
   },
   "actOf": "{{action}} {{no}}",
   "rowMenu": "Aksi untuk {{no}}",
@@ -100,7 +101,8 @@
     "each": "/ item",
     "of": "{{got}} / {{count}} diterima",
     "maker": "Pabrik",
-    "perBase": "= {{amount}} / satuan dasar"
+    "perBase": "= {{amount}} / satuan dasar",
+    "short": "{{qty}} tidak dikirim"
   },
   "lineLabel": "{{what}} {{name}}",
   "form": {
@@ -166,5 +168,16 @@
     "done": "Retur {{amount}} dari {{no}} dicatat"
   },
   "saved": "{{no}} disimpan",
-  "searchEverywhere": "Cari di semua status & waktu"
+  "searchEverywhere": "Cari di semua status & waktu",
+  "closeTitle": "Tutup {{no}}?",
+  "closeText": "Barang yang belum datang tidak ditunggu lagi. Tagihan menjadi barang yang sudah diterima saja; pembayaran yang sudah ada tetap tercatat.",
+  "closeNotComing": "Tidak dikirim",
+  "closeBill": "Tagihan: {{from}} → {{to}}",
+  "closeOwed": "Sisa yang harus dibayar: {{amount}}",
+  "closeOverpaid": "Lebih bayar {{amount}}: tercatat sebagai kredit pemasok di PO ini",
+  "closeReason": "Alasan",
+  "closeReasonRequired": "Isi alasannya dulu, misalnya \"pemasok kehabisan stok\".",
+  "closed": "{{no}} ditutup",
+  "shortClosed": "Ditutup",
+  "shortClosedValue": "{{date}} · {{reason}}"
 }

@@ -52,9 +52,20 @@ export interface NewBatchForm {
   cost: number; // per CHOSEN unit, as the invoice says it ("Rp 65.000 per box")
 }
 
-export type NewBatchProblem = { product?: true; qty?: true; expiry?: "required" | "format" };
+export type NewBatchProblem = { product?: true; qty?: true; expiry?: "required" | "format" | "past" };
 
-export function newBatchProblem(f: NewBatchForm): NewBatchProblem | null {
+// newBatchExpired: the typed expiry is already before today (a lot can still
+// be sold ON its expiry date, as the server's common.ExpiryPassed says).
+export function newBatchExpired(f: Pick<NewBatchForm, "expiry" | "kind">, today: string): boolean {
+  if (f.kind === "none") return false;
+  const iso = parseExpiry(f.expiry);
+  return !!iso && iso < today;
+}
+
+// newBatchProblem: what stops Simpan. In a pharmacy an expiry already past is
+// refused, like Terima barang does (the server's batch.expiry_past); a shop
+// only gets a warning under the field (newBatchExpired).
+export function newBatchProblem(f: NewBatchForm, opts: { today?: string; pharmacy?: boolean } = {}): NewBatchProblem | null {
   const p: NewBatchProblem = {};
   if (!f.productId) p.product = true;
   const q = Number(f.qty);
@@ -62,6 +73,7 @@ export function newBatchProblem(f: NewBatchForm): NewBatchProblem | null {
   if (f.kind !== "none") {
     if (f.expiry.trim() === "") p.expiry = "required";
     else if (parseExpiry(f.expiry) === null) p.expiry = "format";
+    else if (opts.pharmacy && opts.today && newBatchExpired(f, opts.today)) p.expiry = "past";
   }
   return Object.keys(p).length ? p : null;
 }

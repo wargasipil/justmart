@@ -57,7 +57,7 @@ func TestListPurchaseReturns_ChipsCountTheListsSet(t *testing.T) {
 	e.prepare(t, line(lotA, 1))                        // A: prepared
 	sentA := e.send(t, e.prepare(t, line(lotA, 1)).Id) // A: sent
 	cancelled := e.prepare(t, line(lotB, 1))           // B: cancelled
-	_, err := e.returns.CancelSupplierReturn(e.ctx, connect.NewRequest(&pb.CancelSupplierReturnRequest{Id: cancelled.Id}))
+	_, err := e.returns.CancelSupplierReturn(e.ctx, connect.NewRequest(&pb.CancelSupplierReturnRequest{Id: cancelled.Id, Reason: "salah input"}))
 	require.NoError(t, err)
 
 	count := func(req *pb.ListPurchaseReturnsRequest) int32 {

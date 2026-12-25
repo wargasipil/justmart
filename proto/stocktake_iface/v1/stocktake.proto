@@ -69,11 +69,12 @@ service StocktakeService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
   rpc RecordCount(RecordCountRequest) returns (RecordCountResponse) {
-    // Floor-walking step open to cashiers so a helper can punch in counts.
+    // Managers only, like every other opname RPC (v2.1.1): a Kasir / Apoteker
+    // can neither open nor read a session (GetStocktake is managers-only, and
+    // so is the Stok opname page in both apps), so the old cashier grant only
+    // widened who may write a count.
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
-    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
-    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
   }
   rpc SetLineDisposition(SetLineDispositionRequest) returns (SetLineDispositionResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;

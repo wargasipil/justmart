@@ -270,6 +270,8 @@ function CancelDialog({ r, open, onClose }: { r: PurchaseReturn; open: boolean; 
   const { t } = useTranslation();
   const cancel = useCancelReturn();
   const [reason, setReason] = useState("");
+  // Batal needs a reason (card BF2; the server refuses an empty one too).
+  const [missing, setMissing] = useState(false);
   return (
     <FormDialog
       open={open}
@@ -277,13 +279,19 @@ function CancelDialog({ r, open, onClose }: { r: PurchaseReturn; open: boolean; 
         if (!o) {
           onClose();
           setReason("");
+          setMissing(false);
         }
       }}
       title={t(`${K}doc.cancelTitle`, { no: r.returnNo })}
       description={t(`${K}doc.cancelText`)}
       saveLabel={t(`${K}doc.cancel`)}
       cancelLabel={t(`${K}doc.keep`)}
-      onSubmit={async () => {
+      onSubmit={async ({ form }) => {
+        if (!reason.trim()) {
+          setMissing(true);
+          (form.elements.namedItem("reason") as HTMLElement | null)?.focus();
+          return false;
+        }
         await cancel.mutateAsync({ id: r.id, reason: reason.trim() });
         notify(t(`${K}doc.cancelled`, { no: r.returnNo }), "success");
       }}
@@ -297,9 +305,21 @@ function CancelDialog({ r, open, onClose }: { r: PurchaseReturn; open: boolean; 
       }
       data-testid="cancel-dialog"
     >
-      <Field.Root>
-        <Field.Label>{t(`${K}doc.cancelReasonLabel`)}</Field.Label>
-        <Input value={reason} placeholder={t(`${K}doc.cancelReasonPh`)} onChange={(e) => setReason(e.target.value)} />
+      <Field.Root required invalid={missing}>
+        <Field.Label>
+          {t(`${K}doc.cancelReasonLabel`)}
+          <Field.RequiredIndicator />
+        </Field.Label>
+        <Input
+          name="reason"
+          value={reason}
+          placeholder={t(`${K}doc.cancelReasonPh`)}
+          onChange={(e) => {
+            setReason(e.target.value);
+            if (e.target.value.trim()) setMissing(false);
+          }}
+        />
+        <Field.ErrorText>{t(`${K}doc.cancelReasonRequired`)}</Field.ErrorText>
       </Field.Root>
     </FormDialog>
   );

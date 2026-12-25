@@ -8,6 +8,7 @@ import {
   checkEdit,
   checkForm,
   conflictOf,
+  overlaps,
   conflictsOnly,
   hasErrors,
   lastBuyOf,
@@ -57,6 +58,18 @@ describe("lines", () => {
     expect(conflictOf(f, 0, existing)).toEqual({ kind: "agreement", validFrom: "2026-01-01", validUntil: "" });
     expect(conflictOf(f, 1, existing)).toBeUndefined();
     expect(conflictsOnly(checkForm(f, existing))).toEqual({ lines: { 1: { conflict: { kind: "agreement", validFrom: "2026-01-01", validUntil: "" } } } });
+  });
+
+  it("lets next year's price in when the dates do not overlap @AGREE-28", () => {
+    const thisYear = [{ productId: "p1", productUnitId: "u-box", validFrom: "2026-01-01", validUntil: "2026-12-31" }];
+    const next = { ...filled(), from: "2027-01-01", until: "" };
+    expect(conflictOf(next, 0, thisYear)).toBeUndefined();
+    // The last day of this year's agreement overlaps.
+    expect(conflictOf({ ...next, from: "2026-12-31" }, 0, thisYear)?.kind).toBe("agreement");
+    // An earlier range that ends before this one starts is fine too.
+    expect(conflictOf({ ...next, from: "2025-01-01", until: "2025-12-31" }, 0, thisYear)).toBeUndefined();
+    expect(overlaps("", "", "2026-01-01", "2026-12-31")).toBe(true);
+    expect(overlaps("2027-01-01", "", "", "2026-12-31")).toBe(false);
   });
 });
 

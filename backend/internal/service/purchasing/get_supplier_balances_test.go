@@ -15,6 +15,7 @@ func TestGetSupplierBalances_HappyPath(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-GSB", "Balance supplier")
 	prodID := e.seedProduct(t, "gsb-sku", "GSB product", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000) // ordered_total 10000
+	e.sendPO(t, po.Id)                           // a draft cannot be paid (card BF2)
 
 	// Pay 3000 so outstanding = 7000.
 	_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
@@ -47,6 +48,7 @@ func TestGetSupplierBalances_OnlyOutstandingFilter(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-GSB2", "No-outstanding supplier")
 	prodID := e.seedProduct(t, "gsb2-sku", "GSB2 product", 1000)
 	po := e.createPO(t, supID, prodID, 1, 1000) // ordered_total 1000
+	e.sendPO(t, po.Id)                          // a draft cannot be paid (card BF2)
 
 	// Pay in full so outstanding = 0.
 	_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{

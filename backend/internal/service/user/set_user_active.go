@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -36,5 +37,11 @@ func (s *UserService) SetUserActive(
 		return nil, err
 	}
 	user.Active = req.Msg.Active
+	// Switched off: their open sessions end now (card BF2). The access token
+	// is cut; the next refresh is refused as auth.account_disabled, which
+	// sends the screens to Masuk with that message.
+	if !user.Active {
+		s.cutAccess(user.ID, time.Now())
+	}
 	return connect.NewResponse(&userifacev1.SetUserActiveResponse{User: UserToProto(user)}), nil
 }

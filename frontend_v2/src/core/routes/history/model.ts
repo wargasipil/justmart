@@ -103,6 +103,17 @@ export function eventView(t: TFunction, lang: Lang, ev: Pick<DocumentEvent, "act
       };
     case "po.closed":
       return { title: t(`${A}po.closed`), detail: t(`${A}po.closedDetail`), tone: "grey" };
+    // Tutup PO (card BF2): the rest is no longer expected; the bill was cut.
+    case "po.short_closed":
+      return {
+        title: t(`${A}po.shortClosed`),
+        detail: join([
+          reason(d.reason),
+          list(d.lines).length > 0 && t(`${A}po.notComing`, { lines: lines(d.lines) }),
+          t(`${A}po.billCut`, { from: rp(d.old_total), to: rp(d.total) }),
+        ]),
+        tone: "amber",
+      };
     case "po.voided":
       return { title: t(`${A}po.voided`), detail: reason(d.reason), tone: "red" };
 

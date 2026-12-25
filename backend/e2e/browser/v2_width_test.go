@@ -77,12 +77,19 @@ func widthPages(w widthSeed) []struct{ name, path, ready, kind string } {
 func widthOpen(t *testing.T, p *san_e2e.Page, path, ready string) {
 	t.Helper()
 	p.Goto(path)
-	san_e2e.Expect(p.TestID("page")).ToBeVisible()
+	if path == "/purchasing/new" {
+		// On a phone the form page is a full-screen layer (position: fixed),
+		// so the page element itself is 0 px tall once the form is in: wait
+		// for the form, never for the page to be "visible" (that only held
+		// when the check ran before the form mounted, and failed when the
+		// form came first).
+		san_e2e.Expect(p.TestID("page")).ToHaveCount(1)
+		san_e2e.Expect(p.TestID("page").CSS("form")).ToBeVisible()
+	} else {
+		san_e2e.Expect(p.TestID("page")).ToBeVisible()
+	}
 	if ready != "" {
 		san_e2e.Expect(p.TestID("page").Text(ready).First()).ToBeVisible()
-	}
-	if path == "/purchasing/new" {
-		san_e2e.Expect(p.TestID("page").CSS("form")).ToBeVisible()
 	}
 	time.Sleep(400 * time.Millisecond) // let the enter animation settle before measuring
 }

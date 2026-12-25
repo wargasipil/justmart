@@ -115,6 +115,17 @@ func writeTransfer(
 		if line.Qty <= 0 {
 			return "", "", errQtyInvalid()
 		}
+		// An expired lot never moves (v2.1.1): the browser's FEFO pick
+		// already skips it, and a request built by hand must not get round
+		// that. It is destroyed or returned where it is.
+		var lot model.Batch
+		if e := tx.Select("id", "batch_number", "product_id", "expiry_date").
+			Where("id = ?", line.BatchID).Limit(1).Find(&lot).Error; e != nil {
+			return "", "", connect.NewError(connect.CodeInternal, e)
+		}
+		if lot.ID != "" && common.ExpiryPassed(lot.ExpiryDate, time.Now()) {
+			return "", "", errLotExpired(tx, &lot)
+		}
 		// Free qty: goods set aside on a Disiapkan supplier return do not move.
 		avail, e := common.FreeQtyInWarehouse(tx.WithContext(ctx), line.BatchID, from)
 		if e != nil {

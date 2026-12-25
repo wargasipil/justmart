@@ -28,6 +28,15 @@ func errDefaultNotArchivable(w *model.Warehouse) *connect.Error {
 	})
 }
 
+// errHasStock: the warehouse still holds qty (base units) over lots lots.
+func errHasStock(w *model.Warehouse, qty, lots int64) *connect.Error {
+	return warehouseErr(connect.CodeFailedPrecondition, "warehouse.has_stock", &warehouseifacev1.WarehouseServiceErr{
+		Error: &warehouseifacev1.WarehouseServiceErr_HasStock{HasStock: &warehouseifacev1.WarehouseHasStockErr{
+			WarehouseId: w.ID, WarehouseName: w.Name, Quantity: qty, LotCount: lots,
+		}},
+	})
+}
+
 func errNoAccess(db *gorm.DB, userID, warehouseID string) *connect.Error {
 	var u model.User
 	_ = db.Select("id", "name").Where("id = ?", userID).Limit(1).Find(&u).Error

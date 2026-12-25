@@ -212,6 +212,7 @@ func TestV2Returns_CancelReleasesStock(t *testing.T) {
 	p.TestID("detail-header").Role("button", "Aksi lain").Click()
 	p.Role("menuitem", "Batal retur").Click()
 	dlg := p.TestID("cancel-dialog")
+	dlg.CSS("input[name=reason]").Fill("Salah pilih batch") // a reason is required since v2.1.1 (BF2)
 	dlg.Role("button", "Batal retur").Click()
 	san_e2e.Expect(dlg).ToBeHidden()
 	san_e2e.Expect(p.TestID("detail-header")).ToContainText("Batal")
@@ -381,7 +382,7 @@ func TestV2Returns_ListOverdueAndBell(t *testing.T) {
 	rpc(s.As.Returns.SendSupplierReturn(context.Background(), connect.NewRequest(&purchasingv1.SendSupplierReturnRequest{Id: late.GetId()}))).Must(t, "SendSupplierReturn")
 	retBackdateSent(t, s, late.GetId(), time.Now().AddDate(0, 0, -17))
 	gone := retHold(t, s, lot, 1)
-	rpc(s.As.Returns.CancelSupplierReturn(context.Background(), connect.NewRequest(&purchasingv1.CancelSupplierReturnRequest{Id: gone.GetId()}))).Must(t, "CancelSupplierReturn")
+	rpc(s.As.Returns.CancelSupplierReturn(context.Background(), connect.NewRequest(&purchasingv1.CancelSupplierReturnRequest{Id: gone.GetId(), Reason: "salah input"}))).Must(t, "CancelSupplierReturn")
 
 	p := s.OwnerPage(t)
 	p.Goto("/supplier-returns")

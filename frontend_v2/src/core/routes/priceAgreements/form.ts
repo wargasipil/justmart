@@ -33,8 +33,9 @@ export interface AgrForm {
   lines: AgrLine[];
 }
 
-// An agreement the supplier already has (active; the server keeps ONE active
-// agreement per supplier, product and unit, whatever the dates).
+// An agreement the supplier already has (active). Since card BF2 (v2.1.1) the
+// server keeps several active agreements per supplier, product and unit as
+// long as their dates do not overlap (next year's price entered early).
 export interface Existing {
   productId: string;
   productUnitId: string;
@@ -71,8 +72,17 @@ export const setLine = (f: AgrForm, key: number, change: Partial<AgrLine>): AgrF
 
 export const removeLine = (f: AgrForm, key: number): AgrForm => ({ ...f, lines: f.lines.filter((l) => l.key !== key) });
 
+// overlaps: two day ranges (ISO "YYYY-MM-DD", "" = open on that side, both
+// ends inclusive) share at least one day. The server's datesOverlap.
+export function overlaps(aFrom: string, aUntil: string, bFrom: string, bUntil: string): boolean {
+  if (aFrom && bUntil && aFrom > bUntil) return false;
+  if (bFrom && aUntil && bFrom > aUntil) return false;
+  return true;
+}
+
 // A line's conflict: the same product and unit on an earlier line (its
-// number), or an active agreement the supplier already has for them.
+// number), or an active agreement the supplier already has for them whose
+// dates overlap the form's.
 export type Conflict = { kind: "line"; n: number } | { kind: "agreement"; validFrom: string; validUntil: string };
 
 export interface LineErrors {
@@ -95,7 +105,9 @@ export function conflictOf(f: AgrForm, index: number, existing: readonly Existin
   if (!l || !l.unitId) return undefined;
   const twin = f.lines.findIndex((o, i) => i < index && o.productId === l.productId && o.unitId === l.unitId);
   if (twin >= 0) return { kind: "line", n: twin + 1 };
-  const hit = existing.find((e) => e.productId === l.productId && e.productUnitId === l.unitId);
+  const hit = existing.find(
+    (e) => e.productId === l.productId && e.productUnitId === l.unitId && overlaps(f.from, f.until, e.validFrom, e.validUntil),
+  );
   return hit ? { kind: "agreement", validFrom: hit.validFrom, validUntil: hit.validUntil } : undefined;
 }
 

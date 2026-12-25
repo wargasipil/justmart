@@ -36,9 +36,12 @@ Buka **Inventori › Kesepakatan harga**. Kesepakatan dikelompokkan per pemasok;
 <Shot name="kesepakatan-baru" alt="Formulir Kesepakatan baru: pemasok, masa berlaku, dan baris barang" />
 
 <Note tone="warning">
-Satu pemasok hanya boleh punya satu kesepakatan aktif untuk satu <W k="product" /> dan satu satuan, apa pun tanggalnya,
-termasuk yang sudah kedaluwarsa. Bila sudah ada, barisnya ditandai "Sudah ada kesepakatan aktif untuk satuan ini (…).
-Arsipkan dulu yang lama." Harga sepakat harus di atas 0, dan **s/d** tidak boleh sebelum **Berlaku dari**.
+Satu pemasok boleh punya beberapa kesepakatan aktif untuk satu <W k="product" /> dan satu satuan, asal masa
+berlakunya tidak bertumpuk. Jadi harga tahun depan bisa dicatat sekarang: buat kesepakatan baru dengan **Berlaku dari**
+sesudah kesepakatan yang sedang berlaku berakhir. Bila tanggalnya bertumpuk dengan kesepakatan aktif lain (juga yang
+sudah kedaluwarsa tetapi belum diarsipkan), barisnya ditandai "Sudah ada kesepakatan aktif untuk satuan ini yang
+tanggalnya bertumpuk (…)": ubah tanggalnya, atau arsipkan yang lama. Harga sepakat harus di atas 0, dan **s/d** tidak
+boleh sebelum **Berlaku dari**.
 <W k="productCap" /> yang belum punya satuan beli tidak bisa ditambahkan.
 </Note>
 
@@ -49,7 +52,8 @@ Arsipkan dulu yang lama." Harga sepakat harus di atas 0, dan **s/d** tidak boleh
 - **Arsipkan**: ikon titik tiga › **Arsipkan**. Kesepakatan yang diarsipkan tidak dipakai lagi di PO. Setelah itu
   Anda bisa membuat kesepakatan baru untuk <W k="product" /> dan satuan yang sama, misalnya untuk harga tahun depan.
 - **Pulihkan**: nyalakan **Tampilkan diarsipkan**, pilih **Diarsipkan**, lalu ikon titik tiga › **Pulihkan**.
-  Pemulihan ditolak bila sudah ada kesepakatan aktif lain untuk <W k="product" /> dan satuan yang sama.
+  Pemulihan ditolak bila tanggalnya bertumpuk dengan kesepakatan aktif lain untuk <W k="product" /> dan satuan yang
+  sama.
 
 ## Dipakai di Buat PO
 

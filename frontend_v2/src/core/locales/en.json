@@ -16,6 +16,8 @@
     "loadFailed": "The data could not be loaded",
     "nav": {
       "categories": "Categories",
+      "movements": "Stock movements",
+      "transfers": "Stock moves",
       "productList": "$t(glossary.productCap) list",
       "reports": "Reports",
       "balanceSheet": "Financial position",
@@ -35,6 +37,8 @@
     "unreachable": "The server cannot be reached. Check the connection, then try again.",
     "signedOut": "You are signed out",
     "sessionEnded": "Your session ended. Please sign in again.",
+    "sessionEndedPassword": "This account's password was just changed. Please sign in again with the new password.",
+    "sessionEndedDisabled": "Your account was deactivated by the shop owner. Ask the owner to sign in again.",
     "home": {
       "greeting": "Hello, {{name}}",
       "intro": "This is the new look of {{app}}. The other pages move over one by one.",
@@ -141,7 +145,8 @@
       "invalidField_min_len": "{{field}} must be at least {{min}} characters",
       "invalidField_not_before_start": "{{field}} cannot be before the start date",
       "invalidField_format": "{{field}} is not in the right format",
-      "invalidField_not_after_first_entry": "The opening balance date cannot be after this account's first movement ({{value}})"
+      "invalidField_not_after_first_entry": "The opening balance date cannot be after this account's first movement ({{value}})",
+      "invalidField_letters_digits": "{{field}} must contain letters and numbers"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} is already used by {{productName}}",
@@ -358,7 +363,7 @@
       "paidTooLow": "Cash received {{paidAmount}} is less than {{dueAmount}}",
       "channelPaidByPlatform": "A {{channelName}} order is paid through {{channelName}}: no split payment or credit",
       "creditCustomerRequired": "Pick a customer first for a credit sale",
-      "creditDownPaymentInvalid": "The down payment {{downPaymentAmount}} must be below the total {{totalAmount}}",
+      "creditDownPaymentInvalid": "The down payment {{downPaymentAmount}} is the total {{totalAmount}} or more, so nothing is owed. Lower the down payment, or pay in full with Cash/Non-cash",
       "creditDueDatePast": "The due date {{dueUnix}} has passed; pick today ({{todayUnix}}) or later",
       "stockExpired": "Only {{available}} {{unitName}} of {{productName}} can be sold; {{expired}} {{unitName}} more has expired ({{expiredOnUnix}}). Asked {{requested}} {{unitName}}. Write the expired stock off or fix its expiry date.",
       "rxRequired": "{{productName}} needs a prescription. Attach one first.",
@@ -383,7 +388,8 @@
       "alreadySettled": "Credit sale {{saleNo}} is already paid off",
       "overpay": "The payment {{paymentAmount}} is more than the {{outstandingAmount}} still owed",
       "paidOnFuture": "The payment date {{paidOnUnix}} is in the future",
-      "paidOnBeforeSale": "The payment date {{paidOnUnix}} is before the sale date {{saleUnix}}"
+      "paidOnBeforeSale": "The payment date {{paidOnUnix}} is before the sale date {{saleUnix}}",
+      "creditTotalZero": "The total is Rp 0: nothing can be owed, so it cannot be on credit. Finish it with Cash"
     },
     "shiftService": {
       "shiftRequired": "Open the till first before taking payment",
@@ -424,7 +430,8 @@
       "qtyNotWholeUnits": "{{quantity}} {{baseUnitName}} is not a whole number of {{unitName}} (1 {{unitName}} = {{factor}} {{baseUnitName}})",
       "skuNotFound": "No $t(glossary.product) has SKU {{sku}}",
       "importUnitNotFound": "{{productName}} (SKU {{sku}}) has no unit {{unitName}}",
-      "manufacturerCodeNotFound": "No manufacturer has code {{code}}"
+      "manufacturerCodeNotFound": "No manufacturer has code {{code}}",
+      "expiryPast": "{{productName}} already expired ({{expiryUnix}}), so it cannot be added as a new batch."
     },
     "stocktakeService": {
       "notDraft": "Stocktake {{stocktakeName}} is already {{status}} and cannot change any more",
@@ -433,7 +440,8 @@
       "writeOffPositive": "{{productName}} lot {{batchNumber}} was counted {{variance}} {{unitName}} over, so it cannot be a write-off"
     },
     "stockTransferService": {
-      "sameWarehouse": "From and to are the same warehouse ({{warehouseName}}). Pick another destination."
+      "sameWarehouse": "From and to are the same warehouse ({{warehouseName}}). Pick another destination.",
+      "lotExpired": "Batch {{batchNumber}} ({{productName}}) expired on {{expiryUnix}}, so it cannot be moved. Destroy it or return it to the supplier from the warehouse it is in."
     },
     "transferRequestService": {
       "notPending": "Request {{requestNo}} is already {{status}} and cannot be decided again",
@@ -442,7 +450,8 @@
     },
     "warehouseService": {
       "defaultNotArchivable": "{{warehouseName}} is the shop's main warehouse and cannot be archived. Make another warehouse the main one first.",
-      "noAccess": "{{userName}} has no access to warehouse {{warehouseName}}"
+      "noAccess": "{{userName}} has no access to warehouse {{warehouseName}}",
+      "hasStock": "{{warehouseName}} still holds {{quantity}} in stock across {{lotCount}} batches, so it cannot be archived. Move the stock to another warehouse first."
     },
     "categoryService": {
       "hasProducts": "Category {{categoryName}} is still used by {{productCount}} $t(glossary.products). Move them before archiving.",
@@ -452,8 +461,13 @@
       "parentInvalid": "That parent cannot be used. Pick another group."
     },
     "priceAgreementService": {
-      "exists": "{{supplierName}} already has an active price agreement for {{productName}} per {{unitName}}",
+      "exists": "{{supplierName}} already has an active price agreement for {{productName}} per {{unitName}} whose dates overlap. Change the dates, or archive the old one.",
       "datesInvalid": "Valid until ({{validUntilUnix}}) cannot be before valid from ({{validFromUnix}})"
+    },
+    "supplierService": {
+      "unpaidBills": "{{supplierName}} cannot be archived yet: {{orderCount}} restock bills are still unpaid ({{outstandingAmount}}). Pay them first.",
+      "openReturns": "{{supplierName}} cannot be archived yet: {{returnCount}} supplier returns are not finished ({{returnNo}}).",
+      "creditLeft": "{{supplierName}} cannot be archived yet: there is still {{creditAmount}} of supplier credit. Use it or cash it out first."
     },
     "productPriceTierService": {
       "tierTaken": "{{productName}} already has a bulk price from {{minQty}} {{unitName}} ({{tierPrice}})"
@@ -463,7 +477,9 @@
       "notVoidable": "Restock {{poNo}} is already {{status}}; only a draft or a sent restock can be cancelled.",
       "notEditable": "Restock {{poNo}} is already {{status}} and can no longer be edited.",
       "editHasReceipts": "Restock {{poNo}} already has a delivery, so it cannot be edited. Cancel it and create it again if needed.",
-      "unitNotPurchasable": "The unit {{unitName}} of {{productName}} cannot be used for buying."
+      "unitNotPurchasable": "The unit {{unitName}} of {{productName}} cannot be used for buying.",
+      "notClosable": "Restock {{poNo}} is {{status}}; Close PO is only for a partly received restock.",
+      "closeNothingReceived": "Nothing has been received on restock {{poNo}} yet. Cancel the restock instead."
     },
     "purchaseReceiptService": {
       "notReceivable": "Restock {{poNo}} is {{status}}; goods can only be received on a sent restock.",
@@ -474,7 +490,8 @@
       "lotConsumed": "Delivery {{receiptNo}} cannot be cancelled: lot {{batchNumber}} of {{productName}} has been used (sold, moved or counted). Use a return to the supplier.",
       "lotInStocktake": "Delivery {{receiptNo}} cannot be cancelled: lot {{batchNumber}} of {{productName}} is on a stock count in progress. Remove its line from the count first.",
       "poClosed": "Restock {{poNo}} is closed, so its deliveries cannot be cancelled.",
-      "alreadyVoided": "Delivery {{receiptNo}} is already cancelled."
+      "alreadyVoided": "Delivery {{receiptNo}} is already cancelled.",
+      "poShortClosed": "Restock {{poNo}} was closed with Close PO, so its deliveries can no longer be cancelled or changed. Use a return to the supplier."
     },
     "purchaseReturnService": {
       "notReturnable": "Restock {{poNo}} is {{status}}; only received goods can be returned.",
@@ -496,7 +513,8 @@
       "poVoided": "Restock {{poNo}} is cancelled, so it cannot be paid.",
       "overpay": "The payment of {{requestedAmount}} is more than what is still owed on restock {{poNo}} ({{outstandingAmount}}).",
       "accountRequired": "Choose the cash or bank account the money leaves.",
-      "creditShort": "{{supplierName}}'s supplier credit is only {{balanceAmount}}; {{requestedAmount}} cannot be used."
+      "creditShort": "{{supplierName}}'s supplier credit is only {{balanceAmount}}; {{requestedAmount}} cannot be used.",
+      "poDraft": "Restock {{poNo}} is still a draft (not sent to the supplier), so it cannot be paid yet."
     },
     "financeService": {
       "balanceNotZero": "Account {{accountName}} still holds {{balanceAmount}}. Empty it before archiving.",

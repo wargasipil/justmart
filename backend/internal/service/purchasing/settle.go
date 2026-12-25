@@ -47,13 +47,30 @@ func isSettled(tx *gorm.DB, po *model.PurchaseOrder) (bool, error) {
 		return false, nil
 	}
 	var items []model.PurchaseOrderItem
-	if err := tx.Select("id", "ordered_qty", "received_qty").
+	if err := tx.Select("id", "ordered_qty", "received_qty", "short_qty").
 		Where("purchase_order_id = ?", po.ID).Find(&items).Error; err != nil {
 		return false, err
 	}
 	if len(items) == 0 {
 		return false, nil
 	}
+	back, err := legacyReturnedByItem(tx, po.ID)
+	if err != nil {
+		return false, err
+	}
+	for _, it := range items {
+		// Tutup PO (card BF2): short_qty is no longer expected.
+		if int64(it.ReceivedQty)+back[it.ID] < int64(it.OrderedQty)-int64(it.ShortQty) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// legacyReturnedByItem is the qty (BASE units) each line of order poID sent
+// back through the OLD one-step return, which pulls received_qty down (a
+// supplier return, card RT1, does not). Shared by isSettled and Tutup PO.
+func legacyReturnedByItem(tx *gorm.DB, poID string) (map[string]int64, error) {
 	type returned struct {
 		PurchaseOrderItemID string
 		Qty                 int64
@@ -62,7 +79,7 @@ func isSettled(tx *gorm.DB, po *model.PurchaseOrder) (bool, error) {
 	if err := tx.Model(&model.PurchaseReturnItem{}).
 		Select("purchase_order_item_id, SUM(qty) AS qty").
 		Where("purchase_order_item_id IN (?)",
-			tx.Model(&model.PurchaseOrderItem{}).Select("id").Where("purchase_order_id = ?", po.ID)).
+			tx.Model(&model.PurchaseOrderItem{}).Select("id").Where("purchase_order_id = ?", poID)).
 		// Only the old one-step return pulls received_qty down; a supplier
 		// return (card RT1, is_legacy = false) leaves it as received, so
 		// its qty must not be counted again (nor a Disiapkan / Batal one).
@@ -70,18 +87,13 @@ func isSettled(tx *gorm.DB, po *model.PurchaseOrder) (bool, error) {
 			tx.Model(&model.PurchaseReturn{}).Select("id").Where("is_legacy = ?", true)).
 		Group("purchase_order_item_id").
 		Scan(&rows).Error; err != nil {
-		return false, err
+		return nil, err
 	}
 	back := make(map[string]int64, len(rows))
 	for _, r := range rows {
 		back[r.PurchaseOrderItemID] = r.Qty
 	}
-	for _, it := range items {
-		if int64(it.ReceivedQty)+back[it.ID] < int64(it.OrderedQty) {
-			return false, nil
-		}
-	}
-	return true, nil
+	return back, nil
 }
 
 // closeIfSettled closes po (row already locked by the caller) when it is done,

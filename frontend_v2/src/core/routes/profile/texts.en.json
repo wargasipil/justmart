@@ -26,7 +26,7 @@
   "security": "Security",
   "securityText": "Use a password you do not use anywhere else",
   "password": "Password",
-  "passwordHelp": "At least 8 characters",
+  "passwordHelp": "At least 8 characters, letters and numbers",
   "changePassword": "Change password",
   "sessions": "Signed-in devices",
   "sessionsHelp": "Devices signed in with this account",
@@ -41,7 +41,7 @@
   "signedOutAll_other": "Signed out of {{count}} devices",
   "signOut": "Sign out",
   "pw": {
-    "text": "You stay signed in on this device.",
+    "text": "You stay signed in on this device; other devices signed in with this account are signed out.",
     "current": "Current password",
     "new": "New password",
     "repeat": "Repeat the new password",
@@ -59,7 +59,7 @@
       "rules": "The new password does not meet every check yet",
       "repeat": "Does not match the new password"
     },
-    "changed": "Password changed"
+    "changed": "Password changed. Other devices signed in with this account were signed out."
   },
   "warehouseCard": "Warehouse",
   "warehouseCardText": "Saved to your account, on every device",

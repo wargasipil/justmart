@@ -80,6 +80,11 @@ func (p *PurchasePayments) PayPurchase(
 		if po.Status == poStatusVoided {
 			return errPOVoided(po)
 		}
+		// A Draf order is not sent yet: there is nothing to pay on it (the
+		// screens hide Bayar on a draft; the server says so too).
+		if po.Status == poStatusDraft {
+			return errPODraft(po)
+		}
 		if req.Msg.Amount > po.OrderedTotal-po.PaidAmount-po.ReturnedAmount {
 			return errOverpay(po, req.Msg.Amount)
 		}

@@ -81,9 +81,10 @@ export function chipCounts(c: ChipCounts | undefined): Record<Quick, number> {
 // returned), never below 0 (a negative one is the supplier's credit).
 export const owedOf = (o: PurchaseOrder): bigint => (o.outstanding > 0n ? o.outstanding : 0n);
 
-// The ordered / received amounts in BASE units (what the server keeps).
-export const orderedQty = (o: PurchaseOrder) => o.items.reduce((s, it) => s + it.orderedQty, 0);
-export const receivedQty = (o: PurchaseOrder) => o.items.reduce((s, it) => s + Math.min(it.receivedQty, it.orderedQty), 0);
+// The ordered / received amounts in BASE units (what the server keeps). A
+// Tutup PO's short_qty is no longer expected (card BF2).
+export const orderedQty = (o: PurchaseOrder) => o.items.reduce((s, it) => s + it.orderedQty - it.shortQty, 0);
+export const receivedQty = (o: PurchaseOrder) => o.items.reduce((s, it) => s + Math.min(it.receivedQty, it.orderedQty - it.shortQty), 0);
 
 // needsAction mirrors the server's "Perlu tindakan": a draft, goods to come,
 // or received and still owed.

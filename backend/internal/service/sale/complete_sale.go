@@ -142,10 +142,18 @@ func (s *SaleService) completeTx(ctx context.Context, tx *gorm.DB, caller auth.P
 		}
 
 		// Credit sale ("Tempo"): a known customer, a due date from today on,
-		// and a down payment below the total. Only the down payment is taken
-		// now, so a cash credit sale needs paid_amount >= down_payment.
+		// and a down payment from 0 (none, the usual case) up to below the
+		// total. Only the down payment is taken now, so a cash credit sale
+		// needs paid_amount >= down_payment. A sale of Rp 0 owes nothing, so
+		// it cannot be Tempo: it gets its own error (card TP1), not "the down
+		// payment must be below the total" for a down payment of 0.
 		var dueDate string
 		if credit {
+			if sale.Total <= 0 {
+				return saleErr(connect.CodeFailedPrecondition, "sale.credit_total_zero", &posifacev1.SaleServiceErr{
+					Error: &posifacev1.SaleServiceErr_CreditTotalZero{CreditTotalZero: &posifacev1.CreditTotalZeroErr{}},
+				})
+			}
 			if common.Deref(sale.CustomerID) == "" {
 				return saleErr(connect.CodeFailedPrecondition, "sale.credit_customer_required", &posifacev1.SaleServiceErr{
 					Error: &posifacev1.SaleServiceErr_CreditCustomerRequired{CreditCustomerRequired: &posifacev1.CreditCustomerRequiredErr{}},

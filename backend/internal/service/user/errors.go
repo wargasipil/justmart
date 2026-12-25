@@ -29,6 +29,31 @@ func errPasswordShort(token, field string) *connect.Error {
 	return errs.Invalid(token, &errorifacev1.InvalidFieldErr{Field: field, Rule: "min_len", Min: MinPasswordLen})
 }
 
+// checkNewPassword is THE password rule (card BF2, v2.1.1), the same for a
+// new user, the owner setting one, Profil and /reset: at least
+// MinPasswordLen characters, with letters AND numbers. Up to v2.1.0 the
+// server only checked the length (the owner's dialog likewise), while Profil
+// and /reset also asked for letters and numbers. shortToken / weakToken are
+// the caller's tokens (user.*, auth.*, password_reset.*).
+func checkNewPassword(pw, shortToken, weakToken, field string) error {
+	if len(pw) < MinPasswordLen {
+		return errPasswordShort(shortToken, field)
+	}
+	var letter, digit bool
+	for _, r := range pw {
+		switch {
+		case r >= '0' && r <= '9':
+			digit = true
+		case (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z'):
+			letter = true
+		}
+	}
+	if !letter || !digit {
+		return errs.Invalid(weakToken, &errorifacev1.InvalidFieldErr{Field: field, Rule: "letters_digits"})
+	}
+	return nil
+}
+
 func errUserIDRequired() *connect.Error { return errs.Required("user.id_required", "user_id") }
 
 func errUserNotFound(id string) *connect.Error {

@@ -73,19 +73,9 @@ func TestV2Dash_CashierProfileOnPhone(t *testing.T) {
 		t.Fatalf("after Gelap the page theme is %q, want dark", theme)
 	}
 
-	// Ganti kata sandi.
-	const newPassword = "Baru12345"
-	p.TestID("prof-password").Click()
-	dlg := p.Role("dialog", "Ganti kata sandi")
-	san_e2e.Expect(dlg).ToBeVisible()
-	dlg.TestID("prof-current").Fill(u.Password)
-	dlg.TestID("prof-new").Fill(newPassword)
-	dlg.Label("Ulangi kata sandi baru").Fill(newPassword)
-	dlg.Role("button", "Ganti kata sandi").Click()
-	san_e2e.Expect(p.Text("Kata sandi diganti")).ToBeVisible()
-	san_e2e.Expect(dlg).ToBeHidden()
-
 	// Keluar dari semua: the other devices are signed out, this one stays.
+	// (Before the password change: since v2.1.1 a new password itself signs
+	// the other devices out, BF2.)
 	san_e2e.Expect(p.TestID("prof-devices")).ToHaveText("2 perangkat")
 	// (The fixed bottom bar would cover it at the viewport's edge.)
 	p.Evaluate(`[...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Keluar dari semua").scrollIntoView({block: "center"})`, nil)
@@ -100,6 +90,19 @@ func TestV2Dash_CashierProfileOnPhone(t *testing.T) {
 		connect.NewRequest(&userv1.RefreshRequest{RefreshToken: other.Refresh})); err == nil {
 		t.Fatal("the other device can still refresh its session after Keluar dari semua")
 	}
+
+	// Ganti kata sandi: this device stays signed in.
+	const newPassword = "Baru12345"
+	p.TestID("prof-password").Click()
+	dlg := p.Role("dialog", "Ganti kata sandi")
+	san_e2e.Expect(dlg).ToBeVisible()
+	dlg.TestID("prof-current").Fill(u.Password)
+	dlg.TestID("prof-new").Fill(newPassword)
+	dlg.Label("Ulangi kata sandi baru").Fill(newPassword)
+	dlg.Role("button", "Ganti kata sandi").Click()
+	san_e2e.Expect(p.Text("/^Kata sandi diganti/").First()).ToBeVisible()
+	san_e2e.Expect(dlg).ToBeHidden()
+	san_e2e.Expect(p.TestID("prof-devices")).ToHaveText("1 perangkat")
 	if _, err := s.Clients(Tokens{}).Auth.Refresh(context.Background(),
 		connect.NewRequest(&userv1.RefreshRequest{RefreshToken: phone.Refresh})); err != nil {
 		t.Fatalf("this device was signed out too: %v", err)

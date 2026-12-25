@@ -147,6 +147,9 @@ message ChangePasswordRequest {
   string user_id = 1;
   string old_password = 2;
   string new_password = 3;
+  // The caller's own refresh token (own password change only): this device
+  // stays signed in, every other session of the account is signed out.
+  string refresh_token = 4;
 }
 message ChangePasswordResponse {}
 

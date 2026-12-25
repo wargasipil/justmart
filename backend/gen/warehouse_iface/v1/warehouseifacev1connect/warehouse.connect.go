@@ -51,6 +51,9 @@ const (
 	// WarehouseServiceArchiveWarehouseProcedure is the fully-qualified name of the WarehouseService's
 	// ArchiveWarehouse RPC.
 	WarehouseServiceArchiveWarehouseProcedure = "/warehouse_iface.v1.WarehouseService/ArchiveWarehouse"
+	// WarehouseServiceUnarchiveWarehouseProcedure is the fully-qualified name of the WarehouseService's
+	// UnarchiveWarehouse RPC.
+	WarehouseServiceUnarchiveWarehouseProcedure = "/warehouse_iface.v1.WarehouseService/UnarchiveWarehouse"
 	// WarehouseServiceGrantWarehouseAccessProcedure is the fully-qualified name of the
 	// WarehouseService's GrantWarehouseAccess RPC.
 	WarehouseServiceGrantWarehouseAccessProcedure = "/warehouse_iface.v1.WarehouseService/GrantWarehouseAccess"
@@ -79,6 +82,9 @@ type WarehouseServiceClient interface {
 	CreateWarehouse(context.Context, *connect.Request[v1.CreateWarehouseRequest]) (*connect.Response[v1.CreateWarehouseResponse], error)
 	UpdateWarehouse(context.Context, *connect.Request[v1.UpdateWarehouseRequest]) (*connect.Response[v1.UpdateWarehouseResponse], error)
 	ArchiveWarehouse(context.Context, *connect.Request[v1.ArchiveWarehouseRequest]) (*connect.Response[v1.ArchiveWarehouseResponse], error)
+	// UnarchiveWarehouse puts an archived warehouse back in use ("Aktifkan
+	// lagi"); same roles as ArchiveWarehouse.
+	UnarchiveWarehouse(context.Context, *connect.Request[v1.UnarchiveWarehouseRequest]) (*connect.Response[v1.UnarchiveWarehouseResponse], error)
 	// GrantWarehouseAccess / RevokeWarehouseAccess manage the user_warehouses join.
 	GrantWarehouseAccess(context.Context, *connect.Request[v1.GrantWarehouseAccessRequest]) (*connect.Response[v1.GrantWarehouseAccessResponse], error)
 	RevokeWarehouseAccess(context.Context, *connect.Request[v1.RevokeWarehouseAccessRequest]) (*connect.Response[v1.RevokeWarehouseAccessResponse], error)
@@ -140,6 +146,12 @@ func NewWarehouseServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(warehouseServiceMethods.ByName("ArchiveWarehouse")),
 			connect.WithClientOptions(opts...),
 		),
+		unarchiveWarehouse: connect.NewClient[v1.UnarchiveWarehouseRequest, v1.UnarchiveWarehouseResponse](
+			httpClient,
+			baseURL+WarehouseServiceUnarchiveWarehouseProcedure,
+			connect.WithSchema(warehouseServiceMethods.ByName("UnarchiveWarehouse")),
+			connect.WithClientOptions(opts...),
+		),
 		grantWarehouseAccess: connect.NewClient[v1.GrantWarehouseAccessRequest, v1.GrantWarehouseAccessResponse](
 			httpClient,
 			baseURL+WarehouseServiceGrantWarehouseAccessProcedure,
@@ -187,6 +199,7 @@ type warehouseServiceClient struct {
 	createWarehouse           *connect.Client[v1.CreateWarehouseRequest, v1.CreateWarehouseResponse]
 	updateWarehouse           *connect.Client[v1.UpdateWarehouseRequest, v1.UpdateWarehouseResponse]
 	archiveWarehouse          *connect.Client[v1.ArchiveWarehouseRequest, v1.ArchiveWarehouseResponse]
+	unarchiveWarehouse        *connect.Client[v1.UnarchiveWarehouseRequest, v1.UnarchiveWarehouseResponse]
 	grantWarehouseAccess      *connect.Client[v1.GrantWarehouseAccessRequest, v1.GrantWarehouseAccessResponse]
 	revokeWarehouseAccess     *connect.Client[v1.RevokeWarehouseAccessRequest, v1.RevokeWarehouseAccessResponse]
 	listUserWarehouses        *connect.Client[v1.ListUserWarehousesRequest, v1.ListUserWarehousesResponse]
@@ -223,6 +236,11 @@ func (c *warehouseServiceClient) UpdateWarehouse(ctx context.Context, req *conne
 // ArchiveWarehouse calls warehouse_iface.v1.WarehouseService.ArchiveWarehouse.
 func (c *warehouseServiceClient) ArchiveWarehouse(ctx context.Context, req *connect.Request[v1.ArchiveWarehouseRequest]) (*connect.Response[v1.ArchiveWarehouseResponse], error) {
 	return c.archiveWarehouse.CallUnary(ctx, req)
+}
+
+// UnarchiveWarehouse calls warehouse_iface.v1.WarehouseService.UnarchiveWarehouse.
+func (c *warehouseServiceClient) UnarchiveWarehouse(ctx context.Context, req *connect.Request[v1.UnarchiveWarehouseRequest]) (*connect.Response[v1.UnarchiveWarehouseResponse], error) {
+	return c.unarchiveWarehouse.CallUnary(ctx, req)
 }
 
 // GrantWarehouseAccess calls warehouse_iface.v1.WarehouseService.GrantWarehouseAccess.
@@ -263,6 +281,9 @@ type WarehouseServiceHandler interface {
 	CreateWarehouse(context.Context, *connect.Request[v1.CreateWarehouseRequest]) (*connect.Response[v1.CreateWarehouseResponse], error)
 	UpdateWarehouse(context.Context, *connect.Request[v1.UpdateWarehouseRequest]) (*connect.Response[v1.UpdateWarehouseResponse], error)
 	ArchiveWarehouse(context.Context, *connect.Request[v1.ArchiveWarehouseRequest]) (*connect.Response[v1.ArchiveWarehouseResponse], error)
+	// UnarchiveWarehouse puts an archived warehouse back in use ("Aktifkan
+	// lagi"); same roles as ArchiveWarehouse.
+	UnarchiveWarehouse(context.Context, *connect.Request[v1.UnarchiveWarehouseRequest]) (*connect.Response[v1.UnarchiveWarehouseResponse], error)
 	// GrantWarehouseAccess / RevokeWarehouseAccess manage the user_warehouses join.
 	GrantWarehouseAccess(context.Context, *connect.Request[v1.GrantWarehouseAccessRequest]) (*connect.Response[v1.GrantWarehouseAccessResponse], error)
 	RevokeWarehouseAccess(context.Context, *connect.Request[v1.RevokeWarehouseAccessRequest]) (*connect.Response[v1.RevokeWarehouseAccessResponse], error)
@@ -320,6 +341,12 @@ func NewWarehouseServiceHandler(svc WarehouseServiceHandler, opts ...connect.Han
 		connect.WithSchema(warehouseServiceMethods.ByName("ArchiveWarehouse")),
 		connect.WithHandlerOptions(opts...),
 	)
+	warehouseServiceUnarchiveWarehouseHandler := connect.NewUnaryHandler(
+		WarehouseServiceUnarchiveWarehouseProcedure,
+		svc.UnarchiveWarehouse,
+		connect.WithSchema(warehouseServiceMethods.ByName("UnarchiveWarehouse")),
+		connect.WithHandlerOptions(opts...),
+	)
 	warehouseServiceGrantWarehouseAccessHandler := connect.NewUnaryHandler(
 		WarehouseServiceGrantWarehouseAccessProcedure,
 		svc.GrantWarehouseAccess,
@@ -370,6 +397,8 @@ func NewWarehouseServiceHandler(svc WarehouseServiceHandler, opts ...connect.Han
 			warehouseServiceUpdateWarehouseHandler.ServeHTTP(w, r)
 		case WarehouseServiceArchiveWarehouseProcedure:
 			warehouseServiceArchiveWarehouseHandler.ServeHTTP(w, r)
+		case WarehouseServiceUnarchiveWarehouseProcedure:
+			warehouseServiceUnarchiveWarehouseHandler.ServeHTTP(w, r)
 		case WarehouseServiceGrantWarehouseAccessProcedure:
 			warehouseServiceGrantWarehouseAccessHandler.ServeHTTP(w, r)
 		case WarehouseServiceRevokeWarehouseAccessProcedure:
@@ -413,6 +442,10 @@ func (UnimplementedWarehouseServiceHandler) UpdateWarehouse(context.Context, *co
 
 func (UnimplementedWarehouseServiceHandler) ArchiveWarehouse(context.Context, *connect.Request[v1.ArchiveWarehouseRequest]) (*connect.Response[v1.ArchiveWarehouseResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("warehouse_iface.v1.WarehouseService.ArchiveWarehouse is not implemented"))
+}
+
+func (UnimplementedWarehouseServiceHandler) UnarchiveWarehouse(context.Context, *connect.Request[v1.UnarchiveWarehouseRequest]) (*connect.Response[v1.UnarchiveWarehouseResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("warehouse_iface.v1.WarehouseService.UnarchiveWarehouse is not implemented"))
 }
 
 func (UnimplementedWarehouseServiceHandler) GrantWarehouseAccess(context.Context, *connect.Request[v1.GrantWarehouseAccessRequest]) (*connect.Response[v1.GrantWarehouseAccessResponse], error) {

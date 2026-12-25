@@ -77,6 +77,8 @@ export function PaymentBox({ pay }: { pay: PosPayment }) {
     { value: "credit", label: t(`${K}payCredit`), icon: <CalendarClockIcon /> },
   ];
   const e = pay.creditErrors;
+  // a down payment of the total or more: said in full width, with the way out
+  const tooHigh = e.downPayment?.key === "downPaymentTooHigh";
   return (
     <Box data-testid="pos-payment">
       <ModeButtons<Mode> items={modes} value={pay.mode} onChange={pay.setMode} label={t(`${K}payLabel`)} />
@@ -91,6 +93,11 @@ export function PaymentBox({ pay }: { pay: PosPayment }) {
           {e.customer && (
             <Text textStyle="sm" color="red.fg">
               {say(e.customer)}
+            </Text>
+          )}
+          {e.total && (
+            <Text textStyle="sm" color="red.fg" data-testid="pos-credit-zero">
+              {say(e.total)}
             </Text>
           )}
           <SimpleGrid columns={2} gap="3">
@@ -112,16 +119,26 @@ export function PaymentBox({ pay }: { pay: PosPayment }) {
                 {t(`${K}downPayment`)}
               </Field.Label>
               <MoneyInput value={pay.downPayment} onValueChange={({ value }) => pay.setDownPayment(value)} data-testid="pos-down" />
-              <Field.ErrorText>{say(e.downPayment)}</Field.ErrorText>
+              {!tooHigh && <Field.ErrorText data-testid="pos-down-error">{say(e.downPayment)}</Field.ErrorText>}
             </Field.Root>
           </SimpleGrid>
+          {tooHigh && (
+            <Stack gap="2" align="flex-start" data-testid="pos-down-error">
+              <Text textStyle="sm" color="red.fg">
+                {say(e.downPayment)}
+              </Text>
+              <Button size="sm" variant="outline" onClick={pay.payInFull} data-testid="pos-pay-full">
+                {t(`${K}payInFull`)}
+              </Button>
+            </Stack>
+          )}
           <Flex justify="space-between" textStyle="sm">
             <Text color="ink.muted">{t(`${K}owed`)}</Text>
             <Text fontWeight="semibold" color="orange.fg" fontVariantNumeric="tabular-nums" data-testid="pos-owed">
               {money(creditOwed({ total: pay.total, downPayment: pay.downPayment }), lang)}
             </Text>
           </Flex>
-          {(pay.downPayment ?? 0) > 0 && (
+          {(pay.downPayment ?? 0) > 0 && !tooHigh && (
             <>
               <ModeButtons<PayMode>
                 items={[

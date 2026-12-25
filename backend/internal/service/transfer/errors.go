@@ -40,6 +40,16 @@ func errRequestSameWarehouse(db *gorm.DB, id string) *connect.Error {
 	})
 }
 
+// errLotExpired: the lot is past its expiry, so it is not moved.
+func errLotExpired(db *gorm.DB, b *model.Batch) *connect.Error {
+	return errs.New(connect.CodeFailedPrecondition, "transfer.lot_expired", &warehouseifacev1.StockTransferServiceErr{
+		Error: &warehouseifacev1.StockTransferServiceErr_LotExpired{LotExpired: &warehouseifacev1.ExpiredLotTransferErr{
+			BatchId: b.ID, BatchNumber: b.BatchNumber, ProductName: common.ProductNameOf(db, b.ProductID),
+			ExpiryUnix: b.ExpiryDate.Unix(),
+		}},
+	})
+}
+
 func errLinesRequired() *connect.Error {
 	return errs.Required("transfer.lines_required", "lines")
 }

@@ -88,6 +88,8 @@ func (s *ProductService) enrichStock(
 		UnitCost    int64  `gorm:"column:unit_cost_price"`
 		PpnEnabled  bool   `gorm:"column:ppn_enabled"`
 		PpnRate     int32  `gorm:"column:ppn_rate"`
+		ItemID      string `gorm:"column:item_id"`
+		OrderID     string `gorm:"column:order_id"`
 	}
 	var orderRows []orderRow
 	if err := s.db.WithContext(ctx).
@@ -95,7 +97,8 @@ func (s *ProductService) enrichStock(
 		Select("poi.product_id AS product_id, poi.ordered_qty AS ordered_qty, "+
 			"poi.received_qty AS received_qty, poi.subtotal AS subtotal, "+
 			"poi.unit_cost_price AS unit_cost_price, "+
-			"po.ppn_enabled AS ppn_enabled, po.ppn_rate AS ppn_rate").
+			"po.ppn_enabled AS ppn_enabled, po.ppn_rate AS ppn_rate, "+
+			"poi.id AS item_id, po.id AS order_id").
 		Joins("JOIN purchase_orders po ON po.id = poi.purchase_order_id").
 		Where("poi.product_id IN ? AND po.status NOT IN ?", ids,
 			[]string{common.POStatusVoided, common.POStatusClosed, common.POStatusReceived}).
@@ -104,6 +107,16 @@ func (s *ProductService) enrichStock(
 	}
 	onOrder := make(map[string]int64, len(orderRows))
 	onOrderValue := make(map[string]int64, len(orderRows))
+	// Each line's share of its order's discount (card BF2), the same
+	// derivation CreateReceipt stamps on the lot.
+	orderIDs := make([]string, 0, len(orderRows))
+	for _, r := range orderRows {
+		orderIDs = append(orderIDs, r.OrderID)
+	}
+	cartShares, err := common.CartDiscountSharesFor(s.db.WithContext(ctx), orderIDs)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
 	for _, r := range orderRows {
 		outstanding := r.OrderedQty - r.ReceivedQty
 		if outstanding <= 0 {
@@ -115,7 +128,7 @@ func (s *ProductService) enrichStock(
 			ppnRate = r.PpnRate
 		}
 		onOrderValue[r.ProductID] +=
-			outstanding * common.NetUnitCost(r.Subtotal, r.OrderedQty, r.UnitCost, ppnRate)
+			outstanding * common.NetUnitCost(r.Subtotal-cartShares[r.ItemID], r.OrderedQty, r.UnitCost, ppnRate)
 	}
 
 	for _, md := range meds {

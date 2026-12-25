@@ -47,7 +47,8 @@
     "duplicate": "Duplicate",
     "print": "Print PO",
     "return": "Return goods",
-    "cancel": "Cancel PO"
+    "cancel": "Cancel PO",
+    "close": "Close PO"
   },
   "actOf": "{{action}} {{no}}",
   "rowMenu": "Actions for {{no}}",
@@ -100,7 +101,8 @@
     "each": "/ item",
     "of": "{{got}} / {{count}} received",
     "maker": "Manufacturer",
-    "perBase": "= {{amount}} / base unit"
+    "perBase": "= {{amount}} / base unit",
+    "short": "{{qty}} not coming"
   },
   "lineLabel": "{{what}} {{name}}",
   "form": {
@@ -166,5 +168,16 @@
     "done": "Return of {{amount}} from {{no}} recorded"
   },
   "saved": "{{no}} saved",
-  "searchEverywhere": "Search every status & all time"
+  "searchEverywhere": "Search every status & all time",
+  "closeTitle": "Close {{no}}?",
+  "closeText": "The goods that have not come are no longer expected. The bill becomes only what was received; payments already made stay.",
+  "closeNotComing": "Not coming",
+  "closeBill": "Bill: {{from}} → {{to}}",
+  "closeOwed": "Still to pay: {{amount}}",
+  "closeOverpaid": "Paid {{amount}} too much: kept as supplier credit on this PO",
+  "closeReason": "Reason",
+  "closeReasonRequired": "Fill in the reason first, e.g. \"the supplier ran out\".",
+  "closed": "{{no}} closed",
+  "shortClosed": "Closed",
+  "shortClosedValue": "{{date}} · {{reason}}"
 }

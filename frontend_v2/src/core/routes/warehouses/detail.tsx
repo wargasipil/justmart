@@ -1,6 +1,6 @@
 import { type DetailActions, type DetailTabTree, icons } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ArchiveIcon, ArrowLeftRightIcon, BoxesIcon, ClipboardCheckIcon, HistoryIcon, LayoutGridIcon, PillIcon, StarIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, BoxesIcon, ClipboardCheckIcon, HistoryIcon, LayoutGridIcon, PillIcon, StarIcon } from "lucide-react";
 
 import type { Warehouse } from "@gen/warehouse_iface/v1/warehouse_pb";
 
@@ -40,15 +40,17 @@ export interface HeaderHandlers {
   edit(): void;
   makeMain(): void;
   archive(): void;
+  unarchive(): void;
 }
 
 // headerActions: Pindahkan stok is the solid main action, Mulai opname the
 // outline one (on phones: the bottom bar, Opname left, Pindahkan right); Ubah,
 // Jadikan gudang utama and Arsipkan (red, asks first) sit in "...". The main
-// warehouse has no "make main" nor archive; an archived one only edits.
+// warehouse has no "make main" nor archive; an archived one edits and has
+// Aktifkan lagi as its main action.
 export function headerActions(t: TFunction, w: Warehouse, h: HeaderHandlers): DetailActions {
   const edit = { value: "edit", label: t(`${k}row.edit`), icon: <icons.edit />, onSelect: h.edit };
-  if (!w.active) return { more: [edit] };
+  if (!w.active) return { main: { value: "unarchive", label: t(`${k}row.unarchive`), icon: <ArchiveRestoreIcon />, onSelect: h.unarchive }, more: [edit] };
   return {
     main: { value: "move", label: t(`${k}move`), icon: <ArrowLeftRightIcon />, onSelect: h.move },
     others: [{ value: "count", label: t(`${k}detail.startCount`), icon: <ClipboardCheckIcon />, onSelect: h.count }],

@@ -38,7 +38,8 @@
     "open": "Buka detail",
     "edit": "Ubah",
     "makeMain": "Jadikan gudang utama",
-    "archive": "Arsipkan"
+    "archive": "Arsipkan",
+    "unarchive": "Aktifkan lagi"
   },
   "makeMain": {
     "title": "Jadikan {{name}} gudang utama?",
@@ -55,6 +56,12 @@
     "mainHint": "Jadikan gudang lain sebagai gudang utama dulu.",
     "stock": "Pindahkan dulu semua stok {{name}}",
     "stockHint": "Gudang hanya bisa diarsipkan saat kosong."
+  },
+  "unarchive": {
+    "title": "Aktifkan lagi {{name}}?",
+    "text": "Gudang muncul lagi di daftar dan bisa dipakai untuk penjualan, restok dan pindah stok. Pengguna yang punya akses tetap punya akses.",
+    "confirm": "Aktifkan lagi",
+    "done": "{{name}} aktif lagi"
   },
   "form": {
     "addTitle": "Tambah gudang",

@@ -2,7 +2,10 @@ package user
 
 import (
 	"context"
+	"time"
+
 	"github.com/justmart/backend/internal/errs"
+	"gorm.io/gorm"
 
 	"connectrpc.com/connect"
 
@@ -18,8 +21,8 @@ func (s *UserService) ChangePassword(
 	if err != nil {
 		return nil, err
 	}
-	if len(req.Msg.NewPassword) < MinPasswordLen {
-		return nil, errPasswordShort("auth.password_too_short", "next")
+	if err := checkNewPassword(req.Msg.NewPassword, "auth.password_too_short", "auth.password_weak", "next"); err != nil {
+		return nil, err
 	}
 
 	targetID := req.Msg.UserId
@@ -47,8 +50,30 @@ func (s *UserService) ChangePassword(
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
-	if err := s.db.WithContext(ctx).Model(target).Update("password_hash", hash).Error; err != nil {
+	// A new password ends the account's other sessions (card BF2): every
+	// device is signed out, except the one changing its OWN password (its
+	// refresh token names its family, which is kept; its access token is
+	// cut too and refreshes silently). The owner setting someone else's
+	// password signs that person out everywhere.
+	now := time.Now()
+	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(target).Update("password_hash", hash).Error; err != nil {
+			return err
+		}
+		keep := ""
+		if isSelf {
+			f, err := auth.FamilyOfToken(tx, target.ID, req.Msg.RefreshToken)
+			if err != nil {
+				return err
+			}
+			keep = f
+		}
+		_, err := auth.RevokeUserFamilies(tx, target.ID, keep, auth.RevokePasswordChanged, now)
+		return err
+	})
+	if err != nil {
 		return nil, connect.NewError(connect.CodeInternal, err)
 	}
+	s.cutAccess(target.ID, now)
 	return connect.NewResponse(&userifacev1.ChangePasswordResponse{}), nil
 }

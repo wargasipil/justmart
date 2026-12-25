@@ -2255,6 +2255,68 @@ func (x *ManufacturerCodeNotFoundErr) GetCode() string {
 	return ""
 }
 
+// BatchExpiryPastErr: a new lot whose expiry is already before today, refused
+// in a pharmacy like Terima barang refuses it (token batch.expiry_past).
+type BatchExpiryPastErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	ProductName   string                 `protobuf:"bytes,2,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ExpiryUnix    int64                  `protobuf:"varint,3,opt,name=expiry_unix,json=expiryUnix,proto3" json:"expiry_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchExpiryPastErr) Reset() {
+	*x = BatchExpiryPastErr{}
+	mi := &file_inventory_iface_v1_batch_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchExpiryPastErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchExpiryPastErr) ProtoMessage() {}
+
+func (x *BatchExpiryPastErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_batch_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchExpiryPastErr.ProtoReflect.Descriptor instead.
+func (*BatchExpiryPastErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_batch_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *BatchExpiryPastErr) GetProductId() string {
+	if x != nil {
+		return x.ProductId
+	}
+	return ""
+}
+
+func (x *BatchExpiryPastErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *BatchExpiryPastErr) GetExpiryUnix() int64 {
+	if x != nil {
+		return x.ExpiryUnix
+	}
+	return 0
+}
+
 type BatchServiceErr struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Error:
@@ -2265,6 +2327,7 @@ type BatchServiceErr struct {
 	//	*BatchServiceErr_SkuNotFound
 	//	*BatchServiceErr_ImportUnitNotFound
 	//	*BatchServiceErr_ManufacturerCodeNotFound
+	//	*BatchServiceErr_ExpiryPast
 	Error         isBatchServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2272,7 +2335,7 @@ type BatchServiceErr struct {
 
 func (x *BatchServiceErr) Reset() {
 	*x = BatchServiceErr{}
-	mi := &file_inventory_iface_v1_batch_proto_msgTypes[29]
+	mi := &file_inventory_iface_v1_batch_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2284,7 +2347,7 @@ func (x *BatchServiceErr) String() string {
 func (*BatchServiceErr) ProtoMessage() {}
 
 func (x *BatchServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_inventory_iface_v1_batch_proto_msgTypes[29]
+	mi := &file_inventory_iface_v1_batch_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2297,7 +2360,7 @@ func (x *BatchServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchServiceErr.ProtoReflect.Descriptor instead.
 func (*BatchServiceErr) Descriptor() ([]byte, []int) {
-	return file_inventory_iface_v1_batch_proto_rawDescGZIP(), []int{29}
+	return file_inventory_iface_v1_batch_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BatchServiceErr) GetError() isBatchServiceErr_Error {
@@ -2361,6 +2424,15 @@ func (x *BatchServiceErr) GetManufacturerCodeNotFound() *ManufacturerCodeNotFoun
 	return nil
 }
 
+func (x *BatchServiceErr) GetExpiryPast() *BatchExpiryPastErr {
+	if x != nil {
+		if x, ok := x.Error.(*BatchServiceErr_ExpiryPast); ok {
+			return x.ExpiryPast
+		}
+	}
+	return nil
+}
+
 type isBatchServiceErr_Error interface {
 	isBatchServiceErr_Error()
 }
@@ -2389,6 +2461,10 @@ type BatchServiceErr_ManufacturerCodeNotFound struct {
 	ManufacturerCodeNotFound *ManufacturerCodeNotFoundErr `protobuf:"bytes,6,opt,name=manufacturer_code_not_found,json=manufacturerCodeNotFound,proto3,oneof"`
 }
 
+type BatchServiceErr_ExpiryPast struct {
+	ExpiryPast *BatchExpiryPastErr `protobuf:"bytes,7,opt,name=expiry_past,json=expiryPast,proto3,oneof"`
+}
+
 func (*BatchServiceErr_ExpiryRequired) isBatchServiceErr_Error() {}
 
 func (*BatchServiceErr_ExpiryUnchanged) isBatchServiceErr_Error() {}
@@ -2400,6 +2476,8 @@ func (*BatchServiceErr_SkuNotFound) isBatchServiceErr_Error() {}
 func (*BatchServiceErr_ImportUnitNotFound) isBatchServiceErr_Error() {}
 
 func (*BatchServiceErr_ManufacturerCodeNotFound) isBatchServiceErr_Error() {}
+
+func (*BatchServiceErr_ExpiryPast) isBatchServiceErr_Error() {}
 
 var File_inventory_iface_v1_batch_proto protoreflect.FileDescriptor
 
@@ -2590,14 +2668,22 @@ const file_inventory_iface_v1_batch_proto_rawDesc = "" +
 	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1b\n" +
 	"\tunit_name\x18\x03 \x01(\tR\bunitName\"1\n" +
 	"\x1bManufacturerCodeNotFoundErr\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\tR\x04code\"\xb7\x04\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"w\n" +
+	"\x12BatchExpiryPastErr\x12\x1d\n" +
+	"\n" +
+	"product_id\x18\x01 \x01(\tR\tproductId\x12!\n" +
+	"\fproduct_name\x18\x02 \x01(\tR\vproductName\x12\x1f\n" +
+	"\vexpiry_unix\x18\x03 \x01(\x03R\n" +
+	"expiryUnix\"\x82\x05\n" +
 	"\x0fBatchServiceErr\x12P\n" +
 	"\x0fexpiry_required\x18\x01 \x01(\v2%.inventory_iface.v1.ExpiryRequiredErrH\x00R\x0eexpiryRequired\x12S\n" +
 	"\x10expiry_unchanged\x18\x02 \x01(\v2&.inventory_iface.v1.ExpiryUnchangedErrH\x00R\x0fexpiryUnchanged\x12X\n" +
 	"\x13qty_not_whole_units\x18\x03 \x01(\v2'.inventory_iface.v1.QtyNotWholeUnitsErrH\x00R\x10qtyNotWholeUnits\x12H\n" +
 	"\rsku_not_found\x18\x04 \x01(\v2\".inventory_iface.v1.SkuNotFoundErrH\x00R\vskuNotFound\x12^\n" +
 	"\x15import_unit_not_found\x18\x05 \x01(\v2).inventory_iface.v1.ImportUnitNotFoundErrH\x00R\x12importUnitNotFound\x12p\n" +
-	"\x1bmanufacturer_code_not_found\x18\x06 \x01(\v2/.inventory_iface.v1.ManufacturerCodeNotFoundErrH\x00R\x18manufacturerCodeNotFoundB\a\n" +
+	"\x1bmanufacturer_code_not_found\x18\x06 \x01(\v2/.inventory_iface.v1.ManufacturerCodeNotFoundErrH\x00R\x18manufacturerCodeNotFound\x12I\n" +
+	"\vexpiry_past\x18\a \x01(\v2&.inventory_iface.v1.BatchExpiryPastErrH\x00R\n" +
+	"expiryPastB\a\n" +
 	"\x05error*{\n" +
 	"\fExpirySource\x12\x1d\n" +
 	"\x19EXPIRY_SOURCE_UNSPECIFIED\x10\x00\x12\x19\n" +
@@ -2633,7 +2719,7 @@ func file_inventory_iface_v1_batch_proto_rawDescGZIP() []byte {
 }
 
 var file_inventory_iface_v1_batch_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_inventory_iface_v1_batch_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_inventory_iface_v1_batch_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_inventory_iface_v1_batch_proto_goTypes = []any{
 	(ExpirySource)(0),                      // 0: inventory_iface.v1.ExpirySource
 	(ImportStockStatus)(0),                 // 1: inventory_iface.v1.ImportStockStatus
@@ -2666,12 +2752,13 @@ var file_inventory_iface_v1_batch_proto_goTypes = []any{
 	(*SkuNotFoundErr)(nil),                 // 28: inventory_iface.v1.SkuNotFoundErr
 	(*ImportUnitNotFoundErr)(nil),          // 29: inventory_iface.v1.ImportUnitNotFoundErr
 	(*ManufacturerCodeNotFoundErr)(nil),    // 30: inventory_iface.v1.ManufacturerCodeNotFoundErr
-	(*BatchServiceErr)(nil),                // 31: inventory_iface.v1.BatchServiceErr
-	(*ProductUnit)(nil),                    // 32: inventory_iface.v1.ProductUnit
-	(*v1.CommonErr)(nil),                   // 33: error_iface.v1.CommonErr
+	(*BatchExpiryPastErr)(nil),             // 31: inventory_iface.v1.BatchExpiryPastErr
+	(*BatchServiceErr)(nil),                // 32: inventory_iface.v1.BatchServiceErr
+	(*ProductUnit)(nil),                    // 33: inventory_iface.v1.ProductUnit
+	(*v1.CommonErr)(nil),                   // 34: error_iface.v1.CommonErr
 }
 var file_inventory_iface_v1_batch_proto_depIdxs = []int32{
-	32, // 0: inventory_iface.v1.Batch.units:type_name -> inventory_iface.v1.ProductUnit
+	33, // 0: inventory_iface.v1.Batch.units:type_name -> inventory_iface.v1.ProductUnit
 	0,  // 1: inventory_iface.v1.Batch.expiry_source:type_name -> inventory_iface.v1.ExpirySource
 	0,  // 2: inventory_iface.v1.ListBatchesRequest.expiry_source:type_name -> inventory_iface.v1.ExpirySource
 	2,  // 3: inventory_iface.v1.ListBatchesResponse.batches:type_name -> inventory_iface.v1.Batch
@@ -2679,8 +2766,8 @@ var file_inventory_iface_v1_batch_proto_depIdxs = []int32{
 	0,  // 5: inventory_iface.v1.CreateBatchRequest.expiry_source:type_name -> inventory_iface.v1.ExpirySource
 	2,  // 6: inventory_iface.v1.CreateBatchResponse.batch:type_name -> inventory_iface.v1.Batch
 	1,  // 7: inventory_iface.v1.ImportStockResult.status:type_name -> inventory_iface.v1.ImportStockStatus
-	33, // 8: inventory_iface.v1.ImportStockResult.common_error:type_name -> error_iface.v1.CommonErr
-	31, // 9: inventory_iface.v1.ImportStockResult.batch_error:type_name -> inventory_iface.v1.BatchServiceErr
+	34, // 8: inventory_iface.v1.ImportStockResult.common_error:type_name -> error_iface.v1.CommonErr
+	32, // 9: inventory_iface.v1.ImportStockResult.batch_error:type_name -> inventory_iface.v1.BatchServiceErr
 	9,  // 10: inventory_iface.v1.ImportStockRequest.rows:type_name -> inventory_iface.v1.ImportStockRow
 	10, // 11: inventory_iface.v1.ImportStockResponse.results:type_name -> inventory_iface.v1.ImportStockResult
 	2,  // 12: inventory_iface.v1.UpdateBatchResponse.batch:type_name -> inventory_iface.v1.Batch
@@ -2697,29 +2784,30 @@ var file_inventory_iface_v1_batch_proto_depIdxs = []int32{
 	28, // 23: inventory_iface.v1.BatchServiceErr.sku_not_found:type_name -> inventory_iface.v1.SkuNotFoundErr
 	29, // 24: inventory_iface.v1.BatchServiceErr.import_unit_not_found:type_name -> inventory_iface.v1.ImportUnitNotFoundErr
 	30, // 25: inventory_iface.v1.BatchServiceErr.manufacturer_code_not_found:type_name -> inventory_iface.v1.ManufacturerCodeNotFoundErr
-	3,  // 26: inventory_iface.v1.BatchService.ListBatches:input_type -> inventory_iface.v1.ListBatchesRequest
-	5,  // 27: inventory_iface.v1.BatchService.GetBatch:input_type -> inventory_iface.v1.GetBatchRequest
-	7,  // 28: inventory_iface.v1.BatchService.CreateBatch:input_type -> inventory_iface.v1.CreateBatchRequest
-	11, // 29: inventory_iface.v1.BatchService.ImportStock:input_type -> inventory_iface.v1.ImportStockRequest
-	13, // 30: inventory_iface.v1.BatchService.UpdateBatch:input_type -> inventory_iface.v1.UpdateBatchRequest
-	15, // 31: inventory_iface.v1.BatchService.SearchBatches:input_type -> inventory_iface.v1.SearchBatchesRequest
-	18, // 32: inventory_iface.v1.BatchService.ResolveBatches:input_type -> inventory_iface.v1.ResolveBatchesRequest
-	20, // 33: inventory_iface.v1.BatchService.SetBatchExpiry:input_type -> inventory_iface.v1.SetBatchExpiryRequest
-	23, // 34: inventory_iface.v1.BatchService.ListBatchExpiryChanges:input_type -> inventory_iface.v1.ListBatchExpiryChangesRequest
-	4,  // 35: inventory_iface.v1.BatchService.ListBatches:output_type -> inventory_iface.v1.ListBatchesResponse
-	6,  // 36: inventory_iface.v1.BatchService.GetBatch:output_type -> inventory_iface.v1.GetBatchResponse
-	8,  // 37: inventory_iface.v1.BatchService.CreateBatch:output_type -> inventory_iface.v1.CreateBatchResponse
-	12, // 38: inventory_iface.v1.BatchService.ImportStock:output_type -> inventory_iface.v1.ImportStockResponse
-	14, // 39: inventory_iface.v1.BatchService.UpdateBatch:output_type -> inventory_iface.v1.UpdateBatchResponse
-	16, // 40: inventory_iface.v1.BatchService.SearchBatches:output_type -> inventory_iface.v1.SearchBatchesResponse
-	19, // 41: inventory_iface.v1.BatchService.ResolveBatches:output_type -> inventory_iface.v1.ResolveBatchesResponse
-	21, // 42: inventory_iface.v1.BatchService.SetBatchExpiry:output_type -> inventory_iface.v1.SetBatchExpiryResponse
-	24, // 43: inventory_iface.v1.BatchService.ListBatchExpiryChanges:output_type -> inventory_iface.v1.ListBatchExpiryChangesResponse
-	35, // [35:44] is the sub-list for method output_type
-	26, // [26:35] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	31, // 26: inventory_iface.v1.BatchServiceErr.expiry_past:type_name -> inventory_iface.v1.BatchExpiryPastErr
+	3,  // 27: inventory_iface.v1.BatchService.ListBatches:input_type -> inventory_iface.v1.ListBatchesRequest
+	5,  // 28: inventory_iface.v1.BatchService.GetBatch:input_type -> inventory_iface.v1.GetBatchRequest
+	7,  // 29: inventory_iface.v1.BatchService.CreateBatch:input_type -> inventory_iface.v1.CreateBatchRequest
+	11, // 30: inventory_iface.v1.BatchService.ImportStock:input_type -> inventory_iface.v1.ImportStockRequest
+	13, // 31: inventory_iface.v1.BatchService.UpdateBatch:input_type -> inventory_iface.v1.UpdateBatchRequest
+	15, // 32: inventory_iface.v1.BatchService.SearchBatches:input_type -> inventory_iface.v1.SearchBatchesRequest
+	18, // 33: inventory_iface.v1.BatchService.ResolveBatches:input_type -> inventory_iface.v1.ResolveBatchesRequest
+	20, // 34: inventory_iface.v1.BatchService.SetBatchExpiry:input_type -> inventory_iface.v1.SetBatchExpiryRequest
+	23, // 35: inventory_iface.v1.BatchService.ListBatchExpiryChanges:input_type -> inventory_iface.v1.ListBatchExpiryChangesRequest
+	4,  // 36: inventory_iface.v1.BatchService.ListBatches:output_type -> inventory_iface.v1.ListBatchesResponse
+	6,  // 37: inventory_iface.v1.BatchService.GetBatch:output_type -> inventory_iface.v1.GetBatchResponse
+	8,  // 38: inventory_iface.v1.BatchService.CreateBatch:output_type -> inventory_iface.v1.CreateBatchResponse
+	12, // 39: inventory_iface.v1.BatchService.ImportStock:output_type -> inventory_iface.v1.ImportStockResponse
+	14, // 40: inventory_iface.v1.BatchService.UpdateBatch:output_type -> inventory_iface.v1.UpdateBatchResponse
+	16, // 41: inventory_iface.v1.BatchService.SearchBatches:output_type -> inventory_iface.v1.SearchBatchesResponse
+	19, // 42: inventory_iface.v1.BatchService.ResolveBatches:output_type -> inventory_iface.v1.ResolveBatchesResponse
+	21, // 43: inventory_iface.v1.BatchService.SetBatchExpiry:output_type -> inventory_iface.v1.SetBatchExpiryResponse
+	24, // 44: inventory_iface.v1.BatchService.ListBatchExpiryChanges:output_type -> inventory_iface.v1.ListBatchExpiryChangesResponse
+	36, // [36:45] is the sub-list for method output_type
+	27, // [27:36] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_batch_proto_init() }
@@ -2728,13 +2816,14 @@ func file_inventory_iface_v1_batch_proto_init() {
 		return
 	}
 	file_inventory_iface_v1_product_proto_init()
-	file_inventory_iface_v1_batch_proto_msgTypes[29].OneofWrappers = []any{
+	file_inventory_iface_v1_batch_proto_msgTypes[30].OneofWrappers = []any{
 		(*BatchServiceErr_ExpiryRequired)(nil),
 		(*BatchServiceErr_ExpiryUnchanged)(nil),
 		(*BatchServiceErr_QtyNotWholeUnits)(nil),
 		(*BatchServiceErr_SkuNotFound)(nil),
 		(*BatchServiceErr_ImportUnitNotFound)(nil),
 		(*BatchServiceErr_ManufacturerCodeNotFound)(nil),
+		(*BatchServiceErr_ExpiryPast)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2742,7 +2831,7 @@ func file_inventory_iface_v1_batch_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_batch_proto_rawDesc), len(file_inventory_iface_v1_batch_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   30,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

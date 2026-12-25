@@ -52,6 +52,9 @@
       "credit": "supplier credit {{amount}}",
       "closed": "Done",
       "closedDetail": "every item received and paid",
+      "shortClosed": "PO closed (Close PO)",
+      "notComing": "not coming: {{lines}}",
+      "billCut": "bill {{from}} → {{to}}",
       "voided": "PO cancelled"
     },
     "rtn": {

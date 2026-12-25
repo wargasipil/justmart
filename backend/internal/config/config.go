@@ -309,6 +309,14 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("decode config %s: %w", path, err)
 	}
 	c.SourcePath = path
+	// cloudflare_tunnel_token: "off" in the file means "no tunnel from this
+	// file", the same words the env var takes. Before v2.1.1 it was read as a
+	// token and the server tried to start cloudflared with it. A token saved
+	// in Settings ▸ Akses jarak jauh still wins over the file (only the env
+	// value "off" stops every source).
+	if isDisabledValue(c.CloudflareTunnelToken) {
+		c.CloudflareTunnelToken = ""
+	}
 	applyEnvOverrides(&c)
 	applyDefaults(&c)
 	bt, err := NormalizeBusinessType(c.Business.Type)

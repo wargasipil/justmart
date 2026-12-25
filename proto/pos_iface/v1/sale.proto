@@ -891,6 +891,8 @@ message ChannelPaidByPlatformErr { string channel_name = 1; }
 message CreditCustomerRequiredErr {}
 // A Tempo down payment must be below the total.
 message CreditDownPaymentInvalidErr { int64 down_payment_amount = 1; int64 total_amount = 2; }
+// A Tempo sale whose total is Rp 0: nothing can be owed.
+message CreditTotalZeroErr {}
 message CreditDueDatePastErr { int64 due_unix = 1; int64 today_unix = 2; }
 // A plain line needs more stock than the warehouse has unexpired: `expired`
 // more is there, but past its expiry date (never sold). Quantities in
@@ -982,5 +984,6 @@ message SaleServiceErr {
     OverpayErr overpay = 38;
     PaidOnFutureErr paid_on_future = 39;
     PaidOnBeforeSaleErr paid_on_before_sale = 40;
+    CreditTotalZeroErr credit_total_zero = 41;
   }
 }

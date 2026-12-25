@@ -24,7 +24,7 @@ func TestChangePassword_Self(t *testing.T) {
 	_, err := svc.ChangePassword(ctx, connect.NewRequest(&userifacev1.ChangePasswordRequest{
 		UserId:      "",
 		OldPassword: servicetest.OwnerPassword,
-		NewPassword: "brand-new-password",
+		NewPassword: "brand-new-password1",
 	}))
 	require.NoError(t, err)
 }
@@ -38,7 +38,7 @@ func TestChangePassword_WrongOldPassword(t *testing.T) {
 
 	_, err := svc.ChangePassword(ctx, connect.NewRequest(&userifacev1.ChangePasswordRequest{
 		OldPassword: "definitely-not-the-password",
-		NewPassword: "brand-new-password",
+		NewPassword: "brand-new-password1",
 	}))
 	require.Error(t, err)
 	var ce *connect.Error
@@ -53,7 +53,7 @@ func TestChangePassword_Unauthenticated(t *testing.T) {
 
 	// No principal in ctx -> MustPrincipal returns Unauthenticated.
 	_, err := svc.ChangePassword(context.Background(), connect.NewRequest(&userifacev1.ChangePasswordRequest{
-		NewPassword: "brand-new-password",
+		NewPassword: "brand-new-password1",
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
@@ -83,13 +83,13 @@ func TestChangePassword_OtherUserDeniedForNonOwner(t *testing.T) {
 	// Create a cashier (the caller) and a target.
 	caller, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "caller-cashier@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
 	target, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "target-cashier@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -98,7 +98,7 @@ func TestChangePassword_OtherUserDeniedForNonOwner(t *testing.T) {
 	ctx := servicetest.CtxAs(context.Background(), "CASHIER", caller.Msg.User.Id)
 	_, err = svc.ChangePassword(ctx, connect.NewRequest(&userifacev1.ChangePasswordRequest{
 		UserId:      target.Msg.User.Id,
-		NewPassword: "brand-new-password",
+		NewPassword: "brand-new-password1",
 	}))
 	require.Error(t, err)
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))

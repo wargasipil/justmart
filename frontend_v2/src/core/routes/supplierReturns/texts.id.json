@@ -202,12 +202,13 @@
     "cancelTitle": "Batalkan retur {{no}}?",
     "cancelText": "Barang yang disisihkan kembali bisa dijual.",
     "cancelReasonLabel": "Alasan batal",
-    "cancelReasonPh": "Opsional",
+    "cancelReasonPh": "Misalnya: salah pilih lot",
     "cancelled": "Retur {{no}} dibatalkan; barang bisa dijual lagi",
     "keep": "Jangan batalkan",
     "duplicateNone": "Tidak ada batch yang masih tersedia untuk diduplikat",
     "legacy": "Retur lama (sebelum v2.1): langsung selesai sebagai potong tagihan.",
-    "phoneSummary": "Uang / saldo / potong"
+    "phoneSummary": "Uang / saldo / potong",
+    "cancelReasonRequired": "Isi alasan batalnya dulu"
   },
   "settle": {
     "title": "Selesaikan retur {{no}} · {{supplier}}",

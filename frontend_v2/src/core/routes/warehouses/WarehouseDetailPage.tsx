@@ -90,6 +90,7 @@ function WarehouseView({ w }: { w: Warehouse }) {
             edit: () => actions.edit(w),
             makeMain: () => actions.makeMain(w),
             archive: () => actions.archive(w),
+            unarchive: () => actions.unarchive(w),
           })}
         />
         <DetailPage.Tabs>

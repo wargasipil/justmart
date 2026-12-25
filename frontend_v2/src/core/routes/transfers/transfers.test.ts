@@ -9,6 +9,7 @@ import {
   emptyDraft,
   hasErrors,
   readQty,
+  sideChoices,
   stepQty,
   swap,
   type TransferDraft,
@@ -125,5 +126,22 @@ describe("transfer list period", () => {
     expect(Number(w.toUnix)).toBe(new Date(2026, 11, 16).getTime() / 1000);
     expect(periodWindow(null)).toEqual({ fromUnix: 0n, toUnix: 0n });
     expect(lastDays(30, new Date(2026, 11, 15))).toEqual({ start: "2026-11-16", end: "2026-12-15" });
+  });
+});
+
+describe("transfer form: which warehouses a side offers", () => {
+  const all = [{ id: "main" }, { id: "cabang" }, { id: "gudang" }];
+  const ids = (ws: { id: string }[]) => ws.map((w) => w.id);
+  it("someone who only asks gets only pairs the server accepts @TRANSFER-30", () => {
+    const mine = new Set(["main"]);
+    // Owner / admin: every warehouse on both sides.
+    expect(ids(sideChoices(all, null, "cabang"))).toEqual(["main", "cabang", "gudang"]);
+    // Nothing on the other side yet, or their own warehouse there: all.
+    expect(ids(sideChoices(all, mine, null))).toEqual(["main", "cabang", "gudang"]);
+    expect(ids(sideChoices(all, mine, "main"))).toEqual(["main", "cabang", "gudang"]);
+    // Another warehouse on the other side: only their own here.
+    expect(ids(sideChoices(all, mine, "cabang"))).toEqual(["main"]);
+    // A member of no warehouse can pair nothing that is not theirs.
+    expect(ids(sideChoices(all, new Set<string>(), "cabang"))).toEqual([]);
   });
 });

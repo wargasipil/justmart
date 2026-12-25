@@ -96,11 +96,13 @@
   "downPayment": "Down payment",
   "owed": "Still owed",
   "downPaidBy": "Down payment paid by",
+  "payInFull": "Pay in full",
   "finish": "Finish",
   "problem": {
     "empty": "The cart is empty",
     "rx": "Attach a prescription for the medicines that need one",
     "credit": "Complete the credit details: customer, due date, down payment",
+    "creditZero": "A total of Rp 0 cannot be on credit: finish it with Cash",
     "short": "Cash received is less than what is due"
   },
   "pickCustomer": "Pick a customer",

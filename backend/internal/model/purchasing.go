@@ -28,6 +28,11 @@ type PurchaseOrder struct {
 	UpdatedAt      time.Time
 	SentAt         *time.Time `gorm:"column:sent_at"`
 	ClosedAt       *time.Time `gorm:"column:closed_at"`
+	// Tutup PO (00087): the order was closed with what came in; the rest is
+	// no longer expected (each line's short_qty). Nil = never closed short.
+	ShortClosedAt    *time.Time `gorm:"column:short_closed_at"`
+	ShortClosedBy    *string    `gorm:"type:uuid;column:short_closed_by"`
+	ShortCloseReason string     `gorm:"not null;default:'';column:short_close_reason"`
 
 	Items []PurchaseOrderItem `gorm:"foreignKey:PurchaseOrderID"`
 }
@@ -38,9 +43,12 @@ type PurchaseOrderItem struct {
 	ID              string `gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
 	PurchaseOrderID string `gorm:"not null;type:uuid;column:purchase_order_id"`
 	ProductID       string `gorm:"not null;type:uuid;column:product_id"`
-	OrderedQty      int32  `gorm:"not null;column:ordered_qty"`               // BASE units
-	ReceivedQty     int32  `gorm:"not null;default:0;column:received_qty"`    // BASE units
-	UnitCostPrice   int64  `gorm:"not null;default:0;column:unit_cost_price"` // per BASE unit
+	OrderedQty      int32  `gorm:"not null;column:ordered_qty"`            // BASE units
+	ReceivedQty     int32  `gorm:"not null;default:0;column:received_qty"` // BASE units
+	// ShortQty (00087): BASE units Tutup PO declared no longer expected.
+	// OrderedQty stays what was ordered; still expected = OrderedQty - ShortQty.
+	ShortQty      int32 `gorm:"not null;default:0;column:short_qty"`
+	UnitCostPrice int64 `gorm:"not null;default:0;column:unit_cost_price"` // per BASE unit
 	// GROSS cost of ONE purchase unit (UnitFactor base units), exactly as typed
 	// (00064). When > 0 the line gross is chosen qty x PackCostPrice and
 	// UnitCostPrice is only its rounded per-base derivative; 0 = a legacy line

@@ -108,7 +108,7 @@ func attachReplacedByNo(ctx context.Context, db *gorm.DB, receipts ...*purchasin
 // conditions under a row lock, which is where the decision is actually enforced.
 func (p *PurchaseReceipts) enrichReturnable(ctx context.Context, poID string, receipts []*purchasingifacev1.PurchaseReceipt) error {
 	var po model.PurchaseOrder
-	if err := p.db.WithContext(ctx).Select("warehouse_id, status").Where("id = ?", poID).First(&po).Error; err != nil {
+	if err := p.db.WithContext(ctx).Select("warehouse_id, status, short_closed_at").Where("id = ?", poID).First(&po).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil // unknown PO → nothing to enrich
 		}
@@ -125,7 +125,7 @@ func (p *PurchaseReceipts) enrichReturnable(ctx context.Context, poID string, re
 	if len(batchIDs) == 0 {
 		// No lots left to reason about (e.g. every receipt on the page is already
 		// cancelled). Still stamp the blocked reason so the UI has copy to show.
-		markCancellable(receipts, po.Status, nil, nil)
+		markCancellable(receipts, po.Status, po.ShortClosedAt != nil, nil, nil)
 		return nil
 	}
 	type row struct {
@@ -178,7 +178,7 @@ func (p *PurchaseReceipts) enrichReturnable(ctx context.Context, poID string, re
 			}
 		}
 	}
-	markCancellable(receipts, po.Status, moves, inStocktake)
+	markCancellable(receipts, po.Status, po.ShortClosedAt != nil, moves, inStocktake)
 	return nil
 }
 
@@ -189,6 +189,7 @@ func (p *PurchaseReceipts) enrichReturnable(ctx context.Context, poID string, re
 func markCancellable(
 	receipts []*purchasingifacev1.PurchaseReceipt,
 	poStatus string,
+	shortClosed bool,
 	moves map[string]int64,
 	inStocktake map[string]bool,
 ) {
@@ -198,6 +199,8 @@ func markCancellable(
 			r.CancelBlockedReason = cancelBlockedVoided
 		case poStatus == poStatusClosed:
 			r.CancelBlockedReason = cancelBlockedPOClosed
+		case shortClosed:
+			r.CancelBlockedReason = cancelBlockedShortClosed
 		default:
 			r.Cancellable = true
 			for _, it := range r.Items {

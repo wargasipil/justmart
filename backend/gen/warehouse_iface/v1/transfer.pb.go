@@ -707,11 +707,83 @@ func (x *SameWarehouseErr) GetWarehouseName() string {
 
 // StockTransferServiceErr: a lot short in the source warehouse is the shared
 // CommonErr.lot_insufficient_stock.
+// ExpiredLotTransferErr: the lot is past its expiry and cannot be moved
+// (token transfer.lot_expired). Expired stock is destroyed (Musnahkan) or
+// returned to the supplier where it is, never moved between warehouses.
+type ExpiredLotTransferErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BatchId       string                 `protobuf:"bytes,1,opt,name=batch_id,json=batchId,proto3" json:"batch_id,omitempty"`
+	BatchNumber   string                 `protobuf:"bytes,2,opt,name=batch_number,json=batchNumber,proto3" json:"batch_number,omitempty"`
+	ProductName   string                 `protobuf:"bytes,3,opt,name=product_name,json=productName,proto3" json:"product_name,omitempty"`
+	ExpiryUnix    int64                  `protobuf:"varint,4,opt,name=expiry_unix,json=expiryUnix,proto3" json:"expiry_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExpiredLotTransferErr) Reset() {
+	*x = ExpiredLotTransferErr{}
+	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExpiredLotTransferErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExpiredLotTransferErr) ProtoMessage() {}
+
+func (x *ExpiredLotTransferErr) ProtoReflect() protoreflect.Message {
+	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExpiredLotTransferErr.ProtoReflect.Descriptor instead.
+func (*ExpiredLotTransferErr) Descriptor() ([]byte, []int) {
+	return file_warehouse_iface_v1_transfer_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ExpiredLotTransferErr) GetBatchId() string {
+	if x != nil {
+		return x.BatchId
+	}
+	return ""
+}
+
+func (x *ExpiredLotTransferErr) GetBatchNumber() string {
+	if x != nil {
+		return x.BatchNumber
+	}
+	return ""
+}
+
+func (x *ExpiredLotTransferErr) GetProductName() string {
+	if x != nil {
+		return x.ProductName
+	}
+	return ""
+}
+
+func (x *ExpiredLotTransferErr) GetExpiryUnix() int64 {
+	if x != nil {
+		return x.ExpiryUnix
+	}
+	return 0
+}
+
 type StockTransferServiceErr struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Error:
 	//
 	//	*StockTransferServiceErr_SameWarehouse
+	//	*StockTransferServiceErr_LotExpired
 	Error         isStockTransferServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -719,7 +791,7 @@ type StockTransferServiceErr struct {
 
 func (x *StockTransferServiceErr) Reset() {
 	*x = StockTransferServiceErr{}
-	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[10]
+	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -731,7 +803,7 @@ func (x *StockTransferServiceErr) String() string {
 func (*StockTransferServiceErr) ProtoMessage() {}
 
 func (x *StockTransferServiceErr) ProtoReflect() protoreflect.Message {
-	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[10]
+	mi := &file_warehouse_iface_v1_transfer_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -744,7 +816,7 @@ func (x *StockTransferServiceErr) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StockTransferServiceErr.ProtoReflect.Descriptor instead.
 func (*StockTransferServiceErr) Descriptor() ([]byte, []int) {
-	return file_warehouse_iface_v1_transfer_proto_rawDescGZIP(), []int{10}
+	return file_warehouse_iface_v1_transfer_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *StockTransferServiceErr) GetError() isStockTransferServiceErr_Error {
@@ -763,6 +835,15 @@ func (x *StockTransferServiceErr) GetSameWarehouse() *SameWarehouseErr {
 	return nil
 }
 
+func (x *StockTransferServiceErr) GetLotExpired() *ExpiredLotTransferErr {
+	if x != nil {
+		if x, ok := x.Error.(*StockTransferServiceErr_LotExpired); ok {
+			return x.LotExpired
+		}
+	}
+	return nil
+}
+
 type isStockTransferServiceErr_Error interface {
 	isStockTransferServiceErr_Error()
 }
@@ -771,7 +852,13 @@ type StockTransferServiceErr_SameWarehouse struct {
 	SameWarehouse *SameWarehouseErr `protobuf:"bytes,1,opt,name=same_warehouse,json=sameWarehouse,proto3,oneof"`
 }
 
+type StockTransferServiceErr_LotExpired struct {
+	LotExpired *ExpiredLotTransferErr `protobuf:"bytes,2,opt,name=lot_expired,json=lotExpired,proto3,oneof"`
+}
+
 func (*StockTransferServiceErr_SameWarehouse) isStockTransferServiceErr_Error() {}
+
+func (*StockTransferServiceErr_LotExpired) isStockTransferServiceErr_Error() {}
 
 var File_warehouse_iface_v1_transfer_proto protoreflect.FileDescriptor
 
@@ -835,9 +922,17 @@ const file_warehouse_iface_v1_transfer_proto_rawDesc = "" +
 	"\btransfer\x18\x01 \x01(\v2!.warehouse_iface.v1.StockTransferR\btransfer\"\\\n" +
 	"\x10SameWarehouseErr\x12!\n" +
 	"\fwarehouse_id\x18\x01 \x01(\tR\vwarehouseId\x12%\n" +
-	"\x0ewarehouse_name\x18\x02 \x01(\tR\rwarehouseName\"q\n" +
+	"\x0ewarehouse_name\x18\x02 \x01(\tR\rwarehouseName\"\x99\x01\n" +
+	"\x15ExpiredLotTransferErr\x12\x19\n" +
+	"\bbatch_id\x18\x01 \x01(\tR\abatchId\x12!\n" +
+	"\fbatch_number\x18\x02 \x01(\tR\vbatchNumber\x12!\n" +
+	"\fproduct_name\x18\x03 \x01(\tR\vproductName\x12\x1f\n" +
+	"\vexpiry_unix\x18\x04 \x01(\x03R\n" +
+	"expiryUnix\"\xbf\x01\n" +
 	"\x17StockTransferServiceErr\x12M\n" +
-	"\x0esame_warehouse\x18\x01 \x01(\v2$.warehouse_iface.v1.SameWarehouseErrH\x00R\rsameWarehouseB\a\n" +
+	"\x0esame_warehouse\x18\x01 \x01(\v2$.warehouse_iface.v1.SameWarehouseErrH\x00R\rsameWarehouse\x12L\n" +
+	"\vlot_expired\x18\x02 \x01(\v2).warehouse_iface.v1.ExpiredLotTransferErrH\x00R\n" +
+	"lotExpiredB\a\n" +
 	"\x05error2\xdd\x02\n" +
 	"\x14StockTransferService\x12o\n" +
 	"\x0eCreateTransfer\x12).warehouse_iface.v1.CreateTransferRequest\x1a*.warehouse_iface.v1.CreateTransferResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
@@ -856,7 +951,7 @@ func file_warehouse_iface_v1_transfer_proto_rawDescGZIP() []byte {
 	return file_warehouse_iface_v1_transfer_proto_rawDescData
 }
 
-var file_warehouse_iface_v1_transfer_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_warehouse_iface_v1_transfer_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_warehouse_iface_v1_transfer_proto_goTypes = []any{
 	(*StockTransfer)(nil),           // 0: warehouse_iface.v1.StockTransfer
 	(*StockTransferLine)(nil),       // 1: warehouse_iface.v1.StockTransferLine
@@ -868,26 +963,28 @@ var file_warehouse_iface_v1_transfer_proto_goTypes = []any{
 	(*GetTransferRequest)(nil),      // 7: warehouse_iface.v1.GetTransferRequest
 	(*GetTransferResponse)(nil),     // 8: warehouse_iface.v1.GetTransferResponse
 	(*SameWarehouseErr)(nil),        // 9: warehouse_iface.v1.SameWarehouseErr
-	(*StockTransferServiceErr)(nil), // 10: warehouse_iface.v1.StockTransferServiceErr
+	(*ExpiredLotTransferErr)(nil),   // 10: warehouse_iface.v1.ExpiredLotTransferErr
+	(*StockTransferServiceErr)(nil), // 11: warehouse_iface.v1.StockTransferServiceErr
 }
 var file_warehouse_iface_v1_transfer_proto_depIdxs = []int32{
-	1, // 0: warehouse_iface.v1.StockTransfer.lines:type_name -> warehouse_iface.v1.StockTransferLine
-	2, // 1: warehouse_iface.v1.CreateTransferRequest.lines:type_name -> warehouse_iface.v1.CreateTransferLineInput
-	0, // 2: warehouse_iface.v1.CreateTransferResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
-	0, // 3: warehouse_iface.v1.ListTransfersResponse.transfers:type_name -> warehouse_iface.v1.StockTransfer
-	0, // 4: warehouse_iface.v1.GetTransferResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
-	9, // 5: warehouse_iface.v1.StockTransferServiceErr.same_warehouse:type_name -> warehouse_iface.v1.SameWarehouseErr
-	3, // 6: warehouse_iface.v1.StockTransferService.CreateTransfer:input_type -> warehouse_iface.v1.CreateTransferRequest
-	5, // 7: warehouse_iface.v1.StockTransferService.ListTransfers:input_type -> warehouse_iface.v1.ListTransfersRequest
-	7, // 8: warehouse_iface.v1.StockTransferService.GetTransfer:input_type -> warehouse_iface.v1.GetTransferRequest
-	4, // 9: warehouse_iface.v1.StockTransferService.CreateTransfer:output_type -> warehouse_iface.v1.CreateTransferResponse
-	6, // 10: warehouse_iface.v1.StockTransferService.ListTransfers:output_type -> warehouse_iface.v1.ListTransfersResponse
-	8, // 11: warehouse_iface.v1.StockTransferService.GetTransfer:output_type -> warehouse_iface.v1.GetTransferResponse
-	9, // [9:12] is the sub-list for method output_type
-	6, // [6:9] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	1,  // 0: warehouse_iface.v1.StockTransfer.lines:type_name -> warehouse_iface.v1.StockTransferLine
+	2,  // 1: warehouse_iface.v1.CreateTransferRequest.lines:type_name -> warehouse_iface.v1.CreateTransferLineInput
+	0,  // 2: warehouse_iface.v1.CreateTransferResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
+	0,  // 3: warehouse_iface.v1.ListTransfersResponse.transfers:type_name -> warehouse_iface.v1.StockTransfer
+	0,  // 4: warehouse_iface.v1.GetTransferResponse.transfer:type_name -> warehouse_iface.v1.StockTransfer
+	9,  // 5: warehouse_iface.v1.StockTransferServiceErr.same_warehouse:type_name -> warehouse_iface.v1.SameWarehouseErr
+	10, // 6: warehouse_iface.v1.StockTransferServiceErr.lot_expired:type_name -> warehouse_iface.v1.ExpiredLotTransferErr
+	3,  // 7: warehouse_iface.v1.StockTransferService.CreateTransfer:input_type -> warehouse_iface.v1.CreateTransferRequest
+	5,  // 8: warehouse_iface.v1.StockTransferService.ListTransfers:input_type -> warehouse_iface.v1.ListTransfersRequest
+	7,  // 9: warehouse_iface.v1.StockTransferService.GetTransfer:input_type -> warehouse_iface.v1.GetTransferRequest
+	4,  // 10: warehouse_iface.v1.StockTransferService.CreateTransfer:output_type -> warehouse_iface.v1.CreateTransferResponse
+	6,  // 11: warehouse_iface.v1.StockTransferService.ListTransfers:output_type -> warehouse_iface.v1.ListTransfersResponse
+	8,  // 12: warehouse_iface.v1.StockTransferService.GetTransfer:output_type -> warehouse_iface.v1.GetTransferResponse
+	10, // [10:13] is the sub-list for method output_type
+	7,  // [7:10] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_warehouse_iface_v1_transfer_proto_init() }
@@ -895,8 +992,9 @@ func file_warehouse_iface_v1_transfer_proto_init() {
 	if File_warehouse_iface_v1_transfer_proto != nil {
 		return
 	}
-	file_warehouse_iface_v1_transfer_proto_msgTypes[10].OneofWrappers = []any{
+	file_warehouse_iface_v1_transfer_proto_msgTypes[11].OneofWrappers = []any{
 		(*StockTransferServiceErr_SameWarehouse)(nil),
+		(*StockTransferServiceErr_LotExpired)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -904,7 +1002,7 @@ func file_warehouse_iface_v1_transfer_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_warehouse_iface_v1_transfer_proto_rawDesc), len(file_warehouse_iface_v1_transfer_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

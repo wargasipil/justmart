@@ -211,6 +211,24 @@ func errCancelPOClosed(po *model.PurchaseOrder) *connect.Error {
 	})
 }
 
+func errPOShortClosed(po *model.PurchaseOrder) *connect.Error {
+	return receiptErr(connect.CodeFailedPrecondition, cancelBlockedShortClosed, &purchasingifacev1.PurchaseReceiptServiceErr{
+		Error: &purchasingifacev1.PurchaseReceiptServiceErr_PoShortClosed{PoShortClosed: orderStatus(po)},
+	})
+}
+
+func errNotClosable(po *model.PurchaseOrder) *connect.Error {
+	return orderErr("purchasing.not_closable", &purchasingifacev1.PurchaseOrderServiceErr{
+		Error: &purchasingifacev1.PurchaseOrderServiceErr_NotClosable{NotClosable: orderStatus(po)},
+	})
+}
+
+func errCloseNothingReceived(po *model.PurchaseOrder) *connect.Error {
+	return orderErr("purchasing.close_nothing_received", &purchasingifacev1.PurchaseOrderServiceErr{
+		Error: &purchasingifacev1.PurchaseOrderServiceErr_CloseNothingReceived{CloseNothingReceived: orderStatus(po)},
+	})
+}
+
 func errReceiptVoided(r *model.PurchaseReceipt) *connect.Error {
 	return receiptErr(connect.CodeFailedPrecondition, cancelBlockedVoided, &purchasingifacev1.PurchaseReceiptServiceErr{
 		Error: &purchasingifacev1.PurchaseReceiptServiceErr_AlreadyVoided{AlreadyVoided: &purchasingifacev1.ReceiptVoidedErr{
@@ -278,6 +296,12 @@ func paymentErr(code connect.Code, token string, e *purchasingifacev1.PurchasePa
 func errPOVoided(po *model.PurchaseOrder) *connect.Error {
 	return paymentErr(connect.CodeFailedPrecondition, "purchasing.po_voided", &purchasingifacev1.PurchasePaymentServiceErr{
 		Error: &purchasingifacev1.PurchasePaymentServiceErr_PoVoided{PoVoided: orderStatus(po)},
+	})
+}
+
+func errPODraft(po *model.PurchaseOrder) *connect.Error {
+	return paymentErr(connect.CodeFailedPrecondition, "purchasing.po_draft", &purchasingifacev1.PurchasePaymentServiceErr{
+		Error: &purchasingifacev1.PurchasePaymentServiceErr_PoDraft{PoDraft: orderStatus(po)},
 	})
 }
 

@@ -1,7 +1,7 @@
 import { Button, chakra, HStack, IconButton, Menu, Portal, Stack } from "@chakra-ui/react";
 import { type Column, icons, type Lang } from "@wargasipil/san-ui-kit";
 import type { TFunction } from "i18next";
-import { ExternalLinkIcon, SlidersHorizontalIcon, Trash2Icon, Undo2Icon } from "lucide-react";
+import { CalendarClockIcon, ExternalLinkIcon, SlidersHorizontalIcon, Trash2Icon, Undo2Icon } from "lucide-react";
 
 import type { Batch } from "@gen/inventory_iface/v1/batch_pb";
 
@@ -21,6 +21,8 @@ export interface BatchRow {
 export interface BatchActions {
   dispose(r: BatchRow): void;
   adjust(r: BatchRow): void;
+  // Ubah kedaluwarsa (the product page's expiry dialog); managers only.
+  editExpiry?(r: BatchRow): void;
   open(r: BatchRow): void;
   // Retur ke pemasok (card RT2): the form with this one lot.
   returnTo?(r: BatchRow): void;
@@ -52,7 +54,7 @@ export function DisposeButton({ r, actions, full = false, t }: { r: BatchRow; ac
 }
 
 // RowMenu ends a row: Musnahkan on expired lots, then "..." with Buka
-// produk, Koreksi stok and Musnahkan (any lot).
+// produk, Koreksi stok, Ubah kedaluwarsa and Musnahkan (any lot).
 function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActions; t: TFunction; canWrite: boolean }) {
   return (
     <HStack gap="1" justify="flex-end">
@@ -80,6 +82,12 @@ function RowMenu({ r, actions, t, canWrite }: { r: BatchRow; actions: BatchActio
                 <Menu.Item value="adjust" onSelect={() => actions.adjust(r)}>
                   <SlidersHorizontalIcon />
                   {t("v2.stock.adj.action")}
+                </Menu.Item>
+              )}
+              {canWrite && actions.editExpiry && (
+                <Menu.Item value="expiry" onSelect={() => actions.editExpiry?.(r)}>
+                  <CalendarClockIcon />
+                  {t("inventory.batches.expiryDialog.title")}
                 </Menu.Item>
               )}
               {canWrite && actions.returnTo && (

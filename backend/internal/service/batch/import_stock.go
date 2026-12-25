@@ -26,9 +26,19 @@ import (
 // under this; the client can chunk if it ever needs more).
 const maxImportStockRows = 5000
 
-// errBatchExists marks a row whose (product, batch_number) already exists —
-// reported as SKIPPED (so re-importing a file with batch numbers is safe).
-var errBatchExists = errors.New("a batch with this number already exists for the product")
+// errBatchExists marks a row an earlier import (or this file) already put in
+// the target warehouse, reported as SKIPPED so re-importing a file is a no-op:
+//   - with a batch number: the product has a lot with that number that holds
+//     (or held) stock in the target warehouse;
+//   - without one: the product has a lot without a number with the same
+//     expiry (date + source) and unit cost that an import put into the target
+//     warehouse with the same base quantity (its "Opening stock (import)"
+//     movement). A hand-added lot never matches.
+var errBatchExists = errors.New("this row was already imported into the warehouse")
+
+// importReason is the PURCHASE movement's reason an imported lot carries; the
+// duplicate check of a row without a batch number looks for it.
+const importReason = "Opening stock (import)"
 
 // errDryRun rolls back a row's transaction once it was judged (dry_run).
 var errDryRun = errors.New("dry run")
@@ -94,16 +104,21 @@ func (s *BatchService) ImportStock(
 			}
 		}
 
-		if bn := strings.TrimSpace(row.BatchNumber); bn != "" {
-			key := strings.ToLower(res.Sku) + "|" + bn
-			if seenBatch[key] {
-				res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_SKIPPED_EXISTS
-				skipped++
-				results = append(results, res)
-				continue
-			}
-			seenBatch[key] = true
+		// The same row twice in one file is a duplicate too (so the dialog's
+		// check agrees with the import). With a batch number the number is
+		// the key; without one, everything that would make the lot.
+		key := strings.ToLower(res.Sku) + "|" + strings.TrimSpace(row.BatchNumber)
+		if strings.TrimSpace(row.BatchNumber) == "" {
+			key += fmt.Sprintf("|%s|%s|%d|%s|%d", expiry.Format(common.DateLayout), expirySource,
+				row.CostPrice, strings.ToLower(strings.TrimSpace(row.Unit)), row.Quantity)
 		}
+		if seenBatch[key] {
+			res.Status = inventoryifacev1.ImportStockStatus_IMPORT_STOCK_STATUS_SKIPPED_EXISTS
+			skipped++
+			results = append(results, res)
+			continue
+		}
+		seenBatch[key] = true
 
 		var batchID string
 		txErr := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -114,6 +129,14 @@ func (s *BatchService) ImportStock(
 			}
 			if pErr != nil {
 				return pErr
+			}
+			// A blank expiry means "does not expire": refused for a product
+			// that must carry a real date (a prescription medicine in a
+			// pharmacy), exactly as Tambah batch refuses it.
+			if expirySource == common.ExpirySourceNone {
+				if e := s.assertMayHaveNoExpiry(ctx, tx, product.ID); e != nil {
+					return e
+				}
 			}
 
 			// Resolve the entry unit → base-unit quantity.
@@ -140,15 +163,12 @@ func (s *BatchService) ImportStock(
 			}
 
 			batchNo := strings.TrimSpace(row.BatchNumber)
-			if batchNo != "" {
-				var existing model.Batch
-				bErr := tx.Where("product_id = ? AND batch_number = ?", product.ID, batchNo).First(&existing).Error
-				if bErr == nil {
-					return errBatchExists
-				}
-				if !errors.Is(bErr, gorm.ErrRecordNotFound) {
-					return bErr
-				}
+			dup, dErr := importedBefore(tx, product.ID, batchNo, expiry, expirySource, row.CostPrice, baseQty, warehouseID)
+			if dErr != nil {
+				return dErr
+			}
+			if dup {
+				return errBatchExists
 			}
 
 			// Who MADE the lot, resolved by CODE like the product is by SKU and
@@ -187,7 +207,7 @@ func (s *BatchService) ImportStock(
 				BatchID:     b.ID,
 				Qty:         int32(baseQty),
 				Type:        "PURCHASE",
-				Reason:      "Opening stock (import)",
+				Reason:      importReason,
 				UserID:      caller.UserID,
 				WarehouseID: warehouseID,
 			}
@@ -227,6 +247,37 @@ func (s *BatchService) ImportStock(
 		Skipped: skipped,
 		Errored: errored,
 	}), nil
+}
+
+// importedBefore reports whether the row is already in the target warehouse
+// (errBatchExists has the key). Lots carry no warehouse, so "in the warehouse"
+// means a movement of the lot into it.
+func importedBefore(tx *gorm.DB, productID, batchNo string, expiry time.Time, source string,
+	cost, baseQty int64, warehouseID string) (bool, error) {
+	if batchNo != "" {
+		var n int64
+		err := tx.Model(&model.Batch{}).
+			Where("product_id = ? AND batch_number = ?", productID, batchNo).
+			Where("EXISTS (SELECT 1 FROM stock_movements m WHERE m.batch_id = batches.id AND m.warehouse_id = ?)", warehouseID).
+			Count(&n).Error
+		return n > 0, err
+	}
+	var lots []model.Batch
+	err := tx.Where("product_id = ? AND batch_number = '' AND cost_price = ? AND expiry_source = ?", productID, cost, source).
+		Where("EXISTS (SELECT 1 FROM stock_movements m WHERE m.batch_id = batches.id AND m.warehouse_id = ?"+
+			" AND m.type = 'PURCHASE' AND m.reason = ? AND m.qty = ?)", warehouseID, importReason, baseQty).
+		Find(&lots).Error
+	if err != nil {
+		return false, err
+	}
+	// Compared as calendar dates in Go: the DATE column's stored form
+	// differs per engine.
+	for i := range lots {
+		if lots[i].ExpiryDate.Format(common.DateLayout) == expiry.Format(common.DateLayout) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func validateStockRow(row *inventoryifacev1.ImportStockRow) error {

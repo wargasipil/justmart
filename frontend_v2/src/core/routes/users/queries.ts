@@ -4,6 +4,8 @@ import type { Role } from "@gen/auth_iface/v1/policy_pb";
 import { AvatarVariant, type User } from "@gen/user_iface/v1/users_pb";
 
 import { userClient, warehouseClient } from "../../lib/clients";
+import { REFRESH_KEY } from "../../lib/transport";
+import { outOfPackCounts } from "./outOfPack";
 
 // The Users screen's server state. Every write here is OWNER-only on the
 // server (proto allowed_roles), and the page itself is OWNER-only.
@@ -34,19 +36,20 @@ export function useUsersPage(page: number) {
   });
 }
 
-// useOutOfPackCount counts the ACTIVE users whose stored role this shop's
-// pack does not have (a pharmacy's Apoteker left in a shop): they work as
-// their alias (Kasir) until the owner changes their role. ListUsers has no
-// role filter, so it walks the pages; a shop has a handful of accounts.
+// useOutOfPackCount counts, per role, the ACTIVE users whose stored role this
+// shop's pack does not have (a pharmacy's Apoteker left in a shop works as a
+// Kasir; a Pelayan / Dapur outside a restaurant only reaches their profile)
+// until the owner changes it. ListUsers has no role filter, so it walks the
+// pages; a shop has a handful of accounts.
 export function useOutOfPackCount(assignable: readonly Role[]) {
   return useQuery({
     queryKey: userKeys.outOfPack(assignable),
     queryFn: async () => {
-      let n = 0;
+      const all: { role: Role; active: boolean }[] = [];
       for (let offset = 0; ; offset += SCAN_SIZE) {
         const res = await userClient.listUsers({ limit: SCAN_SIZE, offset });
-        n += res.users.filter((u) => u.active && !assignable.includes(u.role)).length;
-        if (res.users.length === 0 || offset + SCAN_SIZE >= res.total) return n;
+        all.push(...res.users);
+        if (res.users.length === 0 || offset + SCAN_SIZE >= res.total) return outOfPackCounts(all, assignable);
       }
     },
   });
@@ -150,7 +153,10 @@ export function useSetActive() {
 // old frontend's "Ubah kata sandi" on the users list.
 export function useSetPassword() {
   return useMutation({
-    mutationFn: (v: { userId: string; newPassword: string }) => userClient.changePassword(v),
+    // Ends the person's sessions (card BF2); this device's token only matters
+    // when the owner sets their own password here, which keeps this session.
+    mutationFn: (v: { userId: string; newPassword: string }) =>
+      userClient.changePassword({ ...v, refreshToken: localStorage.getItem(REFRESH_KEY) ?? "" }),
     meta: { silentError: true },
   });
 }

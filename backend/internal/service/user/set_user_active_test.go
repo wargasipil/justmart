@@ -20,7 +20,7 @@ func TestSetUserActive_Toggle(t *testing.T) {
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "toggle@test.local",
 		Name:     "Toggle",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

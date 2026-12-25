@@ -99,5 +99,7 @@ message PurchasePaymentServiceErr {
     PurchaseOverpayErr overpay = 2;
     PaymentAccountRequiredErr account_required = 3;
     SupplierCreditShortErr credit_short = 4;
+    // A Draf order is not sent yet: nothing to pay (purchasing.po_draft).
+    OrderStatusErr po_draft = 5;
   }
 }

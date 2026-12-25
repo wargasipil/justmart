@@ -62,12 +62,12 @@ func TestTypedErrors_LoginRefusalsDoNotLeakTheEmail(t *testing.T) {
 
 	// A disabled account: wrong password still reads as wrong credentials,
 	// the right one says the account is off.
-	u := model.User{Email: "off@test.local", Name: "Off", PasswordHash: mustHash(t, "supersecret"), Role: "CASHIER", Active: false}
+	u := model.User{Email: "off@test.local", Name: "Off", PasswordHash: mustHash(t, "supersecret1"), Role: "CASHIER", Active: false}
 	require.NoError(t, gormDB.Create(&u).Error)
 	require.NoError(t, gormDB.Model(&u).Update("active", false).Error)
 	err = login("off@test.local", "nope-nope")
 	require.Equal(t, "auth.invalid_credentials", errs.Token(err))
-	err = login("off@test.local", "supersecret")
+	err = login("off@test.local", "supersecret1")
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 	require.Equal(t, "auth.account_disabled", errs.Token(err))
 }

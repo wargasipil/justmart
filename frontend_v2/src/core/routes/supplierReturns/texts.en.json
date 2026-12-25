@@ -202,12 +202,13 @@
     "cancelTitle": "Cancel return {{no}}?",
     "cancelText": "The goods set aside can be sold again.",
     "cancelReasonLabel": "Why cancel",
-    "cancelReasonPh": "Optional",
+    "cancelReasonPh": "E.g. picked the wrong lot",
     "cancelled": "Return {{no}} cancelled; the goods are on sale again",
     "keep": "Keep it",
     "duplicateNone": "No batch of this return is still available to duplicate",
     "legacy": "Old return (before v2.1): settled at once as a bill cut.",
-    "phoneSummary": "Money / credit / cut"
+    "phoneSummary": "Money / credit / cut",
+    "cancelReasonRequired": "Fill in why it is cancelled first"
   },
   "settle": {
     "title": "Settle return {{no}} · {{supplier}}",

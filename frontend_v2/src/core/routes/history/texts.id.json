@@ -52,6 +52,9 @@
       "credit": "saldo pemasok {{amount}}",
       "closed": "Selesai",
       "closedDetail": "semua barang diterima dan lunas",
+      "shortClosed": "PO ditutup (Tutup PO)",
+      "notComing": "tidak dikirim: {{lines}}",
+      "billCut": "tagihan {{from}} → {{to}}",
       "voided": "PO dibatalkan"
     },
     "rtn": {

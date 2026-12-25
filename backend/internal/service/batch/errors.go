@@ -2,6 +2,7 @@ package batch
 
 import (
 	"sort"
+	"time"
 
 	"connectrpc.com/connect"
 	"gorm.io/gorm"
@@ -34,6 +35,16 @@ func errExpiryRequired(db *gorm.DB, productID string) *connect.Error {
 	return batchErr(connect.CodeFailedPrecondition, "batch.expiry_required", &inventoryifacev1.BatchServiceErr{
 		Error: &inventoryifacev1.BatchServiceErr_ExpiryRequired{ExpiryRequired: &inventoryifacev1.ExpiryRequiredErr{
 			ProductId: productID, ProductName: common.ProductNameOf(db, productID),
+		}},
+	})
+}
+
+// errExpiryPast: a new lot whose expiry is already before today (a pharmacy
+// refuses it, like Terima barang's purchasing.expiry_past).
+func errExpiryPast(db *gorm.DB, productID string, expiry time.Time) *connect.Error {
+	return batchErr(connect.CodeFailedPrecondition, "batch.expiry_past", &inventoryifacev1.BatchServiceErr{
+		Error: &inventoryifacev1.BatchServiceErr_ExpiryPast{ExpiryPast: &inventoryifacev1.BatchExpiryPastErr{
+			ProductId: productID, ProductName: common.ProductNameOf(db, productID), ExpiryUnix: expiry.Unix(),
 		}},
 	})
 }

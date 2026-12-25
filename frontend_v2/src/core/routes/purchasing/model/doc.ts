@@ -108,3 +108,36 @@ export function netUnitCost(net: number, baseQty: number, ppnRate: number, gross
   if (baseQty <= 0) return Math.floor((grossPerBase * scale + 50) / 100);
   return Math.floor((net * scale + baseQty * 50) / (baseQty * 100));
 }
+
+// cartShares spreads the order discount (cart_discount) over the lines by
+// their NET subtotal, the way the server's common.CartDiscountShares does
+// (card BF2): floor of each proportional share, then the leftover rupiah one
+// each to the largest remainders (ties: the earlier line). Index-aligned with
+// subtotals; the order's lines go in id order on the server.
+export function cartShares(cart: number, subtotals: readonly number[]): number[] {
+  // BigInt inside: cart x subtotal can pass 2^53 on a big order.
+  const subs = subtotals.map((v) => BigInt(Math.round(v)));
+  const out = subs.map(() => 0n);
+  const total = subs.reduce((s, v) => s + (v > 0n ? v : 0n), 0n);
+  let c = BigInt(Math.round(cart));
+  if (c <= 0n || total <= 0n) return out.map(Number);
+  if (c > total) c = total;
+  const rems: { i: number; r: bigint }[] = [];
+  let given = 0n;
+  subs.forEach((s, i) => {
+    if (s <= 0n) return;
+    out[i] = (c * s) / total;
+    given += out[i]!;
+    rems.push({ i, r: (c * s) % total });
+  });
+  rems.sort((a, b) => (a.r === b.r ? a.i - b.i : a.r > b.r ? -1 : 1));
+  for (let k = 0; given < c && k < rems.length; k++, given++) out[rems[k]!.i]! += 1n;
+  return out.map(Number);
+}
+
+// lineShares is each line's share of the order discount, by line id.
+export function lineShares(items: readonly { id: string; subtotal: bigint }[], cart: bigint): Map<string, number> {
+  const sorted = [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const shares = cartShares(Number(cart), sorted.map((it) => Number(it.subtotal)));
+  return new Map(sorted.map((it, i) => [it.id, shares[i]!]));
+}

@@ -23,6 +23,7 @@ import {
   hasErrors,
   removeLine,
   setQty,
+  sideChoices,
   swap,
   totalQty,
   type TransferDraft,
@@ -30,6 +31,7 @@ import {
 } from "../form";
 import { num, useLang } from "../format";
 import { transferKeys, useAllWarehouses, useCreateTransfer } from "../queries";
+import { useMyWarehouses } from "../../stock/queries";
 import { useCreateRequest } from "../requestQueries";
 import { buildRequestBody, checkRequest } from "../requests";
 import { ProductSearch } from "./ProductSearch";
@@ -66,6 +68,10 @@ export function TransferDialog({ open, onOpenChange, from }: TransferDialogProps
   // Owner/admin move stock directly; everyone else can only ask.
   const direct = canMoveStock(user?.role);
   const warehouses = useAllWarehouses().data ?? [];
+  // Who only asks sees, on each side, the warehouses the server lets them
+  // pair with the other side (sideChoices); owner/admin see all.
+  const myWarehouses = useMyWarehouses(!direct).data;
+  const mine = direct ? null : new Set((myWarehouses ?? []).map((w) => w.id));
   const main = warehouses.find((w) => w.isDefault);
   const [d, setD] = useState<TransferDraft>(() => emptyDraft(from, from && main?.id !== from ? main?.id : null));
   const [errors, setErrors] = useState<TransferErrors>({});
@@ -124,7 +130,7 @@ export function TransferDialog({ open, onOpenChange, from }: TransferDialogProps
             <Field.RequiredIndicator />
           </Field.Label>
           <WarehouseSelect
-            warehouses={warehouses}
+            warehouses={sideChoices(warehouses, mine, d.to)}
             value={d.from}
             onChange={(id) => update((x) => changeFrom(x, id))}
             placeholder={t(`${k}pick`)}
@@ -149,7 +155,7 @@ export function TransferDialog({ open, onOpenChange, from }: TransferDialogProps
             <Field.RequiredIndicator />
           </Field.Label>
           <WarehouseSelect
-            warehouses={warehouses}
+            warehouses={sideChoices(warehouses, mine, d.from)}
             value={d.to}
             onChange={(id) => update((x) => changeTo(x, id))}
             placeholder={t(`${k}pick`)}

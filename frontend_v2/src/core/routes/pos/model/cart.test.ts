@@ -114,6 +114,9 @@ describe("finishing a sale", () => {
     expect(finishProblem({ ...base, sale: sale([]) })).toBe("empty");
     expect(finishProblem({ ...base, rxMissing: 1, paid: 0 })).toBe("rx");
     expect(finishProblem({ ...base, credit: true, creditOk: false })).toBe("credit");
+    // card TP1: Tempo on a cart of Rp 0 says why, not "complete the credit details"
+    expect(finishProblem({ ...base, credit: true, creditOk: false, creditZero: true })).toBe("creditZero");
+    expect(finishProblem({ ...base, credit: false, creditZero: true })).toBeNull();
     expect(finishProblem({ ...base, paid: 9_999 })).toBe("short");
     expect(finishProblem({ ...base, paid: null, pay: "nonCash" })).toBeNull();
     // Tempo: the cash due now is the down payment only
@@ -149,7 +152,7 @@ describe("finishing a sale", () => {
       expect(paymentPart(tempo)).toEqual({ source: PaymentSource.UNSPECIFIED, paid: 0n });
       expect(paymentPart({ ...tempo, pay: "nonCash" })).toEqual({ source: PaymentSource.UNSPECIFIED, paid: 0n });
       // the form is complete without a payment: the whole total is owed
-      const form = { customerId: "c1", dueDate: addDays(today, 30), downPayment: down, total: 10_000, cash: true, paid: null };
+      const form = { customerId: "c1", dueDate: addDays(today, 30), downPayment: down, total: 10_000, hasItems: true, cash: true, paid: null };
       expect(checkCreditCheckout(form, today)).toEqual({});
       expect(creditOwed(form)).toBe(10_000);
       expect(creditRequest(form).downPayment).toBe(0n);

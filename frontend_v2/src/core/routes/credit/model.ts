@@ -43,22 +43,34 @@ export interface CreditCheckoutForm {
   // downPayment taken now (optional); the rest is owed.
   downPayment: number | null;
   total: number;
+  // hasItems: the cart has lines. An empty cart (Tempo picked before the
+  // first scan, or every line removed) has no total yet: nothing to check.
+  hasItems: boolean;
   // cash: the down payment is paid in cash, so paid must cover it.
   cash: boolean;
   paid: number | null;
 }
-export type CreditCheckoutErrors = Partial<Record<"customer" | "dueDate" | "downPayment" | "paid", FieldError>>;
+// total: a cart of Rp 0 (free lines, the whole cart discounted away) owes
+// nothing, so it cannot be Tempo; the server refuses it too
+// (sale.credit_total_zero).
+export type CreditCheckoutErrors = Partial<Record<"customer" | "dueDate" | "downPayment" | "paid" | "total", FieldError>>;
 
 // checkCreditCheckout: a customer, a due date from today on, a down payment
-// from 0 up to (not including) the total, and cash that covers the down
-// payment.
+// from 0 (empty or 0 = none, always fine) up to (not including) the total,
+// and cash that covers the down payment. Card TP1: the down payment is never
+// faulted while the cart is empty or Rp 0 ("Uang muka harus kurang dari
+// total" showed for a down payment of 0 when Tempo was picked before the
+// first scan); only a real down payment of the total or more is.
 export function checkCreditCheckout(f: CreditCheckoutForm, today: Ymd): CreditCheckoutErrors {
   const e: CreditCheckoutErrors = {};
   if (!f.customerId) e.customer = { key: "customerRequired" };
   if (!f.dueDate) e.dueDate = { key: "dueDateRequired" };
   else if (daysFrom(today, f.dueDate) < 0) e.dueDate = { key: "dueDatePast" };
   const down = f.downPayment ?? 0;
-  if (down < 0 || down >= f.total) e.downPayment = { key: "downPaymentTooHigh", vars: { total: f.total } };
+  if (down < 0) e.downPayment = { key: "downPaymentNegative" };
+  if (!f.hasItems || down < 0) return e;
+  if (f.total <= 0) e.total = { key: "totalZero" };
+  else if (down > 0 && down >= f.total) e.downPayment = { key: "downPaymentTooHigh", vars: { total: f.total, down } };
   else if (f.cash && down > 0 && (f.paid ?? 0) < down) e.paid = { key: "paidBelowDown", vars: { down } };
   return e;
 }

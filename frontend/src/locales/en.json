@@ -1378,7 +1378,8 @@
     "refundWindowNegative": "Refund window cannot be negative",
     "appTitleTooLong": "Title must be 60 characters or fewer",
     "businessTypeInvalid": "Choose a valid business mode",
-    "tunnelTokenInvalid": "Paste the token only — no command, quotes or spaces"
+    "tunnelTokenInvalid": "Paste the token only — no command, quotes or spaces",
+    "passwordMix": "The password must contain letters and numbers"
   },
   "productDiscounts": {
     "section": "Discounts",
@@ -1521,7 +1522,8 @@
       "importQtyOutOfRange": "The quantity is out of range",
       "importSkuNotFound": "No $t(glossary.product) has this SKU",
       "importUnitNotFound": "That unit does not exist for this $t(glossary.product)",
-      "importManufacturerNotFound": "No manufacturer has that code"
+      "importManufacturerNotFound": "No manufacturer has that code",
+      "expiryPast": "The expiry date has already passed"
     },
     "manufacturer": {
       "codeTaken": "This manufacturer code is already in use",
@@ -1533,7 +1535,10 @@
     "supplier": {
       "codeTaken": "This supplier code is already in use",
       "nameTaken": "An active supplier with this name already exists",
-      "notFound": "Supplier not found"
+      "notFound": "Supplier not found",
+      "hasUnpaidBills": "This supplier still has unpaid restock bills, so it cannot be archived yet",
+      "hasOpenReturns": "This supplier still has unfinished returns, so it cannot be archived yet",
+      "hasCredit": "This supplier still has supplier credit, so it cannot be archived yet"
     },
     "priceAgreement": {
       "exists": "An agreement for this supplier, product and unit already exists",
@@ -1568,7 +1573,8 @@
       "noAccess": "This user has no access to that warehouse",
       "notOwn": "You can only change your own warehouses",
       "accessNotFound": "That warehouse access was not found",
-      "noneConfigured": "There is no main warehouse yet."
+      "noneConfigured": "There is no main warehouse yet.",
+      "hasStock": "This warehouse still holds stock. Move it out before archiving"
     },
     "user": {
       "emailTaken": "This email is already registered",
@@ -1624,13 +1630,18 @@
       "returnedAtInvalid": "Enter a valid return date",
       "dateInvalid": "Enter a valid date (YYYY-MM-DD)",
       "notSendable": "Only a draft restock order can be sent",
-      "notVoidable": "Only a draft or sent restock order can be cancelled"
+      "notVoidable": "Only a draft or sent restock order can be cancelled",
+      "poDraft": "A draft PO cannot be paid",
+      "poShortClosed": "This PO was closed (Close PO); its deliveries cannot be cancelled or changed",
+      "notClosable": "Close PO is only for a partly received PO",
+      "closeNothingReceived": "Nothing was received yet; cancel the PO instead"
     },
     "transfer": {
       "sameWarehouse": "Source and destination warehouses must differ",
       "warehouseInactive": "The source or destination warehouse is archived",
       "insufficientStock": "This batch does not hold enough in the source warehouse",
-      "notFound": "That transfer was not found"
+      "notFound": "That transfer was not found",
+      "lotExpired": "This batch has expired and cannot be moved"
     },
     "transferRequest": {
       "notFound": "This request does not exist, or is not for your warehouses.",
@@ -1663,7 +1674,8 @@
       "dueDateRequired": "Pick a due date.",
       "dueDateInvalid": "That due date is not a real date.",
       "dueDatePast": "The due date cannot be before today.",
-      "downPaymentInvalid": "The down payment must be less than the total.",
+      "downPaymentInvalid": "The down payment is the total or more, so nothing is owed. Lower the down payment, or pay in full with Cash/Non-cash.",
+      "totalZero": "The total is Rp 0: nothing can be owed, so it cannot be on credit. Switch Tempo off and finish it with Cash.",
       "paymentAmountInvalid": "Enter an amount above zero.",
       "destinationRequired": "Choose cash or non-cash, or an account.",
       "notCreditOpen": "This sale has nothing owed on credit.",

@@ -295,6 +295,8 @@
     "expiryDefault": "Estimated from the $t(glossary.product) setting; replace it with the date on the pack.",
     "expiryFormat": "Write it as on the pack: 0327 or 31/03/2027",
     "expiryRequired": "Enter the expiry date",
+    "expiryPast": "This date has passed. A batch that already expired cannot be added.",
+    "expiryPastWarn": "This batch has already expired and will not be sellable.",
     "noExpiry": "Does not expire",
     "received": "Date in",
     "costPer": "Cost per {{unit}}",

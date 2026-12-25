@@ -111,6 +111,13 @@ func (r *RefreshIssuer) Rotate(
 		return
 	}
 
+	// Signed out because the account's password changed (card BF2): the
+	// family is already revoked; say why instead of raising the reuse alarm.
+	if row.RevokedAt != nil && row.RevokeReason == RevokePasswordChanged {
+		err = ErrUnauthenticated(RevokePasswordChanged)
+		return
+	}
+
 	// Reuse detection: a revoked-but-unexpired token is being replayed. Burn
 	// the entire family and refuse.
 	if row.RevokedAt != nil {

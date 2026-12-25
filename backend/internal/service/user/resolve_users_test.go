@@ -20,7 +20,7 @@ func TestResolveUsers_ByIDs(t *testing.T) {
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "resolveme@test.local",
 		Name:     "Resolve Me",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -53,7 +53,7 @@ func TestResolveUsers_IncludesDeactivated(t *testing.T) {
 	created, err := svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "gone@test.local",
 		Name:     "Gone Cashier",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

@@ -41,7 +41,7 @@ describe("Riwayat words", () => {
   it("every logged action has its own title in id and en @HIST-28", async () => {
     const actions = [
       "po.created", "po.edited", "po.sent", "po.received", "po.receipt_cancelled", "po.receipt_replaced", "po.returned",
-      "po.paid", "po.closed", "po.voided", "rtn.created", "rtn.sent", "rtn.settled", "rtn.done", "rtn.cancelled",
+      "po.paid", "po.closed", "po.short_closed", "po.voided", "rtn.created", "rtn.sent", "rtn.settled", "rtn.done", "rtn.cancelled",
       "sale.created", "sale.payment_received", "sale.refunded", "sale.voided", "sale.receipt_printed", "sale.receipt_shared",
       "sale.rx_attached", "sale.rx_detached", "sale.table_opened", "sale.sent", "sale.item_voided", "sale.bill_requested",
       "sale.table_moved", "sale.merged", "sale.split", "sale.served", "sale.part_paid",

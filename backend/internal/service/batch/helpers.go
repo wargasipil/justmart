@@ -3,6 +3,7 @@ package batch
 import (
 	"context"
 	"errors"
+	"time"
 
 	errorifacev1 "github.com/justmart/backend/gen/error_iface/v1"
 
@@ -97,6 +98,25 @@ func (s *BatchService) assertMayHaveNoExpiry(ctx context.Context, db *gorm.DB, p
 		return errExpiryRequired(db, productID)
 	}
 	return nil
+}
+
+// assertNotExpired refuses a NEW lot whose expiry is already before today in
+// a pharmacy: the same rule Terima barang follows (purchasing.expiry_past), so
+// Tambah batch is no back door for expired medicine onto the shelf. A shop
+// only gets the dialog's warning, as on Terima barang. Today is the shop's
+// local day (common.ExpiryPassed).
+func (s *BatchService) assertNotExpired(ctx context.Context, db *gorm.DB, productID string, expiry time.Time) error {
+	if !common.ExpiryPassed(expiry, time.Now()) {
+		return nil
+	}
+	pharmacy, err := common.IsPharmacyMode(ctx, db)
+	if err != nil {
+		return connect.NewError(connect.CodeInternal, err)
+	}
+	if !pharmacy {
+		return nil
+	}
+	return errExpiryPast(db, productID, expiry)
 }
 
 func batchToProto(b *model.Batch, qty int64) *inventoryifacev1.Batch {

@@ -380,7 +380,7 @@ func (s *seeder) order(c *api, sup int, lines []poLine, note string, send bool, 
 	var rl []*purchasingv1.ReceiveLineInput
 	for _, i := range receive {
 		l := lines[i]
-		in := &purchasingv1.ReceiveLineInput{PurchaseOrderItemId: po.GetItems()[i].GetId(), Qty: packs[i],
+		in := &purchasingv1.ReceiveLineInput{PurchaseOrderItemId: orderItemID(po, l.p.id), Qty: packs[i],
 			BatchNumber: fmt.Sprintf("B%02d-%03d", receivedDaysAgo%100, s.rnd.Intn(1000))}
 		if l.p.spec.NoExpiry {
 			in.ExpirySource = inventoryv1.ExpirySource_EXPIRY_SOURCE_NONE
@@ -487,6 +487,20 @@ func (s *seeder) stock() {
 		s.expiredBatches = append(s.expiredBatches, b2.GetBatch().GetId())
 		break
 	}
+}
+
+// orderItemID finds the order's line for a product. The order's items are
+// matched by product, never by position: Postgres hands them back in no fixed
+// order, so receiving "the i-th item" put one line's quantity on another and
+// failed with receive_exceeds_remaining. A seeded order has one line per
+// product.
+func orderItemID(po *purchasingv1.PurchaseOrder, productID string) string {
+	for _, it := range po.GetItems() {
+		if it.GetProductId() == productID {
+			return it.GetId()
+		}
+	}
+	panic(seedErr{"order item", fmt.Errorf("order %s has no line for product %s", po.GetId(), productID)})
 }
 
 func packRound(p *product, q int64) int64 {

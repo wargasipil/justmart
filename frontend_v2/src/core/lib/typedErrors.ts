@@ -10,6 +10,7 @@ import { CategoryServiceErrSchema } from "@gen/inventory_iface/v1/category_pb";
 import { ModifierServiceErrSchema } from "@gen/inventory_iface/v1/modifier_pb";
 import { PriceAgreementServiceErrSchema } from "@gen/inventory_iface/v1/price_agreement_pb";
 import { ProductServiceErrSchema } from "@gen/inventory_iface/v1/product_pb";
+import { SupplierServiceErrSchema } from "@gen/inventory_iface/v1/supplier_pb";
 import { ProductPriceTierServiceErrSchema } from "@gen/inventory_iface/v1/product_price_tier_pb";
 import { RecipeServiceErrSchema } from "@gen/inventory_iface/v1/recipe_pb";
 import { ChannelServiceErrSchema } from "@gen/pos_iface/v1/channel_pb";
@@ -58,6 +59,8 @@ export const TYPED_ERRORS: readonly DescMessage[] = [
   CategoryServiceErrSchema,
   PriceAgreementServiceErrSchema,
   ProductPriceTierServiceErrSchema,
+  // card BF2: archiving a supplier with open bills / returns / credit
+  SupplierServiceErrSchema,
   // card E4: purchasing and money
   PurchaseOrderServiceErrSchema,
   PurchaseReceiptServiceErrSchema,

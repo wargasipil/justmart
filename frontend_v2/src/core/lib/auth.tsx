@@ -7,7 +7,7 @@ import type { User } from "@gen/user_iface/v1/users_pb";
 import { effectiveRole, loadedPack } from "../pack/active";
 import { authClient } from "./clients";
 import i18n from "./i18n";
-import { ACCESS_KEY, REFRESH_KEY, SIGNED_OUT_EVENT, clearTokens } from "./transport";
+import { ACCESS_KEY, REFRESH_KEY, SIGNED_OUT_EVENT, clearTokens, takeSignOut, type SignOutReason } from "./transport";
 import { setActiveWarehouse } from "./warehouse";
 
 export type AuthState = {
@@ -46,10 +46,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // The transport could not refresh an expired session: drop the user so the
   // router sends them to the sign-in page.
   useEffect(() => {
-    const onSignedOut = () => {
+    // The message says why (card BF2): a password change or a deactivated
+    // account ends every other session of that account.
+    const show = (reason: SignOutReason) => {
       setUser(null);
-      notify(i18n.t("v2.sessionEnded"), "info");
+      if (reason === "password") notify(i18n.t("v2.sessionEndedPassword"), "info");
+      else if (reason === "disabled") notify(i18n.t("v2.sessionEndedDisabled"), "warning");
+      else notify(i18n.t("v2.sessionEnded"), "info");
     };
+    const onSignedOut = () => {
+      const reason = takeSignOut();
+      if (reason !== null) show(reason);
+    };
+    // A sign-out that happened before this listener existed.
+    onSignedOut();
     window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
     return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
   }, []);

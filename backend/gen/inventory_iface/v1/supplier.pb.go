@@ -1392,6 +1392,305 @@ func (x *ListSupplierRestocksResponse) GetTotal() int32 {
 	return 0
 }
 
+// ---- Typed errors (docs/errors.md, card BF2) ----
+// Archiving a supplier is refused while something with them is still open,
+// the first found in this order: an unpaid restock bill
+// (supplier.has_unpaid_bills), a supplier return not finished
+// (supplier.has_open_returns), a supplier credit balance (supplier.has_credit).
+type SupplierUnpaidBillsErr struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId        string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName      string                 `protobuf:"bytes,2,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	OrderCount        int32                  `protobuf:"varint,3,opt,name=order_count,json=orderCount,proto3" json:"order_count,omitempty"`
+	OutstandingAmount int64                  `protobuf:"varint,4,opt,name=outstanding_amount,json=outstandingAmount,proto3" json:"outstanding_amount,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *SupplierUnpaidBillsErr) Reset() {
+	*x = SupplierUnpaidBillsErr{}
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierUnpaidBillsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierUnpaidBillsErr) ProtoMessage() {}
+
+func (x *SupplierUnpaidBillsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierUnpaidBillsErr.ProtoReflect.Descriptor instead.
+func (*SupplierUnpaidBillsErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_supplier_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *SupplierUnpaidBillsErr) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *SupplierUnpaidBillsErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *SupplierUnpaidBillsErr) GetOrderCount() int32 {
+	if x != nil {
+		return x.OrderCount
+	}
+	return 0
+}
+
+func (x *SupplierUnpaidBillsErr) GetOutstandingAmount() int64 {
+	if x != nil {
+		return x.OutstandingAmount
+	}
+	return 0
+}
+
+type SupplierOpenReturnsErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName  string                 `protobuf:"bytes,2,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	ReturnCount   int32                  `protobuf:"varint,3,opt,name=return_count,json=returnCount,proto3" json:"return_count,omitempty"`
+	ReturnNo      string                 `protobuf:"bytes,4,opt,name=return_no,json=returnNo,proto3" json:"return_no,omitempty"` // the oldest open one
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SupplierOpenReturnsErr) Reset() {
+	*x = SupplierOpenReturnsErr{}
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierOpenReturnsErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierOpenReturnsErr) ProtoMessage() {}
+
+func (x *SupplierOpenReturnsErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierOpenReturnsErr.ProtoReflect.Descriptor instead.
+func (*SupplierOpenReturnsErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_supplier_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SupplierOpenReturnsErr) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *SupplierOpenReturnsErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *SupplierOpenReturnsErr) GetReturnCount() int32 {
+	if x != nil {
+		return x.ReturnCount
+	}
+	return 0
+}
+
+func (x *SupplierOpenReturnsErr) GetReturnNo() string {
+	if x != nil {
+		return x.ReturnNo
+	}
+	return ""
+}
+
+type SupplierCreditLeftErr struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SupplierId    string                 `protobuf:"bytes,1,opt,name=supplier_id,json=supplierId,proto3" json:"supplier_id,omitempty"`
+	SupplierName  string                 `protobuf:"bytes,2,opt,name=supplier_name,json=supplierName,proto3" json:"supplier_name,omitempty"`
+	CreditAmount  int64                  `protobuf:"varint,3,opt,name=credit_amount,json=creditAmount,proto3" json:"credit_amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SupplierCreditLeftErr) Reset() {
+	*x = SupplierCreditLeftErr{}
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierCreditLeftErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierCreditLeftErr) ProtoMessage() {}
+
+func (x *SupplierCreditLeftErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierCreditLeftErr.ProtoReflect.Descriptor instead.
+func (*SupplierCreditLeftErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_supplier_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SupplierCreditLeftErr) GetSupplierId() string {
+	if x != nil {
+		return x.SupplierId
+	}
+	return ""
+}
+
+func (x *SupplierCreditLeftErr) GetSupplierName() string {
+	if x != nil {
+		return x.SupplierName
+	}
+	return ""
+}
+
+func (x *SupplierCreditLeftErr) GetCreditAmount() int64 {
+	if x != nil {
+		return x.CreditAmount
+	}
+	return 0
+}
+
+type SupplierServiceErr struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Error:
+	//
+	//	*SupplierServiceErr_UnpaidBills
+	//	*SupplierServiceErr_OpenReturns
+	//	*SupplierServiceErr_CreditLeft
+	Error         isSupplierServiceErr_Error `protobuf_oneof:"error"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SupplierServiceErr) Reset() {
+	*x = SupplierServiceErr{}
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SupplierServiceErr) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SupplierServiceErr) ProtoMessage() {}
+
+func (x *SupplierServiceErr) ProtoReflect() protoreflect.Message {
+	mi := &file_inventory_iface_v1_supplier_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SupplierServiceErr.ProtoReflect.Descriptor instead.
+func (*SupplierServiceErr) Descriptor() ([]byte, []int) {
+	return file_inventory_iface_v1_supplier_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *SupplierServiceErr) GetError() isSupplierServiceErr_Error {
+	if x != nil {
+		return x.Error
+	}
+	return nil
+}
+
+func (x *SupplierServiceErr) GetUnpaidBills() *SupplierUnpaidBillsErr {
+	if x != nil {
+		if x, ok := x.Error.(*SupplierServiceErr_UnpaidBills); ok {
+			return x.UnpaidBills
+		}
+	}
+	return nil
+}
+
+func (x *SupplierServiceErr) GetOpenReturns() *SupplierOpenReturnsErr {
+	if x != nil {
+		if x, ok := x.Error.(*SupplierServiceErr_OpenReturns); ok {
+			return x.OpenReturns
+		}
+	}
+	return nil
+}
+
+func (x *SupplierServiceErr) GetCreditLeft() *SupplierCreditLeftErr {
+	if x != nil {
+		if x, ok := x.Error.(*SupplierServiceErr_CreditLeft); ok {
+			return x.CreditLeft
+		}
+	}
+	return nil
+}
+
+type isSupplierServiceErr_Error interface {
+	isSupplierServiceErr_Error()
+}
+
+type SupplierServiceErr_UnpaidBills struct {
+	UnpaidBills *SupplierUnpaidBillsErr `protobuf:"bytes,1,opt,name=unpaid_bills,json=unpaidBills,proto3,oneof"`
+}
+
+type SupplierServiceErr_OpenReturns struct {
+	OpenReturns *SupplierOpenReturnsErr `protobuf:"bytes,2,opt,name=open_returns,json=openReturns,proto3,oneof"`
+}
+
+type SupplierServiceErr_CreditLeft struct {
+	CreditLeft *SupplierCreditLeftErr `protobuf:"bytes,3,opt,name=credit_left,json=creditLeft,proto3,oneof"`
+}
+
+func (*SupplierServiceErr_UnpaidBills) isSupplierServiceErr_Error() {}
+
+func (*SupplierServiceErr_OpenReturns) isSupplierServiceErr_Error() {}
+
+func (*SupplierServiceErr_CreditLeft) isSupplierServiceErr_Error() {}
+
 var File_inventory_iface_v1_supplier_proto protoreflect.FileDescriptor
 
 const file_inventory_iface_v1_supplier_proto_rawDesc = "" +
@@ -1491,7 +1790,31 @@ const file_inventory_iface_v1_supplier_proto_rawDesc = "" +
 	"\x05query\x18\x04 \x01(\tR\x05query\"|\n" +
 	"\x1cListSupplierRestocksResponse\x12F\n" +
 	"\brestocks\x18\x01 \x03(\v2*.inventory_iface.v1.SupplierProductRestockR\brestocks\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\xa8\t\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xae\x01\n" +
+	"\x16SupplierUnpaidBillsErr\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\x02 \x01(\tR\fsupplierName\x12\x1f\n" +
+	"\vorder_count\x18\x03 \x01(\x05R\n" +
+	"orderCount\x12-\n" +
+	"\x12outstanding_amount\x18\x04 \x01(\x03R\x11outstandingAmount\"\x9e\x01\n" +
+	"\x16SupplierOpenReturnsErr\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\x02 \x01(\tR\fsupplierName\x12!\n" +
+	"\freturn_count\x18\x03 \x01(\x05R\vreturnCount\x12\x1b\n" +
+	"\treturn_no\x18\x04 \x01(\tR\breturnNo\"\x82\x01\n" +
+	"\x15SupplierCreditLeftErr\x12\x1f\n" +
+	"\vsupplier_id\x18\x01 \x01(\tR\n" +
+	"supplierId\x12#\n" +
+	"\rsupplier_name\x18\x02 \x01(\tR\fsupplierName\x12#\n" +
+	"\rcredit_amount\x18\x03 \x01(\x03R\fcreditAmount\"\x8d\x02\n" +
+	"\x12SupplierServiceErr\x12O\n" +
+	"\funpaid_bills\x18\x01 \x01(\v2*.inventory_iface.v1.SupplierUnpaidBillsErrH\x00R\vunpaidBills\x12O\n" +
+	"\fopen_returns\x18\x02 \x01(\v2*.inventory_iface.v1.SupplierOpenReturnsErrH\x00R\vopenReturns\x12L\n" +
+	"\vcredit_left\x18\x03 \x01(\v2).inventory_iface.v1.SupplierCreditLeftErrH\x00R\n" +
+	"creditLeftB\a\n" +
+	"\x05error2\xa8\t\n" +
 	"\x0fSupplierService\x12l\n" +
 	"\rListSuppliers\x12(.inventory_iface.v1.ListSuppliersRequest\x1a).inventory_iface.v1.ListSuppliersResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12~\n" +
 	"\x13GetSuppliersSummary\x12..inventory_iface.v1.GetSuppliersSummaryRequest\x1a/.inventory_iface.v1.GetSuppliersSummaryResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12f\n" +
@@ -1516,7 +1839,7 @@ func file_inventory_iface_v1_supplier_proto_rawDescGZIP() []byte {
 	return file_inventory_iface_v1_supplier_proto_rawDescData
 }
 
-var file_inventory_iface_v1_supplier_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_inventory_iface_v1_supplier_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_inventory_iface_v1_supplier_proto_goTypes = []any{
 	(*Supplier)(nil),                     // 0: inventory_iface.v1.Supplier
 	(*ListSuppliersRequest)(nil),         // 1: inventory_iface.v1.ListSuppliersRequest
@@ -1541,6 +1864,10 @@ var file_inventory_iface_v1_supplier_proto_goTypes = []any{
 	(*SupplierProductRestock)(nil),       // 20: inventory_iface.v1.SupplierProductRestock
 	(*ListSupplierRestocksRequest)(nil),  // 21: inventory_iface.v1.ListSupplierRestocksRequest
 	(*ListSupplierRestocksResponse)(nil), // 22: inventory_iface.v1.ListSupplierRestocksResponse
+	(*SupplierUnpaidBillsErr)(nil),       // 23: inventory_iface.v1.SupplierUnpaidBillsErr
+	(*SupplierOpenReturnsErr)(nil),       // 24: inventory_iface.v1.SupplierOpenReturnsErr
+	(*SupplierCreditLeftErr)(nil),        // 25: inventory_iface.v1.SupplierCreditLeftErr
+	(*SupplierServiceErr)(nil),           // 26: inventory_iface.v1.SupplierServiceErr
 }
 var file_inventory_iface_v1_supplier_proto_depIdxs = []int32{
 	0,  // 0: inventory_iface.v1.ListSuppliersResponse.suppliers:type_name -> inventory_iface.v1.Supplier
@@ -1552,31 +1879,34 @@ var file_inventory_iface_v1_supplier_proto_depIdxs = []int32{
 	0,  // 6: inventory_iface.v1.SearchSuppliersResponse.suppliers:type_name -> inventory_iface.v1.Supplier
 	17, // 7: inventory_iface.v1.ResolveSuppliersResponse.suppliers:type_name -> inventory_iface.v1.SupplierRef
 	20, // 8: inventory_iface.v1.ListSupplierRestocksResponse.restocks:type_name -> inventory_iface.v1.SupplierProductRestock
-	1,  // 9: inventory_iface.v1.SupplierService.ListSuppliers:input_type -> inventory_iface.v1.ListSuppliersRequest
-	3,  // 10: inventory_iface.v1.SupplierService.GetSuppliersSummary:input_type -> inventory_iface.v1.GetSuppliersSummaryRequest
-	5,  // 11: inventory_iface.v1.SupplierService.GetSupplier:input_type -> inventory_iface.v1.GetSupplierRequest
-	7,  // 12: inventory_iface.v1.SupplierService.CreateSupplier:input_type -> inventory_iface.v1.CreateSupplierRequest
-	9,  // 13: inventory_iface.v1.SupplierService.UpdateSupplier:input_type -> inventory_iface.v1.UpdateSupplierRequest
-	11, // 14: inventory_iface.v1.SupplierService.ArchiveSupplier:input_type -> inventory_iface.v1.ArchiveSupplierRequest
-	13, // 15: inventory_iface.v1.SupplierService.UnarchiveSupplier:input_type -> inventory_iface.v1.UnarchiveSupplierRequest
-	15, // 16: inventory_iface.v1.SupplierService.SearchSuppliers:input_type -> inventory_iface.v1.SearchSuppliersRequest
-	18, // 17: inventory_iface.v1.SupplierService.ResolveSuppliers:input_type -> inventory_iface.v1.ResolveSuppliersRequest
-	21, // 18: inventory_iface.v1.SupplierService.ListSupplierRestocks:input_type -> inventory_iface.v1.ListSupplierRestocksRequest
-	2,  // 19: inventory_iface.v1.SupplierService.ListSuppliers:output_type -> inventory_iface.v1.ListSuppliersResponse
-	4,  // 20: inventory_iface.v1.SupplierService.GetSuppliersSummary:output_type -> inventory_iface.v1.GetSuppliersSummaryResponse
-	6,  // 21: inventory_iface.v1.SupplierService.GetSupplier:output_type -> inventory_iface.v1.GetSupplierResponse
-	8,  // 22: inventory_iface.v1.SupplierService.CreateSupplier:output_type -> inventory_iface.v1.CreateSupplierResponse
-	10, // 23: inventory_iface.v1.SupplierService.UpdateSupplier:output_type -> inventory_iface.v1.UpdateSupplierResponse
-	12, // 24: inventory_iface.v1.SupplierService.ArchiveSupplier:output_type -> inventory_iface.v1.ArchiveSupplierResponse
-	14, // 25: inventory_iface.v1.SupplierService.UnarchiveSupplier:output_type -> inventory_iface.v1.UnarchiveSupplierResponse
-	16, // 26: inventory_iface.v1.SupplierService.SearchSuppliers:output_type -> inventory_iface.v1.SearchSuppliersResponse
-	19, // 27: inventory_iface.v1.SupplierService.ResolveSuppliers:output_type -> inventory_iface.v1.ResolveSuppliersResponse
-	22, // 28: inventory_iface.v1.SupplierService.ListSupplierRestocks:output_type -> inventory_iface.v1.ListSupplierRestocksResponse
-	19, // [19:29] is the sub-list for method output_type
-	9,  // [9:19] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	23, // 9: inventory_iface.v1.SupplierServiceErr.unpaid_bills:type_name -> inventory_iface.v1.SupplierUnpaidBillsErr
+	24, // 10: inventory_iface.v1.SupplierServiceErr.open_returns:type_name -> inventory_iface.v1.SupplierOpenReturnsErr
+	25, // 11: inventory_iface.v1.SupplierServiceErr.credit_left:type_name -> inventory_iface.v1.SupplierCreditLeftErr
+	1,  // 12: inventory_iface.v1.SupplierService.ListSuppliers:input_type -> inventory_iface.v1.ListSuppliersRequest
+	3,  // 13: inventory_iface.v1.SupplierService.GetSuppliersSummary:input_type -> inventory_iface.v1.GetSuppliersSummaryRequest
+	5,  // 14: inventory_iface.v1.SupplierService.GetSupplier:input_type -> inventory_iface.v1.GetSupplierRequest
+	7,  // 15: inventory_iface.v1.SupplierService.CreateSupplier:input_type -> inventory_iface.v1.CreateSupplierRequest
+	9,  // 16: inventory_iface.v1.SupplierService.UpdateSupplier:input_type -> inventory_iface.v1.UpdateSupplierRequest
+	11, // 17: inventory_iface.v1.SupplierService.ArchiveSupplier:input_type -> inventory_iface.v1.ArchiveSupplierRequest
+	13, // 18: inventory_iface.v1.SupplierService.UnarchiveSupplier:input_type -> inventory_iface.v1.UnarchiveSupplierRequest
+	15, // 19: inventory_iface.v1.SupplierService.SearchSuppliers:input_type -> inventory_iface.v1.SearchSuppliersRequest
+	18, // 20: inventory_iface.v1.SupplierService.ResolveSuppliers:input_type -> inventory_iface.v1.ResolveSuppliersRequest
+	21, // 21: inventory_iface.v1.SupplierService.ListSupplierRestocks:input_type -> inventory_iface.v1.ListSupplierRestocksRequest
+	2,  // 22: inventory_iface.v1.SupplierService.ListSuppliers:output_type -> inventory_iface.v1.ListSuppliersResponse
+	4,  // 23: inventory_iface.v1.SupplierService.GetSuppliersSummary:output_type -> inventory_iface.v1.GetSuppliersSummaryResponse
+	6,  // 24: inventory_iface.v1.SupplierService.GetSupplier:output_type -> inventory_iface.v1.GetSupplierResponse
+	8,  // 25: inventory_iface.v1.SupplierService.CreateSupplier:output_type -> inventory_iface.v1.CreateSupplierResponse
+	10, // 26: inventory_iface.v1.SupplierService.UpdateSupplier:output_type -> inventory_iface.v1.UpdateSupplierResponse
+	12, // 27: inventory_iface.v1.SupplierService.ArchiveSupplier:output_type -> inventory_iface.v1.ArchiveSupplierResponse
+	14, // 28: inventory_iface.v1.SupplierService.UnarchiveSupplier:output_type -> inventory_iface.v1.UnarchiveSupplierResponse
+	16, // 29: inventory_iface.v1.SupplierService.SearchSuppliers:output_type -> inventory_iface.v1.SearchSuppliersResponse
+	19, // 30: inventory_iface.v1.SupplierService.ResolveSuppliers:output_type -> inventory_iface.v1.ResolveSuppliersResponse
+	22, // 31: inventory_iface.v1.SupplierService.ListSupplierRestocks:output_type -> inventory_iface.v1.ListSupplierRestocksResponse
+	22, // [22:32] is the sub-list for method output_type
+	12, // [12:22] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_inventory_iface_v1_supplier_proto_init() }
@@ -1584,13 +1914,18 @@ func file_inventory_iface_v1_supplier_proto_init() {
 	if File_inventory_iface_v1_supplier_proto != nil {
 		return
 	}
+	file_inventory_iface_v1_supplier_proto_msgTypes[26].OneofWrappers = []any{
+		(*SupplierServiceErr_UnpaidBills)(nil),
+		(*SupplierServiceErr_OpenReturns)(nil),
+		(*SupplierServiceErr_CreditLeft)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_inventory_iface_v1_supplier_proto_rawDesc), len(file_inventory_iface_v1_supplier_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

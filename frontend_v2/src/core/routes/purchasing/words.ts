@@ -59,10 +59,10 @@ export function receivedText(t: TFunction, o: PurchaseOrder, lang: Lang): string
   const units = new Set(o.items.map((it) => `${it.unitName}|${it.unitFactor}`));
   if (units.size === 1 && o.items[0]) {
     const f = Number(o.items[0].unitFactor) || 1;
-    const got = o.items.reduce((s, it) => s + Math.min(it.receivedQty, it.orderedQty), 0);
-    const all = o.items.reduce((s, it) => s + it.orderedQty, 0);
+    const got = o.items.reduce((s, it) => s + Math.min(it.receivedQty, it.orderedQty - it.shortQty), 0);
+    const all = o.items.reduce((s, it) => s + it.orderedQty - it.shortQty, 0);
     if (got % f === 0 && all % f === 0) return `${num(got / f, lang)}/${num(all / f, lang)} ${o.items[0].unitName}`;
   }
-  const done = o.items.filter((it) => it.receivedQty >= it.orderedQty).length;
+  const done = o.items.filter((it) => it.receivedQty >= it.orderedQty - it.shortQty).length;
   return t(`${K}itemsOf`, { got: done, n: o.items.length });
 }

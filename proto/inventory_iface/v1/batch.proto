@@ -349,6 +349,14 @@ message ManufacturerCodeNotFoundErr {
   string code = 1;
 }
 
+// BatchExpiryPastErr: a new lot whose expiry is already before today, refused
+// in a pharmacy like Terima barang refuses it (token batch.expiry_past).
+message BatchExpiryPastErr {
+  string product_id = 1;
+  string product_name = 2;
+  int64 expiry_unix = 3;
+}
+
 message BatchServiceErr {
   oneof error {
     ExpiryRequiredErr expiry_required = 1;
@@ -357,5 +365,6 @@ message BatchServiceErr {
     SkuNotFoundErr sku_not_found = 4;
     ImportUnitNotFoundErr import_unit_not_found = 5;
     ManufacturerCodeNotFoundErr manufacturer_code_not_found = 6;
+    BatchExpiryPastErr expiry_past = 7;
   }
 }

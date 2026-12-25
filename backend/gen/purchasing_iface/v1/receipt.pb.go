@@ -1339,6 +1339,7 @@ type PurchaseReceiptServiceErr struct {
 	//	*PurchaseReceiptServiceErr_LotInStocktake
 	//	*PurchaseReceiptServiceErr_PoClosed
 	//	*PurchaseReceiptServiceErr_AlreadyVoided
+	//	*PurchaseReceiptServiceErr_PoShortClosed
 	Error         isPurchaseReceiptServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1462,6 +1463,15 @@ func (x *PurchaseReceiptServiceErr) GetAlreadyVoided() *ReceiptVoidedErr {
 	return nil
 }
 
+func (x *PurchaseReceiptServiceErr) GetPoShortClosed() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchaseReceiptServiceErr_PoShortClosed); ok {
+			return x.PoShortClosed
+		}
+	}
+	return nil
+}
+
 type isPurchaseReceiptServiceErr_Error interface {
 	isPurchaseReceiptServiceErr_Error()
 }
@@ -1502,6 +1512,12 @@ type PurchaseReceiptServiceErr_AlreadyVoided struct {
 	AlreadyVoided *ReceiptVoidedErr `protobuf:"bytes,9,opt,name=already_voided,json=alreadyVoided,proto3,oneof"`
 }
 
+type PurchaseReceiptServiceErr_PoShortClosed struct {
+	// The order was closed with Tutup PO: its receipts can no longer be
+	// cancelled or changed (purchasing.po_short_closed).
+	PoShortClosed *OrderStatusErr `protobuf:"bytes,10,opt,name=po_short_closed,json=poShortClosed,proto3,oneof"`
+}
+
 func (*PurchaseReceiptServiceErr_NotReceivable) isPurchaseReceiptServiceErr_Error() {}
 
 func (*PurchaseReceiptServiceErr_ExceedsRemaining) isPurchaseReceiptServiceErr_Error() {}
@@ -1519,6 +1535,8 @@ func (*PurchaseReceiptServiceErr_LotInStocktake) isPurchaseReceiptServiceErr_Err
 func (*PurchaseReceiptServiceErr_PoClosed) isPurchaseReceiptServiceErr_Error() {}
 
 func (*PurchaseReceiptServiceErr_AlreadyVoided) isPurchaseReceiptServiceErr_Error() {}
+
+func (*PurchaseReceiptServiceErr_PoShortClosed) isPurchaseReceiptServiceErr_Error() {}
 
 var File_purchasing_iface_v1_receipt_proto protoreflect.FileDescriptor
 
@@ -1644,7 +1662,7 @@ const file_purchasing_iface_v1_receipt_proto_rawDesc = "" +
 	"\n" +
 	"receipt_id\x18\x01 \x01(\tR\treceiptId\x12\x1d\n" +
 	"\n" +
-	"receipt_no\x18\x02 \x01(\tR\treceiptNo\"\x87\x06\n" +
+	"receipt_no\x18\x02 \x01(\tR\treceiptNo\"\xd6\x06\n" +
 	"\x19PurchaseReceiptServiceErr\x12L\n" +
 	"\x0enot_receivable\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\rnotReceivable\x12^\n" +
 	"\x11exceeds_remaining\x18\x02 \x01(\v2/.purchasing_iface.v1.ReceiveExceedsRemainingErrH\x00R\x10exceedsRemaining\x12X\n" +
@@ -1655,7 +1673,9 @@ const file_purchasing_iface_v1_receipt_proto_rawDesc = "" +
 	"\flot_consumed\x18\x06 \x01(\v2\".purchasing_iface.v1.ReceiptLotErrH\x00R\vlotConsumed\x12N\n" +
 	"\x10lot_in_stocktake\x18\a \x01(\v2\".purchasing_iface.v1.ReceiptLotErrH\x00R\x0elotInStocktake\x12B\n" +
 	"\tpo_closed\x18\b \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\bpoClosed\x12N\n" +
-	"\x0ealready_voided\x18\t \x01(\v2%.purchasing_iface.v1.ReceiptVoidedErrH\x00R\ralreadyVoidedB\a\n" +
+	"\x0ealready_voided\x18\t \x01(\v2%.purchasing_iface.v1.ReceiptVoidedErrH\x00R\ralreadyVoided\x12M\n" +
+	"\x0fpo_short_closed\x18\n" +
+	" \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\rpoShortClosedB\a\n" +
 	"\x05error2\xbf\x04\n" +
 	"\x16PurchaseReceiptService\x12n\n" +
 	"\rCreateReceipt\x12).purchasing_iface.v1.CreateReceiptRequest\x1a*.purchasing_iface.v1.CreateReceiptResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12k\n" +
@@ -1723,21 +1743,22 @@ var file_purchasing_iface_v1_receipt_proto_depIdxs = []int32{
 	16, // 17: purchasing_iface.v1.PurchaseReceiptServiceErr.lot_in_stocktake:type_name -> purchasing_iface.v1.ReceiptLotErr
 	20, // 18: purchasing_iface.v1.PurchaseReceiptServiceErr.po_closed:type_name -> purchasing_iface.v1.OrderStatusErr
 	17, // 19: purchasing_iface.v1.PurchaseReceiptServiceErr.already_voided:type_name -> purchasing_iface.v1.ReceiptVoidedErr
-	3,  // 20: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:input_type -> purchasing_iface.v1.CreateReceiptRequest
-	5,  // 21: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:input_type -> purchasing_iface.v1.ListReceiptsRequest
-	7,  // 22: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:input_type -> purchasing_iface.v1.GetReceiptRequest
-	9,  // 23: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:input_type -> purchasing_iface.v1.CancelReceiptRequest
-	11, // 24: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:input_type -> purchasing_iface.v1.ReplaceReceiptRequest
-	4,  // 25: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:output_type -> purchasing_iface.v1.CreateReceiptResponse
-	6,  // 26: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:output_type -> purchasing_iface.v1.ListReceiptsResponse
-	8,  // 27: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:output_type -> purchasing_iface.v1.GetReceiptResponse
-	10, // 28: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:output_type -> purchasing_iface.v1.CancelReceiptResponse
-	12, // 29: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:output_type -> purchasing_iface.v1.ReplaceReceiptResponse
-	25, // [25:30] is the sub-list for method output_type
-	20, // [20:25] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	20, // 20: purchasing_iface.v1.PurchaseReceiptServiceErr.po_short_closed:type_name -> purchasing_iface.v1.OrderStatusErr
+	3,  // 21: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:input_type -> purchasing_iface.v1.CreateReceiptRequest
+	5,  // 22: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:input_type -> purchasing_iface.v1.ListReceiptsRequest
+	7,  // 23: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:input_type -> purchasing_iface.v1.GetReceiptRequest
+	9,  // 24: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:input_type -> purchasing_iface.v1.CancelReceiptRequest
+	11, // 25: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:input_type -> purchasing_iface.v1.ReplaceReceiptRequest
+	4,  // 26: purchasing_iface.v1.PurchaseReceiptService.CreateReceipt:output_type -> purchasing_iface.v1.CreateReceiptResponse
+	6,  // 27: purchasing_iface.v1.PurchaseReceiptService.ListReceipts:output_type -> purchasing_iface.v1.ListReceiptsResponse
+	8,  // 28: purchasing_iface.v1.PurchaseReceiptService.GetReceipt:output_type -> purchasing_iface.v1.GetReceiptResponse
+	10, // 29: purchasing_iface.v1.PurchaseReceiptService.CancelReceipt:output_type -> purchasing_iface.v1.CancelReceiptResponse
+	12, // 30: purchasing_iface.v1.PurchaseReceiptService.ReplaceReceipt:output_type -> purchasing_iface.v1.ReplaceReceiptResponse
+	26, // [26:31] is the sub-list for method output_type
+	21, // [21:26] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_receipt_proto_init() }
@@ -1756,6 +1777,7 @@ func file_purchasing_iface_v1_receipt_proto_init() {
 		(*PurchaseReceiptServiceErr_LotInStocktake)(nil),
 		(*PurchaseReceiptServiceErr_PoClosed)(nil),
 		(*PurchaseReceiptServiceErr_AlreadyVoided)(nil),
+		(*PurchaseReceiptServiceErr_PoShortClosed)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

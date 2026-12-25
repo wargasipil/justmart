@@ -20,8 +20,8 @@
   },
   "deactivate": {
     "title": "Nonaktifkan {{name}}?",
-    "text": "Ia tidak bisa masuk lagi. Perangkat yang sedang masuk tidak dikeluarkan otomatis. Penjualan dan riwayatnya tetap tercatat; akun bisa diaktifkan lagi.",
-    "selfText": "Ini akun Anda sendiri: setelah keluar, Anda tidak bisa masuk lagi sampai pemilik lain mengaktifkannya. Penjualan dan riwayat tetap tercatat.",
+    "text": "Ia tidak bisa masuk lagi, dan perangkat yang sedang masuk dengan akunnya langsung dikeluarkan. Penjualan dan riwayatnya tetap tercatat; akun bisa diaktifkan lagi.",
+    "selfText": "Ini akun Anda sendiri: Anda langsung keluar dan tidak bisa masuk lagi sampai pemilik lain mengaktifkannya. Penjualan dan riwayat tetap tercatat.",
     "confirm": "Nonaktifkan"
   },
   "deactivated": "{{name}} dinonaktifkan",
@@ -45,7 +45,7 @@
     "namePlaceholder": "mis. Tika Maharani",
     "emailPlaceholder": "nama@contoh.com",
     "emailHint": "Dipakai untuk masuk.",
-    "passwordHint": "Minimal 8 karakter. Berikan kepada orang tersebut secara langsung.",
+    "passwordHint": "Minimal 8 karakter, huruf dan angka. Berikan kepada orang tersebut secara langsung.",
     "roleHint": "Lihat tab Peran & akses untuk rinciannya.",
     "roleOption": "{{role}} — {{text}}",
     "failed": "Gagal menyimpan"
@@ -90,7 +90,7 @@
   },
   "pw": {
     "setTitle": "Ubah kata sandi {{name}}",
-    "setDescription": "Kata sandi lama langsung tidak berlaku. Berikan kata sandi baru kepada orang tersebut secara langsung.",
+    "setDescription": "Kata sandi lama langsung tidak berlaku dan akunnya keluar dari semua perangkat. Berikan kata sandi baru (minimal 8 karakter, huruf dan angka) kepada orang tersebut secara langsung.",
     "setDone": "Kata sandi {{name}} diubah",
     "setText": "Tentukan kata sandi baru untuk {{name}} dan berikan kepadanya secara langsung.",
     "tokenText": "Atau buat token sekali pakai (berlaku 24 jam) agar {{name}} membuat kata sandinya sendiri.",
@@ -133,6 +133,8 @@
       "default": "Utama"
     }
   },
-  "outOfPack_one": "{{count}} pengguna masih Apoteker — ubah perannya. Sampai diubah, akunnya bekerja sebagai Kasir.",
-  "outOfPack_other": "{{count}} pengguna masih Apoteker — ubah perannya. Sampai diubah, akunnya bekerja sebagai Kasir."
+  "outOfPackAlias_one": "{{count}} pengguna masih {{role}} — ubah perannya. Sampai diubah, akunnya bekerja sebagai {{alias}}.",
+  "outOfPackAlias_other": "{{count}} pengguna masih {{role}} — ubah perannya. Sampai diubah, akunnya bekerja sebagai {{alias}}.",
+  "outOfPackNone_one": "{{count}} pengguna masih {{role}} — ubah perannya. Peran ini tidak ada di jenis usaha ini, jadi akunnya hanya bisa membuka profilnya.",
+  "outOfPackNone_other": "{{count}} pengguna masih {{role}} — ubah perannya. Peran ini tidak ada di jenis usaha ini, jadi akunnya hanya bisa membuka profilnya."
 }

@@ -29,6 +29,6 @@ func TestCancelSupplierReturn_ReleasesTheHoldOnlyWhilePrepared(t *testing.T) {
 	// A sent return cannot be cancelled.
 	r2 := e.prepare(t, line(lot, 1))
 	e.send(t, r2.Id)
-	_, err = e.returns.CancelSupplierReturn(e.ctx, connect.NewRequest(&pb.CancelSupplierReturnRequest{Id: r2.Id}))
+	_, err = e.returns.CancelSupplierReturn(e.ctx, connect.NewRequest(&pb.CancelSupplierReturnRequest{Id: r2.Id, Reason: "salah input"}))
 	requireRetToken(t, err, connect.CodeFailedPrecondition, "purchasing.return_not_cancellable")
 }

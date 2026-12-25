@@ -80,7 +80,7 @@
     "priceMissing": "Isi harga sepakat di atas 0",
     "unitMissing": "Pilih satuannya",
     "dupLine": "$t(glossary.productCap) dan satuan sama dengan baris {{n}}",
-    "existsUntil": "Sudah ada kesepakatan aktif untuk satuan ini ({{period}}). Arsipkan dulu yang lama.",
+    "existsUntil": "Sudah ada kesepakatan aktif untuk satuan ini yang tanggalnya bertumpuk ({{period}}). Ubah tanggal berlakunya, atau arsipkan yang lama.",
     "summary_one": "{{count}} $t(glossary.product)",
     "summary_other": "{{count}} $t(glossary.product)",
     "saved_one": "{{count}} kesepakatan disimpan",

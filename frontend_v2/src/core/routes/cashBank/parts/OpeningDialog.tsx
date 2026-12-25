@@ -73,7 +73,7 @@ export function OpeningDialog({ open, onOpenChange, account, current }: OpeningD
         showServerError(err, { openingBalance: "opening", date: "openingDay", note: "note" }, (f, m) => setErrors({ [f]: m }), t)
       }
     >
-      <SimpleGrid gridTemplateColumns={{ base: "1fr", md: "3fr 2fr" }} gap="4">
+      <SimpleGrid gridTemplateColumns={{ base: "1fr", md: "minmax(0, 1fr) 14rem" }} gap="4">
         <FormField label={t(`${K}form.opening`)} hint={t(`${K}form.openingHint`)} error={errors.opening}>
           <MoneyInput value={amount} onValueChange={({ value }) => setAmount(value)} />
         </FormField>

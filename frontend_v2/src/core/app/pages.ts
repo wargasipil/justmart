@@ -139,10 +139,12 @@ export const PAGES = {
     card: "F3",
   },
   batches: { path: "/inventory/batches", labelKey: "inventory.tabs.batches", icon: Boxes, roles: "managers", card: "F3" },
-  movements: { path: "/inventory/movements", labelKey: "inventory.tabs.movements", icon: ArrowLeftRight, roles: "managers", card: "F3" },
+  // The menu names a page with the page's own title (v2.1.1): "Mutasi stok"
+  // and "Pindah stok", never the old tab words "Mutasi" / "Transfer".
+  movements: { path: "/inventory/movements", labelKey: "v2.nav.movements", icon: ArrowLeftRight, roles: "managers", card: "F3" },
   stocktake: { path: "/inventory/stocktake", labelKey: "inventory.tabs.stocktake", icon: ClipboardList, roles: "managers", card: "F3" },
   // Every role: owner/admin move stock, cashier/apoteker ask for it (F3b).
-  transfers: { path: "/inventory/transfers", labelKey: "inventory.tabs.transfers", icon: Repeat, roles: "staff", card: "F3" },
+  transfers: { path: "/inventory/transfers", labelKey: "v2.nav.transfers", icon: Repeat, roles: "staff", card: "F3" },
   customers: { path: "/customers", labelKey: "nav.customers", icon: UserRound, roles: "staff", card: "F2" },
   // Folded into the cashier's dashboard (design D8): not in the menu, its old
   // link opens the dashboard on 7 days.

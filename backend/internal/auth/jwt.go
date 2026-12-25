@@ -2,6 +2,7 @@ package auth
 
 import (
 	"errors"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -20,6 +21,10 @@ type Issuer struct {
 	// notBefore (unix seconds): access tokens issued before it are refused.
 	// Set after a restore from backup, which signs every session out.
 	notBefore atomic.Int64
+	// userCuts (userID -> unix seconds): that user's access tokens issued
+	// before it are refused (deactivated, or the password changed; card BF2,
+	// sessions.go).
+	userCuts sync.Map
 }
 
 // ErrTokenRevoked: the token predates the last sign-out of every session.
@@ -63,6 +68,9 @@ func (i *Issuer) Parse(token string) (*Claims, error) {
 		return nil, err
 	}
 	if nb := i.notBefore.Load(); nb > 0 && (c.IssuedAt == nil || c.IssuedAt.Unix() < nb) {
+		return nil, ErrTokenRevoked
+	}
+	if cut := i.userCutAt(c.UserID); cut > 0 && (c.IssuedAt == nil || c.IssuedAt.Unix() < cut) {
 		return nil, ErrTokenRevoked
 	}
 	return &c, nil

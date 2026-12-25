@@ -58,7 +58,7 @@ func TestStatements_SupplierReturnsBalance(t *testing.T) {
 	r := s.statements(t, from, to)
 	requireBalanced(t, r)
 	require.Equal(t, int64(5000), r.Balance.Inventory)
-	_, err = s.returns.CancelSupplierReturn(s.ctx, connect.NewRequest(&purchasingifacev1.CancelSupplierReturnRequest{Id: hold.Msg.PurchaseReturn.Id}))
+	_, err = s.returns.CancelSupplierReturn(s.ctx, connect.NewRequest(&purchasingifacev1.CancelSupplierReturnRequest{Id: hold.Msg.PurchaseReturn.Id, Reason: "salah input"}))
 	require.NoError(t, err)
 
 	// Sent: stock becomes what the supplier owes.

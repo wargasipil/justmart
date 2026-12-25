@@ -4,19 +4,28 @@ import { useTranslation } from "react-i18next";
 
 import type { PurchaseOrder, PurchaseOrderItem } from "@gen/purchasing_iface/v1/order_pb";
 
-import { netUnitCost } from "../model/doc";
+import { lineShares, netUnitCost } from "../model/doc";
 import { lateDays, owedOf, statusKey } from "../model/status";
 import { todayIso } from "../model/period";
 import { useMakerNames } from "../queries";
 import { dayText, K, money, num, useLang } from "../words";
 
-const tone = (it: PurchaseOrderItem) => (it.receivedQty >= it.orderedQty ? "green.fg" : it.receivedQty > 0 ? "orange.fg" : undefined);
-const edge = (it: PurchaseOrderItem) => (it.receivedQty >= it.orderedQty ? "green.solid" : it.receivedQty > 0 ? "orange.solid" : "transparent");
+// A line is complete once what it still expects is in (Tutup PO lowers
+// that: short_qty is no longer coming).
+const done = (it: PurchaseOrderItem) => it.receivedQty >= it.orderedQty - it.shortQty;
+const tone = (it: PurchaseOrderItem) => (done(it) ? "green.fg" : it.receivedQty > 0 ? "orange.fg" : undefined);
+const edge = (it: PurchaseOrderItem) => (done(it) ? "green.solid" : it.receivedQty > 0 ? "orange.solid" : "transparent");
 
-// baseCostOf is what one base unit of a line costs, after its discount and
-// with the order's PPN (the cost its lots carry).
+// baseCostOf is what one base unit of a line costs, after its discount, its
+// share of the order discount (card BF2) and with the order's PPN: the cost
+// its lots carry.
 const baseCostOf = (o: PurchaseOrder, it: PurchaseOrderItem) =>
-  netUnitCost(Number(it.subtotal), it.orderedQty, o.ppnEnabled ? o.ppnRate : 0, Number(it.unitCostPrice));
+  netUnitCost(
+    Number(it.subtotal) - (lineShares(o.items, o.cartDiscount).get(it.id) ?? 0),
+    it.orderedQty,
+    o.ppnEnabled ? o.ppnRate : 0,
+    Number(it.unitCostPrice),
+  );
 
 // inUnit is a base-unit amount in the line's unit ("3 box").
 function inUnit(base: number, it: PurchaseOrderItem, lang: ReturnType<typeof useLang>) {
@@ -66,6 +75,11 @@ export function LinesCard({ o }: { o: PurchaseOrder }) {
               <Text textStyle="sm" color={tone(it)}>
                 {t(`${K}line.of`, { got: num(Number(it.receivedQty) / (Number(it.unitFactor) || 1), lang), count: inUnit(it.orderedQty, it, lang) })}
               </Text>
+              {it.shortQty > 0 && (
+                <Text textStyle="xs" color="ink.muted" data-testid="po-line-short">
+                  {t(`${K}line.short`, { qty: inUnit(it.shortQty, it, lang) })}
+                </Text>
+              )}
               <Text textStyle="xs" color="ink.muted" fontVariantNumeric="tabular-nums">
                 {money(it.subtotal, lang)}
               </Text>
@@ -102,6 +116,11 @@ export function LinesCard({ o }: { o: PurchaseOrder }) {
               <chakra.span color={tone(it)} fontWeight={it.receivedQty > 0 ? "semibold" : "normal"}>
                 {it.receivedQty > 0 ? inUnit(it.receivedQty, it, lang) : "0"}
               </chakra.span>
+              {it.shortQty > 0 && (
+                <Text textStyle="xs" color="ink.muted" data-testid="po-line-short">
+                  {t(`${K}line.short`, { qty: inUnit(it.shortQty, it, lang) })}
+                </Text>
+              )}
             </Table.Cell>
             <Table.Cell textAlign="end" fontVariantNumeric="tabular-nums" whiteSpace="nowrap">
               {money(packPrice(it), lang)}
@@ -110,7 +129,7 @@ export function LinesCard({ o }: { o: PurchaseOrder }) {
                   {discountText(it, lang, each)}
                 </Text>
               )}
-              {(Number(it.unitFactor) > 1 || it.discountValue > 0n || (o.ppnEnabled && o.ppnRate > 0)) && (
+              {(Number(it.unitFactor) > 1 || it.discountValue > 0n || o.cartDiscount > 0n || (o.ppnEnabled && o.ppnRate > 0)) && (
                 <Text textStyle="xs" color="ink.muted" data-testid="po-line-base">
                   {t(`${K}line.perBase`, { amount: money(baseCostOf(o, it), lang) })}
                 </Text>

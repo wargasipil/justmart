@@ -11,6 +11,7 @@ import { serverFieldError } from "../../lib/formErrors";
 import { PayDialog } from "../suppliers/parts/PayDialog";
 import { useSupplier } from "../suppliers/queries";
 import { CancelReceiptDialog } from "./parts/CancelReceiptDialog";
+import { ClosePoDialog } from "./parts/ClosePoDialog";
 import { ReceiveDialog } from "./parts/ReceiveDialog";
 import { useInvalidatePurchasing, useSendPo, useVoidPo } from "./queries";
 import { K, LIST } from "./words";
@@ -25,11 +26,12 @@ export interface PoActions {
   print(o: PurchaseOrder): void;
   returnGoods(o: PurchaseOrder): void;
   cancel(o: PurchaseOrder): void;
+  close(o: PurchaseOrder): void;
   cancelReceipt(o: PurchaseOrder, receiptId: string, receiptNo: string): void;
 }
 
 interface Open {
-  kind: "receive" | "pay" | "cancelReceipt";
+  kind: "receive" | "pay" | "cancelReceipt" | "close";
   o: PurchaseOrder;
   receiptId?: string;
   receiptNo?: string;
@@ -113,6 +115,9 @@ export function usePoActions(): { actions: PoActions; dialogs: ReactNode } {
       });
       if (ok) notify(t(`${K}cancelled`, { no: o.poNo }), "success");
     },
+    // Tutup PO (card BF2): the rest is no longer expected, the bill becomes
+    // what came in (ClosePoDialog, a reason is required).
+    close: (o) => show("close", o),
     cancelReceipt: (o, receiptId, receiptNo) => show("cancelReceipt", o, { receiptId, receiptNo }),
   };
 
@@ -122,6 +127,8 @@ export function usePoActions(): { actions: PoActions; dialogs: ReactNode } {
       <ReceiveDialog key={`r${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
     ) : d.kind === "pay" ? (
       <PayFor key={`p${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
+    ) : d.kind === "close" ? (
+      <ClosePoDialog key={`x${d.n}`} o={d.o} open={d.open} onOpenChange={onOpenChange} />
     ) : (
       <CancelReceiptDialog
         key={`c${d.n}`}

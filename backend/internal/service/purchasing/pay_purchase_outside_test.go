@@ -30,6 +30,7 @@ func TestPayPurchase_OutsideAccountsIsTheOwners(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-OUT", "Outside")
 	prodID := e.seedProduct(t, "out-sku", "OUT", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	admin := e.adminCtx(t)
 
 	// No account yet: anyone may pay without one.

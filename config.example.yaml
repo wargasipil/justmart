@@ -5,6 +5,10 @@
 # It is a credential: prefer $JUSTMART_CLOUDFLARE_TUNNEL_TOKEN over writing it
 # here. On first run the server downloads cloudflared.exe next to the binary
 # (Windows only today — see backend/pkgs/cloudflare_tunnel).
+# "off" (or none / false / 0 / disabled) here means no tunnel from this file,
+# the same as "" (since v2.1.1; older builds read "off" as a token). A token
+# saved in Pengaturan ▸ Akses jarak jauh still runs; only the env value
+# JUSTMART_CLOUDFLARE_TUNNEL_TOKEN=off stops every source.
 cloudflare_tunnel_token: ""
 
 server:

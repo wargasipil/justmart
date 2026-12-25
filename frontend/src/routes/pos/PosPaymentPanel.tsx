@@ -150,6 +150,16 @@ export default function PosPaymentPanel({
                   aria-label={t("credit.downPayment")}
                 />
               </HStack>
+              {(sale?.items.length ?? 0) > 0 && total <= 0 && (
+                <Text fontSize="xs" color="fg.error" data-testid="pos-credit-zero">
+                  {t("serverErrors.credit.totalZero")}
+                </Text>
+              )}
+              {total > 0 && (Number(credit.downPayment || "0") || 0) >= total && (
+                <Text fontSize="xs" color="fg.error" data-testid="pos-down-error">
+                  {t("serverErrors.credit.downPaymentInvalid")}
+                </Text>
+              )}
               <Flex justify="space-between">
                 <Text fontSize="xs" color="fg.muted">{t("credit.owed")}</Text>
                 <Text fontSize="sm" fontFamily="mono">

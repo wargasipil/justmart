@@ -24,7 +24,7 @@ func TestListUsers_ReturnsCreated(t *testing.T) {
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "pharma@test.local",
 		Name:     "Pharma",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_PHARMACIST,
 	}))
 	require.NoError(t, err)
@@ -54,7 +54,7 @@ func TestListUsers_Paginates(t *testing.T) {
 
 	for _, e := range []string{"a@t.local", "b@t.local", "c@t.local", "d@t.local"} {
 		_, err := svc.CreateUser(ctx, connect.NewRequest(&userifacev1.CreateUserRequest{
-			Email: e, Name: e, Password: "supersecret", Role: authifacev1.Role_ROLE_CASHIER,
+			Email: e, Name: e, Password: "supersecret1", Role: authifacev1.Role_ROLE_CASHIER,
 		}))
 		require.NoError(t, err)
 	}
@@ -99,7 +99,7 @@ func TestListUsers_ExistingApotekerVisibleInRetail(t *testing.T) {
 	require.NoError(t, common.SetBussinessType(context.Background(), db, common.BussinessTypePharmacyShop))
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "apoteker@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_APOTEKER,
 	}))
 	require.NoError(t, err)

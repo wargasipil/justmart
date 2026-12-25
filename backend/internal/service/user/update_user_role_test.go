@@ -21,7 +21,7 @@ func TestUpdateUserRole_Promote(t *testing.T) {
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "promote@test.local",
 		Name:     "Promote",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -42,7 +42,7 @@ func TestUpdateUserRole_InvalidRole(t *testing.T) {
 
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "badrole@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -77,7 +77,7 @@ func TestUpdateUserRole_ApotekerRejectedInRetailMode(t *testing.T) {
 
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "x@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -99,7 +99,7 @@ func TestUpdateUserRole_ApotekerAllowedInPharmacyMode(t *testing.T) {
 
 	created, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "x@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

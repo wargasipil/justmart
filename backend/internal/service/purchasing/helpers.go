@@ -371,6 +371,10 @@ func recomputePOStatus(tx *gorm.DB, po *model.PurchaseOrder) error {
 	}
 	var newStatus string
 	switch {
+	// Tutup PO (card BF2): nothing more is expected, whatever a legacy
+	// return pulled received_qty down to.
+	case po.ShortClosedAt != nil && anyReceived:
+		newStatus = poStatusReceived
 	case allReceived && anyReceived:
 		newStatus = poStatusReceived
 	case anyReceived:

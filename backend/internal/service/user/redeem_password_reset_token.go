@@ -24,6 +24,7 @@ import (
 const (
 	ResetTokenRequired = "password_reset.token_required"
 	ResetPasswordShort = "password_reset.password_too_short"
+	ResetPasswordWeak  = "password_reset.password_weak"
 	ResetTokenInvalid  = "password_reset.token_invalid"
 	ResetTokenUsed     = "password_reset.token_used"
 	ResetTokenExpired  = "password_reset.token_expired"
@@ -37,10 +38,11 @@ func (s *UserService) RedeemPasswordResetToken(
 	if token == "" {
 		return nil, errs.Required(ResetTokenRequired, "token")
 	}
-	if len(req.Msg.NewPassword) < MinPasswordLen {
-		return nil, errPasswordShort(ResetPasswordShort, "next")
+	if err := checkNewPassword(req.Msg.NewPassword, ResetPasswordShort, ResetPasswordWeak, "next"); err != nil {
+		return nil, err
 	}
 	hash := hashResetToken(token)
+	var resetUser string
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var row model.PasswordResetToken
 		if err := tx.Where("token_hash = ?", hash).First(&row).Error; err != nil {
@@ -73,10 +75,16 @@ func (s *UserService) RedeemPasswordResetToken(
 		if err := tx.Model(&row).Update("used_at", now).Error; err != nil {
 			return connect.NewError(connect.CodeInternal, err)
 		}
+		// A new password signs the account out everywhere (card BF2).
+		if _, err := auth.RevokeUserFamilies(tx, row.UserID, "", auth.RevokePasswordChanged, now); err != nil {
+			return connect.NewError(connect.CodeInternal, err)
+		}
+		resetUser = row.UserID
 		return nil
 	})
 	if err != nil {
 		return nil, common.AsConnectErr(err)
 	}
+	s.cutAccess(resetUser, time.Now())
 	return connect.NewResponse(&userifacev1.RedeemPasswordResetTokenResponse{}), nil
 }

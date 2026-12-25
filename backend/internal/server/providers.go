@@ -212,7 +212,7 @@ var serviceSet = wire.NewSet(
 	transfer.NewTransferService,
 	transfer.NewRequestService,
 	unit.NewUnitService,
-	user.NewUserService,
+	provideUserService,
 	warehouse.NewWarehouseService,
 	provideConnectorService,
 	provideProductService,
@@ -337,7 +337,20 @@ func provideIssuer(cfg *config.Config, gormDB *gorm.DB) *auth.Issuer {
 	} else if !nb.IsZero() {
 		issuer.SetNotBefore(nb)
 	}
+	// Users whose sessions were ended (deactivated, password changed; card
+	// BF2) stay signed out across a restart.
+	if err := auth.RestoreUserCuts(context.Background(), gormDB, issuer); err != nil {
+		slog.Warn("could not restore the per-user sign-out cut-offs", "error", err)
+	}
 	return issuer
+}
+
+// provideUserService wires the access-token issuer into the user service, so
+// deactivating a user or changing a password ends their sessions at once.
+func provideUserService(gormDB *gorm.DB, issuer *auth.Issuer) *user.UserService {
+	svc := user.NewUserService(gormDB)
+	svc.SetIssuer(issuer)
+	return svc
 }
 
 // provideGate is the maintenance switch a restore closes: while closed every

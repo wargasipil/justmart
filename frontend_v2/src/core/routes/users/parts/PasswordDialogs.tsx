@@ -9,6 +9,7 @@ import type { User } from "@gen/user_iface/v1/users_pb";
 
 import { describeError, errorCode } from "../../../lib/errors";
 import { serverFieldError } from "../../../lib/formErrors";
+import { passwordProblem } from "../../../lib/password";
 import { resetLink } from "../../reset/model";
 import { useSetPassword } from "../queries";
 import { dateOf, nameOf } from "../words";
@@ -37,8 +38,10 @@ export function SetPasswordDialog({ user, onClose }: { user?: User; onClose(): v
       onSubmit={async ({ data, form }) => {
         const next = String(data.get("next") ?? "");
         const focus = () => (form.elements.namedItem("next") as HTMLElement | null)?.focus();
-        if (next.length < 8) {
-          setError(t("validation.passwordMin"));
+        // The one password rule (card BF2): 8 characters, letters and numbers.
+        const problem = passwordProblem(next);
+        if (problem) {
+          setError(t(problem));
           focus();
           return false;
         }

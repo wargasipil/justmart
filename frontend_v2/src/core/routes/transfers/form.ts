@@ -126,5 +126,17 @@ export function stepQty(qty: number | null, delta: number, max?: number): number
 // A new source keeps the lines (their hints and checks follow it); a target
 // equal to it is cleared. Swap exchanges the two.
 export const changeFrom = (d: TransferDraft, from: string): TransferDraft => ({ ...d, from, to: d.to === from ? null : d.to });
+
+// sideChoices is what one side (Dari or Ke) of the form may offer. Owner and
+// admin (mine = null) may use every warehouse. Anyone else may only ASK, and
+// the server takes a request only when the asker is a member of the source OR
+// the target (transfer request rules): so once the other side is a warehouse
+// that is not theirs, this side offers only their own warehouses. Then the
+// pair the form can make is always one the server accepts, instead of a
+// refusal after Kirim.
+export function sideChoices<W extends { id: string }>(all: readonly W[], mine: ReadonlySet<string> | null, other: string | null): W[] {
+  if (!mine || !other || mine.has(other)) return [...all];
+  return all.filter((w) => mine.has(w.id));
+}
 export const changeTo = (d: TransferDraft, to: string): TransferDraft => ({ ...d, to });
 export const swap = (d: TransferDraft): TransferDraft => ({ ...d, from: d.to, to: d.from });

@@ -129,7 +129,7 @@ export function AccountDialog({ open, onOpenChange, editing, onSaved }: AccountD
         <Input value={form.holder} onChange={(e) => set({ holder: e.target.value })} />
       </FormField>
       {!editing && (
-        <SimpleGrid gridTemplateColumns={{ base: "1fr", md: "3fr 2fr" }} gap="4">
+        <SimpleGrid gridTemplateColumns={{ base: "1fr", md: "minmax(0, 1fr) 14rem" }} gap="4">
           <FormField label={t(`${K}form.opening`)} hint={t(`${K}form.openingHint`)} error={errors.opening}>
             <MoneyInput value={form.opening} onValueChange={({ value }) => set({ opening: value })} />
           </FormField>

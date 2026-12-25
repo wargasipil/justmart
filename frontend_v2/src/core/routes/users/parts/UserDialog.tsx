@@ -9,6 +9,7 @@ import type { User } from "@gen/user_iface/v1/users_pb";
 
 import { describeError, errorCode } from "../../../lib/errors";
 import { serverFieldError } from "../../../lib/formErrors";
+import { passwordProblem } from "../../../lib/password";
 import { roleKey } from "../../../lib/roles";
 import { useCreateUser, useUpdateRole } from "../queries";
 import { nameOf, useRoleOptions } from "../words";
@@ -47,7 +48,9 @@ export function UserDialog({ open, onOpenChange, editing, onSaved }: UserDialogP
     if (!editing) {
       if (!get("email")) found.email = t("validation.required");
       else if (!EMAIL.test(get("email"))) found.email = t("validation.email");
-      if (String(data.get("password") ?? "").length < 8) found.password = t("validation.passwordMin");
+      // The one password rule (card BF2): 8 characters, letters and numbers.
+      const pwProblem = passwordProblem(String(data.get("password") ?? ""));
+      if (pwProblem) found.password = t(pwProblem);
     }
     setErrors(found);
     const first = (["name", "email", "password"] as const).find((f) => found[f]);

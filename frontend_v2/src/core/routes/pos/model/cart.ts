@@ -216,7 +216,7 @@ export type PayMode = "cash" | "nonCash";
 
 export const sourceOf = (m: PayMode) => (m === "cash" ? PaymentSource.CASH : PaymentSource.NON_CASH);
 
-export type FinishProblem = "empty" | "rx" | "credit" | "short" | null;
+export type FinishProblem = "empty" | "rx" | "credit" | "creditZero" | "short" | null;
 
 export interface FinishState {
   sale: Pick<Sale, "items" | "total"> | null;
@@ -226,6 +226,9 @@ export interface FinishState {
   // credit: a Tempo sale; dueNow is then the down payment, creditOk its check.
   credit: boolean;
   creditOk: boolean;
+  // creditZero: Tempo on a cart of Rp 0 (said apart from "credit": nothing
+  // in the Tempo form is missing, the sale just cannot be owed).
+  creditZero?: boolean;
   downPayment: number;
 }
 
@@ -238,6 +241,7 @@ export const dueNow = (f: Pick<FinishState, "sale" | "credit" | "downPayment">) 
 export function finishProblem(f: FinishState): FinishProblem {
   if (!f.sale || f.sale.items.length === 0) return "empty";
   if (f.rxMissing > 0) return "rx";
+  if (f.credit && f.creditZero) return "creditZero";
   if (f.credit && !f.creditOk) return "credit";
   if (f.pay === "cash" && (f.paid ?? 0) < dueNow(f)) return "short";
   return null;

@@ -52,6 +52,11 @@ service WarehouseService {
   rpc ArchiveWarehouse(ArchiveWarehouseRequest) returns (ArchiveWarehouseResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
+  // UnarchiveWarehouse puts an archived warehouse back in use ("Aktifkan
+  // lagi"); same roles as ArchiveWarehouse.
+  rpc UnarchiveWarehouse(UnarchiveWarehouseRequest) returns (UnarchiveWarehouseResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
 
   // GrantWarehouseAccess / RevokeWarehouseAccess manage the user_warehouses join.
   rpc GrantWarehouseAccess(GrantWarehouseAccessRequest) returns (GrantWarehouseAccessResponse) {
@@ -153,6 +158,9 @@ message UpdateWarehouseResponse { Warehouse warehouse = 1; }
 message ArchiveWarehouseRequest { string id = 1; }
 message ArchiveWarehouseResponse { Warehouse warehouse = 1; }
 
+message UnarchiveWarehouseRequest { string id = 1; }
+message UnarchiveWarehouseResponse { Warehouse warehouse = 1; }
+
 message GrantWarehouseAccessRequest {
   string user_id = 1;
   string warehouse_id = 2;
@@ -208,9 +216,20 @@ message NoWarehouseAccessErr {
   string user_name = 4;
 }
 
+// WarehouseHasStockErr: a warehouse that still holds stock cannot be archived
+// (token warehouse.has_stock): quantity is the stock left in base units over
+// lot_count lots. Move it out first (Pindah stok).
+message WarehouseHasStockErr {
+  string warehouse_id = 1;
+  string warehouse_name = 2;
+  int64 quantity = 3;
+  int64 lot_count = 4;
+}
+
 message WarehouseServiceErr {
   oneof error {
     DefaultWarehouseArchiveErr default_not_archivable = 1;
     NoWarehouseAccessErr no_access = 2;
+    WarehouseHasStockErr has_stock = 3;
   }
 }

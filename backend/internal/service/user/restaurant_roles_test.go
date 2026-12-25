@@ -38,7 +38,7 @@ func TestCreateUser_RestaurantRolesOnlyInARestaurant(t *testing.T) {
 		require.NoError(t, common.SetBussinessType(ctx, db, tc.mode))
 		svc := usersvc.NewUserService(db)
 		resp, err := svc.CreateUser(ctx, connect.NewRequest(&userifacev1.CreateUserRequest{
-			Email: "staff@test.local", Name: "Staff", Password: "supersecret", Role: tc.role,
+			Email: "staff@test.local", Name: "Staff", Password: "supersecret1", Role: tc.role,
 		}))
 		if !tc.allowed {
 			require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err), "%v in mode %d", tc.role, tc.mode)

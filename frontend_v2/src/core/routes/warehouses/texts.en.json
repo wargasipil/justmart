@@ -38,7 +38,8 @@
     "open": "Open details",
     "edit": "Edit",
     "makeMain": "Make main warehouse",
-    "archive": "Archive"
+    "archive": "Archive",
+    "unarchive": "Activate again"
   },
   "makeMain": {
     "title": "Make {{name}} the main warehouse?",
@@ -55,6 +56,12 @@
     "mainHint": "Make another warehouse the main one first.",
     "stock": "Move the stock of {{name}} out first",
     "stockHint": "A warehouse is archived only when it is empty."
+  },
+  "unarchive": {
+    "title": "Activate {{name}} again?",
+    "text": "The warehouse is back in the lists and can be used for sales, restocks and stock moves. Users who had access keep it.",
+    "confirm": "Activate again",
+    "done": "{{name}} is active again"
   },
   "form": {
     "addTitle": "Add warehouse",

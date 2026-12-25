@@ -57,7 +57,7 @@ func TestGetAvatar_OtherUserReadable(t *testing.T) {
 	ownerCtx := servicetest.OwnerCtx(context.Background(), ownerID)
 
 	cashier, err := svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "avatar-viewer@test.local", Password: "supersecret",
+		Email: "avatar-viewer@test.local", Password: "supersecret1",
 		Role: authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

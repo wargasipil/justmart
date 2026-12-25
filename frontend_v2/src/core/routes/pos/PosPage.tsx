@@ -231,6 +231,7 @@ export default function PosPage() {
     paid: pay.paid,
     credit: pay.credit,
     creditOk: pay.creditOk,
+    creditZero: pay.creditZero,
     downPayment: pay.downPayment ?? 0,
   });
   // ----- Bagi bayar + Bayar nanti (card R3; packs with these features) -----

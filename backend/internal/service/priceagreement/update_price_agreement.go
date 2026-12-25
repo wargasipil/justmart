@@ -47,7 +47,7 @@ func (s *PriceAgreementService) UpdatePriceAgreement(
 		return nil, err
 	}
 	if pa.Active {
-		if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, unitID, pa.ID); e != nil {
+		if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, unitID, pa.ID, validFrom, validUntil); e != nil {
 			return nil, connect.NewError(connect.CodeInternal, e)
 		} else if holder != "" {
 			return nil, errExists(db, pa.SupplierID, pa.ProductID, unitID, holder)

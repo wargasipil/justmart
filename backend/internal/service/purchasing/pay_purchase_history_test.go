@@ -29,6 +29,7 @@ func TestPayPurchase_RecordsHistoryAndEvent(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-H1", "History supplier")
 	prodID := e.seedProduct(t, "ph-sku", "PH product", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	bca := e.seedAccount(t, "BCA", "ACTIVE")
 	paidOn := time.Now().Add(-48 * time.Hour).Truncate(time.Second)
 
@@ -63,6 +64,7 @@ func TestPayPurchase_WithoutAccountIsStillRecorded(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-H2", "No account")
 	prodID := e.seedProduct(t, "ph2-sku", "PH2", 1000)
 	po := e.createPO(t, supID, prodID, 1, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{PurchaseOrderId: po.Id, Amount: 500}))
 	require.NoError(t, err)
 	var pay model.SupplierPayment
@@ -76,6 +78,7 @@ func TestPayPurchase_AccountAndDateRules(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-H3", "Rules")
 	prodID := e.seedProduct(t, "ph3-sku", "PH3", 1000)
 	po := e.createPO(t, supID, prodID, 5, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	old := e.seedAccount(t, "Lama", "ARCHIVED")
 
 	cases := []struct {

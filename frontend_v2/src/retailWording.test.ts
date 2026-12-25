@@ -242,13 +242,17 @@ const hits = (lang: "en" | "id") =>
     .map((h) => h.line)
     .sort();
 
+// Each scan reads every source file: well under a second alone, but in the
+// full parallel suite on a loaded PC it passed vitest's 5 s default.
+const SCAN_TIMEOUT = 30_000;
+
 describe("retail wording guard @RETAIL-1", () => {
   for (const lang of ["id", "en"] as const) {
     it(`no pharmacy word in a retail shop's ${lang} texts`, () => {
       const found = hits(lang);
       if (process.env.RETAIL_WORDING_REPORT) console.log(found.join("\n"));
       expect(found).toEqual([]);
-    });
+    }, SCAN_TIMEOUT);
   }
 
   it("finds a pharmacy word and resolves the retail glossary", () => {
@@ -260,5 +264,5 @@ describe("retail wording guard @RETAIL-1", () => {
   it("every allow-list entry still matches a text (no stale entries)", () => {
     const keys = [...rawHits("id"), ...rawHits("en")].map((h) => h.key);
     expect(Object.keys(ALLOWED).filter((a) => !keys.some((k) => k.startsWith(a)))).toEqual([]);
-  });
+  }, SCAN_TIMEOUT);
 });

@@ -21,7 +21,7 @@ func TestCreateUser_RoundTrip(t *testing.T) {
 	resp, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "cashier@test.local",
 		Name:     "Cashier One",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -39,12 +39,12 @@ func TestCreateUser_DuplicateEmail(t *testing.T) {
 	svc := usersvc.NewUserService(servicetest.NewDB(t, servicetest.NewConfig(t)))
 
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "dup@test.local", Name: "First", Password: "supersecret", Role: authifacev1.Role_ROLE_CASHIER,
+		Email: "dup@test.local", Name: "First", Password: "supersecret1", Role: authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
 
 	_, err = svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
-		Email: "dup@test.local", Name: "Second", Password: "supersecret", Role: authifacev1.Role_ROLE_CASHIER,
+		Email: "dup@test.local", Name: "Second", Password: "supersecret1", Role: authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.Error(t, err)
 	var ce *connect.Error
@@ -65,7 +65,7 @@ func TestCreateUser_ApotekerAllowedInPharmacyMode(t *testing.T) {
 	resp, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "apoteker@test.local",
 		Name:     "Apoteker One",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_APOTEKER,
 	}))
 	require.NoError(t, err)
@@ -83,7 +83,7 @@ func TestCreateUser_ApotekerRejectedInRetailMode(t *testing.T) {
 
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "apoteker@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_APOTEKER,
 	}))
 	require.Error(t, err)
@@ -110,7 +110,7 @@ func TestCreateUser_SharedRolesAllowedInRetail(t *testing.T) {
 	for _, c := range shared {
 		_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 			Email:    c.email,
-			Password: "supersecret",
+			Password: "supersecret1",
 			Role:     c.role,
 		}))
 		require.NoErrorf(t, err, "role %v should be allowed in retail", c.role)
@@ -136,7 +136,7 @@ func TestCreateUser_EmptyEmail(t *testing.T) {
 
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "   ", // trimmed to empty -> InvalidArgument
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.Error(t, err)
@@ -149,7 +149,7 @@ func TestCreateUser_MissingRole(t *testing.T) {
 
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "norole@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_UNSPECIFIED, // roleFromProto rejects -> InvalidArgument
 	}))
 	require.Error(t, err)

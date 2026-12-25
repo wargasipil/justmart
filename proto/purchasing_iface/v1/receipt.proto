@@ -188,5 +188,8 @@ message PurchaseReceiptServiceErr {
     ReceiptLotErr lot_in_stocktake = 7;
     OrderStatusErr po_closed = 8;
     ReceiptVoidedErr already_voided = 9;
+    // The order was closed with Tutup PO: its receipts can no longer be
+    // cancelled or changed (purchasing.po_short_closed).
+    OrderStatusErr po_short_closed = 10;
   }
 }

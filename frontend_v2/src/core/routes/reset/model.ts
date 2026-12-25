@@ -1,6 +1,7 @@
 // The /reset page's logic: the new password's checks, what a refusal from
 // RedeemPasswordResetToken means, and the link the owner hands over.
 // Plain functions, tested in Node.
+import { passwordLongEnough, passwordMixed } from "../../lib/password";
 
 export type ResetField = "token" | "next" | "repeat";
 export type ResetRule = "length" | "mix";
@@ -11,8 +12,8 @@ export const RESET_RULES: readonly ResetRule[] = ["length", "mix"];
 // (the server's rule) and letters and numbers.
 export function resetRules(next: string): Record<ResetRule, boolean> {
   return {
-    length: next.length >= 8,
-    mix: /[A-Za-z]/.test(next) && /\d/.test(next),
+    length: passwordLongEnough(next),
+    mix: passwordMixed(next),
   };
 }
 
@@ -42,6 +43,8 @@ export interface ResetRefusal {
 const REFUSALS: Record<string, ResetRefusal> = {
   "password_reset.token_required": { field: "token", key: "token" },
   "password_reset.password_too_short": { field: "next", key: "rules" },
+  // The one password rule (card BF2): the server checks letters + numbers too.
+  "password_reset.password_weak": { field: "next", key: "rules" },
   "password_reset.token_invalid": { field: "token", problem: "invalid", key: "invalid" },
   "password_reset.token_used": { field: "token", problem: "used", key: "used" },
   "password_reset.token_expired": { field: "token", problem: "expired", key: "expired" },

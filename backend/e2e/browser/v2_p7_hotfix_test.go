@@ -142,13 +142,16 @@ func TestV2Users_LastOwnerIsKept(t *testing.T) {
 	second := s.User(t, authv1.Role_ROLE_OWNER, "Pemilik Dua")
 	rpc(s.As.Users.SetUserActive(ctx, connect.NewRequest(&userv1.SetUserActiveRequest{UserId: me.GetId(), Active: false}))).
 		Must(t, "SetUserActive first owner with a second one")
-	// ... and then the second one is the last.
-	_, err := s.As.Users.SetUserActive(ctx, connect.NewRequest(&userv1.SetUserActiveRequest{UserId: second.ID, Active: false}))
+	// ... and then the second one is the last. Asked as the second owner:
+	// since v2.1.1 a deactivated user's access is cut at once (BF2), so the
+	// first owner's token no longer answers.
+	secondTok := s.Login(t, second.Email, second.Password)
+	_, err := s.Clients(secondTok).Users.SetUserActive(ctx, connect.NewRequest(&userv1.SetUserActiveRequest{UserId: second.ID, Active: false}))
 	if err == nil || err.(*connect.Error).Message() != "user.last_owner" {
 		t.Fatalf("deactivating the second (now last) owner: %v, want user.last_owner", err)
 	}
 
-	ph := s.Page(t, s.Login(t, second.Email, second.Password), s.MainWarehouse, Phone())
+	ph := s.Page(t, secondTok, s.MainWarehouse, Phone())
 	ph.Goto("/users")
 	ph.Role("button", "Aksi untuk Pemilik Dua").Click()
 	ph.Role("menuitem", "Nonaktifkan").Click()

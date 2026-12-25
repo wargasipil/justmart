@@ -16,6 +16,9 @@ import { makeImageRenditions } from "./imageRenditions";
 function refresh(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ["products"] });
   void qc.invalidateQueries({ queryKey: ["productDetail"] });
+  // The Batch list (Inventori) shows lots too: its "Ubah kedaluwarsa" uses
+  // the same dialog.
+  void qc.invalidateQueries({ queryKey: ["stock"] });
 }
 
 function useWrite<V, R>(fn: (v: V) => Promise<R>, silentError = false) {

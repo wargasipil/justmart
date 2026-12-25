@@ -53,6 +53,13 @@ If even the restore fails, the boot stops with **exit code 4**, keeps the marker
 release tries the restore again) and says not to run the previous release: the data may be half-upgraded,
 and an older binary would serve it as if it were whole.
 
+**A start right after a kill opens the file again (v2.1.1, card BF3, UPG-12).** On Windows a process killed
+during the pre-upgrade `VACUUM INTO` backup can leave the next start failing once with `open db: disk I/O
+error (1546)` (SQLITE_IOERR_TRUNCATE) while Windows still holds the dead process's handle; the file is intact
+and opens 1-2 s later (U4 saw it in 2 of 64 kill drills). `db.Open` therefore retries a SQLite open on the
+I/O-error / busy family up to 6 times, 750 ms apart, logging each try (`sqlite open failed, retrying`); any
+other error (a file that is not a database) fails at once. Postgres is unchanged.
+
 ## Exit codes and going back to the previous release
 
 | Code | Meaning | What happens next |
@@ -161,7 +168,9 @@ The first boot also rebuilds the event-fed report tables (`sale.EnsureReports` /
   v1.7.0 itself by [seedv1](../backend/internal/dbmigrate/testdata/seedv1/main.go): it starts a real v1.7.0
   binary on a throwaway SQLite file / Postgres database (127.0.0.1), seeds over that release's own API,
   stops it and moves the history about a year into the past with direct SQL. Logins: `owner@v170.local`,
-  `admin@`, `kasir@`, `kasir2@`, `apoteker@` (all `v170-pass`). Regenerate: `make upgrade-fixtures` (SQLite;
+  `admin@`, `kasir@`, `kasir2@`, `apoteker@` (all `v170-pass`). A restock order's lines are received by
+  product id (`orderItemID`), never by position: Postgres returns the items in no fixed order, and the
+  positional version failed there with `receive_exceeds_remaining` (fixed in v2.1.1, card BF3). Regenerate: `make upgrade-fixtures` (SQLite;
   for Postgres run the seeder with `-db postgres` against the dev compose, which needs `make up`). Never
   regenerate them casually: they are what v1.7.0 wrote, and the tests compare against them.
 - **A big shop** for timing (U3 reuses it): `seedv1 -size big` (2 000 products, 50 000 sales by default,

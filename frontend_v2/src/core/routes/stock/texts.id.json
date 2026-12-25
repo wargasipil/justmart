@@ -295,6 +295,8 @@
     "expiryDefault": "Perkiraan dari pengaturan $t(glossary.product); ganti dengan tanggal di kemasan.",
     "expiryFormat": "Tulis seperti di kemasan: 0327 atau 31/03/2027",
     "expiryRequired": "Isi tanggal kedaluwarsa",
+    "expiryPast": "Tanggal ini sudah lewat. Batch yang sudah kedaluwarsa tidak boleh ditambahkan.",
+    "expiryPastWarn": "Batch ini sudah kedaluwarsa dan tidak akan bisa dijual.",
     "noExpiry": "Tidak kedaluwarsa",
     "received": "Tanggal masuk",
     "costPer": "Harga modal per {{unit}}",

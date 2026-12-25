@@ -33,7 +33,6 @@ import (
 	"github.com/justmart/backend/internal/service/table"
 	"github.com/justmart/backend/internal/service/transfer"
 	"github.com/justmart/backend/internal/service/unit"
-	"github.com/justmart/backend/internal/service/user"
 	"github.com/justmart/backend/internal/service/warehouse"
 )
 
@@ -56,8 +55,8 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy Legac
 		cleanup()
 		return nil, nil, err
 	}
-	userService := user.NewUserService(db)
 	issuer := provideIssuer(config, db)
+	userService := provideUserService(db, issuer)
 	refreshIssuer := provideRefreshIssuer(config, db)
 	loginLimiter := provideLoginLimiter()
 	authService := auth.NewAuthService(db, issuer, refreshIssuer, loginLimiter)

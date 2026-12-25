@@ -10,6 +10,7 @@ import (
 
 	purchasingifacev1 "github.com/justmart/backend/gen/purchasing_iface/v1"
 	"github.com/justmart/backend/internal/auth"
+	"github.com/justmart/backend/internal/errs"
 	"github.com/justmart/backend/internal/history"
 	"github.com/justmart/backend/internal/service/common"
 )
@@ -23,6 +24,10 @@ func (p *PurchaseReturns) CancelSupplierReturn(
 	caller, err := auth.MustPrincipal(ctx)
 	if err != nil {
 		return nil, err
+	}
+	// Batal needs a reason (docs/purchasing.md): it is the return's Riwayat.
+	if strings.TrimSpace(req.Msg.Reason) == "" {
+		return nil, errs.Required("purchasing.reason_required", "reason")
 	}
 	now := time.Now()
 	err = p.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

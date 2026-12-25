@@ -6,7 +6,7 @@ import { MovementType } from "@gen/inventory_iface/v1/stock_pb";
 
 import { stockCheckRows } from "../import/check";
 import { parseStock, stockTemplateRows } from "../import/parse";
-import { adjustProblem, adjustReason, adjustRequest, baseQty, newBatchCost, newBatchExpiry, newBatchProblem, perBaseCost, signedQty } from "./adjust";
+import { adjustProblem, adjustReason, adjustRequest, baseQty, newBatchCost, newBatchExpired, newBatchExpiry, newBatchProblem, perBaseCost, signedQty } from "./adjust";
 import { lotsToAdd } from "./count";
 
 const t = ((key: string, o?: Record<string, unknown>) => (o ? `${key}${JSON.stringify(o)}` : key)) as unknown as TFunction;
@@ -83,6 +83,16 @@ describe("Tambah batch", () => {
     expect(newBatchProblem({ ...form, expiry: "99/99" })).toEqual({ expiry: "format" });
     expect(newBatchProblem({ ...form, expiry: "", kind: "none" })).toBeNull();
     expect(baseQty(form)).toBe(72);
+  });
+  it("an expiry already past: a pharmacy refuses it, a shop is only warned, today is fine @ADDBATCH-8", () => {
+    const today = "2026-12-25";
+    const past = { ...form, expiry: "24/12/2026" };
+    expect(newBatchExpired(past, today)).toBe(true);
+    expect(newBatchExpired({ ...form, expiry: "25/12/2026" }, today)).toBe(false);
+    expect(newBatchExpired({ ...past, kind: "none" }, today)).toBe(false);
+    expect(newBatchProblem(past, { today, pharmacy: true })).toEqual({ expiry: "past" });
+    expect(newBatchProblem(past, { today, pharmacy: false })).toBeNull();
+    expect(newBatchProblem({ ...form, expiry: "25/12/2026" }, { today, pharmacy: true })).toBeNull();
   });
   it("an untouched default stays DEFAULT, a typed date ENTERED, no expiry NONE @ADDBATCH-1", () => {
     expect(newBatchExpiry(form)).toEqual({ expiryDate: "2027-03-31", expirySource: ExpirySource.ENTERED });

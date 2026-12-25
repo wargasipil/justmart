@@ -9,9 +9,11 @@ import type { User } from "@gen/user_iface/v1/users_pb";
 import { QueryArea } from "../../app/QueryArea";
 import { usePack } from "../../pack/active";
 import { columnsOf, type UserColumn } from "./columns";
+import { outOfPackLines } from "./outOfPack";
 import { ServerPager } from "./parts/ServerPager";
 import { PAGE_SIZE, useOutOfPackCount, useUsersPage } from "./queries";
 import { useUserActions } from "./useUserActions";
+import { roleName } from "./words";
 
 // UsersPage is /users (OWNER only, gated by the router): the page header with
 // the count and "Tambah pengguna", then the open table of staff accounts,
@@ -26,9 +28,14 @@ export default function UsersPage() {
   const page = Math.max(1, Number(params.get("page")) || 1);
   const query = useUsersPage(page);
   const { actions, dialogs } = useUserActions();
-  // Users still holding a role this shop's pack does not have (an Apoteker
-  // left from a pharmacy): they work as a Kasir until their role is changed.
-  const outOfPack = useOutOfPackCount(usePack().roles.assignable).data ?? 0;
+  // Users still holding a role this shop's pack does not have: one line per
+  // role, naming it and what the account can do until it is changed (card BF2).
+  const pack = usePack();
+  const outOfPack = outOfPackLines(useOutOfPackCount(pack.roles.assignable).data ?? [], pack.roles.aliases).map((l) => ({
+    id: l.id,
+    severity: "soon" as const,
+    text: t(`v2.users.${l.key}`, { count: l.count, role: roleName(t, l.role), alias: l.alias !== undefined ? roleName(t, l.alias) : "" }),
+  }));
   // One server page in the table: sorting it would only sort that page, so
   // the columns do not sort (the server lists the oldest account first).
   const columns = columnsOf(t, lang, actions, phone).map((c) => ({ ...c, sortable: false }));
@@ -53,9 +60,7 @@ export default function UsersPage() {
         </PageHeader.Actions>
       </PageHeader.Root>
 
-      {outOfPack > 0 && (
-        <WarningBar mb="4" items={[{ id: "outOfPack", severity: "soon", text: t("v2.users.outOfPack", { count: outOfPack }) }]} />
-      )}
+      {outOfPack.length > 0 && <WarningBar mb="4" items={outOfPack} />}
 
       <QueryArea query={query} skeleton={<ListSkeleton />}>
         {(data) => (

@@ -20,6 +20,7 @@ func TestPayPurchase_HappyPath(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-PP", "Pay supplier")
 	prodID := e.seedProduct(t, "pp-sku", "PP product", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000) // ordered_total 10000
+	e.sendPO(t, po.Id)                           // a draft cannot be paid (card BF2)
 
 	// Partial payment of 4000.
 	resp, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
@@ -47,6 +48,7 @@ func TestPayPurchase_NonPositiveAmount(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-PP2", "Pay supplier 2")
 	prodID := e.seedProduct(t, "pp2-sku", "PP2 product", 1000)
 	po := e.createPO(t, supID, prodID, 1, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 
 	_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
 		PurchaseOrderId: po.Id,
@@ -62,6 +64,7 @@ func TestPayPurchase_VoidedRejected(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-PP3", "Pay supplier 3")
 	prodID := e.seedProduct(t, "pp3-sku", "PP3 product", 1000)
 	po := e.createPO(t, supID, prodID, 1, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	_, err := e.pos.VoidPurchaseOrder(e.ctx, connect.NewRequest(&purchasingifacev1.VoidPurchaseOrderRequest{Id: po.Id}))
 	require.NoError(t, err)
 
@@ -83,6 +86,7 @@ func TestPayPurchase_RefusesMoreThanOwed(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-PP4", "Pay supplier 4")
 	prodID := e.seedProduct(t, "pp4-sku", "PP4 product", 1000)
 	po := e.createPO(t, supID, prodID, 5, 1000) // ordered_total 5000, nothing received
+	e.sendPO(t, po.Id)                          // a draft cannot be paid (card BF2)
 
 	pay := func(amount int64) error {
 		_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
@@ -123,6 +127,7 @@ func TestPayPurchase_RefusedInsideClosedPeriod(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-PPC", "Pay supplier closed")
 	prodID := e.seedProduct(t, "ppc-sku", "PPC product", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	now := time.Now()
 	closed := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local).AddDate(0, 0, -3)
 	require.NoError(t, e.db.Model(&model.FinanceBooks{}).Where("id = 1").

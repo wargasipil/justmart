@@ -23,8 +23,8 @@ func (s *UserService) CreateUser(
 	if email == "" {
 		return nil, errs.Required("user.email_required", "email")
 	}
-	if len(m.Password) < MinPasswordLen {
-		return nil, errPasswordShort("user.password_too_short", "password")
+	if err := checkNewPassword(m.Password, "user.password_too_short", "user.password_weak", "password"); err != nil {
+		return nil, err
 	}
 	roleStr, err := roleFromProto(m.Role)
 	if err != nil {

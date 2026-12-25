@@ -158,6 +158,16 @@ export function useArchiveWarehouse() {
   });
 }
 
+// "Aktifkan lagi": an archived warehouse back in use (UnarchiveWarehouse).
+export function useUnarchiveWarehouse() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (id: string) => warehouseClient.unarchiveWarehouse({ id }),
+    onSuccess: () => invalidate(),
+    meta: { silentError: true },
+  });
+}
+
 export function useSetMainWarehouse() {
   const invalidate = useInvalidate();
   return useMutation({

@@ -172,3 +172,23 @@ describe("pageFor", () => {
     expect(pageFor(PAGES, "/nope")).toBeUndefined();
   });
 });
+
+// v2.1.1 (BF1): the menu names a stock page with the page's own title, in
+// both languages: Mutasi stok and Pindah stok, never "Mutasi" / "Transfer".
+describe("menu words = page titles", () => {
+  it("Mutasi stok and Pindah stok read the same in the menu and on the page @MENU-7", async () => {
+    const id = (await import("../locales/id.json")).default;
+    const en = (await import("../locales/en.json")).default;
+    const stockId = (await import("../routes/stock/texts.id.json")).default;
+    const stockEn = (await import("../routes/stock/texts.en.json")).default;
+    const trId = (await import("../routes/transfers/texts.id.json")).default;
+    const trEn = (await import("../routes/transfers/texts.en.json")).default;
+    expect(PAGES.movements.labelKey).toBe("v2.nav.movements");
+    expect(PAGES.transfers.labelKey).toBe("v2.nav.transfers");
+    expect(id.v2.nav.movements).toBe(stockId.mov.title);
+    expect(id.v2.nav.transfers).toBe(trId.title);
+    expect(en.v2.nav.movements).toBe(stockEn.mov.title);
+    expect(en.v2.nav.transfers).toBe(trEn.title);
+    expect([id.v2.nav.movements, id.v2.nav.transfers]).toEqual(["Mutasi stok", "Pindah stok"]);
+  });
+});

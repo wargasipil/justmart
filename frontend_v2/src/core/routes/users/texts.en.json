@@ -20,8 +20,8 @@
   },
   "deactivate": {
     "title": "Deactivate {{name}}?",
-    "text": "They can no longer sign in. Devices already signed in are not signed out automatically. Their sales and history stay in the books; the account can be activated again.",
-    "selfText": "This is your own account: once you sign out you cannot sign in again until another owner activates it. Sales and history stay in the books.",
+    "text": "They can no longer sign in, and every device signed in with the account is signed out at once. Their sales and history stay in the books; the account can be activated again.",
+    "selfText": "This is your own account: you are signed out at once and cannot sign in again until another owner activates it. Sales and history stay in the books.",
     "confirm": "Deactivate"
   },
   "deactivated": "{{name}} deactivated",
@@ -45,7 +45,7 @@
     "namePlaceholder": "e.g. Tika Maharani",
     "emailPlaceholder": "name@example.com",
     "emailHint": "Used to sign in.",
-    "passwordHint": "At least 8 characters. Hand it to the person directly.",
+    "passwordHint": "At least 8 characters, letters and numbers. Give it to the person directly.",
     "roleHint": "See the Role & access tab for the details.",
     "roleOption": "{{role}} — {{text}}",
     "failed": "Could not save"
@@ -90,7 +90,7 @@
   },
   "pw": {
     "setTitle": "Change the password of {{name}}",
-    "setDescription": "The old password stops working at once. Hand the new one to the person directly.",
+    "setDescription": "The old password stops working at once and the account is signed out on every device. Give the new password (at least 8 characters, letters and numbers) to the person directly.",
     "setDone": "Password of {{name}} changed",
     "setText": "Set a new password for {{name}} and hand it to them directly.",
     "tokenText": "Or make a one-time token (valid 24 hours) so {{name}} sets their own password.",
@@ -133,6 +133,8 @@
       "default": "Main"
     }
   },
-  "outOfPack_one": "{{count}} user is still an Apoteker — change their role. Until then they work as a Kasir.",
-  "outOfPack_other": "{{count}} users are still Apoteker — change their role. Until then they work as a Kasir."
+  "outOfPackAlias_one": "{{count}} user is still a {{role}} — change their role. Until then they work as a {{alias}}.",
+  "outOfPackAlias_other": "{{count}} users are still {{role}} — change their role. Until then they work as a {{alias}}.",
+  "outOfPackNone_one": "{{count}} user is still a {{role}} — change their role. This shop type has no such role, so the account can only open its profile.",
+  "outOfPackNone_other": "{{count}} users are still {{role}} — change their role. This shop type has no such role, so the accounts can only open their profile."
 }

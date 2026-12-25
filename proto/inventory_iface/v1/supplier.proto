@@ -172,3 +172,33 @@ message ListSupplierRestocksResponse {
   repeated SupplierProductRestock restocks = 1;
   int32 total = 2;
 }
+
+// ---- Typed errors (docs/errors.md, card BF2) ----
+// Archiving a supplier is refused while something with them is still open,
+// the first found in this order: an unpaid restock bill
+// (supplier.has_unpaid_bills), a supplier return not finished
+// (supplier.has_open_returns), a supplier credit balance (supplier.has_credit).
+message SupplierUnpaidBillsErr {
+  string supplier_id = 1;
+  string supplier_name = 2;
+  int32 order_count = 3;
+  int64 outstanding_amount = 4;
+}
+message SupplierOpenReturnsErr {
+  string supplier_id = 1;
+  string supplier_name = 2;
+  int32 return_count = 3;
+  string return_no = 4; // the oldest open one
+}
+message SupplierCreditLeftErr {
+  string supplier_id = 1;
+  string supplier_name = 2;
+  int64 credit_amount = 3;
+}
+message SupplierServiceErr {
+  oneof error {
+    SupplierUnpaidBillsErr unpaid_bills = 1;
+    SupplierOpenReturnsErr open_returns = 2;
+    SupplierCreditLeftErr credit_left = 3;
+  }
+}

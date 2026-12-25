@@ -54,6 +54,9 @@ const (
 	// PurchaseOrderServiceVoidPurchaseOrderProcedure is the fully-qualified name of the
 	// PurchaseOrderService's VoidPurchaseOrder RPC.
 	PurchaseOrderServiceVoidPurchaseOrderProcedure = "/purchasing_iface.v1.PurchaseOrderService/VoidPurchaseOrder"
+	// PurchaseOrderServiceClosePurchaseOrderProcedure is the fully-qualified name of the
+	// PurchaseOrderService's ClosePurchaseOrder RPC.
+	PurchaseOrderServiceClosePurchaseOrderProcedure = "/purchasing_iface.v1.PurchaseOrderService/ClosePurchaseOrder"
 	// PurchaseOrderServiceListPurchaseOrderEventsProcedure is the fully-qualified name of the
 	// PurchaseOrderService's ListPurchaseOrderEvents RPC.
 	PurchaseOrderServiceListPurchaseOrderEventsProcedure = "/purchasing_iface.v1.PurchaseOrderService/ListPurchaseOrderEvents"
@@ -72,6 +75,11 @@ type PurchaseOrderServiceClient interface {
 	UpdatePurchaseOrder(context.Context, *connect.Request[v1.UpdatePurchaseOrderRequest]) (*connect.Response[v1.UpdatePurchaseOrderResponse], error)
 	SendPurchaseOrder(context.Context, *connect.Request[v1.SendPurchaseOrderRequest]) (*connect.Response[v1.SendPurchaseOrderResponse], error)
 	VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error)
+	// Tutup PO (card BF2): a partly received order the supplier will not finish
+	// is closed with what came in. The rest is no longer expected and the bill
+	// becomes what was received; it is Selesai once nothing is owed. A reason
+	// is required. Refused when nothing came in (cancel it instead).
+	ClosePurchaseOrder(context.Context, *connect.Request[v1.ClosePurchaseOrderRequest]) (*connect.Response[v1.ClosePurchaseOrderResponse], error)
 	// The order's Riwayat (card HS1): what people did on it, newest first,
 	// paged. Same roles as GetPurchaseOrder.
 	ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error)
@@ -130,6 +138,12 @@ func NewPurchaseOrderServiceClient(httpClient connect.HTTPClient, baseURL string
 			connect.WithSchema(purchaseOrderServiceMethods.ByName("VoidPurchaseOrder")),
 			connect.WithClientOptions(opts...),
 		),
+		closePurchaseOrder: connect.NewClient[v1.ClosePurchaseOrderRequest, v1.ClosePurchaseOrderResponse](
+			httpClient,
+			baseURL+PurchaseOrderServiceClosePurchaseOrderProcedure,
+			connect.WithSchema(purchaseOrderServiceMethods.ByName("ClosePurchaseOrder")),
+			connect.WithClientOptions(opts...),
+		),
 		listPurchaseOrderEvents: connect.NewClient[v1.ListPurchaseOrderEventsRequest, v1.ListPurchaseOrderEventsResponse](
 			httpClient,
 			baseURL+PurchaseOrderServiceListPurchaseOrderEventsProcedure,
@@ -148,6 +162,7 @@ type purchaseOrderServiceClient struct {
 	updatePurchaseOrder      *connect.Client[v1.UpdatePurchaseOrderRequest, v1.UpdatePurchaseOrderResponse]
 	sendPurchaseOrder        *connect.Client[v1.SendPurchaseOrderRequest, v1.SendPurchaseOrderResponse]
 	voidPurchaseOrder        *connect.Client[v1.VoidPurchaseOrderRequest, v1.VoidPurchaseOrderResponse]
+	closePurchaseOrder       *connect.Client[v1.ClosePurchaseOrderRequest, v1.ClosePurchaseOrderResponse]
 	listPurchaseOrderEvents  *connect.Client[v1.ListPurchaseOrderEventsRequest, v1.ListPurchaseOrderEventsResponse]
 }
 
@@ -186,6 +201,11 @@ func (c *purchaseOrderServiceClient) VoidPurchaseOrder(ctx context.Context, req 
 	return c.voidPurchaseOrder.CallUnary(ctx, req)
 }
 
+// ClosePurchaseOrder calls purchasing_iface.v1.PurchaseOrderService.ClosePurchaseOrder.
+func (c *purchaseOrderServiceClient) ClosePurchaseOrder(ctx context.Context, req *connect.Request[v1.ClosePurchaseOrderRequest]) (*connect.Response[v1.ClosePurchaseOrderResponse], error) {
+	return c.closePurchaseOrder.CallUnary(ctx, req)
+}
+
 // ListPurchaseOrderEvents calls purchasing_iface.v1.PurchaseOrderService.ListPurchaseOrderEvents.
 func (c *purchaseOrderServiceClient) ListPurchaseOrderEvents(ctx context.Context, req *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error) {
 	return c.listPurchaseOrderEvents.CallUnary(ctx, req)
@@ -205,6 +225,11 @@ type PurchaseOrderServiceHandler interface {
 	UpdatePurchaseOrder(context.Context, *connect.Request[v1.UpdatePurchaseOrderRequest]) (*connect.Response[v1.UpdatePurchaseOrderResponse], error)
 	SendPurchaseOrder(context.Context, *connect.Request[v1.SendPurchaseOrderRequest]) (*connect.Response[v1.SendPurchaseOrderResponse], error)
 	VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error)
+	// Tutup PO (card BF2): a partly received order the supplier will not finish
+	// is closed with what came in. The rest is no longer expected and the bill
+	// becomes what was received; it is Selesai once nothing is owed. A reason
+	// is required. Refused when nothing came in (cancel it instead).
+	ClosePurchaseOrder(context.Context, *connect.Request[v1.ClosePurchaseOrderRequest]) (*connect.Response[v1.ClosePurchaseOrderResponse], error)
 	// The order's Riwayat (card HS1): what people did on it, newest first,
 	// paged. Same roles as GetPurchaseOrder.
 	ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error)
@@ -259,6 +284,12 @@ func NewPurchaseOrderServiceHandler(svc PurchaseOrderServiceHandler, opts ...con
 		connect.WithSchema(purchaseOrderServiceMethods.ByName("VoidPurchaseOrder")),
 		connect.WithHandlerOptions(opts...),
 	)
+	purchaseOrderServiceClosePurchaseOrderHandler := connect.NewUnaryHandler(
+		PurchaseOrderServiceClosePurchaseOrderProcedure,
+		svc.ClosePurchaseOrder,
+		connect.WithSchema(purchaseOrderServiceMethods.ByName("ClosePurchaseOrder")),
+		connect.WithHandlerOptions(opts...),
+	)
 	purchaseOrderServiceListPurchaseOrderEventsHandler := connect.NewUnaryHandler(
 		PurchaseOrderServiceListPurchaseOrderEventsProcedure,
 		svc.ListPurchaseOrderEvents,
@@ -281,6 +312,8 @@ func NewPurchaseOrderServiceHandler(svc PurchaseOrderServiceHandler, opts ...con
 			purchaseOrderServiceSendPurchaseOrderHandler.ServeHTTP(w, r)
 		case PurchaseOrderServiceVoidPurchaseOrderProcedure:
 			purchaseOrderServiceVoidPurchaseOrderHandler.ServeHTTP(w, r)
+		case PurchaseOrderServiceClosePurchaseOrderProcedure:
+			purchaseOrderServiceClosePurchaseOrderHandler.ServeHTTP(w, r)
 		case PurchaseOrderServiceListPurchaseOrderEventsProcedure:
 			purchaseOrderServiceListPurchaseOrderEventsHandler.ServeHTTP(w, r)
 		default:
@@ -318,6 +351,10 @@ func (UnimplementedPurchaseOrderServiceHandler) SendPurchaseOrder(context.Contex
 
 func (UnimplementedPurchaseOrderServiceHandler) VoidPurchaseOrder(context.Context, *connect.Request[v1.VoidPurchaseOrderRequest]) (*connect.Response[v1.VoidPurchaseOrderResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseOrderService.VoidPurchaseOrder is not implemented"))
+}
+
+func (UnimplementedPurchaseOrderServiceHandler) ClosePurchaseOrder(context.Context, *connect.Request[v1.ClosePurchaseOrderRequest]) (*connect.Response[v1.ClosePurchaseOrderResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("purchasing_iface.v1.PurchaseOrderService.ClosePurchaseOrder is not implemented"))
 }
 
 func (UnimplementedPurchaseOrderServiceHandler) ListPurchaseOrderEvents(context.Context, *connect.Request[v1.ListPurchaseOrderEventsRequest]) (*connect.Response[v1.ListPurchaseOrderEventsResponse], error) {

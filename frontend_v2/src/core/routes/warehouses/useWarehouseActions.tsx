@@ -11,7 +11,7 @@ import { useTransferDialog } from "../transfers/useTransferDialog";
 import { archiveBlock, type Stats, type WarehouseForm } from "./model";
 import type { WarehouseActions } from "./parts/RowMenu";
 import { WarehouseDialog } from "./parts/WarehouseDialog";
-import { useArchiveWarehouse, useCreateWarehouse, useSetMainWarehouse, useUpdateWarehouse } from "./queries";
+import { useArchiveWarehouse, useCreateWarehouse, useSetMainWarehouse, useUnarchiveWarehouse, useUpdateWarehouse } from "./queries";
 
 // rethrow gives the confirm dialog's failure toast the translated sentence of a
 // server token instead of the raw token.
@@ -34,6 +34,7 @@ export function useWarehouseActions(statsOf: (id: string) => Stats | undefined =
   const create = useCreateWarehouse();
   const update = useUpdateWarehouse();
   const archive = useArchiveWarehouse();
+  const unarchive = useUnarchiveWarehouse();
   const setMain = useSetMainWarehouse();
   const transfer = useTransferDialog();
   const [dialog, setDialog] = useState<{ open: boolean; editing?: Warehouse }>({ open: false });
@@ -67,6 +68,17 @@ export function useWarehouseActions(statsOf: (id: string) => Stats | undefined =
         onConfirm: () => translated(() => archive.mutateAsync(w.id)),
       });
       if (ok) notify(t(`${k}archive.done`, { name: w.name }), "success");
+    },
+    // Aktifkan lagi: an archived warehouse back in the lists (asks first).
+    unarchive: async (w) => {
+      const ok = await confirm({
+        title: t(`${k}unarchive.title`, { name: w.name }),
+        description: t(`${k}unarchive.text`),
+        confirmLabel: t(`${k}unarchive.confirm`),
+        cancelLabel: t("common.cancel"),
+        onConfirm: () => translated(() => unarchive.mutateAsync(w.id)),
+      });
+      if (ok) notify(t(`${k}unarchive.done`, { name: w.name }), "success");
     },
   };
 

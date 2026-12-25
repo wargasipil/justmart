@@ -1375,7 +1375,8 @@
     "refundWindowNegative": "Batas waktu refund tidak boleh negatif",
     "appTitleTooLong": "Judul maksimal 60 karakter",
     "businessTypeInvalid": "Pilih mode bisnis yang valid",
-    "tunnelTokenInvalid": "Isi tokennya saja — tanpa perintah, tanda kutip, atau spasi"
+    "tunnelTokenInvalid": "Isi tokennya saja — tanpa perintah, tanda kutip, atau spasi",
+    "passwordMix": "Kata sandi harus berisi huruf dan angka"
   },
   "productDiscounts": {
     "section": "Diskon",
@@ -1518,7 +1519,8 @@
       "importQtyOutOfRange": "Jumlahnya di luar batas",
       "importSkuNotFound": "Tidak ada $t(glossary.product) dengan SKU ini",
       "importUnitNotFound": "Satuan itu tidak ada untuk $t(glossary.product) ini",
-      "importManufacturerNotFound": "Tidak ada pabrik dengan kode itu"
+      "importManufacturerNotFound": "Tidak ada pabrik dengan kode itu",
+      "expiryPast": "Tanggal kedaluwarsa sudah lewat"
     },
     "manufacturer": {
       "codeTaken": "Kode pabrik ini sudah dipakai",
@@ -1530,7 +1532,10 @@
     "supplier": {
       "codeTaken": "Kode pemasok ini sudah dipakai",
       "nameTaken": "Pemasok aktif dengan nama ini sudah ada",
-      "notFound": "Pemasok tidak ditemukan"
+      "notFound": "Pemasok tidak ditemukan",
+      "hasUnpaidBills": "Pemasok ini masih punya tagihan restok yang belum lunas, jadi belum bisa diarsipkan",
+      "hasOpenReturns": "Pemasok ini masih punya retur yang belum selesai, jadi belum bisa diarsipkan",
+      "hasCredit": "Pemasok ini masih punya saldo di pemasok, jadi belum bisa diarsipkan"
     },
     "priceAgreement": {
       "exists": "Kesepakatan untuk pemasok, produk, dan satuan ini sudah ada",
@@ -1565,7 +1570,8 @@
       "noAccess": "Pengguna ini tidak punya akses ke gudang itu",
       "notOwn": "Anda hanya bisa mengubah gudang Anda sendiri",
       "accessNotFound": "Akses gudang itu tidak ditemukan",
-      "noneConfigured": "Belum ada gudang utama."
+      "noneConfigured": "Belum ada gudang utama.",
+      "hasStock": "Gudang ini masih menyimpan stok. Pindahkan dulu stoknya sebelum diarsipkan"
     },
     "user": {
       "emailTaken": "Email ini sudah terdaftar",
@@ -1621,13 +1627,18 @@
       "returnedAtInvalid": "Isi tanggal retur yang valid",
       "dateInvalid": "Isi tanggal yang valid (TTTT-BB-HH)",
       "notSendable": "Hanya order restock draf yang bisa dikirim",
-      "notVoidable": "Hanya order restock draf atau yang sudah dikirim yang bisa dibatalkan"
+      "notVoidable": "Hanya order restock draf atau yang sudah dikirim yang bisa dibatalkan",
+      "poDraft": "Tidak bisa membayar PO yang masih draf",
+      "poShortClosed": "PO ini sudah ditutup (Tutup PO); penerimaannya tidak bisa dibatalkan atau diubah",
+      "notClosable": "Tutup PO hanya untuk PO yang sebagian diterima",
+      "closeNothingReceived": "Belum ada barang diterima; batalkan PO-nya saja"
     },
     "transfer": {
       "sameWarehouse": "Gudang asal dan tujuan harus berbeda",
       "warehouseInactive": "Gudang asal atau tujuan sudah diarsipkan",
       "insufficientStock": "Stok batch ini di gudang asal tidak cukup",
-      "notFound": "Pindah stok itu tidak ditemukan"
+      "notFound": "Pindah stok itu tidak ditemukan",
+      "lotExpired": "Batch ini sudah kedaluwarsa dan tidak bisa dipindahkan"
     },
     "transferRequest": {
       "notFound": "Permintaan ini tidak ada, atau bukan untuk gudang Anda.",
@@ -1660,7 +1671,8 @@
       "dueDateRequired": "Pilih tanggal jatuh tempo.",
       "dueDateInvalid": "Tanggal jatuh tempo tidak valid.",
       "dueDatePast": "Jatuh tempo tidak boleh sebelum hari ini.",
-      "downPaymentInvalid": "Uang muka harus kurang dari total.",
+      "downPaymentInvalid": "Uang muka sama dengan atau lebih dari total, jadi tidak ada yang diutang. Kurangi uang muka, atau bayar lunas dengan Tunai/non-tunai.",
+      "totalZero": "Total Rp 0: tidak ada yang bisa diutang, jadi tidak bisa tempo. Matikan Tempo dan selesaikan dengan Tunai.",
       "paymentAmountInvalid": "Isi jumlah lebih dari nol.",
       "destinationRequired": "Pilih tunai atau non-tunai, atau sebuah akun.",
       "notCreditOpen": "Penjualan ini tidak punya piutang.",

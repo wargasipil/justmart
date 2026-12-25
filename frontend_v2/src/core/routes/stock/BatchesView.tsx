@@ -17,6 +17,7 @@ import { type Quick, quicks } from "./model/expiry";
 import { type BatchFilter, useBatches, useFilterChoices, useManufacturerRefs, useProductRefs, useQuickCounts, useSupplierRefs } from "./queries";
 import { type BatchActions, type BatchRow, type BatColumn, batchColumns } from "./parts/batchColumns";
 import { AdjustDialog, type AdjustTarget } from "./parts/AdjustDialog";
+import { ExpiryDialog } from "../productDetail/parts/ExpiryDialog";
 import { DisposeDialog, type DisposeTarget } from "./parts/DisposeDialog";
 import { type Chip, FilterChips, type FilterGroup, FilterMenu, PhoneFilters } from "./parts/Filters";
 import { TableSkeleton } from "./parts/Skeleton";
@@ -58,6 +59,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
   const [quick, setQuick] = useState<Quick>("action");
   const [page, setPage] = useState(1);
   const [disposing, setDisposing] = useState<DisposeTarget | null>(null);
+  const [expiryOf, setExpiryOf] = useState<BatchRow | null>(null);
   const [adjusting, setAdjusting] = useState<AdjustTarget | null>(null);
 
   useEffect(() => {
@@ -119,6 +121,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
           unit: r.b.units.find((u) => u.isBase)?.name ?? "",
           batch: r.b,
         }),
+      editExpiry: (r) => setExpiryOf(r),
       open: (r) => navigate(`/products/${r.b.productId}?tab=batches`),
     }),
     [navigate, warehouseId, warehouseName, startReturn],
@@ -266,6 +269,7 @@ export function BatchesView({ warehouseId, warehouseName, picker, pageSize, pane
       <ServerPager page={page} pageSize={pageSize} total={listQ.data?.total ?? 0} onPageChange={setPage} />
       <DisposeDialog target={disposing} onClose={() => setDisposing(null)} />
       <AdjustDialog target={adjusting} onClose={() => setAdjusting(null)} />
+      {canWrite && <ExpiryDialog batch={expiryOf?.b ?? null} productName={expiryOf?.product ?? ""} onClose={() => setExpiryOf(null)} />}
     </>
   );
   return <>{frame(counts.all, body)}</>;

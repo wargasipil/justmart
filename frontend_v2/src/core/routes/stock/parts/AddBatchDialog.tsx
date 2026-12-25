@@ -13,7 +13,7 @@ import { usePack } from "../../../pack/active";
 import { defaultExpiry } from "../../purchasing/model/receive";
 import { useExpiryRules } from "../../purchasing/queries";
 import { num, useLang } from "../format";
-import { baseQty, type NewBatchForm, newBatchCost, newBatchExpiry, newBatchProblem, perBaseCost } from "../model/adjust";
+import { baseQty, type NewBatchForm, newBatchCost, newBatchExpired, newBatchExpiry, newBatchProblem, perBaseCost } from "../model/adjust";
 import { useCreateBatch } from "../mutations";
 import { useManufacturerRefs, useSupplierRefs } from "../queries";
 import { FormField } from "./Fields";
@@ -82,7 +82,10 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
     });
   }, [product, rule, form.receivedAt, pharmacy]);
 
-  const problem = newBatchProblem(form);
+  const problem = newBatchProblem(form, { today: todayIso(), pharmacy });
+  // A shop may take in a lot that already expired (it is only warned); a
+  // pharmacy may not (problem.expiry === "past").
+  const warnPast = !pharmacy && newBatchExpired(form, todayIso());
   const err = (k: keyof NonNullable<typeof problem>) => (shown.submit && problem?.[k] ? problem[k] : undefined);
   const units = product ? [...product.units].filter((u) => u.active).sort((a, b) => Number(a.factor) - Number(b.factor)) : [];
   const base = units.find((u) => u.isBase)?.name || product?.unit || "";
@@ -219,8 +222,19 @@ export function AddBatchDialog({ target, onClose }: { target: AddBatchTarget | n
                 data-testid="add-batch-expiry"
               />
             )}
-            {form.kind === "default" && !err("expiry") && <Field.HelperText>{t("v2.stock.add.expiryDefault")}</Field.HelperText>}
-            <Field.ErrorText>{err("expiry") === "format" ? t("v2.stock.add.expiryFormat") : t("v2.stock.add.expiryRequired")}</Field.ErrorText>
+            {form.kind === "default" && !err("expiry") && !warnPast && <Field.HelperText>{t("v2.stock.add.expiryDefault")}</Field.HelperText>}
+            {warnPast && (
+              <Field.HelperText color="orange.fg" data-testid="add-batch-expiry-warn">
+                {t("v2.stock.add.expiryPastWarn")}
+              </Field.HelperText>
+            )}
+            <Field.ErrorText>
+              {err("expiry") === "format"
+                ? t("v2.stock.add.expiryFormat")
+                : err("expiry") === "past"
+                  ? t("v2.stock.add.expiryPast")
+                  : t("v2.stock.add.expiryRequired")}
+            </Field.ErrorText>
             {form.kind !== "none" && (
               <Button size="xs" variant="ghost" mt="1" px="1" alignSelf="flex-start" onClick={() => set({ kind: "none", expiry: "" })}>
                 {t("v2.stock.add.noExpiry")}

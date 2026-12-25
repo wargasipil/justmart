@@ -50,6 +50,10 @@ message PurchaseOrder {
   // order's items). Computed by the same predicate the handler enforces, so
   // the UI never offers an edit the server would refuse.
   bool editable = 27;
+  // Tutup PO (card BF2, v2.1.1): when the order was closed with what came in
+  // (0 = never), and why. Each line's short_qty is what is no longer expected.
+  int64 short_closed_at = 28;
+  string short_close_reason = 29;
 }
 
 message PurchaseOrderItem {
@@ -84,6 +88,9 @@ message PurchaseOrderItem {
   // 0 = a legacy line saved before the field: gross = ordered_qty x
   // unit_cost_price, and the per-unit price is unit_cost_price x unit_factor.
   int64 pack_cost_price = 17;
+  // BASE units Tutup PO declared no longer expected (card BF2). ordered_qty
+  // stays what was ordered; still expected = ordered_qty - short_qty.
+  int32 short_qty = 18;
 }
 
 message PurchaseOrderItemInput {
@@ -133,6 +140,14 @@ service PurchaseOrderService {
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
   rpc VoidPurchaseOrder(VoidPurchaseOrderRequest) returns (VoidPurchaseOrderResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+  }
+  // Tutup PO (card BF2): a partly received order the supplier will not finish
+  // is closed with what came in. The rest is no longer expected and the bill
+  // becomes what was received; it is Selesai once nothing is owed. A reason
+  // is required. Refused when nothing came in (cancel it instead).
+  rpc ClosePurchaseOrder(ClosePurchaseOrderRequest) returns (ClosePurchaseOrderResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
   }
@@ -256,6 +271,12 @@ message VoidPurchaseOrderRequest {
 }
 message VoidPurchaseOrderResponse { PurchaseOrder order = 1; }
 
+message ClosePurchaseOrderRequest {
+  string id = 1;
+  string reason = 2;  // required; shown in the order's Riwayat
+}
+message ClosePurchaseOrderResponse { PurchaseOrder order = 1; }
+
 // ---- Typed errors (docs/errors.md, card E4) ----
 // Shared by every purchasing service: a restock order in a status the action
 // does not accept (status = the stored word, SENT / VOIDED / ...).
@@ -272,5 +293,10 @@ message PurchaseOrderServiceErr {
     OrderStatusErr not_editable = 3;
     EditHasReceiptsErr edit_has_receipts = 4;
     UnitNotPurchasableErr unit_not_purchasable = 5;
+    // Tutup PO on an order that is not partly received (token
+    // purchasing.not_closable), or one nothing came in on yet
+    // (purchasing.close_nothing_received: cancel it instead).
+    OrderStatusErr not_closable = 6;
+    OrderStatusErr close_nothing_received = 7;
   }
 }

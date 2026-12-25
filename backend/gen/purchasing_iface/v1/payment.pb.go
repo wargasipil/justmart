@@ -700,6 +700,7 @@ type PurchasePaymentServiceErr struct {
 	//	*PurchasePaymentServiceErr_Overpay
 	//	*PurchasePaymentServiceErr_AccountRequired
 	//	*PurchasePaymentServiceErr_CreditShort
+	//	*PurchasePaymentServiceErr_PoDraft
 	Error         isPurchasePaymentServiceErr_Error `protobuf_oneof:"error"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -778,6 +779,15 @@ func (x *PurchasePaymentServiceErr) GetCreditShort() *SupplierCreditShortErr {
 	return nil
 }
 
+func (x *PurchasePaymentServiceErr) GetPoDraft() *OrderStatusErr {
+	if x != nil {
+		if x, ok := x.Error.(*PurchasePaymentServiceErr_PoDraft); ok {
+			return x.PoDraft
+		}
+	}
+	return nil
+}
+
 type isPurchasePaymentServiceErr_Error interface {
 	isPurchasePaymentServiceErr_Error()
 }
@@ -798,6 +808,11 @@ type PurchasePaymentServiceErr_CreditShort struct {
 	CreditShort *SupplierCreditShortErr `protobuf:"bytes,4,opt,name=credit_short,json=creditShort,proto3,oneof"`
 }
 
+type PurchasePaymentServiceErr_PoDraft struct {
+	// A Draf order is not sent yet: nothing to pay (purchasing.po_draft).
+	PoDraft *OrderStatusErr `protobuf:"bytes,5,opt,name=po_draft,json=poDraft,proto3,oneof"`
+}
+
 func (*PurchasePaymentServiceErr_PoVoided) isPurchasePaymentServiceErr_Error() {}
 
 func (*PurchasePaymentServiceErr_Overpay) isPurchasePaymentServiceErr_Error() {}
@@ -805,6 +820,8 @@ func (*PurchasePaymentServiceErr_Overpay) isPurchasePaymentServiceErr_Error() {}
 func (*PurchasePaymentServiceErr_AccountRequired) isPurchasePaymentServiceErr_Error() {}
 
 func (*PurchasePaymentServiceErr_CreditShort) isPurchasePaymentServiceErr_Error() {}
+
+func (*PurchasePaymentServiceErr_PoDraft) isPurchasePaymentServiceErr_Error() {}
 
 var File_purchasing_iface_v1_payment_proto protoreflect.FileDescriptor
 
@@ -863,12 +880,13 @@ const file_purchasing_iface_v1_payment_proto_rawDesc = "" +
 	"\x10requested_amount\x18\x03 \x01(\x03R\x0frequestedAmount\x12-\n" +
 	"\x12outstanding_amount\x18\x04 \x01(\x03R\x11outstandingAmount\"1\n" +
 	"\x19PaymentAccountRequiredErr\x12\x14\n" +
-	"\x05field\x18\x01 \x01(\tR\x05field\"\xdc\x02\n" +
+	"\x05field\x18\x01 \x01(\tR\x05field\"\x9e\x03\n" +
 	"\x19PurchasePaymentServiceErr\x12B\n" +
 	"\tpo_voided\x18\x01 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\bpoVoided\x12C\n" +
 	"\aoverpay\x18\x02 \x01(\v2'.purchasing_iface.v1.PurchaseOverpayErrH\x00R\aoverpay\x12[\n" +
 	"\x10account_required\x18\x03 \x01(\v2..purchasing_iface.v1.PaymentAccountRequiredErrH\x00R\x0faccountRequired\x12P\n" +
-	"\fcredit_short\x18\x04 \x01(\v2+.purchasing_iface.v1.SupplierCreditShortErrH\x00R\vcreditShortB\a\n" +
+	"\fcredit_short\x18\x04 \x01(\v2+.purchasing_iface.v1.SupplierCreditShortErrH\x00R\vcreditShort\x12@\n" +
+	"\bpo_draft\x18\x05 \x01(\v2#.purchasing_iface.v1.OrderStatusErrH\x00R\apoDraftB\a\n" +
 	"\x05error2\x8b\x03\n" +
 	"\x16PurchasePaymentService\x12h\n" +
 	"\vPayPurchase\x12'.purchasing_iface.v1.PayPurchaseRequest\x1a(.purchasing_iface.v1.PayPurchaseResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12\x80\x01\n" +
@@ -910,17 +928,18 @@ var file_purchasing_iface_v1_payment_proto_depIdxs = []int32{
 	8,  // 3: purchasing_iface.v1.PurchasePaymentServiceErr.overpay:type_name -> purchasing_iface.v1.PurchaseOverpayErr
 	9,  // 4: purchasing_iface.v1.PurchasePaymentServiceErr.account_required:type_name -> purchasing_iface.v1.PaymentAccountRequiredErr
 	12, // 5: purchasing_iface.v1.PurchasePaymentServiceErr.credit_short:type_name -> purchasing_iface.v1.SupplierCreditShortErr
-	1,  // 6: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
-	3,  // 7: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
-	6,  // 8: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
-	2,  // 9: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
-	4,  // 10: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
-	7,  // 11: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
-	9,  // [9:12] is the sub-list for method output_type
-	6,  // [6:9] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	11, // 6: purchasing_iface.v1.PurchasePaymentServiceErr.po_draft:type_name -> purchasing_iface.v1.OrderStatusErr
+	1,  // 7: purchasing_iface.v1.PurchasePaymentService.PayPurchase:input_type -> purchasing_iface.v1.PayPurchaseRequest
+	3,  // 8: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:input_type -> purchasing_iface.v1.GetSupplierBalancesRequest
+	6,  // 9: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:input_type -> purchasing_iface.v1.ListSupplierPaymentsRequest
+	2,  // 10: purchasing_iface.v1.PurchasePaymentService.PayPurchase:output_type -> purchasing_iface.v1.PayPurchaseResponse
+	4,  // 11: purchasing_iface.v1.PurchasePaymentService.GetSupplierBalances:output_type -> purchasing_iface.v1.GetSupplierBalancesResponse
+	7,  // 12: purchasing_iface.v1.PurchasePaymentService.ListSupplierPayments:output_type -> purchasing_iface.v1.ListSupplierPaymentsResponse
+	10, // [10:13] is the sub-list for method output_type
+	7,  // [7:10] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_purchasing_iface_v1_payment_proto_init() }
@@ -935,6 +954,7 @@ func file_purchasing_iface_v1_payment_proto_init() {
 		(*PurchasePaymentServiceErr_Overpay)(nil),
 		(*PurchasePaymentServiceErr_AccountRequired)(nil),
 		(*PurchasePaymentServiceErr_CreditShort)(nil),
+		(*PurchasePaymentServiceErr_PoDraft)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

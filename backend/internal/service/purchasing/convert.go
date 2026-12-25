@@ -45,6 +45,10 @@ func poToProto(po *model.PurchaseOrder) *purchasingifacev1.PurchaseOrder {
 	if po.ClosedAt != nil {
 		out.ClosedAt = po.ClosedAt.Unix()
 	}
+	if po.ShortClosedAt != nil {
+		out.ShortClosedAt = po.ShortClosedAt.Unix()
+		out.ShortCloseReason = po.ShortCloseReason
+	}
 	for i := range po.Items {
 		out.Items = append(out.Items, poItemToProto(&po.Items[i]))
 	}
@@ -64,6 +68,7 @@ func poItemToProto(it *model.PurchaseOrderItem) *purchasingifacev1.PurchaseOrder
 		ReceivedQty:     it.ReceivedQty,
 		UnitCostPrice:   it.UnitCostPrice,
 		PackCostPrice:   it.PackCostPrice,
+		ShortQty:        it.ShortQty,
 		Subtotal:        it.Subtotal,
 		UnitName:        it.UnitName,
 		UnitFactor:      factor,

@@ -154,6 +154,13 @@ func createReceiptTx(
 	var histLines []history.D
 	var histProducts []string
 
+	// The order discount (cart_discount) reaches the lot cost: each line's
+	// share of it, by NET line subtotal (card BF2, common.CartDiscountShares).
+	cartShares, err := common.CartDiscountSharesFor(tx, []string{po.ID})
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, err)
+	}
+
 	// Process each line: load PO item, validate qty, create batch + stock_movement.
 	for _, line := range msg.Lines {
 		if line.Qty <= 0 {
@@ -247,11 +254,13 @@ func createReceiptTx(
 			ppnRate = po.PpnRate
 		}
 		var unitCost int64
+		// The line's NET subtotal less its share of the order discount.
+		lineNet := poItem.Subtotal - cartShares[poItem.ID]
 		if line.UnitCostPrice != 0 {
 			unitCost = common.NetUnitCost(0, 0, line.UnitCostPrice, ppnRate)
 		} else {
 			unitCost = common.NetUnitCost(
-				poItem.Subtotal, int64(poItem.OrderedQty), poItem.UnitCostPrice, ppnRate)
+				lineNet, int64(poItem.OrderedQty), poItem.UnitCostPrice, ppnRate)
 		}
 		// The same derivation once per PACK, so the lot can show what one
 		// box cost exactly (Rp 65.000, not cost_price × 30 = 65.010). Only
@@ -264,7 +273,7 @@ func createReceiptTx(
 		if line.UnitCostPrice == 0 && poItem.PackCostPrice > 0 && poItem.UnitFactor > 0 &&
 			int64(poItem.OrderedQty)%poItem.UnitFactor == 0 {
 			if packQty := int64(poItem.OrderedQty) / poItem.UnitFactor; packQty > 0 {
-				packCost = common.NetUnitCost(poItem.Subtotal, packQty, poItem.PackCostPrice, ppnRate)
+				packCost = common.NetUnitCost(lineNet, packQty, poItem.PackCostPrice, ppnRate)
 				packFactor = poItem.UnitFactor
 			}
 		}

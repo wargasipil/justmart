@@ -18,7 +18,7 @@ tiga di ujung baris untuk aksi cepat.
 ## Menambah pengguna
 
 1. Tekan **Tambah pengguna**.
-2. Isi **Nama** (boleh kosong), **Email** (wajib, dipakai untuk masuk), dan **Kata sandi** (minimal 8 karakter).
+2. Isi **Nama** (boleh kosong), **Email** (wajib, dipakai untuk masuk), dan **Kata sandi** (minimal 8 karakter, berisi huruf dan angka).
 3. Pilih **Peran** (lihat di bawah). Bawaannya Kasir.
 4. Tekan **Simpan**.
 
@@ -85,11 +85,12 @@ Akses ke gudang utama tidak bisa dicabut: jadikan gudang lain sebagai gudang uta
 
 Untuk orang yang lupa kata sandinya, ada dua cara di tab **Kata sandi** (atau tombol titik tiga di daftar):
 
-- **Ubah kata sandi**: Anda menentukan kata sandi baru (minimal 8 karakter) dan memberikannya langsung. Kata sandi
-  lamanya langsung tidak berlaku.
+- **Ubah kata sandi**: Anda menentukan kata sandi baru (minimal 8 karakter, berisi huruf dan angka) dan
+  memberikannya langsung. Kata sandi lamanya langsung tidak berlaku.
 - **Token atur ulang kata sandi** › **Buat token**: orangnya membuat kata sandinya sendiri (lihat di bawah).
 
-Mengubah kata sandi tidak mengeluarkan perangkat yang sedang masuk dengan akun itu. Kata sandi akun Anda sendiri
+Setelah kata sandi diubah (lewat **Ubah kata sandi** atau token), semua perangkat yang sedang masuk dengan akun itu
+langsung dikeluarkan dan diminta masuk lagi dengan pesan "Kata sandi akun ini baru saja diganti". Kata sandi akun Anda sendiri
 diganti di [Profil saya](profil#mengganti-kata-sandi) (perlu kata sandi saat ini). Akun yang tidak aktif harus diaktifkan
 dulu sebelum kata sandinya diatur.
 
@@ -113,7 +114,8 @@ Untuk orang yang berhenti bekerja: buka orangnya (atau tombol titik tiga di daft
 konfirmasi.
 
 - Ia tidak bisa masuk lagi. Penjualan dan riwayatnya tetap tercatat.
-- Perangkat yang sedang masuk dengan akun itu tidak dikeluarkan otomatis.
+- Perangkat yang sedang masuk dengan akun itu langsung dikeluarkan, dengan pesan "Akun Anda dinonaktifkan oleh
+  pemilik toko".
 - Akun bisa diaktifkan lagi dengan **Aktifkan**; ia masuk dengan kata sandi lamanya.
 
 Akun tidak bisa dihapus, hanya dinonaktifkan.

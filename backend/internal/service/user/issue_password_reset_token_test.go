@@ -23,7 +23,7 @@ func TestIssuePasswordResetToken_Success(t *testing.T) {
 
 	target, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "resettarget@test.local",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

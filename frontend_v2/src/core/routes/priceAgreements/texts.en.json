@@ -81,7 +81,7 @@
     "priceMissing": "Enter an agreed price above 0",
     "unitMissing": "Pick the unit",
     "dupLine": "Same $t(glossary.product) and unit as line {{n}}",
-    "existsUntil": "An active agreement for this unit already exists ({{period}}). Archive the old one first.",
+    "existsUntil": "An active agreement for this unit already covers some of these dates ({{period}}). Change the dates, or archive the old one.",
     "summary_one": "{{count}} $t(glossary.product)",
     "summary_other": "{{count}} $t(glossary.product)s",
     "saved_one": "{{count}} agreement saved",

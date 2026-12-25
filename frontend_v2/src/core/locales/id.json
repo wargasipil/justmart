@@ -16,6 +16,8 @@
     "loadFailed": "Data tidak dapat dimuat",
     "nav": {
       "categories": "Kategori",
+      "movements": "Mutasi stok",
+      "transfers": "Pindah stok",
       "productList": "Daftar $t(glossary.products)",
       "reports": "Laporan",
       "balanceSheet": "Posisi keuangan",
@@ -35,6 +37,8 @@
     "unreachable": "Server tidak dapat dihubungi. Periksa koneksi, lalu coba lagi.",
     "signedOut": "Anda sudah keluar",
     "sessionEnded": "Sesi Anda berakhir. Silakan masuk lagi.",
+    "sessionEndedPassword": "Kata sandi akun ini baru saja diganti. Silakan masuk lagi dengan kata sandi yang baru.",
+    "sessionEndedDisabled": "Akun Anda dinonaktifkan oleh pemilik toko. Hubungi pemilik untuk masuk lagi.",
     "home": {
       "greeting": "Halo, {{name}}",
       "intro": "Ini tampilan baru {{app}}. Halaman lain dipindahkan satu per satu.",
@@ -141,7 +145,8 @@
       "invalidField_min_len": "{{field}} minimal {{min}} karakter",
       "invalidField_not_before_start": "{{field}} tidak boleh sebelum tanggal mulai",
       "invalidField_format": "Format {{field}} tidak sesuai",
-      "invalidField_not_after_first_entry": "{{field}} saldo awal tidak boleh sesudah transaksi pertama akun ini ({{value}})"
+      "invalidField_not_after_first_entry": "{{field}} saldo awal tidak boleh sesudah transaksi pertama akun ini ({{value}})",
+      "invalidField_letters_digits": "{{field}} harus berisi huruf dan angka"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} sudah dipakai {{productName}}",
@@ -358,7 +363,7 @@
       "paidTooLow": "Uang diterima {{paidAmount}} kurang dari {{dueAmount}}",
       "channelPaidByPlatform": "Pesanan {{channelName}} dibayar lewat {{channelName}}: tanpa bagi bayar atau tempo",
       "creditCustomerRequired": "Pilih pelanggan dulu untuk penjualan tempo",
-      "creditDownPaymentInvalid": "Uang muka {{downPaymentAmount}} harus di bawah total {{totalAmount}}",
+      "creditDownPaymentInvalid": "Uang muka {{downPaymentAmount}} sama dengan atau lebih dari total {{totalAmount}}, jadi tidak ada yang diutang. Kurangi uang muka, atau bayar lunas dengan Tunai/non-tunai",
       "creditDueDatePast": "Jatuh tempo {{dueUnix}} sudah lewat; pilih hari ini ({{todayUnix}}) atau sesudahnya",
       "stockExpired": "Stok {{productName}} tinggal {{available}} {{unitName}} yang bisa dijual; {{expired}} {{unitName}} lagi sudah kedaluwarsa ({{expiredOnUnix}}). Diminta {{requested}} {{unitName}}. Catat penghapusan stoknya atau perbaiki tanggal kedaluwarsanya.",
       "rxRequired": "{{productName}} wajib dengan resep. Lampirkan resep dulu.",
@@ -383,7 +388,8 @@
       "alreadySettled": "Tempo {{saleNo}} sudah lunas",
       "overpay": "Pembayaran {{paymentAmount}} melebihi sisa piutang {{outstandingAmount}}",
       "paidOnFuture": "Tanggal bayar {{paidOnUnix}} belum terjadi",
-      "paidOnBeforeSale": "Tanggal bayar {{paidOnUnix}} sebelum tanggal penjualan {{saleUnix}}"
+      "paidOnBeforeSale": "Tanggal bayar {{paidOnUnix}} sebelum tanggal penjualan {{saleUnix}}",
+      "creditTotalZero": "Total Rp 0: tidak ada yang bisa diutang, jadi tidak bisa tempo. Selesaikan dengan Tunai"
     },
     "shiftService": {
       "shiftRequired": "Buka kasir dulu sebelum menerima pembayaran",
@@ -424,7 +430,8 @@
       "qtyNotWholeUnits": "{{quantity}} {{baseUnitName}} bukan jumlah {{unitName}} yang bulat (1 {{unitName}} = {{factor}} {{baseUnitName}})",
       "skuNotFound": "Tidak ada $t(glossary.product) dengan SKU {{sku}}",
       "importUnitNotFound": "Satuan {{unitName}} tidak ada di {{productName}} (SKU {{sku}})",
-      "manufacturerCodeNotFound": "Tidak ada pabrik dengan kode {{code}}"
+      "manufacturerCodeNotFound": "Tidak ada pabrik dengan kode {{code}}",
+      "expiryPast": "{{productName}} sudah kedaluwarsa ({{expiryUnix}}), jadi tidak bisa ditambahkan sebagai batch baru."
     },
     "stocktakeService": {
       "notDraft": "Opname {{stocktakeName}} sudah {{status}}, jadi tidak bisa diubah lagi",
@@ -433,7 +440,8 @@
       "writeOffPositive": "{{productName}} lot {{batchNumber}} terhitung lebih {{variance}} {{unitName}}, jadi tidak bisa dicatat sebagai dibuang"
     },
     "stockTransferService": {
-      "sameWarehouse": "Gudang asal dan tujuan sama ({{warehouseName}}). Pilih gudang tujuan lain."
+      "sameWarehouse": "Gudang asal dan tujuan sama ({{warehouseName}}). Pilih gudang tujuan lain.",
+      "lotExpired": "Batch {{batchNumber}} ({{productName}}) sudah kedaluwarsa sejak {{expiryUnix}}, jadi tidak bisa dipindahkan. Musnahkan atau retur ke pemasok dari gudang asalnya."
     },
     "transferRequestService": {
       "notPending": "Permintaan {{requestNo}} sudah {{status}}, jadi tidak bisa diputuskan lagi",
@@ -442,7 +450,8 @@
     },
     "warehouseService": {
       "defaultNotArchivable": "{{warehouseName}} adalah gudang utama toko, jadi tidak bisa diarsipkan. Jadikan gudang lain utama dulu.",
-      "noAccess": "{{userName}} tidak punya akses ke gudang {{warehouseName}}"
+      "noAccess": "{{userName}} tidak punya akses ke gudang {{warehouseName}}",
+      "hasStock": "{{warehouseName}} masih menyimpan {{quantity}} stok di {{lotCount}} batch, jadi tidak bisa diarsipkan. Pindahkan dulu stoknya ke gudang lain."
     },
     "categoryService": {
       "hasProducts": "Kategori {{categoryName}} masih dipakai {{productCount}} $t(glossary.product). Pindahkan dulu sebelum diarsipkan.",
@@ -452,8 +461,13 @@
       "parentInvalid": "Induk kategori tidak bisa dipakai. Pilih kelompok lain."
     },
     "priceAgreementService": {
-      "exists": "{{supplierName}} sudah punya kesepakatan harga aktif untuk {{productName}} per {{unitName}}",
+      "exists": "{{supplierName}} sudah punya kesepakatan harga aktif untuk {{productName}} per {{unitName}} yang tanggal berlakunya bertumpuk. Ubah tanggalnya, atau arsipkan yang lama.",
       "datesInvalid": "Berlaku sampai ({{validUntilUnix}}) tidak boleh sebelum berlaku mulai ({{validFromUnix}})"
+    },
+    "supplierService": {
+      "unpaidBills": "{{supplierName}} belum bisa diarsipkan: masih ada {{orderCount}} tagihan restok yang belum lunas ({{outstandingAmount}}). Lunasi dulu.",
+      "openReturns": "{{supplierName}} belum bisa diarsipkan: masih ada {{returnCount}} retur ke pemasok yang belum selesai ({{returnNo}}).",
+      "creditLeft": "{{supplierName}} belum bisa diarsipkan: masih ada saldo di pemasok {{creditAmount}}. Pakai saldonya atau cairkan dulu."
     },
     "productPriceTierService": {
       "tierTaken": "Sudah ada harga grosir {{productName}} mulai {{minQty}} {{unitName}} ({{tierPrice}})"
@@ -463,7 +477,9 @@
       "notVoidable": "Restok {{poNo}} sudah {{status}}; hanya draf atau restok yang sudah dikirim yang bisa dibatalkan.",
       "notEditable": "Restok {{poNo}} sudah {{status}} dan tidak bisa diubah lagi.",
       "editHasReceipts": "Restok {{poNo}} sudah punya penerimaan barang, jadi tidak bisa diubah. Batalkan dan buat ulang bila perlu.",
-      "unitNotPurchasable": "Satuan {{unitName}} untuk {{productName}} tidak bisa dipakai untuk membeli."
+      "unitNotPurchasable": "Satuan {{unitName}} untuk {{productName}} tidak bisa dipakai untuk membeli.",
+      "notClosable": "Restok {{poNo}} sedang {{status}}; Tutup PO hanya untuk restok yang baru sebagian diterima.",
+      "closeNothingReceived": "Belum ada barang yang diterima di restok {{poNo}}. Batalkan restoknya saja."
     },
     "purchaseReceiptService": {
       "notReceivable": "Restok {{poNo}} sedang {{status}}; barang hanya bisa diterima dari restok yang sudah dikirim.",
@@ -474,7 +490,8 @@
       "lotConsumed": "Penerimaan {{receiptNo}} tidak bisa dibatalkan: lot {{batchNumber}} {{productName}} sudah terpakai (terjual, dipindah, atau dihitung). Pakai retur ke pemasok.",
       "lotInStocktake": "Penerimaan {{receiptNo}} tidak bisa dibatalkan: lot {{batchNumber}} {{productName}} ada di opname yang masih berjalan. Hapus barisnya dari opname dulu.",
       "poClosed": "Restok {{poNo}} sudah ditutup, jadi penerimaannya tidak bisa dibatalkan.",
-      "alreadyVoided": "Penerimaan {{receiptNo}} sudah dibatalkan."
+      "alreadyVoided": "Penerimaan {{receiptNo}} sudah dibatalkan.",
+      "poShortClosed": "Restok {{poNo}} sudah ditutup dengan Tutup PO, jadi penerimaannya tidak bisa dibatalkan atau diubah lagi. Pakai retur ke pemasok."
     },
     "purchaseReturnService": {
       "notReturnable": "Restok {{poNo}} sedang {{status}}; retur hanya untuk barang yang sudah diterima.",
@@ -496,7 +513,8 @@
       "poVoided": "Restok {{poNo}} sudah dibatalkan, jadi tidak bisa dibayar.",
       "overpay": "Pembayaran {{requestedAmount}} melebihi sisa utang restok {{poNo}} ({{outstandingAmount}}).",
       "accountRequired": "Pilih akun kas atau bank tempat uangnya keluar.",
-      "creditShort": "Saldo di pemasok {{supplierName}} hanya {{balanceAmount}}; tidak bisa dipakai {{requestedAmount}}."
+      "creditShort": "Saldo di pemasok {{supplierName}} hanya {{balanceAmount}}; tidak bisa dipakai {{requestedAmount}}.",
+      "poDraft": "Restok {{poNo}} masih draf (belum dikirim ke pemasok), jadi belum bisa dibayar."
     },
     "financeService": {
       "balanceNotZero": "Akun {{accountName}} masih bersaldo {{balanceAmount}}. Kosongkan saldonya dulu sebelum diarsipkan.",

@@ -20,7 +20,7 @@ import SupplierSelect from "../../components/SupplierSelect";
 import PurchaseLinesTable from "./PurchaseLinesTable";
 import PurchaseOrderTotals from "./PurchaseOrderTotals";
 import { usePurchaseOrderState } from "./usePurchaseOrderState";
-import type { PriceAgreement } from "../../gen/inventory_iface/v1/price_agreement_pb";
+import { type PriceAgreement, PriceAgreementValidity } from "../../gen/inventory_iface/v1/price_agreement_pb";
 import type { Product } from "../../gen/inventory_iface/v1/product_pb";
 import { ALL_LIMIT } from "../../lib/pagination";
 import {
@@ -111,6 +111,9 @@ export default function PurchaseOrderForm({
   const agreementsQ = usePriceAgreementsQuery({
     supplierId,
     includeInactive: false,
+    // Only the one in force today: since v2.1.1 (card BF2) a supplier may hold
+    // next year's agreement for the same unit too.
+    validity: PriceAgreementValidity.CURRENT,
     pageSize: ALL_LIMIT,
     enabled: !!supplierId,
   });

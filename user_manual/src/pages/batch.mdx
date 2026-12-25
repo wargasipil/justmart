@@ -50,6 +50,10 @@ stok awal saat mulai memakai Justmart, barang pemberian, atau dus yang ditemukan
    <W k="product" /> diatur **Isi otomatis**, tanggal perkiraan sudah terisi; ganti dengan tanggal di kemasan. Tekan
    **Tidak kedaluwarsa** untuk barang tanpa tanggal kedaluwarsa (**Isi tanggal** mengembalikan kolomnya).
 6. **Tanggal masuk** (tidak boleh setelah hari ini).
+
+   <Only type="pharmacy">Tanggal kedaluwarsa yang sudah lewat ditolak ("Tanggal ini sudah lewat"), sama seperti saat
+   menerima restok.</Only><Only type="retail">Bila tanggal kedaluwarsa sudah lewat, muncul peringatan: batch itu tetap
+   bisa disimpan, tetapi tidak akan bisa dijual.</Only>
 7. **Harga modal per …**: harga untuk satuan yang dipilih, seperti di faktur (misalnya harga satu dus). Di bawahnya
    tertulis modal per satuan dasar. Boleh 0 bila belum tahu, tetapi nilai stok dan laba memakai angka ini.
 8. **Pemasok** dan **Pabrik** (opsional). Pabrik dicatat untuk penarikan barang.
@@ -60,6 +64,7 @@ stok awal saat mulai memakai Justmart, barang pemberian, atau dus yang ditemukan
 <Only type="pharmacy">
 
 Obat yang perlu resep tidak pernah diisi tanggal otomatis, dan tidak boleh disimpan sebagai **Tidak kedaluwarsa**.
+Di file impor stok pun begitu: baris obat resep tanpa kedaluwarsa tidak ikut diimpor dan diberi alasannya.
 
 </Only>
 
@@ -79,9 +84,10 @@ stok** (di HP: menu titik tiga di atas). Stoknya masuk ke gudang yang sedang dit
 4. **Hasil**: jumlah **Dibuat** dan **Dilewati**.
 
 <Note tone="warning">
-Baris dengan SKU dan no. batch yang sudah ada dilewati, jadi file yang sama aman diimpor ulang. Baris **tanpa** no.
-batch dibuat lagi setiap kali file diimpor: isi no. batch bila file mungkin diimpor dua kali. Satu file paling banyak
-5.000 baris.
+File yang sama aman diimpor ulang ke gudang yang sama: baris yang sudah pernah masuk dilewati. Baris dengan no. batch
+dikenali dari SKU dan no. batch; baris **tanpa** no. batch dari SKU, kedaluwarsa, modal, dan jumlahnya. Batch dengan
+nomor yang sama di gudang **lain** tidak menghalangi. Baris yang sama dua kali dalam satu file hanya masuk sekali. Satu
+file paling banyak 5.000 baris.
 </Note>
 
 ## Mengoreksi stok satu batch
@@ -116,8 +122,9 @@ tidak pernah dijual di Kasir, tetapi tetap terhitung di gudang sampai dimusnahka
 
 ## Membetulkan tanggal kedaluwarsa
 
-Bila tanggal kedaluwarsa salah ketik saat diterima, buka <W k="product" />-nya, tab **Batch**, lalu tekan ikon pensil
-**Ubah kedaluwarsa** di kolom kedaluwarsa. Isi **Kedaluwarsa baru** (atau nyalakan **Tidak kedaluwarsa**), tulis
+Bila tanggal kedaluwarsa salah ketik saat diterima, tekan titik tiga di baris batch itu di halaman **Batch**, lalu
+**Ubah kedaluwarsa**; atau buka <W k="product" />-nya, tab **Batch**, lalu tekan ikon pensil **Ubah kedaluwarsa** di
+kolom kedaluwarsa (di HP, cara inilah yang tersedia). Isi **Kedaluwarsa baru** (atau nyalakan **Tidak kedaluwarsa**), tulis
 **Alasan** (wajib), lalu **Simpan kedaluwarsa**.
 
 - Tanggal bertanda **default** masih perkiraan dari pengaturan <W k="product" />, belum dicek di kemasan. Cek

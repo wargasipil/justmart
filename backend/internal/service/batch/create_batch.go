@@ -38,6 +38,8 @@ func (s *BatchService) CreateBatch(
 		if err := s.assertMayHaveNoExpiry(ctx, s.db, req.Msg.ProductId); err != nil {
 			return nil, err
 		}
+	} else if err := s.assertNotExpired(ctx, s.db, req.Msg.ProductId, expiry); err != nil {
+		return nil, err
 	}
 	received := time.Now()
 	if req.Msg.ReceivedAt != "" {

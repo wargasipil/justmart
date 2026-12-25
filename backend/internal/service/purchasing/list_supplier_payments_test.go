@@ -16,6 +16,7 @@ func TestListSupplierPayments_NewestFirst(t *testing.T) {
 	supID := e.seedSupplier(t, "SUP-L1", "List supplier")
 	prodID := e.seedProduct(t, "lsp-sku", "LSP", 1000)
 	po := e.createPO(t, supID, prodID, 10, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	for i, days := range []int{3, 1, 2} {
 		_, err := e.payments.PayPurchase(e.ctx, connect.NewRequest(&purchasingifacev1.PayPurchaseRequest{
 			PurchaseOrderId: po.Id, Amount: int64(1000 * (i + 1)), PaidOn: time.Now().AddDate(0, 0, -days).Unix(),

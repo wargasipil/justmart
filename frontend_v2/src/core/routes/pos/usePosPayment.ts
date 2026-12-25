@@ -50,9 +50,9 @@ export function usePosPayment(sale: Sale | null, cart: Pick<PosCart, "setService
   const credit = mode === "credit";
   const pay: PayMode = credit ? downMode : mode;
   const total = Number(sale?.total ?? 0n);
-  const creditErrors = credit
-    ? checkCreditCheckout({ customerId: sale?.customerId ?? "", dueDate, downPayment, total, cash: pay === "cash", paid }, todayOf())
-    : {};
+  const hasItems = (sale?.items.length ?? 0) > 0;
+  const creditForm = { customerId: sale?.customerId ?? "", dueDate, downPayment, total, hasItems, cash: pay === "cash", paid };
+  const creditErrors = credit ? checkCreditCheckout(creditForm, todayOf()) : {};
   const f = { sale, pay, paid, credit, downPayment: downPayment ?? 0 };
 
   return {
@@ -79,13 +79,20 @@ export function usePosPayment(sale: Sale | null, cart: Pick<PosCart, "setService
     change: changeDue(f),
     creditErrors,
     creditOk: Object.keys(creditErrors).filter((k) => k !== "paid").length === 0,
+    // creditZero: Tempo on a cart of Rp 0, which cannot be owed.
+    creditZero: !!creditErrors.total,
+    // payInFull: from a down payment of the whole total, back to paying the
+    // sale in full the way the down payment was being paid (the cash typed
+    // under it stays).
+    payInFull: () => {
+      setMode(downMode);
+      setDownPayment(null);
+    },
     // request: CompleteSale's payment part.
     request: () => ({
       // a Tempo sale with no down payment takes no money now
       ...paymentPart({ sale, pay, paid, credit, downPayment }),
-      credit: credit
-        ? creditRequest({ customerId: sale?.customerId ?? "", dueDate, downPayment, total, cash: pay === "cash", paid })
-        : undefined,
+      credit: credit ? creditRequest(creditForm) : undefined,
     }),
     // reset: back to the defaults for the next customer.
     reset: () => {

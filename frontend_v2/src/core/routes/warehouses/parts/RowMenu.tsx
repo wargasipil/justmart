@@ -1,6 +1,6 @@
 import { Button, chakra, IconButton, Menu, Portal } from "@chakra-ui/react";
 import { icons } from "@wargasipil/san-ui-kit";
-import { ArchiveIcon, ArrowLeftRightIcon, ChevronRightIcon, StarIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon, ArrowLeftRightIcon, ChevronRightIcon, StarIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Warehouse } from "@gen/warehouse_iface/v1/warehouse_pb";
@@ -11,13 +11,15 @@ export interface WarehouseActions {
   edit(w: Warehouse): void;
   makeMain(w: Warehouse): void;
   archive(w: Warehouse): void;
+  unarchive(w: Warehouse): void;
 }
 
 // RowMenu is the "..." at the end of a row and of a phone card (the kit
 // example's RowMenu): open, Pindahkan stok (phones, where the row has no fast
 // button), Ubah, Jadikan gudang utama, and Arsipkan last, in red, under a
 // divider (it asks first). The main warehouse cannot be made main again or
-// archived; an archived one only opens and edits. A click does not open the row.
+// archived; an archived one opens, edits and has Aktifkan lagi. A click does
+// not open the row.
 export function RowMenu({ w, actions, withMove = false }: { w: Warehouse; actions: WarehouseActions; withMove?: boolean }) {
   const { t } = useTranslation();
   const k = "v2.warehouses.";
@@ -52,6 +54,12 @@ export function RowMenu({ w, actions, withMove = false }: { w: Warehouse; action
               <icons.edit />
               {t(`${k}row.edit`)}
             </Menu.Item>
+            {!w.active && (
+              <Menu.Item value="unarchive" onSelect={() => actions.unarchive(w)}>
+                <ArchiveRestoreIcon />
+                {t(`${k}row.unarchive`)}
+              </Menu.Item>
+            )}
             {w.active && !w.isDefault && (
               <>
                 <Menu.Item value="main" onSelect={() => actions.makeMain(w)}>

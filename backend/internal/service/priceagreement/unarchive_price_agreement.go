@@ -21,7 +21,7 @@ func (s *PriceAgreementService) UnarchivePriceAgreement(
 		return nil, err
 	}
 	db := s.db.WithContext(ctx)
-	if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, pa.ID); e != nil {
+	if holder, e := activeHolder(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, pa.ID, pa.ValidFrom, pa.ValidUntil); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if holder != "" {
 		return nil, errExists(db, pa.SupplierID, pa.ProductID, pa.ProductUnitID, holder)

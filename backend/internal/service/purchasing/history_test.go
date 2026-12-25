@@ -462,6 +462,7 @@ func TestOleh_SupplierPaymentCarriesWho(t *testing.T) {
 	sup := e.seedSupplier(t, "S-O1", "PBF O1")
 	prod := e.seedProduct(t, "P-O1", "Kapsul", 2000)
 	po := e.createPO(t, sup, prod, 5, 1000)
+	e.sendPO(t, po.Id) // a draft cannot be paid (card BF2)
 	acc, fin := e.account(t, "Kas toko")
 	sariID, sariCtx := e.staff(t, "Sari", "PHARMACIST")
 	_, err := e.payments.PayPurchase(sariCtx, connect.NewRequest(&pb.PayPurchaseRequest{PurchaseOrderId: po.Id, Amount: 2000, AccountId: acc}))

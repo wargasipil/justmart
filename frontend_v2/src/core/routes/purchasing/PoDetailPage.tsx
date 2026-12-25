@@ -1,6 +1,6 @@
 import { chakra, Link, Stack } from "@chakra-ui/react";
 import { AppShell, type DetailAction, DetailPage, FactList, icons, SanSkeleton, StatusBadge } from "@wargasipil/san-ui-kit";
-import { CircleXIcon, ClipboardListIcon, CopyIcon, PrinterIcon, Undo2Icon, WalletIcon } from "lucide-react";
+import { CircleXIcon, ClipboardListIcon, CopyIcon, PackageCheckIcon, PrinterIcon, Undo2Icon, WalletIcon } from "lucide-react";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate, useParams } from "react-router";
@@ -9,6 +9,7 @@ import type { PurchaseOrder } from "@gen/purchasing_iface/v1/order_pb";
 
 import { QueryArea } from "../../app/QueryArea";
 import { DETAILS_TAB, docTabs, HistoryTabPanel, useDocTab, useHistoryCount } from "../history/tabs";
+import { canClose } from "./model/close";
 import { canCancel, canEdit, canPay, canReturn, nextAction, statusKey, statusTone } from "./model/status";
 import { LinesCard, TotalsCard } from "./parts/DocCards";
 import { PaymentsCard, ReceiptsCard, ReturnsCard } from "./parts/HistoryCards";
@@ -79,6 +80,8 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
     ...(canReturn(o) ? [{ value: "return", label: t(`${K}act.return`), icon: <Undo2Icon />, onSelect: () => actions.returnGoods(o) }] : []),
     { value: "print", label: t(`${K}act.print`), icon: <PrinterIcon />, onSelect: () => window.print() },
     { value: "duplicate", label: t(`${K}act.duplicate`), icon: <CopyIcon />, onSelect: () => actions.duplicate(o) },
+    // Tutup PO (card BF2): only a partly received order.
+    ...(canClose(o) ? [{ value: "close", label: t(`${K}act.close`), icon: <PackageCheckIcon />, onSelect: () => actions.close(o) }] : []),
     ...(canCancel(o)
       ? [{ value: "cancel", label: t(`${K}act.cancel`), icon: <CircleXIcon />, destructive: true, onSelect: () => actions.cancel(o) }]
       : []),
@@ -99,6 +102,10 @@ function PoView({ o, actions }: { o: PurchaseOrder; actions: PoActions }) {
     { id: "invoiceDate", label: t("purchasing.invoiceDate"), value: dayText(o.invoiceDate, lang) },
     { id: "by", label: t("purchasing.createdBy"), value: by },
     ...(o.note ? [{ id: "note", label: t("purchasing.note"), value: o.note }] : []),
+    // Closed with Tutup PO: when and why.
+    ...(o.shortClosedAt > 0n
+      ? [{ id: "shortClosed", label: t(`${K}shortClosed`), value: t(`${K}shortClosedValue`, { date: unixDay(o.shortClosedAt, lang), reason: o.shortCloseReason }) }]
+      : []),
   ];
 
   // Rincian | Riwayat (card HS1); the status track stays above the tabs.

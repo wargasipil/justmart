@@ -246,16 +246,35 @@ func (s *Shop) stkLots(ctx context.Context) error {
 		{picks[1], "B" + now.AddDate(0, -5, 0).Format("0601") + "-044", 18, 12},
 	}
 	for _, l := range lots {
-		if _, err := batches.CreateBatch(ctx, connect.NewRequest(&inventoryv1.CreateBatchRequest{
+		// A pharmacy refuses a NEW lot that already expired (v2.1.1,
+		// batch.expiry_past), the way real stock gets old instead: the lot
+		// comes in with a later date, then its expiry is set to the one
+		// printed on the pack.
+		days := l.days
+		if days < 0 {
+			days = 365
+		}
+		made, err := batches.CreateBatch(ctx, connect.NewRequest(&inventoryv1.CreateBatchRequest{
 			ProductId:       l.p.GetId(),
 			BatchNumber:     l.no,
-			ExpiryDate:      now.AddDate(0, 0, l.days).Format("2006-01-02"),
+			ExpiryDate:      now.AddDate(0, 0, days).Format("2006-01-02"),
 			ExpirySource:    inventoryv1.ExpirySource_EXPIRY_SOURCE_ENTERED,
 			CostPrice:       l.p.GetReferenceCost(),
 			ReceivedAt:      now.AddDate(0, -3, 0).Format("2006-01-02"),
 			InitialQuantity: l.qty,
-		})); err != nil {
+		}))
+		if err != nil {
 			return fmt.Errorf("CreateBatch %s: %w", l.p.GetName(), err)
+		}
+		if l.days < 0 {
+			if _, err := batches.SetBatchExpiry(ctx, connect.NewRequest(&inventoryv1.SetBatchExpiryRequest{
+				BatchId:      made.Msg.GetBatch().GetId(),
+				ExpiryDate:   now.AddDate(0, 0, l.days).Format("2006-01-02"),
+				ExpirySource: inventoryv1.ExpirySource_EXPIRY_SOURCE_ENTERED,
+				Reason:       "Tanggal sesuai kemasan",
+			})); err != nil {
+				return fmt.Errorf("SetBatchExpiry %s: %w", l.p.GetName(), err)
+			}
 		}
 	}
 	st.lots = true

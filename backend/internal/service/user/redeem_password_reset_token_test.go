@@ -25,7 +25,7 @@ func issueResetToken(t *testing.T, svc *usersvc.UserService, ownerCtx context.Co
 	t.Helper()
 	target, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    email,
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -77,7 +77,7 @@ func TestRedeemPasswordResetToken_Success(t *testing.T) {
 
 	hash := passwordHashOf(t, gormDB, userID)
 	require.NoError(t, auth.VerifyPassword(hash, "the-new-password1"))
-	require.Error(t, auth.VerifyPassword(hash, "supersecret"))
+	require.Error(t, auth.VerifyPassword(hash, "supersecret1"))
 }
 
 // acceptance: RESET-2
@@ -114,7 +114,7 @@ func TestRedeemPasswordResetToken_Expired(t *testing.T) {
 	d, ok := errs.Detail[*userifacev1.UserServiceErr](err)
 	require.True(t, ok)
 	require.Greater(t, d.GetResetTokenExpired().GetExpiredUnix(), time.Now().Add(-time.Hour).Unix())
-	require.NoError(t, auth.VerifyPassword(passwordHashOf(t, gormDB, userID), "supersecret"))
+	require.NoError(t, auth.VerifyPassword(passwordHashOf(t, gormDB, userID), "supersecret1"))
 }
 
 // acceptance: RESET-2

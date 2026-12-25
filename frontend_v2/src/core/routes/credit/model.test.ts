@@ -22,6 +22,7 @@ describe("Tempo checkout", () => {
     dueDate: addDays(today, 30),
     downPayment: 5_000,
     total: 30_000,
+    hasItems: true,
     cash: true,
     paid: 10_000,
   };
@@ -32,9 +33,38 @@ describe("Tempo checkout", () => {
     expect(checkCreditCheckout({ ...ok, dueDate: addDays(today, -1) }, today).dueDate).toEqual({ key: "dueDatePast" });
     expect(checkCreditCheckout({ ...ok, dueDate: today }, today)).toEqual({}); // due today is fine
     expect(checkCreditCheckout({ ...ok, downPayment: 30_000 }, today).downPayment?.key).toBe("downPaymentTooHigh");
-    expect(checkCreditCheckout({ ...ok, downPayment: -1 }, today).downPayment?.key).toBe("downPaymentTooHigh");
+    expect(checkCreditCheckout({ ...ok, downPayment: -1 }, today).downPayment?.key).toBe("downPaymentNegative");
     expect(checkCreditCheckout({ ...ok, paid: 4_000 }, today).paid).toEqual({ key: "paidBelowDown", vars: { down: 5_000 } });
     expect(checkCreditCheckout({ ...ok, cash: false, paid: 0 }, today)).toEqual({});
+  });
+
+  // Card TP1: "Uang muka harus kurang dari total" showed with a down payment
+  // of 0 whenever the cart total was 0 (Tempo picked before the first scan).
+  it("never faults a down payment of 0 or empty; Rp 0 is its own problem @CREDIT-26", () => {
+    const none = { ...ok, downPayment: null, paid: null };
+    // no down payment: always fine while there is something to owe
+    for (const downPayment of [null, 0]) {
+      expect(checkCreditCheckout({ ...none, downPayment }, today)).toEqual({});
+      expect(checkCreditCheckout({ ...none, downPayment, cash: false }, today)).toEqual({});
+      expect(checkCreditCheckout({ ...none, downPayment, total: 1 }, today)).toEqual({});
+    }
+    // an empty cart (no total yet): nothing about the down payment or total
+    for (const downPayment of [null, 0, 5_000]) {
+      expect(checkCreditCheckout({ ...none, downPayment, total: 0, hasItems: false }, today)).toEqual({});
+    }
+    // a cart of Rp 0 cannot be owed: said as such, never as a down payment fault
+    expect(checkCreditCheckout({ ...none, total: 0 }, today)).toEqual({ total: { key: "totalZero" } });
+    expect(checkCreditCheckout({ ...none, downPayment: 0, total: 0 }, today)).toEqual({ total: { key: "totalZero" } });
+    // a real down payment of the total or more
+    expect(checkCreditCheckout({ ...ok, downPayment: 30_000, paid: 30_000 }, today)).toEqual({
+      downPayment: { key: "downPaymentTooHigh", vars: { total: 30_000, down: 30_000 } },
+    });
+    expect(checkCreditCheckout({ ...ok, downPayment: 40_000, paid: 40_000 }, today).downPayment?.key).toBe("downPaymentTooHigh");
+    expect(checkCreditCheckout({ ...ok, downPayment: 29_999, paid: 29_999 }, today)).toEqual({});
+    // the total dropping under a typed down payment turns it into a real fault
+    expect(checkCreditCheckout({ ...ok, downPayment: 20_000, paid: 20_000, total: 18_000 }, today).downPayment?.key).toBe("downPaymentTooHigh");
+    // no down payment sends 0
+    expect(creditRequest(none).downPayment).toBe(0n);
   });
 
   it("gives the request and what stays owed @CREDIT-14", () => {

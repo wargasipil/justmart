@@ -115,9 +115,11 @@ func buildAgreement(
 	if err != nil {
 		return nil, err
 	}
-	// One active agreement per (supplier, product, unit) — pre-check for a clean
-	// token; the partial unique index backstops the race.
-	if holder, e := activeHolder(db, supplierID, productID, unitID, ""); e != nil {
+	// Active agreements of one (supplier, product, unit) may not overlap in
+	// dates (card BF2, v2.1.1: next year's price can be entered early). The
+	// old unique index is gone (00087), so this check is the rule; two owners
+	// saving overlapping agreements in the same instant is the one gap left.
+	if holder, e := activeHolder(db, supplierID, productID, unitID, "", validFrom, validUntil); e != nil {
 		return nil, connect.NewError(connect.CodeInternal, e)
 	} else if holder != "" {
 		return nil, errExists(db, supplierID, productID, unitID, holder)

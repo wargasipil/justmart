@@ -23,7 +23,7 @@ func TestSearchUsers_MatchByName(t *testing.T) {
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "zara@test.local",
 		Name:     "Zara Pharmacist",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_PHARMACIST,
 	}))
 	require.NoError(t, err)
@@ -46,7 +46,7 @@ func TestSearchUsers_MatchByEmail(t *testing.T) {
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "needle@test.local",
 		Name:     "Some Person",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -83,7 +83,7 @@ func TestSearchUsers_ReturnsRoleAndAvatarMarker(t *testing.T) {
 	_, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "badge@test.local",
 		Name:     "Badge Cashier",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -109,7 +109,7 @@ func TestSearchUsers_ExcludesDeactivated(t *testing.T) {
 	created, err := svc.CreateUser(ownerCtx, connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "exstaff@test.local",
 		Name:     "Ex Staff",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
@@ -146,14 +146,14 @@ func TestSearchUsers_WithSalesOnly(t *testing.T) {
 	seller, err := svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "seller@test.local",
 		Name:     "Sells Things",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)
 	_, err = svc.CreateUser(context.Background(), connect.NewRequest(&userifacev1.CreateUserRequest{
 		Email:    "idle@test.local",
 		Name:     "Never Sold",
-		Password: "supersecret",
+		Password: "supersecret1",
 		Role:     authifacev1.Role_ROLE_CASHIER,
 	}))
 	require.NoError(t, err)

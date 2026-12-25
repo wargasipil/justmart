@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file warehouse_iface/v1/warehouse.proto.
  */
 export const file_warehouse_iface_v1_warehouse: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3YXJlaG91c2VfaWZhY2UvdjEvd2FyZWhvdXNlLnByb3RvEhJ3YXJlaG91c2VfaWZhY2UudjEiiwEKCVdhcmVob3VzZRIKCgJpZBgBIAEoCRIMCgRjb2RlGAIgASgJEgwKBG5hbWUYAyABKAkSDwoHYWRkcmVzcxgEIAEoCRINCgVwaG9uZRgFIAEoCRISCgppc19kZWZhdWx0GAYgASgIEg4KBmFjdGl2ZRgHIAEoCBISCgpjcmVhdGVkX2F0GAggASgDIlQKF1VzZXJXYXJlaG91c2VNZW1iZXJzaGlwEg8KB3VzZXJfaWQYASABKAkSFAoMd2FyZWhvdXNlX2lkGAIgASgJEhIKCmlzX2RlZmF1bHQYAyABKAginwEKDldhcmVob3VzZVN0YXRzEhQKDHdhcmVob3VzZV9pZBgBIAEoCRIVCg1wcm9kdWN0X2NvdW50GAIgASgFEhMKC3N0b2NrX3ZhbHVlGAMgASgDEhcKD2xvd19zdG9ja19jb3VudBgEIAEoBRIbChNleHBpcmluZ19zb29uX2NvdW50GAUgASgFEhUKDWV4cGlyZWRfY291bnQYBiABKAUiMgoZTGlzdFdhcmVob3VzZVN0YXRzUmVxdWVzdBIVCg13YXJlaG91c2VfaWRzGAEgAygJIk8KGkxpc3RXYXJlaG91c2VTdGF0c1Jlc3BvbnNlEjEKBXN0YXRzGAEgAygLMiIud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZVN0YXRzIiEKE0dldFdhcmVob3VzZVJlcXVlc3QSCgoCaWQYASABKAkiSAoUR2V0V2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSJ0Cg1XYXJlaG91c2VVc2VyEg8KB3VzZXJfaWQYASABKAkSDQoFZW1haWwYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJEhIKCmlzX2RlZmF1bHQYBSABKAgSEwoLdXNlcl9hY3RpdmUYBiABKAgiMQoZTGlzdFdhcmVob3VzZVVzZXJzUmVxdWVzdBIUCgx3YXJlaG91c2VfaWQYASABKAkiTgoaTGlzdFdhcmVob3VzZVVzZXJzUmVzcG9uc2USMAoFdXNlcnMYASADKAsyIS53YXJlaG91c2VfaWZhY2UudjEuV2FyZWhvdXNlVXNlciJfChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QSGAoQaW5jbHVkZV9pbmFjdGl2ZRgBIAEoCBINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUSDQoFcXVlcnkYBCABKAkiWgoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIxCgp3YXJlaG91c2VzGAEgAygLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZRINCgV0b3RhbBgCIAEoBSJUChZDcmVhdGVXYXJlaG91c2VSZXF1ZXN0EgwKBGNvZGUYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhZGRyZXNzGAMgASgJEg0KBXBob25lGAQgASgJIksKF0NyZWF0ZVdhcmVob3VzZVJlc3BvbnNlEjAKCXdhcmVob3VzZRgBIAEoCzIdLndhcmVob3VzZV9pZmFjZS52MS5XYXJlaG91c2UiUgoWVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2FkZHJlc3MYAyABKAkSDQoFcGhvbmUYBCABKAkiSwoXVXBkYXRlV2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSIlChdBcmNoaXZlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCSJMChhBcmNoaXZlV2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSJYChtHcmFudFdhcmVob3VzZUFjY2Vzc1JlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIUCgx3YXJlaG91c2VfaWQYAiABKAkSEgoKaXNfZGVmYXVsdBgDIAEoCCJfChxHcmFudFdhcmVob3VzZUFjY2Vzc1Jlc3BvbnNlEj8KCm1lbWJlcnNoaXAYASABKAsyKy53YXJlaG91c2VfaWZhY2UudjEuVXNlcldhcmVob3VzZU1lbWJlcnNoaXAiRQocUmV2b2tlV2FyZWhvdXNlQWNjZXNzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhQKDHdhcmVob3VzZV9pZBgCIAEoCSIfCh1SZXZva2VXYXJlaG91c2VBY2Nlc3NSZXNwb25zZSJaChlMaXN0VXNlcldhcmVob3VzZXNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSDQoFcXVlcnkYAiABKAkSDQoFbGltaXQYAyABKAUSDgoGb2Zmc2V0GAQgASgFIqABChpMaXN0VXNlcldhcmVob3VzZXNSZXNwb25zZRJACgttZW1iZXJzaGlwcxgBIAMoCzIrLndhcmVob3VzZV9pZmFjZS52MS5Vc2VyV2FyZWhvdXNlTWVtYmVyc2hpcBIxCgp3YXJlaG91c2VzGAIgAygLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZRINCgV0b3RhbBgDIAEoBSJDChpTZXREZWZhdWx0V2FyZWhvdXNlUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhQKDHdhcmVob3VzZV9pZBgCIAEoCSJeChtTZXREZWZhdWx0V2FyZWhvdXNlUmVzcG9uc2USPwoKbWVtYmVyc2hpcBgBIAEoCzIrLndhcmVob3VzZV9pZmFjZS52MS5Vc2VyV2FyZWhvdXNlTWVtYmVyc2hpcCI4CiBTZXRHbG9iYWxEZWZhdWx0V2FyZWhvdXNlUmVxdWVzdBIUCgx3YXJlaG91c2VfaWQYASABKAkiVQohU2V0R2xvYmFsRGVmYXVsdFdhcmVob3VzZVJlc3BvbnNlEjAKCXdhcmVob3VzZRgBIAEoCzIdLndhcmVob3VzZV9pZmFjZS52MS5XYXJlaG91c2UiSgoaRGVmYXVsdFdhcmVob3VzZUFyY2hpdmVFcnISFAoMd2FyZWhvdXNlX2lkGAEgASgJEhYKDndhcmVob3VzZV9uYW1lGAIgASgJImgKFE5vV2FyZWhvdXNlQWNjZXNzRXJyEhQKDHdhcmVob3VzZV9pZBgBIAEoCRIWCg53YXJlaG91c2VfbmFtZRgCIAEoCRIPCgd1c2VyX2lkGAMgASgJEhEKCXVzZXJfbmFtZRgEIAEoCSKvAQoTV2FyZWhvdXNlU2VydmljZUVychJQChZkZWZhdWx0X25vdF9hcmNoaXZhYmxlGAEgASgLMi4ud2FyZWhvdXNlX2lmYWNlLnYxLkRlZmF1bHRXYXJlaG91c2VBcmNoaXZlRXJySAASPQoJbm9fYWNjZXNzGAIgASgLMigud2FyZWhvdXNlX2lmYWNlLnYxLk5vV2FyZWhvdXNlQWNjZXNzRXJySABCBwoFZXJyb3Iy6AsKEFdhcmVob3VzZVNlcnZpY2UScQoOTGlzdFdhcmVob3VzZXMSKS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFdhcmVob3VzZXNSZXF1ZXN0Gioud2FyZWhvdXNlX2lmYWNlLnYxLkxpc3RXYXJlaG91c2VzUmVzcG9uc2UiCIq1GAQBAgMEEmsKDEdldFdhcmVob3VzZRInLndhcmVob3VzZV9pZmFjZS52MS5HZXRXYXJlaG91c2VSZXF1ZXN0Gigud2FyZWhvdXNlX2lmYWNlLnYxLkdldFdhcmVob3VzZVJlc3BvbnNlIgiKtRgEAQIDBBJ6ChJMaXN0V2FyZWhvdXNlVXNlcnMSLS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFdhcmVob3VzZVVzZXJzUmVxdWVzdBouLndhcmVob3VzZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlVXNlcnNSZXNwb25zZSIFirUYAQEScQoPQ3JlYXRlV2FyZWhvdXNlEioud2FyZWhvdXNlX2lmYWNlLnYxLkNyZWF0ZVdhcmVob3VzZVJlcXVlc3QaKy53YXJlaG91c2VfaWZhY2UudjEuQ3JlYXRlV2FyZWhvdXNlUmVzcG9uc2UiBYq1GAEBEnEKD1VwZGF0ZVdhcmVob3VzZRIqLndhcmVob3VzZV9pZmFjZS52MS5VcGRhdGVXYXJlaG91c2VSZXF1ZXN0Gisud2FyZWhvdXNlX2lmYWNlLnYxLlVwZGF0ZVdhcmVob3VzZVJlc3BvbnNlIgWKtRgBARJ0ChBBcmNoaXZlV2FyZWhvdXNlEisud2FyZWhvdXNlX2lmYWNlLnYxLkFyY2hpdmVXYXJlaG91c2VSZXF1ZXN0Giwud2FyZWhvdXNlX2lmYWNlLnYxLkFyY2hpdmVXYXJlaG91c2VSZXNwb25zZSIFirUYAQESgAEKFEdyYW50V2FyZWhvdXNlQWNjZXNzEi8ud2FyZWhvdXNlX2lmYWNlLnYxLkdyYW50V2FyZWhvdXNlQWNjZXNzUmVxdWVzdBowLndhcmVob3VzZV9pZmFjZS52MS5HcmFudFdhcmVob3VzZUFjY2Vzc1Jlc3BvbnNlIgWKtRgBARKDAQoVUmV2b2tlV2FyZWhvdXNlQWNjZXNzEjAud2FyZWhvdXNlX2lmYWNlLnYxLlJldm9rZVdhcmVob3VzZUFjY2Vzc1JlcXVlc3QaMS53YXJlaG91c2VfaWZhY2UudjEuUmV2b2tlV2FyZWhvdXNlQWNjZXNzUmVzcG9uc2UiBYq1GAEBEn8KEkxpc3RVc2VyV2FyZWhvdXNlcxItLndhcmVob3VzZV9pZmFjZS52MS5MaXN0VXNlcldhcmVob3VzZXNSZXF1ZXN0Gi4ud2FyZWhvdXNlX2lmYWNlLnYxLkxpc3RVc2VyV2FyZWhvdXNlc1Jlc3BvbnNlIgqKtRgGAQIDBAUGEoIBChNTZXREZWZhdWx0V2FyZWhvdXNlEi4ud2FyZWhvdXNlX2lmYWNlLnYxLlNldERlZmF1bHRXYXJlaG91c2VSZXF1ZXN0Gi8ud2FyZWhvdXNlX2lmYWNlLnYxLlNldERlZmF1bHRXYXJlaG91c2VSZXNwb25zZSIKirUYBgECAwQFBhKPAQoZU2V0R2xvYmFsRGVmYXVsdFdhcmVob3VzZRI0LndhcmVob3VzZV9pZmFjZS52MS5TZXRHbG9iYWxEZWZhdWx0V2FyZWhvdXNlUmVxdWVzdBo1LndhcmVob3VzZV9pZmFjZS52MS5TZXRHbG9iYWxEZWZhdWx0V2FyZWhvdXNlUmVzcG9uc2UiBYq1GAEBEnsKEkxpc3RXYXJlaG91c2VTdGF0cxItLndhcmVob3VzZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlU3RhdHNSZXF1ZXN0Gi4ud2FyZWhvdXNlX2lmYWNlLnYxLkxpc3RXYXJlaG91c2VTdGF0c1Jlc3BvbnNlIgaKtRgCAQJCRVpDZ2l0aHViLmNvbS9qdXN0bWFydC9iYWNrZW5kL2dlbi93YXJlaG91c2VfaWZhY2UvdjE7d2FyZWhvdXNlaWZhY2V2MWIGcHJvdG8z", [file_auth_iface_v1_policy]);
+  fileDesc("CiJ3YXJlaG91c2VfaWZhY2UvdjEvd2FyZWhvdXNlLnByb3RvEhJ3YXJlaG91c2VfaWZhY2UudjEiiwEKCVdhcmVob3VzZRIKCgJpZBgBIAEoCRIMCgRjb2RlGAIgASgJEgwKBG5hbWUYAyABKAkSDwoHYWRkcmVzcxgEIAEoCRINCgVwaG9uZRgFIAEoCRISCgppc19kZWZhdWx0GAYgASgIEg4KBmFjdGl2ZRgHIAEoCBISCgpjcmVhdGVkX2F0GAggASgDIlQKF1VzZXJXYXJlaG91c2VNZW1iZXJzaGlwEg8KB3VzZXJfaWQYASABKAkSFAoMd2FyZWhvdXNlX2lkGAIgASgJEhIKCmlzX2RlZmF1bHQYAyABKAginwEKDldhcmVob3VzZVN0YXRzEhQKDHdhcmVob3VzZV9pZBgBIAEoCRIVCg1wcm9kdWN0X2NvdW50GAIgASgFEhMKC3N0b2NrX3ZhbHVlGAMgASgDEhcKD2xvd19zdG9ja19jb3VudBgEIAEoBRIbChNleHBpcmluZ19zb29uX2NvdW50GAUgASgFEhUKDWV4cGlyZWRfY291bnQYBiABKAUiMgoZTGlzdFdhcmVob3VzZVN0YXRzUmVxdWVzdBIVCg13YXJlaG91c2VfaWRzGAEgAygJIk8KGkxpc3RXYXJlaG91c2VTdGF0c1Jlc3BvbnNlEjEKBXN0YXRzGAEgAygLMiIud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZVN0YXRzIiEKE0dldFdhcmVob3VzZVJlcXVlc3QSCgoCaWQYASABKAkiSAoUR2V0V2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSJ0Cg1XYXJlaG91c2VVc2VyEg8KB3VzZXJfaWQYASABKAkSDQoFZW1haWwYAiABKAkSDAoEbmFtZRgDIAEoCRIMCgRyb2xlGAQgASgJEhIKCmlzX2RlZmF1bHQYBSABKAgSEwoLdXNlcl9hY3RpdmUYBiABKAgiMQoZTGlzdFdhcmVob3VzZVVzZXJzUmVxdWVzdBIUCgx3YXJlaG91c2VfaWQYASABKAkiTgoaTGlzdFdhcmVob3VzZVVzZXJzUmVzcG9uc2USMAoFdXNlcnMYASADKAsyIS53YXJlaG91c2VfaWZhY2UudjEuV2FyZWhvdXNlVXNlciJfChVMaXN0V2FyZWhvdXNlc1JlcXVlc3QSGAoQaW5jbHVkZV9pbmFjdGl2ZRgBIAEoCBINCgVsaW1pdBgCIAEoBRIOCgZvZmZzZXQYAyABKAUSDQoFcXVlcnkYBCABKAkiWgoWTGlzdFdhcmVob3VzZXNSZXNwb25zZRIxCgp3YXJlaG91c2VzGAEgAygLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZRINCgV0b3RhbBgCIAEoBSJUChZDcmVhdGVXYXJlaG91c2VSZXF1ZXN0EgwKBGNvZGUYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdhZGRyZXNzGAMgASgJEg0KBXBob25lGAQgASgJIksKF0NyZWF0ZVdhcmVob3VzZVJlc3BvbnNlEjAKCXdhcmVob3VzZRgBIAEoCzIdLndhcmVob3VzZV9pZmFjZS52MS5XYXJlaG91c2UiUgoWVXBkYXRlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB2FkZHJlc3MYAyABKAkSDQoFcGhvbmUYBCABKAkiSwoXVXBkYXRlV2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSIlChdBcmNoaXZlV2FyZWhvdXNlUmVxdWVzdBIKCgJpZBgBIAEoCSJMChhBcmNoaXZlV2FyZWhvdXNlUmVzcG9uc2USMAoJd2FyZWhvdXNlGAEgASgLMh0ud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZSInChlVbmFyY2hpdmVXYXJlaG91c2VSZXF1ZXN0EgoKAmlkGAEgASgJIk4KGlVuYXJjaGl2ZVdhcmVob3VzZVJlc3BvbnNlEjAKCXdhcmVob3VzZRgBIAEoCzIdLndhcmVob3VzZV9pZmFjZS52MS5XYXJlaG91c2UiWAobR3JhbnRXYXJlaG91c2VBY2Nlc3NSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSFAoMd2FyZWhvdXNlX2lkGAIgASgJEhIKCmlzX2RlZmF1bHQYAyABKAgiXwocR3JhbnRXYXJlaG91c2VBY2Nlc3NSZXNwb25zZRI/CgptZW1iZXJzaGlwGAEgASgLMisud2FyZWhvdXNlX2lmYWNlLnYxLlVzZXJXYXJlaG91c2VNZW1iZXJzaGlwIkUKHFJldm9rZVdhcmVob3VzZUFjY2Vzc1JlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIUCgx3YXJlaG91c2VfaWQYAiABKAkiHwodUmV2b2tlV2FyZWhvdXNlQWNjZXNzUmVzcG9uc2UiWgoZTGlzdFVzZXJXYXJlaG91c2VzUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEg0KBXF1ZXJ5GAIgASgJEg0KBWxpbWl0GAMgASgFEg4KBm9mZnNldBgEIAEoBSKgAQoaTGlzdFVzZXJXYXJlaG91c2VzUmVzcG9uc2USQAoLbWVtYmVyc2hpcHMYASADKAsyKy53YXJlaG91c2VfaWZhY2UudjEuVXNlcldhcmVob3VzZU1lbWJlcnNoaXASMQoKd2FyZWhvdXNlcxgCIAMoCzIdLndhcmVob3VzZV9pZmFjZS52MS5XYXJlaG91c2USDQoFdG90YWwYAyABKAUiQwoaU2V0RGVmYXVsdFdhcmVob3VzZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIUCgx3YXJlaG91c2VfaWQYAiABKAkiXgobU2V0RGVmYXVsdFdhcmVob3VzZVJlc3BvbnNlEj8KCm1lbWJlcnNoaXAYASABKAsyKy53YXJlaG91c2VfaWZhY2UudjEuVXNlcldhcmVob3VzZU1lbWJlcnNoaXAiOAogU2V0R2xvYmFsRGVmYXVsdFdhcmVob3VzZVJlcXVlc3QSFAoMd2FyZWhvdXNlX2lkGAEgASgJIlUKIVNldEdsb2JhbERlZmF1bHRXYXJlaG91c2VSZXNwb25zZRIwCgl3YXJlaG91c2UYASABKAsyHS53YXJlaG91c2VfaWZhY2UudjEuV2FyZWhvdXNlIkoKGkRlZmF1bHRXYXJlaG91c2VBcmNoaXZlRXJyEhQKDHdhcmVob3VzZV9pZBgBIAEoCRIWCg53YXJlaG91c2VfbmFtZRgCIAEoCSJoChROb1dhcmVob3VzZUFjY2Vzc0VychIUCgx3YXJlaG91c2VfaWQYASABKAkSFgoOd2FyZWhvdXNlX25hbWUYAiABKAkSDwoHdXNlcl9pZBgDIAEoCRIRCgl1c2VyX25hbWUYBCABKAkiaQoUV2FyZWhvdXNlSGFzU3RvY2tFcnISFAoMd2FyZWhvdXNlX2lkGAEgASgJEhYKDndhcmVob3VzZV9uYW1lGAIgASgJEhAKCHF1YW50aXR5GAMgASgDEhEKCWxvdF9jb3VudBgEIAEoAyLuAQoTV2FyZWhvdXNlU2VydmljZUVychJQChZkZWZhdWx0X25vdF9hcmNoaXZhYmxlGAEgASgLMi4ud2FyZWhvdXNlX2lmYWNlLnYxLkRlZmF1bHRXYXJlaG91c2VBcmNoaXZlRXJySAASPQoJbm9fYWNjZXNzGAIgASgLMigud2FyZWhvdXNlX2lmYWNlLnYxLk5vV2FyZWhvdXNlQWNjZXNzRXJySAASPQoJaGFzX3N0b2NrGAMgASgLMigud2FyZWhvdXNlX2lmYWNlLnYxLldhcmVob3VzZUhhc1N0b2NrRXJySABCBwoFZXJyb3Iy5AwKEFdhcmVob3VzZVNlcnZpY2UScQoOTGlzdFdhcmVob3VzZXMSKS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFdhcmVob3VzZXNSZXF1ZXN0Gioud2FyZWhvdXNlX2lmYWNlLnYxLkxpc3RXYXJlaG91c2VzUmVzcG9uc2UiCIq1GAQBAgMEEmsKDEdldFdhcmVob3VzZRInLndhcmVob3VzZV9pZmFjZS52MS5HZXRXYXJlaG91c2VSZXF1ZXN0Gigud2FyZWhvdXNlX2lmYWNlLnYxLkdldFdhcmVob3VzZVJlc3BvbnNlIgiKtRgEAQIDBBJ6ChJMaXN0V2FyZWhvdXNlVXNlcnMSLS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFdhcmVob3VzZVVzZXJzUmVxdWVzdBouLndhcmVob3VzZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlVXNlcnNSZXNwb25zZSIFirUYAQEScQoPQ3JlYXRlV2FyZWhvdXNlEioud2FyZWhvdXNlX2lmYWNlLnYxLkNyZWF0ZVdhcmVob3VzZVJlcXVlc3QaKy53YXJlaG91c2VfaWZhY2UudjEuQ3JlYXRlV2FyZWhvdXNlUmVzcG9uc2UiBYq1GAEBEnEKD1VwZGF0ZVdhcmVob3VzZRIqLndhcmVob3VzZV9pZmFjZS52MS5VcGRhdGVXYXJlaG91c2VSZXF1ZXN0Gisud2FyZWhvdXNlX2lmYWNlLnYxLlVwZGF0ZVdhcmVob3VzZVJlc3BvbnNlIgWKtRgBARJ0ChBBcmNoaXZlV2FyZWhvdXNlEisud2FyZWhvdXNlX2lmYWNlLnYxLkFyY2hpdmVXYXJlaG91c2VSZXF1ZXN0Giwud2FyZWhvdXNlX2lmYWNlLnYxLkFyY2hpdmVXYXJlaG91c2VSZXNwb25zZSIFirUYAQESegoSVW5hcmNoaXZlV2FyZWhvdXNlEi0ud2FyZWhvdXNlX2lmYWNlLnYxLlVuYXJjaGl2ZVdhcmVob3VzZVJlcXVlc3QaLi53YXJlaG91c2VfaWZhY2UudjEuVW5hcmNoaXZlV2FyZWhvdXNlUmVzcG9uc2UiBYq1GAEBEoABChRHcmFudFdhcmVob3VzZUFjY2VzcxIvLndhcmVob3VzZV9pZmFjZS52MS5HcmFudFdhcmVob3VzZUFjY2Vzc1JlcXVlc3QaMC53YXJlaG91c2VfaWZhY2UudjEuR3JhbnRXYXJlaG91c2VBY2Nlc3NSZXNwb25zZSIFirUYAQESgwEKFVJldm9rZVdhcmVob3VzZUFjY2VzcxIwLndhcmVob3VzZV9pZmFjZS52MS5SZXZva2VXYXJlaG91c2VBY2Nlc3NSZXF1ZXN0GjEud2FyZWhvdXNlX2lmYWNlLnYxLlJldm9rZVdhcmVob3VzZUFjY2Vzc1Jlc3BvbnNlIgWKtRgBARJ/ChJMaXN0VXNlcldhcmVob3VzZXMSLS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFVzZXJXYXJlaG91c2VzUmVxdWVzdBouLndhcmVob3VzZV9pZmFjZS52MS5MaXN0VXNlcldhcmVob3VzZXNSZXNwb25zZSIKirUYBgECAwQFBhKCAQoTU2V0RGVmYXVsdFdhcmVob3VzZRIuLndhcmVob3VzZV9pZmFjZS52MS5TZXREZWZhdWx0V2FyZWhvdXNlUmVxdWVzdBovLndhcmVob3VzZV9pZmFjZS52MS5TZXREZWZhdWx0V2FyZWhvdXNlUmVzcG9uc2UiCoq1GAYBAgMEBQYSjwEKGVNldEdsb2JhbERlZmF1bHRXYXJlaG91c2USNC53YXJlaG91c2VfaWZhY2UudjEuU2V0R2xvYmFsRGVmYXVsdFdhcmVob3VzZVJlcXVlc3QaNS53YXJlaG91c2VfaWZhY2UudjEuU2V0R2xvYmFsRGVmYXVsdFdhcmVob3VzZVJlc3BvbnNlIgWKtRgBARJ7ChJMaXN0V2FyZWhvdXNlU3RhdHMSLS53YXJlaG91c2VfaWZhY2UudjEuTGlzdFdhcmVob3VzZVN0YXRzUmVxdWVzdBouLndhcmVob3VzZV9pZmFjZS52MS5MaXN0V2FyZWhvdXNlU3RhdHNSZXNwb25zZSIGirUYAgECQkVaQ2dpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vd2FyZWhvdXNlX2lmYWNlL3YxO3dhcmVob3VzZWlmYWNldjFiBnByb3RvMw", [file_auth_iface_v1_policy]);
 
 /**
  * Warehouse (gudang) — the stock location concept that replaces Branch. Stock
@@ -493,6 +493,40 @@ export const ArchiveWarehouseResponseSchema: GenMessage<ArchiveWarehouseResponse
   messageDesc(file_warehouse_iface_v1_warehouse, 17);
 
 /**
+ * @generated from message warehouse_iface.v1.UnarchiveWarehouseRequest
+ */
+export type UnarchiveWarehouseRequest = Message<"warehouse_iface.v1.UnarchiveWarehouseRequest"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+};
+
+/**
+ * Describes the message warehouse_iface.v1.UnarchiveWarehouseRequest.
+ * Use `create(UnarchiveWarehouseRequestSchema)` to create a new message.
+ */
+export const UnarchiveWarehouseRequestSchema: GenMessage<UnarchiveWarehouseRequest> = /*@__PURE__*/
+  messageDesc(file_warehouse_iface_v1_warehouse, 18);
+
+/**
+ * @generated from message warehouse_iface.v1.UnarchiveWarehouseResponse
+ */
+export type UnarchiveWarehouseResponse = Message<"warehouse_iface.v1.UnarchiveWarehouseResponse"> & {
+  /**
+   * @generated from field: warehouse_iface.v1.Warehouse warehouse = 1;
+   */
+  warehouse?: Warehouse | undefined;
+};
+
+/**
+ * Describes the message warehouse_iface.v1.UnarchiveWarehouseResponse.
+ * Use `create(UnarchiveWarehouseResponseSchema)` to create a new message.
+ */
+export const UnarchiveWarehouseResponseSchema: GenMessage<UnarchiveWarehouseResponse> = /*@__PURE__*/
+  messageDesc(file_warehouse_iface_v1_warehouse, 19);
+
+/**
  * @generated from message warehouse_iface.v1.GrantWarehouseAccessRequest
  */
 export type GrantWarehouseAccessRequest = Message<"warehouse_iface.v1.GrantWarehouseAccessRequest"> & {
@@ -517,7 +551,7 @@ export type GrantWarehouseAccessRequest = Message<"warehouse_iface.v1.GrantWareh
  * Use `create(GrantWarehouseAccessRequestSchema)` to create a new message.
  */
 export const GrantWarehouseAccessRequestSchema: GenMessage<GrantWarehouseAccessRequest> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 18);
+  messageDesc(file_warehouse_iface_v1_warehouse, 20);
 
 /**
  * @generated from message warehouse_iface.v1.GrantWarehouseAccessResponse
@@ -534,7 +568,7 @@ export type GrantWarehouseAccessResponse = Message<"warehouse_iface.v1.GrantWare
  * Use `create(GrantWarehouseAccessResponseSchema)` to create a new message.
  */
 export const GrantWarehouseAccessResponseSchema: GenMessage<GrantWarehouseAccessResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 19);
+  messageDesc(file_warehouse_iface_v1_warehouse, 21);
 
 /**
  * @generated from message warehouse_iface.v1.RevokeWarehouseAccessRequest
@@ -556,7 +590,7 @@ export type RevokeWarehouseAccessRequest = Message<"warehouse_iface.v1.RevokeWar
  * Use `create(RevokeWarehouseAccessRequestSchema)` to create a new message.
  */
 export const RevokeWarehouseAccessRequestSchema: GenMessage<RevokeWarehouseAccessRequest> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 20);
+  messageDesc(file_warehouse_iface_v1_warehouse, 22);
 
 /**
  * @generated from message warehouse_iface.v1.RevokeWarehouseAccessResponse
@@ -569,7 +603,7 @@ export type RevokeWarehouseAccessResponse = Message<"warehouse_iface.v1.RevokeWa
  * Use `create(RevokeWarehouseAccessResponseSchema)` to create a new message.
  */
 export const RevokeWarehouseAccessResponseSchema: GenMessage<RevokeWarehouseAccessResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 21);
+  messageDesc(file_warehouse_iface_v1_warehouse, 23);
 
 /**
  * @generated from message warehouse_iface.v1.ListUserWarehousesRequest
@@ -605,7 +639,7 @@ export type ListUserWarehousesRequest = Message<"warehouse_iface.v1.ListUserWare
  * Use `create(ListUserWarehousesRequestSchema)` to create a new message.
  */
 export const ListUserWarehousesRequestSchema: GenMessage<ListUserWarehousesRequest> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 22);
+  messageDesc(file_warehouse_iface_v1_warehouse, 24);
 
 /**
  * @generated from message warehouse_iface.v1.ListUserWarehousesResponse
@@ -636,7 +670,7 @@ export type ListUserWarehousesResponse = Message<"warehouse_iface.v1.ListUserWar
  * Use `create(ListUserWarehousesResponseSchema)` to create a new message.
  */
 export const ListUserWarehousesResponseSchema: GenMessage<ListUserWarehousesResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 23);
+  messageDesc(file_warehouse_iface_v1_warehouse, 25);
 
 /**
  * @generated from message warehouse_iface.v1.SetDefaultWarehouseRequest
@@ -660,7 +694,7 @@ export type SetDefaultWarehouseRequest = Message<"warehouse_iface.v1.SetDefaultW
  * Use `create(SetDefaultWarehouseRequestSchema)` to create a new message.
  */
 export const SetDefaultWarehouseRequestSchema: GenMessage<SetDefaultWarehouseRequest> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 24);
+  messageDesc(file_warehouse_iface_v1_warehouse, 26);
 
 /**
  * @generated from message warehouse_iface.v1.SetDefaultWarehouseResponse
@@ -677,7 +711,7 @@ export type SetDefaultWarehouseResponse = Message<"warehouse_iface.v1.SetDefault
  * Use `create(SetDefaultWarehouseResponseSchema)` to create a new message.
  */
 export const SetDefaultWarehouseResponseSchema: GenMessage<SetDefaultWarehouseResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 25);
+  messageDesc(file_warehouse_iface_v1_warehouse, 27);
 
 /**
  * Sets the company-wide ("main") warehouse. OWNER only.
@@ -696,7 +730,7 @@ export type SetGlobalDefaultWarehouseRequest = Message<"warehouse_iface.v1.SetGl
  * Use `create(SetGlobalDefaultWarehouseRequestSchema)` to create a new message.
  */
 export const SetGlobalDefaultWarehouseRequestSchema: GenMessage<SetGlobalDefaultWarehouseRequest> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 26);
+  messageDesc(file_warehouse_iface_v1_warehouse, 28);
 
 /**
  * @generated from message warehouse_iface.v1.SetGlobalDefaultWarehouseResponse
@@ -713,7 +747,7 @@ export type SetGlobalDefaultWarehouseResponse = Message<"warehouse_iface.v1.SetG
  * Use `create(SetGlobalDefaultWarehouseResponseSchema)` to create a new message.
  */
 export const SetGlobalDefaultWarehouseResponseSchema: GenMessage<SetGlobalDefaultWarehouseResponse> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 27);
+  messageDesc(file_warehouse_iface_v1_warehouse, 29);
 
 /**
  * DefaultWarehouseArchiveErr: the shop's default warehouse cannot be archived
@@ -738,7 +772,7 @@ export type DefaultWarehouseArchiveErr = Message<"warehouse_iface.v1.DefaultWare
  * Use `create(DefaultWarehouseArchiveErrSchema)` to create a new message.
  */
 export const DefaultWarehouseArchiveErrSchema: GenMessage<DefaultWarehouseArchiveErr> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 28);
+  messageDesc(file_warehouse_iface_v1_warehouse, 30);
 
 /**
  * NoWarehouseAccessErr: the user has no access to the warehouse they would
@@ -773,7 +807,43 @@ export type NoWarehouseAccessErr = Message<"warehouse_iface.v1.NoWarehouseAccess
  * Use `create(NoWarehouseAccessErrSchema)` to create a new message.
  */
 export const NoWarehouseAccessErrSchema: GenMessage<NoWarehouseAccessErr> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 29);
+  messageDesc(file_warehouse_iface_v1_warehouse, 31);
+
+/**
+ * WarehouseHasStockErr: a warehouse that still holds stock cannot be archived
+ * (token warehouse.has_stock): quantity is the stock left in base units over
+ * lot_count lots. Move it out first (Pindah stok).
+ *
+ * @generated from message warehouse_iface.v1.WarehouseHasStockErr
+ */
+export type WarehouseHasStockErr = Message<"warehouse_iface.v1.WarehouseHasStockErr"> & {
+  /**
+   * @generated from field: string warehouse_id = 1;
+   */
+  warehouseId: string;
+
+  /**
+   * @generated from field: string warehouse_name = 2;
+   */
+  warehouseName: string;
+
+  /**
+   * @generated from field: int64 quantity = 3;
+   */
+  quantity: bigint;
+
+  /**
+   * @generated from field: int64 lot_count = 4;
+   */
+  lotCount: bigint;
+};
+
+/**
+ * Describes the message warehouse_iface.v1.WarehouseHasStockErr.
+ * Use `create(WarehouseHasStockErrSchema)` to create a new message.
+ */
+export const WarehouseHasStockErrSchema: GenMessage<WarehouseHasStockErr> = /*@__PURE__*/
+  messageDesc(file_warehouse_iface_v1_warehouse, 32);
 
 /**
  * @generated from message warehouse_iface.v1.WarehouseServiceErr
@@ -794,6 +864,12 @@ export type WarehouseServiceErr = Message<"warehouse_iface.v1.WarehouseServiceEr
      */
     value: NoWarehouseAccessErr;
     case: "noAccess";
+  } | {
+    /**
+     * @generated from field: warehouse_iface.v1.WarehouseHasStockErr has_stock = 3;
+     */
+    value: WarehouseHasStockErr;
+    case: "hasStock";
   } | { case: undefined; value?: undefined };
 };
 
@@ -802,7 +878,7 @@ export type WarehouseServiceErr = Message<"warehouse_iface.v1.WarehouseServiceEr
  * Use `create(WarehouseServiceErrSchema)` to create a new message.
  */
 export const WarehouseServiceErrSchema: GenMessage<WarehouseServiceErr> = /*@__PURE__*/
-  messageDesc(file_warehouse_iface_v1_warehouse, 30);
+  messageDesc(file_warehouse_iface_v1_warehouse, 33);
 
 /**
  * @generated from service warehouse_iface.v1.WarehouseService
@@ -855,6 +931,17 @@ export const WarehouseService: GenService<{
     methodKind: "unary";
     input: typeof ArchiveWarehouseRequestSchema;
     output: typeof ArchiveWarehouseResponseSchema;
+  },
+  /**
+   * UnarchiveWarehouse puts an archived warehouse back in use ("Aktifkan
+   * lagi"); same roles as ArchiveWarehouse.
+   *
+   * @generated from rpc warehouse_iface.v1.WarehouseService.UnarchiveWarehouse
+   */
+  unarchiveWarehouse: {
+    methodKind: "unary";
+    input: typeof UnarchiveWarehouseRequestSchema;
+    output: typeof UnarchiveWarehouseResponseSchema;
   },
   /**
    * GrantWarehouseAccess / RevokeWarehouseAccess manage the user_warehouses join.
