@@ -26,6 +26,7 @@ import (
 	kitchensvc "github.com/justmart/backend/internal/service/kitchen"
 	"github.com/justmart/backend/internal/service/purchasing"
 	"github.com/justmart/backend/internal/service/sale"
+	"github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/service/stock"
 	"github.com/justmart/backend/internal/service/user"
 )
@@ -55,6 +56,9 @@ type App struct {
 	// Kitchen is Dapur (card R8): Run starts its ticket printer in a
 	// restaurant. nil in tests that don't need it.
 	Kitchen *kitchensvc.KitchenService
+	// Settings is Pengaturan's service; the browser e2e stands in the PC's
+	// network adapters through it (Aplikasi HP, card JMF-QR).
+	Settings *settings.SettingsService
 }
 
 // Boot runs the side effects a fresh process needs before it serves traffic:

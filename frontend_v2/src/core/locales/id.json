@@ -146,7 +146,8 @@
       "invalidField_not_before_start": "{{field}} tidak boleh sebelum tanggal mulai",
       "invalidField_format": "Format {{field}} tidak sesuai",
       "invalidField_not_after_first_entry": "{{field}} saldo awal tidak boleh sesudah transaksi pertama akun ini ({{value}})",
-      "invalidField_letters_digits": "{{field}} harus berisi huruf dan angka"
+      "invalidField_letters_digits": "{{field}} harus berisi huruf dan angka",
+      "invalidField_https": "{{field}} harus diawali https://"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} sudah dipakai {{productName}}",
@@ -327,6 +328,7 @@
       "appTitle": "Nama aplikasi",
       "businessType": "Jenis usaha",
       "token": "Token",
+      "remoteUrl": "Alamat jarak jauh",
       "serviceCharge": "Servis (%)",
       "counterFlow": "Alur kasir",
       "email": "Email",

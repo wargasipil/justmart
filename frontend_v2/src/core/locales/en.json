@@ -146,7 +146,8 @@
       "invalidField_not_before_start": "{{field}} cannot be before the start date",
       "invalidField_format": "{{field}} is not in the right format",
       "invalidField_not_after_first_entry": "The opening balance date cannot be after this account's first movement ({{value}})",
-      "invalidField_letters_digits": "{{field}} must contain letters and numbers"
+      "invalidField_letters_digits": "{{field}} must contain letters and numbers",
+      "invalidField_https": "{{field}} must start with https://"
     },
     "productService": {
       "skuTaken": "SKU {{sku}} is already used by {{productName}}",
@@ -327,6 +328,7 @@
       "appTitle": "App name",
       "businessType": "Business type",
       "token": "Token",
+      "remoteUrl": "Remote address",
       "serviceCharge": "Service charge (%)",
       "counterFlow": "Counter flow",
       "email": "Email",

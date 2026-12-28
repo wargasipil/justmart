@@ -163,6 +163,7 @@ func InitApp(path ConfigPath, version BuildVersion, spa SPAHandler, legacy Legac
 		Events:   bus,
 		Backups:  backups,
 		Kitchen:  kitchenService,
+		Settings: settingsService,
 	}
 	return app, func() {
 		cleanup2()

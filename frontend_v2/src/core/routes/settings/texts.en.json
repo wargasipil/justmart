@@ -12,6 +12,7 @@
     "units": "Units",
     "till": "Till & drawers",
     "printing": "Printing",
+    "phone": "Phone app",
     "backups": "Backups",
     "remote": "Remote access",
     "updates": "Updates"
@@ -255,6 +256,28 @@
     "failDisk": "Could not save the file in the Justmart folder. Make sure the disk is not full and the folder can be written.",
     "failServer": "The update server refused the download. Try again later.",
     "retry": "Try again"
+  },
+  "ph": {
+    "text": "Scan this QR with the Justmart app on a phone or tablet to save the shop's server. Each user still signs in with their own account.",
+    "qrLabel": "Shop server QR for the Justmart app",
+    "noQr": "No address a phone can open yet. Change server.host in config.yaml or enter a remote address.",
+    "shop": "Shop name",
+    "lan": "Local address (shop Wi-Fi)",
+    "lanPick": "Local address",
+    "lanNone": "None",
+    "preferred": "main",
+    "remote": "Remote address",
+    "remoteHelp": "The shop's internet address (from Cloudflare), used by phones outside the shop.",
+    "remoteNone": "No remote address? Turn it on in",
+    "remoteLink": "Remote access",
+    "remotePlaceholder": "https://your-shop.example.com",
+    "save": "Save address",
+    "saved": "Remote address saved",
+    "cleared": "Remote address removed",
+    "saveFailed": "Address not saved",
+    "copy": "Copy {{what}}",
+    "copied": "Copied",
+    "loopback": "The server listens on 127.0.0.1 only: phones cannot connect. Change {{key}} in config.yaml."
   },
   "err": {
     "titleLong": "At most {{n}} characters",

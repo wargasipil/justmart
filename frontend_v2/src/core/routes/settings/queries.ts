@@ -34,6 +34,7 @@ export const setKeys = {
   info: ["settings", "printingInfo"] as const,
   connectors: ["settings", "connectors"] as const,
   tunnel: ["settings", "tunnel"] as const,
+  phone: ["settings", "phoneApp"] as const,
   update: ["settings", "update"] as const,
   backups: (page: number) => ["settings", "backups", page] as const,
   backupInfo: ["settings", "backups", "info"] as const,
@@ -197,6 +198,21 @@ export function useClearTunnel() {
   return useMutation({
     mutationFn: () => settingsClient.setTunnelSettings({ token: "" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: setKeys.tunnel }),
+  });
+}
+
+// Pengaturan ▸ Aplikasi HP (card JMF-QR): the QR's addresses, and saving the
+// remote address. The error stays on the field (silentError).
+export function usePhoneApp() {
+  return useQuery({ queryKey: setKeys.phone, queryFn: () => settingsClient.getPhoneAppConnect({}) });
+}
+
+export function useSetPhoneRemote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (remoteUrl: string) => settingsClient.setPhoneAppRemoteUrl({ remoteUrl }),
+    meta: { silentError: true },
+    onSuccess: () => qc.invalidateQueries({ queryKey: setKeys.phone }),
   });
 }
 

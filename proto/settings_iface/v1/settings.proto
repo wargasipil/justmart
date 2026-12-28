@@ -120,6 +120,21 @@ service SettingsService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
 
+  // GetPhoneAppConnect / SetPhoneAppRemoteUrl feed Pengaturan ▸ Aplikasi HP:
+  // the QR the Justmart phone app scans to save this shop's server
+  // (docs/mobile-app.md has the payload spec). The QR carries the shop name
+  // and addresses only, never a password, token or tunnel token. OWNER-only:
+  // it lists the server PC's network addresses.
+  rpc GetPhoneAppConnect(GetPhoneAppConnectRequest) returns (GetPhoneAppConnectResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+  // SetPhoneAppRemoteUrl stores the address the shop is reachable on from
+  // outside (the Cloudflare tunnel's public hostname, which the server cannot
+  // know: a token tunnel keeps it in Cloudflare). "" clears it.
+  rpc SetPhoneAppRemoteUrl(SetPhoneAppRemoteUrlRequest) returns (SetPhoneAppRemoteUrlResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+  }
+
   // CheckUpdate reports the running build version + the latest GitHub release
   // (autoupdater, portable Windows flavor). OWNER-only.
   rpc CheckUpdate(CheckUpdateRequest) returns (CheckUpdateResponse) {
@@ -311,6 +326,41 @@ message SetTunnelSettingsResponse {
   string source = 4;
   bool restart_required = 5;
   bool supported = 6;
+}
+
+message GetPhoneAppConnectRequest {}
+// One private IPv4 address of the server PC a phone on the shop Wi-Fi can use.
+message PhoneLanAddress {
+  string ip = 1;              // "192.168.1.10"
+  string interface_name = 2;  // the network adapter's name ("Wi-Fi", "eth0")
+  bool preferred = 3;         // the adapter of the default route (listed first)
+  string url = 4;             // "http://192.168.1.10:8080"
+  string payload = 5;         // the QR text when this address is the chosen one
+}
+message GetPhoneAppConnectResponse {
+  // The Umum "Nama aplikasi" title, else the built-in brand ("Apotek" in a
+  // pharmacy, "Justmart" elsewhere).
+  string shop_name = 1;
+  string listen_host = 2;     // config server.host ("0.0.0.0" = every adapter)
+  int32 listen_port = 3;      // config server.port
+  // Private addresses only (no loopback, link-local or recognisable
+  // Docker / WSL / Hyper-V / VM adapters); the preferred one first. Empty
+  // when the server listens on loopback only.
+  repeated PhoneLanAddress lan_addresses = 4;
+  // false = the server listens on 127.0.0.1 / localhost only: no phone can
+  // reach it until server.host changes in config.yaml.
+  bool lan_reachable = 5;
+  string remote_url = 6;      // saved by SetPhoneAppRemoteUrl; "" = none
+  // The QR text for the first (preferred) address, or remote-only when there
+  // is no LAN address; "" when there is no address at all.
+  string payload = 7;
+}
+message SetPhoneAppRemoteUrlRequest {
+  // https://host[:port]; a bare host gets https:// in front; "" clears it.
+  string remote_url = 1;
+}
+message SetPhoneAppRemoteUrlResponse {
+  string remote_url = 1;      // as stored (normalised)
 }
 
 // CheckUpdate is served from a server-side cache (a success for 30 min, a

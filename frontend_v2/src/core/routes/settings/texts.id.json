@@ -12,6 +12,7 @@
     "units": "Satuan",
     "till": "Kasir & laci",
     "printing": "Pencetakan",
+    "phone": "Aplikasi HP",
     "backups": "Cadangan",
     "remote": "Akses jarak jauh",
     "updates": "Pembaruan"
@@ -255,6 +256,28 @@
     "failDisk": "Tidak bisa menyimpan file di folder Justmart. Pastikan disk tidak penuh dan foldernya bisa ditulisi.",
     "failServer": "Server pembaruan menolak unduhan. Coba lagi nanti.",
     "retry": "Coba lagi"
+  },
+  "ph": {
+    "text": "Pindai QR ini dengan aplikasi Justmart di HP atau tablet untuk menyimpan server toko. Setiap pengguna tetap masuk dengan akunnya sendiri.",
+    "qrLabel": "QR server toko untuk aplikasi Justmart",
+    "noQr": "Belum ada alamat yang bisa dibuka HP. Ubah server.host di config.yaml atau isi alamat jarak jauh.",
+    "shop": "Nama toko",
+    "lan": "Alamat lokal (Wi-Fi toko)",
+    "lanPick": "Alamat lokal",
+    "lanNone": "Tidak ada",
+    "preferred": "utama",
+    "remote": "Alamat jarak jauh",
+    "remoteHelp": "Alamat toko di internet (dari Cloudflare), dipakai HP di luar toko.",
+    "remoteNone": "Tanpa alamat jarak jauh? Aktifkan di",
+    "remoteLink": "Akses jarak jauh",
+    "remotePlaceholder": "https://toko-anda.example.com",
+    "save": "Simpan alamat",
+    "saved": "Alamat jarak jauh disimpan",
+    "cleared": "Alamat jarak jauh dihapus",
+    "saveFailed": "Alamat tidak disimpan",
+    "copy": "Salin {{what}}",
+    "copied": "Disalin",
+    "loopback": "Server hanya mendengarkan 127.0.0.1: HP tidak bisa terhubung. Ubah {{key}} di config.yaml."
   },
   "err": {
     "titleLong": "Paling banyak {{n}} karakter",

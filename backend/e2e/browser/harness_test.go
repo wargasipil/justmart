@@ -56,6 +56,7 @@ import (
 	warehousev1 "github.com/justmart/backend/gen/warehouse_iface/v1"
 	"github.com/justmart/backend/gen/warehouse_iface/v1/warehouseifacev1connect"
 	"github.com/justmart/backend/internal/server"
+	settingssvc "github.com/justmart/backend/internal/service/settings"
 	"github.com/justmart/backend/internal/web"
 )
 
@@ -307,6 +308,9 @@ type Shop struct {
 	MainWarehouse string
 	// As is the shop's API as the owner, for seeding and checks.
 	As *Clients
+	// Settings is the shop's SettingsService, for the rare test that stands
+	// in the server PC's network (Pengaturan ▸ Aplikasi HP).
+	Settings *settingssvc.SettingsService
 }
 
 // NewShop boots a shop for t and stops it when t ends.
@@ -402,7 +406,7 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		cleanup()
 	})
 
-	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db"), Business: sc.business}
+	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db"), Business: sc.business, Settings: app.Settings}
 	if sc.build == buildV2 {
 		s.Lang = "id"
 	}

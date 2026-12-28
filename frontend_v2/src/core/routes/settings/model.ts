@@ -308,12 +308,12 @@ export function generalRequest(s: ShopSettings) {
 // The sections in menu order (groups Toko, Perangkat, Sistem), as accepted in
 // design D10 (set_1.png).
 // "till" = Kasir & laci (Buka / Tutup kasir, card R4).
-export const sectionIds = ["general", "branches", "units", "printing", "till", "backups", "remote", "updates"] as const;
+export const sectionIds = ["general", "branches", "units", "printing", "till", "phone", "backups", "remote", "updates"] as const;
 export type SectionId = (typeof sectionIds)[number];
 
 export const sectionGroups: readonly { group: "shop" | "devices" | "system"; ids: readonly SectionId[] }[] = [
   { group: "shop", ids: ["general", "branches", "units"] },
-  { group: "devices", ids: ["printing", "till"] },
+  { group: "devices", ids: ["printing", "till", "phone"] },
   { group: "system", ids: ["backups", "remote", "updates"] },
 ];
 

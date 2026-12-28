@@ -1,6 +1,6 @@
 import { AppShell, PageHeader, SettingsPage, type SettingsSectionGroup, useUnsavedGuard } from "@wargasipil/san-ui-kit";
 import { notify } from "../../lib/notify";
-import { DatabaseBackupIcon, DownloadIcon, GitBranchIcon, GlobeIcon, PrinterIcon, RulerIcon, StoreIcon, VaultIcon } from "lucide-react";
+import { DatabaseBackupIcon, DownloadIcon, GitBranchIcon, GlobeIcon, PrinterIcon, RulerIcon, SmartphoneIcon, StoreIcon, VaultIcon } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useBlocker, useSearchParams } from "react-router";
@@ -13,6 +13,7 @@ import { BackupsSection } from "./parts/BackupsSection";
 import { BranchesSection } from "./parts/BranchesSection";
 import { K } from "./parts/Controls";
 import { GeneralSection } from "./parts/GeneralSection";
+import { PhoneAppSection } from "./parts/PhoneAppSection";
 import { PrintingSection } from "./parts/PrintingSection";
 import { RemoteSection } from "./parts/RemoteSection";
 import { UnitsSection } from "./parts/UnitsSection";
@@ -27,6 +28,7 @@ const icons: Record<SectionId, ReactNode> = {
   units: <RulerIcon />,
   printing: <PrinterIcon />,
   till: <VaultIcon />,
+  phone: <SmartphoneIcon />,
   backups: <DatabaseBackupIcon />,
   remote: <GlobeIcon />,
   updates: <DownloadIcon />,
@@ -128,6 +130,7 @@ export default function SettingsScreen() {
         {shown === "units" && <UnitsSection />}
         {shown === "printing" && <PrintingSection form={form} />}
         {shown === "till" && <TillSection />}
+        {shown === "phone" && <PhoneAppSection onOpenRemote={() => void go("remote")} />}
         {shown === "backups" && <BackupsSection form={form} />}
         {shown === "remote" && <RemoteSection form={form} />}
         {shown === "updates" && <UpdatesSection />}

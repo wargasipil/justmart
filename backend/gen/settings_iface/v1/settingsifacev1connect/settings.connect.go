@@ -75,6 +75,12 @@ const (
 	// SettingsServiceSetTunnelSettingsProcedure is the fully-qualified name of the SettingsService's
 	// SetTunnelSettings RPC.
 	SettingsServiceSetTunnelSettingsProcedure = "/settings_iface.v1.SettingsService/SetTunnelSettings"
+	// SettingsServiceGetPhoneAppConnectProcedure is the fully-qualified name of the SettingsService's
+	// GetPhoneAppConnect RPC.
+	SettingsServiceGetPhoneAppConnectProcedure = "/settings_iface.v1.SettingsService/GetPhoneAppConnect"
+	// SettingsServiceSetPhoneAppRemoteUrlProcedure is the fully-qualified name of the SettingsService's
+	// SetPhoneAppRemoteUrl RPC.
+	SettingsServiceSetPhoneAppRemoteUrlProcedure = "/settings_iface.v1.SettingsService/SetPhoneAppRemoteUrl"
 	// SettingsServiceCheckUpdateProcedure is the fully-qualified name of the SettingsService's
 	// CheckUpdate RPC.
 	SettingsServiceCheckUpdateProcedure = "/settings_iface.v1.SettingsService/CheckUpdate"
@@ -142,6 +148,16 @@ type SettingsServiceClient interface {
 	// the response carries a masked preview.
 	GetTunnelSettings(context.Context, *connect.Request[v1.GetTunnelSettingsRequest]) (*connect.Response[v1.GetTunnelSettingsResponse], error)
 	SetTunnelSettings(context.Context, *connect.Request[v1.SetTunnelSettingsRequest]) (*connect.Response[v1.SetTunnelSettingsResponse], error)
+	// GetPhoneAppConnect / SetPhoneAppRemoteUrl feed Pengaturan ▸ Aplikasi HP:
+	// the QR the Justmart phone app scans to save this shop's server
+	// (docs/mobile-app.md has the payload spec). The QR carries the shop name
+	// and addresses only, never a password, token or tunnel token. OWNER-only:
+	// it lists the server PC's network addresses.
+	GetPhoneAppConnect(context.Context, *connect.Request[v1.GetPhoneAppConnectRequest]) (*connect.Response[v1.GetPhoneAppConnectResponse], error)
+	// SetPhoneAppRemoteUrl stores the address the shop is reachable on from
+	// outside (the Cloudflare tunnel's public hostname, which the server cannot
+	// know: a token tunnel keeps it in Cloudflare). "" clears it.
+	SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error)
 	// CheckUpdate reports the running build version + the latest GitHub release
 	// (autoupdater, portable Windows flavor). OWNER-only.
 	CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error)
@@ -254,6 +270,18 @@ func NewSettingsServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(settingsServiceMethods.ByName("SetTunnelSettings")),
 			connect.WithClientOptions(opts...),
 		),
+		getPhoneAppConnect: connect.NewClient[v1.GetPhoneAppConnectRequest, v1.GetPhoneAppConnectResponse](
+			httpClient,
+			baseURL+SettingsServiceGetPhoneAppConnectProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("GetPhoneAppConnect")),
+			connect.WithClientOptions(opts...),
+		),
+		setPhoneAppRemoteUrl: connect.NewClient[v1.SetPhoneAppRemoteUrlRequest, v1.SetPhoneAppRemoteUrlResponse](
+			httpClient,
+			baseURL+SettingsServiceSetPhoneAppRemoteUrlProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("SetPhoneAppRemoteUrl")),
+			connect.WithClientOptions(opts...),
+		),
 		checkUpdate: connect.NewClient[v1.CheckUpdateRequest, v1.CheckUpdateResponse](
 			httpClient,
 			baseURL+SettingsServiceCheckUpdateProcedure,
@@ -303,6 +331,8 @@ type settingsServiceClient struct {
 	getPrintingInfo      *connect.Client[v1.GetPrintingInfoRequest, v1.GetPrintingInfoResponse]
 	getTunnelSettings    *connect.Client[v1.GetTunnelSettingsRequest, v1.GetTunnelSettingsResponse]
 	setTunnelSettings    *connect.Client[v1.SetTunnelSettingsRequest, v1.SetTunnelSettingsResponse]
+	getPhoneAppConnect   *connect.Client[v1.GetPhoneAppConnectRequest, v1.GetPhoneAppConnectResponse]
+	setPhoneAppRemoteUrl *connect.Client[v1.SetPhoneAppRemoteUrlRequest, v1.SetPhoneAppRemoteUrlResponse]
 	checkUpdate          *connect.Client[v1.CheckUpdateRequest, v1.CheckUpdateResponse]
 	applyUpdate          *connect.Client[v1.ApplyUpdateRequest, v1.ApplyUpdateResponse]
 	revertUpdate         *connect.Client[v1.RevertUpdateRequest, v1.RevertUpdateResponse]
@@ -380,6 +410,16 @@ func (c *settingsServiceClient) SetTunnelSettings(ctx context.Context, req *conn
 	return c.setTunnelSettings.CallUnary(ctx, req)
 }
 
+// GetPhoneAppConnect calls settings_iface.v1.SettingsService.GetPhoneAppConnect.
+func (c *settingsServiceClient) GetPhoneAppConnect(ctx context.Context, req *connect.Request[v1.GetPhoneAppConnectRequest]) (*connect.Response[v1.GetPhoneAppConnectResponse], error) {
+	return c.getPhoneAppConnect.CallUnary(ctx, req)
+}
+
+// SetPhoneAppRemoteUrl calls settings_iface.v1.SettingsService.SetPhoneAppRemoteUrl.
+func (c *settingsServiceClient) SetPhoneAppRemoteUrl(ctx context.Context, req *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error) {
+	return c.setPhoneAppRemoteUrl.CallUnary(ctx, req)
+}
+
 // CheckUpdate calls settings_iface.v1.SettingsService.CheckUpdate.
 func (c *settingsServiceClient) CheckUpdate(ctx context.Context, req *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error) {
 	return c.checkUpdate.CallUnary(ctx, req)
@@ -455,6 +495,16 @@ type SettingsServiceHandler interface {
 	// the response carries a masked preview.
 	GetTunnelSettings(context.Context, *connect.Request[v1.GetTunnelSettingsRequest]) (*connect.Response[v1.GetTunnelSettingsResponse], error)
 	SetTunnelSettings(context.Context, *connect.Request[v1.SetTunnelSettingsRequest]) (*connect.Response[v1.SetTunnelSettingsResponse], error)
+	// GetPhoneAppConnect / SetPhoneAppRemoteUrl feed Pengaturan ▸ Aplikasi HP:
+	// the QR the Justmart phone app scans to save this shop's server
+	// (docs/mobile-app.md has the payload spec). The QR carries the shop name
+	// and addresses only, never a password, token or tunnel token. OWNER-only:
+	// it lists the server PC's network addresses.
+	GetPhoneAppConnect(context.Context, *connect.Request[v1.GetPhoneAppConnectRequest]) (*connect.Response[v1.GetPhoneAppConnectResponse], error)
+	// SetPhoneAppRemoteUrl stores the address the shop is reachable on from
+	// outside (the Cloudflare tunnel's public hostname, which the server cannot
+	// know: a token tunnel keeps it in Cloudflare). "" clears it.
+	SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error)
 	// CheckUpdate reports the running build version + the latest GitHub release
 	// (autoupdater, portable Windows flavor). OWNER-only.
 	CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error)
@@ -563,6 +613,18 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 		connect.WithSchema(settingsServiceMethods.ByName("SetTunnelSettings")),
 		connect.WithHandlerOptions(opts...),
 	)
+	settingsServiceGetPhoneAppConnectHandler := connect.NewUnaryHandler(
+		SettingsServiceGetPhoneAppConnectProcedure,
+		svc.GetPhoneAppConnect,
+		connect.WithSchema(settingsServiceMethods.ByName("GetPhoneAppConnect")),
+		connect.WithHandlerOptions(opts...),
+	)
+	settingsServiceSetPhoneAppRemoteUrlHandler := connect.NewUnaryHandler(
+		SettingsServiceSetPhoneAppRemoteUrlProcedure,
+		svc.SetPhoneAppRemoteUrl,
+		connect.WithSchema(settingsServiceMethods.ByName("SetPhoneAppRemoteUrl")),
+		connect.WithHandlerOptions(opts...),
+	)
 	settingsServiceCheckUpdateHandler := connect.NewUnaryHandler(
 		SettingsServiceCheckUpdateProcedure,
 		svc.CheckUpdate,
@@ -623,6 +685,10 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 			settingsServiceGetTunnelSettingsHandler.ServeHTTP(w, r)
 		case SettingsServiceSetTunnelSettingsProcedure:
 			settingsServiceSetTunnelSettingsHandler.ServeHTTP(w, r)
+		case SettingsServiceGetPhoneAppConnectProcedure:
+			settingsServiceGetPhoneAppConnectHandler.ServeHTTP(w, r)
+		case SettingsServiceSetPhoneAppRemoteUrlProcedure:
+			settingsServiceSetPhoneAppRemoteUrlHandler.ServeHTTP(w, r)
 		case SettingsServiceCheckUpdateProcedure:
 			settingsServiceCheckUpdateHandler.ServeHTTP(w, r)
 		case SettingsServiceApplyUpdateProcedure:
@@ -696,6 +762,14 @@ func (UnimplementedSettingsServiceHandler) GetTunnelSettings(context.Context, *c
 
 func (UnimplementedSettingsServiceHandler) SetTunnelSettings(context.Context, *connect.Request[v1.SetTunnelSettingsRequest]) (*connect.Response[v1.SetTunnelSettingsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.SetTunnelSettings is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) GetPhoneAppConnect(context.Context, *connect.Request[v1.GetPhoneAppConnectRequest]) (*connect.Response[v1.GetPhoneAppConnectResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.GetPhoneAppConnect is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.SetPhoneAppRemoteUrl is not implemented"))
 }
 
 func (UnimplementedSettingsServiceHandler) CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error) {

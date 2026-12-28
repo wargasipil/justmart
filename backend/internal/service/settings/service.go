@@ -4,6 +4,7 @@
 package settings
 
 import (
+	"net"
 	"sync"
 	"time"
 
@@ -47,6 +48,12 @@ type SettingsService struct {
 	tunnelCfgToken  string
 	tunnelEnvSet    bool
 	tunnelEnvOff    bool
+
+	// Pengaturan ▸ Aplikasi HP (card JMF-QR): config server.host + port, and
+	// how the adapters are listed (nil = the real network; tests replace it).
+	listenHost string
+	listenPort int
+	netProbe   func() ([]NetAdapter, net.IP)
 }
 
 func NewSettingsService(db *gorm.DB) *SettingsService {

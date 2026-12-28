@@ -447,6 +447,7 @@ func provideSettingsService(
 		string(tunnel), cfg.CloudflareTunnelToken,
 		cfg.CloudflareTunnelFromEnv, cfg.CloudflareTunnelDisabledByEnv,
 	)
+	svc.SetListen(cfg.Server.Host, cfg.Server.Port)
 	return svc
 }
 
