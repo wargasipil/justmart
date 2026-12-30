@@ -500,6 +500,9 @@ enum ReceiptShareChannel {
   RECEIPT_SHARE_CHANNEL_UNSPECIFIED = 0;
   RECEIPT_SHARE_CHANNEL_WHATSAPP = 1;
   RECEIPT_SHARE_CHANNEL_BROWSER_PRINT = 2;
+  // The phone app printed it on the device's own Bluetooth printer (JMF14-S):
+  // logged as a print ("Struk dicetak lewat Bluetooth").
+  RECEIPT_SHARE_CHANNEL_BLUETOOTH = 3;
 }
 message RecordReceiptSharedRequest {
   string sale_id = 1;

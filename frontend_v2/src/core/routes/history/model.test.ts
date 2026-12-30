@@ -38,6 +38,20 @@ describe("Riwayat words", () => {
     expect(v.diff).toMatch(/total Rp\s?1\.250\.000 → Rp\s?1\.880\.000/);
   });
 
+  it("a receipt printed on the phone's Bluetooth printer says so @HIST-30", async () => {
+    let lang: "id" | "en" = "id";
+    const view = (detail: object) => eventView(i18n.t, lang, ev("sale.receipt_printed", detail)).title;
+    await i18n.changeLanguage("id");
+    expect(view({ channel: "BLUETOOTH", first: true })).toBe("Struk dicetak lewat Bluetooth");
+    expect(view({ channel: "BLUETOOTH", first: false })).toBe("Struk dicetak ulang lewat Bluetooth");
+    expect(view({ channel: "PRINTER", first: true })).toBe("Struk dicetak");
+    expect(view({ channel: "BROWSER_PRINT", first: false })).toBe("Struk dicetak ulang");
+    lang = "en";
+    await i18n.changeLanguage("en");
+    expect(view({ channel: "BLUETOOTH", first: true })).toBe("Receipt printed over Bluetooth");
+    expect(view({ channel: "BLUETOOTH", first: false })).toBe("Receipt printed again over Bluetooth");
+  });
+
   it("every logged action has its own title in id and en @HIST-28", async () => {
     const actions = [
       "po.created", "po.edited", "po.sent", "po.received", "po.receipt_cancelled", "po.receipt_replaced", "po.returned",

@@ -215,8 +215,16 @@ func TestV2Settings_ReceiptLogoNotForKasir(t *testing.T) {
 	san_e2e.Expect(p.TestID("logo-file")).ToHaveCount(0)
 	san_e2e.Expect(p.Text("Logo struk")).ToHaveCount(0)
 
-	// And the server refuses the Kasir's write and read.
+	// And the server refuses the Kasir's writes. Reading is open to the till
+	// roles (the phone app prints header, footer and logo on its own Bluetooth
+	// printer, card JMF14-S / SET-31).
 	c := s.Clients(tok)
+	if _, err := c.Settings.GetReceiptLogo(context.Background(), connect.NewRequest(&settingsv1.GetReceiptLogoRequest{})); err != nil {
+		t.Fatalf("GetReceiptLogo as a Kasir: %v, want it readable", err)
+	}
+	if _, err := c.Settings.GetReceiptSettings(context.Background(), connect.NewRequest(&settingsv1.GetReceiptSettingsRequest{})); err != nil {
+		t.Fatalf("GetReceiptSettings as a Kasir: %v, want it readable", err)
+	}
 	_, err := c.Settings.UploadReceiptLogo(context.Background(), connect.NewRequest(&settingsv1.UploadReceiptLogoRequest{Image: logoPNG(t)}))
 	if connect.CodeOf(err) != connect.CodePermissionDenied {
 		t.Fatalf("UploadReceiptLogo as a Kasir: %v, want PermissionDenied", err)

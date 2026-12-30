@@ -191,8 +191,11 @@ export function eventView(t: TFunction, lang: Lang, ev: Pick<DocumentEvent, "act
       };
     case "sale.voided":
       return { title: t(`${A}sale.voided`), detail: reason(d.reason), tone: "red" };
-    case "sale.receipt_printed":
-      return { title: d.first === false ? t(`${A}sale.reprinted`) : t(`${A}sale.printed`), detail: "", tone: "grey" };
+    case "sale.receipt_printed": {
+      // The phone app's own Bluetooth printer says so (card JMF14-S).
+      const bt = str(d.channel) === "BLUETOOTH" ? "Bluetooth" : "";
+      return { title: d.first === false ? t(`${A}sale.reprinted${bt}`) : t(`${A}sale.printed${bt}`), detail: "", tone: "grey" };
+    }
     case "sale.receipt_shared":
       return { title: t(`${A}sale.shared`), detail: "", tone: "grey" };
     case "sale.rx_attached":

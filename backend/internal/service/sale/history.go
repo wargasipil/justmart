@@ -194,6 +194,8 @@ func (s *SaleService) RecordReceiptShared(
 		channel = "WHATSAPP"
 	case posifacev1.ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_BROWSER_PRINT:
 		channel = "BROWSER_PRINT"
+	case posifacev1.ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_BLUETOOTH:
+		channel = "BLUETOOTH"
 	default:
 		return nil, errs.Required("sale.share_channel_required", "channel")
 	}
@@ -208,7 +210,7 @@ func (s *SaleService) RecordReceiptShared(
 		if !canOpenSale(caller, &sale) {
 			return errs.NotAllowed("sale.not_own", "view_sale")
 		}
-		if channel == "BROWSER_PRINT" {
+		if channel == "BROWSER_PRINT" || channel == "BLUETOOTH" {
 			return recordReceiptPrinted(ctx, tx, sale.ID, channel)
 		}
 		return recordSaleBy(tx, caller, sale.ID, history.SaleReceiptShared, history.D{"channel": channel})

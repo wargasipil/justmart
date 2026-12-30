@@ -70,10 +70,15 @@ service SettingsService {
   // GetReceiptSettings / SetReceiptSettings store the printed-receipt header
   // (shop name/address lines) + footer (closing lines). Multi-line strings, one
   // receipt line per text line. Seeded at boot from config.yaml printer.header/
-  // footer. Get is manager-tier; Set is owner-only.
+  // footer. Get is open to the managers AND the till roles (Kasir, Apoteker,
+  // Pelayan: the phone app prints the receipt over Bluetooth itself and needs
+  // the same header / footer, card JMF14-S); Set is owner-only.
   rpc GetReceiptSettings(GetReceiptSettingsRequest) returns (GetReceiptSettingsResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc SetReceiptSettings(SetReceiptSettingsRequest) returns (SetReceiptSettingsResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
@@ -85,11 +90,15 @@ service SettingsService {
   // at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
   // and stores those; the previews returned are exactly what prints. dry_run
   // converts without storing (the Pengaturan preview before Simpan). Whether
-  // it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
-  // GetReceiptSettings; Upload / Delete are owner-only.
+  // it prints is SetReceiptSettings.logo_enabled. Get has GetReceiptSettings'
+  // roles (managers + the till roles, for the phone's Bluetooth receipt);
+  // Upload / Delete are owner-only.
   rpc GetReceiptLogo(GetReceiptLogoRequest) returns (GetReceiptLogoResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
     option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
   }
   rpc UploadReceiptLogo(UploadReceiptLogoRequest) returns (UploadReceiptLogoResponse) {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;

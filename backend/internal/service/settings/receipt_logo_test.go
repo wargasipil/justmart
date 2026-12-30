@@ -176,5 +176,8 @@ func TestReceiptLogo_UploadGetDelete(t *testing.T) {
 	}
 	require.ElementsMatch(t, []string{"OWNER"}, roles(settingsifacev1connect.SettingsServiceUploadReceiptLogoProcedure))
 	require.ElementsMatch(t, []string{"OWNER"}, roles(settingsifacev1connect.SettingsServiceDeleteReceiptLogoProcedure))
-	require.ElementsMatch(t, []string{"OWNER", "PHARMACIST"}, roles(settingsifacev1connect.SettingsServiceGetReceiptLogoProcedure))
+	// Reading it is open to the till roles too: the phone app prints the logo on
+	// its own Bluetooth printer (card JMF14-S, SET-31).
+	require.ElementsMatch(t, []string{"OWNER", "PHARMACIST", "CASHIER", "APOTEKER", "WAITER"},
+		roles(settingsifacev1connect.SettingsServiceGetReceiptLogoProcedure))
 }

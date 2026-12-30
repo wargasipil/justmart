@@ -16,13 +16,10 @@ func (p *PurchaseOrders) GetPurchaseOrder(
 	if err != nil {
 		return nil, err
 	}
+	// orderToProto fills the same display fields the list carries (line names
+	// + SKUs, warehouse name, latest receipt), so the page needs no second lookup.
 	order, err := p.orderToProto(ctx, po)
 	if err != nil {
-		return nil, err
-	}
-	// The same display fields the list carries (line names + SKUs, warehouse
-	// name, latest receipt), so the order's page needs no second lookup.
-	if err := p.enrichList(ctx, []*purchasingifacev1.PurchaseOrder{order}); err != nil {
 		return nil, err
 	}
 	return connect.NewResponse(&purchasingifacev1.GetPurchaseOrderResponse{Order: order}), nil

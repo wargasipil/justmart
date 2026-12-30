@@ -121,7 +121,9 @@ type SettingsServiceClient interface {
 	// GetReceiptSettings / SetReceiptSettings store the printed-receipt header
 	// (shop name/address lines) + footer (closing lines). Multi-line strings, one
 	// receipt line per text line. Seeded at boot from config.yaml printer.header/
-	// footer. Get is manager-tier; Set is owner-only.
+	// footer. Get is open to the managers AND the till roles (Kasir, Apoteker,
+	// Pelayan: the phone app prints the receipt over Bluetooth itself and needs
+	// the same header / footer, card JMF14-S); Set is owner-only.
 	GetReceiptSettings(context.Context, *connect.Request[v1.GetReceiptSettingsRequest]) (*connect.Response[v1.GetReceiptSettingsResponse], error)
 	SetReceiptSettings(context.Context, *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error)
 	// The shop's receipt logo (card CF1): one logo for every branch, printed
@@ -130,8 +132,9 @@ type SettingsServiceClient interface {
 	// at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
 	// and stores those; the previews returned are exactly what prints. dry_run
 	// converts without storing (the Pengaturan preview before Simpan). Whether
-	// it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
-	// GetReceiptSettings; Upload / Delete are owner-only.
+	// it prints is SetReceiptSettings.logo_enabled. Get has GetReceiptSettings'
+	// roles (managers + the till roles, for the phone's Bluetooth receipt);
+	// Upload / Delete are owner-only.
 	GetReceiptLogo(context.Context, *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error)
 	UploadReceiptLogo(context.Context, *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error)
 	DeleteReceiptLogo(context.Context, *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error)
@@ -468,7 +471,9 @@ type SettingsServiceHandler interface {
 	// GetReceiptSettings / SetReceiptSettings store the printed-receipt header
 	// (shop name/address lines) + footer (closing lines). Multi-line strings, one
 	// receipt line per text line. Seeded at boot from config.yaml printer.header/
-	// footer. Get is manager-tier; Set is owner-only.
+	// footer. Get is open to the managers AND the till roles (Kasir, Apoteker,
+	// Pelayan: the phone app prints the receipt over Bluetooth itself and needs
+	// the same header / footer, card JMF14-S); Set is owner-only.
 	GetReceiptSettings(context.Context, *connect.Request[v1.GetReceiptSettingsRequest]) (*connect.Response[v1.GetReceiptSettingsResponse], error)
 	SetReceiptSettings(context.Context, *connect.Request[v1.SetReceiptSettingsRequest]) (*connect.Response[v1.SetReceiptSettingsResponse], error)
 	// The shop's receipt logo (card CF1): one logo for every branch, printed
@@ -477,8 +482,9 @@ type SettingsServiceHandler interface {
 	// at most 384 dots wide, 80 mm: 576; height capped at half that; dithered)
 	// and stores those; the previews returned are exactly what prints. dry_run
 	// converts without storing (the Pengaturan preview before Simpan). Whether
-	// it prints is SetReceiptSettings.logo_enabled. Get is manager-tier like
-	// GetReceiptSettings; Upload / Delete are owner-only.
+	// it prints is SetReceiptSettings.logo_enabled. Get has GetReceiptSettings'
+	// roles (managers + the till roles, for the phone's Bluetooth receipt);
+	// Upload / Delete are owner-only.
 	GetReceiptLogo(context.Context, *connect.Request[v1.GetReceiptLogoRequest]) (*connect.Response[v1.GetReceiptLogoResponse], error)
 	UploadReceiptLogo(context.Context, *connect.Request[v1.UploadReceiptLogoRequest]) (*connect.Response[v1.UploadReceiptLogoResponse], error)
 	DeleteReceiptLogo(context.Context, *connect.Request[v1.DeleteReceiptLogoRequest]) (*connect.Response[v1.DeleteReceiptLogoResponse], error)

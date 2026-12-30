@@ -3778,17 +3778,17 @@ const file_settings_iface_v1_settings_proto_rawDesc = "" +
 	"\x1fUPDATE_DOWNLOAD_FAILURE_STALLED\x10\x02\x12$\n" +
 	" UPDATE_DOWNLOAD_FAILURE_CHECKSUM\x10\x03\x12 \n" +
 	"\x1cUPDATE_DOWNLOAD_FAILURE_DISK\x10\x04\x12\"\n" +
-	"\x1eUPDATE_DOWNLOAD_FAILURE_SERVER\x10\x052\x86\x13\n" +
+	"\x1eUPDATE_DOWNLOAD_FAILURE_SERVER\x10\x052\x8c\x13\n" +
 	"\x0fSettingsService\x12d\n" +
 	"\vGetSettings\x12%.settings_iface.v1.GetSettingsRequest\x1a&.settings_iface.v1.GetSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
 	"\x0eUpdateSettings\x12(.settings_iface.v1.UpdateSettingsRequest\x1a).settings_iface.v1.UpdateSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12\x81\x01\n" +
 	"\x14GetBussinessSettings\x12..settings_iface.v1.GetBussinessSettingsRequest\x1a/.settings_iface.v1.GetBussinessSettingsResponse\"\b\x8a\xb5\x18\x04\x01\x02\x03\x04\x12b\n" +
 	"\vGetBranding\x12%.settings_iface.v1.GetBrandingRequest\x1a&.settings_iface.v1.GetBrandingResponse\"\x04\x80\xb5\x18\x01\x12m\n" +
 	"\x0eGetPrintTarget\x12(.settings_iface.v1.GetPrintTargetRequest\x1a).settings_iface.v1.GetPrintTargetResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12l\n" +
-	"\x0eSetPrintTarget\x12(.settings_iface.v1.SetPrintTargetRequest\x1a).settings_iface.v1.SetPrintTargetResponse\"\x05\x8a\xb5\x18\x01\x01\x12y\n" +
-	"\x12GetReceiptSettings\x12,.settings_iface.v1.GetReceiptSettingsRequest\x1a-.settings_iface.v1.GetReceiptSettingsResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12x\n" +
-	"\x12SetReceiptSettings\x12,.settings_iface.v1.SetReceiptSettingsRequest\x1a-.settings_iface.v1.SetReceiptSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12m\n" +
-	"\x0eGetReceiptLogo\x12(.settings_iface.v1.GetReceiptLogoRequest\x1a).settings_iface.v1.GetReceiptLogoResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12u\n" +
+	"\x0eSetPrintTarget\x12(.settings_iface.v1.SetPrintTargetRequest\x1a).settings_iface.v1.SetPrintTargetResponse\"\x05\x8a\xb5\x18\x01\x01\x12|\n" +
+	"\x12GetReceiptSettings\x12,.settings_iface.v1.GetReceiptSettingsRequest\x1a-.settings_iface.v1.GetReceiptSettingsResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12x\n" +
+	"\x12SetReceiptSettings\x12,.settings_iface.v1.SetReceiptSettingsRequest\x1a-.settings_iface.v1.SetReceiptSettingsResponse\"\x05\x8a\xb5\x18\x01\x01\x12p\n" +
+	"\x0eGetReceiptLogo\x12(.settings_iface.v1.GetReceiptLogoRequest\x1a).settings_iface.v1.GetReceiptLogoResponse\"\t\x8a\xb5\x18\x05\x01\x02\x03\x04\x05\x12u\n" +
 	"\x11UploadReceiptLogo\x12+.settings_iface.v1.UploadReceiptLogoRequest\x1a,.settings_iface.v1.UploadReceiptLogoResponse\"\x05\x8a\xb5\x18\x01\x01\x12u\n" +
 	"\x11DeleteReceiptLogo\x12+.settings_iface.v1.DeleteReceiptLogoRequest\x1a,.settings_iface.v1.DeleteReceiptLogoResponse\"\x05\x8a\xb5\x18\x01\x01\x12p\n" +
 	"\x0fGetPrintingInfo\x12).settings_iface.v1.GetPrintingInfoRequest\x1a*.settings_iface.v1.GetPrintingInfoResponse\"\x06\x8a\xb5\x18\x02\x01\x02\x12u\n" +

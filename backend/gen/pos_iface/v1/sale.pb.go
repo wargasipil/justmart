@@ -353,6 +353,9 @@ const (
 	ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_UNSPECIFIED   ReceiptShareChannel = 0
 	ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_WHATSAPP      ReceiptShareChannel = 1
 	ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_BROWSER_PRINT ReceiptShareChannel = 2
+	// The phone app printed it on the device's own Bluetooth printer (JMF14-S):
+	// logged as a print ("Struk dicetak lewat Bluetooth").
+	ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_BLUETOOTH ReceiptShareChannel = 3
 )
 
 // Enum value maps for ReceiptShareChannel.
@@ -361,11 +364,13 @@ var (
 		0: "RECEIPT_SHARE_CHANNEL_UNSPECIFIED",
 		1: "RECEIPT_SHARE_CHANNEL_WHATSAPP",
 		2: "RECEIPT_SHARE_CHANNEL_BROWSER_PRINT",
+		3: "RECEIPT_SHARE_CHANNEL_BLUETOOTH",
 	}
 	ReceiptShareChannel_value = map[string]int32{
 		"RECEIPT_SHARE_CHANNEL_UNSPECIFIED":   0,
 		"RECEIPT_SHARE_CHANNEL_WHATSAPP":      1,
 		"RECEIPT_SHARE_CHANNEL_BROWSER_PRINT": 2,
+		"RECEIPT_SHARE_CHANNEL_BLUETOOTH":     3,
 	}
 )
 
@@ -8746,11 +8751,12 @@ const file_pos_iface_v1_sale_proto_rawDesc = "" +
 	"\x1aKITCHEN_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19KITCHEN_STATUS_IN_KITCHEN\x10\x01\x12\x18\n" +
 	"\x14KITCHEN_STATUS_READY\x10\x02\x12\x19\n" +
-	"\x15KITCHEN_STATUS_SERVED\x10\x03*\x89\x01\n" +
+	"\x15KITCHEN_STATUS_SERVED\x10\x03*\xae\x01\n" +
 	"\x13ReceiptShareChannel\x12%\n" +
 	"!RECEIPT_SHARE_CHANNEL_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eRECEIPT_SHARE_CHANNEL_WHATSAPP\x10\x01\x12'\n" +
-	"#RECEIPT_SHARE_CHANNEL_BROWSER_PRINT\x10\x02*\xc9\x01\n" +
+	"#RECEIPT_SHARE_CHANNEL_BROWSER_PRINT\x10\x02\x12#\n" +
+	"\x1fRECEIPT_SHARE_CHANNEL_BLUETOOTH\x10\x03*\xc9\x01\n" +
 	"\x16PerformanceGranularity\x12'\n" +
 	"#PERFORMANCE_GRANULARITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPERFORMANCE_GRANULARITY_DAY\x10\x01\x12 \n" +

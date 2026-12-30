@@ -81,6 +81,8 @@
       "voided": "Draf dibatalkan",
       "printed": "Struk dicetak",
       "reprinted": "Struk dicetak ulang",
+      "printedBluetooth": "Struk dicetak lewat Bluetooth",
+      "reprintedBluetooth": "Struk dicetak ulang lewat Bluetooth",
       "shared": "Struk dikirim lewat WhatsApp",
       "rxAttached": "Dokumen dilampirkan",
       "rxDetached": "Dokumen dilepas",

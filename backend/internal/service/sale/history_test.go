@@ -177,6 +177,28 @@ func TestHistory_ReceiptReprintAndWhatsAppWho(t *testing.T) {
 	require.Len(t, saleEvents(t, f.svc, f.ctx, s.Id), 4)
 }
 
+// acceptance: HIST-29
+func TestHistory_ReceiptPrintedOverBluetooth(t *testing.T) {
+	t.Parallel()
+	f := newCreditFixture(t)
+	s := f.cashSale(t, 1, "")
+	kasirID, kasirCtx := person(t, f.db, "bt@hist.test", "Rina", "CASHIER")
+	// The Kasir's own sale: the phone app prints it on the device's printer.
+	require.NoError(t, f.db.Exec("UPDATE sales SET cashier_user_id = ? WHERE id = ?", kasirID, s.Id).Error)
+	for range 2 {
+		_, err := f.svc.RecordReceiptShared(kasirCtx, connect.NewRequest(&posifacev1.RecordReceiptSharedRequest{
+			SaleId: s.Id, Channel: posifacev1.ReceiptShareChannel_RECEIPT_SHARE_CHANNEL_BLUETOOTH,
+		}))
+		require.NoError(t, err)
+	}
+	evs := saleEvents(t, f.svc, f.ctx, s.Id)
+	require.Equal(t, []string{history.SaleCreated, history.SaleReceiptPrinted, history.SaleReceiptPrinted}, oldestFirst(evs))
+	require.Equal(t, kasirID, evs[0].ActorUserId)
+	require.Equal(t, "BLUETOOTH", evDetail(t, evs[0])["channel"])
+	require.Equal(t, false, evDetail(t, evs[0])["first"], "the second Bluetooth print reads \"dicetak ulang\"")
+	require.Equal(t, true, evDetail(t, evs[1])["first"])
+}
+
 // acceptance: HIST-17
 func TestHistory_PrescriptionAttachedWho(t *testing.T) {
 	t.Parallel()

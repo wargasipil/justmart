@@ -45,8 +45,11 @@ the column.
 - `SaleService.ListSaleEvents` (as GetSale: a Kasir/Apoteker only their own
   completed sale, plus open orders; WAITER as GetSale)
 - `SaleService.RecordReceiptShared{sale_id, channel}`: logs a receipt the
-  browser hands out itself (Kirim WA, a browser print). A server
-  `PrintReceipt` logs itself.
+  browser hands out itself (Kirim WA, a browser print) or the phone app
+  printed on the device's own Bluetooth printer (channel `BLUETOOTH`, card
+  JMF14-S: logged as `sale.receipt_printed` like any print, so the first /
+  again count is shared; the Riwayat reads "Struk dicetak lewat Bluetooth").
+  A server `PrintReceipt` logs itself.
 - `CreatePurchaseOrderRequest.copied_from_id` (Duplikat sends it: "PO dibuat
   dari salinan PO-x"), `VoidPurchaseOrderRequest.reason`.
 

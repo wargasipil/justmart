@@ -91,6 +91,10 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		"/pos_iface.v1.TableService/SplitBill",
 		"/pos_iface.v1.TableService/SplitEqual",
 		"/settings_iface.v1.SettingsService/GetCheckoutSettings",
+		// The receipt header / footer + logo the phone's Bluetooth receipt
+		// prints (card JMF14-S): reads only, Set stays the Pemilik's.
+		"/settings_iface.v1.SettingsService/GetReceiptLogo",
+		"/settings_iface.v1.SettingsService/GetReceiptSettings",
 	}, base...)
 	sort.Strings(waiter)
 	require.Equal(t, waiter, granted("WAITER"))

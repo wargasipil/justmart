@@ -92,10 +92,16 @@ func checkOrderEditable(tx *gorm.DB, po *model.PurchaseOrder) error {
 }
 
 // orderToProto converts one loaded order for a single-order response (Get and
-// the write RPCs) with its editable flag filled.
+// the write RPCs) with its editable flag filled and the same display fields
+// the list carries (line names + SKUs, warehouse name, latest receipt): the
+// phone app reads a line's SKU off the answer of Create / Update / Send too
+// (card JMF14-S). Called only after the write's transaction has committed.
 func (p *PurchaseOrders) orderToProto(ctx context.Context, po *model.PurchaseOrder) (*purchasingifacev1.PurchaseOrder, error) {
 	out := poToProto(po)
 	if err := markEditable(p.db.WithContext(ctx), out); err != nil {
+		return nil, err
+	}
+	if err := p.enrichList(ctx, []*purchasingifacev1.PurchaseOrder{out}); err != nil {
 		return nil, err
 	}
 	return out, nil

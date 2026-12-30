@@ -81,6 +81,8 @@
       "voided": "Draft cancelled",
       "printed": "Receipt printed",
       "reprinted": "Receipt printed again",
+      "printedBluetooth": "Receipt printed over Bluetooth",
+      "reprintedBluetooth": "Receipt printed again over Bluetooth",
       "shared": "Receipt sent by WhatsApp",
       "rxAttached": "Document attached",
       "rxDetached": "Document removed",
