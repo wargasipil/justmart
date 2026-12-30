@@ -60,6 +60,7 @@
     "skuPlaceholder": "Contoh: CET-010",
     "skuHint": "Dicetak sebagai barcode di label.",
     "noCategory": "Tanpa kategori",
+    "wholeGroup": "{{name}} (seluruh grup)",
     "archivedOption": "{{name}} (diarsipkan)",
     "unitsHint": "Baris pertama adalah satuan dasar untuk menghitung stok. Tiap kemasan lebih besar berisi sejumlah satuan dasar.",
     "unitRow": "baris {{n}}",

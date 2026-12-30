@@ -11,6 +11,10 @@ export interface ChoiceItem {
   hint?: ReactNode;
   disabled?: boolean;
   group?: string;
+  /** What the closed field shows once this item is chosen, when it differs
+   * from the menu text (a sub-category reads "Antibiotik" under its group's
+   * heading but "Obat keras › Antibiotik" in the field). */
+  selectedLabel?: string;
 }
 
 type RootStyle = Omit<
@@ -98,7 +102,7 @@ export function ChoiceSelect({
     () =>
       createListCollection({
         items: [...items],
-        itemToString: (i) => i.label,
+        itemToString: (i) => i.selectedLabel ?? i.label,
         itemToValue: (i) => inner(i.value),
         isItemDisabled: (i) => !!i.disabled,
       }),

@@ -60,6 +60,7 @@
     "skuPlaceholder": "For example: CET-010",
     "skuHint": "Printed as the barcode on labels.",
     "noCategory": "No category",
+    "wholeGroup": "{{name}} (whole group)",
     "archivedOption": "{{name}} (archived)",
     "unitsHint": "The first row is the base unit stock is counted in. Each larger pack holds a number of base units.",
     "unitRow": "row {{n}}",
