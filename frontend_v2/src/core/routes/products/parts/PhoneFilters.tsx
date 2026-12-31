@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Category } from "@gen/inventory_iface/v1/category_pb";
 
-import { categoryTree } from "../categories";
+import { categoryChoices, categoryTree } from "../categories";
 import type { StockUnitGroup, StockUnitsByBase } from "../model/stockUnit";
 import { filterCount, noPanelFilter, type PanelFilter } from "./FilterButton";
 import { ChoiceSelect } from "../../../components/ChoiceSelect";
@@ -77,10 +77,7 @@ export function PhoneFilters({ filter, categories, onChange, groups, stockUnits,
           testId="sheet-category"
           items={[
             { value: "", label: t("v2.products.filter.allCategories") },
-            ...tree.flatMap(({ group, subs }) => [
-              { value: group.id, label: t("v2.products.filter.wholeGroup", { name: group.label }), group: group.label },
-              ...subs.map((s) => ({ value: s.id, label: s.label, group: group.label })),
-            ]),
+            ...categoryChoices(tree, { wholeGroup: (name) => t("v2.products.filter.wholeGroup", { name }) }),
           ]}
         />
       </DataTable.FilterSheetSection>

@@ -2,7 +2,7 @@ import { Flex, Input, SimpleGrid } from "@chakra-ui/react";
 import { FormPage } from "@wargasipil/san-ui-kit";
 import { useTranslation } from "react-i18next";
 
-import { categoryTree } from "../categories";
+import { categoryChoices, categoryTree } from "../categories";
 import { errorsIn } from "./checks";
 import { FormField } from "./FormField";
 import { type PhotoState, withCategory } from "./form";
@@ -55,19 +55,12 @@ export function InfoSection(props: InfoSectionProps) {
               onChange={(v) => onChange(withCategory(form, v, categories, pharmacy))}
               items={[
                 { value: "", label: t("v2.products.form.noCategory") },
-                ...tree.flatMap(({ group, subs }) => [
-                  {
-                    value: group.id,
-                    label: group.archived ? t("v2.products.form.archivedOption", { name: group.label }) : group.label,
-                    disabled: group.archived && group.id !== form.categoryId,
-                    group: group.label,
-                  },
-                  ...subs.map((s) => ({
-                    value: s.id,
-                    label: s.archived ? t("v2.products.form.archivedOption", { name: s.label }) : s.label,
-                    group: group.label,
-                  })),
-                ]),
+                ...categoryChoices(tree, {
+                  wholeGroup: (name) => t("v2.products.form.wholeGroup", { name }),
+                  groupSelected: (name) => name,
+                  archived: (name) => t("v2.products.form.archivedOption", { name }),
+                  keep: form.categoryId,
+                }),
               ]}
             />
           </FormField>

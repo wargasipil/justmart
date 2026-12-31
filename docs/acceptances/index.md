@@ -29,7 +29,7 @@
 | [app/ship](app/ship.md) | 9 | 0 | 0 | 0 | 9 |
 | [app/updates](app/updates.md) | 29 | 0 | 0 | 0 | 29 |
 | [app/upgrade](app/upgrade.md) | 12 | 0 | 0 | 0 | 12 |
-| [components/choice-select](components/choice-select.md) | 4 | 0 | 0 | 0 | 4 |
+| [components/choice-select](components/choice-select.md) | 9 | 0 | 0 | 0 | 9 |
 | [components/warehouse-select](components/warehouse-select.md) | 1 | 0 | 0 | 0 | 1 |
 | [devtools/justdev](devtools/justdev.md) | 12 | 0 | 0 | 0 | 12 |
 | [finance/keuangan](finance/keuangan.md) | 63 | 0 | 0 | 0 | 63 |
@@ -54,4 +54,4 @@
 | [user/password-reset](user/password-reset.md) | 6 | 0 | 0 | 0 | 6 |
 | [user/profile](user/profile.md) | 13 | 0 | 0 | 0 | 13 |
 | [user/roles](user/roles.md) | 5 | 0 | 0 | 0 | 5 |
-| **Total** | **911** | **0** | **0** | **1** | **912** |
+| **Total** | **916** | **0** | **0** | **1** | **917** |
