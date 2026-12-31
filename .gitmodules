@@ -1,0 +1,4 @@
+[submodule "flutter"]
+	path = flutter
+	url = https://github.com/wargasipil/justmart_flutter.git
+	branch = main
