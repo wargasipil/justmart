@@ -35,6 +35,7 @@ export const setKeys = {
   connectors: ["settings", "connectors"] as const,
   tunnel: ["settings", "tunnel"] as const,
   phone: ["settings", "phoneApp"] as const,
+  phoneUpdate: ["settings", "phoneAppUpdate"] as const,
   update: ["settings", "update"] as const,
   backups: (page: number) => ["settings", "backups", page] as const,
   backupInfo: ["settings", "backups", "info"] as const,
@@ -213,6 +214,25 @@ export function useSetPhoneRemote() {
     mutationFn: (remoteUrl: string) => settingsClient.setPhoneAppRemoteUrl({ remoteUrl }),
     meta: { silentError: true },
     onSuccess: () => qc.invalidateQueries({ queryKey: setKeys.phone }),
+  });
+}
+
+// The phone app's newest release (card JMF17): GitHub app-vX.Y.Z or the APK
+// copy in the shop's install folder; "Periksa lagi" skips the server's cache.
+export function usePhoneAppUpdate() {
+  return useQuery({
+    queryKey: setKeys.phoneUpdate,
+    queryFn: () => settingsClient.getPhoneAppUpdate({}),
+    meta: { silentError: true },
+  });
+}
+
+export function usePhoneAppRecheck() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => settingsClient.getPhoneAppUpdate({ force: true }),
+    onSuccess: (res) => qc.setQueryData(setKeys.phoneUpdate, res),
+    meta: { silentError: true },
   });
 }
 

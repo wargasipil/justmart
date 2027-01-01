@@ -30,6 +30,23 @@ type Info struct {
 	Checked         bool
 	AssetURL        string // the justmart-portable-*.zip download URL
 	ChecksumURL     string // its *.sha256 download URL
+	// Assets lists every file of the release (the phone app picks its APKs
+	// from it, card JMF17). From the API: name, URL and size; from the
+	// github.com fallback: only the names Source.WebAssetNames gives.
+	Assets []Asset
+}
+
+// Asset is one downloadable file of a release.
+type Asset struct {
+	Name string
+	URL  string
+	Size int64 // 0 = not known
+}
+
+// VersionFromTag is the version a release tag names: "v2.1.0" -> "2.1.0", and
+// the phone app's "app-v1.1.0" -> "1.1.0" (card JMF17).
+func VersionFromTag(tag string) string {
+	return strings.TrimPrefix(strings.TrimPrefix(strings.TrimSpace(tag), "app-"), "v")
 }
 
 type ghRelease struct {
@@ -40,6 +57,7 @@ type ghRelease struct {
 	Assets      []struct {
 		Name               string `json:"name"`
 		BrowserDownloadURL string `json:"browser_download_url"`
+		Size               int64  `json:"size"`
 	} `json:"assets"`
 }
 
@@ -84,13 +102,14 @@ func Check(ctx context.Context, client *http.Client, apiBase, repo, current stri
 	}
 
 	info.Checked = true
-	info.Latest = strings.TrimPrefix(strings.TrimSpace(rel.TagName), "v")
+	info.Latest = VersionFromTag(rel.TagName)
 	info.ReleaseNotes = rel.Body
 	info.ReleaseURL = rel.HTMLURL
 	if !rel.PublishedAt.IsZero() {
 		info.PublishedAt = rel.PublishedAt.Unix()
 	}
 	for _, a := range rel.Assets {
+		info.Assets = append(info.Assets, Asset{Name: a.Name, URL: a.BrowserDownloadURL, Size: a.Size})
 		name := strings.ToLower(a.Name)
 		switch {
 		case strings.HasSuffix(name, ".sha256"):
@@ -135,6 +154,10 @@ func compareVersions(a, b string) (int, bool) {
 	}
 	return 0, true
 }
+
+// CompareVersions is compareVersions for other packages (the phone app's
+// releases, card JMF17): +1 / 0 / -1, ok=false when either is not a version.
+func CompareVersions(a, b string) (int, bool) { return compareVersions(a, b) }
 
 func parseVersion(s string) ([]int, bool) {
 	s = strings.TrimPrefix(strings.TrimSpace(s), "v")

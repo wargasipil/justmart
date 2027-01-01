@@ -102,6 +102,10 @@ type Source struct {
 	WebBase    string
 	Repo       string
 	RetryDelay time.Duration // 0 = DefaultRetryDelay
+	// WebAssetNames names the files a release holds by convention, for the
+	// github.com fallback, which sees only the tag (card JMF17: the phone
+	// app's APKs). nil = the server's portable zip only.
+	WebAssetNames func(version string) []string
 }
 
 // Lookup is the robust check every caller uses: the API once, once more after
@@ -194,7 +198,7 @@ func checkWeb(ctx context.Context, client *http.Client, src Source, current stri
 		return info, &CheckError{Reason: ReasonNotFound, Status: resp.StatusCode, Err: fmt.Errorf("redirect names no tag: %s", loc)}
 	}
 	tag := strings.Trim(loc.Path[i+len(marker):], "/")
-	latest := strings.TrimPrefix(tag, "v")
+	latest := VersionFromTag(tag)
 	if _, ok := parseVersion(latest); !ok {
 		return info, &CheckError{Reason: ReasonServer, Status: resp.StatusCode, Err: fmt.Errorf("redirect tag %q is not a version", tag)}
 	}
@@ -204,6 +208,11 @@ func checkWeb(ctx context.Context, client *http.Client, src Source, current stri
 	info.ReleaseURL = loc.String()
 	info.AssetURL = fmt.Sprintf("%s/download/%s/justmart-portable-%s.zip", base, url.PathEscape(tag), latest)
 	info.ChecksumURL = info.AssetURL + ".sha256"
+	if src.WebAssetNames != nil {
+		for _, name := range src.WebAssetNames(latest) {
+			info.Assets = append(info.Assets, Asset{Name: name, URL: fmt.Sprintf("%s/download/%s/%s", base, url.PathEscape(tag), name)})
+		}
+	}
 	if cmp, ok := compareVersions(info.Latest, current); ok && cmp > 0 {
 		info.UpdateAvailable = true
 	}

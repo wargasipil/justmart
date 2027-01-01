@@ -6,9 +6,10 @@ import { useTranslation } from "react-i18next";
 import { ChoiceSelect } from "../../../components/ChoiceSelect";
 import { describeError } from "../../../lib/errors";
 import { notify } from "../../../lib/notify";
-import { chosenLan, phonePayload, phoneQrMarkup } from "../phoneApp";
+import { chosenLan, phoneDownloadBase, phonePayload, phoneQrMarkup } from "../phoneApp";
 import { usePhoneApp, useSetPhoneRemote } from "../queries";
 import { K } from "./Controls";
+import { PhoneAppDownload } from "./PhoneAppDownload";
 
 // CopyButton copies one address (Chakra Clipboard; the icon turns into a
 // check for a moment).
@@ -52,7 +53,8 @@ function Address({ value, copyLabel, testId }: { value: string; copyLabel: strin
 // shop's server, the shop name, the LAN address (a choice when the PC has
 // several; the QR follows it), the remote address (saved with its own button),
 // and a warning when the server listens on 127.0.0.1 only. The QR never
-// carries a password or token (docs/mobile-app.md).
+// carries a password or token (docs/mobile-app.md). Below it, the app itself
+// (card JMF17): the newest version, its download link and a QR of the link.
 export function PhoneAppSection({ onOpenRemote }: { onOpenRemote(): void }) {
   const { t } = useTranslation();
   const k = `${K}ph.`;
@@ -223,6 +225,7 @@ export function PhoneAppSection({ onOpenRemote }: { onOpenRemote(): void }) {
           </Stack>
         </Flex>
       </SettingsPage.Card>
+      <PhoneAppDownload base={phoneDownloadBase(info, ip, window.location.origin)} />
     </>
   );
 }

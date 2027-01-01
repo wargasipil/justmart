@@ -81,6 +81,9 @@ const (
 	// SettingsServiceSetPhoneAppRemoteUrlProcedure is the fully-qualified name of the SettingsService's
 	// SetPhoneAppRemoteUrl RPC.
 	SettingsServiceSetPhoneAppRemoteUrlProcedure = "/settings_iface.v1.SettingsService/SetPhoneAppRemoteUrl"
+	// SettingsServiceGetPhoneAppUpdateProcedure is the fully-qualified name of the SettingsService's
+	// GetPhoneAppUpdate RPC.
+	SettingsServiceGetPhoneAppUpdateProcedure = "/settings_iface.v1.SettingsService/GetPhoneAppUpdate"
 	// SettingsServiceCheckUpdateProcedure is the fully-qualified name of the SettingsService's
 	// CheckUpdate RPC.
 	SettingsServiceCheckUpdateProcedure = "/settings_iface.v1.SettingsService/CheckUpdate"
@@ -161,6 +164,15 @@ type SettingsServiceClient interface {
 	// outside (the Cloudflare tunnel's public hostname, which the server cannot
 	// know: a token tunnel keeps it in Cloudflare). "" clears it.
 	SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error)
+	// GetPhoneAppUpdate tells the Justmart phone app (and Pengaturan ▸ Aplikasi
+	// HP) the newest app release (card JMF17): GitHub releases `app-vX.Y.Z` of
+	// the public repo wargasipil/justmart_flutter, asked by THIS server (the
+	// phone never calls GitHub) through the same cache as CheckUpdate (30 min
+	// ok / 2 min failed, force = Periksa lagi), plus an APK copy in the shop's
+	// install folder (`app/justmart-X.Y.Z-<abi>.apk`, served at
+	// /app/justmart.apk) that works with no internet. Every signed-in role may
+	// read it: every role uses the phone app.
+	GetPhoneAppUpdate(context.Context, *connect.Request[v1.GetPhoneAppUpdateRequest]) (*connect.Response[v1.GetPhoneAppUpdateResponse], error)
 	// CheckUpdate reports the running build version + the latest GitHub release
 	// (autoupdater, portable Windows flavor). OWNER-only.
 	CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error)
@@ -285,6 +297,12 @@ func NewSettingsServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(settingsServiceMethods.ByName("SetPhoneAppRemoteUrl")),
 			connect.WithClientOptions(opts...),
 		),
+		getPhoneAppUpdate: connect.NewClient[v1.GetPhoneAppUpdateRequest, v1.GetPhoneAppUpdateResponse](
+			httpClient,
+			baseURL+SettingsServiceGetPhoneAppUpdateProcedure,
+			connect.WithSchema(settingsServiceMethods.ByName("GetPhoneAppUpdate")),
+			connect.WithClientOptions(opts...),
+		),
 		checkUpdate: connect.NewClient[v1.CheckUpdateRequest, v1.CheckUpdateResponse](
 			httpClient,
 			baseURL+SettingsServiceCheckUpdateProcedure,
@@ -336,6 +354,7 @@ type settingsServiceClient struct {
 	setTunnelSettings    *connect.Client[v1.SetTunnelSettingsRequest, v1.SetTunnelSettingsResponse]
 	getPhoneAppConnect   *connect.Client[v1.GetPhoneAppConnectRequest, v1.GetPhoneAppConnectResponse]
 	setPhoneAppRemoteUrl *connect.Client[v1.SetPhoneAppRemoteUrlRequest, v1.SetPhoneAppRemoteUrlResponse]
+	getPhoneAppUpdate    *connect.Client[v1.GetPhoneAppUpdateRequest, v1.GetPhoneAppUpdateResponse]
 	checkUpdate          *connect.Client[v1.CheckUpdateRequest, v1.CheckUpdateResponse]
 	applyUpdate          *connect.Client[v1.ApplyUpdateRequest, v1.ApplyUpdateResponse]
 	revertUpdate         *connect.Client[v1.RevertUpdateRequest, v1.RevertUpdateResponse]
@@ -421,6 +440,11 @@ func (c *settingsServiceClient) GetPhoneAppConnect(ctx context.Context, req *con
 // SetPhoneAppRemoteUrl calls settings_iface.v1.SettingsService.SetPhoneAppRemoteUrl.
 func (c *settingsServiceClient) SetPhoneAppRemoteUrl(ctx context.Context, req *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error) {
 	return c.setPhoneAppRemoteUrl.CallUnary(ctx, req)
+}
+
+// GetPhoneAppUpdate calls settings_iface.v1.SettingsService.GetPhoneAppUpdate.
+func (c *settingsServiceClient) GetPhoneAppUpdate(ctx context.Context, req *connect.Request[v1.GetPhoneAppUpdateRequest]) (*connect.Response[v1.GetPhoneAppUpdateResponse], error) {
+	return c.getPhoneAppUpdate.CallUnary(ctx, req)
 }
 
 // CheckUpdate calls settings_iface.v1.SettingsService.CheckUpdate.
@@ -511,6 +535,15 @@ type SettingsServiceHandler interface {
 	// outside (the Cloudflare tunnel's public hostname, which the server cannot
 	// know: a token tunnel keeps it in Cloudflare). "" clears it.
 	SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error)
+	// GetPhoneAppUpdate tells the Justmart phone app (and Pengaturan ▸ Aplikasi
+	// HP) the newest app release (card JMF17): GitHub releases `app-vX.Y.Z` of
+	// the public repo wargasipil/justmart_flutter, asked by THIS server (the
+	// phone never calls GitHub) through the same cache as CheckUpdate (30 min
+	// ok / 2 min failed, force = Periksa lagi), plus an APK copy in the shop's
+	// install folder (`app/justmart-X.Y.Z-<abi>.apk`, served at
+	// /app/justmart.apk) that works with no internet. Every signed-in role may
+	// read it: every role uses the phone app.
+	GetPhoneAppUpdate(context.Context, *connect.Request[v1.GetPhoneAppUpdateRequest]) (*connect.Response[v1.GetPhoneAppUpdateResponse], error)
 	// CheckUpdate reports the running build version + the latest GitHub release
 	// (autoupdater, portable Windows flavor). OWNER-only.
 	CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error)
@@ -631,6 +664,12 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 		connect.WithSchema(settingsServiceMethods.ByName("SetPhoneAppRemoteUrl")),
 		connect.WithHandlerOptions(opts...),
 	)
+	settingsServiceGetPhoneAppUpdateHandler := connect.NewUnaryHandler(
+		SettingsServiceGetPhoneAppUpdateProcedure,
+		svc.GetPhoneAppUpdate,
+		connect.WithSchema(settingsServiceMethods.ByName("GetPhoneAppUpdate")),
+		connect.WithHandlerOptions(opts...),
+	)
 	settingsServiceCheckUpdateHandler := connect.NewUnaryHandler(
 		SettingsServiceCheckUpdateProcedure,
 		svc.CheckUpdate,
@@ -695,6 +734,8 @@ func NewSettingsServiceHandler(svc SettingsServiceHandler, opts ...connect.Handl
 			settingsServiceGetPhoneAppConnectHandler.ServeHTTP(w, r)
 		case SettingsServiceSetPhoneAppRemoteUrlProcedure:
 			settingsServiceSetPhoneAppRemoteUrlHandler.ServeHTTP(w, r)
+		case SettingsServiceGetPhoneAppUpdateProcedure:
+			settingsServiceGetPhoneAppUpdateHandler.ServeHTTP(w, r)
 		case SettingsServiceCheckUpdateProcedure:
 			settingsServiceCheckUpdateHandler.ServeHTTP(w, r)
 		case SettingsServiceApplyUpdateProcedure:
@@ -776,6 +817,10 @@ func (UnimplementedSettingsServiceHandler) GetPhoneAppConnect(context.Context, *
 
 func (UnimplementedSettingsServiceHandler) SetPhoneAppRemoteUrl(context.Context, *connect.Request[v1.SetPhoneAppRemoteUrlRequest]) (*connect.Response[v1.SetPhoneAppRemoteUrlResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.SetPhoneAppRemoteUrl is not implemented"))
+}
+
+func (UnimplementedSettingsServiceHandler) GetPhoneAppUpdate(context.Context, *connect.Request[v1.GetPhoneAppUpdateRequest]) (*connect.Response[v1.GetPhoneAppUpdateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("settings_iface.v1.SettingsService.GetPhoneAppUpdate is not implemented"))
 }
 
 func (UnimplementedSettingsServiceHandler) CheckUpdate(context.Context, *connect.Request[v1.CheckUpdateRequest]) (*connect.Response[v1.CheckUpdateResponse], error) {

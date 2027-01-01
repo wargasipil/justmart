@@ -38,6 +38,8 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 	// Cetak ulang), the stations it filters by, an order's tickets and the void
 	// log (every role sees it). Never a sale, never money.
 	base := []string{
+		// Every role uses the phone app and is told of its new versions (JMF17).
+		"/settings_iface.v1.SettingsService/GetPhoneAppUpdate",
 		"/warehouse_iface.v1.WarehouseService/ListUserWarehouses",
 		"/warehouse_iface.v1.WarehouseService/SetDefaultWarehouse",
 	}
@@ -50,8 +52,9 @@ func TestRestaurantRolesPolicy_OnlyWhatTheyAreGiven(t *testing.T) {
 		"/pos_iface.v1.KitchenService/ReopenTicket",
 		"/pos_iface.v1.KitchenService/ReprintTicket",
 		"/pos_iface.v1.KitchenService/StrikeLine",
-		base[0], base[1],
 	}
+	want = append(want, base...)
+	sort.Strings(want)
 	require.Equal(t, want, granted("KITCHEN"))
 	// Pelayan (Meja, card R7): the floor (tables, bills on them, split, move,
 	// merge, Minta bill), the menu the phone order screen reads, and the

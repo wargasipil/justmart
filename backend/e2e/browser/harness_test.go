@@ -311,6 +311,9 @@ type Shop struct {
 	// Settings is the shop's SettingsService, for the rare test that stands
 	// in the server PC's network (Pengaturan ▸ Aplikasi HP).
 	Settings *settingssvc.SettingsService
+	// PhoneAppDir is the shop's phone-app folder (config phone_app.dir, card
+	// JMF17): an APK put here is offered and served at /app/justmart.apk.
+	PhoneAppDir string
 }
 
 // NewShop boots a shop for t and stops it when t ends.
@@ -357,6 +360,9 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		"backup:", "  directory: " + yaml(filepath.Join(dir, "backups")),
 		"events:", "  dir: " + yaml(filepath.Join(dir, "events")),
 		strings.Join(updateCfg, "\n"),
+		// The phone app's APK copies (card JMF17): the shop's own folder,
+		// never one next to the test binary.
+		"phone_app:", "  dir: " + yaml(filepath.Join(dir, "app")),
 		"business:", "  type: " + sc.business, "",
 	}, "\n")
 	if sc.legacyUI != nil {
@@ -406,7 +412,8 @@ func NewShop(t *testing.T, opts ...ShopOption) *Shop {
 		cleanup()
 	})
 
-	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db"), Business: sc.business, Settings: app.Settings}
+	s := &Shop{URL: "http://" + ln.Addr().String(), Lang: "en", DBPath: filepath.Join(dir, "justmart.db"), Business: sc.business, Settings: app.Settings,
+		PhoneAppDir: filepath.Join(dir, "app")}
 	if sc.build == buildV2 {
 		s.Lang = "id"
 	}

@@ -110,3 +110,13 @@ backup:
   # bundled next to the justmart executable (used on bare-metal Windows dev).
   # Empty => <UserCacheDir>/justmart/pgtools. Override with JUSTMART_PG_TOOLS_DIR.
   # pg_tools_dir: ""
+
+# The Justmart phone app (Android APK). The server tells the app when a newer
+# version exists (GitHub releases app-vX.Y.Z of the repo below; update.disabled
+# turns that off too) and hands out APK copies put in `dir` at
+# http://<this PC>:<port>/app/justmart.apk, so phones on the shop Wi-Fi can
+# install with no internet. Empty dir = the `app` folder next to justmart.exe.
+# File names: justmart-X.Y.Z-arm64.apk, justmart-X.Y.Z-armeabi-v7a.apk.
+# phone_app:
+#   repo: wargasipil/justmart_flutter
+#   dir: ""

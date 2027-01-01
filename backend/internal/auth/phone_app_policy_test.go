@@ -22,3 +22,14 @@ func TestPhoneAppPolicy_OwnerOnly(t *testing.T) {
 		require.ElementsMatch(t, []string{"OWNER"}, roles(p), name)
 	}
 }
+
+// The phone app's update notice (card JMF17) is read by every signed-in role
+// (each uses the app); it is not public: a sign-in is needed.
+// acceptance: SET-35
+func TestPhoneAppPolicy_UpdateEveryRole(t *testing.T) {
+	t.Parallel()
+	p, ok := auth.BuildPolicy()["/settings_iface.v1.SettingsService/GetPhoneAppUpdate"]
+	require.True(t, ok)
+	require.False(t, p.Public)
+	require.ElementsMatch(t, []string{"OWNER", "PHARMACIST", "CASHIER", "APOTEKER", "WAITER", "KITCHEN"}, roles(p))
+}

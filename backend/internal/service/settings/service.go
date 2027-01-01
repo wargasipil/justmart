@@ -54,10 +54,29 @@ type SettingsService struct {
 	listenHost string
 	listenPort int
 	netProbe   func() ([]NetAdapter, net.IP)
+
+	// The phone app's releases (card JMF17): its GitHub repo, the install
+	// folder's APK copies, and its own release cache (the server's CheckUpdate
+	// keeps another one: two repos).
+	phoneRepo      string
+	phoneDir       string
+	phoneAPIBase   string // "" = updateAPIBase
+	phoneWebBase   string // "" = updateWebBase
+	phoneCacheOnce sync.Once
+	phoneCache     *update.Cache
 }
 
 func NewSettingsService(db *gorm.DB) *SettingsService {
 	return &SettingsService{db: db, updateAPIBase: "https://api.github.com", updateWebBase: "https://github.com"}
+}
+
+// SetPhoneApp records where the phone app's releases come from (config
+// phone_app). Called once from serve.go.
+func (s *SettingsService) SetPhoneApp(cfg config.PhoneApp) {
+	s.phoneRepo = cfg.Repo
+	s.phoneDir = cfg.Dir
+	s.phoneAPIBase = cfg.APIBase
+	s.phoneWebBase = cfg.WebBase
 }
 
 // SetConnectorMode records the configured print mode (config connector.mode) so

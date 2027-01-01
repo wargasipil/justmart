@@ -3,9 +3,9 @@ import { Resvg } from "@resvg/resvg-js";
 import jsQR from "jsqr";
 import { describe, expect, it } from "vitest";
 
-import { GetPhoneAppConnectResponseSchema, PhoneLanAddressSchema } from "@gen/settings_iface/v1/settings_pb";
+import { GetPhoneAppConnectResponseSchema, GetPhoneAppUpdateResponseSchema, PhoneLanAddressSchema } from "@gen/settings_iface/v1/settings_pb";
 
-import { chosenLan, phonePayload, phoneQrMarkup } from "./phoneApp";
+import { chosenLan, phoneDownloadBase, phoneDownloadLink, phonePayload, phoneQrMarkup } from "./phoneApp";
 
 // Pengaturan ▸ Aplikasi HP (card JMF-QR): the QR on screen must read back as
 // exactly the payload the server built (docs/mobile-app.md). The SVG the
@@ -51,5 +51,39 @@ describe("phone app QR", () => {
 
     // No address at all: no QR.
     expect(phoneQrMarkup(phonePayload(create(GetPhoneAppConnectResponseSchema, {}), ""))).toBe("");
+  });
+});
+
+// The app's download link (card JMF17): the server's own APK copy is a path on
+// this server, handed out on the address phones reach (the chosen LAN address
+// first); a GitHub link goes out as it is; the QR reads back as the link.
+describe("phone app download link", () => {
+  const onServer = create(GetPhoneAppUpdateResponseSchema, { latestVersion: "1.2.0", downloadUrl: "/app/justmart.apk", downloadOnServer: true });
+  const github = create(GetPhoneAppUpdateResponseSchema, {
+    latestVersion: "1.2.0",
+    downloadUrl: "https://github.com/wargasipil/justmart_flutter/releases/download/app-v1.2.0/justmart-1.2.0-arm64.apk",
+  });
+
+  it("joins the server's copy to the chosen address and the QR decodes to it @SET-37", () => {
+    const base = phoneDownloadBase(info, "", "http://localhost:8080");
+    expect(base).toBe("http://192.168.1.10:8080");
+    expect(phoneDownloadLink(onServer, base)).toBe("http://192.168.1.10:8080/app/justmart.apk");
+    expect(phoneDownloadLink(onServer, phoneDownloadBase(info, "10.0.0.7", ""))).toBe("http://10.0.0.7:8080/app/justmart.apk");
+    expect(decode(phoneQrMarkup(phoneDownloadLink(onServer, base)))).toBe("http://192.168.1.10:8080/app/justmart.apk");
+
+    const remoteOnly = create(GetPhoneAppConnectResponseSchema, { remoteUrl: "https://apotek-sehat.example.com", payload: "x" });
+    expect(phoneDownloadLink(onServer, phoneDownloadBase(remoteOnly, "", "http://localhost:8080"))).toBe(
+      "https://apotek-sehat.example.com/app/justmart.apk",
+    );
+    expect(phoneDownloadBase(undefined, "", "http://localhost:8080/")).toBe("http://localhost:8080/");
+    expect(phoneDownloadLink(onServer, "http://localhost:8080/")).toBe("http://localhost:8080/app/justmart.apk");
+  });
+
+  it("hands out a GitHub link as it is, and nothing when there is none @SET-37", () => {
+    expect(phoneDownloadLink(github, "http://192.168.1.10:8080")).toBe(github.downloadUrl);
+    expect(decode(phoneQrMarkup(phoneDownloadLink(github, "")))).toBe(github.downloadUrl);
+    expect(phoneDownloadLink(create(GetPhoneAppUpdateResponseSchema, {}), "http://x")).toBe("");
+    expect(phoneDownloadLink(undefined, "http://x")).toBe("");
+    expect(phoneQrMarkup("")).toBe("");
   });
 });

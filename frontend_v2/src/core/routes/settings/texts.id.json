@@ -277,7 +277,21 @@
     "saveFailed": "Alamat tidak disimpan",
     "copy": "Salin {{what}}",
     "copied": "Disalin",
-    "loopback": "Server hanya mendengarkan 127.0.0.1: HP tidak bisa terhubung. Ubah {{key}} di config.yaml."
+    "loopback": "Server hanya mendengarkan 127.0.0.1: HP tidak bisa terhubung. Ubah {{key}} di config.yaml.",
+    "appTitle": "Aplikasi Justmart untuk HP",
+    "appText": "Bagikan aplikasi ke staf: mereka memindai QR ini dengan kamera HP untuk mengunduhnya, lalu memasangnya.",
+    "appQrLabel": "QR unduhan aplikasi Justmart",
+    "appLatest": "Versi terbaru",
+    "appReleased": "dirilis {{date}}",
+    "appFrom": "Sumber",
+    "appFromServer": "Server toko ini: HP di Wi-Fi toko tidak perlu internet",
+    "appFromGitHub": "GitHub: HP perlu internet",
+    "appLink": "Tautan unduhan",
+    "appDownload": "Unduh",
+    "appCheck": "Periksa lagi",
+    "appNone": "Belum ada versi aplikasi yang bisa diunduh.",
+    "appDisabled": "Pemeriksaan versi aplikasi dimatikan (update.disabled di config.yaml).",
+    "appCopyHint": "Agar HP di Wi-Fi toko bisa mengunduh tanpa internet, taruh file APK (misalnya justmart-{{v}}-arm64.apk) di folder app di samping justmart.exe."
   },
   "err": {
     "titleLong": "Paling banyak {{n}} karakter",

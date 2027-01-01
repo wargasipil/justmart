@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file settings_iface/v1/settings.proto.
  */
 export const file_settings_iface_v1_settings: GenFile = /*@__PURE__*/
-  fileDesc("CiBzZXR0aW5nc19pZmFjZS92MS9zZXR0aW5ncy5wcm90bxIRc2V0dGluZ3NfaWZhY2UudjEirQEKCFNldHRpbmdzEhsKE2xvd19zdG9ja190aHJlc2hvbGQYASABKAUSEQoJYXBwX3RpdGxlGAIgASgJEjcKDWJ1c2luZXNzX3R5cGUYAyABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhoKEnJlZnVuZF93aW5kb3dfZGF5cxgEIAEoBRIcChRyZXF1aXJlX3ByZXNjcmlwdGlvbhgFIAEoCCJjChBDaGVja291dFNldHRpbmdzEhkKEXNlcnZpY2VfY2hhcmdlX2JwGAEgASgFEjQKDGNvdW50ZXJfZmxvdxgCIAEoDjIeLnNldHRpbmdzX2lmYWNlLnYxLkNvdW50ZXJGbG93IhwKGkdldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0IlQKG0dldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiUwoaU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QSNQoIc2V0dGluZ3MYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5DaGVja291dFNldHRpbmdzIlQKG1NldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiHQobR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0In8KHEdldEJ1c3NpbmVzc1NldHRpbmdzUmVzcG9uc2USLgoEdHlwZRgBIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSEQoJYXBwX3RpdGxlGAIgASgJEhwKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAMgASgIIhQKEkdldEJyYW5kaW5nUmVxdWVzdCJhChNHZXRCcmFuZGluZ1Jlc3BvbnNlEjcKDWJ1c2luZXNzX3R5cGUYASABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhEKCWFwcF90aXRsZRgCIAEoCSIUChJHZXRTZXR0aW5nc1JlcXVlc3QiRAoTR2V0U2V0dGluZ3NSZXNwb25zZRItCghzZXR0aW5ncxgBIAEoCzIbLnNldHRpbmdzX2lmYWNlLnYxLlNldHRpbmdzItgBChVVcGRhdGVTZXR0aW5nc1JlcXVlc3QSGwoTbG93X3N0b2NrX3RocmVzaG9sZBgBIAEoBRIRCglhcHBfdGl0bGUYAiABKAkSNwoNYnVzaW5lc3NfdHlwZRgDIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSGgoScmVmdW5kX3dpbmRvd19kYXlzGAQgASgFEiEKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAUgASgISACIAQFCFwoVX3JlcXVpcmVfcHJlc2NyaXB0aW9uIkcKFlVwZGF0ZVNldHRpbmdzUmVzcG9uc2USLQoIc2V0dGluZ3MYASABKAsyGy5zZXR0aW5nc19pZmFjZS52MS5TZXR0aW5ncyIXChVHZXRQcmludFRhcmdldFJlcXVlc3QiSwoWR2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSJKChVTZXRQcmludFRhcmdldFJlcXVlc3QSGwoTY29ubmVjdG9yX2RldmljZV9pZBgBIAEoCRIUCgxwcmludGVyX25hbWUYAiABKAkiSwoWU2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSIbChlHZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0ImEKGkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIInYKGVNldFJlY2VpcHRTZXR0aW5nc1JlcXVlc3QSDgoGaGVhZGVyGAEgASgJEg4KBmZvb3RlchgCIAEoCRINCgV3aWR0aBgDIAEoBRIZCgxsb2dvX2VuYWJsZWQYBCABKAhIAIgBAUIPCg1fbG9nb19lbmFibGVkImEKGlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIIlAKEFJlY2VpcHRMb2dvSW1hZ2USEAoIcGFwZXJfbW0YASABKAUSDQoFd2lkdGgYAiABKAUSDgoGaGVpZ2h0GAMgASgFEgsKA3BuZxgEIAEoDCKPAQoLUmVjZWlwdExvZ28SNQoIcGFwZXJfNTgYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nb0ltYWdlEjUKCHBhcGVyXzgwGAIgASgLMiMuc2V0dGluZ3NfaWZhY2UudjEuUmVjZWlwdExvZ29JbWFnZRISCgp1cGRhdGVkX2F0GAMgASgDIhcKFUdldFJlY2VpcHRMb2dvUmVxdWVzdCJgChZHZXRSZWNlaXB0TG9nb1Jlc3BvbnNlEiwKBGxvZ28YASABKAsyHi5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nbxIYChBtYXhfdXBsb2FkX2J5dGVzGAIgASgFIjoKGFVwbG9hZFJlY2VpcHRMb2dvUmVxdWVzdBINCgVpbWFnZRgBIAEoDBIPCgdkcnlfcnVuGAIgASgIIkkKGVVwbG9hZFJlY2VpcHRMb2dvUmVzcG9uc2USLAoEbG9nbxgBIAEoCzIeLnNldHRpbmdzX2lmYWNlLnYxLlJlY2VpcHRMb2dvIhoKGERlbGV0ZVJlY2VpcHRMb2dvUmVxdWVzdCIbChlEZWxldGVSZWNlaXB0TG9nb1Jlc3BvbnNlIhgKFkdldFByaW50aW5nSW5mb1JlcXVlc3QiPwoXR2V0UHJpbnRpbmdJbmZvUmVzcG9uc2USDAoEbW9kZRgBIAEoCRIWCg5sb2NhbF9wcmludGVycxgCIAMoCSIaChhHZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QikwEKGUdldFR1bm5lbFNldHRpbmdzUmVzcG9uc2USEgoKY29uZmlndXJlZBgBIAEoCBIVCg10b2tlbl9wcmV2aWV3GAIgASgJEg4KBmFjdGl2ZRgDIAEoCBIOCgZzb3VyY2UYBCABKAkSGAoQcmVzdGFydF9yZXF1aXJlZBgFIAEoCBIRCglzdXBwb3J0ZWQYBiABKAgiKQoYU2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Eg0KBXRva2VuGAEgASgJIpMBChlTZXRUdW5uZWxTZXR0aW5nc1Jlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSFQoNdG9rZW5fcHJldmlldxgCIAEoCRIOCgZhY3RpdmUYAyABKAgSDgoGc291cmNlGAQgASgJEhgKEHJlc3RhcnRfcmVxdWlyZWQYBSABKAgSEQoJc3VwcG9ydGVkGAYgASgIIhsKGUdldFBob25lQXBwQ29ubmVjdFJlcXVlc3QiZgoPUGhvbmVMYW5BZGRyZXNzEgoKAmlwGAEgASgJEhYKDmludGVyZmFjZV9uYW1lGAIgASgJEhEKCXByZWZlcnJlZBgDIAEoCBILCgN1cmwYBCABKAkSDwoHcGF5bG9hZBgFIAEoCSLQAQoaR2V0UGhvbmVBcHBDb25uZWN0UmVzcG9uc2USEQoJc2hvcF9uYW1lGAEgASgJEhMKC2xpc3Rlbl9ob3N0GAIgASgJEhMKC2xpc3Rlbl9wb3J0GAMgASgFEjkKDWxhbl9hZGRyZXNzZXMYBCADKAsyIi5zZXR0aW5nc19pZmFjZS52MS5QaG9uZUxhbkFkZHJlc3MSFQoNbGFuX3JlYWNoYWJsZRgFIAEoCBISCgpyZW1vdGVfdXJsGAYgASgJEg8KB3BheWxvYWQYByABKAkiMQobU2V0UGhvbmVBcHBSZW1vdGVVcmxSZXF1ZXN0EhIKCnJlbW90ZV91cmwYASABKAkiMgocU2V0UGhvbmVBcHBSZW1vdGVVcmxSZXNwb25zZRISCgpyZW1vdGVfdXJsGAEgASgJIiMKEkNoZWNrVXBkYXRlUmVxdWVzdBINCgVmb3JjZRgBIAEoCCL1AgoTQ2hlY2tVcGRhdGVSZXNwb25zZRIXCg9jdXJyZW50X3ZlcnNpb24YASABKAkSDwoHY2hlY2tlZBgCIAEoCBIYChB1cGRhdGVfYXZhaWxhYmxlGAMgASgIEhYKDmxhdGVzdF92ZXJzaW9uGAQgASgJEhUKDXJlbGVhc2Vfbm90ZXMYBSABKAkSEwoLcmVsZWFzZV91cmwYBiABKAkSFAoMcHVibGlzaGVkX2F0GAcgASgDEg8KB2VuYWJsZWQYCCABKAgSFgoOY2FuX3NlbGZfYXBwbHkYCSABKAgSEgoKY2FuX3JldmVydBgKIAEoCBIWCg5iYWNrdXBfdmVyc2lvbhgLIAEoCRI2CgdmYWlsdXJlGAwgASgOMiUuc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlQ2hlY2tGYWlsdXJlEjMKCGRvd25sb2FkGA0gASgLMiEuc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlRG93bmxvYWQiOQoSQXBwbHlVcGRhdGVSZXF1ZXN0Eg8KB3Jlc3RhcnQYASABKAgSEgoKYmFja2dyb3VuZBgCIAEoCCJ2ChNBcHBseVVwZGF0ZVJlc3BvbnNlEhYKDnN0YWdlZF92ZXJzaW9uGAEgASgJEhIKCnJlc3RhcnRpbmcYAiABKAgSMwoIZG93bmxvYWQYAyABKAsyIS5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVEb3dubG9hZCLNAQoOVXBkYXRlRG93bmxvYWQSNQoFc3RhdGUYASABKA4yJi5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVEb3dubG9hZFN0YXRlEg8KB3ZlcnNpb24YAiABKAkSEgoKYnl0ZXNfZG9uZRgDIAEoAxITCgtieXRlc190b3RhbBgEIAEoAxIPCgdhdHRlbXB0GAUgASgFEjkKB2ZhaWx1cmUYBiABKA4yKC5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVEb3dubG9hZEZhaWx1cmUiFQoTUmV2ZXJ0VXBkYXRlUmVxdWVzdCImChRSZXZlcnRVcGRhdGVSZXNwb25zZRIOCgZzdGFnZWQYASABKAgiMAoXQnVzaW5lc3NUeXBlSW5Db25maWdFcnISFQoNYnVzaW5lc3NfdHlwZRgBIAEoCSI5Cg9Mb2dvVG9vTGFyZ2VFcnISDgoGbWF4X21iGAEgASgFEhYKDm1heF9tZWdhcGl4ZWxzGAIgASgFIg4KDExvZ29CbGFua0VyciIRCg9Mb2dvTm90SW1hZ2VFcnIiFwoVVXBkYXRlTm90U3VwcG9ydGVkRXJyIhQKElVwZGF0ZXNEaXNhYmxlZEVyciIcChpVcGRhdGVTZXJ2ZXJVbnJlYWNoYWJsZUVyciIlChJBbHJlYWR5VXBUb0RhdGVFcnISDwoHdmVyc2lvbhgBIAEoCSIqChdVcGRhdGVEb3dubG9hZEZhaWxlZEVychIPCgd2ZXJzaW9uGAEgASgJIhYKFE5vUHJldmlvdXNWZXJzaW9uRXJyItsFChJTZXR0aW5nc1NlcnZpY2VFcnISTQoXYnVzaW5lc3NfdHlwZV9pbl9jb25maWcYASABKAsyKi5zZXR0aW5nc19pZmFjZS52MS5CdXNpbmVzc1R5cGVJbkNvbmZpZ0VyckgAEjwKDmxvZ29fdG9vX2xhcmdlGAIgASgLMiIuc2V0dGluZ3NfaWZhY2UudjEuTG9nb1Rvb0xhcmdlRXJySAASNQoKbG9nb19ibGFuaxgDIAEoCzIfLnNldHRpbmdzX2lmYWNlLnYxLkxvZ29CbGFua0VyckgAEjwKDmxvZ29fbm90X2ltYWdlGAQgASgLMiIuc2V0dGluZ3NfaWZhY2UudjEuTG9nb05vdEltYWdlRXJySAASSAoUdXBkYXRlX25vdF9zdXBwb3J0ZWQYBSABKAsyKC5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVOb3RTdXBwb3J0ZWRFcnJIABJBChB1cGRhdGVzX2Rpc2FibGVkGAYgASgLMiUuc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlc0Rpc2FibGVkRXJySAASUgoZdXBkYXRlX3NlcnZlcl91bnJlYWNoYWJsZRgHIAEoCzItLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZVNlcnZlclVucmVhY2hhYmxlRXJySAASQwoSYWxyZWFkeV91cF90b19kYXRlGAggASgLMiUuc2V0dGluZ3NfaWZhY2UudjEuQWxyZWFkeVVwVG9EYXRlRXJySAASTAoWdXBkYXRlX2Rvd25sb2FkX2ZhaWxlZBgJIAEoCzIqLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZURvd25sb2FkRmFpbGVkRXJySAASRgoTbm9fcHJldmlvdXNfdmVyc2lvbhgKIAEoCzInLnNldHRpbmdzX2lmYWNlLnYxLk5vUHJldmlvdXNWZXJzaW9uRXJySABCBwoFZXJyb3IqYwoLQ291bnRlckZsb3cSHAoYQ09VTlRFUl9GTE9XX1VOU1BFQ0lGSUVEEAASGgoWQ09VTlRFUl9GTE9XX1BBWV9GSVJTVBABEhoKFkNPVU5URVJfRkxPV19QQVlfTEFURVIQAiqLAQoNQnVzc2luZXNzVHlwZRIeChpCVVNTSU5FU1NfVFlQRV9VTlNQRUNJRklFRBAAEiAKHEJVU1NJTkVTU19UWVBFX1BIQVJNQUNZX1NIT1AQARIZChVCVVNTSU5FU1NfVFlQRV9SRVRBSUwQAhIdChlCVVNTSU5FU1NfVFlQRV9SRVNUQVVSQU5UEAMqyAEKElVwZGF0ZUNoZWNrRmFpbHVyZRIkCiBVUERBVEVfQ0hFQ0tfRkFJTFVSRV9VTlNQRUNJRklFRBAAEiAKHFVQREFURV9DSEVDS19GQUlMVVJFX09GRkxJTkUQARIlCiFVUERBVEVfQ0hFQ0tfRkFJTFVSRV9SQVRFX0xJTUlURUQQAhIiCh5VUERBVEVfQ0hFQ0tfRkFJTFVSRV9OT1RfRk9VTkQQAxIfChtVUERBVEVfQ0hFQ0tfRkFJTFVSRV9TRVJWRVIQBCrMAQoTVXBkYXRlRG93bmxvYWRTdGF0ZRIlCiFVUERBVEVfRE9XTkxPQURfU1RBVEVfVU5TUEVDSUZJRUQQABIlCiFVUERBVEVfRE9XTkxPQURfU1RBVEVfRE9XTkxPQURJTkcQARIjCh9VUERBVEVfRE9XTkxPQURfU1RBVEVfVkVSSUZZSU5HEAISIAocVVBEQVRFX0RPV05MT0FEX1NUQVRFX1NUQUdFRBADEiAKHFVQREFURV9ET1dOTE9BRF9TVEFURV9GQUlMRUQQBCr2AQoVVXBkYXRlRG93bmxvYWRGYWlsdXJlEicKI1VQREFURV9ET1dOTE9BRF9GQUlMVVJFX1VOU1BFQ0lGSUVEEAASIwofVVBEQVRFX0RPV05MT0FEX0ZBSUxVUkVfT0ZGTElORRABEiMKH1VQREFURV9ET1dOTE9BRF9GQUlMVVJFX1NUQUxMRUQQAhIkCiBVUERBVEVfRE9XTkxPQURfRkFJTFVSRV9DSEVDS1NVTRADEiAKHFVQREFURV9ET1dOTE9BRF9GQUlMVVJFX0RJU0sQBBIiCh5VUERBVEVfRE9XTkxPQURfRkFJTFVSRV9TRVJWRVIQBTKMEwoPU2V0dGluZ3NTZXJ2aWNlEmQKC0dldFNldHRpbmdzEiUuc2V0dGluZ3NfaWZhY2UudjEuR2V0U2V0dGluZ3NSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuR2V0U2V0dGluZ3NSZXNwb25zZSIGirUYAgECEmwKDlVwZGF0ZVNldHRpbmdzEiguc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlU2V0dGluZ3NSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlU2V0dGluZ3NSZXNwb25zZSIFirUYAQESgQEKFEdldEJ1c3NpbmVzc1NldHRpbmdzEi4uc2V0dGluZ3NfaWZhY2UudjEuR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0Gi8uc2V0dGluZ3NfaWZhY2UudjEuR2V0QnVzc2luZXNzU2V0dGluZ3NSZXNwb25zZSIIirUYBAECAwQSYgoLR2V0QnJhbmRpbmcSJS5zZXR0aW5nc19pZmFjZS52MS5HZXRCcmFuZGluZ1JlcXVlc3QaJi5zZXR0aW5nc19pZmFjZS52MS5HZXRCcmFuZGluZ1Jlc3BvbnNlIgSAtRgBEm0KDkdldFByaW50VGFyZ2V0Eiguc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRUYXJnZXRSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRUYXJnZXRSZXNwb25zZSIGirUYAgECEmwKDlNldFByaW50VGFyZ2V0Eiguc2V0dGluZ3NfaWZhY2UudjEuU2V0UHJpbnRUYXJnZXRSZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuU2V0UHJpbnRUYXJnZXRSZXNwb25zZSIFirUYAQESfAoSR2V0UmVjZWlwdFNldHRpbmdzEiwuc2V0dGluZ3NfaWZhY2UudjEuR2V0UmVjZWlwdFNldHRpbmdzUmVxdWVzdBotLnNldHRpbmdzX2lmYWNlLnYxLkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlIgmKtRgFAQIDBAUSeAoSU2V0UmVjZWlwdFNldHRpbmdzEiwuc2V0dGluZ3NfaWZhY2UudjEuU2V0UmVjZWlwdFNldHRpbmdzUmVxdWVzdBotLnNldHRpbmdzX2lmYWNlLnYxLlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJwCg5HZXRSZWNlaXB0TG9nbxIoLnNldHRpbmdzX2lmYWNlLnYxLkdldFJlY2VpcHRMb2dvUmVxdWVzdBopLnNldHRpbmdzX2lmYWNlLnYxLkdldFJlY2VpcHRMb2dvUmVzcG9uc2UiCYq1GAUBAgMEBRJ1ChFVcGxvYWRSZWNlaXB0TG9nbxIrLnNldHRpbmdzX2lmYWNlLnYxLlVwbG9hZFJlY2VpcHRMb2dvUmVxdWVzdBosLnNldHRpbmdzX2lmYWNlLnYxLlVwbG9hZFJlY2VpcHRMb2dvUmVzcG9uc2UiBYq1GAEBEnUKEURlbGV0ZVJlY2VpcHRMb2dvEisuc2V0dGluZ3NfaWZhY2UudjEuRGVsZXRlUmVjZWlwdExvZ29SZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuRGVsZXRlUmVjZWlwdExvZ29SZXNwb25zZSIFirUYAQEScAoPR2V0UHJpbnRpbmdJbmZvEikuc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRpbmdJbmZvUmVxdWVzdBoqLnNldHRpbmdzX2lmYWNlLnYxLkdldFByaW50aW5nSW5mb1Jlc3BvbnNlIgaKtRgCAQISdQoRR2V0VHVubmVsU2V0dGluZ3MSKy5zZXR0aW5nc19pZmFjZS52MS5HZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QaLC5zZXR0aW5nc19pZmFjZS52MS5HZXRUdW5uZWxTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARJ1ChFTZXRUdW5uZWxTZXR0aW5ncxIrLnNldHRpbmdzX2lmYWNlLnYxLlNldFR1bm5lbFNldHRpbmdzUmVxdWVzdBosLnNldHRpbmdzX2lmYWNlLnYxLlNldFR1bm5lbFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEngKEkdldFBob25lQXBwQ29ubmVjdBIsLnNldHRpbmdzX2lmYWNlLnYxLkdldFBob25lQXBwQ29ubmVjdFJlcXVlc3QaLS5zZXR0aW5nc19pZmFjZS52MS5HZXRQaG9uZUFwcENvbm5lY3RSZXNwb25zZSIFirUYAQESfgoUU2V0UGhvbmVBcHBSZW1vdGVVcmwSLi5zZXR0aW5nc19pZmFjZS52MS5TZXRQaG9uZUFwcFJlbW90ZVVybFJlcXVlc3QaLy5zZXR0aW5nc19pZmFjZS52MS5TZXRQaG9uZUFwcFJlbW90ZVVybFJlc3BvbnNlIgWKtRgBARJjCgtDaGVja1VwZGF0ZRIlLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVzcG9uc2UiBYq1GAEBEmMKC0FwcGx5VXBkYXRlEiUuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXNwb25zZSIFirUYAQESZgoMUmV2ZXJ0VXBkYXRlEiYuc2V0dGluZ3NfaWZhY2UudjEuUmV2ZXJ0VXBkYXRlUmVxdWVzdBonLnNldHRpbmdzX2lmYWNlLnYxLlJldmVydFVwZGF0ZVJlc3BvbnNlIgWKtRgBARJ/ChNHZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuR2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5HZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiCYq1GAUBAgMEBRJ7ChNTZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5TZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBQkNaQWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vc2V0dGluZ3NfaWZhY2UvdjE7c2V0dGluZ3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
+  fileDesc("CiBzZXR0aW5nc19pZmFjZS92MS9zZXR0aW5ncy5wcm90bxIRc2V0dGluZ3NfaWZhY2UudjEirQEKCFNldHRpbmdzEhsKE2xvd19zdG9ja190aHJlc2hvbGQYASABKAUSEQoJYXBwX3RpdGxlGAIgASgJEjcKDWJ1c2luZXNzX3R5cGUYAyABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhoKEnJlZnVuZF93aW5kb3dfZGF5cxgEIAEoBRIcChRyZXF1aXJlX3ByZXNjcmlwdGlvbhgFIAEoCCJjChBDaGVja291dFNldHRpbmdzEhkKEXNlcnZpY2VfY2hhcmdlX2JwGAEgASgFEjQKDGNvdW50ZXJfZmxvdxgCIAEoDjIeLnNldHRpbmdzX2lmYWNlLnYxLkNvdW50ZXJGbG93IhwKGkdldENoZWNrb3V0U2V0dGluZ3NSZXF1ZXN0IlQKG0dldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiUwoaU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QSNQoIc2V0dGluZ3MYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5DaGVja291dFNldHRpbmdzIlQKG1NldENoZWNrb3V0U2V0dGluZ3NSZXNwb25zZRI1CghzZXR0aW5ncxgBIAEoCzIjLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrb3V0U2V0dGluZ3MiHQobR2V0QnVzc2luZXNzU2V0dGluZ3NSZXF1ZXN0In8KHEdldEJ1c3NpbmVzc1NldHRpbmdzUmVzcG9uc2USLgoEdHlwZRgBIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSEQoJYXBwX3RpdGxlGAIgASgJEhwKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAMgASgIIhQKEkdldEJyYW5kaW5nUmVxdWVzdCJhChNHZXRCcmFuZGluZ1Jlc3BvbnNlEjcKDWJ1c2luZXNzX3R5cGUYASABKA4yIC5zZXR0aW5nc19pZmFjZS52MS5CdXNzaW5lc3NUeXBlEhEKCWFwcF90aXRsZRgCIAEoCSIUChJHZXRTZXR0aW5nc1JlcXVlc3QiRAoTR2V0U2V0dGluZ3NSZXNwb25zZRItCghzZXR0aW5ncxgBIAEoCzIbLnNldHRpbmdzX2lmYWNlLnYxLlNldHRpbmdzItgBChVVcGRhdGVTZXR0aW5nc1JlcXVlc3QSGwoTbG93X3N0b2NrX3RocmVzaG9sZBgBIAEoBRIRCglhcHBfdGl0bGUYAiABKAkSNwoNYnVzaW5lc3NfdHlwZRgDIAEoDjIgLnNldHRpbmdzX2lmYWNlLnYxLkJ1c3NpbmVzc1R5cGUSGgoScmVmdW5kX3dpbmRvd19kYXlzGAQgASgFEiEKFHJlcXVpcmVfcHJlc2NyaXB0aW9uGAUgASgISACIAQFCFwoVX3JlcXVpcmVfcHJlc2NyaXB0aW9uIkcKFlVwZGF0ZVNldHRpbmdzUmVzcG9uc2USLQoIc2V0dGluZ3MYASABKAsyGy5zZXR0aW5nc19pZmFjZS52MS5TZXR0aW5ncyIXChVHZXRQcmludFRhcmdldFJlcXVlc3QiSwoWR2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSJKChVTZXRQcmludFRhcmdldFJlcXVlc3QSGwoTY29ubmVjdG9yX2RldmljZV9pZBgBIAEoCRIUCgxwcmludGVyX25hbWUYAiABKAkiSwoWU2V0UHJpbnRUYXJnZXRSZXNwb25zZRIbChNjb25uZWN0b3JfZGV2aWNlX2lkGAEgASgJEhQKDHByaW50ZXJfbmFtZRgCIAEoCSIbChlHZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0ImEKGkdldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIInYKGVNldFJlY2VpcHRTZXR0aW5nc1JlcXVlc3QSDgoGaGVhZGVyGAEgASgJEg4KBmZvb3RlchgCIAEoCRINCgV3aWR0aBgDIAEoBRIZCgxsb2dvX2VuYWJsZWQYBCABKAhIAIgBAUIPCg1fbG9nb19lbmFibGVkImEKGlNldFJlY2VpcHRTZXR0aW5nc1Jlc3BvbnNlEg4KBmhlYWRlchgBIAEoCRIOCgZmb290ZXIYAiABKAkSDQoFd2lkdGgYAyABKAUSFAoMbG9nb19lbmFibGVkGAQgASgIIlAKEFJlY2VpcHRMb2dvSW1hZ2USEAoIcGFwZXJfbW0YASABKAUSDQoFd2lkdGgYAiABKAUSDgoGaGVpZ2h0GAMgASgFEgsKA3BuZxgEIAEoDCKPAQoLUmVjZWlwdExvZ28SNQoIcGFwZXJfNTgYASABKAsyIy5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nb0ltYWdlEjUKCHBhcGVyXzgwGAIgASgLMiMuc2V0dGluZ3NfaWZhY2UudjEuUmVjZWlwdExvZ29JbWFnZRISCgp1cGRhdGVkX2F0GAMgASgDIhcKFUdldFJlY2VpcHRMb2dvUmVxdWVzdCJgChZHZXRSZWNlaXB0TG9nb1Jlc3BvbnNlEiwKBGxvZ28YASABKAsyHi5zZXR0aW5nc19pZmFjZS52MS5SZWNlaXB0TG9nbxIYChBtYXhfdXBsb2FkX2J5dGVzGAIgASgFIjoKGFVwbG9hZFJlY2VpcHRMb2dvUmVxdWVzdBINCgVpbWFnZRgBIAEoDBIPCgdkcnlfcnVuGAIgASgIIkkKGVVwbG9hZFJlY2VpcHRMb2dvUmVzcG9uc2USLAoEbG9nbxgBIAEoCzIeLnNldHRpbmdzX2lmYWNlLnYxLlJlY2VpcHRMb2dvIhoKGERlbGV0ZVJlY2VpcHRMb2dvUmVxdWVzdCIbChlEZWxldGVSZWNlaXB0TG9nb1Jlc3BvbnNlIhgKFkdldFByaW50aW5nSW5mb1JlcXVlc3QiPwoXR2V0UHJpbnRpbmdJbmZvUmVzcG9uc2USDAoEbW9kZRgBIAEoCRIWCg5sb2NhbF9wcmludGVycxgCIAMoCSIaChhHZXRUdW5uZWxTZXR0aW5nc1JlcXVlc3QikwEKGUdldFR1bm5lbFNldHRpbmdzUmVzcG9uc2USEgoKY29uZmlndXJlZBgBIAEoCBIVCg10b2tlbl9wcmV2aWV3GAIgASgJEg4KBmFjdGl2ZRgDIAEoCBIOCgZzb3VyY2UYBCABKAkSGAoQcmVzdGFydF9yZXF1aXJlZBgFIAEoCBIRCglzdXBwb3J0ZWQYBiABKAgiKQoYU2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Eg0KBXRva2VuGAEgASgJIpMBChlTZXRUdW5uZWxTZXR0aW5nc1Jlc3BvbnNlEhIKCmNvbmZpZ3VyZWQYASABKAgSFQoNdG9rZW5fcHJldmlldxgCIAEoCRIOCgZhY3RpdmUYAyABKAgSDgoGc291cmNlGAQgASgJEhgKEHJlc3RhcnRfcmVxdWlyZWQYBSABKAgSEQoJc3VwcG9ydGVkGAYgASgIIhsKGUdldFBob25lQXBwQ29ubmVjdFJlcXVlc3QiZgoPUGhvbmVMYW5BZGRyZXNzEgoKAmlwGAEgASgJEhYKDmludGVyZmFjZV9uYW1lGAIgASgJEhEKCXByZWZlcnJlZBgDIAEoCBILCgN1cmwYBCABKAkSDwoHcGF5bG9hZBgFIAEoCSLQAQoaR2V0UGhvbmVBcHBDb25uZWN0UmVzcG9uc2USEQoJc2hvcF9uYW1lGAEgASgJEhMKC2xpc3Rlbl9ob3N0GAIgASgJEhMKC2xpc3Rlbl9wb3J0GAMgASgFEjkKDWxhbl9hZGRyZXNzZXMYBCADKAsyIi5zZXR0aW5nc19pZmFjZS52MS5QaG9uZUxhbkFkZHJlc3MSFQoNbGFuX3JlYWNoYWJsZRgFIAEoCBISCgpyZW1vdGVfdXJsGAYgASgJEg8KB3BheWxvYWQYByABKAkiMQobU2V0UGhvbmVBcHBSZW1vdGVVcmxSZXF1ZXN0EhIKCnJlbW90ZV91cmwYASABKAkiMgocU2V0UGhvbmVBcHBSZW1vdGVVcmxSZXNwb25zZRISCgpyZW1vdGVfdXJsGAEgASgJIikKGEdldFBob25lQXBwVXBkYXRlUmVxdWVzdBINCgVmb3JjZRgBIAEoCCJDCgtQaG9uZUFwcEFwaxILCgNhYmkYASABKAkSDAoEbmFtZRgCIAEoCRILCgN1cmwYAyABKAkSDAoEc2l6ZRgEIAEoAyLpAgoZR2V0UGhvbmVBcHBVcGRhdGVSZXNwb25zZRIPCgdlbmFibGVkGAEgASgIEg8KB2NoZWNrZWQYAiABKAgSNgoHZmFpbHVyZRgDIAEoDjIlLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZUNoZWNrRmFpbHVyZRIWCg5sYXRlc3RfdmVyc2lvbhgEIAEoCRIbChNsYXRlc3RfdmVyc2lvbl9jb2RlGAUgASgDEhUKDXJlbGVhc2Vfbm90ZXMYBiABKAkSEwoLcmVsZWFzZV91cmwYByABKAkSFAoMcHVibGlzaGVkX2F0GAggASgDEhQKDGRvd25sb2FkX3VybBgJIAEoCRIaChJkb3dubG9hZF9vbl9zZXJ2ZXIYCiABKAgSLAoEYXBrcxgLIAMoCzIeLnNldHRpbmdzX2lmYWNlLnYxLlBob25lQXBwQXBrEhsKE3NlcnZlcl9jb3B5X3ZlcnNpb24YDCABKAkiIwoSQ2hlY2tVcGRhdGVSZXF1ZXN0Eg0KBWZvcmNlGAEgASgIIvUCChNDaGVja1VwZGF0ZVJlc3BvbnNlEhcKD2N1cnJlbnRfdmVyc2lvbhgBIAEoCRIPCgdjaGVja2VkGAIgASgIEhgKEHVwZGF0ZV9hdmFpbGFibGUYAyABKAgSFgoObGF0ZXN0X3ZlcnNpb24YBCABKAkSFQoNcmVsZWFzZV9ub3RlcxgFIAEoCRITCgtyZWxlYXNlX3VybBgGIAEoCRIUCgxwdWJsaXNoZWRfYXQYByABKAMSDwoHZW5hYmxlZBgIIAEoCBIWCg5jYW5fc2VsZl9hcHBseRgJIAEoCBISCgpjYW5fcmV2ZXJ0GAogASgIEhYKDmJhY2t1cF92ZXJzaW9uGAsgASgJEjYKB2ZhaWx1cmUYDCABKA4yJS5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVDaGVja0ZhaWx1cmUSMwoIZG93bmxvYWQYDSABKAsyIS5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVEb3dubG9hZCI5ChJBcHBseVVwZGF0ZVJlcXVlc3QSDwoHcmVzdGFydBgBIAEoCBISCgpiYWNrZ3JvdW5kGAIgASgIInYKE0FwcGx5VXBkYXRlUmVzcG9uc2USFgoOc3RhZ2VkX3ZlcnNpb24YASABKAkSEgoKcmVzdGFydGluZxgCIAEoCBIzCghkb3dubG9hZBgDIAEoCzIhLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZURvd25sb2FkIs0BCg5VcGRhdGVEb3dubG9hZBI1CgVzdGF0ZRgBIAEoDjImLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZURvd25sb2FkU3RhdGUSDwoHdmVyc2lvbhgCIAEoCRISCgpieXRlc19kb25lGAMgASgDEhMKC2J5dGVzX3RvdGFsGAQgASgDEg8KB2F0dGVtcHQYBSABKAUSOQoHZmFpbHVyZRgGIAEoDjIoLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZURvd25sb2FkRmFpbHVyZSIVChNSZXZlcnRVcGRhdGVSZXF1ZXN0IiYKFFJldmVydFVwZGF0ZVJlc3BvbnNlEg4KBnN0YWdlZBgBIAEoCCIwChdCdXNpbmVzc1R5cGVJbkNvbmZpZ0VychIVCg1idXNpbmVzc190eXBlGAEgASgJIjkKD0xvZ29Ub29MYXJnZUVychIOCgZtYXhfbWIYASABKAUSFgoObWF4X21lZ2FwaXhlbHMYAiABKAUiDgoMTG9nb0JsYW5rRXJyIhEKD0xvZ29Ob3RJbWFnZUVyciIXChVVcGRhdGVOb3RTdXBwb3J0ZWRFcnIiFAoSVXBkYXRlc0Rpc2FibGVkRXJyIhwKGlVwZGF0ZVNlcnZlclVucmVhY2hhYmxlRXJyIiUKEkFscmVhZHlVcFRvRGF0ZUVychIPCgd2ZXJzaW9uGAEgASgJIioKF1VwZGF0ZURvd25sb2FkRmFpbGVkRXJyEg8KB3ZlcnNpb24YASABKAkiFgoUTm9QcmV2aW91c1ZlcnNpb25FcnIi2wUKElNldHRpbmdzU2VydmljZUVychJNChdidXNpbmVzc190eXBlX2luX2NvbmZpZxgBIAEoCzIqLnNldHRpbmdzX2lmYWNlLnYxLkJ1c2luZXNzVHlwZUluQ29uZmlnRXJySAASPAoObG9nb190b29fbGFyZ2UYAiABKAsyIi5zZXR0aW5nc19pZmFjZS52MS5Mb2dvVG9vTGFyZ2VFcnJIABI1Cgpsb2dvX2JsYW5rGAMgASgLMh8uc2V0dGluZ3NfaWZhY2UudjEuTG9nb0JsYW5rRXJySAASPAoObG9nb19ub3RfaW1hZ2UYBCABKAsyIi5zZXR0aW5nc19pZmFjZS52MS5Mb2dvTm90SW1hZ2VFcnJIABJIChR1cGRhdGVfbm90X3N1cHBvcnRlZBgFIAEoCzIoLnNldHRpbmdzX2lmYWNlLnYxLlVwZGF0ZU5vdFN1cHBvcnRlZEVyckgAEkEKEHVwZGF0ZXNfZGlzYWJsZWQYBiABKAsyJS5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVzRGlzYWJsZWRFcnJIABJSChl1cGRhdGVfc2VydmVyX3VucmVhY2hhYmxlGAcgASgLMi0uc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlU2VydmVyVW5yZWFjaGFibGVFcnJIABJDChJhbHJlYWR5X3VwX3RvX2RhdGUYCCABKAsyJS5zZXR0aW5nc19pZmFjZS52MS5BbHJlYWR5VXBUb0RhdGVFcnJIABJMChZ1cGRhdGVfZG93bmxvYWRfZmFpbGVkGAkgASgLMiouc2V0dGluZ3NfaWZhY2UudjEuVXBkYXRlRG93bmxvYWRGYWlsZWRFcnJIABJGChNub19wcmV2aW91c192ZXJzaW9uGAogASgLMicuc2V0dGluZ3NfaWZhY2UudjEuTm9QcmV2aW91c1ZlcnNpb25FcnJIAEIHCgVlcnJvcipjCgtDb3VudGVyRmxvdxIcChhDT1VOVEVSX0ZMT1dfVU5TUEVDSUZJRUQQABIaChZDT1VOVEVSX0ZMT1dfUEFZX0ZJUlNUEAESGgoWQ09VTlRFUl9GTE9XX1BBWV9MQVRFUhACKosBCg1CdXNzaW5lc3NUeXBlEh4KGkJVU1NJTkVTU19UWVBFX1VOU1BFQ0lGSUVEEAASIAocQlVTU0lORVNTX1RZUEVfUEhBUk1BQ1lfU0hPUBABEhkKFUJVU1NJTkVTU19UWVBFX1JFVEFJTBACEh0KGUJVU1NJTkVTU19UWVBFX1JFU1RBVVJBTlQQAyrIAQoSVXBkYXRlQ2hlY2tGYWlsdXJlEiQKIFVQREFURV9DSEVDS19GQUlMVVJFX1VOU1BFQ0lGSUVEEAASIAocVVBEQVRFX0NIRUNLX0ZBSUxVUkVfT0ZGTElORRABEiUKIVVQREFURV9DSEVDS19GQUlMVVJFX1JBVEVfTElNSVRFRBACEiIKHlVQREFURV9DSEVDS19GQUlMVVJFX05PVF9GT1VORBADEh8KG1VQREFURV9DSEVDS19GQUlMVVJFX1NFUlZFUhAEKswBChNVcGRhdGVEb3dubG9hZFN0YXRlEiUKIVVQREFURV9ET1dOTE9BRF9TVEFURV9VTlNQRUNJRklFRBAAEiUKIVVQREFURV9ET1dOTE9BRF9TVEFURV9ET1dOTE9BRElORxABEiMKH1VQREFURV9ET1dOTE9BRF9TVEFURV9WRVJJRllJTkcQAhIgChxVUERBVEVfRE9XTkxPQURfU1RBVEVfU1RBR0VEEAMSIAocVVBEQVRFX0RPV05MT0FEX1NUQVRFX0ZBSUxFRBAEKvYBChVVcGRhdGVEb3dubG9hZEZhaWx1cmUSJwojVVBEQVRFX0RPV05MT0FEX0ZBSUxVUkVfVU5TUEVDSUZJRUQQABIjCh9VUERBVEVfRE9XTkxPQURfRkFJTFVSRV9PRkZMSU5FEAESIwofVVBEQVRFX0RPV05MT0FEX0ZBSUxVUkVfU1RBTExFRBACEiQKIFVQREFURV9ET1dOTE9BRF9GQUlMVVJFX0NIRUNLU1VNEAMSIAocVVBEQVRFX0RPV05MT0FEX0ZBSUxVUkVfRElTSxAEEiIKHlVQREFURV9ET1dOTE9BRF9GQUlMVVJFX1NFUlZFUhAFMogUCg9TZXR0aW5nc1NlcnZpY2USZAoLR2V0U2V0dGluZ3MSJS5zZXR0aW5nc19pZmFjZS52MS5HZXRTZXR0aW5nc1JlcXVlc3QaJi5zZXR0aW5nc19pZmFjZS52MS5HZXRTZXR0aW5nc1Jlc3BvbnNlIgaKtRgCAQISbAoOVXBkYXRlU2V0dGluZ3MSKC5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVTZXR0aW5nc1JlcXVlc3QaKS5zZXR0aW5nc19pZmFjZS52MS5VcGRhdGVTZXR0aW5nc1Jlc3BvbnNlIgWKtRgBARKBAQoUR2V0QnVzc2luZXNzU2V0dGluZ3MSLi5zZXR0aW5nc19pZmFjZS52MS5HZXRCdXNzaW5lc3NTZXR0aW5nc1JlcXVlc3QaLy5zZXR0aW5nc19pZmFjZS52MS5HZXRCdXNzaW5lc3NTZXR0aW5nc1Jlc3BvbnNlIgiKtRgEAQIDBBJiCgtHZXRCcmFuZGluZxIlLnNldHRpbmdzX2lmYWNlLnYxLkdldEJyYW5kaW5nUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkdldEJyYW5kaW5nUmVzcG9uc2UiBIC1GAESbQoOR2V0UHJpbnRUYXJnZXQSKC5zZXR0aW5nc19pZmFjZS52MS5HZXRQcmludFRhcmdldFJlcXVlc3QaKS5zZXR0aW5nc19pZmFjZS52MS5HZXRQcmludFRhcmdldFJlc3BvbnNlIgaKtRgCAQISbAoOU2V0UHJpbnRUYXJnZXQSKC5zZXR0aW5nc19pZmFjZS52MS5TZXRQcmludFRhcmdldFJlcXVlc3QaKS5zZXR0aW5nc19pZmFjZS52MS5TZXRQcmludFRhcmdldFJlc3BvbnNlIgWKtRgBARJ8ChJHZXRSZWNlaXB0U2V0dGluZ3MSLC5zZXR0aW5nc19pZmFjZS52MS5HZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0Gi0uc2V0dGluZ3NfaWZhY2UudjEuR2V0UmVjZWlwdFNldHRpbmdzUmVzcG9uc2UiCYq1GAUBAgMEBRJ4ChJTZXRSZWNlaXB0U2V0dGluZ3MSLC5zZXR0aW5nc19pZmFjZS52MS5TZXRSZWNlaXB0U2V0dGluZ3NSZXF1ZXN0Gi0uc2V0dGluZ3NfaWZhY2UudjEuU2V0UmVjZWlwdFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEnAKDkdldFJlY2VpcHRMb2dvEiguc2V0dGluZ3NfaWZhY2UudjEuR2V0UmVjZWlwdExvZ29SZXF1ZXN0Gikuc2V0dGluZ3NfaWZhY2UudjEuR2V0UmVjZWlwdExvZ29SZXNwb25zZSIJirUYBQECAwQFEnUKEVVwbG9hZFJlY2VpcHRMb2dvEisuc2V0dGluZ3NfaWZhY2UudjEuVXBsb2FkUmVjZWlwdExvZ29SZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuVXBsb2FkUmVjZWlwdExvZ29SZXNwb25zZSIFirUYAQESdQoRRGVsZXRlUmVjZWlwdExvZ28SKy5zZXR0aW5nc19pZmFjZS52MS5EZWxldGVSZWNlaXB0TG9nb1JlcXVlc3QaLC5zZXR0aW5nc19pZmFjZS52MS5EZWxldGVSZWNlaXB0TG9nb1Jlc3BvbnNlIgWKtRgBARJwCg9HZXRQcmludGluZ0luZm8SKS5zZXR0aW5nc19pZmFjZS52MS5HZXRQcmludGluZ0luZm9SZXF1ZXN0Giouc2V0dGluZ3NfaWZhY2UudjEuR2V0UHJpbnRpbmdJbmZvUmVzcG9uc2UiBoq1GAIBAhJ1ChFHZXRUdW5uZWxTZXR0aW5ncxIrLnNldHRpbmdzX2lmYWNlLnYxLkdldFR1bm5lbFNldHRpbmdzUmVxdWVzdBosLnNldHRpbmdzX2lmYWNlLnYxLkdldFR1bm5lbFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBEnUKEVNldFR1bm5lbFNldHRpbmdzEisuc2V0dGluZ3NfaWZhY2UudjEuU2V0VHVubmVsU2V0dGluZ3NSZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuU2V0VHVubmVsU2V0dGluZ3NSZXNwb25zZSIFirUYAQESeAoSR2V0UGhvbmVBcHBDb25uZWN0Eiwuc2V0dGluZ3NfaWZhY2UudjEuR2V0UGhvbmVBcHBDb25uZWN0UmVxdWVzdBotLnNldHRpbmdzX2lmYWNlLnYxLkdldFBob25lQXBwQ29ubmVjdFJlc3BvbnNlIgWKtRgBARJ+ChRTZXRQaG9uZUFwcFJlbW90ZVVybBIuLnNldHRpbmdzX2lmYWNlLnYxLlNldFBob25lQXBwUmVtb3RlVXJsUmVxdWVzdBovLnNldHRpbmdzX2lmYWNlLnYxLlNldFBob25lQXBwUmVtb3RlVXJsUmVzcG9uc2UiBYq1GAEBEnoKEUdldFBob25lQXBwVXBkYXRlEisuc2V0dGluZ3NfaWZhY2UudjEuR2V0UGhvbmVBcHBVcGRhdGVSZXF1ZXN0Giwuc2V0dGluZ3NfaWZhY2UudjEuR2V0UGhvbmVBcHBVcGRhdGVSZXNwb25zZSIKirUYBgECAwQFBhJjCgtDaGVja1VwZGF0ZRIlLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVxdWVzdBomLnNldHRpbmdzX2lmYWNlLnYxLkNoZWNrVXBkYXRlUmVzcG9uc2UiBYq1GAEBEmMKC0FwcGx5VXBkYXRlEiUuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXF1ZXN0GiYuc2V0dGluZ3NfaWZhY2UudjEuQXBwbHlVcGRhdGVSZXNwb25zZSIFirUYAQESZgoMUmV2ZXJ0VXBkYXRlEiYuc2V0dGluZ3NfaWZhY2UudjEuUmV2ZXJ0VXBkYXRlUmVxdWVzdBonLnNldHRpbmdzX2lmYWNlLnYxLlJldmVydFVwZGF0ZVJlc3BvbnNlIgWKtRgBARJ/ChNHZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuR2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5HZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiCYq1GAUBAgMEBRJ7ChNTZXRDaGVja291dFNldHRpbmdzEi0uc2V0dGluZ3NfaWZhY2UudjEuU2V0Q2hlY2tvdXRTZXR0aW5nc1JlcXVlc3QaLi5zZXR0aW5nc19pZmFjZS52MS5TZXRDaGVja291dFNldHRpbmdzUmVzcG9uc2UiBYq1GAEBQkNaQWdpdGh1Yi5jb20vanVzdG1hcnQvYmFja2VuZC9nZW4vc2V0dGluZ3NfaWZhY2UvdjE7c2V0dGluZ3NpZmFjZXYxYgZwcm90bzM", [file_auth_iface_v1_policy]);
 
 /**
  * App-wide settings (one row in app_settings per key). The table + proto are
@@ -1056,6 +1056,170 @@ export const SetPhoneAppRemoteUrlResponseSchema: GenMessage<SetPhoneAppRemoteUrl
   messageDesc(file_settings_iface_v1_settings, 40);
 
 /**
+ * GetPhoneAppUpdate (card JMF17). force = Periksa lagi: skip the server's
+ * cache of the GitHub answer (still at most one upstream call at a time).
+ *
+ * @generated from message settings_iface.v1.GetPhoneAppUpdateRequest
+ */
+export type GetPhoneAppUpdateRequest = Message<"settings_iface.v1.GetPhoneAppUpdateRequest"> & {
+  /**
+   * @generated from field: bool force = 1;
+   */
+  force: boolean;
+};
+
+/**
+ * Describes the message settings_iface.v1.GetPhoneAppUpdateRequest.
+ * Use `create(GetPhoneAppUpdateRequestSchema)` to create a new message.
+ */
+export const GetPhoneAppUpdateRequestSchema: GenMessage<GetPhoneAppUpdateRequest> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 41);
+
+/**
+ * One APK of a phone-app release, per Android ABI (split builds).
+ *
+ * @generated from message settings_iface.v1.PhoneAppApk
+ */
+export type PhoneAppApk = Message<"settings_iface.v1.PhoneAppApk"> & {
+  /**
+   * "arm64-v8a", "armeabi-v7a", "x86_64"; "" = universal
+   *
+   * @generated from field: string abi = 1;
+   */
+  abi: string;
+
+  /**
+   * the file name, "justmart-1.1.0-arm64-v8a.apk"
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * absolute GitHub download URL, or "/app/<name>" for the server's copy
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+
+  /**
+   * bytes; 0 = not known
+   *
+   * @generated from field: int64 size = 4;
+   */
+  size: bigint;
+};
+
+/**
+ * Describes the message settings_iface.v1.PhoneAppApk.
+ * Use `create(PhoneAppApkSchema)` to create a new message.
+ */
+export const PhoneAppApkSchema: GenMessage<PhoneAppApk> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 42);
+
+/**
+ * @generated from message settings_iface.v1.GetPhoneAppUpdateResponse
+ */
+export type GetPhoneAppUpdateResponse = Message<"settings_iface.v1.GetPhoneAppUpdateResponse"> & {
+  /**
+   * false = update.disabled in config.yaml: GitHub is never asked (a copy in
+   * the install folder still counts).
+   *
+   * @generated from field: bool enabled = 1;
+   */
+  enabled: boolean;
+
+  /**
+   * GitHub answered with a release
+   *
+   * @generated from field: bool checked = 2;
+   */
+  checked: boolean;
+
+  /**
+   * why checked=false while enabled
+   *
+   * @generated from field: settings_iface.v1.UpdateCheckFailure failure = 3;
+   */
+  failure: UpdateCheckFailure;
+
+  /**
+   * The newest app version known ("1.1.0", no "app-v"): the GitHub release
+   * or the server's copy, whichever is newer. "" = none known.
+   *
+   * @generated from field: string latest_version = 4;
+   */
+  latestVersion: string;
+
+  /**
+   * The release's Android versionCode, read from a "versionCode: N" line in
+   * the release notes; 0 = not given. Split-ABI builds add 1000 / 2000 to it,
+   * so the app compares latest_version, never this code.
+   *
+   * @generated from field: int64 latest_version_code = 5;
+   */
+  latestVersionCode: bigint;
+
+  /**
+   * the GitHub release body ("" for the server's copy)
+   *
+   * @generated from field: string release_notes = 6;
+   */
+  releaseNotes: string;
+
+  /**
+   * the GitHub release page ("" when unknown)
+   *
+   * @generated from field: string release_url = 7;
+   */
+  releaseUrl: string;
+
+  /**
+   * unix seconds; 0 = unknown
+   *
+   * @generated from field: int64 published_at = 8;
+   */
+  publishedAt: bigint;
+
+  /**
+   * The link to hand out: "/app/justmart.apk" (relative to this server) when
+   * the server's copy holds latest_version, else the GitHub arm64-v8a APK,
+   * else the release page. "" = nothing to download.
+   *
+   * @generated from field: string download_url = 9;
+   */
+  downloadUrl: string;
+
+  /**
+   * download_url is this server's own copy
+   *
+   * @generated from field: bool download_on_server = 10;
+   */
+  downloadOnServer: boolean;
+
+  /**
+   * every APK of latest_version (server copies first)
+   *
+   * @generated from field: repeated settings_iface.v1.PhoneAppApk apks = 11;
+   */
+  apks: PhoneAppApk[];
+
+  /**
+   * the version in the install folder; "" = none
+   *
+   * @generated from field: string server_copy_version = 12;
+   */
+  serverCopyVersion: string;
+};
+
+/**
+ * Describes the message settings_iface.v1.GetPhoneAppUpdateResponse.
+ * Use `create(GetPhoneAppUpdateResponseSchema)` to create a new message.
+ */
+export const GetPhoneAppUpdateResponseSchema: GenMessage<GetPhoneAppUpdateResponse> = /*@__PURE__*/
+  messageDesc(file_settings_iface_v1_settings, 43);
+
+/**
  * CheckUpdate is served from a server-side cache (a success for 30 min, a
  * failure for 2 min); force = "Periksa lagi": skip the cache (still at most one
  * upstream call at a time). v2.0.1, card P4.
@@ -1074,7 +1238,7 @@ export type CheckUpdateRequest = Message<"settings_iface.v1.CheckUpdateRequest">
  * Use `create(CheckUpdateRequestSchema)` to create a new message.
  */
 export const CheckUpdateRequestSchema: GenMessage<CheckUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 41);
+  messageDesc(file_settings_iface_v1_settings, 44);
 
 /**
  * @generated from message settings_iface.v1.CheckUpdateResponse
@@ -1165,7 +1329,7 @@ export type CheckUpdateResponse = Message<"settings_iface.v1.CheckUpdateResponse
  * Use `create(CheckUpdateResponseSchema)` to create a new message.
  */
 export const CheckUpdateResponseSchema: GenMessage<CheckUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 42);
+  messageDesc(file_settings_iface_v1_settings, 45);
 
 /**
  * ApplyUpdate starts (or joins) ONE background download, detached from the
@@ -1196,7 +1360,7 @@ export type ApplyUpdateRequest = Message<"settings_iface.v1.ApplyUpdateRequest">
  * Use `create(ApplyUpdateRequestSchema)` to create a new message.
  */
 export const ApplyUpdateRequestSchema: GenMessage<ApplyUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 43);
+  messageDesc(file_settings_iface_v1_settings, 46);
 
 /**
  * @generated from message settings_iface.v1.ApplyUpdateResponse
@@ -1225,7 +1389,7 @@ export type ApplyUpdateResponse = Message<"settings_iface.v1.ApplyUpdateResponse
  * Use `create(ApplyUpdateResponseSchema)` to create a new message.
  */
 export const ApplyUpdateResponseSchema: GenMessage<ApplyUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 44);
+  messageDesc(file_settings_iface_v1_settings, 47);
 
 /**
  * @generated from message settings_iface.v1.UpdateDownload
@@ -1273,7 +1437,7 @@ export type UpdateDownload = Message<"settings_iface.v1.UpdateDownload"> & {
  * Use `create(UpdateDownloadSchema)` to create a new message.
  */
 export const UpdateDownloadSchema: GenMessage<UpdateDownload> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 45);
+  messageDesc(file_settings_iface_v1_settings, 48);
 
 /**
  * @generated from message settings_iface.v1.RevertUpdateRequest
@@ -1286,7 +1450,7 @@ export type RevertUpdateRequest = Message<"settings_iface.v1.RevertUpdateRequest
  * Use `create(RevertUpdateRequestSchema)` to create a new message.
  */
 export const RevertUpdateRequestSchema: GenMessage<RevertUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 46);
+  messageDesc(file_settings_iface_v1_settings, 49);
 
 /**
  * @generated from message settings_iface.v1.RevertUpdateResponse
@@ -1303,7 +1467,7 @@ export type RevertUpdateResponse = Message<"settings_iface.v1.RevertUpdateRespon
  * Use `create(RevertUpdateResponseSchema)` to create a new message.
  */
 export const RevertUpdateResponseSchema: GenMessage<RevertUpdateResponse> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 47);
+  messageDesc(file_settings_iface_v1_settings, 50);
 
 /**
  * @generated from message settings_iface.v1.BusinessTypeInConfigErr
@@ -1320,7 +1484,7 @@ export type BusinessTypeInConfigErr = Message<"settings_iface.v1.BusinessTypeInC
  * Use `create(BusinessTypeInConfigErrSchema)` to create a new message.
  */
 export const BusinessTypeInConfigErrSchema: GenMessage<BusinessTypeInConfigErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 48);
+  messageDesc(file_settings_iface_v1_settings, 51);
 
 /**
  * @generated from message settings_iface.v1.LogoTooLargeErr
@@ -1342,7 +1506,7 @@ export type LogoTooLargeErr = Message<"settings_iface.v1.LogoTooLargeErr"> & {
  * Use `create(LogoTooLargeErrSchema)` to create a new message.
  */
 export const LogoTooLargeErrSchema: GenMessage<LogoTooLargeErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 49);
+  messageDesc(file_settings_iface_v1_settings, 52);
 
 /**
  * @generated from message settings_iface.v1.LogoBlankErr
@@ -1355,7 +1519,7 @@ export type LogoBlankErr = Message<"settings_iface.v1.LogoBlankErr"> & {
  * Use `create(LogoBlankErrSchema)` to create a new message.
  */
 export const LogoBlankErrSchema: GenMessage<LogoBlankErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 50);
+  messageDesc(file_settings_iface_v1_settings, 53);
 
 /**
  * @generated from message settings_iface.v1.LogoNotImageErr
@@ -1368,7 +1532,7 @@ export type LogoNotImageErr = Message<"settings_iface.v1.LogoNotImageErr"> & {
  * Use `create(LogoNotImageErrSchema)` to create a new message.
  */
 export const LogoNotImageErrSchema: GenMessage<LogoNotImageErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 51);
+  messageDesc(file_settings_iface_v1_settings, 54);
 
 /**
  * @generated from message settings_iface.v1.UpdateNotSupportedErr
@@ -1381,7 +1545,7 @@ export type UpdateNotSupportedErr = Message<"settings_iface.v1.UpdateNotSupporte
  * Use `create(UpdateNotSupportedErrSchema)` to create a new message.
  */
 export const UpdateNotSupportedErrSchema: GenMessage<UpdateNotSupportedErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 52);
+  messageDesc(file_settings_iface_v1_settings, 55);
 
 /**
  * @generated from message settings_iface.v1.UpdatesDisabledErr
@@ -1394,7 +1558,7 @@ export type UpdatesDisabledErr = Message<"settings_iface.v1.UpdatesDisabledErr">
  * Use `create(UpdatesDisabledErrSchema)` to create a new message.
  */
 export const UpdatesDisabledErrSchema: GenMessage<UpdatesDisabledErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 53);
+  messageDesc(file_settings_iface_v1_settings, 56);
 
 /**
  * @generated from message settings_iface.v1.UpdateServerUnreachableErr
@@ -1407,7 +1571,7 @@ export type UpdateServerUnreachableErr = Message<"settings_iface.v1.UpdateServer
  * Use `create(UpdateServerUnreachableErrSchema)` to create a new message.
  */
 export const UpdateServerUnreachableErrSchema: GenMessage<UpdateServerUnreachableErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 54);
+  messageDesc(file_settings_iface_v1_settings, 57);
 
 /**
  * @generated from message settings_iface.v1.AlreadyUpToDateErr
@@ -1424,7 +1588,7 @@ export type AlreadyUpToDateErr = Message<"settings_iface.v1.AlreadyUpToDateErr">
  * Use `create(AlreadyUpToDateErrSchema)` to create a new message.
  */
 export const AlreadyUpToDateErrSchema: GenMessage<AlreadyUpToDateErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 55);
+  messageDesc(file_settings_iface_v1_settings, 58);
 
 /**
  * @generated from message settings_iface.v1.UpdateDownloadFailedErr
@@ -1441,7 +1605,7 @@ export type UpdateDownloadFailedErr = Message<"settings_iface.v1.UpdateDownloadF
  * Use `create(UpdateDownloadFailedErrSchema)` to create a new message.
  */
 export const UpdateDownloadFailedErrSchema: GenMessage<UpdateDownloadFailedErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 56);
+  messageDesc(file_settings_iface_v1_settings, 59);
 
 /**
  * @generated from message settings_iface.v1.NoPreviousVersionErr
@@ -1454,7 +1618,7 @@ export type NoPreviousVersionErr = Message<"settings_iface.v1.NoPreviousVersionE
  * Use `create(NoPreviousVersionErrSchema)` to create a new message.
  */
 export const NoPreviousVersionErrSchema: GenMessage<NoPreviousVersionErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 57);
+  messageDesc(file_settings_iface_v1_settings, 60);
 
 /**
  * @generated from message settings_iface.v1.SettingsServiceErr
@@ -1531,7 +1695,7 @@ export type SettingsServiceErr = Message<"settings_iface.v1.SettingsServiceErr">
  * Use `create(SettingsServiceErrSchema)` to create a new message.
  */
 export const SettingsServiceErrSchema: GenMessage<SettingsServiceErr> = /*@__PURE__*/
-  messageDesc(file_settings_iface_v1_settings, 58);
+  messageDesc(file_settings_iface_v1_settings, 61);
 
 /**
  * The counter flow ("Alur kasir"): pay first, then the ticket goes to the
@@ -1930,6 +2094,23 @@ export const SettingsService: GenService<{
     methodKind: "unary";
     input: typeof SetPhoneAppRemoteUrlRequestSchema;
     output: typeof SetPhoneAppRemoteUrlResponseSchema;
+  },
+  /**
+   * GetPhoneAppUpdate tells the Justmart phone app (and Pengaturan ▸ Aplikasi
+   * HP) the newest app release (card JMF17): GitHub releases `app-vX.Y.Z` of
+   * the public repo wargasipil/justmart_flutter, asked by THIS server (the
+   * phone never calls GitHub) through the same cache as CheckUpdate (30 min
+   * ok / 2 min failed, force = Periksa lagi), plus an APK copy in the shop's
+   * install folder (`app/justmart-X.Y.Z-<abi>.apk`, served at
+   * /app/justmart.apk) that works with no internet. Every signed-in role may
+   * read it: every role uses the phone app.
+   *
+   * @generated from rpc settings_iface.v1.SettingsService.GetPhoneAppUpdate
+   */
+  getPhoneAppUpdate: {
+    methodKind: "unary";
+    input: typeof GetPhoneAppUpdateRequestSchema;
+    output: typeof GetPhoneAppUpdateResponseSchema;
   },
   /**
    * CheckUpdate reports the running build version + the latest GitHub release

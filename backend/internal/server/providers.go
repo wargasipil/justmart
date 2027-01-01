@@ -448,6 +448,7 @@ func provideSettingsService(
 		cfg.CloudflareTunnelFromEnv, cfg.CloudflareTunnelDisabledByEnv,
 	)
 	svc.SetListen(cfg.Server.Host, cfg.Server.Port)
+	svc.SetPhoneApp(cfg.PhoneApp)
 	return svc
 }
 
@@ -503,6 +504,9 @@ func provideRootHandler(h Handlers, interceptors connect.HandlerOption, gate *ma
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("ok"))
 	})
+	// The phone app's APK from the shop's install folder (card JMF17): no
+	// sign-in, a phone's browser downloads it from the Aplikasi HP QR.
+	root.Handle(settings.PhoneAppDownloadPrefix, h.Settings.PhoneAppDownloads())
 	// frontend_v2 at "/", the old screens at /lama while web.legacy_ui is on.
 	root.Handle("/", web.Site(spa, legacy, cfg.Web.LegacyUIEnabled()))
 	// The user manual: /manual sends the shop to its own type's build.

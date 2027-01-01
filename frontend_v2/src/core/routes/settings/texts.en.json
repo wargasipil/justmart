@@ -277,7 +277,21 @@
     "saveFailed": "Address not saved",
     "copy": "Copy {{what}}",
     "copied": "Copied",
-    "loopback": "The server listens on 127.0.0.1 only: phones cannot connect. Change {{key}} in config.yaml."
+    "loopback": "The server listens on 127.0.0.1 only: phones cannot connect. Change {{key}} in config.yaml.",
+    "appTitle": "Justmart app for phones",
+    "appText": "Hand the app to your staff: they scan this QR with the phone camera to download it, then install it.",
+    "appQrLabel": "Justmart app download QR",
+    "appLatest": "Latest version",
+    "appReleased": "released {{date}}",
+    "appFrom": "Source",
+    "appFromServer": "This shop server: phones on the shop Wi-Fi need no internet",
+    "appFromGitHub": "GitHub: phones need the internet",
+    "appLink": "Download link",
+    "appDownload": "Download",
+    "appCheck": "Check again",
+    "appNone": "No app version to download yet.",
+    "appDisabled": "App version checks are off (update.disabled in config.yaml).",
+    "appCopyHint": "So phones on the shop Wi-Fi can download without the internet, put the APK file (e.g. justmart-{{v}}-arm64.apk) in the app folder next to justmart.exe."
   },
   "err": {
     "titleLong": "At most {{n}} characters",

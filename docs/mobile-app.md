@@ -125,3 +125,41 @@ justmart://connect?v=1&name=Justmart&remote=https%3A%2F%2Fshop.example.com
 - SET-29 the section in the browser (Pemilik: loopback warning, remote
   address refused / saved / cleared, the QR follows the LAN choice).
 - SET-30 Kasir and Admin never see it (page + both RPCs refused).
+
+## The app's own updates (card JMF17)
+
+The app is shared as an APK (not on Play yet), so the shop server tells it
+when a newer app exists; the phone never calls GitHub itself.
+
+- **`GetPhoneAppUpdate`** (`settings/phone_app_update.go`, every signed-in
+  role: pinned by `TestPhoneAppPolicy_UpdateEveryRole` and the restaurant
+  roles' grant list) answers the newest app: GitHub releases `app-vX.Y.Z` of
+  the public repo `wargasipil/justmart_flutter` (config `phone_app.repo`),
+  read through `update.Lookup` (one retry, then the github.com redirect, whose
+  asset names follow `justmart-X.Y.Z-arm64.apk` / `-armeabi-v7a.apk`) and its
+  OWN `update.Cache` (30 min ok / 2 min failed, `force` = Periksa lagi), plus
+  the APK copies in the shop's install folder: `app/` next to the binary, or
+  config `phone_app.dir`. `update.disabled` switches the GitHub side off too.
+  A GitHub failure is soft (`checked=false` + `failure`, the same
+  `UpdateCheckFailure` as CheckUpdate), never a Connect error.
+- Answer: `latest_version` = the newer of GitHub's and the server copy's (a tie
+  goes to the server copy: no internet needed), `latest_version_code` from a
+  `versionCode: N` line in the release notes (0 = none; the app compares the
+  NAME, split APKs add 1000 / 2000 to the code), `download_url` =
+  `/app/justmart.apk` (relative: the server's copy) else the GitHub arm64 APK
+  else the release page, `apks` per ABI (server copies first, arm64-v8a
+  first), `server_copy_version`.
+- **`/app/justmart.apk`** (`PhoneAppDownloads`, mounted in
+  `server/providers.go`, no sign-in: a phone's browser opens it from the QR)
+  serves the newest copy (arm64 first), `/app/<file name>` one listed file;
+  nothing else (names are matched against the folder listing), Range resumes.
+- frontend_v2 **Pengaturan ▸ Aplikasi HP**, second card
+  (`parts/PhoneAppDownload.tsx`): the version, the release date, the source,
+  the download link on the chosen LAN address (`phoneDownloadBase`: the LAN
+  address, else the remote address, else this page's address) and a QR of the
+  link, Unduh, Periksa lagi, the hint to copy the APK to the server.
+- The app: "Versi baru tersedia" on Dasbor (Unduh / Nanti), Akun ▸ Tentang
+  aplikasi, the same card in its Aplikasi HP (flutter/CLAUDE.md "App
+  updates"). Publishing an app release: `flutter/docs/releasing.md`.
+- Rows: SET-32..38 (`docs/acceptances/app/settings.md`); the app's
+  MAPPUPD-1..11 (`flutter/docs/acceptances/app/app_updates.md`).

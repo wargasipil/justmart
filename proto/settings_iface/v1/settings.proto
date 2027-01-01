@@ -144,6 +144,23 @@ service SettingsService {
     option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
   }
 
+  // GetPhoneAppUpdate tells the Justmart phone app (and Pengaturan ▸ Aplikasi
+  // HP) the newest app release (card JMF17): GitHub releases `app-vX.Y.Z` of
+  // the public repo wargasipil/justmart_flutter, asked by THIS server (the
+  // phone never calls GitHub) through the same cache as CheckUpdate (30 min
+  // ok / 2 min failed, force = Periksa lagi), plus an APK copy in the shop's
+  // install folder (`app/justmart-X.Y.Z-<abi>.apk`, served at
+  // /app/justmart.apk) that works with no internet. Every signed-in role may
+  // read it: every role uses the phone app.
+  rpc GetPhoneAppUpdate(GetPhoneAppUpdateRequest) returns (GetPhoneAppUpdateResponse) {
+    option (auth_iface.v1.allowed_roles) = ROLE_OWNER;
+    option (auth_iface.v1.allowed_roles) = ROLE_PHARMACIST;
+    option (auth_iface.v1.allowed_roles) = ROLE_CASHIER;
+    option (auth_iface.v1.allowed_roles) = ROLE_APOTEKER;
+    option (auth_iface.v1.allowed_roles) = ROLE_WAITER;
+    option (auth_iface.v1.allowed_roles) = ROLE_KITCHEN;
+  }
+
   // CheckUpdate reports the running build version + the latest GitHub release
   // (autoupdater, portable Windows flavor). OWNER-only.
   rpc CheckUpdate(CheckUpdateRequest) returns (CheckUpdateResponse) {
@@ -370,6 +387,45 @@ message SetPhoneAppRemoteUrlRequest {
 }
 message SetPhoneAppRemoteUrlResponse {
   string remote_url = 1;      // as stored (normalised)
+}
+
+// GetPhoneAppUpdate (card JMF17). force = Periksa lagi: skip the server's
+// cache of the GitHub answer (still at most one upstream call at a time).
+message GetPhoneAppUpdateRequest {
+  bool force = 1;
+}
+
+// One APK of a phone-app release, per Android ABI (split builds).
+message PhoneAppApk {
+  string abi = 1;   // "arm64-v8a", "armeabi-v7a", "x86_64"; "" = universal
+  string name = 2;  // the file name, "justmart-1.1.0-arm64-v8a.apk"
+  string url = 3;   // absolute GitHub download URL, or "/app/<name>" for the server's copy
+  int64 size = 4;   // bytes; 0 = not known
+}
+
+message GetPhoneAppUpdateResponse {
+  // false = update.disabled in config.yaml: GitHub is never asked (a copy in
+  // the install folder still counts).
+  bool enabled = 1;
+  bool checked = 2;                  // GitHub answered with a release
+  UpdateCheckFailure failure = 3;    // why checked=false while enabled
+  // The newest app version known ("1.1.0", no "app-v"): the GitHub release
+  // or the server's copy, whichever is newer. "" = none known.
+  string latest_version = 4;
+  // The release's Android versionCode, read from a "versionCode: N" line in
+  // the release notes; 0 = not given. Split-ABI builds add 1000 / 2000 to it,
+  // so the app compares latest_version, never this code.
+  int64 latest_version_code = 5;
+  string release_notes = 6;          // the GitHub release body ("" for the server's copy)
+  string release_url = 7;            // the GitHub release page ("" when unknown)
+  int64 published_at = 8;            // unix seconds; 0 = unknown
+  // The link to hand out: "/app/justmart.apk" (relative to this server) when
+  // the server's copy holds latest_version, else the GitHub arm64-v8a APK,
+  // else the release page. "" = nothing to download.
+  string download_url = 9;
+  bool download_on_server = 10;      // download_url is this server's own copy
+  repeated PhoneAppApk apks = 11;    // every APK of latest_version (server copies first)
+  string server_copy_version = 12;   // the version in the install folder; "" = none
 }
 
 // CheckUpdate is served from a server-side cache (a success for 30 min, a

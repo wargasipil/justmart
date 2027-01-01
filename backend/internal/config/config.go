@@ -171,6 +171,22 @@ type Update struct {
 	StageDir string `yaml:"stage_dir"`
 }
 
+// PhoneApp is where the Justmart phone app's releases come from (card JMF17):
+// GitHub releases `app-vX.Y.Z` of Repo (asked through the same switch as the
+// server's own updates: update.disabled turns this off too), and Dir, a
+// folder of APKs the server hands out itself at /app/justmart.apk so phones
+// on the shop Wi-Fi can install with no internet ("" = the `app` folder next
+// to the running binary).
+type PhoneApp struct {
+	Repo string `yaml:"repo"` // default wargasipil/justmart_flutter
+	Dir  string `yaml:"dir"`
+	// APIBase / WebBase point the phone-app release check elsewhere than
+	// update.api_base / web_base (https://api.github.com / github.com). Test
+	// hooks (the app's acceptance servers); leave them out in a real config.
+	APIBase string `yaml:"api_base"`
+	WebBase string `yaml:"web_base"`
+}
+
 // License configures the getresolved licence guard used by the LICENSED
 // distribution flavor. The block is parsed by every build but only ACTED ON by
 // one compiled with `-tags license` (internal/licensegate), so a single
@@ -269,6 +285,7 @@ type Config struct {
 	Backup    Backup    `yaml:"backup"`
 	Events    Events    `yaml:"events"`
 	Update    Update    `yaml:"update"`
+	PhoneApp  PhoneApp  `yaml:"phone_app"`
 	License   License   `yaml:"license"`
 	Business  Business  `yaml:"business"`
 }
@@ -454,6 +471,9 @@ func applyDefaults(c *Config) {
 	}
 	if c.Update.Repo == "" {
 		c.Update.Repo = "wargasipil/justmart" // the GitHub repo releases are published to
+	}
+	if c.PhoneApp.Repo == "" {
+		c.PhoneApp.Repo = "wargasipil/justmart_flutter" // the phone app's releases (app-vX.Y.Z)
 	}
 }
 

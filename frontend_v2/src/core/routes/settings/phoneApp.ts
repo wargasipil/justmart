@@ -1,4 +1,4 @@
-import type { GetPhoneAppConnectResponse, PhoneLanAddress } from "@gen/settings_iface/v1/settings_pb";
+import type { GetPhoneAppConnectResponse, GetPhoneAppUpdateResponse, PhoneLanAddress } from "@gen/settings_iface/v1/settings_pb";
 
 import { qrSvgMarkup } from "../../lib/qr";
 
@@ -24,4 +24,25 @@ export function phonePayload(info: PhoneConnect, ip: string): string {
 // zone, the size scanners need), "" without a payload.
 export function phoneQrMarkup(payload: string): string {
   return qrSvgMarkup(payload, { module: 4, margin: 4 });
+}
+
+// ---- The app's download link (card JMF17) ----
+
+type PhoneUpdate = Pick<GetPhoneAppUpdateResponse, "downloadUrl" | "downloadOnServer">;
+type PhoneBase = Pick<GetPhoneAppConnectResponse, "lanAddresses" | "remoteUrl" | "payload">;
+
+// phoneDownloadBase is the address a phone opens this server's own APK copy
+// on: the chosen LAN address (shop Wi-Fi), else the remote address, else the
+// address this page is open on.
+export function phoneDownloadBase(info: PhoneBase | undefined, ip: string, origin: string): string {
+  return (info && (chosenLan(info, ip)?.url || info.remoteUrl)) || origin;
+}
+
+// phoneDownloadLink is the absolute link to hand out ("" = nothing to
+// download): the server's copy (a path on this server) joined to base, a
+// GitHub link as it is.
+export function phoneDownloadLink(u: PhoneUpdate | undefined, base: string): string {
+  if (!u?.downloadUrl) return "";
+  if (!u.downloadOnServer || /^https?:\/\//i.test(u.downloadUrl)) return u.downloadUrl;
+  return base.replace(/\/+$/, "") + u.downloadUrl;
 }
